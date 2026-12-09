@@ -1,22 +1,17 @@
 import { logEventFromContext } from 'corsair/core';
-import { getTwilioAuthToken, makeTwilioRequest } from '../client';
+import { twilioCall } from '../call';
 import type { TwilioEndpoints } from '../index';
 import type { TwilioEndpointOutputs } from './types';
 
 export const send: TwilioEndpoints['messagesSend'] = async (ctx, input) => {
-	const accountSid =
-		ctx.options.accountSid ??
-		(await ctx.keys.get_accountSid()) ??
-		ctx.key.split(':')[0] ??
-		'';
-	const authToken = getTwilioAuthToken(ctx.key);
-
-	const response = await makeTwilioRequest<
-		TwilioEndpointOutputs['messagesSend']
-	>(`Accounts/${accountSid}/Messages.json`, accountSid, authToken, {
-		method: 'POST',
-		body: input,
-	});
+	const response = await twilioCall<TwilioEndpointOutputs['messagesSend']>(
+		ctx,
+		`Messages.json`,
+		{
+			method: 'POST',
+			body: input,
+		},
+	);
 
 	if (response.sid && ctx.db.messages) {
 		try {
@@ -47,19 +42,9 @@ export const send: TwilioEndpoints['messagesSend'] = async (ctx, input) => {
 };
 
 export const get: TwilioEndpoints['messagesGet'] = async (ctx, input) => {
-	const accountSid =
-		ctx.options.accountSid ??
-		(await ctx.keys.get_accountSid()) ??
-		ctx.key.split(':')[0] ??
-		'';
-	const authToken = getTwilioAuthToken(ctx.key);
-
-	const response = await makeTwilioRequest<
-		TwilioEndpointOutputs['messagesGet']
-	>(
-		`Accounts/${accountSid}/Messages/${input.messageSid}.json`,
-		accountSid,
-		authToken,
+	const response = await twilioCall<TwilioEndpointOutputs['messagesGet']>(
+		ctx,
+		`Messages/${input.messageSid}.json`,
 		{ method: 'GET' },
 	);
 
@@ -73,24 +58,19 @@ export const get: TwilioEndpoints['messagesGet'] = async (ctx, input) => {
 };
 
 export const list: TwilioEndpoints['messagesList'] = async (ctx, input) => {
-	const accountSid =
-		ctx.options.accountSid ??
-		(await ctx.keys.get_accountSid()) ??
-		ctx.key.split(':')[0] ??
-		'';
-	const authToken = getTwilioAuthToken(ctx.key);
-
-	const response = await makeTwilioRequest<
-		TwilioEndpointOutputs['messagesList']
-	>(`Accounts/${accountSid}/Messages.json`, accountSid, authToken, {
-		method: 'GET',
-		query: {
-			To: input.To,
-			From: input.From,
-			DateSent: input.DateSent,
-			PageSize: input.PageSize,
+	const response = await twilioCall<TwilioEndpointOutputs['messagesList']>(
+		ctx,
+		`Messages.json`,
+		{
+			method: 'GET',
+			query: {
+				To: input.To,
+				From: input.From,
+				DateSent: input.DateSent,
+				PageSize: input.PageSize,
+			},
 		},
-	});
+	);
 
 	if (response.messages && ctx.db.messages) {
 		try {

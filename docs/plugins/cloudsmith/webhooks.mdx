@@ -1,0 +1,1298 @@
+---
+title: "Cloudsmith webhooks"
+sidebarTitle: "Webhooks"
+description: "Cloudsmith incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Cloudsmith plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/cloudsmith/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `packages`
+  - `created` (`packages.created`)
+  - `deleted` (`packages.deleted`)
+  - `downloaded` (`packages.downloaded`)
+  - `failed` (`packages.failed`)
+  - `quarantined` (`packages.quarantined`)
+  - `released` (`packages.released`)
+  - `restored` (`packages.restored`)
+  - `securityScanned` (`packages.securityScanned`)
+  - `synced` (`packages.synced`)
+  - `syncing` (`packages.syncing`)
+  - `tagsUpdated` (`packages.tagsUpdated`)
+- `webhooks`
+  - `pinged` (`webhooks.pinged`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Packages
+
+### Created
+
+`packages.created`
+
+package.created: a package was uploaded and is not processed yet.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `context` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  slug_perm: string,
+  slug?: string,
+  identifier_perm?: string,
+  name: string | null,
+  version?: string | null,
+  format: string,
+  namespace: string,
+  repository: string,
+  filename?: string | null,
+  size?: number | null,
+  summary?: string | null,
+  description?: string | null,
+  license?: string | null,
+  uploader?: string | null,
+  uploaded_at?: string | null,
+  status?: number,
+  status_str?: string,
+  status_reason?: string | null,
+  stage?: number,
+  stage_str?: string,
+  is_sync_completed?: boolean,
+  is_sync_failed?: boolean,
+  is_quarantined?: boolean,
+  downloads?: number,
+  tags?: Record<string, string[]>,
+  tags_immutable?: Record<string, string[]>,
+  files?: {
+    slug_perm: string,
+    filename: string,
+    size?: number | null,
+    tag?: string | null,
+    is_primary?: boolean,
+    is_downloadable?: boolean,
+    is_synchronised?: boolean,
+    downloads?: number,
+    cdn_url?: string | null,
+    signature_url?: string | null,
+    checksum_md5?: string | null,
+    checksum_sha1?: string | null,
+    checksum_sha256?: string | null,
+    checksum_sha512?: string | null
+  }[],
+  checksum_sha256?: string | null,
+  cdn_url?: string | null,
+  self_url?: string | null,
+  self_webapp_url?: string | null,
+  self_html_url?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  attempt_at: string,
+  event_at: string,
+  event_id: string,
+  trigger_id: string,
+  webhook_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+cloudsmith({
+    webhookHooks: {
+        packages: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`packages.deleted`
+
+package.deleted: a package was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `context` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  slug_perm: string,
+  slug?: string,
+  identifier_perm?: string,
+  name: string | null,
+  version?: string | null,
+  format: string,
+  namespace: string,
+  repository: string,
+  filename?: string | null,
+  size?: number | null,
+  summary?: string | null,
+  description?: string | null,
+  license?: string | null,
+  uploader?: string | null,
+  uploaded_at?: string | null,
+  status?: number,
+  status_str?: string,
+  status_reason?: string | null,
+  stage?: number,
+  stage_str?: string,
+  is_sync_completed?: boolean,
+  is_sync_failed?: boolean,
+  is_quarantined?: boolean,
+  downloads?: number,
+  tags?: Record<string, string[]>,
+  tags_immutable?: Record<string, string[]>,
+  files?: {
+    slug_perm: string,
+    filename: string,
+    size?: number | null,
+    tag?: string | null,
+    is_primary?: boolean,
+    is_downloadable?: boolean,
+    is_synchronised?: boolean,
+    downloads?: number,
+    cdn_url?: string | null,
+    signature_url?: string | null,
+    checksum_md5?: string | null,
+    checksum_sha1?: string | null,
+    checksum_sha256?: string | null,
+    checksum_sha512?: string | null
+  }[],
+  checksum_sha256?: string | null,
+  cdn_url?: string | null,
+  self_url?: string | null,
+  self_webapp_url?: string | null,
+  self_html_url?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  attempt_at: string,
+  event_at: string,
+  event_id: string,
+  trigger_id: string,
+  webhook_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+cloudsmith({
+    webhookHooks: {
+        packages: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Downloaded
+
+`packages.downloaded`
+
+package.downloaded: a package was downloaded.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `context` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  slug_perm: string,
+  slug?: string,
+  identifier_perm?: string,
+  name: string | null,
+  version?: string | null,
+  format: string,
+  namespace: string,
+  repository: string,
+  filename?: string | null,
+  size?: number | null,
+  summary?: string | null,
+  description?: string | null,
+  license?: string | null,
+  uploader?: string | null,
+  uploaded_at?: string | null,
+  status?: number,
+  status_str?: string,
+  status_reason?: string | null,
+  stage?: number,
+  stage_str?: string,
+  is_sync_completed?: boolean,
+  is_sync_failed?: boolean,
+  is_quarantined?: boolean,
+  downloads?: number,
+  tags?: Record<string, string[]>,
+  tags_immutable?: Record<string, string[]>,
+  files?: {
+    slug_perm: string,
+    filename: string,
+    size?: number | null,
+    tag?: string | null,
+    is_primary?: boolean,
+    is_downloadable?: boolean,
+    is_synchronised?: boolean,
+    downloads?: number,
+    cdn_url?: string | null,
+    signature_url?: string | null,
+    checksum_md5?: string | null,
+    checksum_sha1?: string | null,
+    checksum_sha256?: string | null,
+    checksum_sha512?: string | null
+  }[],
+  checksum_sha256?: string | null,
+  cdn_url?: string | null,
+  self_url?: string | null,
+  self_webapp_url?: string | null,
+  self_html_url?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  attempt_at: string,
+  event_at: string,
+  event_id: string,
+  trigger_id: string,
+  webhook_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+cloudsmith({
+    webhookHooks: {
+        packages: {
+            downloaded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`packages.failed`
+
+package.failed: a package failed to process.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `context` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  slug_perm: string,
+  slug?: string,
+  identifier_perm?: string,
+  name: string | null,
+  version?: string | null,
+  format: string,
+  namespace: string,
+  repository: string,
+  filename?: string | null,
+  size?: number | null,
+  summary?: string | null,
+  description?: string | null,
+  license?: string | null,
+  uploader?: string | null,
+  uploaded_at?: string | null,
+  status?: number,
+  status_str?: string,
+  status_reason?: string | null,
+  stage?: number,
+  stage_str?: string,
+  is_sync_completed?: boolean,
+  is_sync_failed?: boolean,
+  is_quarantined?: boolean,
+  downloads?: number,
+  tags?: Record<string, string[]>,
+  tags_immutable?: Record<string, string[]>,
+  files?: {
+    slug_perm: string,
+    filename: string,
+    size?: number | null,
+    tag?: string | null,
+    is_primary?: boolean,
+    is_downloadable?: boolean,
+    is_synchronised?: boolean,
+    downloads?: number,
+    cdn_url?: string | null,
+    signature_url?: string | null,
+    checksum_md5?: string | null,
+    checksum_sha1?: string | null,
+    checksum_sha256?: string | null,
+    checksum_sha512?: string | null
+  }[],
+  checksum_sha256?: string | null,
+  cdn_url?: string | null,
+  self_url?: string | null,
+  self_webapp_url?: string | null,
+  self_html_url?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  attempt_at: string,
+  event_at: string,
+  event_id: string,
+  trigger_id: string,
+  webhook_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+cloudsmith({
+    webhookHooks: {
+        packages: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Quarantined
+
+`packages.quarantined`
+
+package.quarantined: a package was quarantined.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `context` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  slug_perm: string,
+  slug?: string,
+  identifier_perm?: string,
+  name: string | null,
+  version?: string | null,
+  format: string,
+  namespace: string,
+  repository: string,
+  filename?: string | null,
+  size?: number | null,
+  summary?: string | null,
+  description?: string | null,
+  license?: string | null,
+  uploader?: string | null,
+  uploaded_at?: string | null,
+  status?: number,
+  status_str?: string,
+  status_reason?: string | null,
+  stage?: number,
+  stage_str?: string,
+  is_sync_completed?: boolean,
+  is_sync_failed?: boolean,
+  is_quarantined?: boolean,
+  downloads?: number,
+  tags?: Record<string, string[]>,
+  tags_immutable?: Record<string, string[]>,
+  files?: {
+    slug_perm: string,
+    filename: string,
+    size?: number | null,
+    tag?: string | null,
+    is_primary?: boolean,
+    is_downloadable?: boolean,
+    is_synchronised?: boolean,
+    downloads?: number,
+    cdn_url?: string | null,
+    signature_url?: string | null,
+    checksum_md5?: string | null,
+    checksum_sha1?: string | null,
+    checksum_sha256?: string | null,
+    checksum_sha512?: string | null
+  }[],
+  checksum_sha256?: string | null,
+  cdn_url?: string | null,
+  self_url?: string | null,
+  self_webapp_url?: string | null,
+  self_html_url?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  attempt_at: string,
+  event_at: string,
+  event_id: string,
+  trigger_id: string,
+  webhook_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+cloudsmith({
+    webhookHooks: {
+        packages: {
+            quarantined: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Released
+
+`packages.released`
+
+package.released: a package was released from quarantine.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `context` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  slug_perm: string,
+  slug?: string,
+  identifier_perm?: string,
+  name: string | null,
+  version?: string | null,
+  format: string,
+  namespace: string,
+  repository: string,
+  filename?: string | null,
+  size?: number | null,
+  summary?: string | null,
+  description?: string | null,
+  license?: string | null,
+  uploader?: string | null,
+  uploaded_at?: string | null,
+  status?: number,
+  status_str?: string,
+  status_reason?: string | null,
+  stage?: number,
+  stage_str?: string,
+  is_sync_completed?: boolean,
+  is_sync_failed?: boolean,
+  is_quarantined?: boolean,
+  downloads?: number,
+  tags?: Record<string, string[]>,
+  tags_immutable?: Record<string, string[]>,
+  files?: {
+    slug_perm: string,
+    filename: string,
+    size?: number | null,
+    tag?: string | null,
+    is_primary?: boolean,
+    is_downloadable?: boolean,
+    is_synchronised?: boolean,
+    downloads?: number,
+    cdn_url?: string | null,
+    signature_url?: string | null,
+    checksum_md5?: string | null,
+    checksum_sha1?: string | null,
+    checksum_sha256?: string | null,
+    checksum_sha512?: string | null
+  }[],
+  checksum_sha256?: string | null,
+  cdn_url?: string | null,
+  self_url?: string | null,
+  self_webapp_url?: string | null,
+  self_html_url?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  attempt_at: string,
+  event_at: string,
+  event_id: string,
+  trigger_id: string,
+  webhook_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+cloudsmith({
+    webhookHooks: {
+        packages: {
+            released: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Restored
+
+`packages.restored`
+
+package.restored: a deleted package was restored.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `context` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  slug_perm: string,
+  slug?: string,
+  identifier_perm?: string,
+  name: string | null,
+  version?: string | null,
+  format: string,
+  namespace: string,
+  repository: string,
+  filename?: string | null,
+  size?: number | null,
+  summary?: string | null,
+  description?: string | null,
+  license?: string | null,
+  uploader?: string | null,
+  uploaded_at?: string | null,
+  status?: number,
+  status_str?: string,
+  status_reason?: string | null,
+  stage?: number,
+  stage_str?: string,
+  is_sync_completed?: boolean,
+  is_sync_failed?: boolean,
+  is_quarantined?: boolean,
+  downloads?: number,
+  tags?: Record<string, string[]>,
+  tags_immutable?: Record<string, string[]>,
+  files?: {
+    slug_perm: string,
+    filename: string,
+    size?: number | null,
+    tag?: string | null,
+    is_primary?: boolean,
+    is_downloadable?: boolean,
+    is_synchronised?: boolean,
+    downloads?: number,
+    cdn_url?: string | null,
+    signature_url?: string | null,
+    checksum_md5?: string | null,
+    checksum_sha1?: string | null,
+    checksum_sha256?: string | null,
+    checksum_sha512?: string | null
+  }[],
+  checksum_sha256?: string | null,
+  cdn_url?: string | null,
+  self_url?: string | null,
+  self_webapp_url?: string | null,
+  self_html_url?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  attempt_at: string,
+  event_at: string,
+  event_id: string,
+  trigger_id: string,
+  webhook_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+cloudsmith({
+    webhookHooks: {
+        packages: {
+            restored: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Security Scanned
+
+`packages.securityScanned`
+
+package.security_scanned: a security scan of a package finished (deprecated by Cloudsmith, available until 2027-03-31).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `context` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  slug_perm: string,
+  slug?: string,
+  identifier_perm?: string,
+  name: string | null,
+  version?: string | null,
+  format: string,
+  namespace: string,
+  repository: string,
+  filename?: string | null,
+  size?: number | null,
+  summary?: string | null,
+  description?: string | null,
+  license?: string | null,
+  uploader?: string | null,
+  uploaded_at?: string | null,
+  status?: number,
+  status_str?: string,
+  status_reason?: string | null,
+  stage?: number,
+  stage_str?: string,
+  is_sync_completed?: boolean,
+  is_sync_failed?: boolean,
+  is_quarantined?: boolean,
+  downloads?: number,
+  tags?: Record<string, string[]>,
+  tags_immutable?: Record<string, string[]>,
+  files?: {
+    slug_perm: string,
+    filename: string,
+    size?: number | null,
+    tag?: string | null,
+    is_primary?: boolean,
+    is_downloadable?: boolean,
+    is_synchronised?: boolean,
+    downloads?: number,
+    cdn_url?: string | null,
+    signature_url?: string | null,
+    checksum_md5?: string | null,
+    checksum_sha1?: string | null,
+    checksum_sha256?: string | null,
+    checksum_sha512?: string | null
+  }[],
+  checksum_sha256?: string | null,
+  cdn_url?: string | null,
+  self_url?: string | null,
+  self_webapp_url?: string | null,
+  self_html_url?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  attempt_at: string,
+  event_at: string,
+  event_id: string,
+  trigger_id: string,
+  webhook_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+cloudsmith({
+    webhookHooks: {
+        packages: {
+            securityScanned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Synced
+
+`packages.synced`
+
+package.synced: a package was fully processed and can be downloaded.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `context` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  slug_perm: string,
+  slug?: string,
+  identifier_perm?: string,
+  name: string | null,
+  version?: string | null,
+  format: string,
+  namespace: string,
+  repository: string,
+  filename?: string | null,
+  size?: number | null,
+  summary?: string | null,
+  description?: string | null,
+  license?: string | null,
+  uploader?: string | null,
+  uploaded_at?: string | null,
+  status?: number,
+  status_str?: string,
+  status_reason?: string | null,
+  stage?: number,
+  stage_str?: string,
+  is_sync_completed?: boolean,
+  is_sync_failed?: boolean,
+  is_quarantined?: boolean,
+  downloads?: number,
+  tags?: Record<string, string[]>,
+  tags_immutable?: Record<string, string[]>,
+  files?: {
+    slug_perm: string,
+    filename: string,
+    size?: number | null,
+    tag?: string | null,
+    is_primary?: boolean,
+    is_downloadable?: boolean,
+    is_synchronised?: boolean,
+    downloads?: number,
+    cdn_url?: string | null,
+    signature_url?: string | null,
+    checksum_md5?: string | null,
+    checksum_sha1?: string | null,
+    checksum_sha256?: string | null,
+    checksum_sha512?: string | null
+  }[],
+  checksum_sha256?: string | null,
+  cdn_url?: string | null,
+  self_url?: string | null,
+  self_webapp_url?: string | null,
+  self_html_url?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  attempt_at: string,
+  event_at: string,
+  event_id: string,
+  trigger_id: string,
+  webhook_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+cloudsmith({
+    webhookHooks: {
+        packages: {
+            synced: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Syncing
+
+`packages.syncing`
+
+package.syncing: a package started processing.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `context` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  slug_perm: string,
+  slug?: string,
+  identifier_perm?: string,
+  name: string | null,
+  version?: string | null,
+  format: string,
+  namespace: string,
+  repository: string,
+  filename?: string | null,
+  size?: number | null,
+  summary?: string | null,
+  description?: string | null,
+  license?: string | null,
+  uploader?: string | null,
+  uploaded_at?: string | null,
+  status?: number,
+  status_str?: string,
+  status_reason?: string | null,
+  stage?: number,
+  stage_str?: string,
+  is_sync_completed?: boolean,
+  is_sync_failed?: boolean,
+  is_quarantined?: boolean,
+  downloads?: number,
+  tags?: Record<string, string[]>,
+  tags_immutable?: Record<string, string[]>,
+  files?: {
+    slug_perm: string,
+    filename: string,
+    size?: number | null,
+    tag?: string | null,
+    is_primary?: boolean,
+    is_downloadable?: boolean,
+    is_synchronised?: boolean,
+    downloads?: number,
+    cdn_url?: string | null,
+    signature_url?: string | null,
+    checksum_md5?: string | null,
+    checksum_sha1?: string | null,
+    checksum_sha256?: string | null,
+    checksum_sha512?: string | null
+  }[],
+  checksum_sha256?: string | null,
+  cdn_url?: string | null,
+  self_url?: string | null,
+  self_webapp_url?: string | null,
+  self_html_url?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  attempt_at: string,
+  event_at: string,
+  event_id: string,
+  trigger_id: string,
+  webhook_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+cloudsmith({
+    webhookHooks: {
+        packages: {
+            syncing: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tags Updated
+
+`packages.tagsUpdated`
+
+package.tags_updated: a package's tags changed (context holds old_tags and new_tags).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+| `context` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  slug_perm: string,
+  slug?: string,
+  identifier_perm?: string,
+  name: string | null,
+  version?: string | null,
+  format: string,
+  namespace: string,
+  repository: string,
+  filename?: string | null,
+  size?: number | null,
+  summary?: string | null,
+  description?: string | null,
+  license?: string | null,
+  uploader?: string | null,
+  uploaded_at?: string | null,
+  status?: number,
+  status_str?: string,
+  status_reason?: string | null,
+  stage?: number,
+  stage_str?: string,
+  is_sync_completed?: boolean,
+  is_sync_failed?: boolean,
+  is_quarantined?: boolean,
+  downloads?: number,
+  tags?: Record<string, string[]>,
+  tags_immutable?: Record<string, string[]>,
+  files?: {
+    slug_perm: string,
+    filename: string,
+    size?: number | null,
+    tag?: string | null,
+    is_primary?: boolean,
+    is_downloadable?: boolean,
+    is_synchronised?: boolean,
+    downloads?: number,
+    cdn_url?: string | null,
+    signature_url?: string | null,
+    checksum_md5?: string | null,
+    checksum_sha1?: string | null,
+    checksum_sha256?: string | null,
+    checksum_sha512?: string | null
+  }[],
+  checksum_sha256?: string | null,
+  cdn_url?: string | null,
+  self_url?: string | null,
+  self_webapp_url?: string | null,
+  self_html_url?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  attempt_at: string,
+  event_at: string,
+  event_id: string,
+  trigger_id: string,
+  webhook_id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```ts
+{
+  old_tags: string[] | Record<string, string[]>,
+  new_tags: string[] | Record<string, string[]>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+cloudsmith({
+    webhookHooks: {
+        packages: {
+            tagsUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Webhooks
+
+### Pinged
+
+`webhooks.pinged`
+
+ping: sent when a webhook is created, and to test an endpoint.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  message: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+  attempt_at: string,
+  event_at: string,
+  event_id: string,
+  trigger_id: string,
+  webhook_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+cloudsmith({
+    webhookHooks: {
+        webhooks: {
+            pinged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

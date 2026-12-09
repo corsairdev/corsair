@@ -1,0 +1,378 @@
+---
+title: "IP2Location.io API reference"
+sidebarTitle: "API"
+description: "API reference for IP2Location.io: every `ip2location.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Ip
+
+### lookup
+
+`ip.lookup`
+
+Look up the location, network and proxy data for an IPv4 or IPv6 address, or for the caller if no address is given. Works without an API key (1,000 lookups a day).
+
+**Risk:** `read`
+
+```ts
+await corsair.ip2location.api.ip.lookup({ ip: '8.8.8.8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | No | IPv4 or IPv6 address. Leave it out to look up the address the request comes from. |
+| `lang` | `ar \| cs \| da \| de \| en \| es \| et \| fi \| fr \| ga \| it \| ja \| ko \| ms \| nl \| pt \| ru \| sv \| tr \| vi \| zh-cn \| zh-tw` | No | Language for the continent, country, region and city names (ISO 639-1). Plus and Security plans only; other plans get error 10004. |
+
+Omit `ip` and the API looks up the address the request comes from. `lang` (Plus and Security plans only) translates the continent, country, region and city names; on other plans the API answers with error 10004. A lookup with an explicit `ip` is saved to the `lookups` table under that address, replacing the previous row for it, using the fields every plan returns; a lookup without `ip` is returned but not saved, and a failed save does not fail the lookup. Keyless calls also return a `message` field with the daily limit.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string` | Yes | The address that was looked up. |
+| `message` | `string` | No | Sent on keyless calls: the daily limit and how to get a key. Not part of the lookup data. |
+| `country_code` | `string \| null` | Yes | — |
+| `country_name` | `string \| null` | Yes | — |
+| `region_name` | `string \| null` | Yes | — |
+| `city_name` | `string \| null` | Yes | — |
+| `latitude` | `number \| null` | Yes | — |
+| `longitude` | `number \| null` | Yes | — |
+| `zip_code` | `string \| null` | Yes | — |
+| `time_zone` | `string \| null` | Yes | — |
+| `asn` | `string \| null` | Yes | — |
+| `as` | `string \| null` | Yes | — |
+| `is_proxy` | `boolean` | Yes | — |
+| `isp` | `string` | No | — |
+| `domain` | `string` | No | — |
+| `net_speed` | `string` | No | DIAL, DSL, COMP, T1 or SAT. |
+| `idd_code` | `string` | No | — |
+| `area_code` | `string` | No | — |
+| `weather_station_code` | `string` | No | — |
+| `weather_station_name` | `string` | No | — |
+| `elevation` | `number` | No | Average height above sea level in meters. |
+| `usage_type` | `string` | No | COM, ORG, GOV, MIL, EDU, LIB, CDN, ISP, MOB, DCH, SES, AIC, RSV or ISP/MOB. |
+| `mcc` | `string \| null` | No | Mobile country code, or "-". |
+| `mnc` | `string \| null` | No | Mobile network code, or "-". |
+| `mobile_brand` | `string \| null` | No | Mobile carrier brand, or "-". |
+| `address_type` | `string` | No | Anycast, Unicast, Multicast or Broadcast. |
+| `continent` | `object` | No | — |
+| `country` | `object` | No | — |
+| `region` | `object` | No | — |
+| `city` | `object` | No | — |
+| `time_zone_info` | `object` | No | — |
+| `geotargeting` | `object` | No | — |
+| `district` | `string` | No | District or county name. |
+| `as_info` | `object` | No | — |
+| `ads_category` | `string` | No | IAB Tech Lab Content Taxonomy v3.1 category code. |
+| `ads_category_name` | `string` | No | IAB category name, or "-" when unclassified. |
+| `fraud_score` | `number` | No | IP2Proxy fraud score, 0 to 99. Higher means more likely fraud. |
+| `proxy` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="continent full type">
+
+```ts
+{
+  name?: string,
+  code?: string,
+  hemisphere?: string[],
+  translation?: {
+    lang?: string | null,
+    value?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="country full type">
+
+```ts
+{
+  name?: string,
+  alpha3_code?: string,
+  numeric_code?: number | string,
+  demonym?: string,
+  flag?: string,
+  capital?: string,
+  total_area?: number,
+  population?: number,
+  currency?: {
+    code?: string,
+    name?: string,
+    symbol?: string
+  },
+  language?: {
+    code?: string,
+    name?: string
+  },
+  tld?: string,
+  translation?: {
+    lang?: string | null,
+    value?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```ts
+{
+  name?: string,
+  code?: string,
+  translation?: {
+    lang?: string | null,
+    value?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="city full type">
+
+```ts
+{
+  name?: string,
+  translation?: {
+    lang?: string | null,
+    value?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="time_zone_info full type">
+
+```ts
+{
+  olson?: string,
+  current_time?: string,
+  gmt_offset?: number,
+  is_dst?: boolean,
+  abbreviation?: string,
+  dst_start_date?: string | null,
+  dst_end_date?: string | null,
+  sunrise?: string,
+  sunset?: string
+}
+```
+</Accordion>
+
+<Accordion title="geotargeting full type">
+
+```ts
+{
+  metro?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="as_info full type">
+
+```ts
+{
+  as_number?: string,
+  as_name?: string,
+  as_domain?: string,
+  as_usage_type?: string,
+  as_cidr?: string
+}
+```
+</Accordion>
+
+<Accordion title="proxy full type">
+
+```ts
+{
+  last_seen?: number,
+  proxy_type?: string,
+  threat?: string,
+  provider?: string,
+  is_vpn?: boolean,
+  is_tor?: boolean,
+  is_data_center?: boolean,
+  is_public_proxy?: boolean,
+  is_web_proxy?: boolean,
+  is_web_crawler?: boolean,
+  is_ai_crawler?: boolean,
+  is_residential_proxy?: boolean,
+  is_consumer_privacy_network?: boolean,
+  is_enterprise_private_network?: boolean,
+  is_spammer?: boolean,
+  is_scanner?: boolean,
+  is_botnet?: boolean,
+  is_bogon?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### lookupBulk
+
+`ip.lookupBulk`
+
+Look up up to 1,000 IP addresses in one call. Needs an API key on a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.ip2location.api.ip.lookupBulk({
+	ips: ['1.1.1.1', '8.8.8.8'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ips` | `string[]` | Yes | IPv4 or IPv6 addresses, 1 to 1,000 per call. |
+
+Needs an API key on a paid plan. Send 1 to 1,000 addresses. The result is an object keyed by the address you sent; each record has the same fields as `ip.lookup` except `ip`. Addresses the API cannot parse are left out of the result, so compare the keys with what you sent. Each returned record is saved to the `lookups` table.
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+Record<string, {
+  message?: string,
+  country_code?: string | null,
+  country_name?: string | null,
+  region_name?: string | null,
+  city_name?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  zip_code?: string | null,
+  time_zone?: string | null,
+  asn?: string | null,
+  as?: string | null,
+  is_proxy?: boolean,
+  isp?: string,
+  domain?: string,
+  net_speed?: string,
+  idd_code?: string,
+  area_code?: string,
+  weather_station_code?: string,
+  weather_station_name?: string,
+  elevation?: number,
+  usage_type?: string,
+  mcc?: string | null,
+  mnc?: string | null,
+  mobile_brand?: string | null,
+  address_type?: string,
+  continent?: {
+    name?: string,
+    code?: string,
+    hemisphere?: string[],
+    translation?: {
+      lang?: string | null,
+      value?: string | null
+    }
+  },
+  country?: {
+    name?: string,
+    alpha3_code?: string,
+    numeric_code?: number | string,
+    demonym?: string,
+    flag?: string,
+    capital?: string,
+    total_area?: number,
+    population?: number,
+    currency?: {
+      code?: string,
+      name?: string,
+      symbol?: string
+    },
+    language?: {
+      code?: string,
+      name?: string
+    },
+    tld?: string,
+    translation?: {
+      lang?: string | null,
+      value?: string | null
+    }
+  },
+  region?: {
+    name?: string,
+    code?: string,
+    translation?: {
+      lang?: string | null,
+      value?: string | null
+    }
+  },
+  city?: {
+    name?: string,
+    translation?: {
+      lang?: string | null,
+      value?: string | null
+    }
+  },
+  time_zone_info?: {
+    olson?: string,
+    current_time?: string,
+    gmt_offset?: number,
+    is_dst?: boolean,
+    abbreviation?: string,
+    dst_start_date?: string | null,
+    dst_end_date?: string | null,
+    sunrise?: string,
+    sunset?: string
+  },
+  geotargeting?: {
+    metro?: string | null
+  },
+  district?: string,
+  as_info?: {
+    as_number?: string,
+    as_name?: string,
+    as_domain?: string,
+    as_usage_type?: string,
+    as_cidr?: string
+  },
+  ads_category?: string,
+  ads_category_name?: string,
+  fraud_score?: number,
+  proxy?: {
+    last_seen?: number,
+    proxy_type?: string,
+    threat?: string,
+    provider?: string,
+    is_vpn?: boolean,
+    is_tor?: boolean,
+    is_data_center?: boolean,
+    is_public_proxy?: boolean,
+    is_web_proxy?: boolean,
+    is_web_crawler?: boolean,
+    is_ai_crawler?: boolean,
+    is_residential_proxy?: boolean,
+    is_consumer_privacy_network?: boolean,
+    is_enterprise_private_network?: boolean,
+    is_spammer?: boolean,
+    is_scanner?: boolean,
+    is_botnet?: boolean,
+    is_bogon?: boolean
+  }
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

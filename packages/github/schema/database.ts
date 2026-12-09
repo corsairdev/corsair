@@ -110,6 +110,7 @@ export const GithubIssue = z.object({
 	updatedAt: z.coerce.date().nullable().optional(),
 	closedAt: z.coerce.date().nullable().optional(),
 	deletedAt: z.coerce.date().nullable().optional(),
+	pullRequest: z.unknown().optional(),
 });
 
 export const GithubPullRequest = z.object({

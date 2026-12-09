@@ -1,0 +1,292 @@
+---
+title: "Bland AI webhooks"
+sidebarTitle: "Webhooks"
+description: "Bland AI incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Bland AI plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/blandai/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `calls`
+  - `completed` (`calls.completed`)
+  - `followUp` (`calls.followUp`)
+  - `liveEvent` (`calls.liveEvent`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Calls
+
+### Completed
+
+`calls.completed`
+
+A call ended: its transcript, summary, variables, price and recording link (the shape calls.get returns). Bland may send a webhook more than once: deduplicate on `call_id` (and `event_type` or `message`). The signature shows the organization whose secret signed it sent it; read the call with calls.get to confirm it is this account's.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | — |
+| `c_id` | `string \| null` | No | — |
+| `completed` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `queue_status` | `string \| null` | No | — |
+| `to` | `string \| null` | No | — |
+| `from` | `string \| null` | No | — |
+| `inbound` | `boolean \| null` | No | — |
+| `call_length` | `number \| null` | No | — |
+| `price` | `number \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `concatenated_transcript` | `string \| null` | No | — |
+| `transcripts` | `object[] \| null` | No | — |
+| `variables` | `object \| null` | No | — |
+| `metadata` | `any` | No | — |
+| `recording_url` | `string \| null` | No | — |
+| `pathway_id` | `string \| null` | No | — |
+| `batch_id` | `string \| null` | No | — |
+| `error_message` | `string \| null` | No | — |
+| `agent_version_id` | `string \| null` | No | — |
+| `agent_dispositions` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `end_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transcripts full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="agent_dispositions full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  call_id: string,
+  c_id?: string | null,
+  completed?: boolean | null,
+  status?: string | null,
+  queue_status?: string | null,
+  to?: string | null,
+  from?: string | null,
+  inbound?: boolean | null,
+  call_length?: number | null,
+  price?: number | null,
+  summary?: string | null,
+  concatenated_transcript?: string | null,
+  transcripts?: {
+  }[] | null,
+  variables?: {
+  } | null,
+  metadata?: any,
+  recording_url?: string | null,
+  pathway_id?: string | null,
+  batch_id?: string | null,
+  error_message?: string | null,
+  agent_version_id?: string | null,
+  agent_dispositions?: {
+  }[] | null,
+  created_at?: string | null,
+  end_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+blandai({
+    webhookHooks: {
+        calls: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Follow Up
+
+`calls.followUp`
+
+A result that arrives after the call webhook: `event_type` `dispositions` (agent disposition results), `citations` (citation extraction) or `evals` (workbench scores). Bland may send a webhook more than once: deduplicate on `call_id` (and `event_type` or `message`). The signature shows the organization whose secret signed it sent it; read the call with calls.get to confirm it is this account's.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | — |
+| `event_type` | `string` | Yes | — |
+| `timestamp` | `string \| null` | No | — |
+| `agent_dispositions` | `object[] \| null` | No | — |
+| `citations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agent_dispositions full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="citations full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  call_id: string,
+  event_type: string,
+  timestamp?: string | null,
+  agent_dispositions?: {
+  }[] | null,
+  citations?: {
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+blandai({
+    webhookHooks: {
+        calls: {
+            followUp: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Live Event
+
+`calls.liveEvent`
+
+An event during a call, for the `webhook_events` the call asked for: `category` is queue, call, latency, webhook, tool or dynamic_data, `message` the log line. Bland may send a webhook more than once: deduplicate on `call_id` (and `event_type` or `message`). The signature shows the organization whose secret signed it sent it; read the call with calls.get to confirm it is this account's.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | — |
+| `category` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+| `log_level` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  call_id: string,
+  category: string,
+  message: string,
+  log_level?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+blandai({
+    webhookHooks: {
+        calls: {
+            liveEvent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

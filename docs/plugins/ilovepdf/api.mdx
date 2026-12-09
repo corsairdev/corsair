@@ -1,0 +1,1541 @@
+---
+title: "iLovePDF API reference"
+sidebarTitle: "API"
+description: "API reference for the iLovePDF plugin in Corsair: every `ilovepdf.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Files
+
+### delete
+
+`files.delete`
+
+Removes one uploaded file from a task before it is processed, by its `server_filename` from files.upload. tasks.process then runs without it; the file can't be restored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ilovepdf.api.files.delete({ server: 'api11.ilovepdf.com', task: 'g27d4mrsg3ztmnzAgm5d', server_filename: 'cd29201ebe5257c95d9843.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server` | `string` | Yes | The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted. |
+| `task` | `string` | Yes | Task ID. |
+| `server_filename` | `string` | Yes | Upload resource will tell you the assigned server filename. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | iLovePDF accepted the call; it answered with no body. |
+
+
+
+---
+
+### upload
+
+`files.upload`
+
+Uploads a file to a task, the second step after tasks.start. Send the file's content as `file`, or a public URL as `cloud_file` for iLovePDF to download. Corsair reads at most 50 MB from `file` (content, or a URL Corsair downloads itself); send a larger file as `cloud_file` or in chunks (`chunk`, `chunks`, in order, starting at 0). The answer's `server_filename` goes in tasks.process `files`.
+
+**Risk:** `write`
+
+```ts
+await corsair.ilovepdf.api.files.upload({ server: 'api11.ilovepdf.com', task: 'g27d4mrsg3ztmnzAgm5d', cloud_file: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server` | `string` | Yes | The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted. |
+| `task` | `string` | Yes | Task ID where the files must be uploaded. |
+| `file` | `string \| object \| custom` | No | The file to upload: its content (`{ base64, filename }` or a Blob). Send `file` or `cloud_file`, not both. |
+| `chunk` | `number` | No | If it is a chunk upload this number indicates the number of chunks being uploaded. Always send the chunks in order. First chunk must be 0. |
+| `chunks` | `number` | No | If it is a chunk upload this number indicates the total number of chunks for this file. |
+| `cloud_file` | `string` | No | A public URL of the file; iLovePDF downloads it itself. Send `file` or `cloud_file`, not both. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server_filename` | `string \| null` | No | The assigned server filename. Use it in the `files` array of the Process resource. |
+
+
+
+---
+
+## Signatures
+
+### create
+
+`signatures.create`
+
+This endpoint is used to create a signature request &gt; Note: Signature works in a different way than the other tools, it does have an Start and &gt; Upload, but not a Process or Download, so, before creating a Signature, the following steps &gt; must be done (please consider that all the files must be a PDF\*): &gt; &gt; 1. Call the tasks.start with the tool `sign` (tool `sign`). &gt; 2. files.upload the needed files for that signature. &gt; &gt; \* With the exception that you can upload a brand logo file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ilovepdf.api.signatures.create({
+	server: 'api11.ilovepdf.com',
+	task: 'g27d4mrsg3ztmnzAgm5d',
+	files: [{ server_filename: 'cd29201ebe5257c95d9843.pdf', filename: 'contract.pdf' }],
+	signers: [{
+		name: 'Alex Smith',
+		email: 'alex@example.com',
+		files: [{
+			server_filename: 'cd29201ebe5257c95d9843.pdf',
+			elements: [{
+				type: 'signature',
+				position: '300 -100',
+				pages: '1',
+				size: 40,
+			}],
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server` | `string` | Yes | The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted. |
+| `task` | `string` | Yes | Use the same task ID obtained when calling the tasks.start API call |
+| `files` | `object[]` | Yes | Files to be signed. The order of the array is the same order as the receivers will see it. *Maximum number allowed is 5* Each file has the following attributes: `server_filename`, `filename`. &gt; **Note:** For each element on this files attribute, one e-Signature credit will be &gt; consumed, please check the following [link](#description/credit-consumption) to see how credit &gt; consumption works. |
+| `brand_name` | `string` | No | Name of your brand. Displayed in email notifications along with `brand_logo` &gt; **Note:** It is an optional parameter that becomes mandatory when its counterpart &gt; parameter [`brand_logo`](#tag/signatures/POST/v1/signature) is also present |
+| `brand_logo` | `string` | No | Server filename of the uploaded logo file. See [`files`](#tag/signatures/POST/v1/signature). Displayed in email notifications along with `brand_name` &gt; **Note:** It is an optional parameter that becomes mandatory when its counterpart &gt; parameter [`brand_name`](#tag/signatures/POST/v1/signature) is also present |
+| `signers` | `object[]` | Yes | Receivers that participate in the signature process. Each signer has the following attributes: `name`, `email`, `phone`, `files`, `type`, `access_code`, `force_signature_type`. &gt; **Note:** Maximum allowed signers (regardless of it's role) is *50* |
+| `language` | `en-US \| es \| fr \| it \| ca \| zh-cn \| zh-tw \| ar \| ru \| de \| ja \| pt \| bg \| ko \| nl \| el \| hi \| id \| ms \| pl \| sv \| th \| tr \| uk \| vi \| zh-Hans \| zh-Hant` | No | Receivers will receive emails in the provided language. Accepted values: `en-US`, `es`, `fr`, `it`, `ca`, `zh-cn`, `zh-tw`, `ar`, `ru`, `de`, `ja`, `pt`, `bg`, `ko`, `nl`, `el`, `hi`, `id`, `ms`, `pl`, `sv`, `th`, `tr`, `uk`, `vi`, `zh-Hans`, `zh-Hant` |
+| `lock_order` | `boolean` | No | - `false` = allows receivers of `signer` type to sign in parallel. - `true` = receivers of `signer` type must sign sequentially in order. |
+| `message_signer` | `string` | No | Use this if you want to change the body of the initial email sent to the receivers. |
+| `subject_signer` | `string` | No | Use this if you want to change the subject of the initial email sent to the receivers. |
+| `uuid_visible` | `boolean` | No | **It is highly recommend to enable this, otherwise it lowers the signatures validity.** - `false` = uuid is **not** shown at the bottom of each signature. - `true` = uuid is shown at the bottom of each signature element. |
+| `expiration_days` | `number` | No | Days until the signature request will expire. (Value must be between `1` and `130`) |
+| `signer_reminders` | `boolean` | No | - `false` = No email reminders will be sent to any receivers. - `true` = Email reminders are sent periodically to receivers. See also [`signer_reminder_days_cycle`](#tag/signatures/POST/v1/signature). |
+| `signer_reminder_days_cycle` | `number` | No | It is the time period that will wait between each reminder. See also [`signer_reminders`](#tag/signatures/POST/v1/signature). |
+| `verify_enabled` | `boolean` | No | - `false` = No QR code is added on the **audit trail**. - `true` = It adds a QR code on the **audit trail** that leads you to the original documents and signed documents where you are free to download them |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```ts
+{
+  server_filename: string,
+  filename: string
+}[]
+```
+</Accordion>
+
+<Accordion title="signers full type">
+
+```ts
+{
+  name: string,
+  email: string,
+  phone?: string,
+  files: {
+    server_filename: string,
+    elements: {
+      position: string,
+      horizontal_position_adjustment?: number,
+      vertical_position_adjustment?: number,
+      pages: string,
+      content?: string,
+      size: number,
+      info?: string,
+      type?: initials | signature | name | date | text | input
+    }[]
+  }[],
+  type?: signer | validator | viewer,
+  access_code?: string,
+  force_signature_type?: all | text | sign | image
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `log` | `object[] \| null` | No | Audit trail of the request, oldest first. Only returned by **Get Signature status** with `log=1`. |
+| `completed_on` | `string \| null \| null` | No | The date when this signature request was successfully signed by all of the signers. The format is `YYYY-mm-dd MM-HH-SS`. By default, it is formatted in the timezone that it is in your user panel |
+| `created` | `string \| null` | No | The date when this signature request was created. The format is `YYYY-mm-dd MM-HH-SS`. By default, it is formatted in the timezone that it is in your user panel |
+| `email` | `string \| null` | No | Email from which the signature request was sent. It should match your user's account. |
+| `expires` | `string \| null` | No | The date when this signature request is going to expire. The format is `YYYY-mm-dd MM-HH-SS`. By default, it is formatted in the timezone that it is in your user panel |
+| `language` | `string \| null` | No | The language from which the request was sent |
+| `mode` | `string \| null` | No | - `multiple`: Default and only available mode in the API. A signature request is created by a requester and sends it to one or more receivers. &gt; **Note:** The request creator can be also a receiver - `single`: It is the type of signature where the creator is the only one signing. No other receiver participates in the process. It corresponds to the **Only me** signature mode on the website. The `create_signature` endpoint does not allow you to create this kind of signature process. |
+| `name` | `string \| null` | No | Signature request creator's name. It should match your user's account. |
+| `notes` | `string \| null \| null` | No | It contains the reasons why a signature was declined by a receiver |
+| `signer_reminder_days_cycle` | `number \| null` | No | The number of days between each email remainder. |
+| `subject_signer` | `string \| null \| null` | No | Custom subject of the initial email sent to each receiver. |
+| `message_signer` | `string \| null \| null` | No | Custom body message of the initial email sent to each receiver. |
+| `token_requester` | `string \| null` | No | It is the internal identifier of the signature. You have to use it in subsequent requests to perform actions on an already created signature request. &gt; **Note:** We encourage not to share this ID outside from your systems of your company |
+| `uuid` | `string \| null` | No | This is a public identifier of the signature. |
+| `expiring` | `boolean \| null` | No | If true, the request is about to expire: less than 2 days left when the request lifetime (from creation to expiration) is under 16 days, or less than 4 days left when it is 16 days or more. |
+| `expired` | `boolean \| null` | No | If true, the request has already expired. |
+| `files` | `object[] \| null` | No | An array of the files used on that signature. |
+| `signers` | `object[] \| null` | No | An array of the receivers of the signature request. |
+| `status` | `string \| null` | No | It can be one of the following: - `draft`: Signature request was created and is being built in order to send the emails to the receivers. - `sent`: All emails were sent to all of the receivers of the signature. - `completed`: Every receiver has finished the process and no further actions are needed. - `declined`: Either a `signer` or a `validator` rejected the signature request. - `expired`: The signature has expired. - `void`: The requester canceled the signature request process before it was completed. - `deleted`: The signature request is completed but it was deleted afterwards. |
+| `certified` | `boolean \| null` | No | It is true if the request is a Digital Signature. &gt; **Note:** All requests created through the API are Digital Signatures |
+| `verify_enabled` | `boolean \| null` | No | - `false` = No QR code is added on the audit trail. - `true` = It adds a QR code on the audit trail from where you can visualize the documents and dowload them (both the original and signed). |
+| `lock_order` | `boolean \| null` | No | - `false` = allows signers to sign in any order at any time. - `true` = if set to true, for a signer to be able to sign, it is necessary that the one that is before them sign first. Until then, it must wait. |
+| `signer_reminders` | `boolean \| null` | No | - `false` = No email reminders will be sent to any receivers. - `true` = Email reminders are sent periodically to the receivers. |
+| `uuid_visible` | `boolean \| null` | No | - `false` = UUID is not shown at the bottom of each signature element. - `true` = UUID is shown at the bottom of each signature element. |
+| `about_to_expire_reminder` | `boolean \| null` | No | — |
+| `disable_notifications` | `boolean \| null \| null` | No | — |
+| `subject_cc` | `string \| null \| null` | No | — |
+| `timezone` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="log full type">
+
+```ts
+{
+  action?: string | null,
+  action_datetime?: string | null,
+  who?: string | null,
+  signer_id?: number | null | null,
+  ip?: string | null | null,
+  browser?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```ts
+{
+  filename?: string | null,
+  pages?: number | null,
+  filesize?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signers full type">
+
+```ts
+{
+  uuid?: string | null,
+  name?: string | null,
+  email?: string | null,
+  phone?: string | null | null,
+  type?: string | null,
+  token_requester?: string | null,
+  status?: string | null,
+  access_code?: boolean | null,
+  force_signature_type?: string | null,
+  notes?: string | null | null,
+  phone_access_code?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`signatures.delete`
+
+Deletes a signature request: its status changes to `deleted` and all its files (original, signed and audit trail) are removed from our servers. It can be called at any time, also while the request is in progress. Receivers are not notified and the credits are not refunded — to cancel an in-progress request and get the credits back, use signatures.void instead. A `signature.deleted` webhook event is sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ilovepdf.api.signatures.delete({ token_requester: 'a8b3c2d1e0f9a8b7c6d5e4f3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token_requester` | `string` | Yes | The `token_requester` of the signature request, i.e. the internal identifier of the signature returned when it was created (see [Get Signature status](#tag/signatures/GET/v1/signature/requesterview/&#123;token_requester&#125;)). |
+
+
+
+**Output:** `string`
+
+
+---
+
+### downloadAudit
+
+`signatures.downloadAudit`
+
+It downloads the audit PDF file. &gt; Note: The signature request status must be `completed`. &gt; Note: Call tasks.start (tool `sign`) and send the `server` it assigned.
+
+**Risk:** `read`
+
+```ts
+await corsair.ilovepdf.api.signatures.downloadAudit({ server: 'api11.ilovepdf.com', token_requester: 'a8b3c2d1e0f9a8b7c6d5e4f3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server` | `string` | Yes | The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted. |
+| `token_requester` | `string` | Yes | The `token_requester` of the signature request, i.e. the internal identifier of the signature returned when it was created (see [Get Signature status](#tag/signatures/GET/v1/signature/requesterview/&#123;token_requester&#125;)). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### downloadOriginal
+
+`signatures.downloadOriginal`
+
+It downloads the original files. It returns a PDF file if a single file was uploaded. Otherwise a zip file with all uploaded files is returned. &gt; Note: Call tasks.start (tool `sign`) and send the `server` it assigned.
+
+**Risk:** `read`
+
+```ts
+await corsair.ilovepdf.api.signatures.downloadOriginal({ server: 'api11.ilovepdf.com', token_requester: 'a8b3c2d1e0f9a8b7c6d5e4f3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server` | `string` | Yes | The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted. |
+| `token_requester` | `string` | Yes | The `token_requester` of the signature request, i.e. the internal identifier of the signature returned when it was created (see [Get Signature status](#tag/signatures/GET/v1/signature/requesterview/&#123;token_requester&#125;)). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### downloadSigned
+
+`signatures.downloadSigned`
+
+It downloads the signed files. It returns a PDF file if a single file was uploaded. Otherwise a zip file with all uploaded files is returned. &gt; Note: If the Signature request status is different from `completed`, the call to this &gt; API will not return any files and it will yield an HTTP status code `400` &gt; Note: Call tasks.start (tool `sign`) and send the `server` it assigned.
+
+**Risk:** `read`
+
+```ts
+await corsair.ilovepdf.api.signatures.downloadSigned({ server: 'api11.ilovepdf.com', token_requester: 'a8b3c2d1e0f9a8b7c6d5e4f3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server` | `string` | Yes | The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted. |
+| `token_requester` | `string` | Yes | The `token_requester` of the signature request, i.e. the internal identifier of the signature returned when it was created (see [Get Signature status](#tag/signatures/GET/v1/signature/requesterview/&#123;token_requester&#125;)). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### extendExpiration
+
+`signatures.extendExpiration`
+
+Increase the number of days in order to prevent the request from expiring and give receivers extra time to perform remaining actions.
+
+**Risk:** `write`
+
+```ts
+await corsair.ilovepdf.api.signatures.extendExpiration({ token_requester: 'a8b3c2d1e0f9a8b7c6d5e4f3', days: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token_requester` | `string` | Yes | The `token_requester` of the signature request, i.e. the internal identifier of the signature returned when it was created (see [Get Signature status](#tag/signatures/GET/v1/signature/requesterview/&#123;token_requester&#125;)). |
+| `days` | `number` | Yes | The number of days to increase; a minimum of `1` and a maximum of `130`. The signature cannot have an expiration date bigger than 130 days from now. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `log` | `object[] \| null` | No | Audit trail of the request, oldest first. Only returned by **Get Signature status** with `log=1`. |
+| `completed_on` | `string \| null \| null` | No | The date when this signature request was successfully signed by all of the signers. The format is `YYYY-mm-dd MM-HH-SS`. By default, it is formatted in the timezone that it is in your user panel |
+| `created` | `string \| null` | No | The date when this signature request was created. The format is `YYYY-mm-dd MM-HH-SS`. By default, it is formatted in the timezone that it is in your user panel |
+| `email` | `string \| null` | No | Email from which the signature request was sent. It should match your user's account. |
+| `expires` | `string \| null` | No | The date when this signature request is going to expire. The format is `YYYY-mm-dd MM-HH-SS`. By default, it is formatted in the timezone that it is in your user panel |
+| `language` | `string \| null` | No | The language from which the request was sent |
+| `mode` | `string \| null` | No | - `multiple`: Default and only available mode in the API. A signature request is created by a requester and sends it to one or more receivers. &gt; **Note:** The request creator can be also a receiver - `single`: It is the type of signature where the creator is the only one signing. No other receiver participates in the process. It corresponds to the **Only me** signature mode on the website. The `create_signature` endpoint does not allow you to create this kind of signature process. |
+| `name` | `string \| null` | No | Signature request creator's name. It should match your user's account. |
+| `notes` | `string \| null \| null` | No | It contains the reasons why a signature was declined by a receiver |
+| `signer_reminder_days_cycle` | `number \| null` | No | The number of days between each email remainder. |
+| `subject_signer` | `string \| null \| null` | No | Custom subject of the initial email sent to each receiver. |
+| `message_signer` | `string \| null \| null` | No | Custom body message of the initial email sent to each receiver. |
+| `token_requester` | `string \| null` | No | It is the internal identifier of the signature. You have to use it in subsequent requests to perform actions on an already created signature request. &gt; **Note:** We encourage not to share this ID outside from your systems of your company |
+| `uuid` | `string \| null` | No | This is a public identifier of the signature. |
+| `expiring` | `boolean \| null` | No | If true, the request is about to expire: less than 2 days left when the request lifetime (from creation to expiration) is under 16 days, or less than 4 days left when it is 16 days or more. |
+| `expired` | `boolean \| null` | No | If true, the request has already expired. |
+| `files` | `object[] \| null` | No | An array of the files used on that signature. |
+| `signers` | `object[] \| null` | No | An array of the receivers of the signature request. |
+| `status` | `string \| null` | No | It can be one of the following: - `draft`: Signature request was created and is being built in order to send the emails to the receivers. - `sent`: All emails were sent to all of the receivers of the signature. - `completed`: Every receiver has finished the process and no further actions are needed. - `declined`: Either a `signer` or a `validator` rejected the signature request. - `expired`: The signature has expired. - `void`: The requester canceled the signature request process before it was completed. - `deleted`: The signature request is completed but it was deleted afterwards. |
+| `certified` | `boolean \| null` | No | It is true if the request is a Digital Signature. &gt; **Note:** All requests created through the API are Digital Signatures |
+| `verify_enabled` | `boolean \| null` | No | - `false` = No QR code is added on the audit trail. - `true` = It adds a QR code on the audit trail from where you can visualize the documents and dowload them (both the original and signed). |
+| `lock_order` | `boolean \| null` | No | - `false` = allows signers to sign in any order at any time. - `true` = if set to true, for a signer to be able to sign, it is necessary that the one that is before them sign first. Until then, it must wait. |
+| `signer_reminders` | `boolean \| null` | No | - `false` = No email reminders will be sent to any receivers. - `true` = Email reminders are sent periodically to the receivers. |
+| `uuid_visible` | `boolean \| null` | No | - `false` = UUID is not shown at the bottom of each signature element. - `true` = UUID is shown at the bottom of each signature element. |
+| `about_to_expire_reminder` | `boolean \| null` | No | — |
+| `disable_notifications` | `boolean \| null \| null` | No | — |
+| `subject_cc` | `string \| null \| null` | No | — |
+| `timezone` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="log full type">
+
+```ts
+{
+  action?: string | null,
+  action_datetime?: string | null,
+  who?: string | null,
+  signer_id?: number | null | null,
+  ip?: string | null | null,
+  browser?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```ts
+{
+  filename?: string | null,
+  pages?: number | null,
+  filesize?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signers full type">
+
+```ts
+{
+  uuid?: string | null,
+  name?: string | null,
+  email?: string | null,
+  phone?: string | null | null,
+  type?: string | null,
+  token_requester?: string | null,
+  status?: string | null,
+  access_code?: boolean | null,
+  force_signature_type?: string | null,
+  notes?: string | null | null,
+  phone_access_code?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### fixReceiverEmail
+
+`signatures.fixReceiverEmail`
+
+Use this endpoint to correct the receiver's email address in the event that the email was not delivered to a valid email address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ilovepdf.api.signatures.fixReceiverEmail({ receiver_token_requester: 'a8b3c2d1e0f9a8b7c6d5e4f3', email: 'alex.smith@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receiver_token_requester` | `string` | Yes | The `token_requester` of the receiver, i.e. the internal identifier of the receiver (see [Get Receiver info](#tag/signature-receivers/GET/v1/signature/receiver/info/&#123;receiver_token_requester&#125;)). |
+| `email` | `string` | Yes | New valid email for the receiver |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | This is a public identifier of the signature. |
+| `name` | `string \| null` | No | Name of the receiver. |
+| `email` | `string \| null` | No | Email of the receiver. |
+| `phone` | `string \| null \| null` | No | Phone of the receiver |
+| `type` | `string \| null` | No | - `signer`: The signer is a receiver type that can reject or sign a document. - `validator`: The validator is a receiver type that has ability to validate a document. This receiver type is commonly used to either validate the content of a document or the signing process once it is completed. The validator can validate or reject a document. - `witness`: The witness is a receiver type that receives a copy of the original document and the completely signed one as well. This type is used if someone must only receive and view the document but they don't need to take any action on it. |
+| `token_requester` | `string \| null` | No | It is the internal identifier of the receiver &gt; **Note:** We encourage not to share this ID outside from your systems of your company |
+| `status` | `string \| null` | No | - `waiting`: The receiver is waiting to receive the initial email. - `sent`: The initial email has been successfully sent to the receiver's email provider. - `viewed`: The receiver has viewed the documents - `signed`: The signer has signed the documents. - `declined`: The signer declined the request. - `validated`: The validator has successfully validated the request. - `nonvalidated`: The validator has rejected the request. - `error`: There was an error and further investigation on our side. |
+| `access_code` | `boolean \| null` | No | `true` if the receiver must provide an access code in order to view the document(s). `false` otherwise. |
+| `force_signature_type` | `string \| null` | No | - `all` : The signer can choose the preferred signature adoption. - `text` : The signer must sign with a pre-defined font. - `sign` : The signer must sign drawning a signature. - `image` : The signer must sign by uploading a signature. |
+| `notes` | `string \| null \| null` | No | Reject reason if `signer` or `validator` rejected the request. |
+| `phone_access_code` | `boolean \| null` | No | — |
+
+
+
+---
+
+### fixSignerPhone
+
+`signatures.fixSignerPhone`
+
+Use this endpoint to correct the signers's mobile number in the event that the SMS was not delivered to a valid mobile number. &gt; Note: Only applicable to receivers of type `signer`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ilovepdf.api.signatures.fixSignerPhone({ signer_token_requester: 'a8b3c2d1e0f9a8b7c6d5e4f3', phone: '34666666666' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signer_token_requester` | `string` | Yes | The `token_requester` of the receiver (of type `signer`), see [Get Receiver info](#tag/signature-receivers/GET/v1/signature/receiver/info/&#123;receiver_token_requester&#125;). |
+| `phone` | `string` | Yes | New valid mobile number for the signer. It must contain **only numbers**. Any other characters are not allowed. It is mandatory to specify the **international prefix** followed by the phone number. Several examples: - For +34 737 105 892 (Spain), the number sent to the API should be `34737105892` - For +64 (026) 2511-398 (New Zealand), the number sent to the API should be `640262511398` - For +44 077 8019 6390 (United Kingdom), the number sent to the API should be `4407780196390` - For +1 (379) 254-8609 (United States), the number sent to the API should be `13792548609` - For +55 955 730 5718 (Brazil), the number sent to the API should be `559557305718` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | This is a public identifier of the signature. |
+| `name` | `string \| null` | No | Name of the receiver. |
+| `email` | `string \| null` | No | Email of the receiver. |
+| `phone` | `string \| null \| null` | No | Phone of the receiver |
+| `type` | `string \| null` | No | - `signer`: The signer is a receiver type that can reject or sign a document. - `validator`: The validator is a receiver type that has ability to validate a document. This receiver type is commonly used to either validate the content of a document or the signing process once it is completed. The validator can validate or reject a document. - `witness`: The witness is a receiver type that receives a copy of the original document and the completely signed one as well. This type is used if someone must only receive and view the document but they don't need to take any action on it. |
+| `token_requester` | `string \| null` | No | It is the internal identifier of the receiver &gt; **Note:** We encourage not to share this ID outside from your systems of your company |
+| `status` | `string \| null` | No | - `waiting`: The receiver is waiting to receive the initial email. - `sent`: The initial email has been successfully sent to the receiver's email provider. - `viewed`: The receiver has viewed the documents - `signed`: The signer has signed the documents. - `declined`: The signer declined the request. - `validated`: The validator has successfully validated the request. - `nonvalidated`: The validator has rejected the request. - `error`: There was an error and further investigation on our side. |
+| `access_code` | `boolean \| null` | No | `true` if the receiver must provide an access code in order to view the document(s). `false` otherwise. |
+| `force_signature_type` | `string \| null` | No | - `all` : The signer can choose the preferred signature adoption. - `text` : The signer must sign with a pre-defined font. - `sign` : The signer must sign drawning a signature. - `image` : The signer must sign by uploading a signature. |
+| `notes` | `string \| null \| null` | No | Reject reason if `signer` or `validator` rejected the request. |
+| `phone_access_code` | `boolean \| null` | No | — |
+
+
+
+---
+
+### get
+
+`signatures.get`
+
+Returns a signature request: its status (`draft`, `sent`, `completed`, `void`, `declined`, `expired`), files, settings and receivers. The same object signature webhooks carry.
+
+**Risk:** `read`
+
+```ts
+await corsair.ilovepdf.api.signatures.get({ token_requester: 'a8b3c2d1e0f9a8b7c6d5e4f3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token_requester` | `string` | Yes | The `token_requester` of the signature request, i.e. the internal identifier of the signature returned when it was created (see [Get Signature status](#tag/signatures/GET/v1/signature/requesterview/&#123;token_requester&#125;)). |
+| `log` | `1` | No | Send `log=1` to include the `log` attribute: the audit trail of the request (emails sent, opened and failed, documents viewed, SMS codes, signatures, voiding...). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `log` | `object[] \| null` | No | Audit trail of the request, oldest first. Only returned by **Get Signature status** with `log=1`. |
+| `completed_on` | `string \| null \| null` | No | The date when this signature request was successfully signed by all of the signers. The format is `YYYY-mm-dd MM-HH-SS`. By default, it is formatted in the timezone that it is in your user panel |
+| `created` | `string \| null` | No | The date when this signature request was created. The format is `YYYY-mm-dd MM-HH-SS`. By default, it is formatted in the timezone that it is in your user panel |
+| `email` | `string \| null` | No | Email from which the signature request was sent. It should match your user's account. |
+| `expires` | `string \| null` | No | The date when this signature request is going to expire. The format is `YYYY-mm-dd MM-HH-SS`. By default, it is formatted in the timezone that it is in your user panel |
+| `language` | `string \| null` | No | The language from which the request was sent |
+| `mode` | `string \| null` | No | - `multiple`: Default and only available mode in the API. A signature request is created by a requester and sends it to one or more receivers. &gt; **Note:** The request creator can be also a receiver - `single`: It is the type of signature where the creator is the only one signing. No other receiver participates in the process. It corresponds to the **Only me** signature mode on the website. The `create_signature` endpoint does not allow you to create this kind of signature process. |
+| `name` | `string \| null` | No | Signature request creator's name. It should match your user's account. |
+| `notes` | `string \| null \| null` | No | It contains the reasons why a signature was declined by a receiver |
+| `signer_reminder_days_cycle` | `number \| null` | No | The number of days between each email remainder. |
+| `subject_signer` | `string \| null \| null` | No | Custom subject of the initial email sent to each receiver. |
+| `message_signer` | `string \| null \| null` | No | Custom body message of the initial email sent to each receiver. |
+| `token_requester` | `string \| null` | No | It is the internal identifier of the signature. You have to use it in subsequent requests to perform actions on an already created signature request. &gt; **Note:** We encourage not to share this ID outside from your systems of your company |
+| `uuid` | `string \| null` | No | This is a public identifier of the signature. |
+| `expiring` | `boolean \| null` | No | If true, the request is about to expire: less than 2 days left when the request lifetime (from creation to expiration) is under 16 days, or less than 4 days left when it is 16 days or more. |
+| `expired` | `boolean \| null` | No | If true, the request has already expired. |
+| `files` | `object[] \| null` | No | An array of the files used on that signature. |
+| `signers` | `object[] \| null` | No | An array of the receivers of the signature request. |
+| `status` | `string \| null` | No | It can be one of the following: - `draft`: Signature request was created and is being built in order to send the emails to the receivers. - `sent`: All emails were sent to all of the receivers of the signature. - `completed`: Every receiver has finished the process and no further actions are needed. - `declined`: Either a `signer` or a `validator` rejected the signature request. - `expired`: The signature has expired. - `void`: The requester canceled the signature request process before it was completed. - `deleted`: The signature request is completed but it was deleted afterwards. |
+| `certified` | `boolean \| null` | No | It is true if the request is a Digital Signature. &gt; **Note:** All requests created through the API are Digital Signatures |
+| `verify_enabled` | `boolean \| null` | No | - `false` = No QR code is added on the audit trail. - `true` = It adds a QR code on the audit trail from where you can visualize the documents and dowload them (both the original and signed). |
+| `lock_order` | `boolean \| null` | No | - `false` = allows signers to sign in any order at any time. - `true` = if set to true, for a signer to be able to sign, it is necessary that the one that is before them sign first. Until then, it must wait. |
+| `signer_reminders` | `boolean \| null` | No | - `false` = No email reminders will be sent to any receivers. - `true` = Email reminders are sent periodically to the receivers. |
+| `uuid_visible` | `boolean \| null` | No | - `false` = UUID is not shown at the bottom of each signature element. - `true` = UUID is shown at the bottom of each signature element. |
+| `about_to_expire_reminder` | `boolean \| null` | No | — |
+| `disable_notifications` | `boolean \| null \| null` | No | — |
+| `subject_cc` | `string \| null \| null` | No | — |
+| `timezone` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="log full type">
+
+```ts
+{
+  action?: string | null,
+  action_datetime?: string | null,
+  who?: string | null,
+  signer_id?: number | null | null,
+  ip?: string | null | null,
+  browser?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```ts
+{
+  filename?: string | null,
+  pages?: number | null,
+  filesize?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signers full type">
+
+```ts
+{
+  uuid?: string | null,
+  name?: string | null,
+  email?: string | null,
+  phone?: string | null | null,
+  type?: string | null,
+  token_requester?: string | null,
+  status?: string | null,
+  access_code?: boolean | null,
+  force_signature_type?: string | null,
+  notes?: string | null | null,
+  phone_access_code?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getReceiver
+
+`signatures.getReceiver`
+
+Returns one receiver of a signature request (a signer, validator or witness): name, email, phone, type, status and whether it needs an email or phone fix. `receiver_token_requester` is the receiver's `token_requester` from signatures.get; iLovePDF asks that it isn't shared outside your systems.
+
+**Risk:** `read`
+
+```ts
+await corsair.ilovepdf.api.signatures.getReceiver({ receiver_token_requester: 'a8b3c2d1e0f9a8b7c6d5e4f3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receiver_token_requester` | `string` | Yes | The `token_requester` of the receiver, i.e. the internal identifier of the receiver (see [Get Receiver info](#tag/signature-receivers/GET/v1/signature/receiver/info/&#123;receiver_token_requester&#125;)). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | This is a public identifier of the signature. |
+| `name` | `string \| null` | No | Name of the receiver. |
+| `email` | `string \| null` | No | Email of the receiver. |
+| `phone` | `string \| null \| null` | No | Phone of the receiver |
+| `type` | `string \| null` | No | - `signer`: The signer is a receiver type that can reject or sign a document. - `validator`: The validator is a receiver type that has ability to validate a document. This receiver type is commonly used to either validate the content of a document or the signing process once it is completed. The validator can validate or reject a document. - `witness`: The witness is a receiver type that receives a copy of the original document and the completely signed one as well. This type is used if someone must only receive and view the document but they don't need to take any action on it. |
+| `token_requester` | `string \| null` | No | It is the internal identifier of the receiver &gt; **Note:** We encourage not to share this ID outside from your systems of your company |
+| `status` | `string \| null` | No | - `waiting`: The receiver is waiting to receive the initial email. - `sent`: The initial email has been successfully sent to the receiver's email provider. - `viewed`: The receiver has viewed the documents - `signed`: The signer has signed the documents. - `declined`: The signer declined the request. - `validated`: The validator has successfully validated the request. - `nonvalidated`: The validator has rejected the request. - `error`: There was an error and further investigation on our side. |
+| `access_code` | `boolean \| null` | No | `true` if the receiver must provide an access code in order to view the document(s). `false` otherwise. |
+| `force_signature_type` | `string \| null` | No | - `all` : The signer can choose the preferred signature adoption. - `text` : The signer must sign with a pre-defined font. - `sign` : The signer must sign drawning a signature. - `image` : The signer must sign by uploading a signature. |
+| `notes` | `string \| null \| null` | No | Reject reason if `signer` or `validator` rejected the request. |
+| `phone_access_code` | `boolean \| null` | No | — |
+
+
+
+---
+
+### list
+
+`signatures.list`
+
+Lists the project's signature requests, `per-page` at a time (1 to 100, default 20) from `page` 0. They come oldest first by default (`sort_field` `created`, `sort_direction` `asc`); pass `sort_direction: 'desc'` for the newest first. `text` searches file names and receiver names and emails; `status` filters by one or more statuses. The answer headers carry the totals, which this operation doesn't return, so read pages until one comes back short.
+
+**Risk:** `read`
+
+```ts
+await corsair.ilovepdf.api.signatures.list({ page: 0, 'per-page': 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Lookup page |
+| `per-page` | `number` | No | Paginator size Accepted values are in the range `[1, 100]` |
+| `text` | `string` | No | Search text. Matches file names, receiver names and receiver emails (partial match). |
+| `status` | `string` | No | Comma-separated list of statuses to filter by, e.g. `sent,expiring`. Accepted values: `draft`, `sent` (sent and not about to expire), `completed`, `void`, `declined`, `expired`, `deleted`, plus: - `expiring`: active requests about to expire (see `expiring` in the Signature request object). - `action_required`: requests with a receiver whose email couldn't be delivered (needs an email fix). Unknown values are ignored. |
+| `sort_field` | `created \| filename` | No | Field to sort by. |
+| `sort_direction` | `asc \| desc` | No | Sort direction. |
+| `created_more_than` | `string` | No | Only requests created on or after this date (`YYYY-MM-DD`). Invalid dates are ignored. |
+| `created_less_than` | `string` | No | Only requests created on or before this date (`YYYY-MM-DD`). Invalid dates are ignored. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  log?: {
+    action?: string | null,
+    action_datetime?: string | null,
+    who?: string | null,
+    signer_id?: number | null | null,
+    ip?: string | null | null,
+    browser?: string | null | null
+  }[] | null,
+  completed_on?: string | null | null,
+  created?: string | null,
+  email?: string | null,
+  expires?: string | null,
+  language?: string | null,
+  mode?: string | null,
+  name?: string | null,
+  notes?: string | null | null,
+  signer_reminder_days_cycle?: number | null,
+  subject_signer?: string | null | null,
+  message_signer?: string | null | null,
+  token_requester?: string | null,
+  uuid?: string | null,
+  expiring?: boolean | null,
+  expired?: boolean | null,
+  files?: {
+    filename?: string | null,
+    pages?: number | null,
+    filesize?: number | null
+  }[] | null,
+  signers?: {
+    uuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    phone?: string | null | null,
+    type?: string | null,
+    token_requester?: string | null,
+    status?: string | null,
+    access_code?: boolean | null,
+    force_signature_type?: string | null,
+    notes?: string | null | null,
+    phone_access_code?: boolean | null
+  }[] | null,
+  status?: string | null,
+  certified?: boolean | null,
+  verify_enabled?: boolean | null,
+  lock_order?: boolean | null,
+  signer_reminders?: boolean | null,
+  uuid_visible?: boolean | null,
+  about_to_expire_reminder?: boolean | null,
+  disable_notifications?: boolean | null | null,
+  subject_cc?: string | null | null,
+  timezone?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### sendReminders
+
+`signatures.sendReminders`
+
+When this endpoint is called, sends an email reminder to the receivers that did not finished its action. It is only available if the following conditions are met: - The signature status is `sent` - Signature mode is `multiple`. If you created the signature request from the API, then this value is always set to `multiple` &gt; Note: There is a daily limit of 2 calls Reminders are only sent to signers and validators that haven't finished their action yet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ilovepdf.api.signatures.sendReminders({ token_requester: 'a8b3c2d1e0f9a8b7c6d5e4f3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token_requester` | `string` | Yes | The `token_requester` of the signature request, i.e. the internal identifier of the signature returned when it was created (see [Get Signature status](#tag/signatures/GET/v1/signature/requesterview/&#123;token_requester&#125;)). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remindersSend` | `number \| null` | No | Number of receivers that received a reminder email. |
+
+
+
+---
+
+### void
+
+`signatures.void`
+
+It voids a signature that it is currently in progress. Once voided, it will not be accessible for any receiver of the request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ilovepdf.api.signatures.void({ token_requester: 'a8b3c2d1e0f9a8b7c6d5e4f3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token_requester` | `string` | Yes | The `token_requester` of the signature request, i.e. the internal identifier of the signature returned when it was created (see [Get Signature status](#tag/signatures/GET/v1/signature/requesterview/&#123;token_requester&#125;)). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `log` | `object[] \| null` | No | Audit trail of the request, oldest first. Only returned by **Get Signature status** with `log=1`. |
+| `completed_on` | `string \| null \| null` | No | The date when this signature request was successfully signed by all of the signers. The format is `YYYY-mm-dd MM-HH-SS`. By default, it is formatted in the timezone that it is in your user panel |
+| `created` | `string \| null` | No | The date when this signature request was created. The format is `YYYY-mm-dd MM-HH-SS`. By default, it is formatted in the timezone that it is in your user panel |
+| `email` | `string \| null` | No | Email from which the signature request was sent. It should match your user's account. |
+| `expires` | `string \| null` | No | The date when this signature request is going to expire. The format is `YYYY-mm-dd MM-HH-SS`. By default, it is formatted in the timezone that it is in your user panel |
+| `language` | `string \| null` | No | The language from which the request was sent |
+| `mode` | `string \| null` | No | - `multiple`: Default and only available mode in the API. A signature request is created by a requester and sends it to one or more receivers. &gt; **Note:** The request creator can be also a receiver - `single`: It is the type of signature where the creator is the only one signing. No other receiver participates in the process. It corresponds to the **Only me** signature mode on the website. The `create_signature` endpoint does not allow you to create this kind of signature process. |
+| `name` | `string \| null` | No | Signature request creator's name. It should match your user's account. |
+| `notes` | `string \| null \| null` | No | It contains the reasons why a signature was declined by a receiver |
+| `signer_reminder_days_cycle` | `number \| null` | No | The number of days between each email remainder. |
+| `subject_signer` | `string \| null \| null` | No | Custom subject of the initial email sent to each receiver. |
+| `message_signer` | `string \| null \| null` | No | Custom body message of the initial email sent to each receiver. |
+| `token_requester` | `string \| null` | No | It is the internal identifier of the signature. You have to use it in subsequent requests to perform actions on an already created signature request. &gt; **Note:** We encourage not to share this ID outside from your systems of your company |
+| `uuid` | `string \| null` | No | This is a public identifier of the signature. |
+| `expiring` | `boolean \| null` | No | If true, the request is about to expire: less than 2 days left when the request lifetime (from creation to expiration) is under 16 days, or less than 4 days left when it is 16 days or more. |
+| `expired` | `boolean \| null` | No | If true, the request has already expired. |
+| `files` | `object[] \| null` | No | An array of the files used on that signature. |
+| `signers` | `object[] \| null` | No | An array of the receivers of the signature request. |
+| `status` | `string \| null` | No | It can be one of the following: - `draft`: Signature request was created and is being built in order to send the emails to the receivers. - `sent`: All emails were sent to all of the receivers of the signature. - `completed`: Every receiver has finished the process and no further actions are needed. - `declined`: Either a `signer` or a `validator` rejected the signature request. - `expired`: The signature has expired. - `void`: The requester canceled the signature request process before it was completed. - `deleted`: The signature request is completed but it was deleted afterwards. |
+| `certified` | `boolean \| null` | No | It is true if the request is a Digital Signature. &gt; **Note:** All requests created through the API are Digital Signatures |
+| `verify_enabled` | `boolean \| null` | No | - `false` = No QR code is added on the audit trail. - `true` = It adds a QR code on the audit trail from where you can visualize the documents and dowload them (both the original and signed). |
+| `lock_order` | `boolean \| null` | No | - `false` = allows signers to sign in any order at any time. - `true` = if set to true, for a signer to be able to sign, it is necessary that the one that is before them sign first. Until then, it must wait. |
+| `signer_reminders` | `boolean \| null` | No | - `false` = No email reminders will be sent to any receivers. - `true` = Email reminders are sent periodically to the receivers. |
+| `uuid_visible` | `boolean \| null` | No | - `false` = UUID is not shown at the bottom of each signature element. - `true` = UUID is shown at the bottom of each signature element. |
+| `about_to_expire_reminder` | `boolean \| null` | No | — |
+| `disable_notifications` | `boolean \| null \| null` | No | — |
+| `subject_cc` | `string \| null \| null` | No | — |
+| `timezone` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="log full type">
+
+```ts
+{
+  action?: string | null,
+  action_datetime?: string | null,
+  who?: string | null,
+  signer_id?: number | null | null,
+  ip?: string | null | null,
+  browser?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```ts
+{
+  filename?: string | null,
+  pages?: number | null,
+  filesize?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="signers full type">
+
+```ts
+{
+  uuid?: string | null,
+  name?: string | null,
+  email?: string | null,
+  phone?: string | null | null,
+  type?: string | null,
+  token_requester?: string | null,
+  status?: string | null,
+  access_code?: boolean | null,
+  force_signature_type?: string | null,
+  notes?: string | null | null,
+  phone_access_code?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tasks
+
+### connect
+
+`tasks.connect`
+
+Starts a task with another tool on the results of a finished task, so the files don't have to be uploaded again. The answer has the new `task` and `files`, a map from each `server_filename` to its `filename` (not a list): turn its entries into tasks.process `files` (`[{ server_filename, filename }]`). The new task then works like any other: add or remove files, then process it.
+
+**Risk:** `write`
+
+```ts
+await corsair.ilovepdf.api.tasks.connect({ server: 'api11.ilovepdf.com', task: 'g27d4mrsg3ztmnzAgm5d', tool: 'watermark' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server` | `string` | Yes | The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted. |
+| `task` | `string` | Yes | The parent task id. |
+| `tool` | `string` | Yes | The tool for the next task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `string \| null` | No | The new task ID. |
+| `files` | `Record<string, string> \| null` | No | The files, where the key is the `server_filename` and `filename` is the value. You will need this information for the process step. |
+
+
+
+---
+
+### delete
+
+`tasks.delete`
+
+All tasks and their related files are deleted after two hours of being processed. However, if you need to delete the task and all related files immediately, you can do so by sending a DELETE request to tasks.delete. When deleting a task, you'll get the `TaskDeleted` status in the response, but if the previous status was `TaskWaiting` the response will contain a `UploadDeleted`. If called again, it will throw the error `TaskNotFound` in the following requests.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ilovepdf.api.tasks.delete({ server: 'api11.ilovepdf.com', task: 'g27d4mrsg3ztmnzAgm5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server` | `string` | Yes | The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted. |
+| `task` | `string` | Yes | Task ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | \| Status \| Meaning \| \|---\|---\| \| **TaskWaiting** \| Files for the task have been uploaded but processing order has not been received yet \| \| **TaskProcessing** \| The task is currently processing files. \| \| **TaskSuccess** \| The task has already been processed successfully. \| \| **TaskSuccessWithWarnings** \| The task has already been processed successfully with warnings. \| \| **TaskError** \| The task has been processed unsuccessfully. \| \| **TaskDeleted** \| The task has already been deleted. \| \| **TaskNotFound** \| Task not found. \| |
+| `upload_status` | `string \| null` | No | Returned instead of the task when the previous status was `TaskWaiting`. |
+
+
+
+---
+
+### download
+
+`tasks.download`
+
+Download the output files for the given task. If there is only one output file, it is served directly. If there is more than one file, they are served in a compressed ZIP folder. If there is more than one processed file, there will be multiple output files for every processed file. The ZIP will contain a folder for every processed file.
+
+**Risk:** `read`
+
+```ts
+await corsair.ilovepdf.api.tasks.download({ server: 'api11.ilovepdf.com', task: 'g27d4mrsg3ztmnzAgm5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server` | `string` | Yes | The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted. |
+| `task` | `string` | Yes | Task ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### get
+
+`tasks.get`
+
+Send periodic GET calls to tasks.get to know the status of that task and if it has been completed (for example when the Process request was sent with `webhook` equal to *empty string*).
+
+**Risk:** `read`
+
+```ts
+await corsair.ilovepdf.api.tasks.get({ server: 'api11.ilovepdf.com', task: 'g27d4mrsg3ztmnzAgm5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server` | `string` | Yes | The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted. |
+| `task` | `string` | Yes | Task ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | \| Status \| Meaning \| \|---\|---\| \| **TaskWaiting** \| Files for the task have been uploaded but processing order has not been received yet \| \| **TaskProcessing** \| The task is currently processing files. \| \| **TaskSuccess** \| The task has already been processed successfully. \| \| **TaskSuccessWithWarnings** \| The task has already been processed successfully with warnings. \| \| **TaskError** \| The task has been processed unsuccessfully. \| \| **TaskDeleted** \| The task has already been deleted. \| \| **TaskNotFound** \| Task not found. \| |
+
+
+
+---
+
+### getDownloadFilename
+
+`tasks.getDownloadFilename`
+
+Returns the name of the file that tasks.download will serve for the task (the output file, or the ZIP name when there are several), so you can name the file before downloading it.
+
+**Risk:** `read`
+
+```ts
+await corsair.ilovepdf.api.tasks.getDownloadFilename({ server: 'api11.ilovepdf.com', task: 'g27d4mrsg3ztmnzAgm5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server` | `string` | Yes | The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted. |
+| `task` | `string` | Yes | Task ID. |
+
+
+
+**Output:** `string`
+
+
+---
+
+### list
+
+`tasks.list`
+
+The /task resource gives information about processed tasks and the metadata related of their uploaded and result files. iLovePDF asks for the project secret key in the body of this call; Corsair sends the stored one, so the input has only the filters. When no task matches, iLovePDF answers with the plain string "Sorry, no tasks to show." and Corsair returns an empty list.
+
+**Risk:** `read`
+
+```ts
+await corsair.ilovepdf.api.tasks.list({ tool: 'compress', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Results are offered paginated in 50 results per page. |
+| `tool` | `string` | No | Filter tasks by tool. |
+| `status` | `TaskWaiting \| TaskProcessing \| TaskSuccess \| TaskSuccessWithWarnings \| TaskError \| TaskDeleted \| TaskNotFound` | No | Filter tasks by task status type. Accepted values: `TaskProcessing`, `TaskSuccess`, `TaskSuccessWithWarnings`, `TaskError`, `TaskDeleted`. Tasks waiting to be processed (`TaskWaiting`) can't be used as a filter: the request fails with `400` "Invalid status name". On 2026-12-08 iLovePDF answered every `status` filter with a 500 ServerError (a valid status too, and in a JSON or a form body alike); filter by `tool` and read each task's `status` instead. |
+| `custom_int` | `number` | No | Filter tasks by [custom_int](#shared-objects/ProcessBase) (the `custom_int` Process parameter). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### process
+
+`tasks.process`
+
+Once the files are uploaded for the Task, this resource initiates the processing of all files. In the request, you must specify which files you want to process from the uploaded ones in Step 2 (Upload). This means that you can request to process fewer files than the uploaded ones. If some files have an error while processing, you can check their status in the table of File Status Types (`FileStatus`). If the error is WrongPassword the response will throw a 400 error. However, the Task Status would be kept as TaskWaiting so you can try to resend the request to process files using the required passwords. When sending the request, you need to wait until the process is finished. However, if you don't want to wait, you can use the `webhook` parameter. The request body is made of the common parameters (`ProcessBase`) plus the extra parameters of the selected `tool`. ## File status types | Status | Meaning | |---|---| | FileSuccess | This file has been processed successfully. | | FileWaiting | This file is waiting to be processed. | | WrongPassword | This file has not been processed because needed a password and was not provided or incorrect. | | TimeOut | This file has not been processed correctly because it took more than your time limit to process it. | | ServerFileNotFound | This file has not been processed because has not been found in the server. | | DamagedFile | This file has not been processed because it was damaged or we were unable to read it. | | NoImages | This file has not been processed because we couldn't find any images to extract. Maybe there are vectors? | | NoImagesPagesConverted | PDF to JPG in `extract` mode: no images to extract, so the pages were converted to images instead. The file is processed and the task includes this warning. | | OutOfRange | This file has not been processed because some of the ranges do not match the number of pages. | | NonConformant | PDF file validation has not passed against PDF/A conformance provided. | | UnknownError | Unknown Error. |.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ilovepdf.api.tasks.process({
+	server: 'api11.ilovepdf.com',
+	task: 'g27d4mrsg3ztmnzAgm5d',
+	tool: 'compress',
+	files: [{ server_filename: 'cd29201ebe5257c95d9843.pdf', filename: 'document.pdf' }],
+	compression_level: 'recommended',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server` | `string` | Yes | The task server that tasks.start assigned (`server` in its answer), such as `api11.ilovepdf.com` or `api29.iloveimg.com`. Every call for the task goes to that server; only iLovePDF and iLoveIMG API hosts are accepted. |
+| `task` | `string` | Yes | Task ID to be processed. |
+| `tool` | `merge \| split \| splitsmart \| compress \| pdfocr \| pdfjpg \| imagepdf \| unlock \| pagenumber \| watermark \| officepdf \| repair \| rotate \| protect \| pdfa \| validatepdfa \| htmlpdf \| extract \| editpdf \| summarize \| pdfmarkdown \| formsdetect \| translate \| organize \| resizeimage \| cropimage \| compressimage \| upscaleimage \| removebackgroundimage \| convertimage \| watermarkimage \| repairimage \| rotateimage \| htmlimage \| blurfaceimage` | Yes | — |
+| `files` | `object[]` | Yes | Files to process. The order of the array will be the order that files will be processed. The files has the following attributes: `server_filename`, `filename`, `rotate`, `password`. |
+| `meta` | `Record<string, string>` | No | Optional PDF metadata information which can be inserted or modified. Type: `object<{[key: string]: string}>`. Keys iLovePDF names: `Title` (The title of the document); `Author` (The name of the person who created the document); `Subject` (The subject of the document); `Keywords` (Keywords associated with the document); `Creator` (If the document was converted to PDF from another format, the name of the application that created the original document from which it was converted); `Producer` (If the document was converted to PDF from another format, the name of the application that converted it to PDF); `CreationDate` (The date and time the document was created, in human-readable form); `ModDate` (The date and time the document was most recently modified, in human-readable form); `Trapped` (A name object indicating whether the document has been modified to include trapping information. Values `true`, `false` or `unknown`). Any other key is a custom string entry. |
+| `ignore_errors` | `boolean` | No | Force process although some of the files are damaged or throw an error. If damaged/error files are equal to total files to process, this value does not take effect. On successful response, all files with errors will be listed as warnings. Values: `true`, `false`. |
+| `ignore_password` | `boolean` | No | Force process although some of the files require a password. If files that require a password are equal to total files to process, this value does not take effect. Values: `true`, `false`. |
+| `output_filename` | `string` | No | `{date}`=current date, `{n}`=file number, `{filename}`=original filename, `{tool}`=the current processing action. **Example:** `file_{n}_{date}`. |
+| `packaged_filename` | `string` | No | If there are more than one output files, they will be compressed into a ZIP file. Specify the filename of the compressed file. `{date}`=current date, `{n}`=file number, `{filename}`=original filename, `{tool}`=the current processing action. **Example:** `file_{n}_{date}`. |
+| `try_pdf_repair` | `boolean` | No | When a PDF file fails to be processed, we try to repair it automatically. |
+| `custom_int` | `number` | No | Use this parameter to store integers as you wish. You can use it to filter your tasks in the GET **/task** resource. |
+| `custom_string` | `string` | No | Use this parameter to store integers as you wish. You can use it to filter your tasks in the GET **/task** resource. |
+| `webhook` | `string` | No | Callback URL. If you don't want to maintain the connection open until the task processing is finished, send webhook equal and a valid URL. The API will close the connection immediately and will POST all the /task resource information to the URL provided. Optionally this parameter can be equal to *empty string*. When is equal to *empty string*, the behaviour will be the same but no callback will be sent, this is useful if you don't want to wait the process to end or receive callbacks giving you the freedom of send periodic GET calls to tasks.get to know the status of that task and if it has been completed. &gt; **Note:** For security reasons, you need to register the webhook endpoint in your &gt; [dashboard](https://www.iloveapi.com/user/webhooks). |
+| `split_mode` | `ranges \| fixed_range \| remove_pages \| filesize` | No | Accepted values: - `ranges`: define different ranges of pages, `{ranges}` parameter is required. - `fixed_range`: define a fixed range of pages to split the PDF., `{fixed_range}` parameter is required. - `remove_pages`: remove pages from a PDF, `{remove_pages}` parameter is required. - `filesize`: split pdf in multiples pdf files with a maximum filesize per page range, `{filesize}` parameter is required. Used by `split`. |
+| `ranges` | `string` | No | Page ranges to split the files. Every range will be saved as a different PDF file. **Example format:** `1,5,10-14` Required if `split_mode` is `ranges`. Used by `split`. |
+| `fixed_range` | `number` | No | Page ranges to split the files. Every range will be saved as a different PDF file. Required if `split_mode` is `fixed_range`. Used by `split`. |
+| `remove_pages` | `string` | No | Pages to remove from a PDF. Accepted format: `1,4,8-12,16`. Required if `split_mode` is `remove_pages`. Used by `split`. |
+| `merge_after` | `boolean \| boolean` | No | — |
+| `filesize` | `number` | No | Maximum size of every output file, in **kilobytes** (KB, 1 KB = 1024 bytes). Decimal values are rounded to the nearest integer. Required if `split_mode` is `filesize`. - The value must be at least half of the average page size of the input file (`original filesize / number of pages / 2`); smaller values are rejected with a validation error suggesting to compress the PDF first. - If the input file is already smaller than or equal to `filesize`, it is returned unchanged. - The PDF is split page by page and consecutive pages are grouped into parts (`<filename>_part_<n>.pdf`) that do not exceed `filesize`. A single page that is still bigger than the limit is returned as its own part, even if it exceeds `filesize`. Used by `split`. |
+| `allow_compress` | `boolean` | No | Only used when `split_mode` is `filesize`. If `true`, pages bigger than `filesize` are compressed before being grouped (up to the first 50 pages), and input files with more than 500 pages are compressed before being split, to help keep every part under the limit. If `false`, pages are never compressed. Used by `split`. |
+| `prompt` | `string` | No | Natural-language criteria describing how the document must be split. Used by `splitsmart`. |
+| `compression_level` | `extreme \| recommended \| low` | No | Compression level. Accepted values: - `extreme` = Extreme compression - `recommended` = Recommended compression - `low` = Low compression Used by `compress`, `compressimage`. |
+| `ocr_mode` | `standard \| advanced` | No | OCR engine to use. - `standard`: every page is rendered as an image at `dpi`, optionally pre-processed (`auto_rotate`, `deskew`, `dewarp`, `color`) and recognized with the `ocr_languages`. 5 credits per page. - `advanced`: AI-based OCR engine. It uses `dpi`, `color`, `auto_rotate`, `deskew`, `dewarp` and `textline_orientation`; `ocr_languages` is not used in this mode. 20 credits per page. Used by `pdfocr`. |
+| `ocr_languages` | `eng \| afr \| amh \| ara \| asm \| aze \| aze_cyrl \| bel \| ben \| bod \| bos \| bre \| bul \| cat \| ceb \| ces \| chi_sim \| chi_tra \| chr \| cos \| cym \| dan \| deu \| deu_latf \| dzo \| ell \| enm \| epo \| equ \| est \| eus \| fao \| fas \| fil \| fin \| fra \| frm \| fry \| gla \| gle \| glg \| grc \| guj \| hat \| heb \| hin \| hrv \| hun \| hye \| iku \| ind \| isl \| ita \| ita_old \| jav \| jpn \| kan \| kat \| kat_old \| kaz \| khm \| kir \| kmr \| kor \| kor_vert \| lao \| lat \| lav \| lit \| ltz \| mal \| mar \| mkd \| mlt \| mon \| mri \| msa \| mya \| nep \| nld \| nor \| oci \| ori \| pan \| pol \| por \| pus \| que \| ron \| rus \| san \| sin \| slk \| slv \| snd \| spa \| spa_old \| sqi \| srp \| srp_latn \| sun \| swa \| swe \| syr \| tam \| tat \| tel \| tgk \| tgl \| tha \| tir \| ton \| tur \| uig \| ukr \| urd \| uzb \| uzb_cyrl \| vie \| yid \| yor \| (eng \| afr \| amh \| ara \| asm \| aze \| aze_cyrl \| bel \| ben \| bod \| bos \| bre \| bul \| cat \| ceb \| ces \| chi_sim \| chi_tra \| chr \| cos \| cym \| dan \| deu \| deu_latf \| dzo \| ell \| enm \| epo \| equ \| est \| eus \| fao \| fas \| fil \| fin \| fra \| frm \| fry \| gla \| gle \| glg \| grc \| guj \| hat \| heb \| hin \| hrv \| hun \| hye \| iku \| ind \| isl \| ita \| ita_old \| jav \| jpn \| kan \| kat \| kat_old \| kaz \| khm \| kir \| kmr \| kor \| kor_vert \| lao \| lat \| lav \| lit \| ltz \| mal \| mar \| mkd \| mlt \| mon \| mri \| msa \| mya \| nep \| nld \| nor \| oci \| ori \| pan \| pol \| por \| pus \| que \| ron \| rus \| san \| sin \| slk \| slv \| snd \| spa \| spa_old \| sqi \| srp \| srp_latn \| sun \| swa \| swe \| syr \| tam \| tat \| tel \| tgk \| tgl \| tha \| tir \| ton \| tur \| uig \| ukr \| urd \| uzb \| uzb_cyrl \| vie \| yid \| yor)[]` | No | OCR languages to apply. A maximum of **3 languages** can be sent at the same time; more languages return a validation error. In `standard` mode, `eng` is always added to the selected languages. A single language can also be sent as a plain value (`ocr_languages=spa`). Used by `pdfocr`. |
+| `dpi` | `number \| number` | No | — |
+| `color` | `original \| bn \| greyscale` | No | Color mode of the page images used for OCR. - `original`: keep the original colors. - `bn`: black and white. - `greyscale`: greyscale. In `standard` mode, any value other than `original` (as well as `deskew` or `dewarp`) enables a page image pre-processing step before recognition. Used by `pdfocr`. |
+| `deskew` | `boolean` | No | Straighten pages that were scanned slightly tilted before running OCR. Used by `pdfocr`. |
+| `dewarp` | `boolean` | No | Correct curved or distorted pages (e.g. book scans or photos of pages) before running OCR. Used by `pdfocr`. |
+| `auto_rotate` | `boolean` | No | Detect the orientation of every page and rotate it (90, 180 or 270 degrees) before running OCR. Used by `pdfocr`. |
+| `textline_orientation` | `boolean` | No | Detect the orientation of individual text lines. Only used when `ocr_mode` is `advanced`. Used by `pdfocr`. |
+| `pdfjpg_mode` | `pages \| extract` | No | Accepted values: - `pages` = Convert every PDF page to a JPG image - `extract` = extract all PDF's embedded images to separate JPG images. If a PDF has no images to extract, its pages are converted instead and the file gets the `NoImagesPagesConverted` warning. Used by `pdfjpg`. |
+| `orientation` | `portrait \| landscape` | No | Accepted values: `portrait`, `landscape`. Used by `imagepdf`. |
+| `margin` | `number` | No | Define a margin in pixels for the image in the output PDF. Used by `imagepdf`. |
+| `pagesize` | `fit \| A4 \| letter` | No | Page size of the output PDF. - `fit`: PDF page is the same size of image. - `A4` - `letter` Used by `imagepdf`. |
+| `mode` | `text \| multi \| image \| inside \| outside` | No | - `text`: stamp one page number text defined by the top-level parameters. - `multi`: stamp several page number texts in a single pass, each one defined in `elements`. In this mode `pages`, `first_cover`, `facing_pages` and `starting_number` apply to all the elements, while position, `text` and font parameters are taken from every element (the top-level ones are ignored). Used by `pagenumber`, `watermark`, `watermarkimage`. |
+| `elements` | `object[]` | No | — |
+| `facing_pages` | `boolean` | No | Define it to `true` if the PDF is in facing page mode. Used by `pagenumber`. |
+| `first_cover` | `boolean` | No | If the first page is a cover page, it will not be numbered. Used by `pagenumber`. |
+| `pages` | `string \| string` | No | — |
+| `starting_number` | `number` | No | Start page numbering with this number. Used by `pagenumber`. |
+| `vertical_position` | `bottom \| top \| center \| middle` | No | Define if page number will be at top or bottom. Accepted values: `bottom`, `top`, `center` (vertical center of the page). Used by `pagenumber`, `watermark`. |
+| `horizontal_position` | `left \| center \| right \| middle` | No | Allows you to position the number on the left, in the center or on the right of the page. However, if the parameter `facing_pages` is set to true, facing pages will have their page numbers positioned symmetrically, on the left and the right. Accepted values: `left`, `center`, `right`. `middle` is also accepted as an alias of `center`. Used by `pagenumber`, `watermark`. |
+| `vertical_position_adjustment` | `number \| number` | No | — |
+| `horizontal_position_adjustment` | `number \| number` | No | — |
+| `font_family` | `Arial \| Arial Unicode MS \| Verdana \| Courier \| Impact \| Times New Roman \| Comic Sans MS \| WenQuanYi Zen Hei \| Lohit Marathi \| Lohit Devanagari` | No | Accepted values: `Arial`, `Arial Unicode MS`, `Verdana`, `Courier`, `Impact`, `Times New Roman`, `Comic Sans MS`, `WenQuanYi Zen Hei`, `Lohit Marathi`, `Lohit Devanagari`. Used by `pagenumber`, `watermark`. |
+| `font_style` | `Regular \| Bold \| Italic \| null` | No | Accepted values: `null` (Regular/Normal), `Regular`, `Bold`, `Italic`. Used by `pagenumber`, `watermark`. |
+| `font_size` | `number` | No | Used by `pagenumber`, `watermark`. |
+| `font_color` | `string` | No | Hexadecimal color. Used by `pagenumber`, `watermark`. |
+| `text` | `string \| string` | No | — |
+| `image` | `string` | No | **Required if `mode` is `image`.** The image to stamp if mode is `image`. The stamped image must be uploaded in the `/upload` resource. This `image` parameter must refer to the `server_filename` (JPG or PNG) to stamp. Used by `watermark`. |
+| `mosaic` | `boolean` | No | If `true`, this value overrides all position parameters and stamps the image or text 9 times per page. Used by `watermark`. |
+| `rotation` | `number` | No | Angle of rotation. Accepted integer range: 0-360. Used by `watermark`. |
+| `bold` | `boolean` | No | Shortcut for bold text. If `true`, `font_style` is forced to `Bold` (it overrides any `font_style` value). Used by `watermark`. |
+| `image_resize` | `number` | No | Scale factor for the stamped image (`mode` = `image`). `1` keeps the image at its original size, values greater than `1` enlarge it and values lower than `1` reduce it (e.g. `0.5` = half size, `2` = double size). Internally the stamping resolution is set to `1 / image_resize` pixels per point. With `0` the option is not sent to the stamping engine. Accepted range 0-50. Used by `watermark`. |
+| `transparency` | `number` | No | Percentage of opacity for stamping text or image. Accepted integer range 1-100. Used by `watermark`. |
+| `layer` | `above \| below` | No | - `above` = Place stamp over content - `below` = Place stamp below content. Used by `watermark`. |
+| `password` | `string` | No | Password with which the PDF file will be encrypted (user password, required to open the file). **Required if `owner_password` is not set.** At least one of `password` or `owner_password` must be sent. Used by `protect`. |
+| `owner_password` | `string` | No | Owner (permissions) password. It protects the permissions defined with the `allow_*` parameters. **Required if `password` is not set.** If only `owner_password` is sent, the file can be opened without a password but the permissions restrictions apply. Used by `protect`. |
+| `allow_print` | `boolean` | No | Allow printing the document. Used by `protect`. |
+| `allow_copy` | `boolean` | No | Allow copying text and graphics from the document. Used by `protect`. |
+| `allow_modify` | `boolean` | No | Allow modifying the document contents. Used by `protect`. |
+| `allow_annotate` | `boolean` | No | Allow adding or modifying annotations (comments). Used by `protect`. |
+| `allow_fill` | `boolean` | No | Allow filling in form fields. Used by `protect`. |
+| `allow_accessibility` | `boolean` | No | Allow extracting content for accessibility purposes (e.g. screen readers). Used by `protect`. |
+| `allow_assemble` | `boolean` | No | Allow assembling the document (inserting, rotating or deleting pages, bookmarks and thumbnails). Used by `protect`. |
+| `allow_nothing` | `boolean` | No | If `true`, all permissions are denied and every `allow_*` parameter above is ignored. Note on permission values: the `allow_*` parameters are evaluated as truthy/falsy values. Send JSON booleans (`true`/`false`) or `1`/`0`; any other non-empty string (including the string `"false"`) is treated as `true`. Used by `protect`. |
+| `conformance` | `pdfa-1b \| pdfa-1a \| pdfa-2b \| pdfa-2u \| pdfa-2a \| pdfa-3b \| pdfa-3u \| pdfa-3a` | No | Set the PDF/A conformance level. Accepted values: `pdfa-1b`, `pdfa-1a`, `pdfa-2b`, `pdfa-2u`, `pdfa-2a`, `pdfa-3b`, `pdfa-3u`, `pdfa-3a`. Used by `pdfa`, `validatepdfa`. |
+| `allow_downgrade` | `boolean` | No | Allows conformance downgrade in case of conversion error. Used by `pdfa`, `validatepdfa`. |
+| `to_format` | `pdf \| jpg \| svg` | No | Output format. - `pdf`: PDF document. - `jpg`: full-page screenshot of the web page as a JPG image. `page_size`, `page_orientation`, `page_margin` and `single_page` do not apply. - `svg`: the page is rendered as a single-page PDF (`single_page` is forced to `true`) and then converted to SVG. Used by `htmlimage`, `htmlpdf`. |
+| `single_page` | `boolean \| boolean` | No | — |
+| `page_size` | `A0 \| A1 \| A2 \| A3 \| A4 \| A5 \| Letter` | No | PDF output only, used when `single_page` is `false`. Page size of the output PDF. For `A3`, `A4`, `A5` and `Letter` the result is fitted to that paper size; for `A0`, `A1` and `A2` only the page proportions (A-series aspect ratio) are applied to the rendered width. Used by `htmlimage`, `htmlpdf`. |
+| `page_orientation` | `portrait \| landscape` | No | PDF output only. Page orientation. Accepted values: `portrait`, `landscape`. Used by `htmlimage`, `htmlpdf`. |
+| `page_margin` | `number \| number` | No | — |
+| `view_width` | `number \| number` | No | — |
+| `view_height` | `number \| number` | No | — |
+| `delay` | `number \| number` | No | — |
+| `remove_popups` | `boolean \| boolean` | No | — |
+| `block_ads` | `boolean \| boolean` | No | — |
+| `detailed` | `boolean` | No | Includes the following PDF properties separated by a comma: *PageNo, XPos, YPos, Width, FontName, FontSize, Length and Text* Used by `extract`. |
+| `language` | `en \| es \| fr \| de \| it \| pt \| ja \| ru \| ko \| zh-cn \| zh-tw \| ar \| bg \| ca \| nl \| el \| hi \| id \| ms \| pl \| sv \| th \| tr \| uk \| vi` | No | Accepted values: `en`, `es`, `fr`, `de`, `it`, `pt`, `ja`, `ru`, `ko`, `zh-cn`, `zh-tw`, `ar`, `bg`, `ca`, `nl`, `el`, `hi`, `id`, `ms`, `pl`, `sv`, `th`, `tr`, `uk`, `vi`. Used by `summarize`. |
+| `output_format` | `pdf \| md` | No | Accepted values: `pdf`, `md`. Used by `summarize`. |
+| `summarize_length` | `short \| medium \| long` | No | Length of the summary. Accepted values: `short`, `medium`, `long`. If not set, `medium` is used. Used by `summarize`. |
+| `summarize_tone` | `formal \| informal \| original \| academic \| sarcastic \| professional` | No | Tone of the summary. Accepted values: `formal`, `informal`, `original`, `academic`, `sarcastic`, `professional` (professional/business tone). If not set, no specific tone is requested. Used by `summarize`. |
+| `ai_tier` | `standard \| advanced` | No | AI model tier. Accepted values: `standard`, `advanced`. Note: requests made through iLoveAPI are currently always processed with the `advanced` tier, regardless of this value. Used by `summarize`, `translate`. |
+| `language_input` | `eng \| afr \| amh \| ara \| asm \| aze \| aze_cyrl \| bel \| ben \| bod \| bos \| bre \| bul \| cat \| ceb \| ces \| chi_sim \| chi_tra \| chr \| cos \| cym \| dan \| dan_frak \| deu \| deu_frak \| deu_latf \| dzo \| ell \| enm \| epo \| equ \| est \| eus \| fao \| fas \| fil \| fin \| fra \| frk \| frm \| fry \| gla \| gle \| glg \| grc \| guj \| hat \| heb \| hin \| hrv \| hun \| hye \| iku \| ind \| isl \| ita \| ita_old \| jav \| jpn \| kan \| kat \| kat_old \| kaz \| khm \| kir \| kmr \| kor \| kor_vert \| kur \| lao \| lat \| lav \| lit \| ltz \| mal \| mar \| mkd \| mlt \| mon \| mri \| msa \| mya \| nep \| nld \| nor \| oci \| ori \| pan \| pol \| por \| pus \| que \| ron \| rus \| san \| sin \| slk \| slk_frak \| slv \| snd \| spa \| spa_old \| sqi \| srp \| srp_latn \| sun \| swa \| swe \| syr \| tam \| tat \| tel \| tgk \| tgl \| tha \| tir \| ton \| tur \| uig \| ukr \| urd \| uzb \| uzb_cyrl \| vie \| yid \| yor` | No | Language of the input document. Used by `translate`. |
+| `language_output` | `eng \| afr \| amh \| ara \| asm \| aze \| aze_cyrl \| bel \| ben \| bod \| bos \| bre \| bul \| cat \| ceb \| ces \| chi_sim \| chi_tra \| chr \| cos \| cym \| dan \| dan_frak \| deu \| deu_frak \| deu_latf \| dzo \| ell \| enm \| epo \| equ \| est \| eus \| fao \| fas \| fil \| fin \| fra \| frk \| frm \| fry \| gla \| gle \| glg \| grc \| guj \| hat \| heb \| hin \| hrv \| hun \| hye \| iku \| ind \| isl \| ita \| ita_old \| jav \| jpn \| kan \| kat \| kat_old \| kaz \| khm \| kir \| kmr \| kor \| kor_vert \| kur \| lao \| lat \| lav \| lit \| ltz \| mal \| mar \| mkd \| mlt \| mon \| mri \| msa \| mya \| nep \| nld \| nor \| oci \| ori \| pan \| pol \| por \| pus \| que \| ron \| rus \| san \| sin \| slk \| slk_frak \| slv \| snd \| spa \| spa_old \| sqi \| srp \| srp_latn \| sun \| swa \| swe \| syr \| tam \| tat \| tel \| tgk \| tgl \| tha \| tir \| ton \| tur \| uig \| ukr \| urd \| uzb \| uzb_cyrl \| vie \| yid \| yor` | No | **Required.** Language to translate the document into. Same accepted values as `language_input`. Used by `translate`. |
+| `translate_mode` | `layout \| text` | No | - `layout`: the translated text is placed in the original document, keeping its layout. - `text`: only the translated text is returned, as a new plain PDF generated from the extracted text (images and links are not kept). Used by `translate`. |
+| `files_organize` | `Record<string, string> \| string` | No | Map of file identifiers to uploaded files: every key is an identifier of your choice (letters, digits, `_` and `-`; `blank` is reserved) and every value is the `server_filename` of a file of the task's `files`. A JSON-encoded string of the object is also accepted. Used by `organize`. |
+| `options` | `string[] \| string` | No | Ordered list of the pages of the output PDF. A comma-separated string (e.g. `A:1-3,B:2#90`) is also accepted. Every item has the format `<identifier>:<pages>[#<rotation>]`: - `<identifier>`: a key of `files_organize`, or `blank` to insert a blank page. - `<pages>`: a single page (`3`) or a range (`1-5`) of that file. Only one page or range per item; use several items for non-consecutive pages. For `blank`, the size of the blank page as `<width>x<height>` (each value between 1 and 20000, e.g. `595x842` for A4 portrait). - `#<rotation>` (optional): rotation in degrees, a non-negative multiple of 90 (`90`, `180`, `270`...). Default `0`. Items with an identifier that is not in `files_organize` are ignored, but at least one valid item is required. Used by `organize`. |
+| `resize_mode` | `pixels \| percentage` | No | Choose the resize mode. Accepted values: - `pixels`: the resize will be set using pixels. - `percentage`: the resize will be set as a percentage of the original image. Used by `resizeimage`. |
+| `pixels_width` | `number` | No | **Required if `resize_mode` is `pixels`.** The width in pixels of the resized image. Used by `resizeimage`. |
+| `pixels_height` | `number` | No | **Required if `resize_mode` is `pixels`.** The height in pixels of the resized image. Used by `resizeimage`. |
+| `percentage` | `number` | No | **Required if `resize_mode` is `percentage`.** The percentage value to resize. Used by `resizeimage`. |
+| `maintain_ratio` | `boolean` | No | If set as true, resize will keep aspect ratio and images will not be distort. Used by `resizeimage`. |
+| `no_enlarge_if_smaller` | `boolean` | No | Controls if the image can be gigger than the original on resize. Used by `resizeimage`. |
+| `width` | `number` | No | The width in pixels of the area to crop. Used by `cropimage`. |
+| `height` | `number` | No | The height in pixels of the area to crop. Used by `cropimage`. |
+| `x` | `number` | No | The horizontal point (pixels from the left edge) where the crop starts. Used by `cropimage`. |
+| `y` | `number` | No | The vertical point (pixels from the top edge) where the crop starts. Used by `cropimage`. |
+| `multiplier` | `2 \| 4` | No | Upscale multiplier. Accepted values: `2`, `4`. Used by `upscaleimage`. |
+| `to` | `jpg \| png \| gif \| gif_animation` | No | The format to convert to. Accepted values: `jpg`, `png`, `gif` (static) and `gif_animation` (one animated GIF made of all the task images). Used by `convertimage`. |
+| `convert_to` | `jpg \| png \| gif \| gif_animation` | No | Alias of `to`, with the same values. If both are sent, `to` is used. Used by `convertimage`. |
+| `gif_time` | `number` | No | Only for `gif_animation`: time each image is shown, in hundredths of a second (`50` = 0.5 seconds). Used by `convertimage`. |
+| `gif_loop` | `boolean` | No | Only for `gif_animation`: `true` loops the animation forever, `false` plays it once and stops at the end. Used by `convertimage`. |
+| `high_res` | `boolean` | No | Only for RAW camera files converted to `jpg`. By default the JPG preview embedded in the RAW file is extracted (fast, but it may be smaller than the full sensor resolution). If `true`, the full RAW data is decoded instead. Used by `convertimage`. |
+| `extra_north` | `number` | No | Only with `mode` `outside`. Height of the transparent band added **above** the image, as a percentage of the original image height (e.g. `20` adds 20%). Used by `watermarkimage`. |
+| `extra_south` | `number` | No | Only with `mode` `outside`. Height of the transparent band added **below** the image, as a percentage of the original image height. Used by `watermarkimage`. |
+| `level` | `low \| recommended \| high` | No | Face detection sensitivity. Accepted values: `low`, `recommended`, `high` (more sensitive: detects more faces). The aliases `low detection`/`light`, `recommended detection` and `high detection`/`forced` are also accepted (case-insensitive). Used by `blurfaceimage`. |
+| `face` | `string \| object` | No | Optional. Reference face image for face recognition, uploaded to the same task with the Upload resource. Send its `server_filename` as a string, or an object `{"server_filename": "...", "mode": "include\|exclude"}` (`mode` defaults to `include`). If not set, every detected face is blurred. Used by `blurfaceimage`. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```ts
+{
+  server_filename: string,
+  filename: string,
+  rotate?: 0 | 90 | 180 | 270,
+  password?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="elements full type">
+
+```ts
+{
+  type?: text,
+  text?: string,
+  gravity?: NorthWest | North | NorthEast | CenterWest | Center | CenterEast | SouthWest | South | SouthEast,
+  vertical_adjustment?: number,
+  horizontal_adjustment?: number,
+  font_family?: Arial | Arial Unicode MS | Verdana | Courier | Comic Sans MS | Times New Roman | WenQuanYi Zen Hei | Lohit Marathi | Lohit Devanagari,
+  font_style?: Regular | Bold | Italic | Bold Italic | null,
+  bold?: boolean,
+  font_size?: number,
+  font_color?: string
+}[] | {
+  type?: text | image,
+  text?: string,
+  image?: string,
+  gravity?: NorthWest | North | NorthEast | CenterWest | Center | CenterEast | SouthWest | South | SouthEast,
+  vertical_adjustment?: number,
+  horizontal_adjustment?: number,
+  rotation?: number,
+  transparency?: number,
+  image_resize?: number,
+  font_family?: Arial | Arial Unicode MS | Verdana | Courier | Comic Sans MS | Times New Roman | WenQuanYi Zen Hei | Lohit Marathi | Lohit Devanagari,
+  font_style?: Regular | Bold | Italic | Bold Italic | null,
+  bold?: boolean,
+  font_size?: number,
+  font_color?: string
+}[] | {
+  type: bottom | text | image | svg,
+  pages: string,
+  zindex: number,
+  dimensions: {
+    w: number,
+    h: number
+  },
+  coordinates: {
+    x: number,
+    y: number
+  },
+  rotation?: number,
+  opacity?: number,
+  text?: string,
+  text_align?: left | center | right,
+  font_family?: string,
+  font_size?: number,
+  font_style?: Regular | Bold | Italic | Bold italic,
+  font_color?: string,
+  letter_spacing?: number,
+  underline_text?: boolean,
+  server_filename?: string
+}[] | {
+  type: image | text,
+  text?: string,
+  server_filename?: string,
+  x_pos_percent: number,
+  y_pos_percent: number,
+  width_percent: number,
+  height_percent: number,
+  gravity?: North | NorthEast | NorthWest | Center | East | West | South | SouthEast | SouthWest,
+  horizontal_adjustment_percent?: number,
+  vertical_adjustment_percent?: number,
+  rotation?: number,
+  opacity?: number,
+  font_family?: Arial | Arial Unicode MS | Verdana | Courier | Times New Roman | Comic Sans MS | WenQuanYi Zen Hei | Lohit Marathi,
+  font_style?: Normal | Regular | Bold | Italic | Bold-Italic | null,
+  font_size?: number,
+  font_color?: string,
+  color_shadow?: string,
+  mosaic?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="face full type">
+
+```ts
+string | {
+  server_filename: string,
+  mode?: include | exclude
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `download_filename` | `string \| null` | No | — |
+| `filesize` | `number \| null` | No | — |
+| `output_filesize` | `number \| null` | No | — |
+| `output_filenumber` | `number \| null` | No | — |
+| `output_extensions` | `string \| null` | No | JSON-encoded array of the output file extensions. |
+| `timer` | `string \| null` | No | — |
+| `status` | `string \| null` | No | \| Status \| Meaning \| \|---\|---\| \| **TaskWaiting** \| Files for the task have been uploaded but processing order has not been received yet \| \| **TaskProcessing** \| The task is currently processing files. \| \| **TaskSuccess** \| The task has already been processed successfully. \| \| **TaskSuccessWithWarnings** \| The task has already been processed successfully with warnings. \| \| **TaskError** \| The task has been processed unsuccessfully. \| \| **TaskDeleted** \| The task has already been deleted. \| \| **TaskNotFound** \| Task not found. \| |
+
+
+
+---
+
+### start
+
+`tasks.start`
+
+Starts a task for one `tool` and returns its `task` id and the `server` that handles it; every later call for the task (files.upload, tasks.process, tasks.download) goes to that server. The task runs in iLovePDF's default region; tasks.startInRegion picks one. Starting a task spends no credits, but an open task counts toward the open-task limit until it is processed or deleted. Signature requests start with the tool `sign`.
+
+**Risk:** `write`
+
+```ts
+await corsair.ilovepdf.api.tasks.start({ tool: 'compress' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool` | `compress \| extract \| htmlpdf \| imagepdf \| merge \| officepdf \| pagenumber \| pdfa \| pdfjpg \| pdfocr \| protect \| repair \| rotate \| split \| unlock \| validatepdfa \| watermark \| editpdf \| resizeimage \| cropimage \| compressimage \| upscaleimage \| removebackgroundimage \| convertimage \| watermarkimage \| repairimage \| rotateimage \| organize \| splitsmart \| summarize \| translate \| pdfmarkdown \| formsdetect \| blurfaceimage \| htmlimage \| sign` | Yes | The tool you want to access. PDF tools: `compress`, `extract`, `htmlpdf`, `imagepdf`, `merge`, `officepdf`, `organize`, `pagenumber`, `pdfa`, `pdfjpg`, `pdfocr`, `protect`, `repair`, `rotate`, `split`, `unlock`, `validatepdfa`, `editpdf`, `watermark`. AI PDF tools: `splitsmart`, `summarize`, `translate`, `pdfmarkdown`, `formsdetect`. Image tools: `blurfaceimage`, `compressimage`, `cropimage`, `convertimage`, `htmlimage`, `removebackgroundimage`, `repairimage`, `resizeimage`, `rotateimage`, `upscaleimage`, `watermarkimage`. Signature requests: `sign` (then files.upload and signatures.create on the assigned server). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server` | `string \| null` | No | Assigned server for the task, to be used as `{server}` in the following requests. |
+| `task` | `string \| null` | No | Task ID. |
+| `remaining_credits` | `number \| null` | No | — |
+
+
+
+---
+
+### startInRegion
+
+`tasks.startInRegion`
+
+Same as tasks.start, in the region (jurisdiction) where the files are uploaded and processed: `eu`, `us`, `ca`, `fr`, `de`, `pl`, `in` or `sg`.
+
+**Risk:** `write`
+
+```ts
+await corsair.ilovepdf.api.tasks.startInRegion({ tool: 'compress', region: 'eu' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tool` | `compress \| extract \| htmlpdf \| imagepdf \| merge \| officepdf \| pagenumber \| pdfa \| pdfjpg \| pdfocr \| protect \| repair \| rotate \| split \| unlock \| validatepdfa \| watermark \| editpdf \| resizeimage \| cropimage \| compressimage \| upscaleimage \| removebackgroundimage \| convertimage \| watermarkimage \| repairimage \| rotateimage \| organize \| splitsmart \| summarize \| translate \| pdfmarkdown \| formsdetect \| blurfaceimage \| htmlimage \| sign` | Yes | The tool you want to access. PDF tools: `compress`, `extract`, `htmlpdf`, `imagepdf`, `merge`, `officepdf`, `organize`, `pagenumber`, `pdfa`, `pdfjpg`, `pdfocr`, `protect`, `repair`, `rotate`, `split`, `unlock`, `validatepdfa`, `editpdf`, `watermark`. AI PDF tools: `splitsmart`, `summarize`, `translate`, `pdfmarkdown`, `formsdetect`. Image tools: `blurfaceimage`, `compressimage`, `cropimage`, `convertimage`, `htmlimage`, `removebackgroundimage`, `repairimage`, `resizeimage`, `rotateimage`, `upscaleimage`, `watermarkimage`. Signature requests: `sign` (then files.upload and signatures.create on the assigned server). |
+| `region` | `eu \| us \| ca \| fr \| de \| pl \| in \| sg` | Yes | Optional (when omitted, use `/v1/start/{tool}`). Accepted values: `null` (default), `eu`, `us`, `ca`, `fr`, `de`, `pl`, `in`, `sg`. The region / jurisdiction where the files will be uploaded and processed. Accepted regions: `eu` (Europe), `us` (United States), `ca` (Canada), `fr` (France), `de` (Germany), `pl` (Poland), `in` (India), `sg` (Singapore). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `server` | `string \| null` | No | Assigned server for the task, to be used as `{server}` in the following requests. |
+| `task` | `string \| null` | No | Task ID. |
+| `remaining_credits` | `number \| null` | No | — |
+
+
+
+---
+
+## Webhooks
+
+### subscribe
+
+`webhooks.subscribe`
+
+Sends the given event type to `url`: from then on iLovePDF posts that event's task or signature data (file names, signer names and emails) to the URL, unsigned. If the URL is already subscribed it is reused and the event is added to it. Up to 3 active webhooks per event type. webhooks.unsubscribe stops it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ilovepdf.api.webhooks.subscribe({ url: 'https://example.com/webhooks/ilovepdf', event_type: 'task.completed', event_name: 'My integration' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Endpoint that will receive the events (HTTP POST, JSON body). |
+| `event_type` | `task.completed \| task.fail \| signature.created \| signature.completed \| signature.declined \| signature.expired \| signature.void \| signature.deleted \| signature.about_expire \| signature.signer.completed \| signature.signer.need_email_fix \| signature.signer.need_sms_fix \| signature.validator.completed \| signature.validator.need_email_fix \| signature.validator.need_sms_fix` | Yes | Event to subscribe to. |
+| `event_name` | `string` | No | Name of the webhook, shown in your API dashboard. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | iLovePDF accepted the call; it answered with no body. |
+
+
+
+---
+
+### unsubscribe
+
+`webhooks.unsubscribe`
+
+Stops sending the given event type to `url`. When the URL has no events left, the webhook is removed from your account. Always returns `204`, also when there was no such subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ilovepdf.api.webhooks.unsubscribe({ url: 'https://example.com/webhooks/ilovepdf', event_type: 'task.completed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Subscribed endpoint. |
+| `event_type` | `task.completed \| task.fail \| signature.created \| signature.completed \| signature.declined \| signature.expired \| signature.void \| signature.deleted \| signature.about_expire \| signature.signer.completed \| signature.signer.need_email_fix \| signature.signer.need_sms_fix \| signature.validator.completed \| signature.validator.need_email_fix \| signature.validator.need_sms_fix` | Yes | Event to unsubscribe from. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | iLovePDF accepted the call; it answered with no body. |
+
+
+
+---

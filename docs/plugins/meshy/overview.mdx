@@ -1,0 +1,139 @@
+---
+title: "Meshy plugin"
+sidebarTitle: "Overview"
+description: "Generate and prepare 3D models with Meshy: text, image and multi-image to 3D, remesh, convert, resize, UV unwrap, model edit, retexture, rigging and animation, text and video to motion, text to image and image to image, and 3D printing (multi-color, printability analysis and repair, auto split, relief), plus tasks, credit balance and usage, through the Meshy API v2."
+---
+
+Use **Meshy** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Every call uses one Meshy API key, sent as a Bearer token. A tenant holds one stored key: connecting another key, or `keys.set_api_key`, replaces the stored one. A key passed to the plugin (`meshy({ key })`) serves the default tenant ahead of its stored key, so `keys.set_api_key` changes what the default tenant uses only once that option is removed or updated; the same holds for `webhookSecret` and the stored webhook secret. Each create (textTo3d.create, imageTo3d.create, remesh.create, rigging.create, print.repair and the rest) starts a task and returns it at once, usually with `status` `PENDING`. Check `status` before you poll: print.analyze of a model Meshy has already analyzed at the same printer type and print size returns `SUCCEEDED` with the result. Read a pending task with tasks.get about every 5 seconds (Meshy's own wait when it sends no `Retry-After`; Corsair returns the task, not its headers) until `status` is `SUCCEEDED`, `FAILED` or `CANCELED`, or receive it by webhook; the results are in `output`, whose fields depend on the task `type`. Chain steps from a `SUCCEEDED` task: send its `id` as `input_task_id` (Image to 3D, then Remesh, then Rigging), and a succeeded rig's `id` as `rig_task_id` to animations.create. Every create except print.analyze spends credits (balance.get shows them): a failed task is refunded, and tasks.delete on a `PENDING` task refunds it. On the Free plan, creates return 402 `plan_upgrade_required`, except print.analyze, which is free on every plan. The download URLs in `output` are signed and stop working at `expires_at`, 3 days after the task finishes. `expires_at` is `null` for the three Text to 3D task types and on Enterprise plans, whose files are kept. Download what you need, and send `input_task_id` rather than a stored URL. `metadata` sends Meshy's `X-Meshy-Metadata` header (W3C Baggage `key=value` pairs); Meshy keeps it only for Studio and Enterprise team keys, on usage.listTasks. Webhooks: Meshy POSTs each task update to the Payload URL set on its Webhooks page (https://www.meshy.ai/developers/webhooks), with the webhook's secret in a header. Store that secret with `keys.set_webhook_signature`, and route deliveries by the `tenantId` on the URL or by the Meshy user id each delivery carries (`keys.set_tenant_external_id`).
+
+**What you get:**
+
+- 27 typed API operations
+- 4 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/meshy better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/meshy better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/meshy better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/meshy better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { meshy } from '@corsair-dev/meshy';
+
+export const corsair = createCorsair({
+	plugins: [
+		meshy(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Meshy API key before the first call: `pnpm corsair setup --plugin=meshy --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+meshy()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'meshy',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List recent tasks**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.meshy.api.tasks.list({ page_size: 10 });
+```
+
+
+**Turn a photo into a textured 3D model**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.meshy.api.imageTo3d.create({ image_url: 'https://docs.meshy.ai/images/api/quick-start/source-photo.webp', texture_model: 'meshy-7' });
+```
+
+
+See the full list on the [API](/plugins/meshy/api) page.
+
+## Webhooks
+
+This plugin registers **4** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/meshy/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/meshy/api">
+    Every `meshy.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/meshy/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
