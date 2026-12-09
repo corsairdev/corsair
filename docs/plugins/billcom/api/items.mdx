@@ -1,0 +1,597 @@
+---
+title: "BILL API: Items"
+sidebarTitle: "Items"
+description: "BILL API reference for Items: 10 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`items.archive`
+
+Archive an existing item. In the response, the `archived` field is set as `true`.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.items.archive({ id: '0ii01QWZRTKXLPJM1c7b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | BILL-generated ID of the item. The value begins with `0ii`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the item. The value begins with `0ii`. |
+| `type` | `string & any \| null` | No | — |
+| `shortName` | `string \| null` | No | Item short name |
+| `name` | `string \| null` | No | Item name |
+| `description` | `string \| null` | No | Item description |
+| `archived` | `boolean \| null` | No | Set as `true` if the item is archived |
+| `parentId` | `string \| null` | No | BILL-generated ID of the parent item. You can set this field if this item is a child object. |
+| `price` | `number \| null` | No | Item price |
+| `expenseChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the item when it is used for bills or purchases in your accounting system. The value begins with `0ca`. |
+| `purchaseDescription` | `string \| null` | No | Item description when it is used for bills or purchases in your accounting system |
+| `purchaseCost` | `number \| null` | No | Item purchase cost set in your accounting system |
+| `chartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the item. The value begins with `0ca`. |
+| `taxable` | `boolean \| null` | No | Set as `true` if the item is taxable |
+| `percentage` | `number \| null` | No | Item tax percentage |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+
+
+---
+
+## archiveMany
+
+`items.archiveMany`
+
+Archive multiple items with one API request. In the response, the `archived` field for each object is set as `true`.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.items.archiveMany({ ids: '0ii01QWZRTKXLPJM1c7b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | Yes | List of BILL-generated IDs of items. Each value begins with `0ii`. Set the IDs as comma-separated values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of items |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  type?: string & any | null,
+  shortName?: string | null,
+  name?: string | null,
+  description?: string | null,
+  archived?: boolean | null,
+  parentId?: string | null,
+  price?: number | null,
+  expenseChartOfAccountId?: string | null,
+  purchaseDescription?: string | null,
+  purchaseCost?: number | null,
+  chartOfAccountId?: string | null,
+  taxable?: boolean | null,
+  percentage?: number | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`items.create`
+
+Create an item: a product or service that bill and invoice line items can name.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.items.create({ type: 'SALES_TAX', percentage: 3, name: 'Consulting hours' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `(UNKNOWN \| SERVICE \| INVENTORY \| NON_INVENTORY \| PAYMENT \| DISCOUNT \| SALES_TAX \| SUBTOTAL \| OTHER_CHARGE \| INVENTORY_ASSEMBLY \| GROUP \| SALES_TAX_GROUP \| FIXED_ASSET \| CATEGORY \| EXPENSE) & any` | Yes | — |
+| `shortName` | `string` | No | Item short name |
+| `name` | `string` | Yes | Item name |
+| `description` | `string` | No | Item description |
+| `parentId` | `string` | No | BILL-generated ID of the parent item. You can set this field if this item is a child object. |
+| `price` | `number` | No | Item price |
+| `expenseChartOfAccountId` | `string` | No | BILL-generated ID of the chart of accounts for the item when it is used for bills or purchases in your accounting system. The value begins with `0ca`. |
+| `purchaseDescription` | `string` | No | Item description when it is used for bills or purchases in your accounting system |
+| `purchaseCost` | `number` | No | Item purchase cost set in your accounting system |
+| `chartOfAccountId` | `string` | No | BILL-generated ID of the chart of accounts for the item. The value begins with `0ca`. |
+| `taxable` | `boolean` | No | Set as `true` if the item is taxable |
+| `percentage` | `number` | No | Item tax percentage. You can set this field for a set of item `type` values. * `DISCOUNT` * `SALES_TAX` * `OTHER_CHARGE` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the item. The value begins with `0ii`. |
+| `type` | `string & any \| null` | No | — |
+| `shortName` | `string \| null` | No | Item short name |
+| `name` | `string \| null` | No | Item name |
+| `description` | `string \| null` | No | Item description |
+| `archived` | `boolean \| null` | No | Set as `true` if the item is archived |
+| `parentId` | `string \| null` | No | BILL-generated ID of the parent item. You can set this field if this item is a child object. |
+| `price` | `number \| null` | No | Item price |
+| `expenseChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the item when it is used for bills or purchases in your accounting system. The value begins with `0ca`. |
+| `purchaseDescription` | `string \| null` | No | Item description when it is used for bills or purchases in your accounting system |
+| `purchaseCost` | `number \| null` | No | Item purchase cost set in your accounting system |
+| `chartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the item. The value begins with `0ca`. |
+| `taxable` | `boolean \| null` | No | Set as `true` if the item is taxable |
+| `percentage` | `number \| null` | No | Item tax percentage |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+
+
+---
+
+## createMany
+
+`items.createMany`
+
+Create multiple items with one API request. You can create up to 50 items with one `POST /v3/classifications/items/bulk` request.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.items.createMany({
+	items: [{ type: 'SALES_TAX', percentage: 3, name: 'State Sales Tax' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  type: (UNKNOWN | SERVICE | INVENTORY | NON_INVENTORY | PAYMENT | DISCOUNT | SALES_TAX | SUBTOTAL | OTHER_CHARGE | INVENTORY_ASSEMBLY | GROUP | SALES_TAX_GROUP | FIXED_ASSET | CATEGORY | EXPENSE)& any,
+  shortName?: string,
+  name: string,
+  description?: string,
+  parentId?: string,
+  price?: number,
+  expenseChartOfAccountId?: string,
+  purchaseDescription?: string,
+  purchaseCost?: number,
+  chartOfAccountId?: string,
+  taxable?: boolean,
+  percentage?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of items |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  type?: string & any | null,
+  shortName?: string | null,
+  name?: string | null,
+  description?: string | null,
+  archived?: boolean | null,
+  parentId?: string | null,
+  price?: number | null,
+  expenseChartOfAccountId?: string | null,
+  purchaseDescription?: string | null,
+  purchaseCost?: number | null,
+  chartOfAccountId?: string | null,
+  taxable?: boolean | null,
+  percentage?: number | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`items.get`
+
+Get details about an existing item.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.items.get({ id: '0ii01QWZRTKXLPJM1c7b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | BILL-generated ID of the item. The value begins with `0ii`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the item. The value begins with `0ii`. |
+| `type` | `string & any \| null` | No | — |
+| `shortName` | `string \| null` | No | Item short name |
+| `name` | `string \| null` | No | Item name |
+| `description` | `string \| null` | No | Item description |
+| `archived` | `boolean \| null` | No | Set as `true` if the item is archived |
+| `parentId` | `string \| null` | No | BILL-generated ID of the parent item. You can set this field if this item is a child object. |
+| `price` | `number \| null` | No | Item price |
+| `expenseChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the item when it is used for bills or purchases in your accounting system. The value begins with `0ca`. |
+| `purchaseDescription` | `string \| null` | No | Item description when it is used for bills or purchases in your accounting system |
+| `purchaseCost` | `number \| null` | No | Item purchase cost set in your accounting system |
+| `chartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the item. The value begins with `0ca`. |
+| `taxable` | `boolean \| null` | No | Set as `true` if the item is taxable |
+| `percentage` | `number \| null` | No | Item tax percentage |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+
+
+---
+
+## list
+
+`items.list`
+
+Get a list of item objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.items.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `sort` | `string \| null` | No | Field name and sort order. Both simple and compound sorting is available. The format is `sort={field_01}:{sort_order},{field_02}:{sort_order}`. **NOTE**: Sorting occurs in the specified order. |
+| `filters` | `string \| null` | No | Field name, operator, and value. Both simple and compound filtering is available. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  type?: string & any | null,
+  shortName?: string | null,
+  name?: string | null,
+  description?: string | null,
+  archived?: boolean | null,
+  parentId?: string | null,
+  price?: number | null,
+  expenseChartOfAccountId?: string | null,
+  purchaseDescription?: string | null,
+  purchaseCost?: number | null,
+  chartOfAccountId?: string | null,
+  taxable?: boolean | null,
+  percentage?: number | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`items.restore`
+
+Restore an archived item. In the response, the `archived` field is set as `false`.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.items.restore({ id: '0ii01QWZRTKXLPJM1c7b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | BILL-generated ID of the item. The value begins with `0ii`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the item. The value begins with `0ii`. |
+| `type` | `string & any \| null` | No | — |
+| `shortName` | `string \| null` | No | Item short name |
+| `name` | `string \| null` | No | Item name |
+| `description` | `string \| null` | No | Item description |
+| `archived` | `boolean \| null` | No | Set as `true` if the item is archived |
+| `parentId` | `string \| null` | No | BILL-generated ID of the parent item. You can set this field if this item is a child object. |
+| `price` | `number \| null` | No | Item price |
+| `expenseChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the item when it is used for bills or purchases in your accounting system. The value begins with `0ca`. |
+| `purchaseDescription` | `string \| null` | No | Item description when it is used for bills or purchases in your accounting system |
+| `purchaseCost` | `number \| null` | No | Item purchase cost set in your accounting system |
+| `chartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the item. The value begins with `0ca`. |
+| `taxable` | `boolean \| null` | No | Set as `true` if the item is taxable |
+| `percentage` | `number \| null` | No | Item tax percentage |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+
+
+---
+
+## restoreMany
+
+`items.restoreMany`
+
+Restore multiple items with one API request. In the response, the `archived` field for each object is set as `false`.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.items.restoreMany({ ids: '0ii01QWZRTKXLPJM1c7b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | Yes | List of BILL-generated IDs of items. Each value begins with `0ii`. Set the IDs as comma-separated values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of items |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  type?: string & any | null,
+  shortName?: string | null,
+  name?: string | null,
+  description?: string | null,
+  archived?: boolean | null,
+  parentId?: string | null,
+  price?: number | null,
+  expenseChartOfAccountId?: string | null,
+  purchaseDescription?: string | null,
+  purchaseCost?: number | null,
+  chartOfAccountId?: string | null,
+  taxable?: boolean | null,
+  percentage?: number | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`items.update`
+
+Update details about an existing item.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.items.update({
+	id: '0ii01QWZRTKXLPJM1c7b',
+	type: 'SALES_TAX',
+	percentage: 3.25,
+	name: 'Consulting hours',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | BILL-generated ID of the item. The value begins with `0ii`. |
+| `type` | `(UNKNOWN \| SERVICE \| INVENTORY \| NON_INVENTORY \| PAYMENT \| DISCOUNT \| SALES_TAX \| SUBTOTAL \| OTHER_CHARGE \| INVENTORY_ASSEMBLY \| GROUP \| SALES_TAX_GROUP \| FIXED_ASSET \| CATEGORY \| EXPENSE) & any` | No | — |
+| `shortName` | `string` | No | Item short name |
+| `name` | `string` | No | Item name |
+| `description` | `string` | No | Item description |
+| `parentId` | `string` | No | BILL-generated ID of the parent item. You can set this field if this item is a child object. |
+| `price` | `number` | No | Item price |
+| `expenseChartOfAccountId` | `string` | No | BILL-generated ID of the chart of accounts for the item when it is used for bills or purchases in your accounting system. The value begins with `0ca`. |
+| `purchaseDescription` | `string` | No | Item description when it is used for bills or purchases in your accounting system |
+| `purchaseCost` | `number` | No | Item purchase cost set in your accounting system |
+| `chartOfAccountId` | `string` | No | BILL-generated ID of the chart of accounts for the item. The value begins with `0ca`. |
+| `taxable` | `boolean` | No | Set as `true` if the item is taxable |
+| `percentage` | `number` | No | Item tax percentage. You can set this field for a set of item `type` values. * `DISCOUNT` * `SALES_TAX` * `OTHER_CHARGE` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the item. The value begins with `0ii`. |
+| `type` | `string & any \| null` | No | — |
+| `shortName` | `string \| null` | No | Item short name |
+| `name` | `string \| null` | No | Item name |
+| `description` | `string \| null` | No | Item description |
+| `archived` | `boolean \| null` | No | Set as `true` if the item is archived |
+| `parentId` | `string \| null` | No | BILL-generated ID of the parent item. You can set this field if this item is a child object. |
+| `price` | `number \| null` | No | Item price |
+| `expenseChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the item when it is used for bills or purchases in your accounting system. The value begins with `0ca`. |
+| `purchaseDescription` | `string \| null` | No | Item description when it is used for bills or purchases in your accounting system |
+| `purchaseCost` | `number \| null` | No | Item purchase cost set in your accounting system |
+| `chartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the item. The value begins with `0ca`. |
+| `taxable` | `boolean \| null` | No | Set as `true` if the item is taxable |
+| `percentage` | `number \| null` | No | Item tax percentage |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+
+
+---
+
+## updateMany
+
+`items.updateMany`
+
+Update details about multiple items with one API request.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.items.updateMany({
+	items: [{ id: 'cls01MQJWRXTPZKD2v8c' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  type?: (UNKNOWN | SERVICE | INVENTORY | NON_INVENTORY | PAYMENT | DISCOUNT | SALES_TAX | SUBTOTAL | OTHER_CHARGE | INVENTORY_ASSEMBLY | GROUP | SALES_TAX_GROUP | FIXED_ASSET | CATEGORY | EXPENSE)& any,
+  shortName?: string,
+  name?: string,
+  description?: string,
+  parentId?: string,
+  price?: number,
+  expenseChartOfAccountId?: string,
+  purchaseDescription?: string,
+  purchaseCost?: number,
+  chartOfAccountId?: string,
+  taxable?: boolean,
+  percentage?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of items |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  type?: string & any | null,
+  shortName?: string | null,
+  name?: string | null,
+  description?: string | null,
+  archived?: boolean | null,
+  parentId?: string | null,
+  price?: number | null,
+  expenseChartOfAccountId?: string | null,
+  purchaseDescription?: string | null,
+  purchaseCost?: number | null,
+  chartOfAccountId?: string | null,
+  taxable?: boolean | null,
+  percentage?: number | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

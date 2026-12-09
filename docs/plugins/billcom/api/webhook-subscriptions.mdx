@@ -1,0 +1,814 @@
+---
+title: "BILL API: Webhook Subscriptions"
+sidebarTitle: "Webhook Subscriptions"
+description: "BILL API reference for Webhook Subscriptions: 8 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookSubscriptions.create`
+
+Create a new event subscription. You can subscribe to multiple events with a single request. You can create up to 10 webhook subscriptions per organization. BILL provides a full catalog of all the events that you can subscribe to with `GET /v3/events/catalog`. See Get events catalog in the API reference for more information. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.webhookSubscriptions.create({
+	name: 'Bill events',
+	status: { enabled: true },
+	events: [{ type: 'bill.created', version: '1' }, { type: 'bill.updated', version: '1' }, { type: 'bill.archived', version: '1' }],
+	notificationUrl: 'https://hooks.corsair.dev/billcom',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Idempotency key. The key must be in the UUID4 format. |
+| `name` | `string` | Yes | Subscription name |
+| `status` | `object` | Yes | — |
+| `events` | `object[]` | Yes | Subscription events information. You can retrieve event `type` and `version` with `GET /v3/events/catalog`. |
+| `notificationUrl` | `string` | Yes | Event notification URL. The URL must be HTTPS. BILL uses this URL to send you event notifications. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  enabled?: boolean,
+  reason?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  type: string,
+  version: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the subscription |
+| `name` | `string \| null` | No | Subscription name |
+| `organizationId` | `string \| null` | No | BILL-generated ID of the organization. BILL sends you event notifications only for the BILL organization used to set up a subscription. |
+| `status` | `object \| null` | No | — |
+| `events` | `object[] \| null` | No | Subscription events information. You can retrieve event `type` and `version` with `GET /v3/events/catalog`. |
+| `notificationUrl` | `string \| null` | No | Event notification URL. The URL must be HTTPS. BILL uses this URL to send you event notifications. |
+| `createdTime` | `string \| null` | No | Subscription created date and time |
+| `updatedTime` | `string \| null` | No | Subscription updated date and time |
+| `securityKeyStored` | `boolean \| null` | No | True when the subscription's securityKey (BILL returns it once) was stored on the account (webhook_signature) for the webhook signature check; the key itself is never returned. False when the account could not store it: run webhookSubscriptions.rotateSecurityKey once storage works. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  enabled?: boolean | null,
+  reason?: string | null,
+  actor?: string & any | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  type?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhookSubscriptions.delete`
+
+Delete an existing subscription. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.billcom.api.webhookSubscriptions.delete({ subscriptionId: 'f6d06930-e3e2-4509-be37-4dbda29efc60' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | BILL-generated ID of the subscription |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BILL accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhookSubscriptions.get`
+
+Get details about an existing subscription. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.webhookSubscriptions.get({ subscriptionId: 'f6d06930-e3e2-4509-be37-4dbda29efc60' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | BILL-generated ID of the subscription |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the subscription |
+| `name` | `string \| null` | No | Subscription name |
+| `organizationId` | `string \| null` | No | BILL-generated ID of the organization. BILL sends you event notifications only for the BILL organization used to set up a subscription. |
+| `status` | `object \| null` | No | — |
+| `events` | `object[] \| null` | No | Subscription events information. You can retrieve event `type` and `version` with `GET /v3/events/catalog`. |
+| `notificationUrl` | `string \| null` | No | Event notification URL. The URL must be HTTPS. BILL uses this URL to send you event notifications. |
+| `createdTime` | `string \| null` | No | Subscription created date and time |
+| `updatedTime` | `string \| null` | No | Subscription updated date and time |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  enabled?: boolean | null,
+  reason?: string | null,
+  actor?: string & any | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  type?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhookSubscriptions.list`
+
+Get a list of all your created subscriptions. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. **Note**: In this list operation, pagination is available only in one direction. The `nextPage` value is available in the response for you to retrieve the next page of results. However, you cannot retrieve the previous page of results. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.webhookSubscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` value in the response enables you to navigate to the next page of results. Set `page` as the `nextPage` value for navigation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  organizationId?: string | null,
+  status?: {
+    enabled?: boolean | null,
+    reason?: string | null,
+    actor?: string & any | null
+  }& any | null,
+  events?: {
+    type?: string | null,
+    version?: string | null
+  }[] | null,
+  notificationUrl?: string | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`webhookSubscriptions.replace`
+
+Update the events that you are subscribed to. You can use the PUT operation to add, remove, or replace events in a subscription. For example, you can replace the `bill.created` event with `bill.updated` in your subscription. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.webhookSubscriptions.replace({
+	subscriptionId: 'f6d06930-e3e2-4509-be37-4dbda29efc60',
+	name: 'Bill events',
+	status: { enabled: true },
+	events: [{ type: 'bill.created', version: '1' }, { type: 'bill.updated', version: '1' }, { type: 'bill.archived', version: '1' }],
+	notificationUrl: 'https://hooks.corsair.dev/billcom',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | BILL-generated ID of the subscription |
+| `name` | `string` | Yes | Subscription name |
+| `status` | `object` | Yes | — |
+| `events` | `object[]` | Yes | Subscription events information. You can retrieve event `type` and `version` with `GET /v3/events/catalog`. |
+| `notificationUrl` | `string` | Yes | Event notification URL. The URL must be HTTPS. BILL uses this URL to send you event notifications. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  enabled?: boolean,
+  reason?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  type: string,
+  version: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the subscription |
+| `name` | `string \| null` | No | Subscription name |
+| `organizationId` | `string \| null` | No | BILL-generated ID of the organization. BILL sends you event notifications only for the BILL organization used to set up a subscription. |
+| `status` | `object \| null` | No | — |
+| `events` | `object[] \| null` | No | Subscription events information. You can retrieve event `type` and `version` with `GET /v3/events/catalog`. |
+| `notificationUrl` | `string \| null` | No | Event notification URL. The URL must be HTTPS. BILL uses this URL to send you event notifications. |
+| `createdTime` | `string \| null` | No | Subscription created date and time |
+| `updatedTime` | `string \| null` | No | Subscription updated date and time |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  enabled?: boolean | null,
+  reason?: string | null,
+  actor?: string & any | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  type?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotateSecurityKey
+
+`webhookSubscriptions.rotateSecurityKey`
+
+Create a new security key for your subscription. When you create a new subscription, a one-time `securityKey` is one of the generated values in the response. All event notifications sent to your `notificationUrl` are signed with this key using the HMAC-SHA256 algorithm. The key is sent as the `x-bill-sha-signature` header value in the notification. You can use the security key to verify all notifications sent to you. It is good practice to keep the security key for your subscription updated in a timely manner. You can use this endpoint to generate a new security key based on your desired frequency. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.webhookSubscriptions.rotateSecurityKey({ subscriptionId: 'f6d06930-e3e2-4509-be37-4dbda29efc60' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Idempotency key. The key must be in the UUID4 format. |
+| `subscriptionId` | `string` | Yes | BILL-generated ID of the subscription |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `securityKeyStored` | `boolean \| null` | No | True when the subscription's securityKey (BILL returns it once) was stored on the account (webhook_signature) for the webhook signature check; the key itself is never returned. False when the account could not store it: run webhookSubscriptions.rotateSecurityKey once storage works. |
+
+
+
+---
+
+## sendTest
+
+`webhookSubscriptions.sendTest`
+
+Generate a new test event notification. After you create a subscription, use this endpoint for BILL to send a test event notification to your specified notification URL. In your request, all the fields are optional. To see specific information in the test event notification, you can set `eventType`, `version`, and any details. You can get the BILL events catalog with `GET /v3/events/catalog`. **Note**: All the fields in the test event notification are test values. You cannot use any of the test values for any other operation. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.webhookSubscriptions.sendTest({
+	subscriptionId: 'f6d06930-e3e2-4509-be37-4dbda29efc60',
+	eventType: 'bill.created',
+	version: '1',
+	bill: { id: 'test-bill-id', vendorId: 'test-vendor-id', amount: 100 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | BILL-generated ID of the subscription |
+| `eventType` | `string` | No | Event type. You can get the BILL events catalog with `GET /v3/events/catalog`. |
+| `version` | `string` | No | Event type version |
+| `vendor` | `object` | No | — |
+| `bill` | `object` | No | — |
+| `bank-account` | `object` | No | — |
+| `card-account` | `object` | No | — |
+| `payment` | `object` | No | — |
+| `risk-verification` | `object` | No | — |
+| `invoice` | `object` | No | — |
+| `transaction` | `object` | No | — |
+| `threeDsChallenge` | `object` | No | — |
+| `reimbursement` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  shortName?: string,
+  archived?: boolean,
+  paymentNetworkId?: string,
+  rppsId?: string,
+  networkStatus?: string,
+  address?: {
+    line1?: string,
+    line2?: string,
+    city?: string,
+    stateOrProvince?: string,
+    zipOrPostalCode?: string,
+    country?: string
+  },
+  paymentInformation?: {
+    payByType?: string,
+    virtualCard?: {
+      status?: string,
+      remitEmail?: string,
+      enrollDate?: string,
+      declineDate?: string,
+      alternatePayByType?: string
+    },
+    email?: string,
+    payeeName?: string,
+    lastPaymentDate?: string
+  },
+  createdTime?: string,
+  updatedTime?: string,
+  accountNumber?: string,
+  email?: string,
+  phone?: string,
+  recurringPayments?: boolean,
+  billCurrency?: string,
+  autoPay?: {
+    enabled?: boolean
+  },
+  balance?: {
+    amount?: number,
+    lastUpdatedDate?: string
+  },
+  additionalInfo?: {
+    taxId?: string,
+    taxIdType?: string,
+    track1099?: boolean,
+    leadTimeInDays?: number,
+    combinePayments?: boolean,
+    companyName?: string,
+    paymentTermId?: string
+  }
+}& any
+```
+</Accordion>
+
+<Accordion title="bill full type">
+
+```text
+{
+  id?: string,
+  vendorId?: string,
+  vendorName?: string,
+  invoice?: {
+    invoiceNumber?: string,
+    invoiceDate?: string
+  },
+  amount?: number,
+  createdBy?: string,
+  createdTime?: string,
+  updatedTime?: string,
+  archived?: boolean,
+  description?: string,
+  dueDate?: string,
+  payFromChartOfAccountId?: string,
+  paymentStatus?: string,
+  approvalStatus?: UNASSIGNED | ASSIGNED | APPROVED | APPROVING | DENIED | UNDEFINED,
+  classifications?: {
+    chartOfAccountId?: string,
+    accountingClassId?: string,
+    departmentId?: string,
+    locationId?: string
+  },
+  purchaseOrderNumber?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="bank-account full type">
+
+```text
+{
+  id?: string,
+  archived?: boolean,
+  accountNumber?: string,
+  nameOnAccount?: string,
+  routingNumber?: string,
+  bankName?: string,
+  status?: string,
+  createdBy?: string,
+  type?: string,
+  ownerType?: string,
+  default?: {
+    payables?: boolean,
+    receivables?: boolean
+  },
+  createdTime?: string,
+  updatedTime?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="card-account full type">
+
+```text
+{
+  id?: string,
+  archived?: boolean,
+  createdTime?: string,
+  createdBy?: string,
+  updatedTime?: string,
+  nameOnAccount?: string,
+  brand?: string,
+  type?: string,
+  status?: string,
+  last4?: string,
+  expiration?: {
+    year?: string,
+    month?: string
+  },
+  default?: {
+    payables?: boolean,
+    receivables?: boolean,
+    funding?: boolean,
+    disbursement?: boolean
+  }
+}& any
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  id?: string,
+  billIds?: string[],
+  transactionNumber?: string,
+  status?: string,
+  createdBy?: string,
+  createdTime?: string,
+  updatedTime?: string,
+  processDate?: string,
+  funding?: {
+    amount?: number,
+    currency?: string,
+    fundingAccount?: {
+      id?: string,
+      type?: string,
+      name?: string,
+      accountNumber?: string,
+      last4?: string
+    }
+  },
+  disbursement?: {
+    amount?: number,
+    currency?: string,
+    arrivesByDate?: string,
+    disbursementAccount?: {
+      type?: string,
+      accountNumber?: string
+    }
+  },
+  vendor?: {
+    id?: string,
+    name?: string
+  },
+  billingType?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="risk-verification full type">
+
+```text
+{
+  decision?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: string,
+  customerId?: string,
+  invoiceNumber?: string,
+  archived?: boolean,
+  totalAmount?: number,
+  dueAmount?: number,
+  scheduledAmount?: number,
+  creditAmount?: number,
+  invoiceDate?: string,
+  dueDate?: string,
+  createdBy?: string,
+  createdTime?: string,
+  updatedTime?: string,
+  payToChartOfAccountId?: string,
+  salesTaxPercentage?: number,
+  salesTaxTotal?: number,
+  status?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="transaction full type">
+
+```text
+{
+  uuid?: string,
+  fees?: number,
+  foreignExchangeFee?: number,
+  transactionType?: CLEAR | DECLINE | AUTHORIZATION,
+  parentTransactionUuid?: string,
+  userUuid?: string,
+  rawMerchantName?: string,
+  merchantName?: string,
+  budgetUuid?: string,
+  originalAuthTransactionUuid?: string,
+  occurredTime?: string,
+  updatedTime?: string,
+  authorizedTime?: string,
+  complete?: boolean,
+  customFields?: {
+    uuid: string,
+    name: string,
+    note: string,
+    selectedValues: {
+      uuid: string,
+      value: string
+    }[]
+  }[],
+  currencyData?: {
+    exchangeRate?: number,
+    exponent?: number,
+    originalCurrencyAmount?: string,
+    originalCurrencyCode?: string,
+    symbol?: string
+  },
+  amount?: number,
+  receiptStatus?: VALIDATED | NOT_VALIDATED | ATTACHED | MISSING | NOT_REQUIRED | NOT_ATTACHED | UNSPECIFIED,
+  cardUuid?: string,
+  companyUuid?: string,
+  merchantCategoryCode?: string,
+  declineReason?: string,
+  declineInternalReasonCode?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="threeDsChallenge full type">
+
+```text
+{
+  merchantName?: string,
+  merchantCategoryCode?: string,
+  acsTransactionId?: string,
+  userUuid?: string,
+  occurredTime?: string,
+  amount?: number,
+  cardUuid?: string,
+  companyUuid?: string,
+  currencyCode?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="reimbursement full type">
+
+```text
+{
+  uuid?: string,
+  note?: string,
+  merchantName?: string,
+  amount?: number,
+  status?: UNSPECIFIED | CREATED | AWAITING_APPROVAL | APPROVAL_UNDONE | AWAITING_TIER2_APPROVAL | TIER2_APPROVAL_UNDONE | APPROVED | CANCEL_PAYMENT | FUNDING_RECEIVED | PAID | PAYMENT_FAILED | DENIED | DENIAL_UNDONE | DELETED,
+  fulfillmentType?: PAYROLL | ACH | UNSPECIFIED,
+  budgetUuid?: string,
+  companyUuid?: string,
+  userUuid?: string,
+  occurredTime?: string,
+  updatedTime?: string,
+  retiredTime?: string,
+  submittedTime?: string
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the event |
+| `type` | `string \| null` | No | Event type |
+| `version` | `string \| null` | No | Event type version |
+| `subscriptionId` | `string \| null` | No | BILL-generated ID of the subscription |
+| `payload` | `string \| null` | No | Event payload. The payload is JSON escaped and presented as a string. |
+| `createdTime` | `string \| null` | No | Event created date and time |
+| `statusCode` | `number \| null` | No | HTTP status code received from the notification URL |
+
+
+
+---
+
+## update
+
+`webhookSubscriptions.update`
+
+Update details about a subscription. You can use the PATCH operation to modify existing subscription details, such as `name`, `status`, and `notificationUrl`. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.webhookSubscriptions.update({ subscriptionId: 'f6d06930-e3e2-4509-be37-4dbda29efc60', name: 'Bill events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | BILL-generated ID of the subscription |
+| `name` | `string` | No | Subscription name |
+| `status` | `object` | No | — |
+| `events` | `object[]` | No | Subscription events information. You can retrieve event `type` and `version` with `GET /v3/events/catalog`. |
+| `notificationUrl` | `string` | No | Event notification URL. The URL must be HTTPS. BILL uses this URL to send you event notifications. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  enabled?: boolean,
+  reason?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  type: string,
+  version: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the subscription |
+| `name` | `string \| null` | No | Subscription name |
+| `organizationId` | `string \| null` | No | BILL-generated ID of the organization. BILL sends you event notifications only for the BILL organization used to set up a subscription. |
+| `status` | `object \| null` | No | — |
+| `events` | `object[] \| null` | No | Subscription events information. You can retrieve event `type` and `version` with `GET /v3/events/catalog`. |
+| `notificationUrl` | `string \| null` | No | Event notification URL. The URL must be HTTPS. BILL uses this URL to send you event notifications. |
+| `createdTime` | `string \| null` | No | Subscription created date and time |
+| `updatedTime` | `string \| null` | No | Subscription updated date and time |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  enabled?: boolean | null,
+  reason?: string | null,
+  actor?: string & any | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  type?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

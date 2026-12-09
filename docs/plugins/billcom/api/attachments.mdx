@@ -1,0 +1,386 @@
+---
+title: "BILL API: Attachments"
+sidebarTitle: "Attachments"
+description: "BILL API reference for Attachments: 8 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`attachments.delete`
+
+Delete the existing attachment. A deleted attachment cannot be restored. The deleted attachment is not available in the list of attachments.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.billcom.api.attachments.delete({ attachmentId: 'att01HQZKXWTRLPJM7b2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentId` | `string` | Yes | BILL-generated ID of the attachment. The value begins with `att`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string & any \| null` | No | — |
+
+
+
+---
+
+## get
+
+`attachments.get`
+
+Get details about an attachment. From the response, use `downloadLink` in a GET request to download the attachment. ``` curl '{downloadLink}' --header 'sessionId: {session_id}' --output {attachment_name} ```
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.attachments.get({ attachmentId: 'att01HQZKXWTRLPJM7b2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentId` | `string` | Yes | BILL-generated ID of the attachment. The value begins with `att`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the attachment. The value begins with `att`. |
+| `name` | `string \| null` | No | Attachment name |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `downloadLink` | `string \| null` | No | URL for downloading the attachment. Use the URL in a GET request to download the attachment. |
+
+
+
+---
+
+## listForCustomer
+
+`attachments.listForCustomer`
+
+Get a list of attachments associated with a customer. From the response, use `downloadLink` in a GET request to download the attachment. ``` curl '{downloadLink}' --header 'sessionId: {session_id}' --output {attachment_name} ```
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.attachments.listForCustomer({ customerId: '0cu01AFKYWQCKHRT0b55' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+| `customerId` | `string` | Yes | BILL-generated ID of the customer. The value begins with `0cu`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  createdTime?: string | null,
+  downloadLink?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForInvoice
+
+`attachments.listForInvoice`
+
+Get a list of attachments associated with an invoice. From the response, use `downloadLink` in a GET request to download the attachment. ``` curl '{downloadLink}' --header 'sessionId: {session_id}' --output {attachment_name} ```
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.attachments.listForInvoice({ invoiceId: '00e01QJHIBCVGJIV2q1k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+| `invoiceId` | `string` | Yes | BILL-generated ID of the invoice. The value begins with `00e`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  createdTime?: string | null,
+  downloadLink?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForVendor
+
+`attachments.listForVendor`
+
+Get a list of attachments associated with a vendor. From the response, use `downloadLink` in a GET request to download the attachment. ``` curl '{downloadLink}' --header 'sessionId: {session_id}' --output {attachment_name} ```
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.attachments.listForVendor({ vendorId: '00901ZTKAMYJXLRP3gd4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor. The value begins with `009`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  createdTime?: string | null,
+  downloadLink?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadForCustomer
+
+`attachments.uploadForCustomer`
+
+Upload an attachment for an existing customer. The file size limit is 6 MB. **Note**: When you upload an attachment, it takes a few minutes for BILL to complete the upload process. See Documents and attachments in the Guides section for more information, sample requests, and responses.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.attachments.uploadForCustomer({
+	customerId: '0cu01AFKYWQCKHRT0b55',
+	name: 'w9-form.pdf',
+	file: { base64: 'JVBERi0xLjQKJcfsj6IKMSAwIG9iago8PC9UeXBlL0NhdGFsb2c+PgplbmRvYmoKdHJhaWxlcgo8PC9Sb290IDEgMCBSPj4KJSVFT0YK', filename: 'w9-form.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `name` | `string` | Yes | File name with extension. For example, to upload a PDF attachment titled `business_details`, set `name` as `business_details.pdf`. |
+| `file` | `string \| object \| custom` | Yes | The file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the attachment. The value begins with `att`. |
+| `name` | `string \| null` | No | Attachment name |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `downloadLink` | `string \| null` | No | URL for downloading the attachment. Use the URL in a GET request to download the attachment. |
+
+
+
+---
+
+## uploadForInvoice
+
+`attachments.uploadForInvoice`
+
+Upload an attachment for an existing invoice. The file size limit is 6 MB. **Note**: When you upload an attachment, it takes a few minutes for BILL to complete the upload process. See Documents and attachments in the Guides section for more information, sample requests, and responses.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.attachments.uploadForInvoice({
+	invoiceId: '00e01QJHIBCVGJIV2q1k',
+	name: 'w9-form.pdf',
+	file: { base64: 'JVBERi0xLjQKJcfsj6IKMSAwIG9iago8PC9UeXBlL0NhdGFsb2c+PgplbmRvYmoKdHJhaWxlcgo8PC9Sb290IDEgMCBSPj4KJSVFT0YK', filename: 'w9-form.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | BILL-generated ID of the invoice. The value begins with `00e`. |
+| `name` | `string` | Yes | File name with extension. For example, to upload a PDF attachment titled `business_details`, set `name` as `business_details.pdf`. |
+| `replaceInvoicePdf` | `boolean \| null` | No | Set as `true` to replace the existing invoice PDF with a new PDF attachment. The default value is `false`. The invoice PDF is sent as an email attachment when you send an invoice to a customer. The invoice PDF also appears when the customer clicks the invoice payment link to complete the invoice payment. See [Get invoice payment link](https://developer.bill.com/reference/getpaymentlink) to learn more about invoice payment links. **Note**: You can get the list of invoice attachments with `GET /v3/attachments/invoices/{invoiceId}`. All the attachments in the list (including the invoice PDF) are sent as email attachments when you send the invoice to the customer. |
+| `file` | `string \| object \| custom` | Yes | The file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the attachment. The value begins with `att`. |
+| `name` | `string \| null` | No | Attachment name |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `downloadLink` | `string \| null` | No | URL for downloading the attachment. Use the URL in a GET request to download the attachment. |
+
+
+
+---
+
+## uploadForVendor
+
+`attachments.uploadForVendor`
+
+Upload an attachment for an existing vendor. The file size limit is 6 MB. **Note**: When you upload an attachment, it takes a few minutes for BILL to complete the upload process. See Documents and attachments in the Guides section for more information, sample requests, and responses.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.attachments.uploadForVendor({
+	vendorId: '00901ZTKAMYJXLRP3gd4',
+	name: 'w9-form.pdf',
+	file: { base64: 'JVBERi0xLjQKJcfsj6IKMSAwIG9iago8PC9UeXBlL0NhdGFsb2c+PgplbmRvYmoKdHJhaWxlcgo8PC9Sb290IDEgMCBSPj4KJSVFT0YK', filename: 'w9-form.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor. The value begins with `009`. |
+| `name` | `string` | Yes | File name with extension. For example, to upload a PDF attachment titled `business_details`, set `name` as `business_details.pdf`. |
+| `file` | `string \| object \| custom` | Yes | The file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the attachment. The value begins with `att`. |
+| `name` | `string \| null` | No | Attachment name |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `downloadLink` | `string \| null` | No | URL for downloading the attachment. Use the URL in a GET request to download the attachment. |
+
+
+
+---
+

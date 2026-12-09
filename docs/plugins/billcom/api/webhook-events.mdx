@@ -1,0 +1,138 @@
+---
+title: "BILL API: Webhook Events"
+sidebarTitle: "Webhook Events"
+description: "BILL API reference for Webhook Events: 3 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`webhookEvents.list`
+
+Get a list of event notifications sent to you for a subscription. You can use this endpoint to address any issues with notification retries. In the request, set `createdTimeFrom` and `createdTimeTo` to get event notifications for the specified time range. If you do not set `createdTimeTo`, the current date and time is used. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. **Note**: In this list operation, pagination is available only in one direction. The `nextPage` value is available in the response for you to retrieve the next page of results. However, you cannot retrieve the previous page of results. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.webhookEvents.list({ subscriptionId: 'f6d06930-e3e2-4509-be37-4dbda29efc60' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | BILL-generated ID of the subscription |
+| `entityId` | `string \| null` | No | BILL-generated ID of the entity, such as bill or vendor. For example, to filter notifications by a specific bill, set this value as the ID of the bill. |
+| `max` | `number \| null` | No | Maximum number of results |
+| `createdTimeFrom` | `string \| null` | No | Event notification created start date and time. The value is in the ISO 8601 DateTime (UTC) format. For example, `2026-12-30T00:00:00Z`. |
+| `createdTimeTo` | `string \| null` | No | Event notification created end date and time. The value is in the ISO 8601 DateTime (UTC) format. For example, `2026-12-31T00:00:00Z`. If you do not set `createdTimeTo`, the current date and time is used. |
+| `ascending` | `boolean \| null` | No | Set as `true` to sort event notifications in the ascending order. By default, filtered notifications are sorted in the descending order. **Note**: You must set `createdTimeFrom` for the notifications in the response to be sorted. If you do not set `createdTimeFrom`, the notifications in the response are not sorted. |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` value in the response enables you to navigate to the next page of results. Set `page` as the `nextPage` value for navigation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  version?: string | null,
+  subscriptionId?: string | null,
+  payload?: string | null,
+  createdTime?: string | null,
+  statusCode?: number | null,
+  retries?: {
+    attemptNumber?: number | null,
+    createdTime?: string | null,
+    statusCode?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTypes
+
+`webhookEvents.listTypes`
+
+Get the complete list of available events that you can subscribe to. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.webhookEvents.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  versions?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resend
+
+`webhookEvents.resend`
+
+Resend an existing event notification. **Note**: When an event notification fails, BILL tries to send the notification again with exponential backoff. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.webhookEvents.resend({ subscriptionId: 'f6d06930-e3e2-4509-be37-4dbda29efc60', eventId: '625947c4-8e6b-48f0-ae72-ea9c9375ec27' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | BILL-generated ID of the subscription |
+| `eventId` | `string` | Yes | BILL-generated ID of the event |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the event |
+| `type` | `string \| null` | No | Event type |
+| `version` | `string \| null` | No | Event type version |
+| `subscriptionId` | `string \| null` | No | BILL-generated ID of the subscription |
+| `payload` | `string \| null` | No | Event payload. The payload is JSON escaped and presented as a string. |
+| `createdTime` | `string \| null` | No | Event created date and time |
+| `statusCode` | `number \| null` | No | HTTP status code received from the notification URL |
+
+
+
+---
+

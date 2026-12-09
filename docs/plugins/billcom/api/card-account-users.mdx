@@ -1,0 +1,60 @@
+---
+title: "BILL API: Card Account Users"
+sidebarTitle: "Card Account Users"
+description: "BILL API reference for Card Account Users: 1 `billcom.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`cardAccountUsers.list`
+
+Get a list of card account user objects. In the response, if the card account user `verificationStatus` is set as `NOMINATED`, user verification must be completed before the user can pay with the specified card account. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.cardAccountUsers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `sort` | `string \| null` | No | Field name and sort order. Both simple and compound sorting is available. The format is `sort={field_01}:{sort_order},{field_02}:{sort_order}`. **NOTE**: Sorting occurs in the specified order. |
+| `filters` | `string \| null` | No | Field name, operator, and value. Both simple and compound filtering is available. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+| `currentUser` | `boolean \| null` | No | Set as `true` to get results for the currently signed-in user. The default value is `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  cardAccountId?: string | null,
+  userId?: string | null,
+  archived?: boolean | null,
+  verificationStatus?: string & any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

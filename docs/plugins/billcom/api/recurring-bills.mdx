@@ -1,0 +1,912 @@
+---
+title: "BILL API: Recurring Bills"
+sidebarTitle: "Recurring Bills"
+description: "BILL API reference for Recurring Bills: 7 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`recurringBills.archive`
+
+Archive a recurring bill. In the response, the `archived` field is set as `true`. You can restore an archived recurring bill with `POST /v3/recurringbills/{recurringbillId}/restore`. There is no change when you archive an archived recurring bill. When a recurring bill is modified, all future bills are automatically changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.recurringBills.archive({ recurringBillId: 'btp01QZKWRXTLPJM4p9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurringBillId` | `string` | Yes | BILL-generated ID of the recurring bill. The value begins with `btp`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the recurring bill. The value begins with `btp`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the recurring bill is archived |
+| `vendorId` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `description` | `string \| null` | No | Recurring bill description |
+| `billsCount` | `number \| null` | No | Number of bills generated from this recurring bill |
+| `amount` | `number \| null` | No | Recurring bill total amount |
+| `expired` | `boolean \| null` | No | Set as `true` if the recurring bill is expired |
+| `schedule` | `object \| null` | No | — |
+| `recurringBillLineItems` | `object[] \| null` | No | Recurring bill line item information |
+| `processingOptions` | `object \| null` | No | — |
+| `paymentInformation` | `object \| null` | No | — |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  period?: string & any | null,
+  frequency?: number | null,
+  nextDueDate?: string | null,
+  endDate?: string | null,
+  daysInAdvance?: number | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="recurringBillLineItems full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    employeeId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null,
+    customerId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="processingOptions full type">
+
+```text
+{
+  autoPayment?: boolean | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="paymentInformation full type">
+
+```text
+{
+  bankAccountId?: string | null,
+  cardAccountId?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`recurringBills.create`
+
+Create a recurring bill. See Recurring bills in the Guides section for more information, sample requests, and responses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.recurringBills.create({
+	vendorId: '00901ZTKAMYJXLRP3gd4',
+	schedule: {
+		period: 'MONTHLY',
+		frequency: 1,
+		nextDueDate: '2026-12-31',
+		endDate: '2027-11-01',
+		daysInAdvance: 5,
+	},
+	recurringBillLineItems: [{ amount: 19.99, description: 'Monthly subscription' }],
+	processingOptions: { autoPayment: true },
+	paymentInformation: { bankAccountId: 'bac01JZQWKXRTLPM4h8d' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor. The value begins with `009`. |
+| `description` | `string` | No | User-generated invoice number. This value can be your chosen number scheme or bill due date. |
+| `schedule` | `object` | Yes | — |
+| `recurringBillLineItems` | `object[]` | Yes | Recurring bill line item information |
+| `processingOptions` | `object` | No | — |
+| `paymentInformation` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  period?: (DAILY | WEEKLY | MONTHLY | YEARLY | NONE)& any,
+  frequency?: number,
+  nextDueDate?: string,
+  endDate?: string,
+  daysInAdvance?: number
+}& any
+```
+</Accordion>
+
+<Accordion title="recurringBillLineItems full type">
+
+```text
+{
+  amount: number,
+  description?: string,
+  price?: number,
+  quantity?: number,
+  classifications?: {
+    chartOfAccountId?: string,
+    accountingClassId?: string,
+    departmentId?: string,
+    employeeId?: string,
+    jobId?: string,
+    locationId?: string,
+    itemId?: string,
+    customerId?: string
+  }& any
+}[]
+```
+</Accordion>
+
+<Accordion title="processingOptions full type">
+
+```text
+{
+  autoPayment?: boolean
+}& any
+```
+</Accordion>
+
+<Accordion title="paymentInformation full type">
+
+```text
+{
+  bankAccountId?: string,
+  cardAccountId?: string
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the recurring bill. The value begins with `btp`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the recurring bill is archived |
+| `vendorId` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `description` | `string \| null` | No | Recurring bill description |
+| `billsCount` | `number \| null` | No | Number of bills generated from this recurring bill |
+| `amount` | `number \| null` | No | Recurring bill total amount |
+| `expired` | `boolean \| null` | No | Set as `true` if the recurring bill is expired |
+| `schedule` | `object \| null` | No | — |
+| `recurringBillLineItems` | `object[] \| null` | No | Recurring bill line item information |
+| `processingOptions` | `object \| null` | No | — |
+| `paymentInformation` | `object \| null` | No | — |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  period?: string & any | null,
+  frequency?: number | null,
+  nextDueDate?: string | null,
+  endDate?: string | null,
+  daysInAdvance?: number | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="recurringBillLineItems full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    employeeId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null,
+    customerId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="processingOptions full type">
+
+```text
+{
+  autoPayment?: boolean | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="paymentInformation full type">
+
+```text
+{
+  bankAccountId?: string | null,
+  cardAccountId?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`recurringBills.get`
+
+Get details about an existing recurring bill.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.recurringBills.get({ recurringBillId: 'btp01QZKWRXTLPJM4p9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurringBillId` | `string` | Yes | BILL-generated ID of the recurring bill. The value begins with `btp`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the recurring bill. The value begins with `btp`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the recurring bill is archived |
+| `vendorId` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `description` | `string \| null` | No | Recurring bill description |
+| `billsCount` | `number \| null` | No | Number of bills generated from this recurring bill |
+| `amount` | `number \| null` | No | Recurring bill total amount |
+| `expired` | `boolean \| null` | No | Set as `true` if the recurring bill is expired |
+| `schedule` | `object \| null` | No | — |
+| `recurringBillLineItems` | `object[] \| null` | No | Recurring bill line item information |
+| `processingOptions` | `object \| null` | No | — |
+| `paymentInformation` | `object \| null` | No | — |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `vendorName` | `string \| null` | No | Vendor name |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  period?: string & any | null,
+  frequency?: number | null,
+  nextDueDate?: string | null,
+  endDate?: string | null,
+  daysInAdvance?: number | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="recurringBillLineItems full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    employeeId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null,
+    customerId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="processingOptions full type">
+
+```text
+{
+  autoPayment?: boolean | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="paymentInformation full type">
+
+```text
+{
+  bankAccountId?: string | null,
+  cardAccountId?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`recurringBills.list`
+
+Get a list of recurring bill objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.recurringBills.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `sort` | `string \| null` | No | Field name and sort order. Both simple and compound sorting is available. The format is `sort={field_01}:{sort_order},{field_02}:{sort_order}`. **NOTE**: Sorting occurs in the specified order. |
+| `filters` | `string \| null` | No | Field name, operator, and value. Both simple and compound filtering is available. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | Total number of recurring bills matching the list request, across all pages of results. |
+| `totalAmount` | `number \| null` | No | Sum of the amounts of all recurring bills matching the list request, across all pages of results. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  archived?: boolean | null,
+  vendorId?: string | null,
+  description?: string | null,
+  billsCount?: number | null,
+  amount?: number | null,
+  expired?: boolean | null,
+  schedule?: {
+    period?: string & any | null,
+    frequency?: number | null,
+    nextDueDate?: string | null,
+    endDate?: string | null,
+    daysInAdvance?: number | null
+  }& any | null,
+  recurringBillLineItems?: {
+    id?: string | null,
+    amount?: number | null,
+    description?: string | null,
+    price?: number | null,
+    quantity?: number | null,
+    classifications?: {
+      chartOfAccountId?: string | null,
+      accountingClassId?: string | null,
+      departmentId?: string | null,
+      employeeId?: string | null,
+      jobId?: string | null,
+      locationId?: string | null,
+      itemId?: string | null,
+      customerId?: string | null
+    }& any | null
+  }[] | null,
+  processingOptions?: {
+    autoPayment?: boolean | null
+  }& any | null,
+  paymentInformation?: {
+    bankAccountId?: string | null,
+    cardAccountId?: string | null
+  }& any | null,
+  createdTime?: string | null,
+  updatedTime?: string | null,
+  vendorName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`recurringBills.replace`
+
+Update the number of line items in a recurring bill. You can also update other recurring bill details. You can use the PUT operation to add, remove, or replace the number of line items in a recurring bill. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the bill. * When you omit an existing line item `id`, the line item is removed from the bill. When a recurring bill is modified, all future bills are automatically changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.recurringBills.replace({
+	recurringBillId: 'btp01QZKWRXTLPJM4p9b',
+	vendorId: '00901ZTKAMYJXLRP3gd4',
+	schedule: {
+		period: 'MONTHLY',
+		frequency: 1,
+		nextDueDate: '2026-12-31',
+		endDate: '2027-11-01',
+		daysInAdvance: 5,
+	},
+	recurringBillLineItems: [{ amount: 19.99, description: 'Monthly subscription' }, { amount: 4.99, description: 'Decaf black tea (10 bags)' }],
+	paymentInformation: { bankAccountId: 'bac01JZQWKXRTLPM4h8d' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurringBillId` | `string` | Yes | BILL-generated ID of the recurring bill. The value begins with `btp`. |
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor. The value begins with `009`. |
+| `description` | `string` | No | User-generated invoice number. This value can be your chosen number scheme or bill due date. |
+| `schedule` | `object` | Yes | — |
+| `recurringBillLineItems` | `object[]` | Yes | Recurring bill line item information |
+| `processingOptions` | `object` | No | — |
+| `paymentInformation` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  period?: (DAILY | WEEKLY | MONTHLY | YEARLY | NONE)& any,
+  frequency?: number,
+  nextDueDate?: string,
+  endDate?: string,
+  daysInAdvance?: number
+}& any
+```
+</Accordion>
+
+<Accordion title="recurringBillLineItems full type">
+
+```text
+{
+  id?: string,
+  amount: number,
+  description?: string,
+  price?: number,
+  quantity?: number,
+  classifications?: {
+    chartOfAccountId?: string,
+    accountingClassId?: string,
+    departmentId?: string,
+    employeeId?: string,
+    jobId?: string,
+    locationId?: string,
+    itemId?: string,
+    customerId?: string
+  }& any
+}[]
+```
+</Accordion>
+
+<Accordion title="processingOptions full type">
+
+```text
+{
+  autoPayment?: boolean
+}& any
+```
+</Accordion>
+
+<Accordion title="paymentInformation full type">
+
+```text
+{
+  bankAccountId?: string,
+  cardAccountId?: string
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the recurring bill. The value begins with `btp`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the recurring bill is archived |
+| `vendorId` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `description` | `string \| null` | No | Recurring bill description |
+| `billsCount` | `number \| null` | No | Number of bills generated from this recurring bill |
+| `amount` | `number \| null` | No | Recurring bill total amount |
+| `expired` | `boolean \| null` | No | Set as `true` if the recurring bill is expired |
+| `schedule` | `object \| null` | No | — |
+| `recurringBillLineItems` | `object[] \| null` | No | Recurring bill line item information |
+| `processingOptions` | `object \| null` | No | — |
+| `paymentInformation` | `object \| null` | No | — |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  period?: string & any | null,
+  frequency?: number | null,
+  nextDueDate?: string | null,
+  endDate?: string | null,
+  daysInAdvance?: number | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="recurringBillLineItems full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    employeeId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null,
+    customerId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="processingOptions full type">
+
+```text
+{
+  autoPayment?: boolean | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="paymentInformation full type">
+
+```text
+{
+  bankAccountId?: string | null,
+  cardAccountId?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`recurringBills.restore`
+
+Restore an archived recurring bill. In the response, the `archived` field is set as `false`. You can perform any valid BILL operation on restored recurring bills. There is no change when you restore a restored recurring bill. When a recurring bill is modified, all future bills are automatically changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.recurringBills.restore({ recurringBillId: 'btp01QZKWRXTLPJM4p9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurringBillId` | `string` | Yes | BILL-generated ID of the recurring bill. The value begins with `btp`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the recurring bill. The value begins with `btp`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the recurring bill is archived |
+| `vendorId` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `description` | `string \| null` | No | Recurring bill description |
+| `billsCount` | `number \| null` | No | Number of bills generated from this recurring bill |
+| `amount` | `number \| null` | No | Recurring bill total amount |
+| `expired` | `boolean \| null` | No | Set as `true` if the recurring bill is expired |
+| `schedule` | `object \| null` | No | — |
+| `recurringBillLineItems` | `object[] \| null` | No | Recurring bill line item information |
+| `processingOptions` | `object \| null` | No | — |
+| `paymentInformation` | `object \| null` | No | — |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  period?: string & any | null,
+  frequency?: number | null,
+  nextDueDate?: string | null,
+  endDate?: string | null,
+  daysInAdvance?: number | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="recurringBillLineItems full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    employeeId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null,
+    customerId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="processingOptions full type">
+
+```text
+{
+  autoPayment?: boolean | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="paymentInformation full type">
+
+```text
+{
+  bankAccountId?: string | null,
+  cardAccountId?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`recurringBills.update`
+
+Update details about a recurring bill line item. You can also update other recurring bill details. You can use the PATCH operation to modify line item details, such as amount and description. The recurring bill line item `id` does not change with a PATCH operation. When a recurring bill is modified, all future bills are automatically changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.recurringBills.update({
+	recurringBillId: 'btp01QZKWRXTLPJM4p9b',
+	recurringBillLineItems: [{
+		id: 'rbl01QZKWRXTLPJM1a1',
+		amount: 22.99,
+		description: 'Monthly subscription (amount updated)',
+		quantity: 1,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurringBillId` | `string` | Yes | BILL-generated ID of the recurring bill. The value begins with `btp`. |
+| `vendorId` | `string` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `description` | `string` | No | User-generated invoice number. This value can be your chosen number scheme or bill due date. |
+| `schedule` | `object` | No | — |
+| `recurringBillLineItems` | `object[]` | No | Recurring bill line item information |
+| `processingOptions` | `object` | No | — |
+| `paymentInformation` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  period?: (DAILY | WEEKLY | MONTHLY | YEARLY | NONE)& any,
+  frequency?: number,
+  nextDueDate?: string,
+  endDate?: string,
+  daysInAdvance?: number
+}& any
+```
+</Accordion>
+
+<Accordion title="recurringBillLineItems full type">
+
+```text
+{
+  id: string,
+  amount?: number,
+  description?: string,
+  price?: number,
+  quantity?: number,
+  classifications?: {
+    chartOfAccountId?: string,
+    accountingClassId?: string,
+    departmentId?: string,
+    employeeId?: string,
+    jobId?: string,
+    locationId?: string,
+    itemId?: string,
+    customerId?: string
+  }& any
+}[]
+```
+</Accordion>
+
+<Accordion title="processingOptions full type">
+
+```text
+{
+  autoPayment?: boolean
+}& any
+```
+</Accordion>
+
+<Accordion title="paymentInformation full type">
+
+```text
+{
+  bankAccountId?: string,
+  cardAccountId?: string
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the recurring bill. The value begins with `btp`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the recurring bill is archived |
+| `vendorId` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `description` | `string \| null` | No | Recurring bill description |
+| `billsCount` | `number \| null` | No | Number of bills generated from this recurring bill |
+| `amount` | `number \| null` | No | Recurring bill total amount |
+| `expired` | `boolean \| null` | No | Set as `true` if the recurring bill is expired |
+| `schedule` | `object \| null` | No | — |
+| `recurringBillLineItems` | `object[] \| null` | No | Recurring bill line item information |
+| `processingOptions` | `object \| null` | No | — |
+| `paymentInformation` | `object \| null` | No | — |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  period?: string & any | null,
+  frequency?: number | null,
+  nextDueDate?: string | null,
+  endDate?: string | null,
+  daysInAdvance?: number | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="recurringBillLineItems full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    employeeId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null,
+    customerId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="processingOptions full type">
+
+```text
+{
+  autoPayment?: boolean | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="paymentInformation full type">
+
+```text
+{
+  bankAccountId?: string | null,
+  cardAccountId?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

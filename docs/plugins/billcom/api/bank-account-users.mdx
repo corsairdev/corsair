@@ -1,0 +1,130 @@
+---
+title: "BILL API: Bank Account Users"
+sidebarTitle: "Bank Account Users"
+description: "BILL API reference for Bank Account Users: 3 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`bankAccountUsers.archive`
+
+Archive an existing bank account user. In the response, the `archived` field is set as `true` and the bank account user `verificationStatus` is set as `UNVERIFIED`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.bankAccountUsers.archive({ bankAccountUserId: 'bau01KZQWRXTLPJM2n5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bankAccountUserId` | `string` | Yes | BILL-generated ID of the bank account user. The value begins with `bau`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the bank account user. The value begins with `bau`. |
+| `bankAccountId` | `string \| null` | No | BILL-generated ID of the bank account. The value begins with `bac`. |
+| `userId` | `string \| null` | No | BILL-generated ID of the user. The value begins with `006`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the bank account user is archived |
+| `verificationStatus` | `string & any \| null` | No | — |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+
+
+---
+
+## list
+
+`bankAccountUsers.list`
+
+Get a list of bank account user objects. In the response, if the bank account user `verificationStatus` is set as `NOMINATED`, user verification must be completed before the user can pay with the specified bank account. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.bankAccountUsers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `sort` | `string \| null` | No | Field name and sort order. Both simple and compound sorting is available. The format is `sort={field_01}:{sort_order},{field_02}:{sort_order}`. **NOTE**: Sorting occurs in the specified order. |
+| `filters` | `string \| null` | No | Field name, operator, and value. Both simple and compound filtering is available. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+| `currentUser` | `boolean \| null` | No | Set as `true` to get results for the currently signed-in user. The default value is `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  bankAccountId?: string | null,
+  userId?: string | null,
+  archived?: boolean | null,
+  verificationStatus?: string & any | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## nominate
+
+`bankAccountUsers.nominate`
+
+Nominate a bank account user. When you nominate a user, BILL performs a set of operations. * The bank account user `verificationStatus` is set as `NOMINATED`. * BILL sends the user an email asking them to sign in to the BILL web app and complete identity verification. See Verify your identity in the Guides section for test verification information you can enter in the sandbox environment. After user identity verification is successful, the bank account user `verificationStatus` is set as `VERIFIED` and the user can pay with the specified bank account. **Note**: The bank account `status` must be set as `VERIFIED` before you can nominate bank account users.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.bankAccountUsers.nominate({ bankAccountId: 'bac01JZQWKXRTLPM4h8d', userId: '00601QZKWRXTLPJM8s1e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | BILL-generated ID of the user. The value begins with `006`. |
+| `bankAccountId` | `string` | Yes | BILL-generated ID of the bank account. The value begins with `bac`. **Note**: The bank account `status` must be set as `VERIFIED`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string & any \| null` | No | — |
+
+
+
+---
+

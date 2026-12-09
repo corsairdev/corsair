@@ -1,0 +1,120 @@
+---
+title: "BILL API: Risk Verifications"
+sidebarTitle: "Risk Verifications"
+description: "BILL API reference for Risk Verifications: 4 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPhone
+
+`riskVerifications.addPhone`
+
+Add a phone number for the currently signed-in user. BILL requires the signed-in user to have a linked phone number for initiating risk verification for the organization. You can check whether a phone number has been added for the user with `GET /v3/risk-verifications/phone`. After you add a phone number with this endpoint, you can initiate risk verification for the organization with `POST /v3/risk-verifications`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.riskVerifications.addPhone({ phoneNumber: '+15125550143', phoneType: 'MOBILE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | Phone number |
+| `phoneType` | `(MOBILE \| HOME) & any` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BILL accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`riskVerifications.get`
+
+Get risk verification details for an existing organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.riskVerifications.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processingStatus` | `string & any \| null` | No | — |
+| `decision` | `string & any \| null` | No | — |
+| `referenceId` | `string \| null` | No | BILL-generated ID to uniquely identify the risk verification request for the organization |
+
+
+
+---
+
+## getPhone
+
+`riskVerifications.getPhone`
+
+Check whether a phone number has been added for the currently signed-in user. BILL requires the signed-in user to have a linked phone number for initiating risk verification for the organization. In the response, if `hasPhone` is `false`, you can add a phone number for the user with `POST /v3/risk-verifications/phone`. After you add a phone number, you can initiate risk verification for the organization with `POST /v3/risk-verifications`.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.riskVerifications.getPhone({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hasPhone` | `boolean \| null` | No | Set as `true` if the user has an existing phone number for risk verification |
+
+
+
+---
+
+## initiate
+
+`riskVerifications.initiate`
+
+Initiate risk verification for an organization. The currently signed-in user must have the `ADMINISTRATOR` user role in the BILL organization to perform this operation. **Note**: You must add a phone number for the signed-in user (with `POST /v3/risk-verifications/phone`) before you can initiate risk verification. BILL partners must add a phone number for a created user with `POST /v3/partner/risk-verifications/{userId}/phone`. As a BILL partner, when you create an organization and then create a user for that organization, it is important that you initiate risk verification with `POST /v3/risk-verifications`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.riskVerifications.initiate({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processingStatus` | `string & any \| null` | No | — |
+| `decision` | `string & any \| null` | No | — |
+| `referenceId` | `string \| null` | No | BILL-generated ID to uniquely identify the risk verification request for the organization |
+
+
+
+---
+

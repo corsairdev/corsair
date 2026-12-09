@@ -1,0 +1,70 @@
+/**
+ * BILL returns full bank account and routing numbers for vendor, customer and
+ * organization bank accounts, and vendors' tax IDs (an individual's tax ID is
+ * their SSN). Agents never need the full value to pick an account or check a
+ * payee, so answers and webhook events keep only the last 4 characters
+ * (`****2333`). Rule 15 / X68: credential-like and banking values in reads are
+ * dropped or masked.
+ */
+
+/** Fields masked wherever they appear inside a bank account object. */
+const BANK_FIELDS = new Set(['accountNumber', 'routingNumber', 'iban']);
+
+/** Fields masked anywhere. */
+const ALWAYS = new Set(['routingNumber', 'taxId', 'iban']);
+
+/** Objects (by their key) that describe a bank account. */
+const BANK_OBJECTS = /bank-?account/i;
+
+const MAX_DEPTH = 12;
+
+export function maskValue(value: string): string {
+	const trimmed = value.trim();
+	if (trimmed.length <= 4) return '****';
+	return `****${trimmed.slice(-4)}`;
+}
+
+/**
+ * A copy of `value` with banking numbers masked. `bankAccount` says the value
+ * itself is a bank account (a bank account route's answer, or an item in it).
+ */
+// `unknown` because answers and events are untrusted JSON, masked before the schema parses them.
+export function maskBillcomBankDetails(
+	value: unknown,
+	bankAccount = false,
+	depth = 0,
+): unknown {
+	if (depth > MAX_DEPTH || value === null || typeof value !== 'object') {
+		return value;
+	}
+	if (Array.isArray(value)) {
+		return value.map((item) =>
+			maskBillcomBankDetails(item, bankAccount, depth + 1),
+		);
+	}
+	// `unknown` because each field keeps its own type.
+	const result: Record<string, unknown> = {};
+	for (const [key, inner] of Object.entries(value)) {
+		if (
+			typeof inner === 'string' &&
+			(ALWAYS.has(key) || (bankAccount && BANK_FIELDS.has(key)))
+		) {
+			result[key] = maskValue(inner);
+			continue;
+		}
+		const innerIsBank =
+			BANK_OBJECTS.test(key) || (bankAccount && key === 'results');
+		result[key] = maskBillcomBankDetails(inner, innerIsBank, depth + 1);
+	}
+	return result;
+}
+
+/** Operations whose whole answer (or each listed item) is a bank account. */
+const BANK_ACCOUNT_OPERATIONS =
+	/^(vendorBankAccounts|customerBankAccounts|bankAccounts)\./;
+
+/** Masks an operation's answer before its output schema parses it. */
+// `unknown` because the answer is untrusted JSON until the output schema parses it.
+export function maskBillcomAnswer(id: string, response: unknown): unknown {
+	return maskBillcomBankDetails(response, BANK_ACCOUNT_OPERATIONS.test(id));
+}

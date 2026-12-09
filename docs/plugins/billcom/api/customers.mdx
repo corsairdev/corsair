@@ -1,0 +1,752 @@
+---
+title: "BILL API: Customers"
+sidebarTitle: "Customers"
+description: "BILL API reference for Customers: 7 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`customers.archive`
+
+Archive an existing customer. In the response, the `archived` field is set as `true`. You can restore an archived customer with `POST /v3/customers/{customerId}/restore`. There is no change when you archive an archived customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.customers.archive({ customerId: '0cu01AFKYWQCKHRT0b55' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | BILL-generated ID of the customer. The value begins with `0cu`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the customer is archived. |
+| `name` | `string \| null` | No | Customer name |
+| `companyName` | `string \| null` | No | Customer company name. This field is overridden when you connect with a customer in the BILL network. |
+| `contact` | `object \| null` | No | — |
+| `email` | `string \| null` | No | Customer email address |
+| `phone` | `string \| null` | No | Customer phone number. This field is overridden when you connect with a customer in the BILL network. |
+| `fax` | `string \| null` | No | Customer fax number |
+| `description` | `string \| null` | No | Customer description |
+| `invoiceCurrency` | `string & any \| null` | No | — |
+| `accountType` | `string & any \| null` | No | — |
+| `paymentTermId` | `string \| null` | No | BILL-generated ID of the payment term. Use payment terms to set the number of days the customer has to clear an invoice. |
+| `accountNumber` | `string \| null` | No | Customer account number. The number appears in customer invoices. |
+| `billingAddress` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `balance` | `object \| null` | No | — |
+| `hasBankAccount` | `boolean \| null` | No | Set as `true` if the customer bank account is added |
+| `authorizedToCharge` | `boolean \| null` | No | Set as `true` if your organization is authorized to charge the customer for invoices |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `relevanceScore` | `number \| null` | No | Relevance score from the fuzzy name search that matched this customer. This field appears in the response only for customers matched by an `fz` filter on `name`. Scores are comparable only among the results of a single search. Do not compare them across searches or against a fixed threshold. |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  stateOrProvince?: string | null,
+  zipOrPostalCode?: string | null,
+  country?: string & any | null,
+  countryName?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  stateOrProvince?: string | null,
+  zipOrPostalCode?: string | null,
+  country?: string & any | null,
+  countryName?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="balance full type">
+
+```text
+{
+  amount?: number | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authorizeCharge
+
+`customers.authorizeCharge`
+
+Authorize your organization to charge a customer for invoices. By default, your organization is not authorized to charge a customer. The customer `authorizedToCharge` field must be set as `true` for you to charge the customer for invoices.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.customers.authorizeCharge({ customerId: '0cu01AFKYWQCKHRT0b55', authorizedToCharge: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `authorizedToCharge` | `boolean` | Yes | Set as `true` if your organization is authorized to charge the customer for invoices |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorizedToCharge` | `boolean \| null` | No | Set as `true` if your organization is authorized to charge the customer for invoices |
+
+
+
+---
+
+## create
+
+`customers.create`
+
+Create a new customer. See Customers in the Guides section for more information, sample requests, and responses.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.customers.create({
+	name: 'Harbor Coffee Roasters',
+	companyName: 'Paperless Band LLC',
+	contact: { firstName: 'Check', lastName: 'Mailworth' },
+	email: 'contact@paperlessband.org',
+	accountType: 'BUSINESS',
+	phone: '9998887654',
+	billingAddress: {
+		line1: '987 Side Street',
+		city: 'San Jose',
+		stateOrProvince: 'CA',
+		zipOrPostalCode: '95002',
+		country: 'US',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Customer name |
+| `companyName` | `string` | No | Customer company name |
+| `contact` | `object` | No | — |
+| `email` | `string` | Yes | Customer email address |
+| `phone` | `string` | No | Customer phone number |
+| `fax` | `string` | No | Customer fax number |
+| `description` | `string` | No | Customer description |
+| `invoiceCurrency` | `(AED \| AFN \| ALL \| AMD \| ANG \| AOA \| ARS \| AUD \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BRL \| BSD \| BTN \| BWP \| BYN \| BZD \| CAD \| CDF \| CHF \| CLP \| CNY \| COP \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| EUR \| FJD \| FKP \| GBP \| GEL \| GGP \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HKD \| HNL \| HRK \| HTG \| HUF \| IDR \| ILS \| IMP \| INR \| IQD \| IRR \| ISK \| JEP \| JMD \| JOD \| JPY \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRU \| MUR \| MVR \| MWK \| MXN \| MYR \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PHP \| PKR \| PLN \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SGD \| SHP \| SLE \| SLL \| SOS \| SPL \| SRD \| STN \| SVC \| SYP \| SZL \| THB \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TVD \| TWD \| TZS \| UAH \| UGX \| USD \| UYU \| UZS \| VEF \| VND \| VUV \| WST \| XAF \| XCD \| XDR \| XOF \| XPF \| YER \| ZAR \| ZMW \| ZWD) & any` | No | — |
+| `accountType` | `(NONE \| BUSINESS \| PERSON) & any` | No | — |
+| `paymentTermId` | `string` | No | BILL-generated ID of the payment term. Use payment terms to set the number of days the customer has to clear an invoice. |
+| `accountNumber` | `string` | No | Customer account number. The number appears in customer invoices. |
+| `billingAddress` | `object` | No | — |
+| `shippingAddress` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  firstName?: string,
+  lastName?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  line1: string,
+  line2?: string,
+  city: string,
+  stateOrProvince?: string,
+  zipOrPostalCode: string,
+  country: (AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BR | BS | BT | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IN | IO | IQ | IS | IT | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW)& any
+}& any
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  line1: string,
+  line2?: string,
+  city: string,
+  stateOrProvince?: string,
+  zipOrPostalCode: string,
+  country: (AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BR | BS | BT | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IN | IO | IQ | IS | IT | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW)& any
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the customer is archived. |
+| `name` | `string \| null` | No | Customer name |
+| `companyName` | `string \| null` | No | Customer company name. This field is overridden when you connect with a customer in the BILL network. |
+| `contact` | `object \| null` | No | — |
+| `email` | `string \| null` | No | Customer email address |
+| `phone` | `string \| null` | No | Customer phone number. This field is overridden when you connect with a customer in the BILL network. |
+| `fax` | `string \| null` | No | Customer fax number |
+| `description` | `string \| null` | No | Customer description |
+| `invoiceCurrency` | `string & any \| null` | No | — |
+| `accountType` | `string & any \| null` | No | — |
+| `paymentTermId` | `string \| null` | No | BILL-generated ID of the payment term. Use payment terms to set the number of days the customer has to clear an invoice. |
+| `accountNumber` | `string \| null` | No | Customer account number. The number appears in customer invoices. |
+| `billingAddress` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `balance` | `object \| null` | No | — |
+| `hasBankAccount` | `boolean \| null` | No | Set as `true` if the customer bank account is added |
+| `authorizedToCharge` | `boolean \| null` | No | Set as `true` if your organization is authorized to charge the customer for invoices |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `relevanceScore` | `number \| null` | No | Relevance score from the fuzzy name search that matched this customer. This field appears in the response only for customers matched by an `fz` filter on `name`. Scores are comparable only among the results of a single search. Do not compare them across searches or against a fixed threshold. |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  stateOrProvince?: string | null,
+  zipOrPostalCode?: string | null,
+  country?: string & any | null,
+  countryName?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  stateOrProvince?: string | null,
+  zipOrPostalCode?: string | null,
+  country?: string & any | null,
+  countryName?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="balance full type">
+
+```text
+{
+  amount?: number | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`customers.get`
+
+Get details about an existing customer.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.customers.get({ customerId: '0cu01AFKYWQCKHRT0b55' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | BILL-generated ID of the customer. The value begins with `0cu`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the customer is archived. |
+| `name` | `string \| null` | No | Customer name |
+| `companyName` | `string \| null` | No | Customer company name. This field is overridden when you connect with a customer in the BILL network. |
+| `contact` | `object \| null` | No | — |
+| `email` | `string \| null` | No | Customer email address |
+| `phone` | `string \| null` | No | Customer phone number. This field is overridden when you connect with a customer in the BILL network. |
+| `fax` | `string \| null` | No | Customer fax number |
+| `description` | `string \| null` | No | Customer description |
+| `invoiceCurrency` | `string & any \| null` | No | — |
+| `accountType` | `string & any \| null` | No | — |
+| `paymentTermId` | `string \| null` | No | BILL-generated ID of the payment term. Use payment terms to set the number of days the customer has to clear an invoice. |
+| `accountNumber` | `string \| null` | No | Customer account number. The number appears in customer invoices. |
+| `billingAddress` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `balance` | `object \| null` | No | — |
+| `hasBankAccount` | `boolean \| null` | No | Set as `true` if the customer bank account is added |
+| `authorizedToCharge` | `boolean \| null` | No | Set as `true` if your organization is authorized to charge the customer for invoices |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `relevanceScore` | `number \| null` | No | Relevance score from the fuzzy name search that matched this customer. This field appears in the response only for customers matched by an `fz` filter on `name`. Scores are comparable only among the results of a single search. Do not compare them across searches or against a fixed threshold. |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  stateOrProvince?: string | null,
+  zipOrPostalCode?: string | null,
+  country?: string & any | null,
+  countryName?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  stateOrProvince?: string | null,
+  zipOrPostalCode?: string | null,
+  country?: string & any | null,
+  countryName?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="balance full type">
+
+```text
+{
+  amount?: number | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customers.list`
+
+Get a list of customer objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.customers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `sort` | `string \| null` | No | Field name and sort order. Both simple and compound sorting is available. The format is `sort={field_01}:{sort_order},{field_02}:{sort_order}`. **NOTE**: Sorting occurs in the specified order. |
+| `filters` | `string \| null` | No | Field name, operator, and value. Both simple and compound filtering is available. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. The `fz` operator performs a fuzzy match and is supported only on `name`, for example `filters=name:fz:acme corp`. It returns active customers whose names approximately match the search term, ordered by the other `sort` criteria. A fuzzy search returns the best matches up to the page size and does not page: following `nextPage` returns an empty page. |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  archived?: boolean | null,
+  name?: string | null,
+  companyName?: string | null,
+  contact?: {
+    firstName?: string | null,
+    lastName?: string | null
+  }& any | null,
+  email?: string | null,
+  phone?: string | null,
+  fax?: string | null,
+  description?: string | null,
+  invoiceCurrency?: string & any | null,
+  accountType?: string & any | null,
+  paymentTermId?: string | null,
+  accountNumber?: string | null,
+  billingAddress?: {
+    line1?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    stateOrProvince?: string | null,
+    zipOrPostalCode?: string | null,
+    country?: string & any | null,
+    countryName?: string | null
+  }& any | null,
+  shippingAddress?: {
+    line1?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    stateOrProvince?: string | null,
+    zipOrPostalCode?: string | null,
+    country?: string & any | null,
+    countryName?: string | null
+  }& any | null,
+  balance?: {
+    amount?: number | null
+  }& any | null,
+  hasBankAccount?: boolean | null,
+  authorizedToCharge?: boolean | null,
+  createdTime?: string | null,
+  updatedTime?: string | null,
+  relevanceScore?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`customers.restore`
+
+Restore an archived customer. In the response, the `archived` field is set as `false`. You can perform any valid BILL operation on restored customers. There is no change when you restore a restored customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.customers.restore({ customerId: '0cu01AFKYWQCKHRT0b55' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | BILL-generated ID of the customer. The value begins with `0cu`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the customer is archived. |
+| `name` | `string \| null` | No | Customer name |
+| `companyName` | `string \| null` | No | Customer company name. This field is overridden when you connect with a customer in the BILL network. |
+| `contact` | `object \| null` | No | — |
+| `email` | `string \| null` | No | Customer email address |
+| `phone` | `string \| null` | No | Customer phone number. This field is overridden when you connect with a customer in the BILL network. |
+| `fax` | `string \| null` | No | Customer fax number |
+| `description` | `string \| null` | No | Customer description |
+| `invoiceCurrency` | `string & any \| null` | No | — |
+| `accountType` | `string & any \| null` | No | — |
+| `paymentTermId` | `string \| null` | No | BILL-generated ID of the payment term. Use payment terms to set the number of days the customer has to clear an invoice. |
+| `accountNumber` | `string \| null` | No | Customer account number. The number appears in customer invoices. |
+| `billingAddress` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `balance` | `object \| null` | No | — |
+| `hasBankAccount` | `boolean \| null` | No | Set as `true` if the customer bank account is added |
+| `authorizedToCharge` | `boolean \| null` | No | Set as `true` if your organization is authorized to charge the customer for invoices |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `relevanceScore` | `number \| null` | No | Relevance score from the fuzzy name search that matched this customer. This field appears in the response only for customers matched by an `fz` filter on `name`. Scores are comparable only among the results of a single search. Do not compare them across searches or against a fixed threshold. |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  stateOrProvince?: string | null,
+  zipOrPostalCode?: string | null,
+  country?: string & any | null,
+  countryName?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  stateOrProvince?: string | null,
+  zipOrPostalCode?: string | null,
+  country?: string & any | null,
+  countryName?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="balance full type">
+
+```text
+{
+  amount?: number | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customers.update`
+
+Update details about an existing customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.customers.update({ customerId: '0cu01AFKYWQCKHRT0b55', name: 'Harbor Coffee Roasters', accountType: 'PERSON' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `name` | `string` | No | Customer name |
+| `companyName` | `string` | No | Customer company name |
+| `contact` | `object` | No | — |
+| `email` | `string` | No | Customer email address |
+| `phone` | `string` | No | Customer phone number |
+| `fax` | `string` | No | Customer fax number |
+| `description` | `string` | No | Customer description |
+| `invoiceCurrency` | `(AED \| AFN \| ALL \| AMD \| ANG \| AOA \| ARS \| AUD \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BRL \| BSD \| BTN \| BWP \| BYN \| BZD \| CAD \| CDF \| CHF \| CLP \| CNY \| COP \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| EUR \| FJD \| FKP \| GBP \| GEL \| GGP \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HKD \| HNL \| HRK \| HTG \| HUF \| IDR \| ILS \| IMP \| INR \| IQD \| IRR \| ISK \| JEP \| JMD \| JOD \| JPY \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRU \| MUR \| MVR \| MWK \| MXN \| MYR \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PHP \| PKR \| PLN \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SGD \| SHP \| SLE \| SLL \| SOS \| SPL \| SRD \| STN \| SVC \| SYP \| SZL \| THB \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TVD \| TWD \| TZS \| UAH \| UGX \| USD \| UYU \| UZS \| VEF \| VND \| VUV \| WST \| XAF \| XCD \| XDR \| XOF \| XPF \| YER \| ZAR \| ZMW \| ZWD) & any` | No | — |
+| `accountType` | `(NONE \| BUSINESS \| PERSON) & any` | No | — |
+| `paymentTermId` | `string` | No | BILL-generated ID of the payment term. Use payment terms to set the number of days the customer has to clear an invoice. |
+| `accountNumber` | `string` | No | Customer account number. The number appears in customer invoices. |
+| `billingAddress` | `object` | No | — |
+| `shippingAddress` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  firstName?: string,
+  lastName?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  line1?: string,
+  line2?: string,
+  city?: string,
+  stateOrProvince?: string,
+  zipOrPostalCode?: string,
+  country?: (AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BR | BS | BT | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IN | IO | IQ | IS | IT | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW)& any
+}& any
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  line1?: string,
+  line2?: string,
+  city?: string,
+  stateOrProvince?: string,
+  zipOrPostalCode?: string,
+  country?: (AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BM | BN | BO | BR | BS | BT | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IN | IO | IQ | IS | IT | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MG | MH | MK | ML | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | ST | SV | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW)& any
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the customer is archived. |
+| `name` | `string \| null` | No | Customer name |
+| `companyName` | `string \| null` | No | Customer company name. This field is overridden when you connect with a customer in the BILL network. |
+| `contact` | `object \| null` | No | — |
+| `email` | `string \| null` | No | Customer email address |
+| `phone` | `string \| null` | No | Customer phone number. This field is overridden when you connect with a customer in the BILL network. |
+| `fax` | `string \| null` | No | Customer fax number |
+| `description` | `string \| null` | No | Customer description |
+| `invoiceCurrency` | `string & any \| null` | No | — |
+| `accountType` | `string & any \| null` | No | — |
+| `paymentTermId` | `string \| null` | No | BILL-generated ID of the payment term. Use payment terms to set the number of days the customer has to clear an invoice. |
+| `accountNumber` | `string \| null` | No | Customer account number. The number appears in customer invoices. |
+| `billingAddress` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `balance` | `object \| null` | No | — |
+| `hasBankAccount` | `boolean \| null` | No | Set as `true` if the customer bank account is added |
+| `authorizedToCharge` | `boolean \| null` | No | Set as `true` if your organization is authorized to charge the customer for invoices |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `relevanceScore` | `number \| null` | No | Relevance score from the fuzzy name search that matched this customer. This field appears in the response only for customers matched by an `fz` filter on `name`. Scores are comparable only among the results of a single search. Do not compare them across searches or against a fixed threshold. |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  stateOrProvince?: string | null,
+  zipOrPostalCode?: string | null,
+  country?: string & any | null,
+  countryName?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  city?: string | null,
+  stateOrProvince?: string | null,
+  zipOrPostalCode?: string | null,
+  country?: string & any | null,
+  countryName?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="balance full type">
+
+```text
+{
+  amount?: number | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

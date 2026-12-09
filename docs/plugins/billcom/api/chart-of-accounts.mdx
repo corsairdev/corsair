@@ -1,0 +1,598 @@
+---
+title: "BILL API: Chart Of Accounts"
+sidebarTitle: "Chart Of Accounts"
+description: "BILL API reference for Chart Of Accounts: 10 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`chartOfAccounts.archive`
+
+Archive an existing chart of accounts. In the response, the `archived` field is set as `true`.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.chartOfAccounts.archive({ id: '0ca01RJTWQKZMXBD4s2h' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | BILL-generated ID of the chart of accounts. The value begins with `0ca`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the chart of accounts. The value begins with `0ca`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the chart of accounts is archived |
+| `name` | `string \| null` | No | Chart of accounts name |
+| `description` | `string \| null` | No | Chart of accounts description |
+| `parentId` | `string \| null` | No | BILL-generated ID of the parent chart of accounts. You can set this field if this chart of accounts is a child object. |
+| `account` | `object \| null` | No | — |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  type?: string & any | null,
+  number?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archiveMany
+
+`chartOfAccounts.archiveMany`
+
+Archive multiple chart of accounts with one API request. In the response, the `archived` field for each object is set as `true`.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.chartOfAccounts.archiveMany({ ids: '0ca01RJTWQKZMXBD4s2h' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | Yes | BILL-generated IDs of the chart of accounts. Values begin with `0ca`. Set the IDs as comma-separated values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chartOfAccounts` | `object[] \| null` | No | List of chart of accounts |
+
+<AccordionGroup>
+<Accordion title="chartOfAccounts full type">
+
+```text
+{
+  id?: string | null,
+  archived?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  parentId?: string | null,
+  account?: {
+    type?: string & any | null,
+    number?: string | null
+  }& any | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`chartOfAccounts.create`
+
+Create a new chart of accounts.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.chartOfAccounts.create({
+	name: 'Office supplies expense',
+	description: 'Prepaid expenses for the upcoming quarter',
+	account: { type: 'EXPENSE', number: '1-020' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Chart of accounts name |
+| `description` | `string` | No | Chart of accounts description |
+| `parentId` | `string` | No | BILL-generated ID of the parent chart of accounts. You can set this field if this chart of accounts is a child object. |
+| `account` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  type: (UNSPECIFIED | ACCOUNTS_PAYABLE | ACCOUNTS_RECEIVABLE | BANK | COST_OF_GOODS_SOLD | CREDIT_CARD | EQUITY | EXPENSE | FIXED_ASSET | INCOME | LONG_TERM_LIABILITY | OTHER_ASSET | OTHER_CURRENT_ASSET | OTHER_CURRENT_LIABILITY | OTHER_EXPENSE | OTHER_INCOME | NON_POSTING)& any,
+  number?: string
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the chart of accounts. The value begins with `0ca`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the chart of accounts is archived |
+| `name` | `string \| null` | No | Chart of accounts name |
+| `description` | `string \| null` | No | Chart of accounts description |
+| `parentId` | `string \| null` | No | BILL-generated ID of the parent chart of accounts. You can set this field if this chart of accounts is a child object. |
+| `account` | `object \| null` | No | — |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  type?: string & any | null,
+  number?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`chartOfAccounts.createMany`
+
+Create multiple chart of accounts with one API request. You can create up to 50 chart of accounts with one `POST /v3/classifications/chart-of-accounts/bulk` request.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.chartOfAccounts.createMany({
+	items: [{
+		name: 'Prepaid Expenses',
+		description: 'Prepaid expenses for the upcoming quarter',
+		account: { type: 'EXPENSE', number: '1-020' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  parentId?: string,
+  account?: {
+    type: (UNSPECIFIED | ACCOUNTS_PAYABLE | ACCOUNTS_RECEIVABLE | BANK | COST_OF_GOODS_SOLD | CREDIT_CARD | EQUITY | EXPENSE | FIXED_ASSET | INCOME | LONG_TERM_LIABILITY | OTHER_ASSET | OTHER_CURRENT_ASSET | OTHER_CURRENT_LIABILITY | OTHER_EXPENSE | OTHER_INCOME | NON_POSTING)& any,
+    number?: string
+  }& any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chartOfAccounts` | `object[] \| null` | No | List of chart of accounts |
+
+<AccordionGroup>
+<Accordion title="chartOfAccounts full type">
+
+```text
+{
+  id?: string | null,
+  archived?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  parentId?: string | null,
+  account?: {
+    type?: string & any | null,
+    number?: string | null
+  }& any | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`chartOfAccounts.get`
+
+Get details about an existing chart of accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.chartOfAccounts.get({ id: '0ca01RJTWQKZMXBD4s2h' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | BILL-generated ID of the chart of accounts. The value begins with `0ca`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the chart of accounts. The value begins with `0ca`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the chart of accounts is archived |
+| `name` | `string \| null` | No | Chart of accounts name |
+| `description` | `string \| null` | No | Chart of accounts description |
+| `parentId` | `string \| null` | No | BILL-generated ID of the parent chart of accounts. You can set this field if this chart of accounts is a child object. |
+| `account` | `object \| null` | No | — |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  type?: string & any | null,
+  number?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`chartOfAccounts.list`
+
+Get a list of chart of accounts objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.chartOfAccounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `sort` | `string \| null` | No | Field name and sort order. Both simple and compound sorting is available. The format is `sort={field_01}:{sort_order},{field_02}:{sort_order}`. **NOTE**: Sorting occurs in the specified order. |
+| `filters` | `string \| null` | No | Field name, operator, and value. Both simple and compound filtering is available. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  archived?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  parentId?: string | null,
+  account?: {
+    type?: string & any | null,
+    number?: string | null
+  }& any | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`chartOfAccounts.restore`
+
+Restore an archived chart of accounts. In the response, the `archived` field is set as `false`.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.chartOfAccounts.restore({ id: '0ca01RJTWQKZMXBD4s2h' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | BILL-generated ID of the chart of accounts. The value begins with `0ca`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the chart of accounts. The value begins with `0ca`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the chart of accounts is archived |
+| `name` | `string \| null` | No | Chart of accounts name |
+| `description` | `string \| null` | No | Chart of accounts description |
+| `parentId` | `string \| null` | No | BILL-generated ID of the parent chart of accounts. You can set this field if this chart of accounts is a child object. |
+| `account` | `object \| null` | No | — |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  type?: string & any | null,
+  number?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restoreMany
+
+`chartOfAccounts.restoreMany`
+
+Restore multiple chart of accounts with one API request. In the response, the `archived` field for each object is set as `false`.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.chartOfAccounts.restoreMany({ ids: '0ca01RJTWQKZMXBD4s2h' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | Yes | BILL-generated IDs of the chart of accounts. Values begin with `0ca`. Set the IDs as comma-separated values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chartOfAccounts` | `object[] \| null` | No | List of chart of accounts |
+
+<AccordionGroup>
+<Accordion title="chartOfAccounts full type">
+
+```text
+{
+  id?: string | null,
+  archived?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  parentId?: string | null,
+  account?: {
+    type?: string & any | null,
+    number?: string | null
+  }& any | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`chartOfAccounts.update`
+
+Update details about an existing chart of accounts.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.chartOfAccounts.update({
+	id: '0ca01RJTWQKZMXBD4s2h',
+	name: 'Office supplies expense',
+	description: 'Prepaid expenses for Q4 2026',
+	account: { type: 'EXPENSE', number: '1-020' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | BILL-generated ID of the chart of accounts. The value begins with `0ca`. |
+| `name` | `string` | No | Chart of accounts name |
+| `description` | `string` | No | Chart of accounts description |
+| `parentId` | `string` | No | BILL-generated ID of the parent chart of accounts. You can set this field if this chart of accounts is a child object. |
+| `account` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  type?: (UNSPECIFIED | ACCOUNTS_PAYABLE | ACCOUNTS_RECEIVABLE | BANK | COST_OF_GOODS_SOLD | CREDIT_CARD | EQUITY | EXPENSE | FIXED_ASSET | INCOME | LONG_TERM_LIABILITY | OTHER_ASSET | OTHER_CURRENT_ASSET | OTHER_CURRENT_LIABILITY | OTHER_EXPENSE | OTHER_INCOME | NON_POSTING)& any,
+  number?: string
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the chart of accounts. The value begins with `0ca`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the chart of accounts is archived |
+| `name` | `string \| null` | No | Chart of accounts name |
+| `description` | `string \| null` | No | Chart of accounts description |
+| `parentId` | `string \| null` | No | BILL-generated ID of the parent chart of accounts. You can set this field if this chart of accounts is a child object. |
+| `account` | `object \| null` | No | — |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  type?: string & any | null,
+  number?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`chartOfAccounts.updateMany`
+
+Update details about multiple chart of accounts with one API request.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.chartOfAccounts.updateMany({
+	items: [{ id: 'cls01MQJWRXTPZKD2v8c' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  description?: string,
+  parentId?: string,
+  account?: {
+    type?: (UNSPECIFIED | ACCOUNTS_PAYABLE | ACCOUNTS_RECEIVABLE | BANK | COST_OF_GOODS_SOLD | CREDIT_CARD | EQUITY | EXPENSE | FIXED_ASSET | INCOME | LONG_TERM_LIABILITY | OTHER_ASSET | OTHER_CURRENT_ASSET | OTHER_CURRENT_LIABILITY | OTHER_EXPENSE | OTHER_INCOME | NON_POSTING)& any,
+    number?: string
+  }& any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chartOfAccounts` | `object[] \| null` | No | List of chart of accounts |
+
+<AccordionGroup>
+<Accordion title="chartOfAccounts full type">
+
+```text
+{
+  id?: string | null,
+  archived?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  parentId?: string | null,
+  account?: {
+    type?: string & any | null,
+    number?: string | null
+  }& any | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

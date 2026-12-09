@@ -1,0 +1,784 @@
+---
+title: "BILL API: Recurring Invoices"
+sidebarTitle: "Recurring Invoices"
+description: "BILL API reference for Recurring Invoices: 7 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`recurringInvoices.archive`
+
+Archive a recurring invoice. In the response, the `archived` field is set as `true`. You can restore an archived recurring invoice with `POST /v3/recurring-invoices/{recurringinvoiceId}/restore`. There is no change when you archive an archived recurring invoice. When a recurring invoice is modified, all future invoices are automatically changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.recurringInvoices.archive({ recurringInvoiceId: 'rit01ZQKWRXTLPJM6q2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurringInvoiceId` | `string` | Yes | BILL-generated ID of the recurring invoice. The value begins with `rit`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the recurring invoice. The value begins with `rit`. |
+| `customerId` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `paymentTermId` | `string \| null` | No | — |
+| `description` | `string \| null` | No | Recurring invoice line item description |
+| `archived` | `boolean \| null` | No | Set as `true` if the recurring invoice is archived |
+| `schedule` | `object \| null` | No | — |
+| `recurringInvoiceLineItems` | `object[] \| null` | No | Recurring invoice line item information |
+| `classifications` | `object \| null` | No | — |
+| `sendEmail` | `boolean \| null` | No | Set as `true` to send an email to the customer when an invoice is created. |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  period?: string & any | null,
+  frequency?: number | null,
+  nextDueDate?: string | null,
+  endDate?: string | null,
+  daysInAdvance?: number | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="recurringInvoiceLineItems full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null
+  }& any | null,
+  taxable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  jobId?: string | null,
+  locationId?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`recurringInvoices.create`
+
+Create a recurring invoice. See Recurring invoices in the Guides section for more information, sample requests, and responses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.recurringInvoices.create({
+	customerId: '0cu01AFKYWQCKHRT0b55',
+	schedule: {
+		period: 'MONTHLY',
+		frequency: 1,
+		nextDueDate: '2026-12-31',
+		endDate: '2027-11-01',
+		daysInAdvance: 5,
+	},
+	recurringInvoiceLineItems: [{ amount: 19.99, quantity: 1, description: 'Monthly subscription' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `paymentTermId` | `string` | No | — |
+| `description` | `string` | No | User-generated invoice number. This value can be your chosen number scheme or invoice due date. |
+| `schedule` | `object` | Yes | — |
+| `recurringInvoiceLineItems` | `object[]` | Yes | Recurring invoice line item information |
+| `sendEmail` | `boolean` | No | Set as `true` to send an email to the customer when an invoice is created. |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  period?: (DAILY | WEEKLY | MONTHLY | YEARLY | NONE)& any,
+  frequency?: number,
+  nextDueDate?: string,
+  endDate?: string,
+  daysInAdvance?: number
+}& any
+```
+</Accordion>
+
+<Accordion title="recurringInvoiceLineItems full type">
+
+```text
+{
+  amount?: number,
+  description?: string,
+  price?: number,
+  quantity?: number,
+  classifications?: {
+    chartOfAccountId?: string,
+    accountingClassId?: string,
+    departmentId?: string,
+    jobId?: string,
+    locationId?: string,
+    itemId?: string
+  }& any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the recurring invoice. The value begins with `rit`. |
+| `customerId` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `paymentTermId` | `string \| null` | No | — |
+| `description` | `string \| null` | No | Recurring invoice line item description |
+| `archived` | `boolean \| null` | No | Set as `true` if the recurring invoice is archived |
+| `schedule` | `object \| null` | No | — |
+| `recurringInvoiceLineItems` | `object[] \| null` | No | Recurring invoice line item information |
+| `classifications` | `object \| null` | No | — |
+| `sendEmail` | `boolean \| null` | No | Set as `true` to send an email to the customer when an invoice is created. |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  period?: string & any | null,
+  frequency?: number | null,
+  nextDueDate?: string | null,
+  endDate?: string | null,
+  daysInAdvance?: number | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="recurringInvoiceLineItems full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null
+  }& any | null,
+  taxable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  jobId?: string | null,
+  locationId?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`recurringInvoices.get`
+
+Get details about an existing recurring invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.recurringInvoices.get({ recurringInvoiceId: 'rit01ZQKWRXTLPJM6q2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurringInvoiceId` | `string` | Yes | BILL-generated ID of the recurring invoice. The value begins with `rit`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the recurring invoice. The value begins with `rit`. |
+| `customerId` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `paymentTermId` | `string \| null` | No | — |
+| `description` | `string \| null` | No | Recurring invoice line item description |
+| `archived` | `boolean \| null` | No | Set as `true` if the recurring invoice is archived |
+| `schedule` | `object \| null` | No | — |
+| `recurringInvoiceLineItems` | `object[] \| null` | No | Recurring invoice line item information |
+| `classifications` | `object \| null` | No | — |
+| `sendEmail` | `boolean \| null` | No | Set as `true` to send an email to the customer when an invoice is created. |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  period?: string & any | null,
+  frequency?: number | null,
+  nextDueDate?: string | null,
+  endDate?: string | null,
+  daysInAdvance?: number | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="recurringInvoiceLineItems full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null
+  }& any | null,
+  taxable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  jobId?: string | null,
+  locationId?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`recurringInvoices.list`
+
+Get a list of recurring invoice objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.recurringInvoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `sort` | `string \| null` | No | Field name and sort order. Both simple and compound sorting is available. The format is `sort={field_01}:{sort_order},{field_02}:{sort_order}`. **NOTE**: Sorting occurs in the specified order. |
+| `filters` | `string \| null` | No | Field name, operator, and value. Both simple and compound filtering is available. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  customerId?: string | null,
+  paymentTermId?: string | null,
+  description?: string | null,
+  archived?: boolean | null,
+  schedule?: {
+    period?: string & any | null,
+    frequency?: number | null,
+    nextDueDate?: string | null,
+    endDate?: string | null,
+    daysInAdvance?: number | null
+  }& any | null,
+  recurringInvoiceLineItems?: {
+    id?: string | null,
+    amount?: number | null,
+    description?: string | null,
+    price?: number | null,
+    quantity?: number | null,
+    classifications?: {
+      chartOfAccountId?: string | null,
+      accountingClassId?: string | null,
+      departmentId?: string | null,
+      jobId?: string | null,
+      locationId?: string | null,
+      itemId?: string | null
+    }& any | null,
+    taxable?: boolean | null
+  }[] | null,
+  classifications?: {
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null
+  }& any | null,
+  sendEmail?: boolean | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`recurringInvoices.replace`
+
+Update the number of line items in a recurring invoice. You can also update other recurring invoice details. You can use the PUT operation to add, remove, or replace the number of line items in a recurring invoice. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the invoice. * When you omit an existing line item `id`, the line item is removed from the invoice. When a recurring invoice is modified, all future invoices are automatically changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.recurringInvoices.replace({
+	recurringInvoiceId: 'rit01ZQKWRXTLPJM6q2c',
+	customerId: '0cu01AFKYWQCKHRT0b55',
+	schedule: {
+		period: 'MONTHLY',
+		frequency: 1,
+		nextDueDate: '2026-12-31',
+		endDate: '2027-11-01',
+		daysInAdvance: 5,
+	},
+	recurringInvoiceLineItems: [{
+		id: 'ril01QZKWRXTLPJM1a1',
+		amount: 19.99,
+		description: 'Monthly subscription',
+		quantity: 1,
+	}, { amount: 4.99, description: 'Decaf black tea (10 bags)', quantity: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurringInvoiceId` | `string` | Yes | BILL-generated ID of the recurring invoice. The value begins with `rit`. |
+| `customerId` | `string` | Yes | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `paymentTermId` | `string` | No | — |
+| `description` | `string` | No | User-generated invoice number. This value can be your chosen number scheme or invoice due date. |
+| `schedule` | `object` | Yes | — |
+| `recurringInvoiceLineItems` | `object[]` | Yes | Recurring invoice line item information |
+| `sendEmail` | `boolean` | No | Set as `true` to send an email to the customer when an invoice is created. |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  period?: (DAILY | WEEKLY | MONTHLY | YEARLY | NONE)& any,
+  frequency?: number,
+  nextDueDate?: string,
+  endDate?: string,
+  daysInAdvance?: number
+}& any
+```
+</Accordion>
+
+<Accordion title="recurringInvoiceLineItems full type">
+
+```text
+{
+  id?: string,
+  amount?: number,
+  description?: string,
+  price?: number,
+  quantity?: number,
+  classifications?: {
+    chartOfAccountId?: string,
+    accountingClassId?: string,
+    departmentId?: string,
+    jobId?: string,
+    locationId?: string,
+    itemId?: string
+  }& any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the recurring invoice. The value begins with `rit`. |
+| `customerId` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `paymentTermId` | `string \| null` | No | — |
+| `description` | `string \| null` | No | Recurring invoice line item description |
+| `archived` | `boolean \| null` | No | Set as `true` if the recurring invoice is archived |
+| `schedule` | `object \| null` | No | — |
+| `recurringInvoiceLineItems` | `object[] \| null` | No | Recurring invoice line item information |
+| `classifications` | `object \| null` | No | — |
+| `sendEmail` | `boolean \| null` | No | Set as `true` to send an email to the customer when an invoice is created. |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  period?: string & any | null,
+  frequency?: number | null,
+  nextDueDate?: string | null,
+  endDate?: string | null,
+  daysInAdvance?: number | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="recurringInvoiceLineItems full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null
+  }& any | null,
+  taxable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  jobId?: string | null,
+  locationId?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`recurringInvoices.restore`
+
+Restore an archived recurring invoice. In the response, the `archived` field is set as `false`. You can perform any valid BILL operation on restored recurring invoices. There is no change when you restore a restored recurring invoice. When a recurring invoice is modified, all future invoices are automatically changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.recurringInvoices.restore({ recurringInvoiceId: 'rit01ZQKWRXTLPJM6q2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurringInvoiceId` | `string` | Yes | BILL-generated ID of the recurring invoice. The value begins with `rit`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the recurring invoice. The value begins with `rit`. |
+| `customerId` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `paymentTermId` | `string \| null` | No | — |
+| `description` | `string \| null` | No | Recurring invoice line item description |
+| `archived` | `boolean \| null` | No | Set as `true` if the recurring invoice is archived |
+| `schedule` | `object \| null` | No | — |
+| `recurringInvoiceLineItems` | `object[] \| null` | No | Recurring invoice line item information |
+| `classifications` | `object \| null` | No | — |
+| `sendEmail` | `boolean \| null` | No | Set as `true` to send an email to the customer when an invoice is created. |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  period?: string & any | null,
+  frequency?: number | null,
+  nextDueDate?: string | null,
+  endDate?: string | null,
+  daysInAdvance?: number | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="recurringInvoiceLineItems full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null
+  }& any | null,
+  taxable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  jobId?: string | null,
+  locationId?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`recurringInvoices.update`
+
+Update details about a recurring invoice line item. You can also update other recurring invoice details. You can use the PATCH operation to modify line item details, such as amount and description. The recurring invoice line item `id` does not change with a PATCH operation. When a recurring invoice is modified, all future invoices are automatically changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.recurringInvoices.update({
+	recurringInvoiceId: 'rit01ZQKWRXTLPJM6q2c',
+	recurringInvoiceLineItems: [{
+		id: 'ril01QZKWRXTLPJM1a1',
+		amount: 22.99,
+		description: 'Monthly subscription (amount updated)',
+		quantity: 1,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurringInvoiceId` | `string` | Yes | BILL-generated ID of the recurring invoice. The value begins with `rit`. |
+| `customerId` | `string` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `paymentTermId` | `string` | No | — |
+| `description` | `string` | No | User-generated invoice number. This value can be your chosen number scheme or invoice due date. |
+| `schedule` | `object` | No | — |
+| `recurringInvoiceLineItems` | `object[]` | No | Recurring invoice line item information |
+| `sendEmail` | `boolean` | No | Set as `true` to send an email to the customer when an invoice is created. |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  period?: (DAILY | WEEKLY | MONTHLY | YEARLY | NONE)& any,
+  frequency?: number,
+  nextDueDate?: string,
+  endDate?: string,
+  daysInAdvance?: number
+}& any
+```
+</Accordion>
+
+<Accordion title="recurringInvoiceLineItems full type">
+
+```text
+{
+  id: string,
+  amount?: number,
+  description?: string,
+  price?: number,
+  quantity?: number,
+  classifications?: {
+    chartOfAccountId?: string,
+    accountingClassId?: string,
+    departmentId?: string,
+    jobId?: string,
+    locationId?: string,
+    itemId?: string
+  }& any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the recurring invoice. The value begins with `rit`. |
+| `customerId` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `paymentTermId` | `string \| null` | No | — |
+| `description` | `string \| null` | No | Recurring invoice line item description |
+| `archived` | `boolean \| null` | No | Set as `true` if the recurring invoice is archived |
+| `schedule` | `object \| null` | No | — |
+| `recurringInvoiceLineItems` | `object[] \| null` | No | Recurring invoice line item information |
+| `classifications` | `object \| null` | No | — |
+| `sendEmail` | `boolean \| null` | No | Set as `true` to send an email to the customer when an invoice is created. |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  period?: string & any | null,
+  frequency?: number | null,
+  nextDueDate?: string | null,
+  endDate?: string | null,
+  daysInAdvance?: number | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="recurringInvoiceLineItems full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null
+  }& any | null,
+  taxable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  jobId?: string | null,
+  locationId?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

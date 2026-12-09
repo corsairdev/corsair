@@ -1,0 +1,1314 @@
+---
+title: "BILL API: Credit Memos"
+sidebarTitle: "Credit Memos"
+description: "BILL API reference for Credit Memos: 12 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`creditMemos.archive`
+
+Archive an existing credit memo. In the response, the `archived` field is set as `true`. You can restore an archived credit memo with `POST /v3/credit-memos/{creditMemoId}/restore`. There is no change when you archive an archived credit memo.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.creditMemos.archive({ creditMemoId: 'ccr01KQZWRXTLPJM8g2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditMemoId` | `string` | Yes | BILL-generated ID of the credit memo. The value begins with `ccr`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the credit memo. The value begins with `ccr`. |
+| `customerId` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `referenceNumber` | `string \| null` | No | User-generated credit memo number. This value can be in your chosen number scheme. |
+| `creditDate` | `string \| null` | No | Credit memo issued date. This value is in the `yyyy-MM-dd` format. |
+| `description` | `string \| null` | No | Credit memo description |
+| `archived` | `boolean \| null` | No | Set as `true` if the credit memo is archived |
+| `salesTaxItemId` | `string \| null` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the credit memo line items set as taxable. |
+| `payToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts used when the credit memo is applied to an invoice payment. The value begins with `0ca`. |
+| `payToBankAccountId` | `string \| null` | No | BILL-generated ID of the bank account used when the credit memo is applied to an invoice payment. The value begins with `bac`. |
+| `amount` | `number \| null` | No | Credit memo amount |
+| `appliedAmount` | `number \| null` | No | Credit memo amount applied to invoices |
+| `salesTaxTotal` | `number \| null` | No | Credit memo sales tax amount. The value is set based on `salesTaxItemId`. |
+| `salesTaxPercentage` | `number \| null` | No | Credit memo sales tax percentage. The value is set based on `salesTaxItemId`. |
+| `status` | `string & any \| null` | No | — |
+| `createdTime` | `string \| null` | No | Credit memo created time |
+| `updatedTime` | `string \| null` | No | Credit memo updated time |
+| `creditMemoLineItems` | `object[] \| null` | No | Credit memo line item information |
+| `classifications` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creditMemoLineItems full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  amount?: number | null,
+  ratePercent?: number | null,
+  taxable?: boolean | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  jobId?: string | null,
+  locationId?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archiveMany
+
+`creditMemos.archiveMany`
+
+Archive multiple credit memos with one API request. In the response, the `archived` field for each object is set as `true`.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.creditMemos.archiveMany({ ids: 'ccr01KQZWRXTLPJM8g2c,ccr01ZKQWRXTLPJM6h3d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | Yes | BILL-generated IDs of the credit memos. Each value begin with `ccr`. Set the IDs as comma-separated values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditMemos` | `object[] \| null` | No | List of credit memos |
+
+<AccordionGroup>
+<Accordion title="creditMemos full type">
+
+```text
+{
+  id?: string | null,
+  customerId?: string | null,
+  referenceNumber?: string | null,
+  creditDate?: string | null,
+  description?: string | null,
+  archived?: boolean | null,
+  salesTaxItemId?: string | null,
+  payToChartOfAccountId?: string | null,
+  payToBankAccountId?: string | null,
+  amount?: number | null,
+  appliedAmount?: number | null,
+  salesTaxTotal?: number | null,
+  salesTaxPercentage?: number | null,
+  status?: string & any | null,
+  createdTime?: string | null,
+  updatedTime?: string | null,
+  creditMemoLineItems?: {
+    id?: string | null,
+    description?: string | null,
+    price?: number | null,
+    quantity?: number | null,
+    amount?: number | null,
+    ratePercent?: number | null,
+    taxable?: boolean | null,
+    classifications?: {
+      chartOfAccountId?: string | null,
+      accountingClassId?: string | null,
+      departmentId?: string | null,
+      jobId?: string | null,
+      locationId?: string | null,
+      itemId?: string | null
+    }& any | null
+  }[] | null,
+  classifications?: {
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`creditMemos.create`
+
+Create a new credit memo. With a credit memo, you can adjust the invoice amount owed by a customer. See Credit memos in the Guides section for more information, sample requests, and responses.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.creditMemos.create({
+	customerId: '0cu01AFKYWQCKHRT0b55',
+	referenceNumber: '202602-creditmemo',
+	creditDate: '2026-12-28',
+	creditMemoLineItems: [{ description: 'Classic extreme drum sticks', price: 14.99, quantity: 2 }, { description: 'Metal guitar picks (5-pack)', price: 50, quantity: 1 }, { description: '10% discount', ratePercent: -10 }],
+	description: 'Paperless Credit Memo',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `referenceNumber` | `string` | Yes | User-generated credit memo number. This value can be in your chosen number scheme. |
+| `creditDate` | `string` | Yes | Credit memo issued date. This value is in the `yyyy-MM-dd` format. |
+| `description` | `string` | No | Credit memo description |
+| `salesTaxItemId` | `string` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the credit memo line items set as taxable. You can set up a `SALES_TAX` percentage item with `POST /v3/classifications/items`. |
+| `payToChartOfAccountId` | `string` | No | BILL-generated ID of the chart of accounts used when the credit memo is applied to an invoice payment. The value begins with `0ca`. |
+| `payToBankAccountId` | `string` | No | BILL-generated ID of the bank account used when the credit memo is applied to an invoice payment. The value begins with `bac`. **Note**: You can set only one of `payToChartOfAccountId` or `payToBankAccountId`. |
+| `classifications` | `object` | No | — |
+| `creditMemoLineItems` | `object[]` | Yes | Credit memo line item information |
+
+<AccordionGroup>
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string,
+  departmentId?: string,
+  jobId?: string,
+  locationId?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="creditMemoLineItems full type">
+
+```text
+{
+  description?: string,
+  price?: number,
+  quantity?: number,
+  ratePercent?: number,
+  taxable?: boolean,
+  classifications?: {
+    chartOfAccountId?: string,
+    accountingClassId?: string,
+    departmentId?: string,
+    jobId?: string,
+    locationId?: string,
+    itemId?: string
+  }& any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the credit memo. The value begins with `ccr`. |
+| `customerId` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `referenceNumber` | `string \| null` | No | User-generated credit memo number. This value can be in your chosen number scheme. |
+| `creditDate` | `string \| null` | No | Credit memo issued date. This value is in the `yyyy-MM-dd` format. |
+| `description` | `string \| null` | No | Credit memo description |
+| `archived` | `boolean \| null` | No | Set as `true` if the credit memo is archived |
+| `salesTaxItemId` | `string \| null` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the credit memo line items set as taxable. |
+| `payToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts used when the credit memo is applied to an invoice payment. The value begins with `0ca`. |
+| `payToBankAccountId` | `string \| null` | No | BILL-generated ID of the bank account used when the credit memo is applied to an invoice payment. The value begins with `bac`. |
+| `amount` | `number \| null` | No | Credit memo amount |
+| `appliedAmount` | `number \| null` | No | Credit memo amount applied to invoices |
+| `salesTaxTotal` | `number \| null` | No | Credit memo sales tax amount. The value is set based on `salesTaxItemId`. |
+| `salesTaxPercentage` | `number \| null` | No | Credit memo sales tax percentage. The value is set based on `salesTaxItemId`. |
+| `status` | `string & any \| null` | No | — |
+| `createdTime` | `string \| null` | No | Credit memo created time |
+| `updatedTime` | `string \| null` | No | Credit memo updated time |
+| `creditMemoLineItems` | `object[] \| null` | No | Credit memo line item information |
+| `classifications` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creditMemoLineItems full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  amount?: number | null,
+  ratePercent?: number | null,
+  taxable?: boolean | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  jobId?: string | null,
+  locationId?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`creditMemos.createMany`
+
+Create multiple credit memos with one API request. You can create up to 50 credit memos with one `POST /v3/credit-memos/bulk` request.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.creditMemos.createMany({
+	items: [{
+		customerId: '0cu01AFKYWQCKHRT0b55',
+		referenceNumber: '202602-creditmemo',
+		creditDate: '2026-12-28',
+		creditMemoLineItems: [{ description: 'Classic extreme drum sticks', price: 14.99, quantity: 2 }, { description: 'Metal guitar picks (5-pack)', price: 50, quantity: 1 }, { description: '10% discount', ratePercent: -10 }],
+		description: 'Paperless Credit Memo',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  customerId: string,
+  referenceNumber: string,
+  creditDate: string,
+  description?: string,
+  salesTaxItemId?: string,
+  payToChartOfAccountId?: string,
+  payToBankAccountId?: string,
+  classifications?: {
+    accountingClassId?: string,
+    departmentId?: string,
+    jobId?: string,
+    locationId?: string
+  }& any,
+  creditMemoLineItems: {
+    description?: string,
+    price?: number,
+    quantity?: number,
+    ratePercent?: number,
+    taxable?: boolean,
+    classifications?: {
+      chartOfAccountId?: string,
+      accountingClassId?: string,
+      departmentId?: string,
+      jobId?: string,
+      locationId?: string,
+      itemId?: string
+    }& any
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditMemos` | `object[] \| null` | No | List of credit memos |
+
+<AccordionGroup>
+<Accordion title="creditMemos full type">
+
+```text
+{
+  id?: string | null,
+  customerId?: string | null,
+  referenceNumber?: string | null,
+  creditDate?: string | null,
+  description?: string | null,
+  archived?: boolean | null,
+  salesTaxItemId?: string | null,
+  payToChartOfAccountId?: string | null,
+  payToBankAccountId?: string | null,
+  amount?: number | null,
+  appliedAmount?: number | null,
+  salesTaxTotal?: number | null,
+  salesTaxPercentage?: number | null,
+  status?: string & any | null,
+  createdTime?: string | null,
+  updatedTime?: string | null,
+  creditMemoLineItems?: {
+    id?: string | null,
+    description?: string | null,
+    price?: number | null,
+    quantity?: number | null,
+    amount?: number | null,
+    ratePercent?: number | null,
+    taxable?: boolean | null,
+    classifications?: {
+      chartOfAccountId?: string | null,
+      accountingClassId?: string | null,
+      departmentId?: string | null,
+      jobId?: string | null,
+      locationId?: string | null,
+      itemId?: string | null
+    }& any | null
+  }[] | null,
+  classifications?: {
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`creditMemos.get`
+
+Get details about an existing credit memo.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.creditMemos.get({ creditMemoId: 'ccr01KQZWRXTLPJM8g2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditMemoId` | `string` | Yes | BILL-generated ID of the credit memo. The value begins with `ccr`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the credit memo. The value begins with `ccr`. |
+| `customerId` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `referenceNumber` | `string \| null` | No | User-generated credit memo number. This value can be in your chosen number scheme. |
+| `creditDate` | `string \| null` | No | Credit memo issued date. This value is in the `yyyy-MM-dd` format. |
+| `description` | `string \| null` | No | Credit memo description |
+| `archived` | `boolean \| null` | No | Set as `true` if the credit memo is archived |
+| `salesTaxItemId` | `string \| null` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the credit memo line items set as taxable. |
+| `payToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts used when the credit memo is applied to an invoice payment. The value begins with `0ca`. |
+| `payToBankAccountId` | `string \| null` | No | BILL-generated ID of the bank account used when the credit memo is applied to an invoice payment. The value begins with `bac`. |
+| `amount` | `number \| null` | No | Credit memo amount |
+| `appliedAmount` | `number \| null` | No | Credit memo amount applied to invoices |
+| `salesTaxTotal` | `number \| null` | No | Credit memo sales tax amount. The value is set based on `salesTaxItemId`. |
+| `salesTaxPercentage` | `number \| null` | No | Credit memo sales tax percentage. The value is set based on `salesTaxItemId`. |
+| `status` | `string & any \| null` | No | — |
+| `createdTime` | `string \| null` | No | Credit memo created time |
+| `updatedTime` | `string \| null` | No | Credit memo updated time |
+| `creditMemoLineItems` | `object[] \| null` | No | Credit memo line item information |
+| `classifications` | `object \| null` | No | — |
+| `usage` | `object[] \| null` | No | Credit memo usage information |
+
+<AccordionGroup>
+<Accordion title="creditMemoLineItems full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  amount?: number | null,
+  ratePercent?: number | null,
+  taxable?: boolean | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  jobId?: string | null,
+  locationId?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  invoiceId?: string | null,
+  amount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`creditMemos.list`
+
+Get a list of credit memo objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.creditMemos.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `sort` | `string \| null` | No | Field name and sort order. Both simple and compound sorting is available. The format is `sort={field_01}:{sort_order},{field_02}:{sort_order}`. **NOTE**: Sorting occurs in the specified order. |
+| `filters` | `string \| null` | No | Field name, operator, and value. Both simple and compound filtering is available. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  customerId?: string | null,
+  referenceNumber?: string | null,
+  creditDate?: string | null,
+  description?: string | null,
+  archived?: boolean | null,
+  salesTaxItemId?: string | null,
+  payToChartOfAccountId?: string | null,
+  payToBankAccountId?: string | null,
+  amount?: number | null,
+  appliedAmount?: number | null,
+  salesTaxTotal?: number | null,
+  salesTaxPercentage?: number | null,
+  status?: string & any | null,
+  createdTime?: string | null,
+  updatedTime?: string | null,
+  creditMemoLineItems?: {
+    id?: string | null,
+    description?: string | null,
+    price?: number | null,
+    quantity?: number | null,
+    amount?: number | null,
+    ratePercent?: number | null,
+    taxable?: boolean | null,
+    classifications?: {
+      chartOfAccountId?: string | null,
+      accountingClassId?: string | null,
+      departmentId?: string | null,
+      jobId?: string | null,
+      locationId?: string | null,
+      itemId?: string | null
+    }& any | null
+  }[] | null,
+  classifications?: {
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null
+  }& any | null,
+  usage?: {
+    invoiceId?: string | null,
+    amount?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`creditMemos.replace`
+
+Update the number of line items in a credit memo. You can also update other credit memo details. You can use the PUT operation to add, remove, or replace the number of line items in a credit memo. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the credit memo. * When you omit an existing line item `id`, the line item is removed from the credit memo.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.creditMemos.replace({
+	creditMemoId: 'ccr01KQZWRXTLPJM8g2c',
+	customerId: '0cu01AFKYWQCKHRT0b55',
+	referenceNumber: '202602-creditmemo',
+	creditDate: '2026-12-28',
+	description: 'Paperless Credit Memo (line item added)',
+	creditMemoLineItems: [{ description: 'Premium drummer gloves', price: 29.99, quantity: 1 }, {
+		id: 'cml01QZKWRXTLPJM1a1',
+		description: 'Classic extreme drum sticks',
+		price: 19.99,
+		quantity: 2,
+	}, {
+		id: 'cml01QZKWRXTLPJM2a1',
+		description: 'Metal guitar picks (5-pack)',
+		price: 50,
+		quantity: 1,
+	}, {
+		id: 'cml01QZKWRXTLPJM3a1',
+		description: '10% discount',
+		ratePercent: -10,
+		taxable: false,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditMemoId` | `string` | Yes | BILL-generated ID of the credit memo. The value begins with `ccr`. |
+| `customerId` | `string` | Yes | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `referenceNumber` | `string` | Yes | User-generated credit memo number. This value can be in your chosen number scheme. |
+| `creditDate` | `string` | Yes | Credit memo issued date. This value is in the `yyyy-MM-dd` format. |
+| `description` | `string` | No | Credit memo description |
+| `salesTaxItemId` | `string` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the credit memo line items set as taxable. You can set up a `SALES_TAX` percentage item with `POST /v3/classifications/items`. |
+| `payToChartOfAccountId` | `string` | No | BILL-generated ID of the chart of accounts used when the credit memo is applied to an invoice payment. The value begins with `0ca`. |
+| `payToBankAccountId` | `string` | No | BILL-generated ID of the bank account used when the credit memo is applied to an invoice payment. The value begins with `bac`. **Note**: You can set only one of `payToChartOfAccountId` or `payToBankAccountId`. |
+| `classifications` | `object` | No | — |
+| `creditMemoLineItems` | `object[]` | Yes | Credit memo line item information |
+
+<AccordionGroup>
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string,
+  departmentId?: string,
+  jobId?: string,
+  locationId?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="creditMemoLineItems full type">
+
+```text
+{
+  id?: string,
+  description?: string,
+  price?: number,
+  quantity?: number,
+  ratePercent?: number,
+  taxable?: boolean,
+  classifications?: {
+    chartOfAccountId?: string,
+    accountingClassId?: string,
+    departmentId?: string,
+    jobId?: string,
+    locationId?: string,
+    itemId?: string
+  }& any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the credit memo. The value begins with `ccr`. |
+| `customerId` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `referenceNumber` | `string \| null` | No | User-generated credit memo number. This value can be in your chosen number scheme. |
+| `creditDate` | `string \| null` | No | Credit memo issued date. This value is in the `yyyy-MM-dd` format. |
+| `description` | `string \| null` | No | Credit memo description |
+| `archived` | `boolean \| null` | No | Set as `true` if the credit memo is archived |
+| `salesTaxItemId` | `string \| null` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the credit memo line items set as taxable. |
+| `payToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts used when the credit memo is applied to an invoice payment. The value begins with `0ca`. |
+| `payToBankAccountId` | `string \| null` | No | BILL-generated ID of the bank account used when the credit memo is applied to an invoice payment. The value begins with `bac`. |
+| `amount` | `number \| null` | No | Credit memo amount |
+| `appliedAmount` | `number \| null` | No | Credit memo amount applied to invoices |
+| `salesTaxTotal` | `number \| null` | No | Credit memo sales tax amount. The value is set based on `salesTaxItemId`. |
+| `salesTaxPercentage` | `number \| null` | No | Credit memo sales tax percentage. The value is set based on `salesTaxItemId`. |
+| `status` | `string & any \| null` | No | — |
+| `createdTime` | `string \| null` | No | Credit memo created time |
+| `updatedTime` | `string \| null` | No | Credit memo updated time |
+| `creditMemoLineItems` | `object[] \| null` | No | Credit memo line item information |
+| `classifications` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creditMemoLineItems full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  amount?: number | null,
+  ratePercent?: number | null,
+  taxable?: boolean | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  jobId?: string | null,
+  locationId?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceMany
+
+`creditMemos.replaceMany`
+
+Update the number of line items in multiple credit memos with one API request. You can also update other details for each credit memo. You can use the PUT operation to add, remove, or replace the number of line items in a credit memo. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the credit memo. * When you omit an existing line item `id`, the line item is removed from the credit memo.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.creditMemos.replaceMany({
+	items: [{
+		creditDate: '2026-04-09',
+		creditMemoLineItems: [{}],
+		customerId: '0cu01AFKYWQCKHRT0b55',
+		id: 'cls01MQJWRXTPZKD2v8c',
+		referenceNumber: 'VC-1042',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  customerId: string,
+  referenceNumber: string,
+  creditDate: string,
+  description?: string,
+  salesTaxItemId?: string,
+  payToChartOfAccountId?: string,
+  payToBankAccountId?: string,
+  classifications?: {
+    accountingClassId?: string,
+    departmentId?: string,
+    jobId?: string,
+    locationId?: string
+  }& any,
+  creditMemoLineItems: {
+    id?: string,
+    description?: string,
+    price?: number,
+    quantity?: number,
+    ratePercent?: number,
+    taxable?: boolean,
+    classifications?: {
+      chartOfAccountId?: string,
+      accountingClassId?: string,
+      departmentId?: string,
+      jobId?: string,
+      locationId?: string,
+      itemId?: string
+    }& any
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditMemos` | `object[] \| null` | No | List of credit memos |
+
+<AccordionGroup>
+<Accordion title="creditMemos full type">
+
+```text
+{
+  id?: string | null,
+  customerId?: string | null,
+  referenceNumber?: string | null,
+  creditDate?: string | null,
+  description?: string | null,
+  archived?: boolean | null,
+  salesTaxItemId?: string | null,
+  payToChartOfAccountId?: string | null,
+  payToBankAccountId?: string | null,
+  amount?: number | null,
+  appliedAmount?: number | null,
+  salesTaxTotal?: number | null,
+  salesTaxPercentage?: number | null,
+  status?: string & any | null,
+  createdTime?: string | null,
+  updatedTime?: string | null,
+  creditMemoLineItems?: {
+    id?: string | null,
+    description?: string | null,
+    price?: number | null,
+    quantity?: number | null,
+    amount?: number | null,
+    ratePercent?: number | null,
+    taxable?: boolean | null,
+    classifications?: {
+      chartOfAccountId?: string | null,
+      accountingClassId?: string | null,
+      departmentId?: string | null,
+      jobId?: string | null,
+      locationId?: string | null,
+      itemId?: string | null
+    }& any | null
+  }[] | null,
+  classifications?: {
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`creditMemos.restore`
+
+Restore an archived credit memo. In the response, the `archived` field is set as `false`. You can perform any valid BILL operation on restored credit memos. There is no change when you restore a restored credit memo.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.creditMemos.restore({ creditMemoId: 'ccr01KQZWRXTLPJM8g2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditMemoId` | `string` | Yes | BILL-generated ID of the credit memo. The value begins with `ccr`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the credit memo. The value begins with `ccr`. |
+| `customerId` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `referenceNumber` | `string \| null` | No | User-generated credit memo number. This value can be in your chosen number scheme. |
+| `creditDate` | `string \| null` | No | Credit memo issued date. This value is in the `yyyy-MM-dd` format. |
+| `description` | `string \| null` | No | Credit memo description |
+| `archived` | `boolean \| null` | No | Set as `true` if the credit memo is archived |
+| `salesTaxItemId` | `string \| null` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the credit memo line items set as taxable. |
+| `payToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts used when the credit memo is applied to an invoice payment. The value begins with `0ca`. |
+| `payToBankAccountId` | `string \| null` | No | BILL-generated ID of the bank account used when the credit memo is applied to an invoice payment. The value begins with `bac`. |
+| `amount` | `number \| null` | No | Credit memo amount |
+| `appliedAmount` | `number \| null` | No | Credit memo amount applied to invoices |
+| `salesTaxTotal` | `number \| null` | No | Credit memo sales tax amount. The value is set based on `salesTaxItemId`. |
+| `salesTaxPercentage` | `number \| null` | No | Credit memo sales tax percentage. The value is set based on `salesTaxItemId`. |
+| `status` | `string & any \| null` | No | — |
+| `createdTime` | `string \| null` | No | Credit memo created time |
+| `updatedTime` | `string \| null` | No | Credit memo updated time |
+| `creditMemoLineItems` | `object[] \| null` | No | Credit memo line item information |
+| `classifications` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creditMemoLineItems full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  amount?: number | null,
+  ratePercent?: number | null,
+  taxable?: boolean | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  jobId?: string | null,
+  locationId?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restoreMany
+
+`creditMemos.restoreMany`
+
+Restore multiple credit memos with one API request. In the response, the `archived` field for each object is set as `false`.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.creditMemos.restoreMany({ ids: 'ccr01KQZWRXTLPJM8g2c,ccr01ZKQWRXTLPJM6h3d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | Yes | BILL-generated IDs of the credit memos. Each value begin with `ccr`. Set the IDs as comma-separated values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditMemos` | `object[] \| null` | No | List of credit memos |
+
+<AccordionGroup>
+<Accordion title="creditMemos full type">
+
+```text
+{
+  id?: string | null,
+  customerId?: string | null,
+  referenceNumber?: string | null,
+  creditDate?: string | null,
+  description?: string | null,
+  archived?: boolean | null,
+  salesTaxItemId?: string | null,
+  payToChartOfAccountId?: string | null,
+  payToBankAccountId?: string | null,
+  amount?: number | null,
+  appliedAmount?: number | null,
+  salesTaxTotal?: number | null,
+  salesTaxPercentage?: number | null,
+  status?: string & any | null,
+  createdTime?: string | null,
+  updatedTime?: string | null,
+  creditMemoLineItems?: {
+    id?: string | null,
+    description?: string | null,
+    price?: number | null,
+    quantity?: number | null,
+    amount?: number | null,
+    ratePercent?: number | null,
+    taxable?: boolean | null,
+    classifications?: {
+      chartOfAccountId?: string | null,
+      accountingClassId?: string | null,
+      departmentId?: string | null,
+      jobId?: string | null,
+      locationId?: string | null,
+      itemId?: string | null
+    }& any | null
+  }[] | null,
+  classifications?: {
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`creditMemos.update`
+
+Update details about a credit memo line item. You can also update other credit memo line item details. You can use the PATCH operation to modify line item details, such as `amount`, `quantity`, and `description`. The credit memo line item `id` does not change with a PATCH operation.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.creditMemos.update({
+	creditMemoId: 'ccr01KQZWRXTLPJM8g2c',
+	description: 'Paperless Credit Memo (Updated)',
+	creditMemoLineItems: [{
+		id: 'cml01QZKWRXTLPJM1a1',
+		description: 'Classic extreme drum sticks',
+		price: 19.99,
+		quantity: 2,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditMemoId` | `string` | Yes | BILL-generated ID of the credit memo. The value begins with `ccr`. |
+| `customerId` | `string` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `referenceNumber` | `string` | No | User-generated credit memo number. This value can be in your chosen number scheme. |
+| `creditDate` | `string` | No | Credit memo issued date. This value is in the `yyyy-MM-dd` format. |
+| `description` | `string` | No | Credit memo description |
+| `salesTaxItemId` | `string` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the credit memo line items set as taxable. You can set up a `SALES_TAX` percentage item with `POST /v3/classifications/items`. |
+| `payToChartOfAccountId` | `string` | No | BILL-generated ID of the chart of accounts used when the credit memo is applied to an invoice payment. The value begins with `0ca`. |
+| `payToBankAccountId` | `string` | No | BILL-generated ID of the bank account used when the credit memo is applied to an invoice payment. The value begins with `bac`. **Note**: You can set only one of `payToChartOfAccountId` or `payToBankAccountId`. |
+| `classifications` | `object` | No | — |
+| `creditMemoLineItems` | `object[]` | No | Credit memo line item information |
+
+<AccordionGroup>
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string,
+  departmentId?: string,
+  jobId?: string,
+  locationId?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="creditMemoLineItems full type">
+
+```text
+{
+  id: string,
+  description?: string,
+  price?: number,
+  quantity?: number,
+  ratePercent?: number,
+  taxable?: boolean,
+  classifications?: {
+    chartOfAccountId?: string,
+    accountingClassId?: string,
+    departmentId?: string,
+    jobId?: string,
+    locationId?: string,
+    itemId?: string
+  }& any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the credit memo. The value begins with `ccr`. |
+| `customerId` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `referenceNumber` | `string \| null` | No | User-generated credit memo number. This value can be in your chosen number scheme. |
+| `creditDate` | `string \| null` | No | Credit memo issued date. This value is in the `yyyy-MM-dd` format. |
+| `description` | `string \| null` | No | Credit memo description |
+| `archived` | `boolean \| null` | No | Set as `true` if the credit memo is archived |
+| `salesTaxItemId` | `string \| null` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the credit memo line items set as taxable. |
+| `payToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts used when the credit memo is applied to an invoice payment. The value begins with `0ca`. |
+| `payToBankAccountId` | `string \| null` | No | BILL-generated ID of the bank account used when the credit memo is applied to an invoice payment. The value begins with `bac`. |
+| `amount` | `number \| null` | No | Credit memo amount |
+| `appliedAmount` | `number \| null` | No | Credit memo amount applied to invoices |
+| `salesTaxTotal` | `number \| null` | No | Credit memo sales tax amount. The value is set based on `salesTaxItemId`. |
+| `salesTaxPercentage` | `number \| null` | No | Credit memo sales tax percentage. The value is set based on `salesTaxItemId`. |
+| `status` | `string & any \| null` | No | — |
+| `createdTime` | `string \| null` | No | Credit memo created time |
+| `updatedTime` | `string \| null` | No | Credit memo updated time |
+| `creditMemoLineItems` | `object[] \| null` | No | Credit memo line item information |
+| `classifications` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creditMemoLineItems full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  amount?: number | null,
+  ratePercent?: number | null,
+  taxable?: boolean | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  jobId?: string | null,
+  locationId?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`creditMemos.updateMany`
+
+Update details about line items in multiple credit memos with one API request. You can also update other credit memo details. You can use the PATCH operation to modify line item details, such as `amount`, `quantity`, and `description`. The credit memo line item `id` does not change with a PATCH operation.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.creditMemos.updateMany({
+	items: [{ id: 'cls01MQJWRXTPZKD2v8c' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  customerId?: string,
+  referenceNumber?: string,
+  creditDate?: string,
+  description?: string,
+  salesTaxItemId?: string,
+  payToChartOfAccountId?: string,
+  payToBankAccountId?: string,
+  classifications?: {
+    accountingClassId?: string,
+    departmentId?: string,
+    jobId?: string,
+    locationId?: string
+  }& any,
+  creditMemoLineItems?: {
+    id: string,
+    description?: string,
+    price?: number,
+    quantity?: number,
+    ratePercent?: number,
+    taxable?: boolean,
+    classifications?: {
+      chartOfAccountId?: string,
+      accountingClassId?: string,
+      departmentId?: string,
+      jobId?: string,
+      locationId?: string,
+      itemId?: string
+    }& any
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditMemos` | `object[] \| null` | No | List of credit memos |
+
+<AccordionGroup>
+<Accordion title="creditMemos full type">
+
+```text
+{
+  id?: string | null,
+  customerId?: string | null,
+  referenceNumber?: string | null,
+  creditDate?: string | null,
+  description?: string | null,
+  archived?: boolean | null,
+  salesTaxItemId?: string | null,
+  payToChartOfAccountId?: string | null,
+  payToBankAccountId?: string | null,
+  amount?: number | null,
+  appliedAmount?: number | null,
+  salesTaxTotal?: number | null,
+  salesTaxPercentage?: number | null,
+  status?: string & any | null,
+  createdTime?: string | null,
+  updatedTime?: string | null,
+  creditMemoLineItems?: {
+    id?: string | null,
+    description?: string | null,
+    price?: number | null,
+    quantity?: number | null,
+    amount?: number | null,
+    ratePercent?: number | null,
+    taxable?: boolean | null,
+    classifications?: {
+      chartOfAccountId?: string | null,
+      accountingClassId?: string | null,
+      departmentId?: string | null,
+      jobId?: string | null,
+      locationId?: string | null,
+      itemId?: string | null
+    }& any | null
+  }[] | null,
+  classifications?: {
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

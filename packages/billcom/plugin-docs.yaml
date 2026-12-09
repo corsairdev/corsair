@@ -1,0 +1,648 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Billcom's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: BILL
+domain: bill.com
+category: finance
+description: "Pay bills, send invoices and manage vendors, customers, payments, BILL Network connections, Spend & Expense cards and budgets, and webhook subscriptions through the BILL v3 API (311 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Create a developer app in BILL (profile icon > **Connected apps** > **Create app**) and store its client ID as `client_id` and its client secret as the API key, with `environment` set to `sandbox` or `production` (production when left out). The plugin exchanges them at BILL's token endpoint for an access token (one hour), keeps it per tenant and mints a new one before it expires. The app's scope decides what works: **Accounting data access** leaves out payments and funding-account changes, **Full access** needs MFA when the app is created.
+
+  BILL's webhooks API does not take OAuth client credentials. For `webhookSubscriptions.*` and `webhookEvents.*`, also store a developer-key sign-in: `dev_key`, `username`, `password` and `organization_id`. The plugin signs in with `POST /v3/login` only for those routes (and `session.*`), keeps the session and signs in again when BILL ends it. Spend & Expense event subscriptions can use a Spend & Expense API token instead (`spend_api_token`).
+
+  Lists take `max` (1-100) and return `nextPage`; pass it back as `page` for the next page. Bank account and routing numbers and tax IDs come back masked to their last 4 characters. Payments, charges, invoice emails, connection requests, card and budget changes, and user access changes need approval.
+
+  Webhook notifications are signed with each subscription's `securityKey` (HMAC-SHA256, base64, `x-bill-sha-signature`); `webhookSubscriptions.create` and `rotateSecurityKey` store it on the connected account and answer `securityKeyStored`. Notifications reach the account whose `organization_id` (AP/AR events) or `spend_company_id` (Spend & Expense events) they name.
+examples:
+  read:
+    path: bills.list
+    title: List bills
+    args: {"max": 20}
+  write:
+    path: vendorCredits.create
+    title: Create a vendor credit
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4", "referenceNumber": "VC-1042", "creditDate": "2026-12-01", "vendorCreditLineItems": [{"amount": 125.5, "description": "Returned toner cartridges"}]}
+apiExamples:
+  accountingClasses.archive:
+    args: {"id": "cls01MQJWRXTPZKD2v8c"}
+  accountingClasses.archiveMany:
+    args: {"ids": "cls01MQJWRXTPZKD2v8c"}
+  accountingClasses.create:
+    args: {"name": "Professional services", "description": "Prepaid Subscriptions class (Prepaid Expenses account)"}
+  accountingClasses.createMany:
+    args: {"items": [{"name": "Prepaid Subscriptions", "description": "Prepaid Subscriptions class (Prepaid Expenses account)"}]}
+  accountingClasses.get:
+    args: {"id": "cls01MQJWRXTPZKD2v8c"}
+  accountingClasses.list:
+    args: {}
+  accountingClasses.restore:
+    args: {"id": "cls01MQJWRXTPZKD2v8c"}
+  accountingClasses.restoreMany:
+    args: {"ids": "cls01MQJWRXTPZKD2v8c"}
+  accountingClasses.update:
+    args: {"id": "cls01MQJWRXTPZKD2v8c", "name": "Professional services", "description": "Prepaid Expenses account"}
+  accountingClasses.updateMany:
+    args: {"items": [{"id": "cls01MQJWRXTPZKD2v8c"}]}
+  apCards.list:
+    args: {}
+  attachments.delete:
+    args: {"attachmentId": "att01HQZKXWTRLPJM7b2c"}
+  attachments.get:
+    args: {"attachmentId": "att01HQZKXWTRLPJM7b2c"}
+  attachments.listForCustomer:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55"}
+  attachments.listForInvoice:
+    args: {"invoiceId": "00e01QJHIBCVGJIV2q1k"}
+  attachments.listForVendor:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4"}
+  attachments.uploadForCustomer:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55", "name": "w9-form.pdf", "file": {"base64": "JVBERi0xLjQKJcfsj6IKMSAwIG9iago8PC9UeXBlL0NhdGFsb2c+PgplbmRvYmoKdHJhaWxlcgo8PC9Sb290IDEgMCBSPj4KJSVFT0YK", "filename": "w9-form.pdf", "contentType": "application/pdf"}}
+  attachments.uploadForInvoice:
+    args: {"invoiceId": "00e01QJHIBCVGJIV2q1k", "name": "w9-form.pdf", "file": {"base64": "JVBERi0xLjQKJcfsj6IKMSAwIG9iago8PC9UeXBlL0NhdGFsb2c+PgplbmRvYmoKdHJhaWxlcgo8PC9Sb290IDEgMCBSPj4KJSVFT0YK", "filename": "w9-form.pdf", "contentType": "application/pdf"}}
+  attachments.uploadForVendor:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4", "name": "w9-form.pdf", "file": {"base64": "JVBERi0xLjQKJcfsj6IKMSAwIG9iago8PC9UeXBlL0NhdGFsb2c+PgplbmRvYmoKdHJhaWxlcgo8PC9Sb290IDEgMCBSPj4KJSVFT0YK", "filename": "w9-form.pdf", "contentType": "application/pdf"}}
+  bankAccountUsers.archive:
+    args: {"bankAccountUserId": "bau01KZQWRXTLPJM2n5f"}
+  bankAccountUsers.list:
+    args: {}
+  bankAccountUsers.nominate:
+    args: {"bankAccountId": "bac01JZQWKXRTLPM4h8d", "userId": "00601QZKWRXTLPJM8s1e"}
+  bankAccounts.archive:
+    args: {"bankAccountId": "bac01JZQWKXRTLPM4h8d"}
+  bankAccounts.create:
+    args: {"nameOnAccount": "Agatha Ffringe", "routingNumber": "074000010", "accountNumber": "111222333", "type": "CHECKING", "ownerType": "BUSINESS", "bankName": "Chase"}
+  bankAccounts.get:
+    args: {"bankAccountId": "bac01JZQWKXRTLPM4h8d"}
+  bankAccounts.list:
+    args: {}
+  bankAccounts.update:
+    args: {"bankAccountId": "bac01JZQWKXRTLPM4h8d", "ownerType": "PERSONAL"}
+  bankAccounts.verify:
+    args: {"bankAccountId": "bac01JZQWKXRTLPM4h8d", "depositAmount": 0.5}
+  billApprovalPolicies.create:
+    args: {"policyName": "Approval policy for bills >= $1000", "rules": [{"key": "BILL_AMOUNT", "op": "gte", "values": ["1000"]}], "approvers": ["00601KZQWRXTLPJM9w2c"]}
+  billApprovalPolicies.delete:
+    args: {"policyId": "00802DEVKGROHKDIY4zy_1"}
+  billApprovalPolicies.list:
+    args: {}
+  billApprovalPolicies.update:
+    args: {"policyId": "00802DEVKGROHKDIY4zy_1", "policyName": "Approval policy for bills >= $1000", "rules": [{"key": "BILL_AMOUNT", "op": "gte", "values": ["1000"]}], "approvers": ["00601KZQWRXTLPJM9w2c"]}
+  billApprovals.approveOrDeny:
+    args: {"actions": [{"billId": "00n01JNHWMHHHZIJ0e27", "action": "APPROVE", "comment": "Approved for payment"}]}
+  billApprovals.listPending:
+    args: {}
+  billingStatements.get:
+    args: {"organizationId": "00802DEVKGROHKDIY4zy", "billingStatementId": "0S001XKQZWRTLPJM9c3e"}
+  billingStatements.list:
+    args: {"organizationId": "00802DEVKGROHKDIY4zy"}
+  bills.archive:
+    args: {"billId": "00n01JNHWMHHHZIJ0e27"}
+  bills.create:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4", "dueDate": "2026-12-31", "billLineItems": [{"amount": 149, "description": "USB audio interface"}, {"amount": 79.99, "description": "Drum foot pedal"}], "invoice": {"invoiceNumber": "202601", "invoiceDate": "2026-12-31"}}
+  bills.createMany:
+    args: {"items": [{"vendorId": "00901ZTKAMYJXLRP3gd4", "dueDate": "2026-12-31", "billLineItems": [{"amount": 149, "description": "USB audio interface"}, {"amount": 79.99, "description": "Drum foot pedal"}], "invoice": {"invoiceNumber": "202601", "invoiceDate": "2026-12-31"}}]}
+  bills.get:
+    args: {"billId": "00n01JNHWMHHHZIJ0e27"}
+  bills.list:
+    args: {}
+  bills.recordPayment:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4", "processDate": "2026-12-20", "toPrintCheck": false, "payments": [{"billId": "00n01JNHWMHHHZIJ0e27", "amount": 70}]}
+  bills.replace:
+    args: {"billId": "00n01JNHWMHHHZIJ0e27", "vendorId": "00901ZTKAMYJXLRP3gd4", "dueDate": "2026-12-31", "invoice": {"invoiceNumber": "202601", "invoiceDate": "2026-12-31"}, "billLineItems": [{"amount": 29.99, "description": "Premium drummer gloves"}, {"id": "0bl01QZKWRXTLPJM1a1", "amount": 149, "description": "USB audio interface"}, {"id": "0bl01QZKWRXTLPJM2a1", "amount": 79.99, "description": "Drum foot pedal"}]}
+  bills.restore:
+    args: {"billId": "00n01JNHWMHHHZIJ0e27"}
+  bills.update:
+    args: {"billId": "00n01JNHWMHHHZIJ0e27", "billLineItems": [{"id": "0bl01QZKWRXTLPJM1a1", "amount": 179, "description": "USB audio interface (amount updated)"}], "paymentTermId": "0pt01QZKWRXTLPJM4n2b"}
+  cardAccountUsers.list:
+    args: {}
+  cardAccounts.get:
+    args: {"cardAccountId": "cat01QZKWRXTLPJM6d1a"}
+  cardAccounts.list:
+    args: {"cardUserStatus": "VERIFIED"}
+  cardAccounts.listFundingPurposes:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4", "brand": "visa"}
+  chartOfAccounts.archive:
+    args: {"id": "0ca01RJTWQKZMXBD4s2h"}
+  chartOfAccounts.archiveMany:
+    args: {"ids": "0ca01RJTWQKZMXBD4s2h"}
+  chartOfAccounts.create:
+    args: {"name": "Office supplies expense", "description": "Prepaid expenses for the upcoming quarter", "account": {"type": "EXPENSE", "number": "1-020"}}
+  chartOfAccounts.createMany:
+    args: {"items": [{"name": "Prepaid Expenses", "description": "Prepaid expenses for the upcoming quarter", "account": {"type": "EXPENSE", "number": "1-020"}}]}
+  chartOfAccounts.get:
+    args: {"id": "0ca01RJTWQKZMXBD4s2h"}
+  chartOfAccounts.list:
+    args: {}
+  chartOfAccounts.restore:
+    args: {"id": "0ca01RJTWQKZMXBD4s2h"}
+  chartOfAccounts.restoreMany:
+    args: {"ids": "0ca01RJTWQKZMXBD4s2h"}
+  chartOfAccounts.update:
+    args: {"id": "0ca01RJTWQKZMXBD4s2h", "name": "Office supplies expense", "description": "Prepaid expenses for Q4 2026", "account": {"type": "EXPENSE", "number": "1-020"}}
+  chartOfAccounts.updateMany:
+    args: {"items": [{"id": "cls01MQJWRXTPZKD2v8c"}]}
+  creditMemos.archive:
+    args: {"creditMemoId": "ccr01KQZWRXTLPJM8g2c"}
+  creditMemos.archiveMany:
+    args: {"ids": "ccr01KQZWRXTLPJM8g2c,ccr01ZKQWRXTLPJM6h3d"}
+  creditMemos.create:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55", "referenceNumber": "202602-creditmemo", "creditDate": "2026-12-28", "creditMemoLineItems": [{"description": "Classic extreme drum sticks", "price": 14.99, "quantity": 2}, {"description": "Metal guitar picks (5-pack)", "price": 50, "quantity": 1}, {"description": "10% discount", "ratePercent": -10}], "description": "Paperless Credit Memo"}
+  creditMemos.createMany:
+    args: {"items": [{"customerId": "0cu01AFKYWQCKHRT0b55", "referenceNumber": "202602-creditmemo", "creditDate": "2026-12-28", "creditMemoLineItems": [{"description": "Classic extreme drum sticks", "price": 14.99, "quantity": 2}, {"description": "Metal guitar picks (5-pack)", "price": 50, "quantity": 1}, {"description": "10% discount", "ratePercent": -10}], "description": "Paperless Credit Memo"}]}
+  creditMemos.get:
+    args: {"creditMemoId": "ccr01KQZWRXTLPJM8g2c"}
+  creditMemos.list:
+    args: {}
+  creditMemos.replace:
+    args: {"creditMemoId": "ccr01KQZWRXTLPJM8g2c", "customerId": "0cu01AFKYWQCKHRT0b55", "referenceNumber": "202602-creditmemo", "creditDate": "2026-12-28", "description": "Paperless Credit Memo (line item added)", "creditMemoLineItems": [{"description": "Premium drummer gloves", "price": 29.99, "quantity": 1}, {"id": "cml01QZKWRXTLPJM1a1", "description": "Classic extreme drum sticks", "price": 19.99, "quantity": 2}, {"id": "cml01QZKWRXTLPJM2a1", "description": "Metal guitar picks (5-pack)", "price": 50, "quantity": 1}, {"id": "cml01QZKWRXTLPJM3a1", "description": "10% discount", "ratePercent": -10, "taxable": false}]}
+  creditMemos.replaceMany:
+    args: {"items": [{"creditDate": "2026-04-09", "creditMemoLineItems": [{}], "customerId": "0cu01AFKYWQCKHRT0b55", "id": "cls01MQJWRXTPZKD2v8c", "referenceNumber": "VC-1042"}]}
+  creditMemos.restore:
+    args: {"creditMemoId": "ccr01KQZWRXTLPJM8g2c"}
+  creditMemos.restoreMany:
+    args: {"ids": "ccr01KQZWRXTLPJM8g2c,ccr01ZKQWRXTLPJM6h3d"}
+  creditMemos.update:
+    args: {"creditMemoId": "ccr01KQZWRXTLPJM8g2c", "description": "Paperless Credit Memo (Updated)", "creditMemoLineItems": [{"id": "cml01QZKWRXTLPJM1a1", "description": "Classic extreme drum sticks", "price": 19.99, "quantity": 2}]}
+  creditMemos.updateMany:
+    args: {"items": [{"id": "cls01MQJWRXTPZKD2v8c"}]}
+  customerBankAccounts.archive:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55", "bankAccountId": "cba01QZKWRXTLPJM2u6a"}
+  customerBankAccounts.create:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55", "nameOnAccount": "Check Mailworth", "nickname": "Check Mailworth Personal Checking", "routingNumber": "021000021", "accountNumber": "333222111", "type": "CHECKING", "ownerType": "PERSONAL"}
+  customerBankAccounts.get:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55", "bankAccountId": "cba01QZKWRXTLPJM2u6a"}
+  customerBankAccounts.list:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55"}
+  customerBankAccounts.update:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55", "bankAccountId": "cba01QZKWRXTLPJM2u6a", "nickname": "Check Mailworth Business Checking", "ownerType": "BUSINESS"}
+  customerContacts.archive:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55", "contactId": "cpu01ZQKWRXTLPJM3f6b"}
+  customerContacts.create:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55", "firstName": "Adam", "lastName": "Mailworth", "email": "admin@paperlessband.org", "phone": "8889997654"}
+  customerContacts.get:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55", "contactId": "cpu01ZQKWRXTLPJM3f6b"}
+  customerContacts.list:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55"}
+  customerContacts.restore:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55", "contactId": "cpu01ZQKWRXTLPJM3f6b"}
+  customerContacts.update:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55", "contactId": "cpu01ZQKWRXTLPJM3f6b", "firstName": "Janet", "phone": "8889996543"}
+  customers.archive:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55"}
+  customers.authorizeCharge:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55", "authorizedToCharge": true}
+  customers.create:
+    args: {"name": "Harbor Coffee Roasters", "companyName": "Paperless Band LLC", "contact": {"firstName": "Check", "lastName": "Mailworth"}, "email": "contact@paperlessband.org", "accountType": "BUSINESS", "phone": "9998887654", "billingAddress": {"line1": "987 Side Street", "city": "San Jose", "stateOrProvince": "CA", "zipOrPostalCode": "95002", "country": "US"}}
+  customers.get:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55"}
+  customers.list:
+    args: {}
+  customers.restore:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55"}
+  customers.update:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55", "name": "Harbor Coffee Roasters", "accountType": "PERSON"}
+  departments.archive:
+    args: {"id": "0de01LPKZQWRTXBF6m3n"}
+  departments.archiveMany:
+    args: {"ids": "0de01LPKZQWRTXBF6m3n"}
+  departments.create:
+    args: {"name": "Finance"}
+  departments.createMany:
+    args: {"items": [{"name": "Finance"}]}
+  departments.get:
+    args: {"id": "0de01LPKZQWRTXBF6m3n"}
+  departments.list:
+    args: {}
+  departments.restore:
+    args: {"id": "0de01LPKZQWRTXBF6m3n"}
+  departments.restoreMany:
+    args: {"ids": "0de01LPKZQWRTXBF6m3n"}
+  departments.update:
+    args: {"id": "0de01LPKZQWRTXBF6m3n"}
+  departments.updateMany:
+    args: {"items": [{"id": "cls01MQJWRXTPZKD2v8c"}]}
+  documents.get:
+    args: {"documentId": "0du01QWZKRXTLPJM5j7d"}
+  documents.getUploadStatus:
+    args: {"ids": "0du01QWZKRXTLPJM5j7d"}
+  documents.listForBill:
+    args: {"billId": "00n01JNHWMHHHZIJ0e27"}
+  documents.uploadForBill:
+    args: {"billId": "00n01JNHWMHHHZIJ0e27", "name": "invoice-1042.pdf", "file": {"base64": "JVBERi0xLjQKJcfsj6IKMSAwIG9iago8PC9UeXBlL0NhdGFsb2c+PgplbmRvYmoKdHJhaWxlcgo8PC9Sb290IDEgMCBSPj4KJSVFT0YK", "filename": "invoice-1042.pdf", "contentType": "application/pdf"}}
+  employees.archive:
+    args: {"id": "emp01HXQZJKWLTRB8d5p"}
+  employees.archiveMany:
+    args: {"ids": "emp01HXQZJKWLTRB8d5p"}
+  employees.create:
+    args: {"firstName": "James", "lastName": "Milner"}
+  employees.createMany:
+    args: {"items": [{"firstName": "James", "lastName": "Milner"}]}
+  employees.get:
+    args: {"id": "emp01HXQZJKWLTRB8d5p"}
+  employees.list:
+    args: {}
+  employees.restore:
+    args: {"id": "emp01HXQZJKWLTRB8d5p"}
+  employees.restoreMany:
+    args: {"ids": "emp01HXQZJKWLTRB8d5p"}
+  employees.update:
+    args: {"id": "emp01HXQZJKWLTRB8d5p", "firstName": "James", "lastName": "Tarkowski"}
+  employees.updateMany:
+    args: {"items": [{"id": "cls01MQJWRXTPZKD2v8c"}]}
+  exchangeRates.get:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4", "amount": 1000}
+  exchangeRates.getMany:
+    args: {"requests": [{"amount": 1000, "vendorId": "00901ZTKAMYJXLRP3gd4"}]}
+  exports.getDownloadLink:
+    args: {"exportId": 1}
+  exports.list:
+    args: {}
+  fundingAccounts.getPermissions:
+    args: {}
+  health.check:
+    args: {}
+  invoices.archive:
+    args: {"invoiceId": "00e01QJHIBCVGJIV2q1k"}
+  invoices.create:
+    args: {"customer": {"id": "0cu01AFKYWQCKHRT0b55"}, "invoiceLineItems": [{"quantity": 2, "description": "Classic extreme drum sticks", "price": 14.99}, {"quantity": 1, "description": "Metal guitar picks (5-pack)", "price": 50}], "invoiceNumber": "202602", "dueDate": "2026-12-31", "processingOptions": {"sendEmail": false}}
+  invoices.createPaymentLink:
+    args: {"invoiceId": "00e01QJHIBCVGJIV2q1k", "customerId": "0cu01AFKYWQCKHRT0b55", "email": "ap@harborcoffee.co"}
+  invoices.get:
+    args: {"invoiceId": "00e01QJHIBCVGJIV2q1k"}
+  invoices.list:
+    args: {}
+  invoices.recordPayment:
+    args: {"amount": 100, "customerId": "0cu01AFKYWQCKHRT0b55", "invoices": [{"amount": 50, "id": "00e01QJHIBCVGJIV2q1k"}], "paymentDate": "2026-12-20", "paymentType": "CREDIT_CARD", "description": "Accepted credit card payment in store"}
+  invoices.replace:
+    args: {"invoiceId": "00e01QJHIBCVGJIV2q1k", "customer": {"id": "0cu01AFKYWQCKHRT0b55"}, "invoiceLineItems": [{"description": "Premium drummer gloves", "amount": 29.99, "quantity": 1}, {"id": "0il01QZKWRXTLPJM1a1", "description": "Classic extreme drum sticks", "price": 14.99, "quantity": 2}, {"id": "0il01QZKWRXTLPJM2a1", "description": "Metal guitar picks (5-pack)", "price": 50, "quantity": 1}]}
+  invoices.restore:
+    args: {"invoiceId": "00e01QJHIBCVGJIV2q1k"}
+  invoices.send:
+    args: {"invoiceId": "00e01QJHIBCVGJIV2q1k", "recipient": {"to": ["ap@harborcoffee.co"]}, "replyTo": {"userId": "00601QZKWRXTLPJM8s1e"}}
+  invoices.update:
+    args: {"invoiceId": "00e01QJHIBCVGJIV2q1k", "invoiceLineItems": [{"id": "0il01QZKWRXTLPJM1a1", "quantity": 2, "description": "Classic extreme drum sticks (amount updated)", "price": 19.99}]}
+  items.archive:
+    args: {"id": "0ii01QWZRTKXLPJM1c7b"}
+  items.archiveMany:
+    args: {"ids": "0ii01QWZRTKXLPJM1c7b"}
+  items.create:
+    args: {"type": "SALES_TAX", "percentage": 3, "name": "Consulting hours"}
+  items.createMany:
+    args: {"items": [{"type": "SALES_TAX", "percentage": 3, "name": "State Sales Tax"}]}
+  items.get:
+    args: {"id": "0ii01QWZRTKXLPJM1c7b"}
+  items.list:
+    args: {}
+  items.restore:
+    args: {"id": "0ii01QWZRTKXLPJM1c7b"}
+  items.restoreMany:
+    args: {"ids": "0ii01QWZRTKXLPJM1c7b"}
+  items.update:
+    args: {"id": "0ii01QWZRTKXLPJM1c7b", "type": "SALES_TAX", "percentage": 3.25, "name": "Consulting hours"}
+  items.updateMany:
+    args: {"items": [{"id": "cls01MQJWRXTPZKD2v8c"}]}
+  jobs.archive:
+    args: {"id": "job01ZKQWRLXTPMB3f9g"}
+  jobs.archiveMany:
+    args: {"ids": "job01ZKQWRLXTPMB3f9g"}
+  jobs.create:
+    args: {"name": "Warehouse fit-out", "description": "New cabinets & countertop"}
+  jobs.createMany:
+    args: {"items": [{"name": "Kitchen Remodel", "description": "New cabinets & countertop"}]}
+  jobs.get:
+    args: {"id": "job01ZKQWRLXTPMB3f9g"}
+  jobs.list:
+    args: {}
+  jobs.restore:
+    args: {"id": "job01ZKQWRLXTPMB3f9g"}
+  jobs.restoreMany:
+    args: {"ids": "job01ZKQWRLXTPMB3f9g"}
+  jobs.update:
+    args: {"id": "job01ZKQWRLXTPMB3f9g", "name": "Warehouse fit-out", "description": "New cabinets & countertop ($10,000 budget)"}
+  jobs.updateMany:
+    args: {"items": [{"id": "cls01MQJWRXTPZKD2v8c"}]}
+  locations.archive:
+    args: {"id": "loc01TKZQWRXJLPB5k2d"}
+  locations.archiveMany:
+    args: {"ids": "loc01TKZQWRXJLPB5k2d"}
+  locations.create:
+    args: {"name": "Austin office"}
+  locations.createMany:
+    args: {"items": [{"name": "Austin office"}]}
+  locations.get:
+    args: {"id": "loc01TKZQWRXJLPB5k2d"}
+  locations.list:
+    args: {}
+  locations.restore:
+    args: {"id": "loc01TKZQWRXJLPB5k2d"}
+  locations.restoreMany:
+    args: {"ids": "loc01TKZQWRXJLPB5k2d"}
+  locations.update:
+    args: {"id": "loc01TKZQWRXJLPB5k2d", "name": "Austin office", "description": "Retail store prepaid subscription expenses"}
+  locations.updateMany:
+    args: {"items": [{"id": "cls01MQJWRXTPZKD2v8c"}]}
+  massPayments.create:
+    args: {"processDate": "2026-12-16", "fundingAccount": {"type": "BANK_ACCOUNT", "id": "bac01JZQWKXRTLPM4h8d"}, "payments": [{"billId": "00n01JNHWMHHHZIJ0e27", "amount": 228.99}, {"billId": "00n01KQZWRXTLPJM3v8b", "amount": 142}]}
+  massPayments.get:
+    args: {"paymentBatchId": "bbq01ZKQWRXTLPJM1k4e"}
+  network.search:
+    args: {"name": "Northwind Office Supply"}
+  networkConnections.accept:
+    args: {"networkId": "0194683672", "type": "VENDOR"}
+  networkConnections.deleteCustomer:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55"}
+  networkConnections.deleteVendor:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4"}
+  networkConnections.getCustomer:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55"}
+  networkConnections.getVendor:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4"}
+  networkConnections.inviteCustomer:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55", "networkId": "0194683672", "networkType": "BILL"}
+  networkConnections.inviteVendor:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4", "networkId": "0194683672", "networkType": "BILL"}
+  networkConnections.inviteVendorByEmail:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4", "email": "billing@northwindsupply.co"}
+  organizations.get:
+    args: {"organizationId": "00802DEVKGROHKDIY4zy"}
+  organizations.getPricePlan:
+    args: {"organizationId": "00802DEVKGROHKDIY4zy"}
+  organizations.listIndustries:
+    args: {}
+  organizations.update:
+    args: {"organizationId": "00802DEVKGROHKDIY4zy", "address": {"zipOrPostalCode": "95002"}}
+  paymentTerms.create:
+    args: {"organizationId": "00802DEVKGROHKDIY4zy", "name": "Net 30", "daysDue": 30}
+  paymentTerms.get:
+    args: {"organizationId": "00802DEVKGROHKDIY4zy", "paymentTermId": "00p01QZKWRXTLPJM2m8f"}
+  paymentTerms.list:
+    args: {"organizationId": "00802DEVKGROHKDIY4zy"}
+  paymentTerms.update:
+    args: {"organizationId": "00802DEVKGROHKDIY4zy", "paymentTermId": "00p01QZKWRXTLPJM2m8f", "name": "Net 30", "daysDue": 60}
+  payments.cancel:
+    args: {"paymentId": "stp01HFSUTKDLRBY6vqz"}
+  payments.create:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4", "billId": "00n01JNHWMHHHZIJ0e27", "processDate": "2026-12-31", "fundingAccount": {"type": "BANK_ACCOUNT", "id": "bac01JZQWKXRTLPM4h8d"}, "amount": 228.99, "processingOptions": {"requestPayFaster": false, "createBill": false}}
+  payments.createBulk:
+    args: {"processDate": "2026-12-16", "fundingAccount": {"type": "BANK_ACCOUNT", "id": "bac01JZQWKXRTLPM4h8d"}, "payments": [{"billId": "00n01JNHWMHHHZIJ0e27", "amount": 228.99}, {"billId": "00n01KQZWRXTLPJM3v8b", "amount": 142}]}
+  payments.get:
+    args: {"paymentId": "stp01HFSUTKDLRBY6vqz"}
+  payments.getCheckImage:
+    args: {"paymentId": "stp01HFSUTKDLRBY6vqz"}
+  payments.list:
+    args: {}
+  payments.listOptions:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4", "amount": 100}
+  payments.void:
+    args: {"paymentId": "stp01HFSUTKDLRBY6vqz", "reason": "Duplicate payment sent to the wrong vendor", "type": "VOID_AND_CREDIT"}
+  receivablePayments.charge:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55", "fundingAccount": {"id": "cba01QZKWRXTLPJM2u6a", "type": "BANK_ACCOUNT"}, "description": "Invoice 202602 customer payment", "paymentDate": "2026-12-15", "invoicePayments": [{"invoiceId": "00e01QJHIBCVGJIV2q1k", "amount": 100}]}
+  receivablePayments.get:
+    args: {"receivedPaymentId": "0rp01KZQWRXTLPJM7n3a"}
+  receivablePayments.list:
+    args: {}
+  recurringBills.archive:
+    args: {"recurringBillId": "btp01QZKWRXTLPJM4p9b"}
+  recurringBills.create:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4", "schedule": {"period": "MONTHLY", "frequency": 1, "nextDueDate": "2026-12-31", "endDate": "2027-11-01", "daysInAdvance": 5}, "recurringBillLineItems": [{"amount": 19.99, "description": "Monthly subscription"}], "processingOptions": {"autoPayment": true}, "paymentInformation": {"bankAccountId": "bac01JZQWKXRTLPM4h8d"}}
+  recurringBills.get:
+    args: {"recurringBillId": "btp01QZKWRXTLPJM4p9b"}
+  recurringBills.list:
+    args: {}
+  recurringBills.replace:
+    args: {"recurringBillId": "btp01QZKWRXTLPJM4p9b", "vendorId": "00901ZTKAMYJXLRP3gd4", "schedule": {"period": "MONTHLY", "frequency": 1, "nextDueDate": "2026-12-31", "endDate": "2027-11-01", "daysInAdvance": 5}, "recurringBillLineItems": [{"amount": 19.99, "description": "Monthly subscription"}, {"amount": 4.99, "description": "Decaf black tea (10 bags)"}], "paymentInformation": {"bankAccountId": "bac01JZQWKXRTLPM4h8d"}}
+  recurringBills.restore:
+    args: {"recurringBillId": "btp01QZKWRXTLPJM4p9b"}
+  recurringBills.update:
+    args: {"recurringBillId": "btp01QZKWRXTLPJM4p9b", "recurringBillLineItems": [{"id": "rbl01QZKWRXTLPJM1a1", "amount": 22.99, "description": "Monthly subscription (amount updated)", "quantity": 1}]}
+  recurringInvoices.archive:
+    args: {"recurringInvoiceId": "rit01ZQKWRXTLPJM6q2c"}
+  recurringInvoices.create:
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55", "schedule": {"period": "MONTHLY", "frequency": 1, "nextDueDate": "2026-12-31", "endDate": "2027-11-01", "daysInAdvance": 5}, "recurringInvoiceLineItems": [{"amount": 19.99, "quantity": 1, "description": "Monthly subscription"}]}
+  recurringInvoices.get:
+    args: {"recurringInvoiceId": "rit01ZQKWRXTLPJM6q2c"}
+  recurringInvoices.list:
+    args: {}
+  recurringInvoices.replace:
+    args: {"recurringInvoiceId": "rit01ZQKWRXTLPJM6q2c", "customerId": "0cu01AFKYWQCKHRT0b55", "schedule": {"period": "MONTHLY", "frequency": 1, "nextDueDate": "2026-12-31", "endDate": "2027-11-01", "daysInAdvance": 5}, "recurringInvoiceLineItems": [{"id": "ril01QZKWRXTLPJM1a1", "amount": 19.99, "description": "Monthly subscription", "quantity": 1}, {"amount": 4.99, "description": "Decaf black tea (10 bags)", "quantity": 1}]}
+  recurringInvoices.restore:
+    args: {"recurringInvoiceId": "rit01ZQKWRXTLPJM6q2c"}
+  recurringInvoices.update:
+    args: {"recurringInvoiceId": "rit01ZQKWRXTLPJM6q2c", "recurringInvoiceLineItems": [{"id": "ril01QZKWRXTLPJM1a1", "amount": 22.99, "description": "Monthly subscription (amount updated)", "quantity": 1}]}
+  riskVerifications.addPhone:
+    args: {"phoneNumber": "+15125550143", "phoneType": "MOBILE"}
+  riskVerifications.get:
+    args: {}
+  riskVerifications.getPhone:
+    args: {}
+  riskVerifications.initiate:
+    args: {}
+  session.get:
+    args: {}
+  session.listEnterpriseOrganizations:
+    args: {}
+  session.listOrganizations:
+    args: {}
+  spend.budgetMembers.delete:
+    args: {"budgetId": "a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e", "userId": "00601QZKWRXTLPJM8s1e"}
+  spend.budgetMembers.get:
+    args: {"budgetId": "a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e", "userId": "00601QZKWRXTLPJM8s1e"}
+  spend.budgetMembers.list:
+    args: {"budgetId": "a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e"}
+  spend.budgetMembers.upsert:
+    args: {"budgetId": "a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e", "userId": "00601QZKWRXTLPJM8s1e", "limit": 50, "recurringLimit": 100}
+  spend.budgetMembers.upsertMany:
+    args: {"budgetId": "a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e", "members": [{"userId": "7c9e2f4a-1b3d-4e5f-8a6b-9c0d1e2f3a4b", "limit": 200, "recurringLimit": 200, "role": "OWNER", "shareBudgetFunds": true}]}
+  spend.budgets.create:
+    args: {"name": "Team travel", "owners": ["7c9e2f4a-1b3d-4e5f-8a6b-9c0d1e2f3a4b"], "recurringInterval": "MONTHLY", "limit": 200, "recurringLimit": 200}
+  spend.budgets.delete:
+    args: {"budgetId": "a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e"}
+  spend.budgets.get:
+    args: {"budgetId": "a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e"}
+  spend.budgets.list:
+    args: {}
+  spend.budgets.update:
+    args: {"budgetId": "a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e", "limit": 300}
+  spend.cardPayments.list:
+    args: {}
+  spend.cards.create:
+    args: {"budgetId": "a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e", "limit": 100, "name": "Software subscriptions", "userId": "7c9e2f4a-1b3d-4e5f-8a6b-9c0d1e2f3a4b"}
+  spend.cards.delete:
+    args: {"cardId": "b4d2f6a8-3c5e-4a7b-9d1f-2e4a6b8c0d3f"}
+  spend.cards.freeze:
+    args: {"cardId": "b4d2f6a8-3c5e-4a7b-9d1f-2e4a6b8c0d3f"}
+  spend.cards.get:
+    args: {"cardId": "b4d2f6a8-3c5e-4a7b-9d1f-2e4a6b8c0d3f"}
+  spend.cards.getPanToken:
+    args: {"cardId": "b4d2f6a8-3c5e-4a7b-9d1f-2e4a6b8c0d3f"}
+  spend.cards.list:
+    args: {}
+  spend.cards.unfreeze:
+    args: {"cardId": "b4d2f6a8-3c5e-4a7b-9d1f-2e4a6b8c0d3f"}
+  spend.cards.update:
+    args: {"cardId": "b4d2f6a8-3c5e-4a7b-9d1f-2e4a6b8c0d3f"}
+  spend.creditInfo.get:
+    args: {}
+  spend.customFieldRules.create:
+    args: {"type": "VISIBILITY", "conditions": [{"conditionType": "BUDGET", "operator": "IS_ONE_OF", "values": ["a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e"]}, {"conditionType": "TRANSACTION_AMOUNT", "operator": "IS_GREATER_THAN_OR_EQUAL_TO", "values": ["100.00"]}], "visibilityEntries": [{"customFieldId": "4f7c2d1e-9b3a-4e6f-8a2d-5c1b7e9f3a20", "required": true}]}
+  spend.customFieldRules.delete:
+    args: {"ruleId": "f8b6d0e2-7a9c-4e1f-9b5d-6c8e0f2a4b7d"}
+  spend.customFieldRules.get:
+    args: {"ruleId": "f8b6d0e2-7a9c-4e1f-9b5d-6c8e0f2a4b7d"}
+  spend.customFieldRules.list:
+    args: {}
+  spend.customFieldRules.update:
+    args: {"ruleId": "f8b6d0e2-7a9c-4e1f-9b5d-6c8e0f2a4b7d", "conditions": [{"conditionType": "TRANSACTION_AMOUNT", "operator": "IS_GREATER_THAN_OR_EQUAL_TO", "values": ["250.00"]}]}
+  spend.customFieldValues.create:
+    args: {"customFieldId": "4f7c2d1e-9b3a-4e6f-8a2d-5c1b7e9f3a20", "values": ["Travel", "Food", "Entertainment"]}
+  spend.customFieldValues.deleteMany:
+    args: {"customFieldId": "4f7c2d1e-9b3a-4e6f-8a2d-5c1b7e9f3a20", "customFieldValueIds": ["c5e3a7b9-4d6f-4b8c-8e2a-3f5b7c9d1e4a"]}
+  spend.customFieldValues.get:
+    args: {"customFieldId": "4f7c2d1e-9b3a-4e6f-8a2d-5c1b7e9f3a20", "customFieldValueId": "c5e3a7b9-4d6f-4b8c-8e2a-3f5b7c9d1e4a"}
+  spend.customFieldValues.list:
+    args: {"customFieldId": "4f7c2d1e-9b3a-4e6f-8a2d-5c1b7e9f3a20"}
+  spend.customFields.create:
+    args: {"name": "Project code", "allowCustomValues": false, "values": ["Travel", "Food"]}
+  spend.customFields.delete:
+    args: {"customFieldId": "4f7c2d1e-9b3a-4e6f-8a2d-5c1b7e9f3a20"}
+  spend.customFields.get:
+    args: {"customFieldId": "4f7c2d1e-9b3a-4e6f-8a2d-5c1b7e9f3a20"}
+  spend.customFields.list:
+    args: {}
+  spend.customFields.update:
+    args: {"customFieldId": "4f7c2d1e-9b3a-4e6f-8a2d-5c1b7e9f3a20", "description": "Engineering team offsite 2026"}
+  spend.reimbursements.addReceipt:
+    args: {"reimbursementId": "e7a5c9d1-6f8b-4d0e-8a4c-5b7d9e1f3a6c", "url": "https://bill-se-receipts.s3.amazonaws.com/uploads/receipt-1042.png", "filename": "w9-form.pdf"}
+  spend.reimbursements.approveOrDeny:
+    args: {"reimbursementId": "e7a5c9d1-6f8b-4d0e-8a4c-5b7d9e1f3a6c", "action": "APPROVE", "note": "Team lunch expense approved"}
+  spend.reimbursements.create:
+    args: {"budgetId": "a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e", "userId": "7c9e2f4a-1b3d-4e5f-8a6b-9c0d1e2f3a4b", "occurredDate": "2026-12-25", "note": "Team lunch", "merchantName": "Jasmine Thai", "amount": 50, "receipts": [{"url": "https://bill-se-receipts.s3.amazonaws.com/uploads/receipt-1042.png", "filename": "w9-form.pdf"}]}
+  spend.reimbursements.createUploadUrl:
+    args: {}
+  spend.reimbursements.delete:
+    args: {"reimbursementId": "e7a5c9d1-6f8b-4d0e-8a4c-5b7d9e1f3a6c"}
+  spend.reimbursements.deleteReceipt:
+    args: {"reimbursementId": "e7a5c9d1-6f8b-4d0e-8a4c-5b7d9e1f3a6c", "receiptId": "d6f4b8c0-5e7a-4c9d-9f3b-4a6c8d0e2f5b"}
+  spend.reimbursements.get:
+    args: {"reimbursementId": "e7a5c9d1-6f8b-4d0e-8a4c-5b7d9e1f3a6c"}
+  spend.reimbursements.list:
+    args: {}
+  spend.reimbursements.update:
+    args: {"reimbursementId": "e7a5c9d1-6f8b-4d0e-8a4c-5b7d9e1f3a6c", "occurredDate": "2026-12-26"}
+  spend.transactions.addReceipt:
+    args: {"transactionId": "a9c7e1f3-8b0d-4f2a-8c6e-7d9f1a3b5c8e", "url": "https://bill-se-receipts.s3.amazonaws.com/uploads/receipt-1043.png"}
+  spend.transactions.answer3dsChallenge:
+    args: {"acsTransactionId": "a9c7e1f3-8b0d-4f2a-8c6e-7d9f1a3b5c8e", "action": "ACCEPT"}
+  spend.transactions.createUploadUrl:
+    args: {}
+  spend.transactions.deleteReceipt:
+    args: {"transactionId": "a9c7e1f3-8b0d-4f2a-8c6e-7d9f1a3b5c8e", "receiptId": "d6f4b8c0-5e7a-4c9d-9f3b-4a6c8d0e2f5b"}
+  spend.transactions.get:
+    args: {"transactionId": "a9c7e1f3-8b0d-4f2a-8c6e-7d9f1a3b5c8e"}
+  spend.transactions.list:
+    args: {}
+  spend.transactions.listCustomFieldValues:
+    args: {"transactionId": "a9c7e1f3-8b0d-4f2a-8c6e-7d9f1a3b5c8e", "customFieldId": "4f7c2d1e-9b3a-4e6f-8a2d-5c1b7e9f3a20"}
+  spend.transactions.listCustomFields:
+    args: {"transactionId": "a9c7e1f3-8b0d-4f2a-8c6e-7d9f1a3b5c8e"}
+  spend.transactions.update:
+    args: {"transactionId": "a9c7e1f3-8b0d-4f2a-8c6e-7d9f1a3b5c8e", "budgetId": "a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e"}
+  spend.transactions.updateCustomFields:
+    args: {"transactionId": "a9c7e1f3-8b0d-4f2a-8c6e-7d9f1a3b5c8e", "customFields": [{"customFieldId": "4f7c2d1e-9b3a-4e6f-8a2d-5c1b7e9f3a20"}]}
+  spend.users.create:
+    args: {"email": "info@happymusicsupplies.org", "firstName": "Clark", "lastName": "Spenderson", "role": "MEMBER"}
+  spend.users.delete:
+    args: {"userId": "00601QZKWRXTLPJM8s1e"}
+  spend.users.get:
+    args: {"userId": "00601QZKWRXTLPJM8s1e"}
+  spend.users.getCurrent:
+    args: {}
+  spend.users.list:
+    args: {}
+  spend.users.update:
+    args: {"userId": "00601QZKWRXTLPJM8s1e", "role": "ADMIN"}
+  userRoles.get:
+    args: {"roleId": "0po01KQZWRXTLPJM3r5d"}
+  userRoles.list:
+    args: {}
+  users.archive:
+    args: {"userId": "00601QZKWRXTLPJM8s1e"}
+  users.create:
+    args: {"firstName": "Clark", "lastName": "Billenterson", "email": "info@happymusicsupplies.org", "roleId": "0po01KQZWRXTLPJM3r5d", "acceptTermsOfService": true}
+  users.get:
+    args: {"userId": "00601QZKWRXTLPJM8s1e"}
+  users.list:
+    args: {}
+  users.restore:
+    args: {"userId": "00601QZKWRXTLPJM8s1e"}
+  users.update:
+    args: {"userId": "00601QZKWRXTLPJM8s1e", "lastName": "Billson"}
+  vendorBankAccounts.create:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4", "nameOnAccount": "Bill Vendorson", "accountNumber": "111222333", "routingNumber": "074000010", "type": "CHECKING", "ownerType": "BUSINESS", "paymentCurrency": "USD"}
+  vendorBankAccounts.delete:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4"}
+  vendorBankAccounts.get:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4"}
+  vendorCredits.archive:
+    args: {"vendorCreditId": "vcr01ZKQWRXTLPJM5t7f"}
+  vendorCredits.archiveMany:
+    args: {"ids": "vcr01ZKQWRXTLPJM5t7f,vcr01KQZWRXTLPJM2p9a"}
+  vendorCredits.create:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4", "referenceNumber": "202602-vendorcredit", "creditDate": "2026-12-28", "vendorCreditLineItems": [{"description": "Classic extreme drum sticks", "amount": 14.99}, {"description": "Metal guitar picks (5-pack)", "amount": 50}], "description": "Happy Vendor Credit"}
+  vendorCredits.createMany:
+    args: {"items": [{"vendorId": "00901ZTKAMYJXLRP3gd4", "referenceNumber": "202602-vendorcredit", "creditDate": "2026-12-28", "vendorCreditLineItems": [{"description": "Classic extreme drum sticks", "amount": 14.99}, {"description": "Metal guitar picks (5-pack)", "amount": 50}], "description": "Happy Vendor Credit"}]}
+  vendorCredits.get:
+    args: {"vendorCreditId": "vcr01ZKQWRXTLPJM5t7f"}
+  vendorCredits.list:
+    args: {}
+  vendorCredits.replace:
+    args: {"vendorCreditId": "vcr01ZKQWRXTLPJM5t7f", "vendorId": "00901ZTKAMYJXLRP3gd4", "referenceNumber": "202602-vendorcredit", "creditDate": "2026-12-28", "description": "Happy Vendor Credit (line item added)", "vendorCreditLineItems": [{"description": "Premium drummer gloves", "amount": 29.99}, {"id": "vcl01QZKWRXTLPJM1a1", "description": "Classic extreme drum sticks", "amount": 19.99}, {"id": "vcl01QZKWRXTLPJM2a1", "description": "Metal guitar picks (5-pack)", "amount": 50}]}
+  vendorCredits.replaceMany:
+    args: {"items": [{"creditDate": "2026-04-09", "id": "cls01MQJWRXTPZKD2v8c", "referenceNumber": "VC-1042", "vendorCreditLineItems": [{"amount": 1}], "vendorId": "00901ZTKAMYJXLRP3gd4"}]}
+  vendorCredits.update:
+    args: {"vendorCreditId": "vcr01ZKQWRXTLPJM5t7f", "description": "Happy Vendor Credit (amount updated)", "vendorCreditLineItems": [{"id": "vcl01QZKWRXTLPJM1a1", "description": "Classic extreme drum sticks", "amount": 19.99}]}
+  vendorCredits.updateMany:
+    args: {"items": [{"id": "cls01MQJWRXTPZKD2v8c"}]}
+  vendors.archive:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4"}
+  vendors.create:
+    args: {"name": "Northwind Office Supply", "accountType": "BUSINESS", "email": "info@happymusicsupplies.org", "phone": "9876543210", "address": {"line1": "123 Main Street", "city": "San Jose", "stateOrProvince": "CA", "zipOrPostalCode": "95002", "country": "US"}, "paymentInformation": {"payeeName": "Happy Music Supplies", "bankAccount": {"nameOnAccount": "Bill Vendorson", "accountNumber": "111222333", "routingNumber": "074000010"}}, "billCurrency": "USD"}
+  vendors.createMany:
+    args: {"items": [{"name": "Happy Music Supplies", "accountType": "BUSINESS", "email": "info@happymusicsupplies.org", "phone": "9876543210", "address": {"line1": "123 Main Street", "city": "San Jose", "stateOrProvince": "CA", "zipOrPostalCode": "95002", "country": "US"}, "paymentInformation": {"payeeName": "Happy Music Supplies", "bankAccount": {"nameOnAccount": "Bill Vendorson", "accountNumber": "111222333", "routingNumber": "074000010"}}, "billCurrency": "USD"}]}
+  vendors.get:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4"}
+  vendors.getAuditTrail:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4"}
+  vendors.getConfiguration:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4"}
+  vendors.getInternationalPaymentsConfig:
+    args: {"country": "AD", "billCurrency": "AED", "accountType": "NONE"}
+  vendors.list:
+    args: {}
+  vendors.restore:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4"}
+  vendors.update:
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4", "name": "Northwind Office Supply", "accountType": "PERSON"}
+  webhookEvents.list:
+    args: {"subscriptionId": "f6d06930-e3e2-4509-be37-4dbda29efc60"}
+  webhookEvents.listTypes:
+    args: {}
+  webhookEvents.resend:
+    args: {"subscriptionId": "f6d06930-e3e2-4509-be37-4dbda29efc60", "eventId": "625947c4-8e6b-48f0-ae72-ea9c9375ec27"}
+  webhookSubscriptions.create:
+    args: {"name": "Bill events", "status": {"enabled": true}, "events": [{"type": "bill.created", "version": "1"}, {"type": "bill.updated", "version": "1"}, {"type": "bill.archived", "version": "1"}], "notificationUrl": "https://hooks.corsair.dev/billcom"}
+  webhookSubscriptions.delete:
+    args: {"subscriptionId": "f6d06930-e3e2-4509-be37-4dbda29efc60"}
+  webhookSubscriptions.get:
+    args: {"subscriptionId": "f6d06930-e3e2-4509-be37-4dbda29efc60"}
+  webhookSubscriptions.list:
+    args: {}
+  webhookSubscriptions.replace:
+    args: {"subscriptionId": "f6d06930-e3e2-4509-be37-4dbda29efc60", "name": "Bill events", "status": {"enabled": true}, "events": [{"type": "bill.created", "version": "1"}, {"type": "bill.updated", "version": "1"}, {"type": "bill.archived", "version": "1"}], "notificationUrl": "https://hooks.corsair.dev/billcom"}
+  webhookSubscriptions.rotateSecurityKey:
+    args: {"subscriptionId": "f6d06930-e3e2-4509-be37-4dbda29efc60"}
+  webhookSubscriptions.sendTest:
+    args: {"subscriptionId": "f6d06930-e3e2-4509-be37-4dbda29efc60", "eventType": "bill.created", "version": "1", "bill": {"id": "test-bill-id", "vendorId": "test-vendor-id", "amount": 100}}
+  webhookSubscriptions.update:
+    args: {"subscriptionId": "f6d06930-e3e2-4509-be37-4dbda29efc60", "name": "Bill events"}

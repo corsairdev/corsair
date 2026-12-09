@@ -1,0 +1,1260 @@
+---
+title: "BILL API: Bills"
+sidebarTitle: "Bills"
+description: "BILL API reference for Bills: 9 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`bills.archive`
+
+Archive an existing bill. In the response, the `archived` field is set as `true`. You can restore an archived bill with `POST /v3/bills/{billId}/restore`. There is no change when you archive an archived bill.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.bills.archive({ billId: '00n01JNHWMHHHZIJ0e27' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `string` | Yes | BILL-generated ID of the bill. The value begins with `00n`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the bill. The value begins with `00n`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the bill is archived |
+| `vendorId` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `fundingAmount` | `number \| null` | No | Bill total amount. This value is in USD. |
+| `amount` | `number \| null` | No | Bill total amount. For a bill in an international currency (not USD), this value is in the local currency. |
+| `paidAmount` | `number \| null` | No | Bill paid amount. This value is the sum of all cleared payments and any credit amount applied to the bill. |
+| `dueAmount` | `number \| null` | No | Bill due amount. The value is calculated by subtracting any applied credits (`creditAmount`), scheduled payment (`scheduledAmount`), and cleared payment from the bill `amount`. |
+| `scheduledAmount` | `number \| null` | No | Bill scheduled amount. The value is set as the vendor payment amount that is pending clearance. |
+| `creditAmount` | `number \| null` | No | Credit amount applied to the bill |
+| `exchangeRate` | `number \| null` | No | Exchange rate for the bill amount in an international currency (not USD). The BILL exchange rate changes periodically and a different rate may apply at the time of payment. |
+| `description` | `string \| null` | No | Bill description |
+| `dueDate` | `string \| null` | No | Bill due date. The value is in the `yyyy-MM-dd` format. |
+| `paymentTermId` | `string \| null` | No | — |
+| `invoice` | `object \| null` | No | — |
+| `billLineItems` | `object[] \| null` | No | Bill line item information |
+| `payFromChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the bill payment. The value begins with `0ca`. |
+| `paymentStatus` | `string & any \| null` | No | — |
+| `approvalStatus` | `string & any \| null` | No | — |
+| `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the bill. The value begins with `006`. |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `classifications` | `object \| null` | No | — |
+| `purchaseOrderNumber` | `string \| null` | No | Purchase order number linked with the bill |
+| `recurringBillId` | `string \| null` | No | BILL-generated ID of the recurring bill that generated this bill. The value begins with `btp`. |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  invoiceNumber?: string | null,
+  invoiceDate?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="billLineItems full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  quantity?: number | null,
+  price?: number | null,
+  description?: string | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    employeeId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null,
+    customerId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  chartOfAccountId?: string | null,
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  locationId?: string | null,
+  itemId?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`bills.create`
+
+Create a new bill. See Bills in the Guides section for more information, sample requests, and responses.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.bills.create({
+	vendorId: '00901ZTKAMYJXLRP3gd4',
+	dueDate: '2026-12-31',
+	billLineItems: [{ amount: 149, description: 'USB audio interface' }, { amount: 79.99, description: 'Drum foot pedal' }],
+	invoice: { invoiceNumber: '202601', invoiceDate: '2026-12-31' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor. The value begins with `009`. |
+| `description` | `string` | No | Bill description |
+| `dueDate` | `string` | Yes | Bill due date. The value is in the `yyyy-MM-dd` format. |
+| `paymentTermId` | `string` | No | — |
+| `billLineItems` | `object[]` | Yes | Bill line items information |
+| `invoice` | `object` | Yes | — |
+| `payFromChartOfAccountId` | `string` | No | BILL-generated ID of the chart of accounts for the bill payment. The value begins with `0ca`. |
+| `classifications` | `object` | No | — |
+| `vendorCredits` | `object[]` | No | Vendor credits applied to the bill |
+| `purchaseOrderNumber` | `string` | No | Purchase order number linked with the bill |
+| `billApprovals` | `boolean` | No | Set as `true` for BILL to add approvals information in the response. When you have approval policies set up for bills and a bill matches a policy, you see an additional `approvers` array of objects in the response. The array shows the list of individual users and/or user groups assigned as bill approvers. In addition, the array provides information about the status of the bill in the current approval flow. **Note**: When you set `billApprovals` as `true`, you must set the field as `true` if you want to update the bill (`PATCH /v3/bills/{billId}`) or replace the bill (`PUT /v3/bills/{billId}`). |
+| `allowDuplicateInvoiceNumber` | `boolean` | No | Set as `false` to reject the request when the bill's `invoice.invoiceNumber` duplicates an existing invoice number for the vendor. Defaults to `true`, which allows duplicate invoice numbers. |
+
+<AccordionGroup>
+<Accordion title="billLineItems full type">
+
+```text
+{
+  amount?: number,
+  quantity?: number,
+  price?: number,
+  description?: string,
+  classifications?: {
+    chartOfAccountId?: string,
+    accountingClassId?: string,
+    departmentId?: string,
+    employeeId?: string,
+    jobId?: string,
+    locationId?: string,
+    itemId?: string,
+    customerId?: string
+  }& any
+}[]
+```
+</Accordion>
+
+<Accordion title="invoice full type">
+
+```text
+{
+  invoiceNumber: string,
+  invoiceDate: string
+}& any
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  chartOfAccountId?: string,
+  accountingClassId?: string,
+  departmentId?: string,
+  locationId?: string,
+  itemId?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="vendorCredits full type">
+
+```text
+{
+  id: string,
+  amount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the bill. The value begins with `00n`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the bill is archived |
+| `vendorId` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `fundingAmount` | `number \| null` | No | Bill total amount. This value is in USD. |
+| `amount` | `number \| null` | No | Bill total amount. For a bill in an international currency (not USD), this value is in the local currency. |
+| `paidAmount` | `number \| null` | No | Bill paid amount. This value is the sum of all cleared payments and any credit amount applied to the bill. |
+| `dueAmount` | `number \| null` | No | Bill due amount. The value is calculated by subtracting any applied credits (`creditAmount`), scheduled payment (`scheduledAmount`), and cleared payment from the bill `amount`. |
+| `scheduledAmount` | `number \| null` | No | Bill scheduled amount. The value is set as the vendor payment amount that is pending clearance. |
+| `creditAmount` | `number \| null` | No | Credit amount applied to the bill |
+| `exchangeRate` | `number \| null` | No | Exchange rate for the bill amount in an international currency (not USD). The BILL exchange rate changes periodically and a different rate may apply at the time of payment. |
+| `description` | `string \| null` | No | Bill description |
+| `dueDate` | `string \| null` | No | Bill due date. The value is in the `yyyy-MM-dd` format. |
+| `paymentTermId` | `string \| null` | No | — |
+| `invoice` | `object \| null` | No | — |
+| `billLineItems` | `object[] \| null` | No | Bill line item information |
+| `payFromChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the bill payment. The value begins with `0ca`. |
+| `paymentStatus` | `string & any \| null` | No | — |
+| `approvalStatus` | `string & any \| null` | No | — |
+| `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the bill. The value begins with `006`. |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `classifications` | `object \| null` | No | — |
+| `purchaseOrderNumber` | `string \| null` | No | Purchase order number linked with the bill |
+| `recurringBillId` | `string \| null` | No | BILL-generated ID of the recurring bill that generated this bill. The value begins with `btp`. |
+| `approvers` | `object[] \| null` | No | Bill approvers information |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  invoiceNumber?: string | null,
+  invoiceDate?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="billLineItems full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  quantity?: number | null,
+  price?: number | null,
+  description?: string | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    employeeId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null,
+    customerId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  chartOfAccountId?: string | null,
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  locationId?: string | null,
+  itemId?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="approvers full type">
+
+```text
+{
+  userId?: string | null,
+  status?: string & any | null,
+  approverOrder?: number | null,
+  statusChangedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`bills.createMany`
+
+Create multiple bills with one API request. You can create up to 100 bills with one `POST /v3/bills/bulk` request. Bulk bill creation at BILL follow a set of rules. * **Successful response**: In your bulk bill creation request, all your bills must be successfully created for a successful response. If any bill creation is not successful, the entire request fails and none of the bills in the request are created. * **You can create bills for multiple vendors**: You can create bills for one vendor or for multiple vendors with one `POST /v3/bills/bulk` request. See Bills in the Guides section for more information, sample requests, and responses.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.bills.createMany({
+	items: [{
+		vendorId: '00901ZTKAMYJXLRP3gd4',
+		dueDate: '2026-12-31',
+		billLineItems: [{ amount: 149, description: 'USB audio interface' }, { amount: 79.99, description: 'Drum foot pedal' }],
+		invoice: { invoiceNumber: '202601', invoiceDate: '2026-12-31' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  vendorId: string,
+  description?: string,
+  dueDate: string,
+  paymentTermId?: string,
+  billLineItems: {
+    amount?: number,
+    quantity?: number,
+    price?: number,
+    description?: string,
+    classifications?: {
+      chartOfAccountId?: string,
+      accountingClassId?: string,
+      departmentId?: string,
+      employeeId?: string,
+      jobId?: string,
+      locationId?: string,
+      itemId?: string,
+      customerId?: string
+    }& any
+  }[],
+  invoice: {
+    invoiceNumber: string,
+    invoiceDate: string
+  }& any,
+  payFromChartOfAccountId?: string,
+  classifications?: {
+    chartOfAccountId?: string,
+    accountingClassId?: string,
+    departmentId?: string,
+    locationId?: string,
+    itemId?: string
+  }& any,
+  vendorCredits?: {
+    id: string,
+    amount: number
+  }[],
+  purchaseOrderNumber?: string,
+  billApprovals?: boolean,
+  allowDuplicateInvoiceNumber?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  archived?: boolean | null,
+  vendorId?: string | null,
+  fundingAmount?: number | null,
+  amount?: number | null,
+  paidAmount?: number | null,
+  dueAmount?: number | null,
+  scheduledAmount?: number | null,
+  creditAmount?: number | null,
+  exchangeRate?: number | null,
+  description?: string | null,
+  dueDate?: string | null,
+  paymentTermId?: string | null,
+  invoice?: {
+    invoiceNumber?: string | null,
+    invoiceDate?: string | null
+  }& any | null,
+  billLineItems?: {
+    id?: string | null,
+    amount?: number | null,
+    quantity?: number | null,
+    price?: number | null,
+    description?: string | null,
+    classifications?: {
+      chartOfAccountId?: string | null,
+      accountingClassId?: string | null,
+      departmentId?: string | null,
+      employeeId?: string | null,
+      jobId?: string | null,
+      locationId?: string | null,
+      itemId?: string | null,
+      customerId?: string | null
+    }& any | null
+  }[] | null,
+  payFromChartOfAccountId?: string | null,
+  paymentStatus?: string & any | null,
+  approvalStatus?: string & any | null,
+  createdBy?: string | null,
+  createdTime?: string | null,
+  updatedTime?: string | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null
+  }& any | null,
+  purchaseOrderNumber?: string | null,
+  recurringBillId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`bills.get`
+
+Get details about an existing bill.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.bills.get({ billId: '00n01JNHWMHHHZIJ0e27' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `string` | Yes | BILL-generated ID of the bill. The value begins with `00n`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the bill. The value begins with `00n`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the bill is archived |
+| `recordStatus` | `string & any \| null` | No | — |
+| `vendorId` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `vendorName` | `string \| null` | No | Vendor name |
+| `currency` | `string & any \| null` | No | — |
+| `fundingAmount` | `number \| null` | No | Bill total amount. This value is in USD. |
+| `amount` | `number \| null` | No | Bill total amount, in the bill `currency`. For a bill in an international currency (not USD), this value is in the local currency. |
+| `paidAmount` | `number \| null` | No | Bill paid amount. This value is the sum of all cleared payments and any credit amount applied to the bill. |
+| `dueAmount` | `number \| null` | No | Bill due amount. The value is calculated by subtracting any applied credits (`creditAmount`), scheduled payment (`scheduledAmount`), and cleared payment from the bill `amount`. |
+| `scheduledAmount` | `number \| null` | No | Bill scheduled amount. The value is set as the vendor payment amount that is pending clearance. |
+| `creditAmount` | `number \| null` | No | Credit amount applied to the bill |
+| `exchangeRate` | `number \| null` | No | Exchange rate for the bill amount in an international currency (not USD). The BILL exchange rate changes periodically and a different rate may apply at the time of payment. |
+| `description` | `string \| null` | No | Bill description |
+| `dueDate` | `string \| null` | No | Bill due date. The value is in the `yyyy-MM-dd` format. |
+| `paymentTermId` | `string \| null` | No | — |
+| `invoice` | `object \| null` | No | — |
+| `billLineItems` | `object[] \| null` | No | Bill line item information |
+| `payFromChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the bill payment. The value begins with `0ca`. |
+| `paymentStatus` | `string & any \| null` | No | — |
+| `approvalStatus` | `string & any \| null` | No | — |
+| `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the bill. The value begins with `006`. |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `classifications` | `object \| null` | No | — |
+| `approvers` | `object[] \| null` | No | Bill approvers information |
+| `purchaseOrderNumber` | `string \| null` | No | Purchase order number linked with the bill |
+| `recurringBillId` | `string \| null` | No | BILL-generated ID of the recurring bill that generated this bill. The value begins with `btp`. |
+| `payments` | `object[] \| null` | No | Payments applied to the bill |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  invoiceNumber?: string | null,
+  invoiceDate?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="billLineItems full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  quantity?: number | null,
+  price?: number | null,
+  description?: string | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    employeeId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null,
+    customerId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  chartOfAccountId?: string | null,
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  locationId?: string | null,
+  itemId?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="approvers full type">
+
+```text
+{
+  userId?: string | null,
+  status?: string & any | null,
+  approverOrder?: number | null,
+  statusChangedTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  processDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bills.list`
+
+Get a list of bill objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.bills.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `sort` | `string \| null` | No | Field name and sort order. Both simple and compound sorting is available. The format is `sort={field_01}:{sort_order},{field_02}:{sort_order}`. **NOTE**: Sorting occurs in the specified order. |
+| `filters` | `string \| null` | No | Field name, operator, and value. Both simple and compound filtering is available. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | Total number of bills matching the list request, across all pages of results. |
+| `totalDueAmount` | `number \| null` | No | Sum of the balances of all bills matching the list request, across all pages of results. This value is in the organization's base currency. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  recordStatus?: string & any | null,
+  archived?: boolean | null,
+  vendorId?: string | null,
+  vendorName?: string | null,
+  currency?: string & any | null,
+  fundingAmount?: number | null,
+  amount?: number | null,
+  paidAmount?: number | null,
+  dueAmount?: number | null,
+  scheduledAmount?: number | null,
+  creditAmount?: number | null,
+  exchangeRate?: number | null,
+  description?: string | null,
+  dueDate?: string | null,
+  paymentTermId?: string | null,
+  invoice?: {
+    invoiceNumber?: string | null,
+    invoiceDate?: string | null
+  }& any | null,
+  billLineItems?: {
+    id?: string | null,
+    amount?: number | null,
+    quantity?: number | null,
+    price?: number | null,
+    description?: string | null,
+    classifications?: {
+      chartOfAccountId?: string | null,
+      accountingClassId?: string | null,
+      departmentId?: string | null,
+      employeeId?: string | null,
+      jobId?: string | null,
+      locationId?: string | null,
+      itemId?: string | null,
+      customerId?: string | null
+    }& any | null
+  }[] | null,
+  payFromChartOfAccountId?: string | null,
+  paymentStatus?: string & any | null,
+  approvalStatus?: string & any | null,
+  createdBy?: string | null,
+  createdTime?: string | null,
+  updatedTime?: string | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null
+  }& any | null,
+  purchaseOrderNumber?: string | null,
+  recurringBillId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recordPayment
+
+`bills.recordPayment`
+
+Record an offline AP payment made to a vendor. An offline payment is a payment made outside the BILL system. BILL simply applies the recorded payment amount to one or more bills for the vendor. BILL does not process the payment or transfer funds to the vendor when you record an AP payment with this endpoint. Use `POST /v3/payments` to create a payment with the BILL system. When you pay with `POST /v3/payments`, BILL processes the payment and transfers funds from your BILL organization funding account to the vendor.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.bills.recordPayment({
+	vendorId: '00901ZTKAMYJXLRP3gd4',
+	processDate: '2026-12-20',
+	toPrintCheck: false,
+	payments: [{ billId: '00n01JNHWMHHHZIJ0e27', amount: 70 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor. The value begins with `009`. |
+| `processDate` | `string` | Yes | Payment process date. The value is in the `yyyy-MM-dd` format. |
+| `toPrintCheck` | `boolean` | Yes | Set as `true` to set the payment check as printable in your accounting system. Use this field only for check payments. |
+| `classifications` | `object` | No | — |
+| `description` | `string` | No | Payment description |
+| `syncReference` | `string` | No | Payment reference ID in your accounting system. Set this field with payment information, such as check number. |
+| `payments` | `object[]` | Yes | List of bill payments |
+| `allowExport` | `boolean` | No | Set as `true` to sync the bill payment with your accounting system |
+
+<AccordionGroup>
+<Accordion title="classifications full type">
+
+```text
+{
+  chartOfAccountId?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  billId: string,
+  amount: number,
+  vendorCredits?: {
+    id: string,
+    amount: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the payment. The value begins with `stp`. |
+| `vendorId` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `billId` | `string \| null` | No | BILL-generated ID of the bill. The value begins with `00n`. |
+| `billPayments` | `object[] \| null` | No | List of bill payments |
+| `description` | `string \| null` | No | Payment description |
+| `processDate` | `string \| null` | No | Payment process date. The value is in the `yyyy-MM-dd` format. |
+| `amount` | `number \| null` | No | Payment amount. For a payment in an international currency (not USD), this value is in the local currency. |
+| `transactionNumber` | `string \| null` | No | BILL-generated alphanumeric payment identification value |
+| `confirmationNumber` | `string \| null` | No | BILL-generated bill payment confirmation value |
+| `status` | `string & any \| null` | No | — |
+| `exchangeRate` | `number \| null` | No | Exchange rate for the payment in an international currency (not USD) |
+| `fundingAmount` | `number \| null` | No | Payment amount in USD |
+| `onlinePayment` | `boolean \| null` | No | Payment source. * `true`: Payment is made with BILL (online) * `false`: Payment is made outside BILL and then recorded in BILL (offline) This field is set as `false` for the Record AP payment operation. |
+| `disbursementType` | `string & any \| null` | No | — |
+| `remittanceEmail` | `string \| null` | No | Remittance email address set for the vendor |
+| `createdTime` | `string \| null` | No | Payment created date and time |
+| `updatedTime` | `string \| null` | No | Payment updated date and time |
+| `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the payment. The value begins with `006`. |
+| `disbursementStatus` | `string & any \| null` | No | — |
+| `singleStatus` | `string & any \| null` | No | — |
+| `toPrintCheck` | `boolean \| null` | No | Set as `true` to set the payment check as printable in your accounting system. Use this field only for check payments. |
+| `classifications` | `object \| null` | No | — |
+| `syncReference` | `string \| null` | No | Payment reference ID in your accounting system. Set this field with payment information, such as check number. |
+| `allowExport` | `boolean \| null` | No | Set as `true` to sync the bill payment with your accounting system |
+
+<AccordionGroup>
+<Accordion title="billPayments full type">
+
+```text
+{
+  id?: string | null,
+  billId?: string | null,
+  amount?: number | null,
+  vendorCredits?: {
+    id?: string | null,
+    amount?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  chartOfAccountId?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`bills.replace`
+
+Update the number of line items in a bill. You can also update other bill details. You can use the PUT operation to add, remove, or replace the number of line items in a bill. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the bill. * When you omit an existing line item `id`, the line item is removed from the bill.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.bills.replace({
+	billId: '00n01JNHWMHHHZIJ0e27',
+	vendorId: '00901ZTKAMYJXLRP3gd4',
+	dueDate: '2026-12-31',
+	invoice: { invoiceNumber: '202601', invoiceDate: '2026-12-31' },
+	billLineItems: [{ amount: 29.99, description: 'Premium drummer gloves' }, { id: '0bl01QZKWRXTLPJM1a1', amount: 149, description: 'USB audio interface' }, { id: '0bl01QZKWRXTLPJM2a1', amount: 79.99, description: 'Drum foot pedal' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `string` | Yes | BILL-generated ID of the bill. The value begins with `00n`. |
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor. The value begins with `009`. |
+| `description` | `string` | No | Bill description |
+| `dueDate` | `string` | Yes | Bill due date. The value is in the `yyyy-MM-dd` format. |
+| `paymentTermId` | `string` | No | — |
+| `billLineItems` | `object[]` | Yes | Bill line items information |
+| `invoice` | `object` | Yes | — |
+| `payFromChartOfAccountId` | `string` | No | BILL-generated ID of the chart of accounts for the bill payment. The value begins with `0ca`. |
+| `classifications` | `object` | No | — |
+| `vendorCredits` | `object[]` | No | Vendor credits applied to the bill |
+| `purchaseOrderNumber` | `string` | No | Purchase order number linked with the bill |
+| `billApprovals` | `boolean` | No | Set as `true` for BILL to add approvals information in the response. When you have approval policies set up for bills and a bill matches a policy, you see an additional `approvers` array of objects in the response. The array shows the list of individual users and/or user groups assigned as bill approvers. In addition, the array provides information about the status of the bill in the current approval flow. **Note**: When you set `billApprovals` as `true`, you must set the field as `true` if you want to update the bill with `PATCH /v3/bills/{billId}`. |
+
+<AccordionGroup>
+<Accordion title="billLineItems full type">
+
+```text
+{
+  id?: string,
+  amount?: number,
+  quantity?: number,
+  price?: number,
+  description?: string,
+  classifications?: {
+    chartOfAccountId?: string,
+    accountingClassId?: string,
+    departmentId?: string,
+    employeeId?: string,
+    jobId?: string,
+    locationId?: string,
+    itemId?: string,
+    customerId?: string
+  }& any
+}[]
+```
+</Accordion>
+
+<Accordion title="invoice full type">
+
+```text
+{
+  invoiceNumber: string,
+  invoiceDate: string
+}& any
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  chartOfAccountId?: string,
+  accountingClassId?: string,
+  departmentId?: string,
+  locationId?: string,
+  itemId?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="vendorCredits full type">
+
+```text
+{
+  id: string,
+  amount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the bill. The value begins with `00n`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the bill is archived |
+| `vendorId` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `fundingAmount` | `number \| null` | No | Bill total amount. This value is in USD. |
+| `amount` | `number \| null` | No | Bill total amount. For a bill in an international currency (not USD), this value is in the local currency. |
+| `paidAmount` | `number \| null` | No | Bill paid amount. This value is the sum of all cleared payments and any credit amount applied to the bill. |
+| `dueAmount` | `number \| null` | No | Bill due amount. The value is calculated by subtracting any applied credits (`creditAmount`), scheduled payment (`scheduledAmount`), and cleared payment from the bill `amount`. |
+| `scheduledAmount` | `number \| null` | No | Bill scheduled amount. The value is set as the vendor payment amount that is pending clearance. |
+| `creditAmount` | `number \| null` | No | Credit amount applied to the bill |
+| `exchangeRate` | `number \| null` | No | Exchange rate for the bill amount in an international currency (not USD). The BILL exchange rate changes periodically and a different rate may apply at the time of payment. |
+| `description` | `string \| null` | No | Bill description |
+| `dueDate` | `string \| null` | No | Bill due date. The value is in the `yyyy-MM-dd` format. |
+| `paymentTermId` | `string \| null` | No | — |
+| `invoice` | `object \| null` | No | — |
+| `billLineItems` | `object[] \| null` | No | Bill line item information |
+| `payFromChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the bill payment. The value begins with `0ca`. |
+| `paymentStatus` | `string & any \| null` | No | — |
+| `approvalStatus` | `string & any \| null` | No | — |
+| `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the bill. The value begins with `006`. |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `classifications` | `object \| null` | No | — |
+| `purchaseOrderNumber` | `string \| null` | No | Purchase order number linked with the bill |
+| `recurringBillId` | `string \| null` | No | BILL-generated ID of the recurring bill that generated this bill. The value begins with `btp`. |
+| `approvers` | `object[] \| null` | No | Bill approvers information |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  invoiceNumber?: string | null,
+  invoiceDate?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="billLineItems full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  quantity?: number | null,
+  price?: number | null,
+  description?: string | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    employeeId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null,
+    customerId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  chartOfAccountId?: string | null,
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  locationId?: string | null,
+  itemId?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="approvers full type">
+
+```text
+{
+  userId?: string | null,
+  status?: string & any | null,
+  approverOrder?: number | null,
+  statusChangedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`bills.restore`
+
+Restore an archived bill. In the response, the `archived` field is set as `false`. You can perform any valid BILL operation on restored bills. There is no change when you restore a restored bill.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.bills.restore({ billId: '00n01JNHWMHHHZIJ0e27' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `string` | Yes | BILL-generated ID of the bill. The value begins with `00n`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the bill. The value begins with `00n`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the bill is archived |
+| `vendorId` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `fundingAmount` | `number \| null` | No | Bill total amount. This value is in USD. |
+| `amount` | `number \| null` | No | Bill total amount. For a bill in an international currency (not USD), this value is in the local currency. |
+| `paidAmount` | `number \| null` | No | Bill paid amount. This value is the sum of all cleared payments and any credit amount applied to the bill. |
+| `dueAmount` | `number \| null` | No | Bill due amount. The value is calculated by subtracting any applied credits (`creditAmount`), scheduled payment (`scheduledAmount`), and cleared payment from the bill `amount`. |
+| `scheduledAmount` | `number \| null` | No | Bill scheduled amount. The value is set as the vendor payment amount that is pending clearance. |
+| `creditAmount` | `number \| null` | No | Credit amount applied to the bill |
+| `exchangeRate` | `number \| null` | No | Exchange rate for the bill amount in an international currency (not USD). The BILL exchange rate changes periodically and a different rate may apply at the time of payment. |
+| `description` | `string \| null` | No | Bill description |
+| `dueDate` | `string \| null` | No | Bill due date. The value is in the `yyyy-MM-dd` format. |
+| `paymentTermId` | `string \| null` | No | — |
+| `invoice` | `object \| null` | No | — |
+| `billLineItems` | `object[] \| null` | No | Bill line item information |
+| `payFromChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the bill payment. The value begins with `0ca`. |
+| `paymentStatus` | `string & any \| null` | No | — |
+| `approvalStatus` | `string & any \| null` | No | — |
+| `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the bill. The value begins with `006`. |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `classifications` | `object \| null` | No | — |
+| `purchaseOrderNumber` | `string \| null` | No | Purchase order number linked with the bill |
+| `recurringBillId` | `string \| null` | No | BILL-generated ID of the recurring bill that generated this bill. The value begins with `btp`. |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  invoiceNumber?: string | null,
+  invoiceDate?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="billLineItems full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  quantity?: number | null,
+  price?: number | null,
+  description?: string | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    employeeId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null,
+    customerId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  chartOfAccountId?: string | null,
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  locationId?: string | null,
+  itemId?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`bills.update`
+
+Update details about a bill line item. You can also update other bill details. You can use the PATCH operation to modify line item details, such as `amount` and `description`. The bill line item `id` does not change with a PATCH operation.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.bills.update({
+	billId: '00n01JNHWMHHHZIJ0e27',
+	billLineItems: [{ id: '0bl01QZKWRXTLPJM1a1', amount: 179, description: 'USB audio interface (amount updated)' }],
+	paymentTermId: '0pt01QZKWRXTLPJM4n2b',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `string` | Yes | BILL-generated ID of the bill. The value begins with `00n`. |
+| `vendorId` | `string` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `description` | `string` | No | Bill description |
+| `dueDate` | `string` | No | Bill due date. The value is in the `yyyy-MM-dd` format. |
+| `paymentTermId` | `string` | Yes | — |
+| `billLineItems` | `object[]` | No | Bill line items information |
+| `invoice` | `object` | No | — |
+| `payFromChartOfAccountId` | `string` | No | BILL-generated ID of the chart of accounts for the bill payment. The value begins with `0ca`. |
+| `classifications` | `object` | No | — |
+| `vendorCredits` | `object[]` | No | Vendor credits applied to the bill |
+| `purchaseOrderNumber` | `string` | No | Purchase order number linked with the bill |
+| `billApprovals` | `boolean` | No | Set as `true` for BILL to add approvals information in the response. When you have approval policies set up for bills and a bill matches a policy, you see an additional `approvers` array of objects in the response. The array shows the list of individual users and/or user groups assigned as bill approvers. In addition, the array provides information about the status of the bill in the current approval flow. **Note**: When you set `billApprovals` as `true`, you must set the field as `true` if you want to replace the bill with `PUT /v3/bills/{billId}`. |
+| `policyRematch` | `boolean` | No | Rule for whether BILL re-matches the updated bill against your approval policies. The default value is `false`. * `true`: Rematch the updated bill. BILL removes any previously assigned approvers that are no longer valid, and then assigns any new approvers that match your policy rules. * `false`: Do not rematch the updated bill. BILL assigns any new approvers that match your policy rules. Any previously assigned approvers are not removed. |
+
+<AccordionGroup>
+<Accordion title="billLineItems full type">
+
+```text
+{
+  id: string,
+  amount?: number,
+  quantity?: number,
+  price?: number,
+  description?: string,
+  classifications?: {
+    chartOfAccountId?: string,
+    accountingClassId?: string,
+    departmentId?: string,
+    employeeId?: string,
+    jobId?: string,
+    locationId?: string,
+    itemId?: string,
+    customerId?: string
+  }& any
+}[]
+```
+</Accordion>
+
+<Accordion title="invoice full type">
+
+```text
+{
+  invoiceNumber?: string,
+  invoiceDate?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  chartOfAccountId?: string,
+  accountingClassId?: string,
+  departmentId?: string,
+  locationId?: string,
+  itemId?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="vendorCredits full type">
+
+```text
+{
+  id: string,
+  amount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the bill. The value begins with `00n`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the bill is archived |
+| `vendorId` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `fundingAmount` | `number \| null` | No | Bill total amount. This value is in USD. |
+| `amount` | `number \| null` | No | Bill total amount. For a bill in an international currency (not USD), this value is in the local currency. |
+| `paidAmount` | `number \| null` | No | Bill paid amount. This value is the sum of all cleared payments and any credit amount applied to the bill. |
+| `dueAmount` | `number \| null` | No | Bill due amount. The value is calculated by subtracting any applied credits (`creditAmount`), scheduled payment (`scheduledAmount`), and cleared payment from the bill `amount`. |
+| `scheduledAmount` | `number \| null` | No | Bill scheduled amount. The value is set as the vendor payment amount that is pending clearance. |
+| `creditAmount` | `number \| null` | No | Credit amount applied to the bill |
+| `exchangeRate` | `number \| null` | No | Exchange rate for the bill amount in an international currency (not USD). The BILL exchange rate changes periodically and a different rate may apply at the time of payment. |
+| `description` | `string \| null` | No | Bill description |
+| `dueDate` | `string \| null` | No | Bill due date. The value is in the `yyyy-MM-dd` format. |
+| `paymentTermId` | `string \| null` | No | — |
+| `invoice` | `object \| null` | No | — |
+| `billLineItems` | `object[] \| null` | No | Bill line item information |
+| `payFromChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the bill payment. The value begins with `0ca`. |
+| `paymentStatus` | `string & any \| null` | No | — |
+| `approvalStatus` | `string & any \| null` | No | — |
+| `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the bill. The value begins with `006`. |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `classifications` | `object \| null` | No | — |
+| `purchaseOrderNumber` | `string \| null` | No | Purchase order number linked with the bill |
+| `recurringBillId` | `string \| null` | No | BILL-generated ID of the recurring bill that generated this bill. The value begins with `btp`. |
+| `approvers` | `object[] \| null` | No | Bill approvers information |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  invoiceNumber?: string | null,
+  invoiceDate?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="billLineItems full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  quantity?: number | null,
+  price?: number | null,
+  description?: string | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    employeeId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null,
+    customerId?: string | null
+  }& any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  chartOfAccountId?: string | null,
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  locationId?: string | null,
+  itemId?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="approvers full type">
+
+```text
+{
+  userId?: string | null,
+  status?: string & any | null,
+  approverOrder?: number | null,
+  statusChangedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

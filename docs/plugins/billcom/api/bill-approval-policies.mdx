@@ -1,0 +1,283 @@
+---
+title: "BILL API: Bill Approval Policies"
+sidebarTitle: "Bill Approval Policies"
+description: "BILL API reference for Bill Approval Policies: 4 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`billApprovalPolicies.create`
+
+Create a new bill approval policy. In your request, set `rules` and `approvers` in the specified format. For example, to create a bill approval policy for all bills greater than or equal to `$1000`, set `rules` for `BILL_AMOUNT`. ``` { "policyName": "Approval policy for bills >= $1000", "rules": [ { "key": "BILL_AMOUNT", "op": "gte", "values": [ "1000" ] } ], "approvers": [ "{approver_user_id}" ] } ```
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.billApprovalPolicies.create({
+	policyName: 'Approval policy for bills >= $1000',
+	rules: [{
+		key: 'BILL_AMOUNT',
+		op: 'gte',
+		values: ['1000'],
+	}],
+	approvers: ['00601KZQWRXTLPJM9w2c'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyName` | `string` | Yes | Bill approval policy name |
+| `rules` | `object[]` | Yes | Bill approval policy rules. You can set multiple rules for a policy. **Note**: Policy rules are applied in the specified order. |
+| `approvers` | `string[]` | Yes | List of approvers. For each approver, set the BILL-generated ID of the user. The value begins with `006`. **Note**: BILL requests approvals in the specified order. |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  key?: (BILL_AMOUNT | BILL_LINE_ITEM_AMOUNT | CHART_OF_ACCOUNT_ID | VENDOR_ID)& any,
+  op?: (lt | gte | in)& any,
+  values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the approval policy. The value is in the `{organization_id}-{unique_id}` format. |
+| `policyName` | `string \| null` | No | Bill approval policy name |
+| `status` | `string \| null` | No | Bill approval policy status |
+| `rules` | `object[] \| null` | No | Bill approval policy rules |
+| `approvers` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  key?: string & any | null,
+  op?: string & any | null,
+  values?: {
+    value?: string | null,
+    displayName?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approvers full type">
+
+```text
+{
+  users?: {
+    userId?: string | null,
+    fullName?: string | null
+  }[] | null,
+  groups?: {
+    groupName?: string | null,
+    groupId?: string | null,
+    users?: {
+      id?: string | null,
+      fullName?: string | null
+    }[] | null
+  }[] | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`billApprovalPolicies.delete`
+
+Delete an existing bill approval policy. A deleted approval policy cannot be restored. The deleted policy is not available in the list of approval policies.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.billcom.api.billApprovalPolicies.delete({ policyId: '00802DEVKGROHKDIY4zy_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | BILL-generated ID of the approval policy. The value is in the `{organization_id}-{unique_id}` format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string & any \| null` | No | — |
+
+
+
+---
+
+## list
+
+`billApprovalPolicies.list`
+
+Get a list of bill approval policy objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.billApprovalPolicies.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  policyName?: string | null,
+  status?: string | null,
+  rules?: {
+    key?: string & any | null,
+    op?: string & any | null,
+    values?: {
+      value?: string | null,
+      displayName?: string | null
+    }[] | null
+  }[] | null,
+  approvers?: {
+    users?: {
+      userId?: string | null,
+      fullName?: string | null
+    }[] | null,
+    groups?: {
+      groupName?: string | null,
+      groupId?: string | null,
+      users?: {
+        id?: string | null,
+        fullName?: string | null
+      }[] | null
+    }[] | null
+  }& any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`billApprovalPolicies.update`
+
+Update an existing bill approval policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.billApprovalPolicies.update({
+	policyId: '00802DEVKGROHKDIY4zy_1',
+	policyName: 'Approval policy for bills >= $1000',
+	rules: [{
+		key: 'BILL_AMOUNT',
+		op: 'gte',
+		values: ['1000'],
+	}],
+	approvers: ['00601KZQWRXTLPJM9w2c'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | BILL-generated ID of the approval policy. The value is in the `{organization_id}-{unique_id}` format. |
+| `policyName` | `string` | Yes | Bill approval policy name |
+| `rules` | `object[]` | Yes | Bill approval policy rules. You can set multiple rules for a policy. **Note**: Policy rules are applied in the specified order. |
+| `approvers` | `string[]` | Yes | List of approvers. For each approver, set the BILL-generated ID of the user. The value begins with `006`. **Note**: BILL requests approvals in the specified order. |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  key?: (BILL_AMOUNT | BILL_LINE_ITEM_AMOUNT | CHART_OF_ACCOUNT_ID | VENDOR_ID)& any,
+  op?: (lt | gte | in)& any,
+  values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the approval policy. The value is in the `{organization_id}-{unique_id}` format. |
+| `policyName` | `string \| null` | No | Bill approval policy name |
+| `status` | `string \| null` | No | Bill approval policy status |
+| `rules` | `object[] \| null` | No | Bill approval policy rules |
+| `approvers` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  key?: string & any | null,
+  op?: string & any | null,
+  values?: {
+    value?: string | null,
+    displayName?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="approvers full type">
+
+```text
+{
+  users?: {
+    userId?: string | null,
+    fullName?: string | null
+  }[] | null,
+  groups?: {
+    groupName?: string | null,
+    groupId?: string | null,
+    users?: {
+      id?: string | null,
+      fullName?: string | null
+    }[] | null
+  }[] | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

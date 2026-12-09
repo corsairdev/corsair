@@ -1,0 +1,211 @@
+---
+title: "BILL API: Vendor Bank Accounts"
+sidebarTitle: "Vendor Bank Accounts"
+description: "BILL API reference for Vendor Bank Accounts: 3 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`vendorBankAccounts.create`
+
+Create a vendor bank account for an existing vendor. To update vendor bank account information, you must first delete the existing vendor bank account (with `DELETE /v3/vendors/{vendorId}/bank-account`), and then create a new vendor bank account (with `POST /v3/vendors/{vendorId}/bank-account`) with the updated information. **Note**: When you add a vendor bank account in the production environment, BILL requires 2 business days to complete a one-time verification of the bank account. To pay such a vendor, you must set a `processDate` that is 2 business days from the current date. Bank account and routing numbers and tax IDs in the answer are masked to their last 4 characters.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.vendorBankAccounts.create({
+	vendorId: '00901ZTKAMYJXLRP3gd4',
+	nameOnAccount: 'Bill Vendorson',
+	accountNumber: '111222333',
+	routingNumber: '074000010',
+	type: 'CHECKING',
+	ownerType: 'BUSINESS',
+	paymentCurrency: 'USD',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor. The value begins with `009`. |
+| `nameOnAccount` | `string` | No | Vendor bank account name |
+| `accountNumber` | `string` | Yes | Vendor bank account number. This field is required for enabling electronic payments to vendors. See [Create an international vendor](https://developer.bill.com/docs/creating-an-international-vendor) for more information on how to set up vendor payment information for an international (not US) vendor. |
+| `routingNumber` | `string` | No | Vendor bank routing number. This field is required for enabling electronic payments to vendors. This field is empty for an IBAN `accountNumber`. See [Create an international vendor](https://developer.bill.com/docs/creating-an-international-vendor) for more information on how to set up vendor payment information for an international (not US) vendor. |
+| `type` | `(CHECKING \| SAVINGS) & any` | No | — |
+| `ownerType` | `(BUSINESS \| PERSONAL) & any` | No | — |
+| `regulatoryFields` | `object[]` | No | International bank account regulatory information. The `name` and `value` fields are required for each required bank account regulatory field. See [Create an international vendor](https://developer.bill.com/docs/creating-an-international-vendor) for more information on how to set `regulatoryFields`. |
+| `paymentCurrency` | `(AED \| AFN \| ALL \| AMD \| ANG \| AOA \| ARS \| AUD \| AWG \| AZN \| BAM \| BBD \| BDT \| BGN \| BHD \| BIF \| BMD \| BND \| BOB \| BRL \| BSD \| BTN \| BWP \| BYN \| BZD \| CAD \| CDF \| CHF \| CLP \| CNY \| COP \| CRC \| CUC \| CUP \| CVE \| CZK \| DJF \| DKK \| DOP \| DZD \| EGP \| ERN \| ETB \| EUR \| FJD \| FKP \| GBP \| GEL \| GGP \| GHS \| GIP \| GMD \| GNF \| GTQ \| GYD \| HKD \| HNL \| HRK \| HTG \| HUF \| IDR \| ILS \| IMP \| INR \| IQD \| IRR \| ISK \| JEP \| JMD \| JOD \| JPY \| KES \| KGS \| KHR \| KMF \| KPW \| KRW \| KWD \| KYD \| KZT \| LAK \| LBP \| LKR \| LRD \| LSL \| LYD \| MAD \| MDL \| MGA \| MKD \| MMK \| MNT \| MOP \| MRU \| MUR \| MVR \| MWK \| MXN \| MYR \| MZN \| NAD \| NGN \| NIO \| NOK \| NPR \| NZD \| OMR \| PAB \| PEN \| PGK \| PHP \| PKR \| PLN \| PYG \| QAR \| RON \| RSD \| RUB \| RWF \| SAR \| SBD \| SCR \| SDG \| SEK \| SGD \| SHP \| SLE \| SLL \| SOS \| SPL \| SRD \| STN \| SVC \| SYP \| SZL \| THB \| TJS \| TMT \| TND \| TOP \| TRY \| TTD \| TVD \| TWD \| TZS \| UAH \| UGX \| USD \| UYU \| UZS \| VEF \| VND \| VUV \| WST \| XAF \| XCD \| XDR \| XOF \| XPF \| YER \| ZAR \| ZMW \| ZWD) & any` | No | — |
+
+<AccordionGroup>
+<Accordion title="regulatoryFields full type">
+
+```text
+{
+  name?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nameOnAccount` | `string \| null` | No | Vendor bank account name |
+| `accountNumber` | `string \| null` | No | Vendor bank account number. This field is required for enabling electronic payments to vendors. See [Create an international vendor](https://developer.bill.com/docs/creating-an-international-vendor) for more information on how to set up vendor payment information for an international (not US) vendor. |
+| `routingNumber` | `string \| null` | No | Vendor bank routing number. This field is required for enabling electronic payments to vendors. This field is empty for an IBAN `accountNumber`. See [Create an international vendor](https://developer.bill.com/docs/creating-an-international-vendor) for more information on how to set up vendor payment information for an international (not US) vendor. |
+| `type` | `string & any \| null` | No | — |
+| `ownerType` | `string & any \| null` | No | — |
+| `regulatoryFields` | `object[] \| null` | No | International bank account regulatory information. The `name` and `value` fields are required for each required bank account regulatory field. See [Create an international vendor](https://developer.bill.com/docs/creating-an-international-vendor) for more information on how to set `regulatoryFields`. |
+| `paymentCurrency` | `string & any \| null` | No | — |
+| `bankInfo` | `object \| null` | No | — |
+| `status` | `string & any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="regulatoryFields full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bankInfo full type">
+
+```text
+{
+  swiftBIC?: string | null,
+  branchName?: string | null,
+  countryISO?: string | null,
+  nationalBankCode?: string | null,
+  institutionName?: string | null,
+  primaryKey?: string | null,
+  address?: {
+    line1?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    stateOrProvince?: string | null,
+    zipOrPostalCode?: string | null,
+    country?: string | null
+  }& any | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`vendorBankAccounts.delete`
+
+Delete the existing vendor bank account for a vendor. To update vendor bank account information, you must first delete the existing vendor bank account (with `DELETE /v3/vendors/{vendorId}/bank-account`), and then create a new vendor bank account (with `POST /v3/vendors/{vendorId}/bank-account`) with the updated information.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.billcom.api.vendorBankAccounts.delete({ vendorId: '00901ZTKAMYJXLRP3gd4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor. The value begins with `009`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BILL accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`vendorBankAccounts.get`
+
+Get details about an existing vendor bank account. Bank account and routing numbers and tax IDs in the answer are masked to their last 4 characters.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.vendorBankAccounts.get({ vendorId: '00901ZTKAMYJXLRP3gd4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor. The value begins with `009`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nameOnAccount` | `string \| null` | No | Vendor bank account name |
+| `accountNumber` | `string \| null` | No | Vendor bank account number. This field is required for enabling electronic payments to vendors. See [Create an international vendor](https://developer.bill.com/docs/creating-an-international-vendor) for more information on how to set up vendor payment information for an international (not US) vendor. |
+| `routingNumber` | `string \| null` | No | Vendor bank routing number. This field is required for enabling electronic payments to vendors. This field is empty for an IBAN `accountNumber`. See [Create an international vendor](https://developer.bill.com/docs/creating-an-international-vendor) for more information on how to set up vendor payment information for an international (not US) vendor. |
+| `type` | `string & any \| null` | No | — |
+| `ownerType` | `string & any \| null` | No | — |
+| `regulatoryFields` | `object[] \| null` | No | International bank account regulatory information. The `name` and `value` fields are required for each required bank account regulatory field. See [Create an international vendor](https://developer.bill.com/docs/creating-an-international-vendor) for more information on how to set `regulatoryFields`. |
+| `paymentCurrency` | `string & any \| null` | No | — |
+| `bankInfo` | `object \| null` | No | — |
+| `status` | `string & any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="regulatoryFields full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bankInfo full type">
+
+```text
+{
+  swiftBIC?: string | null,
+  branchName?: string | null,
+  countryISO?: string | null,
+  nationalBankCode?: string | null,
+  institutionName?: string | null,
+  primaryKey?: string | null,
+  address?: {
+    line1?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    stateOrProvince?: string | null,
+    zipOrPostalCode?: string | null,
+    country?: string | null
+  }& any | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

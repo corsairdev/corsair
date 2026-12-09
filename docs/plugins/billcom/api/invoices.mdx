@@ -1,0 +1,1228 @@
+---
+title: "BILL API: Invoices"
+sidebarTitle: "Invoices"
+description: "BILL API reference for Invoices: 10 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`invoices.archive`
+
+Archive an existing invoice. In the response, the `archived` field is set as `true`. You can restore an archived invoice with `POST /v3/invoices/{invoiceId}/restore`. There is no change when you archive an archived invoice.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.invoices.archive({ invoiceId: '00e01QJHIBCVGJIV2q1k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | BILL-generated ID of the invoice. The value begins with `00e`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the invoice. The value begins with `00e`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the invoice is archived |
+| `recordStatus` | `string & any \| null` | No | — |
+| `invoiceNumber` | `string \| null` | No | User-generated invoice number. This value can be your chosen number scheme. If you do not set this field, `invoiceNumber` is auto-generated. |
+| `invoiceDate` | `string \| null` | No | Invoice creation date. This value is in the `yyyy-MM-dd` format. If you do not set this field, `invoiceDate` is set as the date when the invoice is created. |
+| `dueDate` | `string \| null` | No | Invoice due date. The value is in the `yyyy-MM-dd` format. If you do not set this field, `dueDate` is set as the date when the invoice is created. |
+| `paymentTermId` | `string \| null` | No | — |
+| `customerId` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `customerName` | `string \| null` | No | Name of the customer the invoice is issued to. |
+| `totalAmount` | `number \| null` | No | Invoice total amount |
+| `dueAmount` | `number \| null` | No | Invoice due amount. The value is calculated by subtracting any applied credits (`creditAmount`), scheduled payment (`scheduledAmount`), and cleared payment from `totalAmount`. |
+| `scheduledAmount` | `number \| null` | No | Invoice scheduled amount. The value is set as the customer payment amount that is pending clearance. |
+| `creditAmount` | `number \| null` | No | Credit amount applied to the invoice. When a credit amount is applied to an invoice, the invoice `status` is set as `PARTIAL_PAYMENT` or `PAID_IN_FULL` depending on the invoice `totalAmount`. |
+| `status` | `string & any \| null` | No | — |
+| `exchangeRate` | `number \| null` | No | Invoice exchange rate |
+| `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the invoice. The value begins with `006`. |
+| `createdTime` | `string \| null` | No | Invoice created time |
+| `updatedTime` | `string \| null` | No | Invoice updated time |
+| `invoiceLineItems` | `object[] \| null` | No | Invoice line item information |
+| `payToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the invoice payment. The value begins with `0ca`. |
+| `payments` | `object[] \| null` | No | Invoice payments information |
+| `classifications` | `object \| null` | No | — |
+| `salesTaxItemId` | `string \| null` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the invoice line items set as taxable. |
+| `salesTaxTotal` | `number \| null` | No | Invoice sales tax amount. The value is set based on `salesTaxItemId`. |
+| `salesTaxPercentage` | `number \| null` | No | Invoice sales tax percentage. The value is set based on `salesTaxItemId`. |
+| `enableCardPayment` | `boolean \| null` | No | Set as `true` if the card payment option is enabled for the invoice |
+| `convenienceFee` | `object \| null` | No | — |
+| `invoicePdfId` | `string \| null` | No | BILL-generated ID of the invoice PDF. The value begins with `att`. The invoice PDF is sent as an email attachment when you send an invoice to a customer. The invoice PDF also appears when the customer clicks the invoice payment link to complete the invoice payment. |
+| `nonFinanceableReason` | `string & any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoiceLineItems full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null
+  }& any | null,
+  taxable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  status?: string & any | null,
+  date?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  jobId?: string | null,
+  locationId?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="convenienceFee full type">
+
+```text
+{
+  percentage?: number | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`invoices.create`
+
+Create a new invoice. See Invoices in the Guides section for more information, sample requests, and responses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.invoices.create({
+	customer: { id: '0cu01AFKYWQCKHRT0b55' },
+	invoiceLineItems: [{ quantity: 2, description: 'Classic extreme drum sticks', price: 14.99 }, { quantity: 1, description: 'Metal guitar picks (5-pack)', price: 50 }],
+	invoiceNumber: '202602',
+	dueDate: '2026-12-31',
+	processingOptions: { sendEmail: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceNumber` | `string` | No | User-generated invoice number. This value can be your chosen number scheme. If you do not set this field, `invoiceNumber` is auto-generated. |
+| `invoiceDate` | `string` | No | Invoice creation date. This value is in the `yyyy-MM-dd` format. If you do not set this field, `invoiceDate` is set as the date when the invoice is created. |
+| `dueDate` | `string` | No | Invoice due date. The value is in the `yyyy-MM-dd` format. If you do not set this field, `dueDate` is set as the date when the invoice is created. |
+| `paymentTermId` | `string` | No | — |
+| `customer` | `object` | Yes | — |
+| `invoiceLineItems` | `object[]` | Yes | Invoice line item information |
+| `processingOptions` | `object` | No | — |
+| `payToChartOfAccountId` | `string` | No | BILL-generated ID of the chart of accounts for the invoice payment. The value begins with `0ca`. |
+| `classifications` | `object` | No | — |
+| `creditAmount` | `number` | No | Credit amount applied to the invoice. BILL applies the credit amount from the total of all the credit memos available for the customer. |
+| `salesTaxItemId` | `string` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the invoice line items set as taxable. You can set up a `SALES_TAX` percentage item with `POST /v3/classifications/items`. |
+| `enableCardPayment` | `boolean` | No | Set as `true` if the card payment option is enabled for the invoice |
+| `convenienceFee` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  email?: string,
+  invoiceCurrency?: (AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRU | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLE | SLL | SOS | SPL | SRD | STN | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TVD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XCD | XDR | XOF | XPF | YER | ZAR | ZMW | ZWD)& any
+}& any
+```
+</Accordion>
+
+<Accordion title="invoiceLineItems full type">
+
+```text
+{
+  description?: string,
+  price?: number,
+  quantity: number,
+  classifications?: {
+    chartOfAccountId?: string,
+    accountingClassId?: string,
+    departmentId?: string,
+    jobId?: string,
+    locationId?: string,
+    itemId?: string
+  }& any,
+  taxable?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="processingOptions full type">
+
+```text
+{
+  sendEmail?: boolean
+}& any
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string,
+  departmentId?: string,
+  jobId?: string,
+  locationId?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="convenienceFee full type">
+
+```text
+{
+  percentage?: number
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the invoice. The value begins with `00e`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the invoice is archived |
+| `recordStatus` | `string & any \| null` | No | — |
+| `invoiceNumber` | `string \| null` | No | User-generated invoice number. This value can be your chosen number scheme. If you do not set this field, `invoiceNumber` is auto-generated. |
+| `invoiceDate` | `string \| null` | No | Invoice creation date. This value is in the `yyyy-MM-dd` format. If you do not set this field, `invoiceDate` is set as the date when the invoice is created. |
+| `dueDate` | `string \| null` | No | Invoice due date. The value is in the `yyyy-MM-dd` format. If you do not set this field, `dueDate` is set as the date when the invoice is created. |
+| `paymentTermId` | `string \| null` | No | — |
+| `customerId` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `customerName` | `string \| null` | No | Name of the customer the invoice is issued to. |
+| `totalAmount` | `number \| null` | No | Invoice total amount |
+| `dueAmount` | `number \| null` | No | Invoice due amount. The value is calculated by subtracting any applied credits (`creditAmount`), scheduled payment (`scheduledAmount`), and cleared payment from `totalAmount`. |
+| `scheduledAmount` | `number \| null` | No | Invoice scheduled amount. The value is set as the customer payment amount that is pending clearance. |
+| `creditAmount` | `number \| null` | No | Credit amount applied to the invoice. When a credit amount is applied to an invoice, the invoice `status` is set as `PARTIAL_PAYMENT` or `PAID_IN_FULL` depending on the invoice `totalAmount`. |
+| `status` | `string & any \| null` | No | — |
+| `exchangeRate` | `number \| null` | No | Invoice exchange rate |
+| `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the invoice. The value begins with `006`. |
+| `createdTime` | `string \| null` | No | Invoice created time |
+| `updatedTime` | `string \| null` | No | Invoice updated time |
+| `invoiceLineItems` | `object[] \| null` | No | Invoice line item information |
+| `payToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the invoice payment. The value begins with `0ca`. |
+| `payments` | `object[] \| null` | No | Invoice payments information |
+| `classifications` | `object \| null` | No | — |
+| `salesTaxItemId` | `string \| null` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the invoice line items set as taxable. |
+| `salesTaxTotal` | `number \| null` | No | Invoice sales tax amount. The value is set based on `salesTaxItemId`. |
+| `salesTaxPercentage` | `number \| null` | No | Invoice sales tax percentage. The value is set based on `salesTaxItemId`. |
+| `enableCardPayment` | `boolean \| null` | No | Set as `true` if the card payment option is enabled for the invoice |
+| `convenienceFee` | `object \| null` | No | — |
+| `invoicePdfId` | `string \| null` | No | BILL-generated ID of the invoice PDF. The value begins with `att`. The invoice PDF is sent as an email attachment when you send an invoice to a customer. The invoice PDF also appears when the customer clicks the invoice payment link to complete the invoice payment. |
+| `nonFinanceableReason` | `string & any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoiceLineItems full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null
+  }& any | null,
+  taxable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  status?: string & any | null,
+  date?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  jobId?: string | null,
+  locationId?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="convenienceFee full type">
+
+```text
+{
+  percentage?: number | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPaymentLink
+
+`invoices.createPaymentLink`
+
+Get an invoice payment link. In the response, BILL sends you a payment link based on the provided invoice and customer information. You can send the invoice payment link to your customer for getting paid by the customer. With this link, the customer can complete the invoice payment without the need to set up a BILL account. When a customer payment is made with the invoice payment link, BILL sends a payment receipt to the provided email address. **Note**: You get valid invoice payment links only for customers that are NOT connected with your organization in the BILL network. See Invoices in the Guides section for more information, sample requests, and responses.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.invoices.createPaymentLink({ invoiceId: '00e01QJHIBCVGJIV2q1k', customerId: '0cu01AFKYWQCKHRT0b55', email: 'ap@harborcoffee.co' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | BILL-generated ID of the invoice. The value begins with `00e`. |
+| `customerId` | `string` | Yes | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `email` | `string` | Yes | Recipient email address. When a customer payment is made with the invoice payment link, BILL sends a payment receipt to the provided email address. |
+| `returnUrl` | `string` | No | Redirect URL after the customer payment is complete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentLink` | `string \| null` | No | Invoice payment link |
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+Get details about an existing invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.invoices.get({ invoiceId: '00e01QJHIBCVGJIV2q1k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | BILL-generated ID of the invoice. The value begins with `00e`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the invoice. The value begins with `00e`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the invoice is archived |
+| `recordStatus` | `string & any \| null` | No | — |
+| `invoiceNumber` | `string \| null` | No | User-generated invoice number. This value can be your chosen number scheme. If you do not set this field, `invoiceNumber` is auto-generated. |
+| `invoiceDate` | `string \| null` | No | Invoice creation date. This value is in the `yyyy-MM-dd` format. If you do not set this field, `invoiceDate` is set as the date when the invoice is created. |
+| `dueDate` | `string \| null` | No | Invoice due date. The value is in the `yyyy-MM-dd` format. If you do not set this field, `dueDate` is set as the date when the invoice is created. |
+| `paymentTermId` | `string \| null` | No | — |
+| `customerId` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `customerName` | `string \| null` | No | Name of the customer the invoice is issued to. |
+| `totalAmount` | `number \| null` | No | Invoice total amount |
+| `dueAmount` | `number \| null` | No | Invoice due amount. The value is calculated by subtracting any applied credits (`creditAmount`), scheduled payment (`scheduledAmount`), and cleared payment from `totalAmount`. |
+| `scheduledAmount` | `number \| null` | No | Invoice scheduled amount. The value is set as the customer payment amount that is pending clearance. |
+| `creditAmount` | `number \| null` | No | Credit amount applied to the invoice. When a credit amount is applied to an invoice, the invoice `status` is set as `PARTIAL_PAYMENT` or `PAID_IN_FULL` depending on the invoice `totalAmount`. |
+| `status` | `string & any \| null` | No | — |
+| `exchangeRate` | `number \| null` | No | Invoice exchange rate |
+| `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the invoice. The value begins with `006`. |
+| `createdTime` | `string \| null` | No | Invoice created time |
+| `updatedTime` | `string \| null` | No | Invoice updated time |
+| `invoiceLineItems` | `object[] \| null` | No | Invoice line item information |
+| `payToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the invoice payment. The value begins with `0ca`. |
+| `payments` | `object[] \| null` | No | Invoice payments information |
+| `classifications` | `object \| null` | No | — |
+| `salesTaxItemId` | `string \| null` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the invoice line items set as taxable. |
+| `salesTaxTotal` | `number \| null` | No | Invoice sales tax amount. The value is set based on `salesTaxItemId`. |
+| `salesTaxPercentage` | `number \| null` | No | Invoice sales tax percentage. The value is set based on `salesTaxItemId`. |
+| `enableCardPayment` | `boolean \| null` | No | Set as `true` if the card payment option is enabled for the invoice |
+| `convenienceFee` | `object \| null` | No | — |
+| `invoicePdfId` | `string \| null` | No | BILL-generated ID of the invoice PDF. The value begins with `att`. The invoice PDF is sent as an email attachment when you send an invoice to a customer. The invoice PDF also appears when the customer clicks the invoice payment link to complete the invoice payment. |
+| `nonFinanceableReason` | `string & any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoiceLineItems full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null
+  }& any | null,
+  taxable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  status?: string & any | null,
+  date?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  jobId?: string | null,
+  locationId?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="convenienceFee full type">
+
+```text
+{
+  percentage?: number | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+Get a list of invoice objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `sort` | `string \| null` | No | Field name and sort order. Both simple and compound sorting is available. The format is `sort={field_01}:{sort_order},{field_02}:{sort_order}`. **NOTE**: Sorting occurs in the specified order. |
+| `filters` | `string \| null` | No | Field name, operator, and value. Both simple and compound filtering is available. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | Total number of invoices matching the list request filters, across all pages of results. |
+| `totalDueAmount` | `number \| null` | No | Sum of the balance due of all invoices matching the list request filters, across all pages of results. This value is in the organization's base currency. For invoices issued in a foreign currency, the invoice's exchange rate is applied. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  archived?: boolean | null,
+  recordStatus?: string & any | null,
+  invoiceNumber?: string | null,
+  invoiceDate?: string | null,
+  dueDate?: string | null,
+  paymentTermId?: string | null,
+  customerId?: string | null,
+  customerName?: string | null,
+  totalAmount?: number | null,
+  dueAmount?: number | null,
+  scheduledAmount?: number | null,
+  creditAmount?: number | null,
+  status?: string & any | null,
+  exchangeRate?: number | null,
+  createdBy?: string | null,
+  createdTime?: string | null,
+  updatedTime?: string | null,
+  invoiceLineItems?: {
+    id?: string | null,
+    description?: string | null,
+    price?: number | null,
+    quantity?: number | null,
+    classifications?: {
+      chartOfAccountId?: string | null,
+      accountingClassId?: string | null,
+      departmentId?: string | null,
+      jobId?: string | null,
+      locationId?: string | null,
+      itemId?: string | null
+    }& any | null,
+    taxable?: boolean | null
+  }[] | null,
+  payToChartOfAccountId?: string | null,
+  payments?: {
+    id?: string | null,
+    amount?: number | null,
+    status?: string & any | null,
+    date?: string | null
+  }[] | null,
+  classifications?: {
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null
+  }& any | null,
+  salesTaxItemId?: string | null,
+  salesTaxTotal?: number | null,
+  salesTaxPercentage?: number | null,
+  enableCardPayment?: boolean | null,
+  convenienceFee?: {
+    percentage?: number | null
+  }& any | null,
+  invoicePdfId?: string | null,
+  nonFinanceableReason?: string & any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recordPayment
+
+`invoices.recordPayment`
+
+Record an offline AR payment received from a customer. An offline payment is a payment that you receive outside the BILL system. BILL simply applies the recorded payment amount to one or more invoices for the customer. Any recorded unapplied amount is an overpayment and is available as a customer credit in the BILL system. See Recording an AR payment in the Guides section for more information, sample requests, and responses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.invoices.recordPayment({
+	amount: 100,
+	customerId: '0cu01AFKYWQCKHRT0b55',
+	invoices: [{ amount: 50, id: '00e01QJHIBCVGJIV2q1k' }],
+	paymentDate: '2026-12-20',
+	paymentType: 'CREDIT_CARD',
+	description: 'Accepted credit card payment in store',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `paymentDate` | `string` | Yes | Invoice payment date. The value is in the `yyyy-MM-dd` format. |
+| `paymentType` | `(CASH \| CHECK \| CREDIT_CARD \| ACH \| PAYPAL \| OTHER \| WALLET \| VIRTUAL_CARD) & any` | Yes | — |
+| `amount` | `number` | Yes | Payment amount |
+| `description` | `string` | No | Payment description |
+| `invoices` | `object[]` | Yes | List of invoice payments |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  id: string,
+  amount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the received payment. The value begins with `0rp`. |
+| `customerId` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `paymentType` | `string \| null` | No | Record AR payment type. |
+| `paymentDate` | `string \| null` | No | Invoice payment date. The value is in the `yyyy-MM-dd` format. |
+| `amount` | `number \| null` | No | Payment amount |
+| `unappliedAmount` | `number \| null` | No | Unapplied payment amount |
+| `status` | `string & any \| null` | No | — |
+| `description` | `string \| null` | No | Payment description |
+| `invoices` | `object[] \| null` | No | List of invoice payments |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  id?: string | null,
+  payments?: {
+    id?: string | null,
+    amount?: number | null,
+    status?: string & any | null,
+    date?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`invoices.replace`
+
+Update the number of line items in an invoice. You can also update other invoice details. You can use the PUT operation to add, remove, or replace the number of line items in an invoice. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the invoice. * When you omit an existing line item `id`, the line item is removed from the invoice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.invoices.replace({
+	invoiceId: '00e01QJHIBCVGJIV2q1k',
+	customer: { id: '0cu01AFKYWQCKHRT0b55' },
+	invoiceLineItems: [{ description: 'Premium drummer gloves', amount: 29.99, quantity: 1 }, {
+		id: '0il01QZKWRXTLPJM1a1',
+		description: 'Classic extreme drum sticks',
+		price: 14.99,
+		quantity: 2,
+	}, {
+		id: '0il01QZKWRXTLPJM2a1',
+		description: 'Metal guitar picks (5-pack)',
+		price: 50,
+		quantity: 1,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | BILL-generated ID of the invoice. The value begins with `00e`. |
+| `invoiceNumber` | `string` | No | User-generated invoice number. This value can be your chosen number scheme. If you do not set this field, `invoiceNumber` is auto-generated. |
+| `invoiceDate` | `string` | No | Invoice creation date. This value is in the `yyyy-MM-dd` format. If you do not set this field, `invoiceDate` is set as the date when the invoice is created. |
+| `dueDate` | `string` | No | Invoice due date. The value is in the `yyyy-MM-dd` format. If you do not set this field, `dueDate` is set as the date when the invoice is created. |
+| `paymentTermId` | `string` | No | — |
+| `customer` | `object` | Yes | — |
+| `invoiceLineItems` | `object[]` | Yes | Invoice line item information |
+| `processingOptions` | `object` | No | — |
+| `payToChartOfAccountId` | `string` | No | BILL-generated ID of the chart of accounts for the invoice payment. The value begins with `0ca`. |
+| `classifications` | `object` | No | — |
+| `creditAmount` | `number` | No | Credit amount applied to the invoice. BILL applies the credit amount from the total of all the credit memos available for the customer. |
+| `salesTaxItemId` | `string` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the invoice line items set as taxable. You can set up a `SALES_TAX` percentage item with `POST /v3/classifications/items`. |
+| `enableCardPayment` | `boolean` | No | Set as `true` if the card payment option is enabled for the invoice |
+| `convenienceFee` | `object` | No | — |
+| `invoicePdfId` | `string` | No | BILL-generated ID of the invoice PDF. The value begins with `att`. The invoice PDF is sent as an email attachment when you send an invoice to a customer. The invoice PDF also appears when the customer clicks the invoice payment link to complete the invoice payment. **Note**: You can get the list of invoice attachments with `GET /v3/attachments/invoices/{invoiceId}`. All the attachments in the list (including the invoice PDF) are sent as email attachments when you send the invoice to the customer. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  email?: string,
+  invoiceCurrency?: (AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRU | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLE | SLL | SOS | SPL | SRD | STN | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TVD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XCD | XDR | XOF | XPF | YER | ZAR | ZMW | ZWD)& any
+}& any
+```
+</Accordion>
+
+<Accordion title="invoiceLineItems full type">
+
+```text
+{
+  id?: string,
+  description?: string,
+  price?: number,
+  quantity: number,
+  classifications?: {
+    chartOfAccountId?: string,
+    accountingClassId?: string,
+    departmentId?: string,
+    jobId?: string,
+    locationId?: string,
+    itemId?: string
+  }& any,
+  taxable?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="processingOptions full type">
+
+```text
+{
+  sendEmail?: boolean
+}& any
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string,
+  departmentId?: string,
+  jobId?: string,
+  locationId?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="convenienceFee full type">
+
+```text
+{
+  percentage?: number
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the invoice. The value begins with `00e`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the invoice is archived |
+| `recordStatus` | `string & any \| null` | No | — |
+| `invoiceNumber` | `string \| null` | No | User-generated invoice number. This value can be your chosen number scheme. If you do not set this field, `invoiceNumber` is auto-generated. |
+| `invoiceDate` | `string \| null` | No | Invoice creation date. This value is in the `yyyy-MM-dd` format. If you do not set this field, `invoiceDate` is set as the date when the invoice is created. |
+| `dueDate` | `string \| null` | No | Invoice due date. The value is in the `yyyy-MM-dd` format. If you do not set this field, `dueDate` is set as the date when the invoice is created. |
+| `paymentTermId` | `string \| null` | No | — |
+| `customerId` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `customerName` | `string \| null` | No | Name of the customer the invoice is issued to. |
+| `totalAmount` | `number \| null` | No | Invoice total amount |
+| `dueAmount` | `number \| null` | No | Invoice due amount. The value is calculated by subtracting any applied credits (`creditAmount`), scheduled payment (`scheduledAmount`), and cleared payment from `totalAmount`. |
+| `scheduledAmount` | `number \| null` | No | Invoice scheduled amount. The value is set as the customer payment amount that is pending clearance. |
+| `creditAmount` | `number \| null` | No | Credit amount applied to the invoice. When a credit amount is applied to an invoice, the invoice `status` is set as `PARTIAL_PAYMENT` or `PAID_IN_FULL` depending on the invoice `totalAmount`. |
+| `status` | `string & any \| null` | No | — |
+| `exchangeRate` | `number \| null` | No | Invoice exchange rate |
+| `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the invoice. The value begins with `006`. |
+| `createdTime` | `string \| null` | No | Invoice created time |
+| `updatedTime` | `string \| null` | No | Invoice updated time |
+| `invoiceLineItems` | `object[] \| null` | No | Invoice line item information |
+| `payToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the invoice payment. The value begins with `0ca`. |
+| `payments` | `object[] \| null` | No | Invoice payments information |
+| `classifications` | `object \| null` | No | — |
+| `salesTaxItemId` | `string \| null` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the invoice line items set as taxable. |
+| `salesTaxTotal` | `number \| null` | No | Invoice sales tax amount. The value is set based on `salesTaxItemId`. |
+| `salesTaxPercentage` | `number \| null` | No | Invoice sales tax percentage. The value is set based on `salesTaxItemId`. |
+| `enableCardPayment` | `boolean \| null` | No | Set as `true` if the card payment option is enabled for the invoice |
+| `convenienceFee` | `object \| null` | No | — |
+| `invoicePdfId` | `string \| null` | No | BILL-generated ID of the invoice PDF. The value begins with `att`. The invoice PDF is sent as an email attachment when you send an invoice to a customer. The invoice PDF also appears when the customer clicks the invoice payment link to complete the invoice payment. |
+| `nonFinanceableReason` | `string & any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoiceLineItems full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null
+  }& any | null,
+  taxable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  status?: string & any | null,
+  date?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  jobId?: string | null,
+  locationId?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="convenienceFee full type">
+
+```text
+{
+  percentage?: number | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`invoices.restore`
+
+Restore an archived invoice. In the response, the `archived` field is set as `false`. You can perform any valid BILL operation on restored invoices. There is no change when you restore a restored invoice.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.invoices.restore({ invoiceId: '00e01QJHIBCVGJIV2q1k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | BILL-generated ID of the invoice. The value begins with `00e`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the invoice. The value begins with `00e`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the invoice is archived |
+| `recordStatus` | `string & any \| null` | No | — |
+| `invoiceNumber` | `string \| null` | No | User-generated invoice number. This value can be your chosen number scheme. If you do not set this field, `invoiceNumber` is auto-generated. |
+| `invoiceDate` | `string \| null` | No | Invoice creation date. This value is in the `yyyy-MM-dd` format. If you do not set this field, `invoiceDate` is set as the date when the invoice is created. |
+| `dueDate` | `string \| null` | No | Invoice due date. The value is in the `yyyy-MM-dd` format. If you do not set this field, `dueDate` is set as the date when the invoice is created. |
+| `paymentTermId` | `string \| null` | No | — |
+| `customerId` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `customerName` | `string \| null` | No | Name of the customer the invoice is issued to. |
+| `totalAmount` | `number \| null` | No | Invoice total amount |
+| `dueAmount` | `number \| null` | No | Invoice due amount. The value is calculated by subtracting any applied credits (`creditAmount`), scheduled payment (`scheduledAmount`), and cleared payment from `totalAmount`. |
+| `scheduledAmount` | `number \| null` | No | Invoice scheduled amount. The value is set as the customer payment amount that is pending clearance. |
+| `creditAmount` | `number \| null` | No | Credit amount applied to the invoice. When a credit amount is applied to an invoice, the invoice `status` is set as `PARTIAL_PAYMENT` or `PAID_IN_FULL` depending on the invoice `totalAmount`. |
+| `status` | `string & any \| null` | No | — |
+| `exchangeRate` | `number \| null` | No | Invoice exchange rate |
+| `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the invoice. The value begins with `006`. |
+| `createdTime` | `string \| null` | No | Invoice created time |
+| `updatedTime` | `string \| null` | No | Invoice updated time |
+| `invoiceLineItems` | `object[] \| null` | No | Invoice line item information |
+| `payToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the invoice payment. The value begins with `0ca`. |
+| `payments` | `object[] \| null` | No | Invoice payments information |
+| `classifications` | `object \| null` | No | — |
+| `salesTaxItemId` | `string \| null` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the invoice line items set as taxable. |
+| `salesTaxTotal` | `number \| null` | No | Invoice sales tax amount. The value is set based on `salesTaxItemId`. |
+| `salesTaxPercentage` | `number \| null` | No | Invoice sales tax percentage. The value is set based on `salesTaxItemId`. |
+| `enableCardPayment` | `boolean \| null` | No | Set as `true` if the card payment option is enabled for the invoice |
+| `convenienceFee` | `object \| null` | No | — |
+| `invoicePdfId` | `string \| null` | No | BILL-generated ID of the invoice PDF. The value begins with `att`. The invoice PDF is sent as an email attachment when you send an invoice to a customer. The invoice PDF also appears when the customer clicks the invoice payment link to complete the invoice payment. |
+| `nonFinanceableReason` | `string & any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoiceLineItems full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null
+  }& any | null,
+  taxable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  status?: string & any | null,
+  date?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  jobId?: string | null,
+  locationId?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="convenienceFee full type">
+
+```text
+{
+  percentage?: number | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`invoices.send`
+
+Send an invoice to a customer email address. You can send the invoice to multiple email addresses. See Invoices in the Guides section for more information, sample requests, and responses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.invoices.send({
+	invoiceId: '00e01QJHIBCVGJIV2q1k',
+	recipient: {
+		to: ['ap@harborcoffee.co'],
+	},
+	replyTo: { userId: '00601QZKWRXTLPJM8s1e' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | BILL-generated ID of the invoice. The value begins with `00e`. |
+| `replyTo` | `object` | Yes | — |
+| `recipient` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="replyTo full type">
+
+```text
+{
+  userId: string
+}& any
+```
+</Accordion>
+
+<Accordion title="recipient full type">
+
+```text
+{
+  to: string[]
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BILL accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`invoices.update`
+
+Update details about an invoice line item. You can also update other invoice details. You can use the PATCH operation to modify line item details, such as `amount`, `quantity`, and `description`. The invoice line item `id` does not change with a PATCH operation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.invoices.update({
+	invoiceId: '00e01QJHIBCVGJIV2q1k',
+	invoiceLineItems: [{
+		id: '0il01QZKWRXTLPJM1a1',
+		quantity: 2,
+		description: 'Classic extreme drum sticks (amount updated)',
+		price: 19.99,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | BILL-generated ID of the invoice. The value begins with `00e`. |
+| `invoiceNumber` | `string` | No | User-generated invoice number. This value can be your chosen number scheme. If you do not set this field, `invoiceNumber` is auto-generated. |
+| `invoiceDate` | `string` | No | Invoice creation date. This value is in the `yyyy-MM-dd` format. If you do not set this field, `invoiceDate` is set as the date when the invoice is created. |
+| `dueDate` | `string` | No | Invoice due date. The value is in the `yyyy-MM-dd` format. If you do not set this field, `dueDate` is set as the date when the invoice is created. |
+| `paymentTermId` | `string` | No | — |
+| `customer` | `object` | No | — |
+| `invoiceLineItems` | `object[]` | No | Invoice line item information |
+| `processingOptions` | `object` | No | — |
+| `payToChartOfAccountId` | `string` | No | BILL-generated ID of the chart of accounts for the invoice payment. The value begins with `0ca`. |
+| `classifications` | `object` | No | — |
+| `creditAmount` | `number` | No | Credit amount applied to the invoice. BILL applies the credit amount from the total of all the credit memos available for the customer. |
+| `enableCardPayment` | `boolean` | No | Set as `true` if the card payment option is enabled for the invoice |
+| `convenienceFee` | `object` | No | — |
+| `salesTaxItemId` | `string` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the invoice line items set as taxable. You can set up a `SALES_TAX` percentage item with `POST /v3/classifications/items`. |
+| `invoicePdfId` | `string` | No | BILL-generated ID of the invoice PDF. The value begins with `att`. The invoice PDF is sent as an email attachment when you send an invoice to a customer. The invoice PDF also appears when the customer clicks the invoice payment link to complete the invoice payment. **Note**: You can get the list of invoice attachments with `GET /v3/attachments/invoices/{invoiceId}`. All the attachments in the list (including the invoice PDF) are sent as email attachments when you send the invoice to the customer. |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  email?: string,
+  invoiceCurrency?: (AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BRL | BSD | BTN | BWP | BYN | BZD | CAD | CDF | CHF | CLP | CNY | COP | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GGP | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | IMP | INR | IQD | IRR | ISK | JEP | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRU | MUR | MVR | MWK | MXN | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLE | SLL | SOS | SPL | SRD | STN | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TVD | TWD | TZS | UAH | UGX | USD | UYU | UZS | VEF | VND | VUV | WST | XAF | XCD | XDR | XOF | XPF | YER | ZAR | ZMW | ZWD)& any
+}& any
+```
+</Accordion>
+
+<Accordion title="invoiceLineItems full type">
+
+```text
+{
+  id: string,
+  description?: string,
+  price?: number,
+  quantity?: number,
+  classifications?: {
+    chartOfAccountId?: string,
+    accountingClassId?: string,
+    departmentId?: string,
+    jobId?: string,
+    locationId?: string,
+    itemId?: string
+  }& any,
+  taxable?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="processingOptions full type">
+
+```text
+{
+  sendEmail?: boolean
+}& any
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string,
+  departmentId?: string,
+  jobId?: string,
+  locationId?: string
+}& any
+```
+</Accordion>
+
+<Accordion title="convenienceFee full type">
+
+```text
+{
+  percentage?: number
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the invoice. The value begins with `00e`. |
+| `archived` | `boolean \| null` | No | Set as `true` if the invoice is archived |
+| `recordStatus` | `string & any \| null` | No | — |
+| `invoiceNumber` | `string \| null` | No | User-generated invoice number. This value can be your chosen number scheme. If you do not set this field, `invoiceNumber` is auto-generated. |
+| `invoiceDate` | `string \| null` | No | Invoice creation date. This value is in the `yyyy-MM-dd` format. If you do not set this field, `invoiceDate` is set as the date when the invoice is created. |
+| `dueDate` | `string \| null` | No | Invoice due date. The value is in the `yyyy-MM-dd` format. If you do not set this field, `dueDate` is set as the date when the invoice is created. |
+| `paymentTermId` | `string \| null` | No | — |
+| `customerId` | `string \| null` | No | BILL-generated ID of the customer. The value begins with `0cu`. |
+| `customerName` | `string \| null` | No | Name of the customer the invoice is issued to. |
+| `totalAmount` | `number \| null` | No | Invoice total amount |
+| `dueAmount` | `number \| null` | No | Invoice due amount. The value is calculated by subtracting any applied credits (`creditAmount`), scheduled payment (`scheduledAmount`), and cleared payment from `totalAmount`. |
+| `scheduledAmount` | `number \| null` | No | Invoice scheduled amount. The value is set as the customer payment amount that is pending clearance. |
+| `creditAmount` | `number \| null` | No | Credit amount applied to the invoice. When a credit amount is applied to an invoice, the invoice `status` is set as `PARTIAL_PAYMENT` or `PAID_IN_FULL` depending on the invoice `totalAmount`. |
+| `status` | `string & any \| null` | No | — |
+| `exchangeRate` | `number \| null` | No | Invoice exchange rate |
+| `createdBy` | `string \| null` | No | BILL-generated ID of the user that created the invoice. The value begins with `006`. |
+| `createdTime` | `string \| null` | No | Invoice created time |
+| `updatedTime` | `string \| null` | No | Invoice updated time |
+| `invoiceLineItems` | `object[] \| null` | No | Invoice line item information |
+| `payToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts for the invoice payment. The value begins with `0ca`. |
+| `payments` | `object[] \| null` | No | Invoice payments information |
+| `classifications` | `object \| null` | No | — |
+| `salesTaxItemId` | `string \| null` | No | BILL-generated ID of the `SALES_TAX` item. The value begins with `0ii`. The tax rate is applied to all the invoice line items set as taxable. |
+| `salesTaxTotal` | `number \| null` | No | Invoice sales tax amount. The value is set based on `salesTaxItemId`. |
+| `salesTaxPercentage` | `number \| null` | No | Invoice sales tax percentage. The value is set based on `salesTaxItemId`. |
+| `enableCardPayment` | `boolean \| null` | No | Set as `true` if the card payment option is enabled for the invoice |
+| `convenienceFee` | `object \| null` | No | — |
+| `invoicePdfId` | `string \| null` | No | BILL-generated ID of the invoice PDF. The value begins with `att`. The invoice PDF is sent as an email attachment when you send an invoice to a customer. The invoice PDF also appears when the customer clicks the invoice payment link to complete the invoice payment. |
+| `nonFinanceableReason` | `string & any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoiceLineItems full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  price?: number | null,
+  quantity?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null
+  }& any | null,
+  taxable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string | null,
+  amount?: number | null,
+  status?: string & any | null,
+  date?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="classifications full type">
+
+```text
+{
+  accountingClassId?: string | null,
+  departmentId?: string | null,
+  jobId?: string | null,
+  locationId?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="convenienceFee full type">
+
+```text
+{
+  percentage?: number | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
