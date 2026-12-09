@@ -126,7 +126,11 @@ const saveChannels = async (
 	try {
 		for (const channel of result.channels) {
 			if (channel.id) {
-				await ctx.db.channels.upsertByEntityId(channel.id, { ...channel });
+				const existing = await ctx.db.channels.findByEntityId(channel.id);
+				await ctx.db.channels.upsertByEntityId(channel.id, {
+					...existing?.data,
+					...channel,
+				});
 			}
 		}
 	} catch (error) {

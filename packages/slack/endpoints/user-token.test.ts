@@ -89,13 +89,40 @@ describe('slack user token', () => {
 		const upsertByEntityId = jest.fn().mockResolvedValue(undefined);
 		const ctx = {
 			...connected('xoxp-u'),
-			db: { channels: { upsertByEntityId } },
+			db: {
+				channels: {
+					upsertByEntityId,
+					findByEntityId: jest.fn().mockResolvedValue(null),
+				},
+			},
 		} as unknown as SlackContext;
 		await listMine(ctx, {});
 		expect(upsertByEntityId).toHaveBeenCalledTimes(1);
 		expect(upsertByEntityId).toHaveBeenCalledWith('C1', {
 			id: 'C1',
 			name: 'internal',
+		});
+	});
+
+	it('merges a sparser row onto the stored one instead of replacing it', async () => {
+		mocked.mockResolvedValueOnce({
+			ok: true,
+			channels: [{ id: 'C1', name: 'internal' }],
+		});
+		const upsertByEntityId = jest.fn().mockResolvedValue(undefined);
+		const findByEntityId = jest.fn().mockResolvedValue({
+			data: { id: 'C1', name: 'old', topic: { value: 'hi' }, num_members: 4 },
+		});
+		const ctx = {
+			...connected('xoxp-u'),
+			db: { channels: { upsertByEntityId, findByEntityId } },
+		} as unknown as SlackContext;
+		await listMine(ctx, {});
+		expect(upsertByEntityId).toHaveBeenCalledWith('C1', {
+			id: 'C1',
+			name: 'internal',
+			topic: { value: 'hi' },
+			num_members: 4,
 		});
 	});
 });
