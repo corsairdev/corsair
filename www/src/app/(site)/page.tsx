@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Mark, Wordmark } from '@/components/site/brand';
 import { SkillCard } from '@/components/site/catalog/skill-card';
 import { ClaimForm } from '@/components/site/claim-form';
+import { HomeCompare } from '@/components/site/home-compare';
 import { HomeEngineering } from '@/components/site/home-engineering';
 import { HomeHow } from '@/components/site/home-how';
 import { HomeMetrics } from '@/components/site/home-metrics';
@@ -71,6 +72,15 @@ export default async function Home() {
 				<section className="block metrics" id="why" aria-label="Why Corsair">
 					<div className="wrap">
 						<HomeMetrics />
+					</div>
+				</section>
+
+				<section className="block" id="compare">
+					<div className="wrap">
+						<div className="center-head">
+							<h2>How Corsair compares</h2>
+						</div>
+						<HomeCompare />
 					</div>
 				</section>
 
