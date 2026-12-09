@@ -124,7 +124,7 @@ export default async function UseCaseRoute({ params }: PageProps) {
 	const related = relatedUseCases(useCase);
 	const appNames = useCase.apps.map(useCaseAppName);
 	// ChatGPT personal plans only get a custom server's read tools, so say so
-	// when the prompt writes or sets up a routine (update_routine is a write).
+	// when the prompt writes or sets up an automation (a repo write).
 	// A tool missing from the catalog counts as a write, as the runtime does.
 	const needsWrites =
 		Boolean(useCase.runs) ||

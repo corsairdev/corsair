@@ -593,7 +593,11 @@ export function buildCorsairClient<
 			const apiClients: Record<string, EntityClient> = {};
 			const dbClients: Record<string, EntityClient> = {};
 			const atRest = internalConfig?.encryptDataAtRest
-				? { encryptDataAtRest: true as const, kek: kek ?? '' }
+				? {
+						encryptDataAtRest: true as const,
+						kek: kek ?? '',
+						search: { ...internalConfig.encryptedSearch, plugin: plugin.id },
+					}
 				: undefined;
 			for (const [entityTypeName, dataSchema] of Object.entries(
 				schema.entities,

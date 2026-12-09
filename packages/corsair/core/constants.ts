@@ -264,6 +264,7 @@ export const BaseProviders = [
 	'deployhq',
 	'desktime',
 	'devinmcp',
+	'dialmycalls',
 	'dialpad',
 	'diffbot',
 	'digicert',
@@ -292,6 +293,7 @@ export const BaseProviders = [
 	'dropboxsign',
 	'dropcontact',
 	'dub',
+	'dungeonfighteronline',
 	'dynapictures',
 	'dynatrace',
 	'e2b',
@@ -466,6 +468,7 @@ export const BaseProviders = [
 	'huggingface',
 	'humanitix',
 	'hunterio',
+	'hydradb',
 	'hypeauditor',
 	'hyperbrowser',
 	'icypeas',
@@ -488,8 +491,10 @@ export const BaseProviders = [
 	'instantly',
 	'intercom',
 	'interzoid',
+	'ip2location',
 	'ip2proxy',
 	'ip2whois',
+	'ipdataco',
 	'ipinfo',
 	'iplocate',
 	'jigsawstack',
@@ -547,6 +552,8 @@ export const BaseProviders = [
 	'litescrape',
 	'livesession',
 	'lob',
+	'lodgify',
+	'logbrew',
 	'logodev',
 	'lokalise',
 	'looker',
@@ -564,9 +571,11 @@ export const BaseProviders = [
 	'mailcheck',
 	'mailchimp',
 	'mailcoach',
+	'mailerlite',
 	'mailgun',
 	'mailsso',
 	'mailtrap',
+	'maintainx',
 	'make',
 	'mapbox',
 	'maritime',
@@ -579,6 +588,7 @@ export const BaseProviders = [
 	'merriamwebsterdict',
 	'metaads',
 	'metabase',
+	'mezmo',
 	'microsoftadvertising',
 	'microsoftbookings',
 	'microsoftclarity',
@@ -610,7 +620,9 @@ export const BaseProviders = [
 	'moz',
 	'motion',
 	'mrscraper',
+	'mural',
 	'mux',
+	'mxtechnologies',
 	'mxtoolbox',
 	'n8n',
 	'nango',
@@ -631,10 +643,13 @@ export const BaseProviders = [
 	'neverbounce',
 	'newsapi',
 	'nextdns',
+	'nocodb',
 	'nocrm',
 	'northflank',
 	'notion',
+	'nozbeteams',
 	'ntfy',
+	'nusiiproposals',
 	'nutshell',
 	'ocrspace',
 	'ocrwebservice',
@@ -656,6 +671,7 @@ export const BaseProviders = [
 	'openweathermap',
 	'orbit',
 	'oura',
+	'outline',
 	'outlook',
 	'pagerduty',
 	'pandadoc',
@@ -721,6 +737,7 @@ export const BaseProviders = [
 	'postman',
 	'prisma',
 	'productboard',
+	'productlane',
 	'proofly',
 	'prospeo',
 	'publora',
@@ -831,6 +848,7 @@ export const BaseProviders = [
 	'smartlead',
 	'smsalert',
 	'smtp2go',
+	'smugmug',
 	'snapchat',
 	'snowflake',
 	'sourcegraph',
@@ -1283,6 +1301,7 @@ export const ProviderDisplayNames = {
 	deployhq: 'DeployHQ',
 	desktime: 'DeskTime',
 	devinmcp: 'Devin MCP',
+	dialmycalls: 'DialMyCalls',
 	dialpad: 'Dialpad',
 	diffbot: 'Diffbot',
 	digicert: 'DigiCert',
@@ -1311,6 +1330,7 @@ export const ProviderDisplayNames = {
 	dropboxsign: 'Dropbox Sign',
 	dropcontact: 'Dropcontact',
 	dub: 'Dub',
+	dungeonfighteronline: 'Dungeon Fighter Online',
 	dynapictures: 'Dynapictures',
 	dynatrace: 'Dynatrace',
 	e2b: 'E2B',
@@ -1485,6 +1505,7 @@ export const ProviderDisplayNames = {
 	huggingface: 'Hugging Face',
 	humanitix: 'Humanitix',
 	hunterio: 'Hunter.io',
+	hydradb: 'HydraDB',
 	hypeauditor: 'HypeAuditor',
 	hyperbrowser: 'Hyperbrowser',
 	icypeas: 'Icypeas',
@@ -1507,8 +1528,10 @@ export const ProviderDisplayNames = {
 	instantly: 'Instantly',
 	intercom: 'Intercom',
 	interzoid: 'Interzoid',
+	ip2location: 'IP2Location.io',
 	ip2proxy: 'IP2Proxy',
 	ip2whois: 'IP2WHOIS',
+	ipdataco: 'IPdata.co',
 	ipinfo: 'IPinfo',
 	iplocate: 'IPLocate',
 	jigsawstack: 'JigsawStack',
@@ -1566,6 +1589,8 @@ export const ProviderDisplayNames = {
 	litescrape: 'LiteScrape',
 	livesession: 'LiveSession',
 	lob: 'Lob',
+	lodgify: 'Lodgify',
+	logbrew: 'LogBrew',
 	logodev: 'Logo.dev',
 	lokalise: 'Lokalise',
 	looker: 'Looker',
@@ -1583,9 +1608,11 @@ export const ProviderDisplayNames = {
 	mailcheck: 'Mailcheck',
 	mailchimp: 'Mailchimp',
 	mailcoach: 'Mailcoach',
+	mailerlite: 'MailerLite',
 	mailgun: 'Mailgun',
 	mailsso: 'Mails.so',
 	mailtrap: 'Mailtrap',
+	maintainx: 'MaintainX',
 	make: 'Make',
 	mapbox: 'Mapbox',
 	maritime: 'Maritime',
@@ -1598,6 +1625,7 @@ export const ProviderDisplayNames = {
 	merriamwebsterdict: 'Merriam-Webster Dictionary',
 	metaads: 'Meta Ads',
 	metabase: 'Metabase',
+	mezmo: 'Mezmo',
 	microsoftadvertising: 'Microsoft Advertising',
 	microsoftbookings: 'Microsoft Bookings',
 	microsoftclarity: 'Microsoft Clarity',
@@ -1629,7 +1657,9 @@ export const ProviderDisplayNames = {
 	moz: 'Moz',
 	motion: 'Motion',
 	mrscraper: 'MrScraper',
+	mural: 'Mural',
 	mux: 'Mux',
+	mxtechnologies: 'MX Technologies',
 	mxtoolbox: 'MXToolbox',
 	n8n: 'n8n',
 	nango: 'Nango',
@@ -1650,10 +1680,13 @@ export const ProviderDisplayNames = {
 	neverbounce: 'NeverBounce',
 	newsapi: 'NewsAPI',
 	nextdns: 'NextDNS',
+	nocodb: 'NocoDB',
 	nocrm: 'noCRM',
 	northflank: 'Northflank',
 	notion: 'Notion',
+	nozbeteams: 'Nozbe Teams',
 	ntfy: 'ntfy',
+	nusiiproposals: 'Nusii Proposals',
 	nutshell: 'Nutshell',
 	ocrspace: 'OCR.space',
 	ocrwebservice: 'OcrWebService',
@@ -1675,6 +1708,7 @@ export const ProviderDisplayNames = {
 	openweathermap: 'OpenWeatherMap',
 	orbit: 'Orbit',
 	oura: 'Oura',
+	outline: 'Outline',
 	outlook: 'Outlook',
 	pagerduty: 'PagerDuty',
 	pandadoc: 'PandaDoc',
@@ -1740,6 +1774,7 @@ export const ProviderDisplayNames = {
 	postman: 'Postman',
 	prisma: 'Prisma',
 	productboard: 'Productboard',
+	productlane: 'Productlane',
 	proofly: 'Proofly',
 	prospeo: 'Prospeo',
 	publora: 'Publora',
@@ -1850,6 +1885,7 @@ export const ProviderDisplayNames = {
 	smartlead: 'Smartlead',
 	smsalert: 'SMS Alert',
 	smtp2go: 'SMTP2GO',
+	smugmug: 'SmugMug',
 	snapchat: 'Snapchat',
 	snowflake: 'Snowflake',
 	sourcegraph: 'Sourcegraph',
@@ -2309,6 +2345,7 @@ export type AllProviders =
 	| 'deployhq'
 	| 'desktime'
 	| 'devinmcp'
+	| 'dialmycalls'
 	| 'dialpad'
 	| 'diffbot'
 	| 'digicert'
@@ -2337,6 +2374,7 @@ export type AllProviders =
 	| 'dropboxsign'
 	| 'dropcontact'
 	| 'dub'
+	| 'dungeonfighteronline'
 	| 'dynapictures'
 	| 'dynatrace'
 	| 'e2b'
@@ -2511,6 +2549,7 @@ export type AllProviders =
 	| 'huggingface'
 	| 'humanitix'
 	| 'hunterio'
+	| 'hydradb'
 	| 'hypeauditor'
 	| 'hyperbrowser'
 	| 'icypeas'
@@ -2533,8 +2572,10 @@ export type AllProviders =
 	| 'instantly'
 	| 'intercom'
 	| 'interzoid'
+	| 'ip2location'
 	| 'ip2proxy'
 	| 'ip2whois'
+	| 'ipdataco'
 	| 'ipinfo'
 	| 'iplocate'
 	| 'jigsawstack'
@@ -2592,6 +2633,8 @@ export type AllProviders =
 	| 'litescrape'
 	| 'livesession'
 	| 'lob'
+	| 'lodgify'
+	| 'logbrew'
 	| 'logodev'
 	| 'lokalise'
 	| 'looker'
@@ -2609,9 +2652,11 @@ export type AllProviders =
 	| 'mailcheck'
 	| 'mailchimp'
 	| 'mailcoach'
+	| 'mailerlite'
 	| 'mailgun'
 	| 'mailsso'
 	| 'mailtrap'
+	| 'maintainx'
 	| 'make'
 	| 'mapbox'
 	| 'maritime'
@@ -2624,6 +2669,7 @@ export type AllProviders =
 	| 'merriamwebsterdict'
 	| 'metaads'
 	| 'metabase'
+	| 'mezmo'
 	| 'microsoftadvertising'
 	| 'microsoftbookings'
 	| 'microsoftclarity'
@@ -2655,7 +2701,9 @@ export type AllProviders =
 	| 'moz'
 	| 'motion'
 	| 'mrscraper'
+	| 'mural'
 	| 'mux'
+	| 'mxtechnologies'
 	| 'mxtoolbox'
 	| 'n8n'
 	| 'nango'
@@ -2676,10 +2724,13 @@ export type AllProviders =
 	| 'neverbounce'
 	| 'newsapi'
 	| 'nextdns'
+	| 'nocodb'
 	| 'nocrm'
 	| 'northflank'
 	| 'notion'
+	| 'nozbeteams'
 	| 'ntfy'
+	| 'nusiiproposals'
 	| 'nutshell'
 	| 'ocrspace'
 	| 'ocrwebservice'
@@ -2701,6 +2752,7 @@ export type AllProviders =
 	| 'openweathermap'
 	| 'orbit'
 	| 'oura'
+	| 'outline'
 	| 'outlook'
 	| 'pagerduty'
 	| 'pandadoc'
@@ -2766,6 +2818,7 @@ export type AllProviders =
 	| 'postman'
 	| 'prisma'
 	| 'productboard'
+	| 'productlane'
 	| 'proofly'
 	| 'prospeo'
 	| 'publora'
@@ -2876,6 +2929,7 @@ export type AllProviders =
 	| 'smartlead'
 	| 'smsalert'
 	| 'smtp2go'
+	| 'smugmug'
 	| 'snapchat'
 	| 'snowflake'
 	| 'sourcegraph'
