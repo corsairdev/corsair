@@ -292,6 +292,7 @@ export const BaseProviders = [
 	'dropboxsign',
 	'dropcontact',
 	'dub',
+	'dungeonfighteronline',
 	'dynapictures',
 	'dynatrace',
 	'e2b',
@@ -1312,6 +1313,7 @@ export const ProviderDisplayNames = {
 	dropboxsign: 'Dropbox Sign',
 	dropcontact: 'Dropcontact',
 	dub: 'Dub',
+	dungeonfighteronline: 'Dungeon Fighter Online',
 	dynapictures: 'Dynapictures',
 	dynatrace: 'Dynatrace',
 	e2b: 'E2B',
@@ -2339,6 +2341,7 @@ export type AllProviders =
 	| 'dropboxsign'
 	| 'dropcontact'
 	| 'dub'
+	| 'dungeonfighteronline'
 	| 'dynapictures'
 	| 'dynatrace'
 	| 'e2b'
