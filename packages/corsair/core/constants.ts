@@ -264,6 +264,7 @@ export const BaseProviders = [
 	'deployhq',
 	'desktime',
 	'devinmcp',
+	'dialmycalls',
 	'dialpad',
 	'diffbot',
 	'digicert',
@@ -1285,6 +1286,7 @@ export const ProviderDisplayNames = {
 	deployhq: 'DeployHQ',
 	desktime: 'DeskTime',
 	devinmcp: 'Devin MCP',
+	dialmycalls: 'DialMyCalls',
 	dialpad: 'Dialpad',
 	diffbot: 'Diffbot',
 	digicert: 'DigiCert',
@@ -2313,6 +2315,7 @@ export type AllProviders =
 	| 'deployhq'
 	| 'desktime'
 	| 'devinmcp'
+	| 'dialmycalls'
 	| 'dialpad'
 	| 'diffbot'
 	| 'digicert'
