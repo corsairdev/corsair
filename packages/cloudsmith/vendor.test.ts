@@ -11,6 +11,7 @@ import {
 	matchCloudsmithWebhook,
 	verifyCloudsmithSignature,
 } from './webhooks';
+import { cloudsmithTagsUpdatedPayload } from './webhooks/events';
 
 // Hand-written wire cases with literal URLs, bodies and answers from
 // Cloudsmith's API docs (https://docs.cloudsmith.com/api; specs at
@@ -610,6 +611,8 @@ describe('risk levels (checked against live answers 12-08)', () => {
 		['packages.upload.raw', 'destructive'],
 		['packages.upload.npm', 'destructive'],
 		['packages.copy', 'destructive'],
+		// action clear/remove deletes tags and is_immutable makes tags that can't be removed (CodeRabbit #3219).
+		['packages.tag', 'destructive'],
 		['webhooks.create', 'destructive'],
 		['packages.list', 'read'],
 	] as const)('%s is %s', (id, level) => {
@@ -887,5 +890,48 @@ describe('error answers', () => {
 		expect((outcome as Error).message).toBe(
 			'Cloudsmith 422: name: is required; is invalid',
 		);
+	});
+});
+
+describe('package.tags_updated context', () => {
+	const delivery = (context: unknown) => ({
+		data: {
+			slug_perm: 'Pk3vT8wQ2mNs',
+			name: 'checkout-assets',
+			version: '1.0.0',
+			format: 'raw',
+			namespace: 'acme-corp',
+			repository: 'packages-staging',
+		},
+		meta: {
+			attempt_at: '2026-12-08T18:04:11.512Z',
+			event_at: '2026-12-08T18:04:10.903Z',
+			event_id: 'package.tags_updated',
+			trigger_id: '3e1f6a2b-8c4d-4f7a-9b0e-5d2c7a1f4e8b',
+			webhook_id: 'Wb7nR2kP4sQx',
+		},
+		context,
+	});
+
+	it.each([
+		['plain lists, as in the docs', { old_tags: ['foo'], new_tags: ['bar'] }],
+		[
+			'tags grouped by kind',
+			{
+				old_tags: { info: ['foo'] },
+				new_tags: { info: ['bar'], version: ['latest'] },
+			},
+		],
+	])('accepts %s', (_shape, context) => {
+		expect(
+			cloudsmithTagsUpdatedPayload.safeParse(delivery(context)).success,
+		).toBe(true);
+	});
+
+	it('refuses a context without the tag lists', () => {
+		expect(
+			cloudsmithTagsUpdatedPayload.safeParse(delivery({ old_tags: 'foo' }))
+				.success,
+		).toBe(false);
 	});
 });

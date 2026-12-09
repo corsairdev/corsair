@@ -1851,7 +1851,7 @@ export const cloudsmithEndpointMeta = {
 			'Has Cloudsmith process (synchronise) a package again, such as after a failed sync. Returns the package; packages.getStatus shows progress.',
 	},
 	'packages.tag': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Adds, replaces, clears or removes a package's tags (action add, replace, clear or remove with tags); is_immutable makes the tags fixed. Returns the package.",
 	},

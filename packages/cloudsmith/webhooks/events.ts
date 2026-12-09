@@ -6,6 +6,8 @@ import { z } from 'zod';
 
 /** Package tags by kind, such as `{ version: ['latest'], info: ['hotfix'] }`. */
 const tagMap = z.record(z.string(), z.array(z.string()));
+/** Tags before or after a change: a plain list (as documented) or grouped by kind. */
+const tagChange = z.union([z.array(z.string()), tagMap]);
 const text = z.string().nullable().optional();
 
 /** One file of a package. */
@@ -91,7 +93,8 @@ export const cloudsmithPackageEventPayload = z.object({
 export const cloudsmithTagsUpdatedPayload = z.object({
 	data: cloudsmithWebhookPackage,
 	meta: cloudsmithWebhookMeta,
-	context: z.object({ old_tags: tagMap, new_tags: tagMap }).passthrough(),
+	// Cloudsmith's docs show plain lists ({"old_tags": ["foo"]}); package tags elsewhere are grouped by kind.
+	context: z.object({ old_tags: tagChange, new_tags: tagChange }).passthrough(),
 });
 
 /** ping: sent when a webhook is created and to test the endpoint. */
