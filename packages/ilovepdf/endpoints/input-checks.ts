@@ -17,6 +17,10 @@ export type IlovepdfProcessTool = {
 	modeDefaults?: Readonly<Record<string, string>>;
 	/** Bounds of a numeric field tools share with different bounds (`dpi`). */
 	ranges?: Readonly<Record<string, readonly [number | null, number | null]>>;
+	/** Values of an enum field tools share with different values (`mode`). */
+	values?: Readonly<Record<string, readonly string[]>>;
+	/** Map fields that also come as a JSON string, which must decode to the same map of strings. */
+	jsonMaps?: readonly string[];
 	/** Fields every item of its `elements` needs. */
 	elementFields?: readonly string[];
 };
@@ -67,6 +71,7 @@ export const ILOVEPDF_PROCESS_TOOLS: Readonly<
 			'view_width',
 		],
 		required: [],
+		values: { to_format: ['svg', 'jpg', 'pdf'] },
 	},
 	htmlpdf: {
 		fields: [
@@ -82,6 +87,7 @@ export const ILOVEPDF_PROCESS_TOOLS: Readonly<
 			'view_width',
 		],
 		required: [],
+		values: { to_format: ['pdf', 'jpg', 'svg'] },
 	},
 	imagepdf: {
 		fields: ['margin', 'merge_after', 'orientation', 'pagesize'],
@@ -92,6 +98,7 @@ export const ILOVEPDF_PROCESS_TOOLS: Readonly<
 	organize: {
 		fields: ['files_organize', 'options'],
 		required: ['files_organize', 'options'],
+		jsonMaps: ['files_organize'],
 	},
 	pagenumber: {
 		fields: [
@@ -114,6 +121,10 @@ export const ILOVEPDF_PROCESS_TOOLS: Readonly<
 		required: [],
 		modes: [{ mode: 'mode', value: 'multi', needs: ['elements'] }],
 		modeDefaults: { mode: 'text' },
+		values: {
+			mode: ['text', 'multi'],
+			vertical_position: ['bottom', 'top', 'center'],
+		},
 	},
 	pdfa: { fields: ['allow_downgrade', 'conformance'], required: [] },
 	pdfjpg: {
@@ -242,10 +253,15 @@ export const ILOVEPDF_PROCESS_TOOLS: Readonly<
 			{ mode: 'mode', value: 'image', needs: ['image'] },
 		],
 		modeDefaults: { mode: 'text' },
+		values: {
+			mode: ['text', 'image', 'multi'],
+			vertical_position: ['bottom', 'top', 'middle', 'center'],
+		},
 	},
 	watermarkimage: {
 		fields: ['elements', 'extra_north', 'extra_south', 'mode'],
 		required: ['elements'],
+		values: { mode: ['inside', 'outside'] },
 		elementFields: [
 			'type',
 			'x_pos_percent',
@@ -327,6 +343,32 @@ function checkToolRules(
 			`Invalid input for ilovepdf tasks.process: ${tool} ${problem}`,
 		);
 	};
+	for (const [name, allowed] of Object.entries(spec.values ?? {})) {
+		if (present(input, name) && !allowed.includes(String(input[name]))) {
+			refuse(
+				`takes ${name} ${allowed.map((value) => `\`${value}\``).join(' or ')}`,
+			);
+		}
+	}
+	for (const name of spec.jsonMaps ?? []) {
+		const raw = input[name];
+		if (typeof raw !== 'string') continue;
+		// `unknown` because the string is caller JSON, checked below.
+		let map: unknown;
+		try {
+			map = JSON.parse(raw);
+		} catch {
+			map = undefined;
+		}
+		if (
+			typeof map !== 'object' ||
+			map === null ||
+			Array.isArray(map) ||
+			Object.values(map).some((value) => typeof value !== 'string')
+		) {
+			refuse(`takes ${name} as a JSON object whose values are strings`);
+		}
+	}
 	for (const group of spec.either ?? []) {
 		if (!group.some((name) => present(input, name))) {
 			refuse(`needs ${group.join(' or ')}`);

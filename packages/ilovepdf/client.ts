@@ -388,7 +388,7 @@ function withoutEmailAddresses(text: string): string {
  * signer's phone) numbers.
  */
 const PHONE =
-	/\+\d[\d ().-]{5,18}\d|(?<![\w])\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?![\w])|(?<![\w.])\d{9,15}(?![\w.])/g;
+	/\+\d[\d ().-]{5,18}\d|(?<![\w])\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?![\w])|(?<![\w.])\d{9,15}(?!\w|\.\d)/g;
 
 /**
  * Emails and phone numbers in an error body are people's data even when this

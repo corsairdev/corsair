@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { AuthMissingError, createCorsair } from 'corsair/core';
-import { ApiError } from 'corsair/http';
+import { ApiError, resolveFileInput } from 'corsair/http';
 import {
 	makeIlovepdfRequest,
 	parseIlovepdfKeys,
@@ -11,6 +11,7 @@ import {
 import { ilovepdfEndpointMeta } from './endpoints/catalog';
 import { ILOVEPDF_PROCESS_TOOLS } from './endpoints/input-checks';
 import { ilovepdfOperationFor } from './endpoints/openapi-schema';
+import { withoutUrlHost } from './endpoints/operations';
 import { ilovepdf } from './index';
 
 jest.mock('corsair/core', () => ({
@@ -570,6 +571,23 @@ describe('tasks.process: what each tool needs', () => {
 		});
 	});
 
+	it('refuses a mode the chosen tool does not have', async () => {
+		expect(await refused({ tool: 'pagenumber', mode: 'inside' })).toBe(
+			'Invalid input for ilovepdf tasks.process: pagenumber takes mode `text` or `multi`',
+		);
+		await accepted({ tool: 'pagenumber', mode: 'text' });
+	});
+
+	it('refuses a files_organize string that is not a map of strings', async () => {
+		for (const files_organize of ['{"A":42}', '["A"]', 'A:x.pdf']) {
+			expect(
+				await refused({ tool: 'organize', files_organize, options: 'A:1' }),
+			).toBe(
+				'Invalid input for ilovepdf tasks.process: organize takes files_organize as a JSON object whose values are strings',
+			);
+		}
+	});
+
 	it('takes custom metadata as strings only', async () => {
 		expect(
 			await accepted({
@@ -577,13 +595,9 @@ describe('tasks.process: what each tool needs', () => {
 				meta: { Title: 'Report', Department: 'Finance' },
 			}),
 		).toMatchObject({ meta: { Title: 'Report', Department: 'Finance' } });
-		await expect(
-			api.tasks.process({
-				...base,
-				tool: 'compress',
-				meta: { Department: 42 } as unknown as Record<string, string>,
-			}),
-		).rejects.toThrow(/meta/);
+		expect(
+			await refused({ tool: 'compress', meta: { Department: 42 } }),
+		).toMatch(/meta/);
 	});
 
 	it('takes the documented string forms of ocr_languages, files_organize and options', async () => {
@@ -664,15 +678,66 @@ describe('review fixes: errors', () => {
 		expect(second.message).toContain('iLovePDF 400: SignatureError: Signer');
 	});
 
-	it('keeps the file URL host out of a download failure', async () => {
-		const error = await failure(
-			api.files.upload({
-				server: SERVER,
-				task: TASK,
-				file: 'https://files.acme-customer.invalid/contract.pdf',
-			}),
+	it('keeps the file URL host, and a host it redirected to, out of a download failure', async () => {
+		const url = 'https://files.acme-customer.invalid/contract.pdf';
+		const unresolved = await resolveFileInput(
+			url,
+			{ maxBytes: 1024 },
+			{
+				resolve: async () => {
+					throw new Error('getaddrinfo ENOTFOUND');
+				},
+			},
+		).then(
+			() => undefined,
+			(error: unknown) => withoutUrlHost(error, url),
 		);
-		expect(`${error.message} ${error.stack}`).not.toContain('acme-customer');
+		const redirected = await resolveFileInput(
+			url,
+			{ maxBytes: 1024 },
+			{
+				resolve: async (hostname) => {
+					if (hostname === 'files.acme-customer.invalid') {
+						return ['93.184.215.14'];
+					}
+					throw new Error('getaddrinfo ENOTFOUND');
+				},
+				transport: async () => ({
+					status: 302,
+					headers: { location: 'https://cdn.acme-mirror.invalid/contract.pdf' },
+					body: (async function* () {})(),
+				}),
+			},
+		).then(
+			() => undefined,
+			(error: unknown) => withoutUrlHost(error, url),
+		);
+		for (const error of [unresolved, redirected]) {
+			expect(error).toBeInstanceOf(Error);
+			const { message, stack } = error as Error;
+			expect(`${message} ${stack}`).not.toMatch(/acme-customer|acme-mirror/);
+			expect(message).toBe('Could not resolve a host of the file URL.');
+		}
+	});
+
+	it('scrubs a bare phone number that ends a sentence, not a decimal', async () => {
+		answer(() =>
+			json(
+				{
+					error: {
+						type: 'ProcessingError',
+						message: 'Call 34666666666. Took 123456789.5 s',
+					},
+				},
+				400,
+			),
+		);
+		const error = (await failure(
+			api.tasks.get({ server: SERVER, task: TASK }),
+		)) as ApiError;
+		const text = `${error.message} ${JSON.stringify(error.body)}`;
+		expect(text).not.toContain('34666666666');
+		expect(error.message).toContain('Took 123456789.5 s');
 	});
 
 	it('retries a 5xx on a read only, never on tasks.start', async () => {
@@ -726,6 +791,22 @@ describe('downloads and deletes', () => {
 				new Response(JSON.stringify({ error: { message: 'not completed' } }), {
 					status: 200,
 					headers: { 'content-type': 'application/octet-stream' },
+				}),
+		);
+		await expect(
+			api.signatures.downloadAudit({
+				server: SERVER,
+				token_requester: 'a8b3c2d1e0f9a8b7c6d5e4f3',
+			}),
+		).rejects.toThrow();
+	});
+
+	it('refuses an empty audit body, even sent as a PDF', async () => {
+		answer(
+			() =>
+				new Response(new Uint8Array(), {
+					status: 200,
+					headers: { 'content-type': 'application/pdf' },
 				}),
 		);
 		await expect(

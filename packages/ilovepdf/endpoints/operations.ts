@@ -135,7 +135,16 @@ export function withoutUrlHost(error: unknown, value: unknown): unknown {
 		return error;
 	}
 	if (host.length === 0) return error;
-	const scrub = (text: string) => text.split(host).join('the file URL host');
+	// Core names a host it could not resolve, which can be one the URL
+	// redirected to: that diagnostic is rewritten without any host.
+	const scrub = (text: string) =>
+		text
+			.replace(
+				/Could not resolve \S+?\.(?=\s|$)/gm,
+				'Could not resolve a host of the file URL.',
+			)
+			.split(host)
+			.join('the file URL host');
 	error.message = scrub(error.message);
 	if (error.stack) error.stack = scrub(error.stack);
 	return error;
@@ -304,6 +313,12 @@ export function isUsableFile(
 	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
 	if ((operation.fileTypes ?? []).some((t) => t.includes('html'))) return true;
 	if (type.includes('html')) return false;
+	// A route that documents only signed types (PDF, ZIP) needs their bytes,
+	// so an empty body there is no file either.
+	const documented = (operation.fileTypes ?? []).map((t) => t.toLowerCase());
+	if (documented.length > 0 && documented.every((t) => t in FILE_SIGNATURES)) {
+		return documented.some((t) => FILE_SIGNATURES[t]?.(bytes) === true);
+	}
 	// An empty file is a file when it comes back with a type the route
 	// documents; an empty body without one is a proxy or a dropped answer.
 	if (bytes.byteLength === 0) {
@@ -314,12 +329,7 @@ export function isUsableFile(
 	const head = new TextDecoder()
 		.decode(bytes.subarray(0, 1024))
 		.replace(/^[\s﻿]+/, '');
-	if (/^<(!doctype html|html)/i.test(head)) return false;
-	const documented = (operation.fileTypes ?? []).map((t) => t.toLowerCase());
-	if (documented.length > 0 && documented.every((t) => t in FILE_SIGNATURES)) {
-		return documented.some((t) => FILE_SIGNATURES[t]?.(bytes) === true);
-	}
-	return true;
+	return !/^<(!doctype html|html)/i.test(head);
 }
 
 /** Signatures of the file types a download route can document. */
