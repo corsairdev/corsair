@@ -3,15 +3,34 @@
  * which tool, and the one upload source `files.upload` takes.
  */
 
+/** What one tasks.process tool takes and needs, from its member of the spec's `oneOf`. */
+export type IlovepdfProcessTool = {
+	/** Its own fields, beyond the shared ones. */
+	fields: readonly string[];
+	/** Fields it always needs. */
+	required: readonly string[];
+	/** Groups of which at least one field is needed (`protect`: a password or an owner password). */
+	either?: readonly (readonly string[])[];
+	/** Fields a mode needs ("Required if `split_mode` is `ranges`"). */
+	modes?: readonly { mode: string; value: string; needs: readonly string[] }[];
+	/** The mode a call without one gets. */
+	modeDefaults?: Readonly<Record<string, string>>;
+	/** Bounds of a numeric field tools share with different bounds (`dpi`). */
+	ranges?: Readonly<Record<string, readonly [number | null, number | null]>>;
+	/** Fields every item of its `elements` needs. */
+	elementFields?: readonly string[];
+};
+
 /**
- * The fields each tasks.process tool takes beyond the shared ones, and those it
- * requires. iLovePDF's process body has one member per tool (`oneOf` on
- * `tool`, https://www.iloveapi.com/openapi/iloveapi.json); the input schema
- * merges them into one object, so a field the chosen tool doesn't take is
- * refused here instead of being sent and ignored.
+ * The fields each tasks.process tool takes beyond the shared ones, and what it
+ * needs. iLovePDF's process body has one member per tool (`oneOf` on `tool`,
+ * https://www.iloveapi.com/openapi/iloveapi.json); the input schema merges
+ * them into one object, so a field the chosen tool doesn't take is refused
+ * here instead of being sent and ignored, and each tool's own rules (its
+ * modes, its `dpi` bounds, its element fields) are checked here.
  */
 export const ILOVEPDF_PROCESS_TOOLS: Readonly<
-	Record<string, { fields: readonly string[]; required: readonly string[] }>
+	Record<string, IlovepdfProcessTool>
 > = {
 	blurfaceimage: { fields: ['face', 'level'], required: ['level'] },
 	compress: { fields: ['compression_level'], required: [] },
@@ -27,7 +46,11 @@ export const ILOVEPDF_PROCESS_TOOLS: Readonly<
 		fields: ['height', 'width', 'x', 'y'],
 		required: ['height', 'width', 'x', 'y'],
 	},
-	editpdf: { fields: ['elements'], required: ['elements'] },
+	editpdf: {
+		fields: ['elements'],
+		required: ['elements'],
+		elementFields: ['type', 'pages', 'zindex', 'dimensions', 'coordinates'],
+	},
 	extract: { fields: ['detailed'], required: [] },
 	formsdetect: { fields: [], required: [] },
 	htmlimage: {
@@ -89,9 +112,15 @@ export const ILOVEPDF_PROCESS_TOOLS: Readonly<
 			'vertical_position_adjustment',
 		],
 		required: [],
+		modes: [{ mode: 'mode', value: 'multi', needs: ['elements'] }],
+		modeDefaults: { mode: 'text' },
 	},
 	pdfa: { fields: ['allow_downgrade', 'conformance'], required: [] },
-	pdfjpg: { fields: ['dpi', 'pdfjpg_mode'], required: [] },
+	pdfjpg: {
+		fields: ['dpi', 'pdfjpg_mode'],
+		required: [],
+		ranges: { dpi: [24, 500] },
+	},
 	pdfmarkdown: { fields: [], required: [] },
 	pdfocr: {
 		fields: [
@@ -105,6 +134,7 @@ export const ILOVEPDF_PROCESS_TOOLS: Readonly<
 			'textline_orientation',
 		],
 		required: [],
+		ranges: { dpi: [72, 600] },
 	},
 	protect: {
 		fields: [
@@ -120,6 +150,7 @@ export const ILOVEPDF_PROCESS_TOOLS: Readonly<
 			'password',
 		],
 		required: [],
+		either: [['password', 'owner_password']],
 	},
 	removebackgroundimage: { fields: [], required: [] },
 	repair: { fields: [], required: [] },
@@ -134,6 +165,15 @@ export const ILOVEPDF_PROCESS_TOOLS: Readonly<
 			'resize_mode',
 		],
 		required: [],
+		modes: [
+			{
+				mode: 'resize_mode',
+				value: 'pixels',
+				needs: ['pixels_width', 'pixels_height'],
+			},
+			{ mode: 'resize_mode', value: 'percentage', needs: ['percentage'] },
+		],
+		modeDefaults: { resize_mode: 'pixels' },
 	},
 	rotate: { fields: [], required: [] },
 	rotateimage: { fields: [], required: [] },
@@ -148,6 +188,12 @@ export const ILOVEPDF_PROCESS_TOOLS: Readonly<
 			'split_mode',
 		],
 		required: [],
+		modes: [
+			{ mode: 'split_mode', value: 'ranges', needs: ['ranges'] },
+			{ mode: 'split_mode', value: 'remove_pages', needs: ['remove_pages'] },
+			{ mode: 'split_mode', value: 'filesize', needs: ['filesize'] },
+		],
+		modeDefaults: { split_mode: 'ranges' },
 	},
 	splitsmart: { fields: ['prompt'], required: ['prompt'] },
 	summarize: {
@@ -190,10 +236,23 @@ export const ILOVEPDF_PROCESS_TOOLS: Readonly<
 			'vertical_position_adjustment',
 		],
 		required: [],
+		modes: [
+			{ mode: 'mode', value: 'multi', needs: ['elements'] },
+			{ mode: 'mode', value: 'text', needs: ['text'] },
+			{ mode: 'mode', value: 'image', needs: ['image'] },
+		],
+		modeDefaults: { mode: 'text' },
 	},
 	watermarkimage: {
 		fields: ['elements', 'extra_north', 'extra_south', 'mode'],
 		required: ['elements'],
+		elementFields: [
+			'type',
+			'x_pos_percent',
+			'y_pos_percent',
+			'width_percent',
+			'height_percent',
+		],
 	},
 };
 
@@ -231,9 +290,10 @@ export function checkProcessInput(input: Record<string, unknown>): void {
 		);
 	}
 	const takes = new Set(spec.fields);
+	// A null counts as sent: the JSON body keeps it.
 	const extra = Object.keys(input).filter(
 		(name) =>
-			present(input, name) &&
+			input[name] !== undefined &&
 			!SHARED_PROCESS_FIELDS.has(name) &&
 			!takes.has(name),
 	);
@@ -251,6 +311,64 @@ export function checkProcessInput(input: Record<string, unknown>): void {
 		throw new Error(
 			`Invalid input for ilovepdf tasks.process: ${tool} needs ${missing.join(', ')}`,
 		);
+	}
+	checkToolRules(tool, spec, input);
+}
+
+/** A tool's own rules: one of a group, what a mode needs, `dpi` bounds, element fields. */
+// `unknown` because the input fields were validated by the operation's schema.
+function checkToolRules(
+	tool: string,
+	spec: IlovepdfProcessTool,
+	input: Record<string, unknown>,
+): void {
+	const refuse = (problem: string): never => {
+		throw new Error(
+			`Invalid input for ilovepdf tasks.process: ${tool} ${problem}`,
+		);
+	};
+	for (const group of spec.either ?? []) {
+		if (!group.some((name) => present(input, name))) {
+			refuse(`needs ${group.join(' or ')}`);
+		}
+	}
+	for (const rule of spec.modes ?? []) {
+		const chosen = present(input, rule.mode)
+			? String(input[rule.mode])
+			: spec.modeDefaults?.[rule.mode];
+		if (chosen !== rule.value) continue;
+		const needs = rule.needs.filter((name) => !present(input, name));
+		if (needs.length > 0) {
+			refuse(`with ${rule.mode} \`${rule.value}\` needs ${needs.join(', ')}`);
+		}
+	}
+	for (const [name, [min, max]] of Object.entries(spec.ranges ?? {})) {
+		const value = input[name];
+		if (typeof value !== 'number') continue;
+		if ((min !== null && value < min) || (max !== null && value > max)) {
+			refuse(
+				min !== null && max !== null
+					? `takes ${name} from ${min} to ${max}`
+					: min !== null
+						? `takes ${name} of at least ${min}`
+						: `takes ${name} of at most ${max}`,
+			);
+		}
+	}
+	const elements = input.elements;
+	if (spec.elementFields && Array.isArray(elements)) {
+		elements.forEach((element, index) => {
+			// `unknown` because an element's fields depend on the tool.
+			const fields =
+				typeof element === 'object' && element !== null
+					? (element as Record<string, unknown>)
+					: {};
+			const needs = (spec.elementFields ?? []).filter(
+				(name) => fields[name] === undefined,
+			);
+			if (needs.length > 0)
+				refuse(`elements[${index}] needs ${needs.join(', ')}`);
+		});
 	}
 }
 

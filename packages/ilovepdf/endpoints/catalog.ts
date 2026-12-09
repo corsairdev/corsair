@@ -89,7 +89,7 @@ export const ilovepdfEndpointMeta = {
 	'files.upload': {
 		riskLevel: 'write',
 		description:
-			"Uploads a file to a task, the second step after tasks.start. Send the file's content as `file`, or a public URL as `cloud_file` for iLovePDF to download. The answer's `server_filename` goes in tasks.process `files`. Large files can be sent in chunks (`chunk`, `chunks`), in order, starting at 0.",
+			"Uploads a file to a task, the second step after tasks.start. Send the file's content as `file`, or a public URL as `cloud_file` for iLovePDF to download. Corsair reads at most 50 MB from `file` (content, or a URL Corsair downloads itself); send a larger file as `cloud_file` or in chunks (`chunk`, `chunks`, in order, starting at 0). The answer's `server_filename` goes in tasks.process `files`.",
 	},
 	'signatures.create': {
 		riskLevel: 'destructive',
@@ -144,7 +144,7 @@ export const ilovepdfEndpointMeta = {
 	'signatures.list': {
 		riskLevel: 'read',
 		description:
-			"Lists the project's signature requests, newest first, `per-page` at a time (1 to 100, default 20) from `page` 0. `text` searches file names and receiver names and emails; `status` filters by one or more statuses. The answer headers carry the totals, which this operation doesn't return, so read pages until one comes back short.",
+			"Lists the project's signature requests, `per-page` at a time (1 to 100, default 20) from `page` 0. They come oldest first by default (`sort_field` `created`, `sort_direction` `asc`); pass `sort_direction: 'desc'` for the newest first. `text` searches file names and receiver names and emails; `status` filters by one or more statuses. The answer headers carry the totals, which this operation doesn't return, so read pages until one comes back short.",
 	},
 	'signatures.sendReminders': {
 		riskLevel: 'destructive',
@@ -159,7 +159,7 @@ export const ilovepdfEndpointMeta = {
 	'tasks.connect': {
 		riskLevel: 'write',
 		description:
-			"If you need to apply different tools on the same files, connected task resource will allow you to execute a new task on the files resulting from the previous tool. Using this resource means that you don't need to upload your files again. The response will contain the new `task` ID and the files as an array of objects where the key is the `server_filename` and `filename` is the value. You will need this information for the process step. Once the new connected task is created, you can add, remove files, and work just like another tool.",
+			"Starts a task with another tool on the results of a finished task, so the files don't have to be uploaded again. The answer has the new `task` and `files`, a map from each `server_filename` to its `filename` (not a list): turn its entries into tasks.process `files` (`[{ server_filename, filename }]`). The new task then works like any other: add or remove files, then process it.",
 	},
 	'tasks.delete': {
 		riskLevel: 'destructive',
@@ -194,17 +194,17 @@ export const ilovepdfEndpointMeta = {
 	'tasks.start': {
 		riskLevel: 'write',
 		description:
-			'Retrieve the information about which server will be your assigned server and which Task ID to use. The request must contain the tool you want to access. (accepted values: `null` (default), `eu`, `us`, `fr`, `de`, `pl`, `in`, `sg`); this operation is the form without region, see tasks.startInRegion for the form with it.',
+			"Starts a task for one `tool` and returns its `task` id and the `server` that handles it; every later call for the task (files.upload, tasks.process, tasks.download) goes to that server. The task runs in iLovePDF's default region; tasks.startInRegion picks one. Starting a task spends no credits, but an open task counts toward the open-task limit until it is processed or deleted. Signature requests start with the tool `sign`.",
 	},
 	'tasks.startInRegion': {
 		riskLevel: 'write',
 		description:
-			'Same as tasks.start, specifying the region / jurisdiction where the files will be uploaded and processed.',
+			'Same as tasks.start, in the region (jurisdiction) where the files are uploaded and processed: `eu`, `us`, `ca`, `fr`, `de`, `pl`, `in` or `sg`.',
 	},
 	'webhooks.subscribe': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Sends the given event type to `url`. If the URL is already subscribed it is reused and the event is added to it. Up to 3 active webhooks per event type.',
+			"Sends the given event type to `url`: from then on iLovePDF posts that event's task or signature data (file names, signer names and emails) to the URL, unsigned. If the URL is already subscribed it is reused and the event is added to it. Up to 3 active webhooks per event type. webhooks.unsubscribe stops it.",
 	},
 	'webhooks.unsubscribe': {
 		riskLevel: 'destructive',

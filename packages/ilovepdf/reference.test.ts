@@ -8,6 +8,7 @@ import {
 	signIlovepdfToken,
 	taskServerBase,
 } from './client';
+import { ilovepdfEndpointMeta } from './endpoints/catalog';
 import { ILOVEPDF_PROCESS_TOOLS } from './endpoints/input-checks';
 import { ilovepdfOperationFor } from './endpoints/openapi-schema';
 import { ilovepdf } from './index';
@@ -456,5 +457,333 @@ describe('errors', () => {
 		expect(text).not.toContain(PUBLIC);
 		expect(text).not.toMatch(/eyJ[\w-]+\.[\w-]+\.[\w-]+/);
 		expect(error.message).toContain('iLovePDF 400: BadRequest: rejected');
+	});
+});
+
+describe('tasks.process: what each tool needs', () => {
+	const files = [{ server_filename: FILE, filename: 'document.pdf' }];
+	const base = { server: SERVER, task: TASK, files };
+
+	async function refused(input: Record<string, unknown>): Promise<string> {
+		const sent = answer(() => json({}));
+		const error = await failure(
+			api.tasks.process({ ...base, ...input } as Parameters<
+				typeof api.tasks.process
+			>[0]),
+		);
+		expect(sent).toHaveLength(0);
+		jest.restoreAllMocks();
+		return error.message;
+	}
+
+	async function accepted(input: Record<string, unknown>): Promise<unknown> {
+		const sent = answer(() =>
+			json({ download_filename: 'document.pdf', status: 'TaskSuccess' }),
+		);
+		await api.tasks.process({ ...base, ...input } as Parameters<
+			typeof api.tasks.process
+		>[0]);
+		expect(sent).toHaveLength(1);
+		const body = JSON.parse(String(sent[0]?.body));
+		jest.restoreAllMocks();
+		return body;
+	}
+
+	it('protect needs password or owner_password, either one', async () => {
+		expect(await refused({ tool: 'protect' })).toBe(
+			'Invalid input for ilovepdf tasks.process: protect needs password or owner_password',
+		);
+		await accepted({ tool: 'protect', owner_password: 'owner-only-pass' });
+		await accepted({ tool: 'protect', password: 'open-pass' });
+	});
+
+	it('refuses a null field the tool does not take', async () => {
+		expect(await refused({ tool: 'compress', font_style: null })).toBe(
+			'Invalid input for ilovepdf tasks.process: compress does not take font_style; its own fields are compression_level',
+		);
+		await accepted({ tool: 'pagenumber', font_style: null });
+	});
+
+	it("checks the fields the chosen mode requires, with the mode's default", async () => {
+		expect(await refused({ tool: 'split' })).toBe(
+			'Invalid input for ilovepdf tasks.process: split with split_mode `ranges` needs ranges',
+		);
+		expect(await refused({ tool: 'split', split_mode: 'remove_pages' })).toBe(
+			'Invalid input for ilovepdf tasks.process: split with split_mode `remove_pages` needs remove_pages',
+		);
+		await accepted({ tool: 'split', ranges: '1-2' });
+		expect(await refused({ tool: 'resizeimage', pixels_width: 800 })).toBe(
+			'Invalid input for ilovepdf tasks.process: resizeimage with resize_mode `pixels` needs pixels_height',
+		);
+		await accepted({
+			tool: 'resizeimage',
+			pixels_width: 800,
+			pixels_height: 600,
+		});
+		await accepted({
+			tool: 'resizeimage',
+			resize_mode: 'percentage',
+			percentage: 50,
+		});
+		expect(await refused({ tool: 'pagenumber', mode: 'multi' })).toBe(
+			'Invalid input for ilovepdf tasks.process: pagenumber with mode `multi` needs elements',
+		);
+	});
+
+	it("checks dpi against the tool's own range", async () => {
+		expect(await refused({ tool: 'pdfjpg', dpi: 550 })).toBe(
+			'Invalid input for ilovepdf tasks.process: pdfjpg takes dpi from 24 to 500',
+		);
+		expect(await refused({ tool: 'pdfocr', dpi: 48 })).toBe(
+			'Invalid input for ilovepdf tasks.process: pdfocr takes dpi from 72 to 600',
+		);
+		await accepted({ tool: 'pdfjpg', dpi: 300 });
+		await accepted({ tool: 'pdfocr', dpi: 300 });
+	});
+
+	it("checks each element against the tool's element fields", async () => {
+		expect(
+			await refused({
+				tool: 'watermarkimage',
+				elements: [{ type: 'text', text: 'Draft' }],
+			}),
+		).toBe(
+			'Invalid input for ilovepdf tasks.process: watermarkimage elements[0] needs x_pos_percent, y_pos_percent, width_percent, height_percent',
+		);
+		await accepted({
+			tool: 'watermarkimage',
+			elements: [
+				{
+					type: 'text',
+					text: 'Draft',
+					x_pos_percent: 10,
+					y_pos_percent: 10,
+					width_percent: 30,
+					height_percent: 10,
+				},
+			],
+		});
+		await accepted({
+			tool: 'pagenumber',
+			mode: 'multi',
+			elements: [{ type: 'text', text: 'Page {n}' }],
+		});
+	});
+
+	it('takes custom metadata as strings only', async () => {
+		expect(
+			await accepted({
+				tool: 'compress',
+				meta: { Title: 'Report', Department: 'Finance' },
+			}),
+		).toMatchObject({ meta: { Title: 'Report', Department: 'Finance' } });
+		await expect(
+			api.tasks.process({
+				...base,
+				tool: 'compress',
+				meta: { Department: 42 } as unknown as Record<string, string>,
+			}),
+		).rejects.toThrow(/meta/);
+	});
+
+	it('takes the documented string forms of ocr_languages, files_organize and options', async () => {
+		expect(
+			await accepted({ tool: 'pdfocr', ocr_languages: 'spa' }),
+		).toMatchObject({ ocr_languages: 'spa' });
+		expect(
+			await accepted({
+				tool: 'organize',
+				files_organize: '{"A":"cd29201ebe5257c95d9843.pdf"}',
+				options: 'A:1-2,A:3#90',
+			}),
+		).toMatchObject({
+			files_organize: '{"A":"cd29201ebe5257c95d9843.pdf"}',
+			options: 'A:1-2,A:3#90',
+		});
+	});
+});
+
+describe('review fixes: errors', () => {
+	it('scrubs a password even when it equals the tool name', async () => {
+		answer(() =>
+			json(
+				{
+					error: { type: 'ProcessingError', message: 'weak password: protect' },
+				},
+				400,
+			),
+		);
+		const error = (await failure(
+			api.tasks.process({
+				server: SERVER,
+				task: TASK,
+				tool: 'protect',
+				files: [{ server_filename: FILE, filename: 'document.pdf' }],
+				password: 'protect',
+			}),
+		)) as ApiError;
+		expect(error.message).toBe(
+			'iLovePDF 400: ProcessingError: weak password: [REDACTED]',
+		);
+		expect(JSON.stringify(error.body)).not.toContain('protect');
+	});
+
+	it('never keeps the HTTP reason phrase or contacts the caller did not send', async () => {
+		answer(
+			() =>
+				new Response('', {
+					status: 400,
+					statusText: 'Blocked for carol@example.com',
+				}),
+		);
+		const first = (await failure(
+			api.tasks.start({ tool: 'compress' }),
+		)) as ApiError;
+		expect(first.message).toBe('iLovePDF 400: Bad Request');
+		expect(first.statusText).toBe('Bad Request');
+		jest.restoreAllMocks();
+		answer(() =>
+			json(
+				{
+					error: {
+						type: 'SignatureError',
+						message: 'Signer dave@example.org (+34 666 666 666) already signed',
+					},
+				},
+				400,
+			),
+		);
+		const second = (await failure(
+			api.signatures.sendReminders({
+				token_requester: 'a8b3c2d1e0f9a8b7c6d5e4f3',
+			}),
+		)) as ApiError;
+		const text = `${second.message} ${JSON.stringify(second.body)}`;
+		expect(text).not.toContain('dave@example.org');
+		expect(text).not.toContain('666 666 666');
+		expect(second.message).toContain('iLovePDF 400: SignatureError: Signer');
+	});
+
+	it('keeps the file URL host out of a download failure', async () => {
+		const error = await failure(
+			api.files.upload({
+				server: SERVER,
+				task: TASK,
+				file: 'https://files.acme-customer.invalid/contract.pdf',
+			}),
+		);
+		expect(`${error.message} ${error.stack}`).not.toContain('acme-customer');
+	});
+
+	it('retries a 5xx on a read only, never on tasks.start', async () => {
+		const start = answer(() => json({ error: { message: 'busy' } }, 503));
+		await expect(api.tasks.start({ tool: 'compress' })).rejects.toThrow(
+			'iLovePDF 503',
+		);
+		expect(start).toHaveLength(1);
+		jest.restoreAllMocks();
+		const startInRegion = answer(() =>
+			json({ error: { message: 'busy' } }, 503),
+		);
+		await expect(
+			api.tasks.startInRegion({ tool: 'compress', region: 'eu' }),
+		).rejects.toThrow('iLovePDF 503');
+		expect(startInRegion).toHaveLength(1);
+		jest.restoreAllMocks();
+		const get = answer(() => json({ error: { message: 'busy' } }, 503));
+		await expect(api.tasks.get({ server: SERVER, task: TASK })).rejects.toThrow(
+			'iLovePDF 503',
+		);
+		expect(get.length).toBeGreaterThan(1);
+	}, 30_000);
+});
+
+describe('downloads and deletes', () => {
+	const PDF = new TextEncoder().encode('%PDF-1.7\n%audit\n');
+
+	it('returns the audit PDF and refuses a JSON body in its place', async () => {
+		const sent = answer(
+			() =>
+				new Response(PDF, {
+					status: 200,
+					headers: { 'content-type': 'application/pdf' },
+				}),
+		);
+		const file = (await api.signatures.downloadAudit({
+			server: SERVER,
+			token_requester: 'a8b3c2d1e0f9a8b7c6d5e4f3',
+		})) as { contentBase64?: string; contentType: string };
+		expect(Buffer.from(file.contentBase64 ?? '', 'base64').toString()).toBe(
+			'%PDF-1.7\n%audit\n',
+		);
+		expect(file.contentType).toBe('application/pdf');
+		expect(sent[0]?.url.href).toBe(
+			`https://${SERVER}/v1/signature/a8b3c2d1e0f9a8b7c6d5e4f3/download-audit`,
+		);
+		jest.restoreAllMocks();
+		answer(
+			() =>
+				new Response(JSON.stringify({ error: { message: 'not completed' } }), {
+					status: 200,
+					headers: { 'content-type': 'application/octet-stream' },
+				}),
+		);
+		await expect(
+			api.signatures.downloadAudit({
+				server: SERVER,
+				token_requester: 'a8b3c2d1e0f9a8b7c6d5e4f3',
+			}),
+		).rejects.toThrow();
+	});
+
+	it('downloads a task result from the task server', async () => {
+		const sent = answer(
+			() =>
+				new Response(PDF, {
+					status: 200,
+					headers: { 'content-type': 'application/pdf' },
+				}),
+		);
+		const file = (await api.tasks.download({ server: SERVER, task: TASK })) as {
+			byteLength: number;
+		};
+		expect(file.byteLength).toBe(PDF.byteLength);
+		expect(sent[0]?.method).toBe('GET');
+		expect(sent[0]?.url.href).toBe(`https://${SERVER}/v1/download/${TASK}`);
+	});
+
+	it('deletes a task and an uploaded file on the task server', async () => {
+		const sent = answer(() => json({}));
+		await api.tasks.delete({ server: SERVER, task: TASK });
+		await api.files.delete({
+			server: SERVER,
+			task: TASK,
+			server_filename: FILE,
+		});
+		expect(sent.map((call) => `${call.method} ${call.url.href}`)).toEqual([
+			`DELETE https://${SERVER}/v1/task/${TASK}`,
+			`DELETE https://${SERVER}/v1/upload/${TASK}/${FILE}`,
+		]);
+	});
+});
+
+describe('catalog', () => {
+	it('rates subscribing a webhook URL like unsubscribing it', () => {
+		expect(ilovepdfEndpointMeta['webhooks.subscribe'].riskLevel).toBe(
+			'destructive',
+		);
+	});
+
+	it('describes defaults and shapes as iLovePDF documents them', () => {
+		const list = ilovepdfEndpointMeta['signatures.list'].description;
+		expect(list).toContain('oldest first by default');
+		expect(list).toContain("sort_direction: 'desc'");
+		const connect = ilovepdfEndpointMeta['tasks.connect'].description;
+		expect(connect).toContain('map');
+		expect(connect).not.toContain('array of objects');
+		expect(ilovepdfEndpointMeta['tasks.start'].description).not.toContain(
+			'accepted values',
+		);
+		expect(ilovepdfEndpointMeta['files.upload'].description).toContain('50 MB');
 	});
 });

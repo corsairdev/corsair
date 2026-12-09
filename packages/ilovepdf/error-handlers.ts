@@ -14,7 +14,7 @@ function status(error: Error): number | undefined {
 	return error instanceof ApiError ? error.status : undefined;
 }
 
-/** Routes that only read, whatever their method (a search sent as POST). */
+/** Routes rated read, whatever their method: a GET that opens a task is not one. */
 const READ_ROUTES = new Set(
 	ilovepdfOperations
 		.filter(
@@ -25,11 +25,10 @@ const READ_ROUTES = new Set(
 		.map((operation) => `${operation.method} ${operation.path}`),
 );
 
+/** Rated read in the catalog; a GET that opens a task (tasks.start) is not a read. */
 function isRead(error: Error): boolean {
 	if (!(error instanceof ApiError)) return false;
-	const method = error.request?.method;
-	if (method === 'GET') return true;
-	return READ_ROUTES.has(`${method} ${error.request?.url}`);
+	return READ_ROUTES.has(`${error.request?.method} ${error.request?.url}`);
 }
 
 export const errorHandlers = {

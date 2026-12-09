@@ -108,10 +108,37 @@ export function fileFields(
 
 // `unknown` because the value is a validated file input of any accepted form.
 async function bytesOf(value: unknown, maxBytes = ILOVEPDF_UPLOAD_MAX_BYTES) {
-	return resolveFileInput(value as FileInput, {
-		maxBytes,
-		fallbackName: 'file',
-	});
+	try {
+		return await resolveFileInput(value as FileInput, {
+			maxBytes,
+			fallbackName: 'file',
+		});
+	} catch (error) {
+		throw withoutUrlHost(error, value);
+	}
+}
+
+/** The error with the file URL's host taken out of its message and stack. */
+// `unknown` because the value is a validated file input of any accepted form.
+export function withoutUrlHost(error: unknown, value: unknown): unknown {
+	const raw =
+		typeof value === 'string'
+			? value
+			: typeof value === 'object' && value !== null && 'url' in value
+				? value.url
+				: undefined;
+	if (!(error instanceof Error) || typeof raw !== 'string') return error;
+	let host: string;
+	try {
+		host = new URL(raw).hostname.replace(/^\[|\]$/g, '');
+	} catch {
+		return error;
+	}
+	if (host.length === 0) return error;
+	const scrub = (text: string) => text.split(host).join('the file URL host');
+	error.message = scrub(error.message);
+	if (error.stack) error.stack = scrub(error.stack);
+	return error;
 }
 
 /**
@@ -184,7 +211,9 @@ export function fileNameFor(id: string, contentType?: string | null): string {
 
 /**
  * The values of top-level fields with a fixed list of choices (`tool`,
- * `compression_level`). They are never caller data, so error bodies keep them.
+ * `compression_level`). They are never caller data, so error bodies keep them,
+ * unless another field sent the same text: a `password` of `protect` with the
+ * tool `protect` is still scrubbed.
  */
 // `unknown` because the input fields differ per operation; each was validated.
 export function fixedValuesOf(
@@ -201,6 +230,7 @@ export function fixedValuesOf(
 		return [];
 	}
 	const values: string[] = [];
+	const fixedFields = new Set<string>();
 	for (const [name, schema] of Object.entries(properties)) {
 		const value = (input as Record<string, unknown>)[name];
 		if (
@@ -211,9 +241,31 @@ export function fixedValuesOf(
 			continue;
 		}
 		const choices = (schema as { enum?: unknown }).enum;
-		if (Array.isArray(choices) && choices.includes(value)) values.push(value);
+		if (Array.isArray(choices) && choices.includes(value)) {
+			values.push(value);
+			fixedFields.add(name);
+		}
 	}
-	return values;
+	// Every string any other field sends, at any depth.
+	const elsewhere = new Set<string>();
+	// `unknown` because nested input values are any validated JSON.
+	const collect = (value: unknown, depth: number): void => {
+		if (typeof value === 'string') elsewhere.add(value);
+		else if (depth > 8 || typeof value !== 'object' || value === null) return;
+		else if (Array.isArray(value))
+			for (const item of value) collect(item, depth + 1);
+		else
+			for (const [key, item] of Object.entries(value)) {
+				elsewhere.add(key);
+				collect(item, depth + 1);
+			}
+	};
+	for (const [name, value] of Object.entries(
+		input as Record<string, unknown>,
+	)) {
+		if (!fixedFields.has(name)) collect(value, 0);
+	}
+	return values.filter((value) => !elsewhere.has(value));
 }
 
 /** Routes that want the project secret key in their JSON body (tasks.list). */
@@ -262,8 +314,21 @@ export function isUsableFile(
 	const head = new TextDecoder()
 		.decode(bytes.subarray(0, 1024))
 		.replace(/^[\s﻿]+/, '');
-	return !/^<(!doctype html|html)/i.test(head);
+	if (/^<(!doctype html|html)/i.test(head)) return false;
+	const documented = (operation.fileTypes ?? []).map((t) => t.toLowerCase());
+	if (documented.length > 0 && documented.every((t) => t in FILE_SIGNATURES)) {
+		return documented.some((t) => FILE_SIGNATURES[t]?.(bytes) === true);
+	}
+	return true;
 }
+
+/** Signatures of the file types a download route can document. */
+const FILE_SIGNATURES: Record<string, (bytes: Uint8Array) => boolean> = {
+	// A PDF header may follow a little junk; readers look in the first 1,024 bytes.
+	'application/pdf': (bytes) =>
+		new TextDecoder('latin1').decode(bytes.subarray(0, 1024)).includes('%PDF-'),
+	'application/zip': (bytes) => bytes[0] === 0x50 && bytes[1] === 0x4b,
+};
 
 // `unknown` because the value came from core's binary transport.
 function isBinaryResponse(value: unknown): value is BinaryResponse {

@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import { STATUS_CODES } from 'node:http';
 import { AuthMissingError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
@@ -301,6 +302,41 @@ export async function makeIlovepdfRequest(
 
 const REDACTED = '[REDACTED]';
 
+const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+/**
+ * International (`+34 666 666 666`, `+14155550100`), North American
+ * (`(415) 555-0100`) and bare digit (`34666666666`, how iLovePDF writes a
+ * signer's phone) numbers.
+ */
+const PHONE =
+	/\+\d[\d ().-]{5,18}\d|(?<![\w])\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?![\w])|(?<![\w.])\d{9,15}(?![\w.])/g;
+
+/**
+ * Emails and phone numbers in an error body are people's data even when this
+ * call did not send them (a signer of the request, a receiver's phone).
+ */
+// `unknown` because the error body is untrusted provider JSON.
+function scrubContacts(value: unknown, depth = 0): unknown {
+	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (typeof value === 'string') {
+		return value.replace(EMAIL, REDACTED).replace(PHONE, REDACTED);
+	}
+	if (Array.isArray(value)) {
+		return value.map((item) => scrubContacts(item, depth + 1));
+	}
+	if (typeof value === 'object' && value !== null) {
+		// `unknown` because each field is scrubbed by its own type.
+		const result: Record<string, unknown> = {};
+		for (const [key, inner] of Object.entries(value)) {
+			const name = scrubContacts(key, depth + 1) as string;
+			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
+				scrubContacts(inner, depth + 1);
+		}
+		return result;
+	}
+	return value;
+}
+
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
 
@@ -332,8 +368,10 @@ export function withoutRequestData(
 			(item) => !fixedValues.includes(item.text),
 		),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
-	const message = ilovepdfErrorMessage(error.status, error.statusText, body);
+	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
+	// The standard phrase for the status, never the one on the wire.
+	const label = STATUS_CODES[error.status] ?? 'request failed';
+	const message = ilovepdfErrorMessage(error.status, label, body);
 	return new ApiError(
 		{
 			...error.request,
@@ -347,7 +385,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText: label,
 			body,
 		},
 		message,

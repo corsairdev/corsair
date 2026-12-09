@@ -115,7 +115,14 @@ describe('every operation', () => {
 		async (id, operation) => {
 			const output = resolveSchema(operation.output);
 			if (operation.response === 'file') {
-				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
+				// %PDF- for a PDF-only route, a ZIP header for the rest.
+				reply(
+					200,
+					(operation.fileTypes ?? []).every((t) => t === 'application/pdf')
+						? new TextEncoder().encode('%PDF-1.7')
+						: new Uint8Array([80, 75, 3, 4]),
+					'application/octet-stream',
+				);
 			} else if (operation.response === 'empty') {
 				reply(204, undefined);
 			} else {

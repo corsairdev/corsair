@@ -455,27 +455,8 @@ export type IlovepdfOperationInputs = {
 			/** Password to open the file in case of having one. */
 			password?: string;
 		}>;
-		/** Optional PDF metadata information which can be inserted or modified. Type: `object<{[key: string]: string}>`. */
-		meta?: {
-			/** The title of the document. */
-			Title?: string;
-			/** The name of the person who created the document. */
-			Author?: string;
-			/** The subject of the document. */
-			Subject?: string;
-			/** Keywords associated with the document. */
-			Keywords?: string;
-			/** If the document was converted to PDF from another format, the name of the application that created the original document from which it was converted. */
-			Creator?: string;
-			/** If the document was converted to PDF from another format, the name of the application that converted it to PDF. */
-			Producer?: string;
-			/** The date and time the document was created, in human-readable form. */
-			CreationDate?: string;
-			/** The date and time the document was most recently modified, in human-readable form. */
-			ModDate?: string;
-			/** A name object indicating whether the document has been modified to include trapping information. Values `true`, `false` or `unknown`. */
-			Trapped?: 'true' | 'false' | 'unknown';
-		};
+		/** Optional PDF metadata information which can be inserted or modified. Type: `object<{[key: string]: string}>`. Keys iLovePDF names: `Title` (The title of the document); `Author` (The name of the person who created the document); `Subject` (The subject of the document); `Keywords` (Keywords… */
+		meta?: Record<string, string>;
 		/** Force process although some of the files are damaged or throw an error. If damaged/error files are equal to total files to process, this value does not take effect. On successful response, all files with errors will be listed as warnings. Values: `true`, `false`. */
 		ignore_errors?: boolean;
 		/** Force process although some of the files require a password. If files that require a password are equal to total files to process, this value does not take effect. Values: `true`, `false`. */
@@ -512,7 +493,7 @@ export type IlovepdfOperationInputs = {
 		/** OCR engine to use. - `standard`: every page is rendered as an image at `dpi`, optionally pre-processed (`auto_rotate`, `deskew`, `dewarp`, `color`) and recognized with the `ocr_languages`. 5 credits per page. - `advanced`: AI-based OCR engine. It uses `dpi`, `color`, `auto_rotate`, `deskew`,… */
 		ocr_mode?: 'standard' | 'advanced';
 		/** OCR languages to apply. A maximum of **3 languages** can be sent at the same time; more languages return a validation error. In `standard` mode, `eng` is always added to the selected languages. A single language can also be sent as a plain value (`ocr_languages=spa`). Used by `pdfocr`. */
-		ocr_languages?: Array<
+		ocr_languages?:
 			| 'eng'
 			| 'afr'
 			| 'amh'
@@ -634,7 +615,129 @@ export type IlovepdfOperationInputs = {
 			| 'vie'
 			| 'yid'
 			| 'yor'
-		>;
+			| Array<
+					| 'eng'
+					| 'afr'
+					| 'amh'
+					| 'ara'
+					| 'asm'
+					| 'aze'
+					| 'aze_cyrl'
+					| 'bel'
+					| 'ben'
+					| 'bod'
+					| 'bos'
+					| 'bre'
+					| 'bul'
+					| 'cat'
+					| 'ceb'
+					| 'ces'
+					| 'chi_sim'
+					| 'chi_tra'
+					| 'chr'
+					| 'cos'
+					| 'cym'
+					| 'dan'
+					| 'deu'
+					| 'deu_latf'
+					| 'dzo'
+					| 'ell'
+					| 'enm'
+					| 'epo'
+					| 'equ'
+					| 'est'
+					| 'eus'
+					| 'fao'
+					| 'fas'
+					| 'fil'
+					| 'fin'
+					| 'fra'
+					| 'frm'
+					| 'fry'
+					| 'gla'
+					| 'gle'
+					| 'glg'
+					| 'grc'
+					| 'guj'
+					| 'hat'
+					| 'heb'
+					| 'hin'
+					| 'hrv'
+					| 'hun'
+					| 'hye'
+					| 'iku'
+					| 'ind'
+					| 'isl'
+					| 'ita'
+					| 'ita_old'
+					| 'jav'
+					| 'jpn'
+					| 'kan'
+					| 'kat'
+					| 'kat_old'
+					| 'kaz'
+					| 'khm'
+					| 'kir'
+					| 'kmr'
+					| 'kor'
+					| 'kor_vert'
+					| 'lao'
+					| 'lat'
+					| 'lav'
+					| 'lit'
+					| 'ltz'
+					| 'mal'
+					| 'mar'
+					| 'mkd'
+					| 'mlt'
+					| 'mon'
+					| 'mri'
+					| 'msa'
+					| 'mya'
+					| 'nep'
+					| 'nld'
+					| 'nor'
+					| 'oci'
+					| 'ori'
+					| 'pan'
+					| 'pol'
+					| 'por'
+					| 'pus'
+					| 'que'
+					| 'ron'
+					| 'rus'
+					| 'san'
+					| 'sin'
+					| 'slk'
+					| 'slv'
+					| 'snd'
+					| 'spa'
+					| 'spa_old'
+					| 'sqi'
+					| 'srp'
+					| 'srp_latn'
+					| 'sun'
+					| 'swa'
+					| 'swe'
+					| 'syr'
+					| 'tam'
+					| 'tat'
+					| 'tel'
+					| 'tgk'
+					| 'tgl'
+					| 'tha'
+					| 'tir'
+					| 'ton'
+					| 'tur'
+					| 'uig'
+					| 'ukr'
+					| 'urd'
+					| 'uzb'
+					| 'uzb_cyrl'
+					| 'vie'
+					| 'yid'
+					| 'yor'
+			  >;
 		dpi?: number;
 		/** Color mode of the page images used for OCR. - `original`: keep the original colors. - `bn`: black and white. - `greyscale`: greyscale. In `standard` mode, any value other than `original` (as well as `deskew` or `dewarp`) enables a page image pre-processing step before recognition. Used by `pdfocr`. */
 		color?: 'original' | 'bn' | 'greyscale';
@@ -1237,9 +1340,9 @@ export type IlovepdfOperationInputs = {
 		/** - `layout`: the translated text is placed in the original document, keeping its layout. - `text`: only the translated text is returned, as a new plain PDF generated from the extracted text (images and links are not kept). Used by `translate`. */
 		translate_mode?: 'layout' | 'text';
 		/** Map of file identifiers to uploaded files: every key is an identifier of your choice (letters, digits, `_` and `-`; `blank` is reserved) and every value is the `server_filename` of a file of the task's `files`. A JSON-encoded string of the object is also accepted. Used by `organize`. */
-		files_organize?: Record<string, string>;
+		files_organize?: Record<string, string> | string;
 		/** Ordered list of the pages of the output PDF. A comma-separated string (e.g. `A:1-3,B:2#90`) is also accepted. Every item has the format `<identifier>:<pages>[#<rotation>]`: - `<identifier>`: a key of `files_organize`, or `blank` to insert a blank page. - `<pages>`: a single page (`3`) or a range… */
-		options?: Array<string>;
+		options?: Array<string> | string;
 		/** Choose the resize mode. Accepted values: - `pixels`: the resize will be set using pixels. - `percentage`: the resize will be set as a percentage of the original image. Used by `resizeimage`. */
 		resize_mode?: 'pixels' | 'percentage';
 		/** **Required if `resize_mode` is `pixels`.** The width in pixels of the resized image. Used by `resizeimage`. */
