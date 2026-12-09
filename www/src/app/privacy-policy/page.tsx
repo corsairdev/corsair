@@ -663,9 +663,10 @@ export default function PrivacyPolicyPage() {
 						author&apos;s display name and channel ID. Corsair does not keep
 						uploaded video files, caption text, or live chat messages. An
 						approval request keeps the details of the action it is waiting on,
-						such as the text of a reply to be posted. The storage and retention
-						rules earlier in this section say how long Corsair keeps all of
-						this.
+						such as the text of a reply to be posted. Corsair deletes a stored
+						YouTube record within 30 days of last fetching it, and an approval
+						request within 30 days of its creation, even while the connection
+						stays.
 					</p>
 					<p>
 						<strong className="font-medium text-[#1c1c1c]">
