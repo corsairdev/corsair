@@ -7,6 +7,7 @@ import {
 } from './client';
 import { wufooEndpointsNested } from './endpoints/catalog';
 import { wufooDefinitions, wufooOperations } from './endpoints/manifest';
+import { customerMapKeys } from './endpoints/openapi-schema';
 import type { WufooEntry } from './endpoints/operation-types';
 import {
 	entryForm,
@@ -620,5 +621,28 @@ describe('errors', () => {
 		expect(Object.keys(masked)).toHaveLength(20_000);
 		expect(masked['[REDACTED]#19999']).toBe(19_999);
 		expect(JSON.stringify(masked)).not.toContain(KEY);
+	});
+});
+
+describe('map keys (CodeRabbit 12-09)', () => {
+	it('collects the keys of a very wide map without spreading them as arguments', () => {
+		const schema = {
+			type: 'object',
+			properties: {
+				metadata: {
+					type: 'object',
+					additionalProperties: {
+						type: 'object',
+						additionalProperties: { type: 'string' },
+					},
+				},
+			},
+		};
+		const inner: Record<string, string> = {};
+		for (let i = 0; i < 200_000; i += 1) inner[`k${i}`] = 'v';
+		const keys = customerMapKeys(schema, { metadata: { outer: inner } });
+		expect(keys).toHaveLength(200_001);
+		expect(keys[0]).toBe('outer');
+		expect(keys[200_000]).toBe('k199999');
 	});
 });
