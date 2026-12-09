@@ -133,7 +133,11 @@ export function baseUrlOf(ctx: BlandaiCallContext): string {
 			'Bland baseUrl must be an https URL (plain http only for localhost)',
 		);
 	}
-	return configured.replace(/\/+$/, '');
+	// Trailing slashes are cut one by one: a `/\/+$/` replace rescans a long
+	// run of `/` from each of its slashes.
+	let end = configured.length;
+	while (end > 0 && configured[end - 1] === '/') end -= 1;
+	return configured.slice(0, end);
 }
 
 /**

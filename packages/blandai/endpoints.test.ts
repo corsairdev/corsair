@@ -258,6 +258,12 @@ describe('requests', () => {
 		expect(
 			baseUrlOf({ key: KEY, options: { baseUrl: 'http://localhost:8283/' } }),
 		).toBe('http://localhost:8283');
+		expect(
+			baseUrlOf({
+				key: KEY,
+				options: { baseUrl: 'https://egress-proxy.acme-support.dev/v1///' },
+			}),
+		).toBe('https://egress-proxy.acme-support.dev/v1');
 	});
 
 	it('rejects bad input before sending anything', async () => {
