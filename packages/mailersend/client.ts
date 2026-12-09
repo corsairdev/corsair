@@ -733,19 +733,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 		}
 	};
-	if (
-		typeof request.body === 'string' &&
-		request.mediaType === 'application/x-www-form-urlencoded'
-	) {
-		for (const [key, value] of new URLSearchParams(request.body)) {
-			const secret = SECRET_KEY.test(key);
-			visit(value, 1, secret);
-			// A list is sent as one comma-separated value.
-			if (value.includes(',')) visit(value.split(','), 1, secret);
-		}
-	} else {
-		visit(request.body, 0, false);
-	}
+	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	// A list sent in the query goes as one comma-separated value.
 	for (const value of Object.values(request.query ?? {})) {

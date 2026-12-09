@@ -15,10 +15,10 @@ pnpm add @corsair-dev/mailersend
 | `account.get` | `mailersend.api.account.get` | `read` | Retrieve the account behind your API token. |
 | `activity.get` | `mailersend.api.activity.get` | `read` | Retrieve a single activity. Returns the record: `id`, `created_at`, `updated_at`, `type`, `email`. |
 | `activity.list` | `mailersend.api.activity.list` | `read` | With this endpoint, you can retrieve every single data point of the activity that happened for a specific domain. Obtain a list of activities. Only activity that is still stored is returned. How long activity is stored depends on the data retention the account had when the email was sent. |
-| `analytics.byDate` | `mailersend.api.analytics.byDate` | `read` | Retrieve data grouped by date, based on activity. |
-| `analytics.opensByCountry` | `mailersend.api.analytics.opensByCountry` | `read` | Retrieve data grouped by country, based on activity. |
-| `analytics.opensByReadingEnvironment` | `mailersend.api.analytics.opensByReadingEnvironment` | `read` | Retrieve data grouped by the reading environment (webmail, mobile, desktop), based on activity. |
-| `analytics.opensByUserAgent` | `mailersend.api.analytics.opensByUserAgent` | `read` | Retrieve data grouped by user-agent name (browser and operating system), based on activity. |
+| `analytics.getByDate` | `mailersend.api.analytics.getByDate` | `read` | Retrieve data grouped by date, based on activity. |
+| `analytics.getOpensByCountry` | `mailersend.api.analytics.getOpensByCountry` | `read` | Retrieve data grouped by country, based on activity. |
+| `analytics.getOpensByReadingEnvironment` | `mailersend.api.analytics.getOpensByReadingEnvironment` | `read` | Retrieve data grouped by the reading environment (webmail, mobile, desktop), based on activity. |
+| `analytics.getOpensByUserAgent` | `mailersend.api.analytics.getOpensByUserAgent` | `read` | Retrieve data grouped by user-agent name (browser and operating system), based on activity. |
 | `apiQuota.get` | `mailersend.api.apiQuota.get` | `read` | The `/v1/api-quota` endpoint reports how many requests you have remaining and when your limit resets. Requests to this endpoint do not count toward your quota. |
 | `blocklistMonitors.create` | `mailersend.api.blocklistMonitors.create` | `destructive` | Create a new blocklist monitor. Requires `address` in the body; returns the record: `id`, `name`, `address`, `type`, `in_progress`, `notify` and more. |
 | `blocklistMonitors.delete` | `mailersend.api.blocklistMonitors.delete` | `destructive` | Delete a blocklist monitor. Answers 204 with no body. |
@@ -107,20 +107,25 @@ pnpm add @corsair-dev/mailersend
 | `smtpUsers.get` | `mailersend.api.smtpUsers.get` | `read` | Retrieve a single account SMTP user. Returns the record: `id`, `name`, `username`, `enabled`, `accessed_at`, `server` and more. |
 | `smtpUsers.list` | `mailersend.api.smtpUsers.list` | `read` | Retrieve information about account SMTP users. |
 | `smtpUsers.update` | `mailersend.api.smtpUsers.update` | `destructive` | Update the information of an existing SMTP user. Takes `name`, `enabled` in the body; returns the record: `id`, `name`, `username`, `enabled`, `accessed_at`, `server` and more. |
-| `suppressions.addBlocklist` | `mailersend.api.suppressions.addBlocklist` | `destructive` | Add a recipient to a blocklist. Takes `domain_id`, `recipients`, `patterns` in the body; returns a list of items (`id`, `type`, `pattern`, `created_at`, `updated_at`). |
-| `suppressions.addHardBounces` | `mailersend.api.suppressions.addHardBounces` | `destructive` | Add a hard bounce for one or more recipients. |
-| `suppressions.addSpamComplaints` | `mailersend.api.suppressions.addSpamComplaints` | `destructive` | Add a spam complaint for one or more recipients. |
-| `suppressions.addUnsubscribes` | `mailersend.api.suppressions.addUnsubscribes` | `destructive` | Set one or more recipients as unsubscribed. |
-| `suppressions.deleteBlocklist` | `mailersend.api.suppressions.deleteBlocklist` | `destructive` | Delete one or more blocklist entries. |
-| `suppressions.deleteHardBounces` | `mailersend.api.suppressions.deleteHardBounces` | `destructive` | Delete one or more hard bounces from recipients by passing the hard bounces IDs. |
-| `suppressions.deleteOnHoldList` | `mailersend.api.suppressions.deleteOnHoldList` | `destructive` | Delete one or more recipient entries from on hold list by passing the on hold list IDs. |
-| `suppressions.deleteSpamComplaints` | `mailersend.api.suppressions.deleteSpamComplaints` | `destructive` | Delete one or more spam complaints from recipients by providing the spam complaint IDs. |
-| `suppressions.deleteUnsubscribes` | `mailersend.api.suppressions.deleteUnsubscribes` | `destructive` | Delete one or more unsubscribe entries from recipients by passing the unsubscribe IDs. |
-| `suppressions.listBlocklist` | `mailersend.api.suppressions.listBlocklist` | `read` | Retrieve the recipients in a blocklist of an account or domain by passing the blocklist ID. |
-| `suppressions.listHardBounces` | `mailersend.api.suppressions.listHardBounces` | `read` | Retrieve the hard bounced recipients of an account or domain by passing its ID. |
-| `suppressions.listOnHoldList` | `mailersend.api.suppressions.listOnHoldList` | `read` | Retrieve on hold recipients for an account or domain by passing its ID. |
-| `suppressions.listSpamComplaints` | `mailersend.api.suppressions.listSpamComplaints` | `read` | Retrieve the recipients who have made a spam complaint for an account or domain by passing its ID. |
-| `suppressions.listUnsubscribes` | `mailersend.api.suppressions.listUnsubscribes` | `read` | Retrieve the unsubscribed recipients for an account or domain by passing its ID. |
+| `suppressions.blocklist.add` | `mailersend.api.suppressions.blocklist.add` | `destructive` | Add a recipient to a blocklist. Takes `domain_id`, `recipients`, `patterns` in the body; returns a list of items (`id`, `type`, `pattern`, `created_at`, `updated_at`). |
+| `suppressions.blocklist.deleteAll` | `mailersend.api.suppressions.blocklist.deleteAll` | `destructive` | Delete every entry in the blocklist (the account's, or one domain's with `domain_id`). MailerSend then sends to those recipients again, and nothing restores the list. |
+| `suppressions.blocklist.deleteMany` | `mailersend.api.suppressions.blocklist.deleteMany` | `destructive` | Delete blocklist entries by id from the blocklist (the account's, or one domain's with `domain_id`). suppressions.blocklist.add puts an entry back. |
+| `suppressions.blocklist.list` | `mailersend.api.suppressions.blocklist.list` | `read` | Retrieve the recipients in a blocklist of an account or domain by passing the blocklist ID. |
+| `suppressions.hardBounces.add` | `mailersend.api.suppressions.hardBounces.add` | `destructive` | Add a hard bounce for one or more recipients. |
+| `suppressions.hardBounces.deleteAll` | `mailersend.api.suppressions.hardBounces.deleteAll` | `destructive` | Delete every entry in the hard bounce list (the account's, or one domain's with `domain_id`). MailerSend then sends to those recipients again, and nothing restores the list. |
+| `suppressions.hardBounces.deleteMany` | `mailersend.api.suppressions.hardBounces.deleteMany` | `destructive` | Delete hard bounces by id from the hard bounce list (the account's, or one domain's with `domain_id`). suppressions.hardBounces.add puts an entry back. |
+| `suppressions.hardBounces.list` | `mailersend.api.suppressions.hardBounces.list` | `read` | Retrieve the hard bounced recipients of an account or domain by passing its ID. |
+| `suppressions.onHoldList.deleteAll` | `mailersend.api.suppressions.onHoldList.deleteAll` | `destructive` | Delete every entry in the on-hold list (the account's, or one domain's with `domain_id`). MailerSend then sends to those recipients again, and nothing restores the list. |
+| `suppressions.onHoldList.deleteMany` | `mailersend.api.suppressions.onHoldList.deleteMany` | `destructive` | Delete on-hold recipients by id from the on-hold list (the account's, or one domain's with `domain_id`). |
+| `suppressions.onHoldList.list` | `mailersend.api.suppressions.onHoldList.list` | `read` | Retrieve on hold recipients for an account or domain by passing its ID. |
+| `suppressions.spamComplaints.add` | `mailersend.api.suppressions.spamComplaints.add` | `destructive` | Add a spam complaint for one or more recipients. |
+| `suppressions.spamComplaints.deleteAll` | `mailersend.api.suppressions.spamComplaints.deleteAll` | `destructive` | Delete every entry in the spam complaint list (the account's, or one domain's with `domain_id`). MailerSend then sends to those recipients again, and nothing restores the list. |
+| `suppressions.spamComplaints.deleteMany` | `mailersend.api.suppressions.spamComplaints.deleteMany` | `destructive` | Delete spam complaints by id from the spam complaint list (the account's, or one domain's with `domain_id`). suppressions.spamComplaints.add puts an entry back. |
+| `suppressions.spamComplaints.list` | `mailersend.api.suppressions.spamComplaints.list` | `read` | Retrieve the recipients who have made a spam complaint for an account or domain by passing its ID. |
+| `suppressions.unsubscribes.add` | `mailersend.api.suppressions.unsubscribes.add` | `destructive` | Set one or more recipients as unsubscribed. |
+| `suppressions.unsubscribes.deleteAll` | `mailersend.api.suppressions.unsubscribes.deleteAll` | `destructive` | Delete every entry in the unsubscribe list (the account's, or one domain's with `domain_id`). MailerSend then sends to those recipients again, and nothing restores the list. |
+| `suppressions.unsubscribes.deleteMany` | `mailersend.api.suppressions.unsubscribes.deleteMany` | `destructive` | Delete unsubscribes by id from the unsubscribe list (the account's, or one domain's with `domain_id`). suppressions.unsubscribes.add puts an entry back. |
+| `suppressions.unsubscribes.list` | `mailersend.api.suppressions.unsubscribes.list` | `read` | Retrieve the unsubscribed recipients for an account or domain by passing its ID. |
 | `templates.create` | `mailersend.api.templates.create` | `write` | Create a new template. Requires `html`, `text` in the body; returns the record: `id`, `name`, `description`, `type`, `image_path`, `variables` and more. |
 | `templates.delete` | `mailersend.api.templates.delete` | `destructive` | Delete a template. Answers 200 with no body. |
 | `templates.get` | `mailersend.api.templates.get` | `read` | Retrieve the information of a single template, its category, domain, and stats. |
@@ -130,7 +135,7 @@ pnpm add @corsair-dev/mailersend
 | `tokens.delete` | `mailersend.api.tokens.delete` | `destructive` | Delete an API token. Answers 200 with no body. |
 | `tokens.get` | `mailersend.api.tokens.get` | `read` | View API token. Returns the record: `id`, `name`, `status`, `created_at`, `scopes`, `domain`. |
 | `tokens.list` | `mailersend.api.tokens.list` | `read` | List API token. Returns a list of items (`id`, `name`, `status`, `created_at`, `scopes`, `domain`) with `links` and `meta` for paging. |
-| `tokens.rename` | `mailersend.api.tokens.rename` | `write` | Change an API token name. Takes `name`, `status` in the body; returns the record: `id`, `name`, `status`, `created_at`, `scopes`, `domain`. |
+| `tokens.rename` | `mailersend.api.tokens.rename` | `write` | Change an API token's name. Requires `name` in the body; returns the record: `id`, `name`, `status`, `created_at`, `scopes`, `domain`. Pausing or resuming the token is tokens.updateStatus. |
 | `tokens.updateStatus` | `mailersend.api.tokens.updateStatus` | `destructive` | Update an API token. Takes `name`, `status` in the body; returns the record: `id`, `name`, `status`, `created_at`, `scopes`, `domain`. |
 | `users.create` | `mailersend.api.users.create` | `destructive` | Add a new user to your account. |
 | `users.delete` | `mailersend.api.users.delete` | `destructive` | Delete a user from account. Answers 204 with no body. |

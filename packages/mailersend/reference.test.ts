@@ -129,7 +129,7 @@ describe('MailerSend requests', () => {
 		await expect(
 			api().sms.send({
 				from: '+18332647501',
-				to: ['+12345678900'],
+				to: ['+12025550123'],
 				text: 'This is just a friendly hello',
 			}),
 		).resolves.toEqual({
@@ -140,7 +140,7 @@ describe('MailerSend requests', () => {
 		expect(calls[0]?.url).toBe('https://api.mailersend.com/v1/sms');
 		expect(JSON.parse(calls[0]?.body ?? '{}')).toEqual({
 			from: '+18332647501',
-			to: ['+12345678900'],
+			to: ['+12025550123'],
 			text: 'This is just a friendly hello',
 		});
 	});
@@ -236,6 +236,125 @@ describe('MailerSend requests', () => {
 		expect(url.searchParams.getAll('status[]')).toEqual(['queued', 'sent']);
 		expect(url.searchParams.get('domain_id')).toBe('yv69oxl5kl785kw2');
 		expect(url.searchParams.get('date_from')).toBe('1443651141');
+	});
+
+	it('asks for page 2 with page and limit and returns that page', async () => {
+		const calls = record(() =>
+			Response.json({
+				data: [{ id: 'jy7zpl9xw5l5vx6k', name: 'example.com' }],
+				links: {
+					first: 'https://api.mailersend.com/v1/domains?page=1',
+					last: null,
+					prev: 'https://api.mailersend.com/v1/domains?page=1',
+					next: null,
+				},
+				meta: {
+					current_page: 2,
+					from: 26,
+					path: 'https://api.mailersend.com/v1/domains',
+					per_page: 25,
+					to: 26,
+				},
+			}),
+		);
+		const page = await api().domains.list({ page: 2, limit: 25 });
+		const url = new URL(calls[0]?.url ?? '');
+		expect(url.origin + url.pathname).toBe(
+			'https://api.mailersend.com/v1/domains',
+		);
+		expect(url.searchParams.get('page')).toBe('2');
+		expect(url.searchParams.get('limit')).toBe('25');
+		expect(page).toMatchObject({
+			data: [{ id: 'jy7zpl9xw5l5vx6k' }],
+			meta: { current_page: 2, per_page: 25 },
+		});
+	});
+
+	it('deletes blocklist entries by id with the docs example body', async () => {
+		const calls = record(() => Response.json([]));
+		await api().suppressions.blocklist.deleteMany({
+			ids: ['60f198790542d97fb66dfe52', '60f198790542d97fb66dfe53'],
+		});
+		expect(calls).toHaveLength(1);
+		expect(calls[0]?.method).toBe('DELETE');
+		expect(calls[0]?.url).toBe(
+			'https://api.mailersend.com/v1/suppressions/blocklist',
+		);
+		expect(JSON.parse(calls[0]?.body ?? '{}')).toEqual({
+			ids: ['60f198790542d97fb66dfe52', '60f198790542d97fb66dfe53'],
+		});
+		// `all` belongs to deleteAll: deleteMany refuses it before sending.
+		const refused = await failure(
+			api().suppressions.blocklist.deleteMany({
+				ids: ['60f198790542d97fb66dfe52'],
+				all: true,
+			} as unknown as { ids: string[] }),
+		);
+		expect(refused).toBeInstanceOf(Error);
+		expect(calls).toHaveLength(1);
+	});
+
+	it('clears a whole suppression list only with all: true', async () => {
+		const calls = record(() => Response.json([]));
+		await api().suppressions.hardBounces.deleteAll({
+			domain_id: 'yv69oxl5kl785kw2',
+			all: true,
+		});
+		expect(calls[0]?.method).toBe('DELETE');
+		expect(calls[0]?.url).toBe(
+			'https://api.mailersend.com/v1/suppressions/hard-bounces',
+		);
+		expect(JSON.parse(calls[0]?.body ?? '{}')).toEqual({
+			domain_id: 'yv69oxl5kl785kw2',
+			all: true,
+		});
+		const refused = await failure(
+			api().suppressions.hardBounces.deleteAll({
+				all: false,
+			} as unknown as { all: true }),
+		);
+		expect(refused).toBeInstanceOf(Error);
+		expect(calls).toHaveLength(1);
+	});
+
+	it('deletes a domain: DELETE with no body, and a 204 with none back', async () => {
+		const calls = record(() => new Response(null, { status: 204 }));
+		await api().domains.delete({ domain_id: 'jy7zpl9xw5l5vx6k' });
+		expect(calls).toHaveLength(1);
+		expect(calls[0]?.method).toBe('DELETE');
+		expect(calls[0]?.url).toBe(
+			'https://api.mailersend.com/v1/domains/jy7zpl9xw5l5vx6k',
+		);
+		expect(calls[0]?.body).toBeUndefined();
+	});
+
+	it('renames a token without touching its status', async () => {
+		const calls = record(() =>
+			Response.json({
+				data: {
+					id: '4243a8ace27a2fd3e3a6c3e7ac',
+					name: 'New token name',
+					status: 'unpause',
+				},
+			}),
+		);
+		await api().tokens.rename({
+			token_id: '4243a8ace27a2fd3e3a6c3e7ac',
+			name: 'New token name',
+		});
+		expect(calls[0]?.method).toBe('PUT');
+		expect(JSON.parse(calls[0]?.body ?? '{}')).toEqual({
+			name: 'New token name',
+		});
+		const refused = await failure(
+			api().tokens.rename({
+				token_id: '4243a8ace27a2fd3e3a6c3e7ac',
+				name: 'New token name',
+				status: 'pause',
+			} as unknown as { token_id: string; name: string }),
+		);
+		expect(refused).toBeInstanceOf(Error);
+		expect(calls).toHaveLength(1);
 	});
 });
 
@@ -602,20 +721,57 @@ describe('MailerSend risk levels', () => {
 		// A new token, or a revived one, can act for the account.
 		['tokens.create', 'destructive'],
 		['tokens.updateStatus', 'destructive'],
+		// Only renames: pausing is tokens.updateStatus.
+		['tokens.rename', 'write'],
 		// Removing an unsubscribe lets email reach someone who opted out; an
 		// SMS recipient set back to active does the same for SMS.
-		['suppressions.deleteUnsubscribes', 'destructive'],
+		['suppressions.unsubscribes.deleteMany', 'destructive'],
+		['suppressions.unsubscribes.deleteAll', 'destructive'],
 		['smsRecipients.update', 'destructive'],
 		// Pausing or resuming a number or domain stops or restarts its sending.
 		['smsNumbers.update', 'destructive'],
 		['domains.updateSettings', 'destructive'],
-		['suppressions.addBlocklist', 'destructive'],
+		['suppressions.blocklist.add', 'destructive'],
 	])('%s is %s', (path, risk) => {
 		const meta = mailersend().endpointMeta as unknown as Record<
 			string,
 			{ riskLevel: string }
 		>;
 		expect(meta[path]?.riskLevel).toBe(risk);
+	});
+});
+
+describe('MailerSend irreversible operations', () => {
+	it.each([
+		// A send, spent credits, or a record gone for good.
+		['emails.send', true],
+		['sms.send', true],
+		['invites.resend', true],
+		['emailVerification.verifyList', true],
+		['emailVerification.createList', true],
+		['domains.delete', true],
+		['tokens.delete', true],
+		['suppressions.blocklist.deleteAll', true],
+		// The on-hold list has no add route to put an entry back.
+		['suppressions.onHoldList.deleteMany', true],
+		// Undone by another operation: a create by its delete, an add by
+		// deleteMany, a pause by unpause, a removed favourite by addFavoriteIp.
+		['suppressions.blocklist.deleteMany', false],
+		['suppressions.blocklist.add', false],
+		['tokens.create', false],
+		['tokens.updateStatus', false],
+		['smsNumbers.update', false],
+		['domains.updateSettings', false],
+		['dmarcMonitors.removeFavoriteIp', false],
+		['webhooks.create', false],
+		['users.create', false],
+	])('%s irreversible: %s', (path, irreversible) => {
+		const meta = mailersend().endpointMeta as unknown as Record<
+			string,
+			{ riskLevel: string; irreversible?: boolean }
+		>;
+		expect(meta[path]?.riskLevel).toBe('destructive');
+		expect(meta[path]?.irreversible ?? false).toBe(irreversible);
 	});
 });
 

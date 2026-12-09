@@ -12,7 +12,7 @@ import {
 import { MAILERSEND_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = mailersendOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 142;
+const OPERATION_COUNT = 147;
 
 describe('mailersend-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -22,14 +22,16 @@ describe('mailersend-manifest.json', () => {
 		).toEqual([]);
 	});
 
-	it(`has ${OPERATION_COUNT} operations, one per id and route`, () => {
+	// Each suppression list's DELETE route is two operations: deleteMany takes
+	// `ids`, deleteAll takes `all: true`.
+	it(`has ${OPERATION_COUNT} operations, one per id, on ${OPERATION_COUNT - 5} routes`, () => {
 		expect(ids).toHaveLength(OPERATION_COUNT);
 		expect(new Set(ids).size).toBe(OPERATION_COUNT);
 		expect([...MAILERSEND_OPERATION_IDS].sort()).toEqual([...ids].sort());
 		const routes = new Set(
 			mailersendOperations.map((o) => `${o.method} ${o.path}`),
 		);
-		expect(routes.size).toBe(OPERATION_COUNT);
+		expect(routes.size).toBe(OPERATION_COUNT - 5);
 	});
 
 	it('resolves every schema reference', () => {

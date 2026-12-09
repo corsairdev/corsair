@@ -1,4 +1,4 @@
-// Generated with endpoints/operation-types.ts from MailerSend's OpenAPI spec:
+// Generated with endpoints/operation-types.ts from an OpenAPI document built from MailerSend's API reference:
 // one entry per operation in mailersend-manifest.json. Risk levels follow
 // .github/PLUGIN_PR_RULES.md (R8).
 import type {
@@ -17,10 +17,10 @@ export const mailersendEndpointsNested = {
 		list: op('activity.list'),
 	},
 	analytics: {
-		byDate: op('analytics.byDate'),
-		opensByCountry: op('analytics.opensByCountry'),
-		opensByReadingEnvironment: op('analytics.opensByReadingEnvironment'),
-		opensByUserAgent: op('analytics.opensByUserAgent'),
+		getByDate: op('analytics.getByDate'),
+		getOpensByCountry: op('analytics.getOpensByCountry'),
+		getOpensByReadingEnvironment: op('analytics.getOpensByReadingEnvironment'),
+		getOpensByUserAgent: op('analytics.getOpensByUserAgent'),
 	},
 	apiQuota: {
 		get: op('apiQuota.get'),
@@ -153,20 +153,35 @@ export const mailersendEndpointsNested = {
 		update: op('smtpUsers.update'),
 	},
 	suppressions: {
-		addBlocklist: op('suppressions.addBlocklist'),
-		addHardBounces: op('suppressions.addHardBounces'),
-		addSpamComplaints: op('suppressions.addSpamComplaints'),
-		addUnsubscribes: op('suppressions.addUnsubscribes'),
-		deleteBlocklist: op('suppressions.deleteBlocklist'),
-		deleteHardBounces: op('suppressions.deleteHardBounces'),
-		deleteOnHoldList: op('suppressions.deleteOnHoldList'),
-		deleteSpamComplaints: op('suppressions.deleteSpamComplaints'),
-		deleteUnsubscribes: op('suppressions.deleteUnsubscribes'),
-		listBlocklist: op('suppressions.listBlocklist'),
-		listHardBounces: op('suppressions.listHardBounces'),
-		listOnHoldList: op('suppressions.listOnHoldList'),
-		listSpamComplaints: op('suppressions.listSpamComplaints'),
-		listUnsubscribes: op('suppressions.listUnsubscribes'),
+		blocklist: {
+			add: op('suppressions.blocklist.add'),
+			deleteAll: op('suppressions.blocklist.deleteAll'),
+			deleteMany: op('suppressions.blocklist.deleteMany'),
+			list: op('suppressions.blocklist.list'),
+		},
+		hardBounces: {
+			add: op('suppressions.hardBounces.add'),
+			deleteAll: op('suppressions.hardBounces.deleteAll'),
+			deleteMany: op('suppressions.hardBounces.deleteMany'),
+			list: op('suppressions.hardBounces.list'),
+		},
+		onHoldList: {
+			deleteAll: op('suppressions.onHoldList.deleteAll'),
+			deleteMany: op('suppressions.onHoldList.deleteMany'),
+			list: op('suppressions.onHoldList.list'),
+		},
+		spamComplaints: {
+			add: op('suppressions.spamComplaints.add'),
+			deleteAll: op('suppressions.spamComplaints.deleteAll'),
+			deleteMany: op('suppressions.spamComplaints.deleteMany'),
+			list: op('suppressions.spamComplaints.list'),
+		},
+		unsubscribes: {
+			add: op('suppressions.unsubscribes.add'),
+			deleteAll: op('suppressions.unsubscribes.deleteAll'),
+			deleteMany: op('suppressions.unsubscribes.deleteMany'),
+			list: op('suppressions.unsubscribes.list'),
+		},
 	},
 	templates: {
 		create: op('templates.create'),
@@ -217,13 +232,15 @@ export const mailersendEndpointSchemas = {
 	'account.get': mailersendSchemaEntry('account.get'),
 	'activity.get': mailersendSchemaEntry('activity.get'),
 	'activity.list': mailersendSchemaEntry('activity.list'),
-	'analytics.byDate': mailersendSchemaEntry('analytics.byDate'),
-	'analytics.opensByCountry': mailersendSchemaEntry('analytics.opensByCountry'),
-	'analytics.opensByReadingEnvironment': mailersendSchemaEntry(
-		'analytics.opensByReadingEnvironment',
+	'analytics.getByDate': mailersendSchemaEntry('analytics.getByDate'),
+	'analytics.getOpensByCountry': mailersendSchemaEntry(
+		'analytics.getOpensByCountry',
 	),
-	'analytics.opensByUserAgent': mailersendSchemaEntry(
-		'analytics.opensByUserAgent',
+	'analytics.getOpensByReadingEnvironment': mailersendSchemaEntry(
+		'analytics.getOpensByReadingEnvironment',
+	),
+	'analytics.getOpensByUserAgent': mailersendSchemaEntry(
+		'analytics.getOpensByUserAgent',
 	),
 	'apiQuota.get': mailersendSchemaEntry('apiQuota.get'),
 	'blocklistMonitors.create': mailersendSchemaEntry('blocklistMonitors.create'),
@@ -345,47 +362,62 @@ export const mailersendEndpointSchemas = {
 	'smtpUsers.get': mailersendSchemaEntry('smtpUsers.get'),
 	'smtpUsers.list': mailersendSchemaEntry('smtpUsers.list'),
 	'smtpUsers.update': mailersendSchemaEntry('smtpUsers.update'),
-	'suppressions.addBlocklist': mailersendSchemaEntry(
-		'suppressions.addBlocklist',
+	'suppressions.blocklist.add': mailersendSchemaEntry(
+		'suppressions.blocklist.add',
 	),
-	'suppressions.addHardBounces': mailersendSchemaEntry(
-		'suppressions.addHardBounces',
+	'suppressions.blocklist.deleteAll': mailersendSchemaEntry(
+		'suppressions.blocklist.deleteAll',
 	),
-	'suppressions.addSpamComplaints': mailersendSchemaEntry(
-		'suppressions.addSpamComplaints',
+	'suppressions.blocklist.deleteMany': mailersendSchemaEntry(
+		'suppressions.blocklist.deleteMany',
 	),
-	'suppressions.addUnsubscribes': mailersendSchemaEntry(
-		'suppressions.addUnsubscribes',
+	'suppressions.blocklist.list': mailersendSchemaEntry(
+		'suppressions.blocklist.list',
 	),
-	'suppressions.deleteBlocklist': mailersendSchemaEntry(
-		'suppressions.deleteBlocklist',
+	'suppressions.hardBounces.add': mailersendSchemaEntry(
+		'suppressions.hardBounces.add',
 	),
-	'suppressions.deleteHardBounces': mailersendSchemaEntry(
-		'suppressions.deleteHardBounces',
+	'suppressions.hardBounces.deleteAll': mailersendSchemaEntry(
+		'suppressions.hardBounces.deleteAll',
 	),
-	'suppressions.deleteOnHoldList': mailersendSchemaEntry(
-		'suppressions.deleteOnHoldList',
+	'suppressions.hardBounces.deleteMany': mailersendSchemaEntry(
+		'suppressions.hardBounces.deleteMany',
 	),
-	'suppressions.deleteSpamComplaints': mailersendSchemaEntry(
-		'suppressions.deleteSpamComplaints',
+	'suppressions.hardBounces.list': mailersendSchemaEntry(
+		'suppressions.hardBounces.list',
 	),
-	'suppressions.deleteUnsubscribes': mailersendSchemaEntry(
-		'suppressions.deleteUnsubscribes',
+	'suppressions.onHoldList.deleteAll': mailersendSchemaEntry(
+		'suppressions.onHoldList.deleteAll',
 	),
-	'suppressions.listBlocklist': mailersendSchemaEntry(
-		'suppressions.listBlocklist',
+	'suppressions.onHoldList.deleteMany': mailersendSchemaEntry(
+		'suppressions.onHoldList.deleteMany',
 	),
-	'suppressions.listHardBounces': mailersendSchemaEntry(
-		'suppressions.listHardBounces',
+	'suppressions.onHoldList.list': mailersendSchemaEntry(
+		'suppressions.onHoldList.list',
 	),
-	'suppressions.listOnHoldList': mailersendSchemaEntry(
-		'suppressions.listOnHoldList',
+	'suppressions.spamComplaints.add': mailersendSchemaEntry(
+		'suppressions.spamComplaints.add',
 	),
-	'suppressions.listSpamComplaints': mailersendSchemaEntry(
-		'suppressions.listSpamComplaints',
+	'suppressions.spamComplaints.deleteAll': mailersendSchemaEntry(
+		'suppressions.spamComplaints.deleteAll',
 	),
-	'suppressions.listUnsubscribes': mailersendSchemaEntry(
-		'suppressions.listUnsubscribes',
+	'suppressions.spamComplaints.deleteMany': mailersendSchemaEntry(
+		'suppressions.spamComplaints.deleteMany',
+	),
+	'suppressions.spamComplaints.list': mailersendSchemaEntry(
+		'suppressions.spamComplaints.list',
+	),
+	'suppressions.unsubscribes.add': mailersendSchemaEntry(
+		'suppressions.unsubscribes.add',
+	),
+	'suppressions.unsubscribes.deleteAll': mailersendSchemaEntry(
+		'suppressions.unsubscribes.deleteAll',
+	),
+	'suppressions.unsubscribes.deleteMany': mailersendSchemaEntry(
+		'suppressions.unsubscribes.deleteMany',
+	),
+	'suppressions.unsubscribes.list': mailersendSchemaEntry(
+		'suppressions.unsubscribes.list',
 	),
 	'templates.create': mailersendSchemaEntry('templates.create'),
 	'templates.delete': mailersendSchemaEntry('templates.delete'),
@@ -441,20 +473,20 @@ export const mailersendEndpointMeta = {
 		description:
 			'With this endpoint, you can retrieve every single data point of the activity that happened for a specific domain. Obtain a list of activities. Only activity that is still stored is returned. How long activity is stored depends on the data retention the account had when the email was sent.',
 	},
-	'analytics.byDate': {
+	'analytics.getByDate': {
 		riskLevel: 'read',
 		description: 'Retrieve data grouped by date, based on activity.',
 	},
-	'analytics.opensByCountry': {
+	'analytics.getOpensByCountry': {
 		riskLevel: 'read',
 		description: 'Retrieve data grouped by country, based on activity.',
 	},
-	'analytics.opensByReadingEnvironment': {
+	'analytics.getOpensByReadingEnvironment': {
 		riskLevel: 'read',
 		description:
 			'Retrieve data grouped by the reading environment (webmail, mobile, desktop), based on activity.',
 	},
-	'analytics.opensByUserAgent': {
+	'analytics.getOpensByUserAgent': {
 		riskLevel: 'read',
 		description:
 			'Retrieve data grouped by user-agent name (browser and operating system), based on activity.',
@@ -466,7 +498,6 @@ export const mailersendEndpointMeta = {
 	},
 	'blocklistMonitors.create': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Create a new blocklist monitor. Requires `address` in the body; returns the record: `id`, `name`, `address`, `type`, `in_progress`, `notify` and more.',
 	},
@@ -485,7 +516,6 @@ export const mailersendEndpointMeta = {
 	},
 	'blocklistMonitors.update': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Update an existing blocklist monitor. Takes `name`, `notify`, `notify_email`, `notify_address` in the body; returns the record: `id`, `name`, `address`, `type`, `in_progress`, `notify` and more.',
 	},
@@ -533,7 +563,6 @@ export const mailersendEndpointMeta = {
 	},
 	'dmarcMonitors.removeFavoriteIp': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Remove an IP address from favorites for a monitor. Answers 204 with no body.',
 	},
@@ -577,7 +606,6 @@ export const mailersendEndpointMeta = {
 	},
 	'domains.updateSettings': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Update the domain name settings. Takes `send_paused`, `track_clicks`, `track_opens`, `track_unsubscribe`, `track_unsubscribe_html`, `track_unsubscribe_plain` and more in the body; returns the record: `id`, `name`, `dkim`, `spf`, `tracking`, `is_verified` and more.',
 	},
@@ -620,6 +648,7 @@ export const mailersendEndpointMeta = {
 	},
 	'emailVerification.verifyList': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Verify an email verification list. Returns the record: `id`, `name`, `total`, `verification_started`, `verification_ended`, `created_at` and more. Spends one email verification credit for every address in the list, and running it again on a verified list verifies (and spends) again.',
 	},
@@ -641,7 +670,6 @@ export const mailersendEndpointMeta = {
 	},
 	'inboundRoutes.create': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Add a new inbound route to a domain. Requires `domain_id`, `name`, `domain_enabled`, `match_filter`, `forwards` in the body; returns the record: `id`, `name`, `address`, `domain`, `dns_checked_at`, `enabled` and more.',
 	},
@@ -661,7 +689,6 @@ export const mailersendEndpointMeta = {
 	},
 	'inboundRoutes.update': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Update the information of an existing inbound route. Requires `name`, `domain_enabled`, `match_filter`, `forwards` in the body; returns the record: `id`, `name`, `address`, `domain`, `dns_checked_at`, `enabled` and more.',
 	},
@@ -727,7 +754,6 @@ export const mailersendEndpointMeta = {
 	},
 	'senderIdentities.create': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Add a new sender identity from which you can send emails without having to verify a domain.',
 	},
@@ -763,13 +789,11 @@ export const mailersendEndpointMeta = {
 	},
 	'senderIdentities.update': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Update the information of an existing sender identity. Takes `name`, `reply_to_email`, `reply_to_name`, `add_note`, `personal_note` in the body; returns the record: `id`, `email`, `name`, `reply_to_email`, `reply_to_name`, `is_verified` and more.',
 	},
 	'senderIdentities.updateByEmail': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Update the information of an existing sender identity by email. Takes `name`, `reply_to_email`, `reply_to_name`, `add_note`, `personal_note` in the body; returns the record: `id`, `email`, `name`, `reply_to_email`, `reply_to_name`, `is_verified` and more.',
 	},
@@ -786,7 +810,6 @@ export const mailersendEndpointMeta = {
 	},
 	'smsInboundRoutes.create': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Add a new SMS inbound route to a domain. Requires `sms_number_id`, `name`, `forward_url` in the body; returns the record: `id`, `name`, `filter`, `forward_url`, `enabled`, `created_at`.',
 	},
@@ -806,7 +829,6 @@ export const mailersendEndpointMeta = {
 	},
 	'smsInboundRoutes.update': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Update the information of an existing inbound route. Takes `sms_number_id`, `name`, `forward_url`, `filter`, `enabled` in the body; returns the record: `id`, `name`, `filter`, `forward_url`, `enabled`, `created_at`.',
 	},
@@ -836,7 +858,6 @@ export const mailersendEndpointMeta = {
 	},
 	'smsNumbers.update': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Update a specific SMS phone number. Returns the record: `id`, `telephone_number`, `paused`, `created_at`. `paused: false` resumes sending from the number, and `paused: true` holds every SMS it would send.',
 	},
@@ -851,13 +872,11 @@ export const mailersendEndpointMeta = {
 	},
 	'smsRecipients.update': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Update a specific SMS recipient. Returns the record: `id`, `number`, `status`, `opted_out_at`, `opt_out_source`, `created_at`. `status: active` lets SMS reach a recipient who opted out again, as removing an unsubscribe does for email.',
 	},
 	'smsWebhooks.create': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Create a SMS webhook. Requires `url`, `name`, `events`, `sms_number_id` in the body; returns the record: `id`, `url`, `events`, `name`, `enabled`, `created_at` and more.',
 	},
@@ -876,13 +895,11 @@ export const mailersendEndpointMeta = {
 	},
 	'smsWebhooks.update': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Update a SMS webhook. Takes `url`, `name`, `events`, `enabled` in the body; returns the record: `id`, `url`, `events`, `name`, `enabled`, `created_at` and more.',
 	},
 	'smtpUsers.create': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Add a SMTP user to your domain. Requires `name` in the body; returns the record: `id`, `name`, `username`, `enabled`, `accessed_at`, `server` and more.',
 	},
@@ -902,81 +919,103 @@ export const mailersendEndpointMeta = {
 	},
 	'smtpUsers.update': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Update the information of an existing SMTP user. Takes `name`, `enabled` in the body; returns the record: `id`, `name`, `username`, `enabled`, `accessed_at`, `server` and more.',
 	},
-	'suppressions.addBlocklist': {
+	'suppressions.blocklist.add': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Add a recipient to a blocklist. Takes `domain_id`, `recipients`, `patterns` in the body; returns a list of items (`id`, `type`, `pattern`, `created_at`, `updated_at`).',
 	},
-	'suppressions.addHardBounces': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Add a hard bounce for one or more recipients.',
-	},
-	'suppressions.addSpamComplaints': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Add a spam complaint for one or more recipients.',
-	},
-	'suppressions.addUnsubscribes': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Set one or more recipients as unsubscribed.',
-	},
-	'suppressions.deleteBlocklist': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description: 'Delete one or more blocklist entries.',
-	},
-	'suppressions.deleteHardBounces': {
+	'suppressions.blocklist.deleteAll': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete one or more hard bounces from recipients by passing the hard bounces IDs.',
+			"Delete every entry in the blocklist (the account's, or one domain's with `domain_id`). MailerSend then sends to those recipients again, and nothing restores the list.",
 	},
-	'suppressions.deleteOnHoldList': {
+	'suppressions.blocklist.deleteMany': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
-			'Delete one or more recipient entries from on hold list by passing the on hold list IDs.',
+			"Delete blocklist entries by id from the blocklist (the account's, or one domain's with `domain_id`). suppressions.blocklist.add puts an entry back.",
 	},
-	'suppressions.deleteSpamComplaints': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Delete one or more spam complaints from recipients by providing the spam complaint IDs.',
-	},
-	'suppressions.deleteUnsubscribes': {
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Delete one or more unsubscribe entries from recipients by passing the unsubscribe IDs.',
-	},
-	'suppressions.listBlocklist': {
+	'suppressions.blocklist.list': {
 		riskLevel: 'read',
 		description:
 			'Retrieve the recipients in a blocklist of an account or domain by passing the blocklist ID.',
 	},
-	'suppressions.listHardBounces': {
+	'suppressions.hardBounces.add': {
+		riskLevel: 'destructive',
+		description: 'Add a hard bounce for one or more recipients.',
+	},
+	'suppressions.hardBounces.deleteAll': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			"Delete every entry in the hard bounce list (the account's, or one domain's with `domain_id`). MailerSend then sends to those recipients again, and nothing restores the list.",
+	},
+	'suppressions.hardBounces.deleteMany': {
+		riskLevel: 'destructive',
+		description:
+			"Delete hard bounces by id from the hard bounce list (the account's, or one domain's with `domain_id`). suppressions.hardBounces.add puts an entry back.",
+	},
+	'suppressions.hardBounces.list': {
 		riskLevel: 'read',
 		description:
 			'Retrieve the hard bounced recipients of an account or domain by passing its ID.',
 	},
-	'suppressions.listOnHoldList': {
+	'suppressions.onHoldList.deleteAll': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			"Delete every entry in the on-hold list (the account's, or one domain's with `domain_id`). MailerSend then sends to those recipients again, and nothing restores the list.",
+	},
+	'suppressions.onHoldList.deleteMany': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			"Delete on-hold recipients by id from the on-hold list (the account's, or one domain's with `domain_id`).",
+	},
+	'suppressions.onHoldList.list': {
 		riskLevel: 'read',
 		description:
 			'Retrieve on hold recipients for an account or domain by passing its ID.',
 	},
-	'suppressions.listSpamComplaints': {
+	'suppressions.spamComplaints.add': {
+		riskLevel: 'destructive',
+		description: 'Add a spam complaint for one or more recipients.',
+	},
+	'suppressions.spamComplaints.deleteAll': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			"Delete every entry in the spam complaint list (the account's, or one domain's with `domain_id`). MailerSend then sends to those recipients again, and nothing restores the list.",
+	},
+	'suppressions.spamComplaints.deleteMany': {
+		riskLevel: 'destructive',
+		description:
+			"Delete spam complaints by id from the spam complaint list (the account's, or one domain's with `domain_id`). suppressions.spamComplaints.add puts an entry back.",
+	},
+	'suppressions.spamComplaints.list': {
 		riskLevel: 'read',
 		description:
 			'Retrieve the recipients who have made a spam complaint for an account or domain by passing its ID.',
 	},
-	'suppressions.listUnsubscribes': {
+	'suppressions.unsubscribes.add': {
+		riskLevel: 'destructive',
+		description: 'Set one or more recipients as unsubscribed.',
+	},
+	'suppressions.unsubscribes.deleteAll': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			"Delete every entry in the unsubscribe list (the account's, or one domain's with `domain_id`). MailerSend then sends to those recipients again, and nothing restores the list.",
+	},
+	'suppressions.unsubscribes.deleteMany': {
+		riskLevel: 'destructive',
+		description:
+			"Delete unsubscribes by id from the unsubscribe list (the account's, or one domain's with `domain_id`). suppressions.unsubscribes.add puts an entry back.",
+	},
+	'suppressions.unsubscribes.list': {
 		riskLevel: 'read',
 		description:
 			'Retrieve the unsubscribed recipients for an account or domain by passing its ID.',
@@ -1003,13 +1042,11 @@ export const mailersendEndpointMeta = {
 	},
 	'templates.update': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Update an existing template using this `PUT` request. Only templates created via API (`origin=api`) can be updated — templates created in the MailerSend app return `404`.',
 	},
 	'tokens.create': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Create an API token. Requires `name`, `scopes` in the body; returns the record: `id`, `accessToken`, `name`, `created_at`, `scopes`, `has_full` and more.',
 	},
@@ -1031,17 +1068,15 @@ export const mailersendEndpointMeta = {
 	'tokens.rename': {
 		riskLevel: 'write',
 		description:
-			'Change an API token name. Takes `name`, `status` in the body; returns the record: `id`, `name`, `status`, `created_at`, `scopes`, `domain`.',
+			"Change an API token's name. Requires `name` in the body; returns the record: `id`, `name`, `status`, `created_at`, `scopes`, `domain`. Pausing or resuming the token is tokens.updateStatus.",
 	},
 	'tokens.updateStatus': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Update an API token. Takes `name`, `status` in the body; returns the record: `id`, `name`, `status`, `created_at`, `scopes`, `domain`.',
 	},
 	'users.create': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description: 'Add a new user to your account.',
 	},
 	'users.delete': {
@@ -1060,13 +1095,11 @@ export const mailersendEndpointMeta = {
 	},
 	'users.update': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Update the information of an existing account user. Requires `role` in the body; returns `id`, `avatar`, `email`, `last_name`, `name`, `2fa` and more.',
 	},
 	'webhooks.create': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Create a webhook. Requires `url`, `name`, `events`, `domain_id` in the body; returns the record: `id`, `url`, `events`, `name`, `version`, `enabled` and more.',
 	},
@@ -1085,7 +1118,6 @@ export const mailersendEndpointMeta = {
 	},
 	'webhooks.update': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Update a webhook. Takes `url`, `name`, `events`, `enabled`, `version` in the body; returns the record: `id`, `url`, `events`, `name`, `version`, `enabled` and more.',
 	},

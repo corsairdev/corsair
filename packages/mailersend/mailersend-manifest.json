@@ -500,7 +500,7 @@
       }
     },
     {
-      "id": "analytics.byDate",
+      "id": "analytics.getByDate",
       "method": "GET",
       "path": "/analytics/date",
       "tag": "Analytics",
@@ -664,7 +664,7 @@
       }
     },
     {
-      "id": "analytics.opensByCountry",
+      "id": "analytics.getOpensByCountry",
       "method": "GET",
       "path": "/analytics/country",
       "tag": "Analytics",
@@ -754,7 +754,7 @@
       }
     },
     {
-      "id": "analytics.opensByReadingEnvironment",
+      "id": "analytics.getOpensByReadingEnvironment",
       "method": "GET",
       "path": "/analytics/ua-type",
       "tag": "Analytics",
@@ -844,7 +844,7 @@
       }
     },
     {
-      "id": "analytics.opensByUserAgent",
+      "id": "analytics.getOpensByUserAgent",
       "method": "GET",
       "path": "/analytics/ua-name",
       "tag": "Analytics",
@@ -9178,7 +9178,7 @@
       }
     },
     {
-      "id": "suppressions.addBlocklist",
+      "id": "suppressions.blocklist.add",
       "method": "POST",
       "path": "/suppressions/blocklist",
       "tag": "Recipients",
@@ -9238,11 +9238,11 @@
       }
     },
     {
-      "id": "suppressions.addHardBounces",
-      "method": "POST",
-      "path": "/suppressions/hard-bounces",
+      "id": "suppressions.blocklist.deleteAll",
+      "method": "DELETE",
+      "path": "/suppressions/blocklist",
       "tag": "Recipients",
-      "summary": "Add recipients to a suppression list (Hard Bounces)",
+      "summary": "Delete recipients from a suppression list (Blocklist)",
       "request": "json",
       "response": "json",
       "input": {
@@ -9251,240 +9251,22 @@
           "domain_id": {
             "type": "string"
           },
-          "recipients": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "description": "Limits: Must be an email."
-            }
+          "all": {
+            "type": "boolean",
+            "const": true,
+            "description": "Must be true: confirms deleting every entry in the blocklist."
           }
         },
-        "required": ["domain_id", "recipients"]
+        "additionalProperties": false,
+        "required": ["all"]
       },
       "output": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "reason": {},
-                "created_at": {
-                  "type": "string"
-                },
-                "recipient": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "email": {
-                      "type": "string"
-                    },
-                    "created_at": {
-                      "type": "string"
-                    },
-                    "updated_at": {
-                      "type": "string"
-                    },
-                    "deleted_at": {
-                      "type": "string"
-                    },
-                    "domain": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string"
-                        },
-                        "name": {
-                          "type": "string"
-                        },
-                        "created_at": {
-                          "type": "string"
-                        },
-                        "updated_at": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
+        "type": "array",
+        "items": {}
       }
     },
     {
-      "id": "suppressions.addSpamComplaints",
-      "method": "POST",
-      "path": "/suppressions/spam-complaints",
-      "tag": "Recipients",
-      "summary": "Add recipients to a suppression list (Spam Complaints)",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "domain_id": {
-            "type": "string"
-          },
-          "recipients": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "description": "Limits: Must be an email."
-            }
-          }
-        },
-        "required": ["domain_id", "recipients"]
-      },
-      "output": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "created_at": {
-                  "type": "string"
-                },
-                "recipient": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "email": {
-                      "type": "string"
-                    },
-                    "created_at": {
-                      "type": "string"
-                    },
-                    "updated_at": {
-                      "type": "string"
-                    },
-                    "deleted_at": {
-                      "type": "string"
-                    },
-                    "domain": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string"
-                        },
-                        "name": {
-                          "type": "string"
-                        },
-                        "created_at": {
-                          "type": "string"
-                        },
-                        "updated_at": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "id": "suppressions.addUnsubscribes",
-      "method": "POST",
-      "path": "/suppressions/unsubscribes",
-      "tag": "Recipients",
-      "summary": "Add recipients to a suppression list (Unsubscribes)",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "domain_id": {
-            "type": "string"
-          },
-          "recipients": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "description": "Limits: Must be an email."
-            }
-          }
-        },
-        "required": ["domain_id", "recipients"]
-      },
-      "output": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "reason": {},
-                "readable_reason": {},
-                "recipient": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "email": {
-                      "type": "string"
-                    },
-                    "created_at": {
-                      "type": "string"
-                    },
-                    "updated_at": {
-                      "type": "string"
-                    },
-                    "deleted_at": {
-                      "type": "string"
-                    },
-                    "domain": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string"
-                        },
-                        "name": {
-                          "type": "string"
-                        },
-                        "created_at": {
-                          "type": "string"
-                        },
-                        "updated_at": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                },
-                "created_at": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "id": "suppressions.deleteBlocklist",
+      "id": "suppressions.blocklist.deleteMany",
       "method": "DELETE",
       "path": "/suppressions/blocklist",
       "tag": "Recipients",
@@ -9502,13 +9284,12 @@
             "items": {
               "type": "string"
             },
-            "description": "Limits: Required if `all` is not defined."
-          },
-          "all": {
-            "type": "boolean",
-            "description": "Limits: Required if `ids` is not defined."
+            "minItems": 1,
+            "description": "Ids of the blocklist entries to delete, from suppressions.blocklist.list."
           }
-        }
+        },
+        "additionalProperties": false,
+        "required": ["ids"]
       },
       "output": {
         "type": "array",
@@ -9516,135 +9297,7 @@
       }
     },
     {
-      "id": "suppressions.deleteHardBounces",
-      "method": "DELETE",
-      "path": "/suppressions/hard-bounces",
-      "tag": "Recipients",
-      "summary": "Delete recipients from a suppression list (Hard Bounces)",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "domain_id": {
-            "type": "string"
-          },
-          "ids": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Limits: Required if `all` is not defined."
-          },
-          "all": {
-            "type": "boolean",
-            "description": "Limits: Required if `ids` is not defined."
-          }
-        }
-      },
-      "output": {
-        "type": "array",
-        "items": {}
-      }
-    },
-    {
-      "id": "suppressions.deleteOnHoldList",
-      "method": "DELETE",
-      "path": "/suppressions/on-hold-list",
-      "tag": "Recipients",
-      "summary": "Delete recipients from a suppression list (On Hold List)",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "domain_id": {
-            "type": "string"
-          },
-          "ids": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Limits: Required if `all` is not defined."
-          },
-          "all": {
-            "type": "boolean",
-            "description": "Limits: Required if `ids` is not defined."
-          }
-        }
-      },
-      "output": {
-        "type": "array",
-        "items": {}
-      }
-    },
-    {
-      "id": "suppressions.deleteSpamComplaints",
-      "method": "DELETE",
-      "path": "/suppressions/spam-complaints",
-      "tag": "Recipients",
-      "summary": "Delete recipients from a suppression list (Spam Complaints)",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "domain_id": {
-            "type": "string"
-          },
-          "ids": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Limits: Required if `all` is not defined."
-          },
-          "all": {
-            "type": "boolean",
-            "description": "Limits: Required if `ids` is not defined."
-          }
-        }
-      },
-      "output": {
-        "type": "array",
-        "items": {}
-      }
-    },
-    {
-      "id": "suppressions.deleteUnsubscribes",
-      "method": "DELETE",
-      "path": "/suppressions/unsubscribes",
-      "tag": "Recipients",
-      "summary": "Delete recipients from a suppression list (Unsubscribes)",
-      "request": "json",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "domain_id": {
-            "type": "string"
-          },
-          "ids": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Limits: Required if `all` is not defined."
-          },
-          "all": {
-            "type": "boolean",
-            "description": "Limits: Required if `ids` is not defined."
-          }
-        }
-      },
-      "output": {
-        "type": "array",
-        "items": {}
-      }
-    },
-    {
-      "id": "suppressions.listBlocklist",
+      "id": "suppressions.blocklist.list",
       "method": "GET",
       "path": "/suppressions/blocklist",
       "tag": "Recipients",
@@ -9754,7 +9407,148 @@
       }
     },
     {
-      "id": "suppressions.listHardBounces",
+      "id": "suppressions.hardBounces.add",
+      "method": "POST",
+      "path": "/suppressions/hard-bounces",
+      "tag": "Recipients",
+      "summary": "Add recipients to a suppression list (Hard Bounces)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain_id": {
+            "type": "string"
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Limits: Must be an email."
+            }
+          }
+        },
+        "required": ["domain_id", "recipients"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reason": {},
+                "created_at": {
+                  "type": "string"
+                },
+                "recipient": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "updated_at": {
+                      "type": "string"
+                    },
+                    "deleted_at": {
+                      "type": "string"
+                    },
+                    "domain": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "created_at": {
+                          "type": "string"
+                        },
+                        "updated_at": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "suppressions.hardBounces.deleteAll",
+      "method": "DELETE",
+      "path": "/suppressions/hard-bounces",
+      "tag": "Recipients",
+      "summary": "Delete recipients from a suppression list (Hard Bounces)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain_id": {
+            "type": "string"
+          },
+          "all": {
+            "type": "boolean",
+            "const": true,
+            "description": "Must be true: confirms deleting every entry in the hard bounce list."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["all"]
+      },
+      "output": {
+        "type": "array",
+        "items": {}
+      }
+    },
+    {
+      "id": "suppressions.hardBounces.deleteMany",
+      "method": "DELETE",
+      "path": "/suppressions/hard-bounces",
+      "tag": "Recipients",
+      "summary": "Delete recipients from a suppression list (Hard Bounces)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain_id": {
+            "type": "string"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ids of the hard bounces to delete, from suppressions.hardBounces.list."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["ids"]
+      },
+      "output": {
+        "type": "array",
+        "items": {}
+      }
+    },
+    {
+      "id": "suppressions.hardBounces.list",
       "method": "GET",
       "path": "/suppressions/hard-bounces",
       "tag": "Recipients",
@@ -9878,7 +9672,66 @@
       }
     },
     {
-      "id": "suppressions.listOnHoldList",
+      "id": "suppressions.onHoldList.deleteAll",
+      "method": "DELETE",
+      "path": "/suppressions/on-hold-list",
+      "tag": "Recipients",
+      "summary": "Delete recipients from a suppression list (On Hold List)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain_id": {
+            "type": "string"
+          },
+          "all": {
+            "type": "boolean",
+            "const": true,
+            "description": "Must be true: confirms deleting every entry in the on-hold list."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["all"]
+      },
+      "output": {
+        "type": "array",
+        "items": {}
+      }
+    },
+    {
+      "id": "suppressions.onHoldList.deleteMany",
+      "method": "DELETE",
+      "path": "/suppressions/on-hold-list",
+      "tag": "Recipients",
+      "summary": "Delete recipients from a suppression list (On Hold List)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain_id": {
+            "type": "string"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ids of the on-hold recipients to delete, from suppressions.onHoldList.list."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["ids"]
+      },
+      "output": {
+        "type": "array",
+        "items": {}
+      }
+    },
+    {
+      "id": "suppressions.onHoldList.list",
       "method": "GET",
       "path": "/suppressions/on-hold-list",
       "tag": "Recipients",
@@ -10005,7 +9858,147 @@
       }
     },
     {
-      "id": "suppressions.listSpamComplaints",
+      "id": "suppressions.spamComplaints.add",
+      "method": "POST",
+      "path": "/suppressions/spam-complaints",
+      "tag": "Recipients",
+      "summary": "Add recipients to a suppression list (Spam Complaints)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain_id": {
+            "type": "string"
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Limits: Must be an email."
+            }
+          }
+        },
+        "required": ["domain_id", "recipients"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "recipient": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "updated_at": {
+                      "type": "string"
+                    },
+                    "deleted_at": {
+                      "type": "string"
+                    },
+                    "domain": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "created_at": {
+                          "type": "string"
+                        },
+                        "updated_at": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "suppressions.spamComplaints.deleteAll",
+      "method": "DELETE",
+      "path": "/suppressions/spam-complaints",
+      "tag": "Recipients",
+      "summary": "Delete recipients from a suppression list (Spam Complaints)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain_id": {
+            "type": "string"
+          },
+          "all": {
+            "type": "boolean",
+            "const": true,
+            "description": "Must be true: confirms deleting every entry in the spam complaint list."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["all"]
+      },
+      "output": {
+        "type": "array",
+        "items": {}
+      }
+    },
+    {
+      "id": "suppressions.spamComplaints.deleteMany",
+      "method": "DELETE",
+      "path": "/suppressions/spam-complaints",
+      "tag": "Recipients",
+      "summary": "Delete recipients from a suppression list (Spam Complaints)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain_id": {
+            "type": "string"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ids of the spam complaints to delete, from suppressions.spamComplaints.list."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["ids"]
+      },
+      "output": {
+        "type": "array",
+        "items": {}
+      }
+    },
+    {
+      "id": "suppressions.spamComplaints.list",
       "method": "GET",
       "path": "/suppressions/spam-complaints",
       "tag": "Recipients",
@@ -10126,7 +10119,149 @@
       }
     },
     {
-      "id": "suppressions.listUnsubscribes",
+      "id": "suppressions.unsubscribes.add",
+      "method": "POST",
+      "path": "/suppressions/unsubscribes",
+      "tag": "Recipients",
+      "summary": "Add recipients to a suppression list (Unsubscribes)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain_id": {
+            "type": "string"
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Limits: Must be an email."
+            }
+          }
+        },
+        "required": ["domain_id", "recipients"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reason": {},
+                "readable_reason": {},
+                "recipient": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "updated_at": {
+                      "type": "string"
+                    },
+                    "deleted_at": {
+                      "type": "string"
+                    },
+                    "domain": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "created_at": {
+                          "type": "string"
+                        },
+                        "updated_at": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "created_at": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "suppressions.unsubscribes.deleteAll",
+      "method": "DELETE",
+      "path": "/suppressions/unsubscribes",
+      "tag": "Recipients",
+      "summary": "Delete recipients from a suppression list (Unsubscribes)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain_id": {
+            "type": "string"
+          },
+          "all": {
+            "type": "boolean",
+            "const": true,
+            "description": "Must be true: confirms deleting every entry in the unsubscribe list."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["all"]
+      },
+      "output": {
+        "type": "array",
+        "items": {}
+      }
+    },
+    {
+      "id": "suppressions.unsubscribes.deleteMany",
+      "method": "DELETE",
+      "path": "/suppressions/unsubscribes",
+      "tag": "Recipients",
+      "summary": "Delete recipients from a suppression list (Unsubscribes)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain_id": {
+            "type": "string"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "Ids of the unsubscribes to delete, from suppressions.unsubscribes.list."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["ids"]
+      },
+      "output": {
+        "type": "array",
+        "items": {}
+      }
+    },
+    {
+      "id": "suppressions.unsubscribes.list",
       "method": "GET",
       "path": "/suppressions/unsubscribes",
       "tag": "Recipients",
@@ -11702,13 +11837,10 @@
           "name": {
             "type": "string",
             "description": "Limits: max length 50 chars"
-          },
-          "status": {
-            "type": "string",
-            "description": "Limits: `pause`, `unpause`"
           }
         },
-        "required": ["token_id"]
+        "additionalProperties": false,
+        "required": ["token_id", "name"]
       },
       "output": {
         "type": "object",

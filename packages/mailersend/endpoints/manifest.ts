@@ -2,7 +2,8 @@ import { z } from 'zod';
 import mailersendManifestJson from '../mailersend-manifest.json';
 
 /**
- * mailersend-manifest.json is MailerSend's published OpenAPI spec (https://developers.mailersend.com/llms-full.txt)
+ * mailersend-manifest.json is an OpenAPI document built from MailerSend's
+ * API reference (https://developers.mailersend.com/llms-full.txt)
  * cut down to what this plugin uses: one entry per operation with a flat
  * input schema (path, query, header and body fields in one object, each
  * property marked with `x-corsair-in`), the request and response kind and the

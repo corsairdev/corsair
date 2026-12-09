@@ -65,8 +65,8 @@ export function mailersendDeliveryFor(type: MailerSendWebhookEvent) {
 			sms_webhook_id: '7z3m5jgrogdpyo6n',
 			url: 'https://www.mailersend.com/webhook',
 			data: {
-				from: '+12345678901',
-				to: '+98765432109',
+				from: '+12025550124',
+				to: '+12025550125',
 				created_at,
 				status,
 				sms_message_id: '6244233a7e194137e70e3bd2',

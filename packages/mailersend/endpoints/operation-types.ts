@@ -1,4 +1,4 @@
-// Generated from MailerSend's OpenAPI spec (https://developers.mailersend.com/llms-full.txt,
+// Generated from an OpenAPI document built from MailerSend's API reference (https://developers.mailersend.com/llms-full.txt,
 // fetched 2026-12-08); mailersend-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every declared field optional and nullable. Zod preserves additional
@@ -16,10 +16,10 @@ export const MAILERSEND_OPERATION_IDS = [
 	'account.get',
 	'activity.get',
 	'activity.list',
-	'analytics.byDate',
-	'analytics.opensByCountry',
-	'analytics.opensByReadingEnvironment',
-	'analytics.opensByUserAgent',
+	'analytics.getByDate',
+	'analytics.getOpensByCountry',
+	'analytics.getOpensByReadingEnvironment',
+	'analytics.getOpensByUserAgent',
 	'apiQuota.get',
 	'blocklistMonitors.create',
 	'blocklistMonitors.delete',
@@ -108,20 +108,25 @@ export const MAILERSEND_OPERATION_IDS = [
 	'smtpUsers.get',
 	'smtpUsers.list',
 	'smtpUsers.update',
-	'suppressions.addBlocklist',
-	'suppressions.addHardBounces',
-	'suppressions.addSpamComplaints',
-	'suppressions.addUnsubscribes',
-	'suppressions.deleteBlocklist',
-	'suppressions.deleteHardBounces',
-	'suppressions.deleteOnHoldList',
-	'suppressions.deleteSpamComplaints',
-	'suppressions.deleteUnsubscribes',
-	'suppressions.listBlocklist',
-	'suppressions.listHardBounces',
-	'suppressions.listOnHoldList',
-	'suppressions.listSpamComplaints',
-	'suppressions.listUnsubscribes',
+	'suppressions.blocklist.add',
+	'suppressions.blocklist.deleteAll',
+	'suppressions.blocklist.deleteMany',
+	'suppressions.blocklist.list',
+	'suppressions.hardBounces.add',
+	'suppressions.hardBounces.deleteAll',
+	'suppressions.hardBounces.deleteMany',
+	'suppressions.hardBounces.list',
+	'suppressions.onHoldList.deleteAll',
+	'suppressions.onHoldList.deleteMany',
+	'suppressions.onHoldList.list',
+	'suppressions.spamComplaints.add',
+	'suppressions.spamComplaints.deleteAll',
+	'suppressions.spamComplaints.deleteMany',
+	'suppressions.spamComplaints.list',
+	'suppressions.unsubscribes.add',
+	'suppressions.unsubscribes.deleteAll',
+	'suppressions.unsubscribes.deleteMany',
+	'suppressions.unsubscribes.list',
 	'templates.create',
 	'templates.delete',
 	'templates.get',
@@ -177,7 +182,7 @@ export type MailerSendOperationInputs = {
 		/** `deferred` and `suppressed` are available on the Starter plan and above. Limits: Possible types: `queued`,`sent`,`delivered`,`soft_bounced`,<br />`hard_bounced`,`deferred`, `opened`,`opened_unique`,`clicked`,`clicked_unique`,<br />`unsubscribed`,`spam_complaints`,`survey_opened`,… */
 		event?: Array<string>;
 	};
-	'analytics.byDate': {
+	'analytics.getByDate': {
 		domain_id?: string;
 		/** *Not yet implemented* Limits: Max number of recipients: *50* */
 		recipient_id?: Array<string>;
@@ -191,7 +196,7 @@ export type MailerSendOperationInputs = {
 		/** Limits: Possible types: `queued`,`sent`,`delivered`,`soft_bounced`,<br />`hard_bounced`,`deferred`,`opened`,`clicked`,`unsubscribed`,<br />`spam_complaints`,`survey_opened`, `survey_submitted`,`opened_unique`,`clicked_unique`, `suppressed` */
 		event?: Array<string>;
 	};
-	'analytics.opensByCountry': {
+	'analytics.getOpensByCountry': {
 		domain_id?: string;
 		/** *Not yet implemented* Limits: Max number of recipients: *50* */
 		recipient_id?: Array<string>;
@@ -201,7 +206,7 @@ export type MailerSendOperationInputs = {
 		date_to: number | string;
 		tags?: Array<string>;
 	};
-	'analytics.opensByReadingEnvironment': {
+	'analytics.getOpensByReadingEnvironment': {
 		domain_id?: string;
 		/** *Not yet implemented* Limits: Max number of recipients: *50* */
 		recipient_id?: Array<string>;
@@ -211,7 +216,7 @@ export type MailerSendOperationInputs = {
 		date_to: number | string;
 		tags?: Array<string>;
 	};
-	'analytics.opensByUserAgent': {
+	'analytics.getOpensByUserAgent': {
 		domain_id?: string;
 		/** *Not yet implemented* Limits: Max number of recipients: *50* */
 		recipient_id?: Array<string>;
@@ -1070,89 +1075,104 @@ export type MailerSendOperationInputs = {
 		name?: string;
 		enabled?: boolean;
 	};
-	'suppressions.addBlocklist': {
+	'suppressions.blocklist.add': {
 		domain_id?: string;
 		/** Limits: If `patterns` is not defined, this property is required. */
 		recipients?: Array<string>;
 		/** Limits: If `recipients` is not defined, this property is required. */
 		patterns?: Array<string>;
 	};
-	'suppressions.addHardBounces': {
+	'suppressions.blocklist.deleteAll': {
+		domain_id?: string;
+		/** Must be true: confirms deleting every entry in the blocklist. */
+		all: true;
+	};
+	'suppressions.blocklist.deleteMany': {
+		domain_id?: string;
+		/** Ids of the blocklist entries to delete, from suppressions.blocklist.list. */
+		ids: Array<string>;
+	};
+	'suppressions.blocklist.list': {
+		domain_id?: string;
+		/** Default: `10` Limits: Min: `10`, Max: `100` */
+		limit?: number;
+		/** Limits: Min: `1` */
+		page?: number;
+	};
+	'suppressions.hardBounces.add': {
 		domain_id: string;
 		recipients: Array<string>;
 	};
-	'suppressions.addSpamComplaints': {
+	'suppressions.hardBounces.deleteAll': {
+		domain_id?: string;
+		/** Must be true: confirms deleting every entry in the hard bounce list. */
+		all: true;
+	};
+	'suppressions.hardBounces.deleteMany': {
+		domain_id?: string;
+		/** Ids of the hard bounces to delete, from suppressions.hardBounces.list. */
+		ids: Array<string>;
+	};
+	'suppressions.hardBounces.list': {
+		domain_id?: string;
+		/** Default: `10` Limits: Min: `10`, Max: `100` */
+		limit?: number;
+		/** Limits: Min: `1` */
+		page?: number;
+	};
+	'suppressions.onHoldList.deleteAll': {
+		domain_id?: string;
+		/** Must be true: confirms deleting every entry in the on-hold list. */
+		all: true;
+	};
+	'suppressions.onHoldList.deleteMany': {
+		domain_id?: string;
+		/** Ids of the on-hold recipients to delete, from suppressions.onHoldList.list. */
+		ids: Array<string>;
+	};
+	'suppressions.onHoldList.list': {
+		domain_id?: string;
+		/** Default: `10` Limits: Min: `10`, Max: `100` */
+		limit?: number;
+		/** Limits: Min: `1` */
+		page?: number;
+	};
+	'suppressions.spamComplaints.add': {
 		domain_id: string;
 		recipients: Array<string>;
 	};
-	'suppressions.addUnsubscribes': {
+	'suppressions.spamComplaints.deleteAll': {
+		domain_id?: string;
+		/** Must be true: confirms deleting every entry in the spam complaint list. */
+		all: true;
+	};
+	'suppressions.spamComplaints.deleteMany': {
+		domain_id?: string;
+		/** Ids of the spam complaints to delete, from suppressions.spamComplaints.list. */
+		ids: Array<string>;
+	};
+	'suppressions.spamComplaints.list': {
+		domain_id?: string;
+		/** Default: `10` Limits: Min: `10`, Max: `100` */
+		limit?: number;
+		/** Limits: Min: `1` */
+		page?: number;
+	};
+	'suppressions.unsubscribes.add': {
 		domain_id: string;
 		recipients: Array<string>;
 	};
-	'suppressions.deleteBlocklist': {
+	'suppressions.unsubscribes.deleteAll': {
 		domain_id?: string;
-		/** Limits: Required if `all` is not defined. */
-		ids?: Array<string>;
-		/** Limits: Required if `ids` is not defined. */
-		all?: boolean;
+		/** Must be true: confirms deleting every entry in the unsubscribe list. */
+		all: true;
 	};
-	'suppressions.deleteHardBounces': {
+	'suppressions.unsubscribes.deleteMany': {
 		domain_id?: string;
-		/** Limits: Required if `all` is not defined. */
-		ids?: Array<string>;
-		/** Limits: Required if `ids` is not defined. */
-		all?: boolean;
+		/** Ids of the unsubscribes to delete, from suppressions.unsubscribes.list. */
+		ids: Array<string>;
 	};
-	'suppressions.deleteOnHoldList': {
-		domain_id?: string;
-		/** Limits: Required if `all` is not defined. */
-		ids?: Array<string>;
-		/** Limits: Required if `ids` is not defined. */
-		all?: boolean;
-	};
-	'suppressions.deleteSpamComplaints': {
-		domain_id?: string;
-		/** Limits: Required if `all` is not defined. */
-		ids?: Array<string>;
-		/** Limits: Required if `ids` is not defined. */
-		all?: boolean;
-	};
-	'suppressions.deleteUnsubscribes': {
-		domain_id?: string;
-		/** Limits: Required if `all` is not defined. */
-		ids?: Array<string>;
-		/** Limits: Required if `ids` is not defined. */
-		all?: boolean;
-	};
-	'suppressions.listBlocklist': {
-		domain_id?: string;
-		/** Default: `10` Limits: Min: `10`, Max: `100` */
-		limit?: number;
-		/** Limits: Min: `1` */
-		page?: number;
-	};
-	'suppressions.listHardBounces': {
-		domain_id?: string;
-		/** Default: `10` Limits: Min: `10`, Max: `100` */
-		limit?: number;
-		/** Limits: Min: `1` */
-		page?: number;
-	};
-	'suppressions.listOnHoldList': {
-		domain_id?: string;
-		/** Default: `10` Limits: Min: `10`, Max: `100` */
-		limit?: number;
-		/** Limits: Min: `1` */
-		page?: number;
-	};
-	'suppressions.listSpamComplaints': {
-		domain_id?: string;
-		/** Default: `10` Limits: Min: `10`, Max: `100` */
-		limit?: number;
-		/** Limits: Min: `1` */
-		page?: number;
-	};
-	'suppressions.listUnsubscribes': {
+	'suppressions.unsubscribes.list': {
 		domain_id?: string;
 		/** Default: `10` Limits: Min: `10`, Max: `100` */
 		limit?: number;
@@ -1226,9 +1246,7 @@ export type MailerSendOperationInputs = {
 	'tokens.rename': {
 		token_id: string;
 		/** Limits: max length 50 chars */
-		name?: string;
-		/** Limits: `pause`, `unpause` */
-		status?: string;
+		name: string;
 	};
 	'tokens.updateStatus': {
 		token_id: string;
@@ -1633,7 +1651,7 @@ export type MailerSendOperationOutputs = {
 			to?: number | null;
 		} | null;
 	};
-	'analytics.byDate': {
+	'analytics.getByDate': {
 		data?: {
 			date_from?: (number | string) | null;
 			date_to?: (number | string) | null;
@@ -1656,7 +1674,7 @@ export type MailerSendOperationOutputs = {
 			}> | null;
 		} | null;
 	};
-	'analytics.opensByCountry': {
+	'analytics.getOpensByCountry': {
 		data?: {
 			date_from?: number | null;
 			date_to?: number | null;
@@ -1666,7 +1684,7 @@ export type MailerSendOperationOutputs = {
 			}> | null;
 		} | null;
 	};
-	'analytics.opensByReadingEnvironment': {
+	'analytics.getOpensByReadingEnvironment': {
 		data?: {
 			date_from?: number | null;
 			date_to?: number | null;
@@ -1676,7 +1694,7 @@ export type MailerSendOperationOutputs = {
 			}> | null;
 		} | null;
 	};
-	'analytics.opensByUserAgent': {
+	'analytics.getOpensByUserAgent': {
 		data?: {
 			date_from?: number | null;
 			date_to?: number | null;
@@ -3529,7 +3547,7 @@ export type MailerSendOperationOutputs = {
 			created_at?: string | null;
 		} | null;
 	};
-	'suppressions.addBlocklist': {
+	'suppressions.blocklist.add': {
 		data?: Array<{
 			id?: string | null;
 			type?: string | null;
@@ -3538,72 +3556,9 @@ export type MailerSendOperationOutputs = {
 			updated_at?: string | null;
 		}> | null;
 	};
-	'suppressions.addHardBounces': {
-		data?: Array<{
-			id?: string | null;
-			reason?: MailerSendJsonValue | null;
-			created_at?: string | null;
-			recipient?: {
-				id?: string | null;
-				email?: string | null;
-				created_at?: string | null;
-				updated_at?: string | null;
-				deleted_at?: string | null;
-				domain?: {
-					id?: string | null;
-					name?: string | null;
-					created_at?: string | null;
-					updated_at?: string | null;
-				} | null;
-			} | null;
-		}> | null;
-	};
-	'suppressions.addSpamComplaints': {
-		data?: Array<{
-			id?: string | null;
-			created_at?: string | null;
-			recipient?: {
-				id?: string | null;
-				email?: string | null;
-				created_at?: string | null;
-				updated_at?: string | null;
-				deleted_at?: string | null;
-				domain?: {
-					id?: string | null;
-					name?: string | null;
-					created_at?: string | null;
-					updated_at?: string | null;
-				} | null;
-			} | null;
-		}> | null;
-	};
-	'suppressions.addUnsubscribes': {
-		data?: Array<{
-			id?: string | null;
-			reason?: MailerSendJsonValue | null;
-			readable_reason?: MailerSendJsonValue | null;
-			recipient?: {
-				id?: string | null;
-				email?: string | null;
-				created_at?: string | null;
-				updated_at?: string | null;
-				deleted_at?: string | null;
-				domain?: {
-					id?: string | null;
-					name?: string | null;
-					created_at?: string | null;
-					updated_at?: string | null;
-				} | null;
-			} | null;
-			created_at?: string | null;
-		}> | null;
-	};
-	'suppressions.deleteBlocklist': Array<MailerSendJsonValue>;
-	'suppressions.deleteHardBounces': Array<MailerSendJsonValue>;
-	'suppressions.deleteOnHoldList': Array<MailerSendJsonValue>;
-	'suppressions.deleteSpamComplaints': Array<MailerSendJsonValue>;
-	'suppressions.deleteUnsubscribes': Array<MailerSendJsonValue>;
-	'suppressions.listBlocklist': {
+	'suppressions.blocklist.deleteAll': Array<MailerSendJsonValue>;
+	'suppressions.blocklist.deleteMany': Array<MailerSendJsonValue>;
+	'suppressions.blocklist.list': {
 		data?: Array<{
 			id?: string | null;
 			type?: string | null;
@@ -3632,7 +3587,29 @@ export type MailerSendOperationOutputs = {
 			to?: number | null;
 		} | null;
 	};
-	'suppressions.listHardBounces': {
+	'suppressions.hardBounces.add': {
+		data?: Array<{
+			id?: string | null;
+			reason?: MailerSendJsonValue | null;
+			created_at?: string | null;
+			recipient?: {
+				id?: string | null;
+				email?: string | null;
+				created_at?: string | null;
+				updated_at?: string | null;
+				deleted_at?: string | null;
+				domain?: {
+					id?: string | null;
+					name?: string | null;
+					created_at?: string | null;
+					updated_at?: string | null;
+				} | null;
+			} | null;
+		}> | null;
+	};
+	'suppressions.hardBounces.deleteAll': Array<MailerSendJsonValue>;
+	'suppressions.hardBounces.deleteMany': Array<MailerSendJsonValue>;
+	'suppressions.hardBounces.list': {
 		data?: Array<{
 			id?: string | null;
 			reason?: string | null;
@@ -3666,7 +3643,9 @@ export type MailerSendOperationOutputs = {
 			to?: number | null;
 		} | null;
 	};
-	'suppressions.listOnHoldList': {
+	'suppressions.onHoldList.deleteAll': Array<MailerSendJsonValue>;
+	'suppressions.onHoldList.deleteMany': Array<MailerSendJsonValue>;
+	'suppressions.onHoldList.list': {
 		data?: Array<{
 			id?: string | null;
 			created_at?: string | null;
@@ -3701,7 +3680,28 @@ export type MailerSendOperationOutputs = {
 			to?: number | null;
 		} | null;
 	};
-	'suppressions.listSpamComplaints': {
+	'suppressions.spamComplaints.add': {
+		data?: Array<{
+			id?: string | null;
+			created_at?: string | null;
+			recipient?: {
+				id?: string | null;
+				email?: string | null;
+				created_at?: string | null;
+				updated_at?: string | null;
+				deleted_at?: string | null;
+				domain?: {
+					id?: string | null;
+					name?: string | null;
+					created_at?: string | null;
+					updated_at?: string | null;
+				} | null;
+			} | null;
+		}> | null;
+	};
+	'suppressions.spamComplaints.deleteAll': Array<MailerSendJsonValue>;
+	'suppressions.spamComplaints.deleteMany': Array<MailerSendJsonValue>;
+	'suppressions.spamComplaints.list': {
 		data?: Array<{
 			id?: string | null;
 			created_at?: string | null;
@@ -3734,7 +3734,30 @@ export type MailerSendOperationOutputs = {
 			to?: number | null;
 		} | null;
 	};
-	'suppressions.listUnsubscribes': {
+	'suppressions.unsubscribes.add': {
+		data?: Array<{
+			id?: string | null;
+			reason?: MailerSendJsonValue | null;
+			readable_reason?: MailerSendJsonValue | null;
+			recipient?: {
+				id?: string | null;
+				email?: string | null;
+				created_at?: string | null;
+				updated_at?: string | null;
+				deleted_at?: string | null;
+				domain?: {
+					id?: string | null;
+					name?: string | null;
+					created_at?: string | null;
+					updated_at?: string | null;
+				} | null;
+			} | null;
+			created_at?: string | null;
+		}> | null;
+	};
+	'suppressions.unsubscribes.deleteAll': Array<MailerSendJsonValue>;
+	'suppressions.unsubscribes.deleteMany': Array<MailerSendJsonValue>;
+	'suppressions.unsubscribes.list': {
 		data?: Array<{
 			id?: string | null;
 			reason?: string | null;
