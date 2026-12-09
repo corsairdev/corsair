@@ -18,7 +18,6 @@ import {
 import {
 	billcomInputFields,
 	billcomOperationFor,
-	customerMapKeys,
 	getBillcomInputSchema,
 	getBillcomOutputSchema,
 	maskedIssuePath,
@@ -183,15 +182,9 @@ function isBinaryResponse(value: unknown): value is BinaryResponse {
 	);
 }
 
-/**
- * Query values: lists repeat the key (or go out as one joined value where
- * the spec says `explode: false`), maps go out as `name[key]=value`.
- */
+/** Query values: lists repeat the key, maps go out as `name[key]=value`. */
 // `unknown` because query values are validated scalars, lists or maps.
-export function queryValue(value: unknown, join?: string): unknown {
-	if (Array.isArray(value) && join !== undefined) {
-		return value.map(String).join(join);
-	}
+export function queryValue(value: unknown): unknown {
 	if (Array.isArray(value)) {
 		return value.map((item) =>
 			typeof item === 'object' && item !== null ? JSON.stringify(item) : item,
@@ -222,8 +215,6 @@ export function createBillcomOperation<Id extends BillcomOperationId>(
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
 		const fields = billcomInputFields(id);
-		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
-		const wire = (name: string) => wireNames.get(name) ?? name;
 
 		const pathParameters: Record<string, string> = {};
 		// `unknown` because query values are validated scalars or lists.
@@ -243,13 +234,13 @@ export function createBillcomOperation<Id extends BillcomOperationId>(
 			if (value === null) continue;
 			switch (field.in) {
 				case 'path':
-					pathParameters[field.wire] = String(value);
+					pathParameters[field.name] = String(value);
 					break;
 				case 'header':
-					headers[field.header ?? field.wire] = String(value);
+					headers[field.header ?? field.name] = String(value);
 					break;
 				case 'query':
-					query[field.wire] = queryValue(value, field.join);
+					query[field.name] = queryValue(value);
 					break;
 			}
 		}
@@ -258,7 +249,7 @@ export function createBillcomOperation<Id extends BillcomOperationId>(
 		// key creation; one is made when the caller sends none.
 		const idempotency = fields.find((field) => field.name === 'idempotencyKey');
 		if (idempotency?.in === 'header') {
-			const name = idempotency.header ?? idempotency.wire;
+			const name = idempotency.header ?? idempotency.name;
 			headers[name] ??= randomUUID();
 		}
 
@@ -271,15 +262,14 @@ export function createBillcomOperation<Id extends BillcomOperationId>(
 			// A route that may answer with no body is read as bytes: core turns
 			// both an empty body and JSON it can't decode into `undefined`, and
 			// only the second is an error.
-			...(operation.emptyOk || operation.response === 'empty'
+			...(operation.response === 'empty'
 				? { responseType: 'binary' as const }
 				: {}),
-			sensitive: customerMapKeys(operation.input, parsedInput.data),
 		};
 		// `unknown` because each body field keeps its validated type.
 		const body: Record<string, unknown> = {};
 		for (const [name, value] of Object.entries(valid)) {
-			if (value !== undefined) body[wire(name)] = value;
+			if (value !== undefined) body[name] = value;
 		}
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;

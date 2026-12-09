@@ -84,12 +84,6 @@ export type BillcomRequest = {
 	mediaType?: string;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
-	/**
-	 * Caller strings that aren't values the transport can see: map keys
-	 * (metadata keys). Scrubbed from error bodies like the
-	 * values sent.
-	 */
-	sensitive?: string[];
 };
 
 /** The API base: the plugin's `baseUrl` option (a proxy), else the gateway of the account's environment. */
@@ -267,10 +261,7 @@ export async function makeBillcomRequest(
 				continue;
 			}
 			if (error instanceof ApiError) {
-				throw withoutRequestData(error, undefined, base, [
-					...secrets,
-					...(options.sensitive ?? []),
-				]);
+				throw withoutRequestData(error, undefined, base, secrets);
 			}
 			throw error;
 		}

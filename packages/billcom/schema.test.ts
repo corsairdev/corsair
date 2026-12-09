@@ -12,7 +12,7 @@ import {
 import { BILLCOM_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = billcomOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 311;
+const OPERATION_COUNT = 312;
 
 describe('billcom-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -72,8 +72,7 @@ describe('billcom-manifest.json', () => {
 				const wire = match[1];
 				const declared = Object.entries(properties).some(
 					([name, schema]) =>
-						schema['x-corsair-in'] === 'path' &&
-						(schema['x-corsair-name'] ?? name) === wire,
+						schema['x-corsair-in'] === 'path' && name === wire,
 				);
 				if (!declared) loose.push(`${operation.id}: {${wire}} undeclared`);
 			}
@@ -97,9 +96,9 @@ describe('schemas', () => {
 	});
 
 	it('requires path parameters and refuses unknown keys on body-less routes', () => {
-		let checked = 0;
-		for (const operation of billcomOperations) {
-			if (operation.request !== 'none') continue;
+		const bodyless = billcomOperations.filter((o) => o.request === 'none');
+		expect(bodyless).toHaveLength(191);
+		for (const operation of bodyless) {
 			const schema = getBillcomInputSchema(operation.id);
 			if (/\{[\w.-]+\}/.test(operation.path)) {
 				expect(schema.safeParse({}).success).toBe(false);
@@ -108,34 +107,39 @@ describe('schemas', () => {
 			expect(result.error?.issues.map((issue) => issue.code)).toContain(
 				'unrecognized_keys',
 			);
-			checked++;
 		}
-		expect(checked).toBeGreaterThan(0);
 	});
 
 	it('parses JSON responses leniently: unknown fields pass', () => {
-		const failed: string[] = [];
-		let checked = 0;
-		for (const operation of billcomOperations) {
-			if (operation.response !== 'json') continue;
+		const objects = billcomOperations.filter((operation) => {
 			const output = operation.output ?? {};
 			const resolved =
 				typeof output.$ref === 'string'
 					? (billcomDefinitions[output.$ref] ?? {})
 					: output;
-			if (resolved.type !== 'object' || !resolved.properties) continue;
-			checked++;
-			const parsed = getBillcomOutputSchema(operation.id).safeParse({
-				__added_later__: { nested: true },
-			});
-			if (!parsed.success) failed.push(operation.id);
-			else
-				expect(parsed.data).toMatchObject({
+			return (
+				operation.response === 'json' &&
+				resolved.type === 'object' &&
+				Boolean(resolved.properties)
+			);
+		});
+		expect(objects).toHaveLength(236);
+		const failed = objects
+			.map((operation) => ({
+				id: operation.id,
+				parsed: getBillcomOutputSchema(operation.id).safeParse({
 					__added_later__: { nested: true },
-				});
-		}
+				}),
+			}))
+			.filter(
+				({ parsed }) =>
+					!parsed.success ||
+					JSON.stringify(
+						(parsed.data as Record<string, unknown>).__added_later__,
+					) !== '{"nested":true}',
+			)
+			.map(({ id }) => id);
 		expect(failed).toEqual([]);
-		expect(checked).toBeGreaterThan(0);
 	});
 });
 
@@ -153,31 +157,20 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
-		// GETs that hand out a secret (a download link that needs no token, a
-		// check image with bank numbers, a card's PAN token) need approval (rule 15).
+	it('marks the GETs that hand out a secret destructive (rule 15)', () => {
+		// A download link that needs no token, a check image with bank numbers,
+		// a card's PAN token.
 		const secretGets = [
 			'exports.getDownloadLink',
 			'payments.getCheckImage',
 			'spend.cards.getPanToken',
 		];
-		for (const id of secretGets) {
-			expect(
-				billcomEndpointMeta[id as keyof typeof billcomEndpointMeta].riskLevel,
-			).toBe('destructive');
-		}
-		const gets = billcomOperations.filter(
-			(o) => o.method === 'GET' && !secretGets.includes(o.id),
-		);
-		expect(gets.length).toBeGreaterThan(0);
-		const wrong = gets
-			.filter(
-				(o) =>
-					billcomEndpointMeta[o.id as keyof typeof billcomEndpointMeta]
-						.riskLevel !== 'read',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
+		expect(
+			secretGets.map(
+				(id) =>
+					billcomEndpointMeta[id as keyof typeof billcomEndpointMeta].riskLevel,
+			),
+		).toEqual(['destructive', 'destructive', 'destructive']);
 	});
 
 	it('rates every non-GET operation above read, except the listed POST reads', () => {

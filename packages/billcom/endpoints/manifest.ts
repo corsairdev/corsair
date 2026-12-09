@@ -28,21 +28,10 @@ const OperationSchema = z
 		request: z.enum(['json', 'binary', 'none']),
 		/** `json`: a JSON body. `empty`: a 2xx with no body. */
 		response: z.enum(['json', 'empty']),
-		/** A JSON route that may also answer with no body. */
-		emptyOk: z.literal(true).optional(),
 		/** The input field that holds the whole body (a JSON array, a file). */
 		bodyField: z.string().optional(),
 		/** The content type a `binary` body is sent as. */
 		bodyMediaType: z.string().optional(),
-		/**
-		 * A JSON list route that sends its next-page token only in a response
-		 * header: the output is `{ <items>: [...], nextCursor }`, and the
-		 * token goes back in the `input` field.
-		 */
-		headerCursor: z
-			.object({ header: z.string(), items: z.string(), input: z.string() })
-			.strict()
-			.optional(),
 		input: OpenApiSchemaDocument,
 		output: OpenApiSchemaDocument.optional(),
 	})

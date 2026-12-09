@@ -134,6 +134,7 @@ export const BILLCOM_OPERATION_IDS = [
 	'exports.list',
 	'fundingAccounts.getPermissions',
 	'health.check',
+	'health.checkWebhooks',
 	'invoices.archive',
 	'invoices.create',
 	'invoices.createPaymentLink',
@@ -6686,6 +6687,18 @@ export type BillcomWalletPermission = {
 	fundingEnabled?: boolean | null;
 };
 
+/** App health response. */
+export type BillcomWebhooksHealthCheckDto = {
+	/** App ID */
+	appId?: string | null;
+	/** Environment where the app is deployed */
+	appEnv?: string | null;
+	/** App version */
+	appVersion?: string | null;
+	/** AWS region where the app is deployed */
+	bdcRegion?: string | null;
+};
+
 export type BillcomOperationInputs = {
 	'accountingClasses.archive': {
 		/** BILL-generated ID of the accounting class. The value begins with `cls`. */
@@ -7569,6 +7582,7 @@ export type BillcomOperationInputs = {
 	};
 	'fundingAccounts.getPermissions': Record<string, never>;
 	'health.check': Record<string, never>;
+	'health.checkWebhooks': Record<string, never>;
 	'invoices.archive': {
 		/** BILL-generated ID of the invoice. The value begins with `00e`. */
 		invoiceId: string;
@@ -9284,6 +9298,7 @@ export type BillcomOperationOutputs = {
 	'exports.list': BillcomListExportResponseDto;
 	'fundingAccounts.getPermissions': BillcomFundingAccountPermissionResponseDto;
 	'health.check': BillcomHealthCheckDto;
+	'health.checkWebhooks': BillcomWebhooksHealthCheckDto;
 	'invoices.archive': BillcomInvoiceResponseDto;
 	'invoices.create': BillcomInvoiceResponseDto;
 	'invoices.createPaymentLink': BillcomInvoicePaymentLinkResponseDto;

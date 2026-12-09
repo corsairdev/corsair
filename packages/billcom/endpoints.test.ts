@@ -8,7 +8,6 @@ import {
 } from './client';
 import { billcomEndpointsNested } from './endpoints/catalog';
 import { billcomDefinitions, billcomOperations } from './endpoints/manifest';
-import { customerMapKeys } from './endpoints/openapi-schema';
 import { queryValue } from './endpoints/operations';
 import type { BillcomContext } from './index';
 
@@ -140,14 +139,8 @@ describe('every operation', () => {
 				// `unknown` because property schemas are raw JSON Schema documents.
 				Record<string, unknown>
 			>;
-			const byWire = new Map(
-				Object.entries(properties).map(([name, schema]) => [
-					(schema['x-corsair-name'] as string | undefined) ?? name,
-					name,
-				]),
-			);
 			const route = operation.path.replace(/\{(\w+)\}/g, (_, wire: string) =>
-				encodeURIComponent(String(args[byWire.get(wire) ?? wire])),
+				encodeURIComponent(String(args[wire])),
 			);
 			expect(url.host).toBe(base.host);
 			expect(decodeURIComponent(url.pathname)).toBe(
@@ -159,9 +152,7 @@ describe('every operation', () => {
 				const body = JSON.parse(String(calls[0]?.body ?? '{}'));
 				for (const [name, value] of Object.entries(args)) {
 					const where = properties[name]?.['x-corsair-in'] ?? 'body';
-					const wire =
-						(properties[name]?.['x-corsair-name'] as string | undefined) ??
-						name;
+					const wire = name;
 					if (where === 'body') {
 						// Every body field of the example goes out as sent.
 						expect([wire, body[wire]]).toEqual([wire, value]);
@@ -175,19 +166,12 @@ describe('every operation', () => {
 				expect(body).toEqual(args[operation.bodyField]);
 			}
 			// Every query field of the example reaches the URL.
-			for (const [name, value] of Object.entries(args)) {
-				if (properties[name]?.['x-corsair-in'] !== 'query') continue;
-				// Maps go out as name[key]=value; vendor tests check those.
-				if (
-					typeof value === 'object' &&
-					value !== null &&
-					!Array.isArray(value)
-				)
-					continue;
-				const wire =
-					(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
-				const join = properties[name]?.['x-corsair-join'] as string | undefined;
-				const sent = queryValue(value, join);
+			const queryArgs = Object.entries(args).filter(
+				([name]) => properties[name]?.['x-corsair-in'] === 'query',
+			);
+			for (const [name, value] of queryArgs) {
+				const wire = name;
+				const sent = queryValue(value);
 				expect([wire, url.searchParams.getAll(wire)]).toEqual([
 					wire,
 					(Array.isArray(sent) ? sent : [sent]).map(String),
@@ -269,10 +253,7 @@ describe('requests', () => {
 describe('responses', () => {
 	it('refuses an object route that answers a list', async () => {
 		const operation = billcomOperations.find(
-			(o) =>
-				o.response === 'json' &&
-				!o.emptyOk &&
-				resolveSchema(o.output).type === 'object',
+			(o) => o.response === 'json' && resolveSchema(o.output).type === 'object',
 		);
 		assert.ok(operation);
 		reply(200, [1, 2]);
@@ -356,7 +337,7 @@ describe('errors', () => {
 		expect(text).toContain('[email] is already a member');
 	});
 
-	it('scrubs map keys the caller chose', () => {
+	it('scrubs the credential secrets the call used', () => {
 		const error = new ApiError(
 			{
 				method: 'POST',
@@ -368,30 +349,18 @@ describe('errors', () => {
 				ok: false,
 				status: 400,
 				statusText: 'Bad',
-				body: { message: 'key bob@northwindlabs.co unknown; quarterly plan' },
+				body: {
+					message: 'session sess-4b7e1d9c2a6f8053 refused; quarterly plan',
+				},
 			},
 			'x',
 		);
 		const clean = withoutRequestData(error, KEY, BILLCOM_API_BASE, [
-			'bob@northwindlabs.co',
+			'sess-4b7e1d9c2a6f8053',
 		]);
-		expect(clean.message).toBe('BILL 400: key [email] unknown; [REDACTED]');
-	});
-
-	it('finds the keys a caller chose inside map fields', () => {
-		const schema = {
-			type: 'object',
-			properties: {
-				name: { type: 'string' },
-				metadata: { type: 'object', additionalProperties: { type: 'string' } },
-			},
-		};
-		expect(
-			customerMapKeys(schema, {
-				name: 'x',
-				metadata: { 'carol@northwindlabs.co': 'y' },
-			}),
-		).toEqual(['carol@northwindlabs.co']);
+		expect(clean.message).toBe(
+			'BILL 400: session [REDACTED] refused; [REDACTED]',
+		);
 	});
 
 	it('reads the common error body shapes', () => {

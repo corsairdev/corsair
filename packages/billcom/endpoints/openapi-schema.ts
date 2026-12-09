@@ -41,7 +41,7 @@ function unionOf(options: z.ZodType[]): z.ZodType {
 }
 
 /**
- * The spec's `pattern` as a RegExp (an E.164 number, a hex hash, a handle).
+ * The spec's `pattern` as a RegExp.
  * A pattern JavaScript can't compile is skipped rather than failing the whole
  * schema: BILL still checks it.
  */
@@ -512,9 +512,11 @@ export function billcomOperationFor(id: string): BillcomOperationDefinition {
 
 function buildInputSchema(operation: BillcomOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
-	// With no body every field is a path, query or header parameter, so an
-	// unknown key can only be a mistake (it would be dropped silently).
-	return operation.request === 'none' && schema instanceof z.ZodObject
+	// Unless the top level is the JSON body itself, every field is a path, query
+	// or header parameter or the whole body (a list, a file), so an unknown key
+	// can only be a mistake: it would be dropped silently.
+	return (operation.request !== 'json' || operation.bodyField !== undefined) &&
+		schema instanceof z.ZodObject
 		? schema.strict()
 		: schema;
 }
@@ -536,28 +538,8 @@ export function getBillcomInputSchema(
 
 function buildOutputSchema(operation: BillcomOperationDefinition): z.ZodType {
 	if (operation.response === 'empty') return BillcomEmptyResponseSchema;
-	// The top-level response stays non-null: a null or empty body is malformed,
-	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
-	const schema = schemaFromOpenApi(
-		operation.output,
-		'response',
-		definitionCache,
-	);
-	const paging = operation.headerCursor;
-	if (paging) {
-		return z.object({
-			[paging.items]: schema.describe('This page of results.'),
-			nextCursor: z
-				.string()
-				.nullable()
-				.describe(
-					`Pass as ${paging.input} to read the next page; null on the last page.`,
-				),
-		});
-	}
-	return operation.emptyOk
-		? z.union([schema, BillcomEmptyResponseSchema])
-		: schema;
+	// The top-level response stays non-null: a null or empty body is malformed.
+	return schemaFromOpenApi(operation.output, 'response', definitionCache);
 }
 
 export function getBillcomOutputSchema(id: string): z.ZodType {
@@ -602,7 +584,7 @@ export const billcomInputSchemas = lazyRecord(getBillcomInputSchema);
 export const billcomOutputSchemas = lazyRecord(getBillcomOutputSchema);
 
 /**
- * - `path`, `query`, `header`: the named parameter.
+ * - `path`, `query`: the named parameter; `header`: the header `x-corsair-header` names.
  * - `body`: one field of the JSON body (the default).
  * - `rawBody`: the whole body (a JSON array or a file the route takes as-is).
  */
@@ -613,17 +595,19 @@ export type BillcomFieldLocation =
 	| 'body'
 	| 'rawBody';
 
+const LOCATIONS: ReadonlySet<string> = new Set([
+	'path',
+	'query',
+	'header',
+	'body',
+	'rawBody',
+]);
+
 export type BillcomInputField = {
 	name: string;
 	in: BillcomFieldLocation;
-	/** The name on the wire when the input renames it (a body field that clashes with a path id). */
-	wire: string;
 	/** The HTTP header a header field is sent as. */
 	header?: string;
-	/** A query list sent as one joined value (`include=chunks,memories`). */
-	join?: string;
-	/** A path value that may hold slashes (a file path): each segment is encoded on its own. */
-	slashes?: boolean;
 };
 
 const fieldCache = new Map<string, readonly BillcomInputField[]>();
@@ -638,70 +622,23 @@ export function billcomInputFields(id: string): readonly BillcomInputField[] {
 		: {};
 	fields = Object.entries(properties).map(([name, property]) => {
 		const record = isRecord(property) ? property : {};
-		const location =
-			typeof record['x-corsair-in'] === 'string'
-				? (record['x-corsair-in'] as BillcomFieldLocation)
-				: 'body';
+		const location = record['x-corsair-in'] ?? 'body';
+		// A location operations.ts doesn't send would drop the field silently.
+		if (typeof location !== 'string' || !LOCATIONS.has(location)) {
+			throw new Error(
+				`billcom ${id}: ${name} is sent in ${String(location)}, which no route here uses`,
+			);
+		}
 		return {
 			name,
-			in: location,
-			wire:
-				typeof record['x-corsair-name'] === 'string'
-					? record['x-corsair-name']
-					: name,
+			in: location as BillcomFieldLocation,
 			...(typeof record['x-corsair-header'] === 'string'
 				? { header: record['x-corsair-header'] }
 				: {}),
-			...(typeof record['x-corsair-join'] === 'string'
-				? { join: record['x-corsair-join'] }
-				: {}),
-			...(record['x-corsair-slashes'] === true ? { slashes: true } : {}),
 		};
 	});
 	fieldCache.set(id, fields);
 	return fields;
-}
-
-/**
- * The keys a caller chose inside map-shaped fields (metadata, filters by
- * key): customer data the transport can't tell from field names, so the
- * client scrubs them from error bodies too. Declared field names are not
- * collected.
- */
-// `unknown` because the walk pairs a validated value with its raw JSON Schema.
-export function customerMapKeys(
-	schema: unknown,
-	value: unknown,
-	depth = 0,
-): string[] {
-	if (depth > 10 || value === null || typeof value !== 'object') return [];
-	const options = alternatives(schema);
-	if (Array.isArray(value)) {
-		const items = options.find((option) => option.items !== undefined)?.items;
-		return value.flatMap((item) => customerMapKeys(items, item, depth + 1));
-	}
-	const keys: string[] = [];
-	for (const [key, inner] of Object.entries(value)) {
-		const declared = options.find(
-			(option) => isRecord(option.properties) && key in option.properties,
-		);
-		if (declared && isRecord(declared.properties)) {
-			for (const found of customerMapKeys(
-				declared.properties[key],
-				inner,
-				depth + 1,
-			))
-				keys.push(found);
-			continue;
-		}
-		keys.push(key);
-		const map = options.find((option) =>
-			isRecord(option.additionalProperties),
-		)?.additionalProperties;
-		for (const found of customerMapKeys(map, inner, depth + 1))
-			keys.push(found);
-	}
-	return keys;
 }
 
 /** Shown in place of a map key (a metadata key, a header name) in an issue path. */
@@ -736,14 +673,7 @@ export function maskedIssuePath(
 	// `unknown` is necessary because the walk covers raw JSON Schema documents.
 	let current: unknown = mode === 'input' ? operation.input : operation.output;
 	const parts: string[] = [];
-	let rest = path;
-	// A header-paged output wraps the documented list in `{ <items>, nextCursor }`.
-	const paging = mode === 'output' ? operation.headerCursor : undefined;
-	if (paging && (path[0] === paging.items || path[0] === 'nextCursor')) {
-		parts.push(String(path[0]));
-		if (path[0] === 'nextCursor') return parts.join('.');
-		rest = path.slice(1);
-	}
+	const rest = path;
 	for (const segment of rest) {
 		const options = alternatives(current);
 		if (typeof segment === 'number') {

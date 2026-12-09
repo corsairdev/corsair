@@ -173,6 +173,7 @@ export const billcomEndpointsNested = {
 	},
 	health: {
 		check: op('health.check'),
+		checkWebhooks: op('health.checkWebhooks'),
 	},
 	invoices: {
 		archive: op('invoices.archive'),
@@ -602,6 +603,7 @@ export const billcomEndpointSchemas = {
 		'fundingAccounts.getPermissions',
 	),
 	'health.check': billcomSchemaEntry('health.check'),
+	'health.checkWebhooks': billcomSchemaEntry('health.checkWebhooks'),
 	'invoices.archive': billcomSchemaEntry('invoices.archive'),
 	'invoices.create': billcomSchemaEntry('invoices.create'),
 	'invoices.createPaymentLink': billcomSchemaEntry(
@@ -893,13 +895,11 @@ export const billcomEndpointSchemas = {
 export const billcomEndpointMeta = {
 	'accountingClasses.archive': {
 		riskLevel: 'write',
-		description:
-			'Archive an existing accounting class. In the response, the `archived` field is set as `true`.',
+		description: 'Archive an existing accounting class.',
 	},
 	'accountingClasses.archiveMany': {
 		riskLevel: 'write',
-		description:
-			'Archive multiple accounting classes with one API request. In the response, the `archived` field for each object is set as `true`.',
+		description: 'Archive multiple accounting classes with one API request.',
 	},
 	'accountingClasses.create': {
 		riskLevel: 'write',
@@ -916,18 +916,15 @@ export const billcomEndpointMeta = {
 	},
 	'accountingClasses.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of accounting class objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.',
+		description: 'Get a list of accounting class objects.',
 	},
 	'accountingClasses.restore': {
 		riskLevel: 'write',
-		description:
-			'Restore an archived accounting class. In the response, the `archived` field is set as `false`.',
+		description: 'Restore an archived accounting class.',
 	},
 	'accountingClasses.restoreMany': {
 		riskLevel: 'write',
-		description:
-			'Restore multiple accounting classes with one API request. In the response, the `archived` field for each object is set as `false`.',
+		description: 'Restore multiple accounting classes with one API request.',
 	},
 	'accountingClasses.update': {
 		riskLevel: 'write',
@@ -952,22 +949,22 @@ export const billcomEndpointMeta = {
 	'attachments.get': {
 		riskLevel: 'read',
 		description:
-			"Get details about an attachment. From the response, use `downloadLink` in a GET request to download the attachment. ``` curl '{downloadLink}' --header 'sessionId: {session_id}' --output {attachment_name} ```",
+			'Get details about an attachment. From the response, use `downloadLink` in a GET request to download the attachment.',
 	},
 	'attachments.listForCustomer': {
 		riskLevel: 'read',
 		description:
-			"Get a list of attachments associated with a customer. From the response, use `downloadLink` in a GET request to download the attachment. ``` curl '{downloadLink}' --header 'sessionId: {session_id}' --output {attachment_name} ```",
+			'Get a list of attachments associated with a customer. From the response, use `downloadLink` in a GET request to download the attachment.',
 	},
 	'attachments.listForInvoice': {
 		riskLevel: 'read',
 		description:
-			"Get a list of attachments associated with an invoice. From the response, use `downloadLink` in a GET request to download the attachment. ``` curl '{downloadLink}' --header 'sessionId: {session_id}' --output {attachment_name} ```",
+			'Get a list of attachments associated with an invoice. From the response, use `downloadLink` in a GET request to download the attachment.',
 	},
 	'attachments.listForVendor': {
 		riskLevel: 'read',
 		description:
-			"Get a list of attachments associated with a vendor. From the response, use `downloadLink` in a GET request to download the attachment. ``` curl '{downloadLink}' --header 'sessionId: {session_id}' --output {attachment_name} ```",
+			'Get a list of attachments associated with a vendor. From the response, use `downloadLink` in a GET request to download the attachment.',
 	},
 	'attachments.uploadForCustomer': {
 		riskLevel: 'write',
@@ -992,7 +989,7 @@ export const billcomEndpointMeta = {
 	'bankAccountUsers.list': {
 		riskLevel: 'read',
 		description:
-			'Get a list of bank account user objects. In the response, if the bank account user `verificationStatus` is set as `NOMINATED`, user verification must be completed before the user can pay with the specified bank account. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page.',
+			'Get a list of bank account user objects. In the response, if the bank account user `verificationStatus` is set as `NOMINATED`, user verification must be completed before the user can pay with the specified bank account.',
 	},
 	'bankAccountUsers.nominate': {
 		riskLevel: 'destructive',
@@ -1002,27 +999,25 @@ export const billcomEndpointMeta = {
 	'bankAccounts.archive': {
 		riskLevel: 'destructive',
 		description:
-			'Archive an existing bank account. In the response, the `archived` field is set as `true`. Archiving a bank account at BILL has a set of requirements. * **Bank account status**: The bank account `status` must be set as `VERIFIED`. You can verify the bank account with `POST /v3/funding-accounts/banks/{bankAccountId}/verify`. * **Bank account user status**: The bank account user `verificationStatus` must be set as `VERIFIED`. To begin the verification process, nominate a bank account user with `POST /v3/funding-accounts/banks/users`. Bank account and routing numbers and tax IDs in the answer are masked to their last 4 characters.',
+			'Archive an existing bank account. Archiving a bank account at BILL has a set of requirements. * **Bank account status**: The bank account `status` must be set as `VERIFIED`. You can verify the bank account with `POST /v3/funding-accounts/banks/{bankAccountId}/verify`. * **Bank account user status**: The bank account user `verificationStatus` must be set as `VERIFIED`. To begin the verification process, nominate a bank account user with `POST /v3/funding-accounts/banks/users`.',
 	},
 	'bankAccounts.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new bank account. The currently signed-in user must have the `ADMINISTRATOR` user role in the BILL organization to perform this operation. BILL sends an email notification for informing you about changes to your funding accounts. When you create a bank account, BILL sends a test ACH payment to confirm whether the account details are accurate. In the response, three fields are set to their default values. * The bank account `status` is set as `PENDING`. You can verify the bank account with `POST /v3/funding-accounts/banks/{bankAccountId}/verify`. * The `payables` and `receivables` values are set as `false`. Bank account and routing numbers and tax IDs in the answer are masked to their last 4 characters.',
+			'Create a new bank account. The currently signed-in user must have the `ADMINISTRATOR` user role in the BILL organization to perform this operation. BILL sends an email notification for informing you about changes to your funding accounts. When you create a bank account, BILL sends a test ACH payment to confirm whether the account details are accurate. In the response, three fields are set to their default values. * The bank account `status` is set as `PENDING`. You can verify the bank account with `POST /v3/funding-accounts/banks/{bankAccountId}/verify`. * The `payables` and `receivables` values are set as `false`.',
 	},
 	'bankAccounts.get': {
 		riskLevel: 'read',
-		description:
-			'Get details about an existing bank account. Bank account and routing numbers and tax IDs in the answer are masked to their last 4 characters.',
+		description: 'Get details about an existing bank account.',
 	},
 	'bankAccounts.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of bank account objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples. Bank account and routing numbers and tax IDs in the answer are masked to their last 4 characters.',
+		description: 'Get a list of bank account objects.',
 	},
 	'bankAccounts.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update details about an existing bank account. This operation follows a set of rules. * **Bank account `status` requirement**: The bank account `status` must be set as `VERIFIED` before you can update any details about the bank account. You can verify the bank account with `POST /v3/funding-accounts/banks/{bankAccountId}/verify`. * **Update field restrictions**: You cannot update the `routingNumber`, `accountNumber`, and account `type` values for a bank account. If you want to update any of these values, create a new bank account with `POST /v3/funding-accounts/banks`. Bank account and routing numbers and tax IDs in the answer are masked to their last 4 characters.',
+			'Update details about an existing bank account. This operation follows a set of rules. * **Bank account `status` requirement**: The bank account `status` must be set as `VERIFIED` before you can update any details about the bank account. You can verify the bank account with `POST /v3/funding-accounts/banks/{bankAccountId}/verify`. * **Update field restrictions**: You cannot update the `routingNumber`, `accountNumber`, and account `type` values for a bank account. If you want to update any of these values, create a new bank account with `POST /v3/funding-accounts/banks`.',
 	},
 	'bankAccounts.verify': {
 		riskLevel: 'destructive',
@@ -1032,7 +1027,7 @@ export const billcomEndpointMeta = {
 	'billApprovalPolicies.create': {
 		riskLevel: 'write',
 		description:
-			'Create a new bill approval policy. In your request, set `rules` and `approvers` in the specified format. For example, to create a bill approval policy for all bills greater than or equal to `$1000`, set `rules` for `BILL_AMOUNT`. ``` { "policyName": "Approval policy for bills >= $1000", "rules": [ { "key": "BILL_AMOUNT", "op": "gte", "values": [ "1000" ] } ], "approvers": [ "{approver_user_id}" ] } ```',
+			'Create a new bill approval policy. In your request, set `rules` and `approvers` in the specified format. For example, to create a bill approval policy for all bills greater than or equal to `$1000`, set `rules` for `BILL_AMOUNT`.',
 	},
 	'billApprovalPolicies.delete': {
 		riskLevel: 'destructive',
@@ -1061,25 +1056,25 @@ export const billcomEndpointMeta = {
 	'billingStatements.get': {
 		riskLevel: 'read',
 		description:
-			"Get details about a billing statement for the organization. BILL generates a monthly billing invoice statement for all the billing activities in the organization. From the response, use `downloadLink` in a GET request to download a billing statement. ``` curl '{downloadLink}' --header 'sessionId: {session_id}' --output {statement_name} ```",
+			'Get details about a billing statement for the organization. BILL generates a monthly billing invoice statement for all the billing activities in the organization. From the response, use `downloadLink` in a GET request to download a billing statement.',
 	},
 	'billingStatements.list': {
 		riskLevel: 'read',
 		description:
-			'Get a list of billing statements for the organization. BILL generates a monthly billing invoice statement for all the billing activities in the organization. In the request, set `invoiceDateFrom` and `invoiceDateTo` to get the billing invoice statements for the specified date range. You can set `max` and `page` in the request only when both `invoiceDateFrom` and `invoiceDateTo` are not set. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.',
+			'Get a list of billing statements for the organization. BILL generates a monthly billing invoice statement for all the billing activities in the organization. In the request, set `invoiceDateFrom` and `invoiceDateTo` to get the billing invoice statements for the specified date range. You can set `max` and `page` in the request only when both `invoiceDateFrom` and `invoiceDateTo` are not set.',
 	},
 	'bills.archive': {
 		riskLevel: 'write',
 		description:
-			'Archive an existing bill. In the response, the `archived` field is set as `true`. You can restore an archived bill with `POST /v3/bills/{billId}/restore`. There is no change when you archive an archived bill.',
+			'Archive an existing bill. You can restore an archived bill with `POST /v3/bills/{billId}/restore`. There is no change when you archive an archived bill.',
 	},
 	'bills.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create a new bill. See Bills in the Guides section for more information, sample requests, and responses.',
 	},
 	'bills.createMany': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create multiple bills with one API request. You can create up to 100 bills with one `POST /v3/bills/bulk` request. Bulk bill creation at BILL follow a set of rules. * **Successful response**: In your bulk bill creation request, all your bills must be successfully created for a successful response. If any bill creation is not successful, the entire request fails and none of the bills in the request are created. * **You can create bills for multiple vendors**: You can create bills for one vendor or for multiple vendors with one `POST /v3/bills/bulk` request. See Bills in the Guides section for more information, sample requests, and responses.',
 	},
@@ -1089,8 +1084,7 @@ export const billcomEndpointMeta = {
 	},
 	'bills.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of bill objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.',
+		description: 'Get a list of bill objects.',
 	},
 	'bills.recordPayment': {
 		riskLevel: 'destructive',
@@ -1098,24 +1092,24 @@ export const billcomEndpointMeta = {
 			'Record an offline AP payment made to a vendor. An offline payment is a payment made outside the BILL system. BILL simply applies the recorded payment amount to one or more bills for the vendor. BILL does not process the payment or transfer funds to the vendor when you record an AP payment with this endpoint. Use `POST /v3/payments` to create a payment with the BILL system. When you pay with `POST /v3/payments`, BILL processes the payment and transfers funds from your BILL organization funding account to the vendor.',
 	},
 	'bills.replace': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update the number of line items in a bill. You can also update other bill details. You can use the PUT operation to add, remove, or replace the number of line items in a bill. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the bill. * When you omit an existing line item `id`, the line item is removed from the bill.',
 	},
 	'bills.restore': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Restore an archived bill. In the response, the `archived` field is set as `false`. You can perform any valid BILL operation on restored bills. There is no change when you restore a restored bill.',
+			'Restore an archived bill. You can perform any valid BILL operation on restored bills. There is no change when you restore a restored bill.',
 	},
 	'bills.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Update details about a bill line item. You can also update other bill details. You can use the PATCH operation to modify line item details, such as `amount` and `description`. The bill line item `id` does not change with a PATCH operation.',
 	},
 	'cardAccountUsers.list': {
 		riskLevel: 'read',
 		description:
-			'Get a list of card account user objects. In the response, if the card account user `verificationStatus` is set as `NOMINATED`, user verification must be completed before the user can pay with the specified card account. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page.',
+			'Get a list of card account user objects. In the response, if the card account user `verificationStatus` is set as `NOMINATED`, user verification must be completed before the user can pay with the specified card account.',
 	},
 	'cardAccounts.get': {
 		riskLevel: 'read',
@@ -1132,13 +1126,11 @@ export const billcomEndpointMeta = {
 	},
 	'chartOfAccounts.archive': {
 		riskLevel: 'write',
-		description:
-			'Archive an existing chart of accounts. In the response, the `archived` field is set as `true`.',
+		description: 'Archive an existing chart of accounts.',
 	},
 	'chartOfAccounts.archiveMany': {
 		riskLevel: 'write',
-		description:
-			'Archive multiple chart of accounts with one API request. In the response, the `archived` field for each object is set as `true`.',
+		description: 'Archive multiple chart of accounts with one API request.',
 	},
 	'chartOfAccounts.create': {
 		riskLevel: 'write',
@@ -1155,18 +1147,15 @@ export const billcomEndpointMeta = {
 	},
 	'chartOfAccounts.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of chart of accounts objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.',
+		description: 'Get a list of chart of accounts objects.',
 	},
 	'chartOfAccounts.restore': {
 		riskLevel: 'write',
-		description:
-			'Restore an archived chart of accounts. In the response, the `archived` field is set as `false`.',
+		description: 'Restore an archived chart of accounts.',
 	},
 	'chartOfAccounts.restoreMany': {
 		riskLevel: 'write',
-		description:
-			'Restore multiple chart of accounts with one API request. In the response, the `archived` field for each object is set as `false`.',
+		description: 'Restore multiple chart of accounts with one API request.',
 	},
 	'chartOfAccounts.update': {
 		riskLevel: 'write',
@@ -1180,12 +1169,11 @@ export const billcomEndpointMeta = {
 	'creditMemos.archive': {
 		riskLevel: 'write',
 		description:
-			'Archive an existing credit memo. In the response, the `archived` field is set as `true`. You can restore an archived credit memo with `POST /v3/credit-memos/{creditMemoId}/restore`. There is no change when you archive an archived credit memo.',
+			'Archive an existing credit memo. You can restore an archived credit memo with `POST /v3/credit-memos/{creditMemoId}/restore`. There is no change when you archive an archived credit memo.',
 	},
 	'creditMemos.archiveMany': {
 		riskLevel: 'write',
-		description:
-			'Archive multiple credit memos with one API request. In the response, the `archived` field for each object is set as `true`.',
+		description: 'Archive multiple credit memos with one API request.',
 	},
 	'creditMemos.create': {
 		riskLevel: 'write',
@@ -1203,8 +1191,7 @@ export const billcomEndpointMeta = {
 	},
 	'creditMemos.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of credit memo objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.',
+		description: 'Get a list of credit memo objects.',
 	},
 	'creditMemos.replace': {
 		riskLevel: 'write',
@@ -1219,12 +1206,11 @@ export const billcomEndpointMeta = {
 	'creditMemos.restore': {
 		riskLevel: 'write',
 		description:
-			'Restore an archived credit memo. In the response, the `archived` field is set as `false`. You can perform any valid BILL operation on restored credit memos. There is no change when you restore a restored credit memo.',
+			'Restore an archived credit memo. You can perform any valid BILL operation on restored credit memos. There is no change when you restore a restored credit memo.',
 	},
 	'creditMemos.restoreMany': {
 		riskLevel: 'write',
-		description:
-			'Restore multiple credit memos with one API request. In the response, the `archived` field for each object is set as `false`.',
+		description: 'Restore multiple credit memos with one API request.',
 	},
 	'creditMemos.update': {
 		riskLevel: 'write',
@@ -1239,32 +1225,30 @@ export const billcomEndpointMeta = {
 	'customerBankAccounts.archive': {
 		riskLevel: 'destructive',
 		description:
-			'Archive an existing customer bank account. In the response, the `archived` field is set as `true`. An archived customer bank account cannot be restored. Bank account and routing numbers and tax IDs in the answer are masked to their last 4 characters.',
+			'Archive an existing customer bank account. An archived customer bank account cannot be restored.',
 	},
 	'customerBankAccounts.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new customer bank account. When you add customer bank account information, you can charge the customer for invoices. Creating a customer bank account follows a set of rules. * **Customer billing address**: The customer `billingAddress` information is required before you can create a customer bank account. * **Customer bank account verification**: If the customer bank account requires verification, BILL requires up to 2 business days to complete a one-time verification of the bank account. **Note**: When you add a customer bank account in the production environment, BILL validates the customer routing number before you can charge the customer. Bank account and routing numbers and tax IDs in the answer are masked to their last 4 characters.',
+			'Create a new customer bank account. When you add customer bank account information, you can charge the customer for invoices. Creating a customer bank account follows a set of rules. * **Customer billing address**: The customer `billingAddress` information is required before you can create a customer bank account. * **Customer bank account verification**: If the customer bank account requires verification, BILL requires up to 2 business days to complete a one-time verification of the bank account. **Note**: When you add a customer bank account in the production environment, BILL validates the customer routing number before you can charge the customer.',
 	},
 	'customerBankAccounts.get': {
 		riskLevel: 'read',
-		description:
-			'Get details about an existing customer bank account. Bank account and routing numbers and tax IDs in the answer are masked to their last 4 characters.',
+		description: 'Get details about an existing customer bank account.',
 	},
 	'customerBankAccounts.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of customer bank account objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples. Bank account and routing numbers and tax IDs in the answer are masked to their last 4 characters.',
+		description: 'Get a list of customer bank account objects.',
 	},
 	'customerBankAccounts.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update details about an existing customer bank account. You can update only the `nickname` and `ownerType` fields for a customer bank account. If you want to update any of the other fields, create a new customer bank account with `POST /v3/customers/{customerId}/bank-accounts`. Bank account and routing numbers and tax IDs in the answer are masked to their last 4 characters.',
+			'Update details about an existing customer bank account. You can update only the `nickname` and `ownerType` fields for a customer bank account. If you want to update any of the other fields, create a new customer bank account with `POST /v3/customers/{customerId}/bank-accounts`.',
 	},
 	'customerContacts.archive': {
 		riskLevel: 'write',
 		description:
-			'Archive an existing customer contact. In the response, the `archived` field is set as `true`. You can restore an archived customer with `POST /v3/customers/{customerId}/contacts/{contactId}/restore`. There is no change when you archive an archived customer contact.',
+			'Archive an existing customer contact. You can restore an archived customer with `POST /v3/customers/{customerId}/contacts/{contactId}/restore`. There is no change when you archive an archived customer contact.',
 	},
 	'customerContacts.create': {
 		riskLevel: 'write',
@@ -1277,13 +1261,12 @@ export const billcomEndpointMeta = {
 	},
 	'customerContacts.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of customer contact objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.',
+		description: 'Get a list of customer contact objects.',
 	},
 	'customerContacts.restore': {
 		riskLevel: 'write',
 		description:
-			'Restore an archived customer contact. In the response, the `archived` field is set as `false`. You can perform any valid BILL operation on restored customer contacts. There is no change when you restore a restored customer contact.',
+			'Restore an archived customer contact. You can perform any valid BILL operation on restored customer contacts. There is no change when you restore a restored customer contact.',
 	},
 	'customerContacts.update': {
 		riskLevel: 'write',
@@ -1292,7 +1275,7 @@ export const billcomEndpointMeta = {
 	'customers.archive': {
 		riskLevel: 'write',
 		description:
-			'Archive an existing customer. In the response, the `archived` field is set as `true`. You can restore an archived customer with `POST /v3/customers/{customerId}/restore`. There is no change when you archive an archived customer.',
+			'Archive an existing customer. You can restore an archived customer with `POST /v3/customers/{customerId}/restore`. There is no change when you archive an archived customer.',
 	},
 	'customers.authorizeCharge': {
 		riskLevel: 'destructive',
@@ -1310,13 +1293,12 @@ export const billcomEndpointMeta = {
 	},
 	'customers.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of customer objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.',
+		description: 'Get a list of customer objects.',
 	},
 	'customers.restore': {
 		riskLevel: 'write',
 		description:
-			'Restore an archived customer. In the response, the `archived` field is set as `false`. You can perform any valid BILL operation on restored customers. There is no change when you restore a restored customer.',
+			'Restore an archived customer. You can perform any valid BILL operation on restored customers. There is no change when you restore a restored customer.',
 	},
 	'customers.update': {
 		riskLevel: 'write',
@@ -1324,13 +1306,11 @@ export const billcomEndpointMeta = {
 	},
 	'departments.archive': {
 		riskLevel: 'write',
-		description:
-			'Archive an existing department. In the response, the `archived` field is set as `true`.',
+		description: 'Archive an existing department.',
 	},
 	'departments.archiveMany': {
 		riskLevel: 'write',
-		description:
-			'Archive multiple departments with one API request. In the response, the `archived` field is set as `true`.',
+		description: 'Archive multiple departments with one API request.',
 	},
 	'departments.create': {
 		riskLevel: 'write',
@@ -1347,18 +1327,15 @@ export const billcomEndpointMeta = {
 	},
 	'departments.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of department objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.',
+		description: 'Get a list of department objects.',
 	},
 	'departments.restore': {
 		riskLevel: 'write',
-		description:
-			'Restore an archived department. In the response, the `archived` field is set as `false`.',
+		description: 'Restore an archived department.',
 	},
 	'departments.restoreMany': {
 		riskLevel: 'write',
-		description:
-			'Restore multiple departments with one API request. In the response, the `archived` field is set as `false`.',
+		description: 'Restore multiple departments with one API request.',
 	},
 	'departments.update': {
 		riskLevel: 'write',
@@ -1371,7 +1348,7 @@ export const billcomEndpointMeta = {
 	'documents.get': {
 		riskLevel: 'read',
 		description:
-			"Get details about a document associated with a bill. From the response, use `downloadLink` in a GET request to download the document. ``` curl '{downloadLink}' --header 'sessionId: {session_id}' --output {document_name} ```",
+			'Get details about a document associated with a bill. From the response, use `downloadLink` in a GET request to download the document.',
 	},
 	'documents.getUploadStatus': {
 		riskLevel: 'read',
@@ -1381,7 +1358,7 @@ export const billcomEndpointMeta = {
 	'documents.listForBill': {
 		riskLevel: 'read',
 		description:
-			"Get a list of documents associated with a bill. From the response, use `downloadLink` in a GET request to download the document. ``` curl '{downloadLink}' --header 'sessionId: {session_id}' --output {document_name} ```",
+			'Get a list of documents associated with a bill. From the response, use `downloadLink` in a GET request to download the document.',
 	},
 	'documents.uploadForBill': {
 		riskLevel: 'write',
@@ -1390,13 +1367,11 @@ export const billcomEndpointMeta = {
 	},
 	'employees.archive': {
 		riskLevel: 'write',
-		description:
-			'Archive an existing employee. In the response, the `archived` field is set as `true`.',
+		description: 'Archive an existing employee.',
 	},
 	'employees.archiveMany': {
 		riskLevel: 'write',
-		description:
-			'Archive multiple employees with one API request. In the response, the `archived` field for each object is set as `true`.',
+		description: 'Archive multiple employees with one API request.',
 	},
 	'employees.create': {
 		riskLevel: 'write',
@@ -1413,18 +1388,15 @@ export const billcomEndpointMeta = {
 	},
 	'employees.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of employee objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.',
+		description: 'Get a list of employee objects.',
 	},
 	'employees.restore': {
 		riskLevel: 'write',
-		description:
-			'Restore an archived employee. In the response, the `archived` field is set as `false`.',
+		description: 'Restore an archived employee.',
 	},
 	'employees.restoreMany': {
 		riskLevel: 'write',
-		description:
-			'Restore multiple employees with one API request. In the response, the `archived` field for each object is set as `false`.',
+		description: 'Restore multiple employees with one API request.',
 	},
 	'employees.update': {
 		riskLevel: 'write',
@@ -1448,12 +1420,12 @@ export const billcomEndpointMeta = {
 	'exports.getDownloadLink': {
 		riskLevel: 'destructive',
 		description:
-			"Get the download URL for an exported record file. From the response, use `downloadLink` in a GET request to download the file. ``` curl '{downloadLink}' --output {file_name} ``` See Export BILL records in the Guides section for more information, sample requests, and responses. The download link opens the export for anyone who has it, so the call needs approval.",
+			'Get the download URL for an exported record file. From the response, use `downloadLink` in a GET request to download the file. See Export BILL records in the Guides section for more information, sample requests, and responses. The download link opens the export for anyone who has it, so the call needs approval.',
 	},
 	'exports.list': {
 		riskLevel: 'read',
 		description:
-			'Get a list of exported BILL records available for you to download. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. From the response, use `exportId` to get the download URL for an exported record file with `GET /v3/exports/{exportId}/download-link`. You can export records, such as vendors, customers, bills, and invoices. In addition, you can export AP payments and AR payments. The **Import and export** section in the BILL web app (**Settings > Import & export > Custom File Integration**) provides the complete list of entities that you can export.',
+			'Get a list of exported BILL records available for you to download. From the response, use `exportId` to get the download URL for an exported record file with `GET /v3/exports/{exportId}/download-link`. You can export records, such as vendors, customers, bills, and invoices. In addition, you can export AP payments and AR payments. The **Import and export** section in the BILL web app (**Settings > Import & export > Custom File Integration**) provides the complete list of entities that you can export. See Export BILL records in the Guides section for more information, sample requests, and responses.',
 	},
 	'fundingAccounts.getPermissions': {
 		riskLevel: 'read',
@@ -1464,10 +1436,14 @@ export const billcomEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Returns application health status.',
 	},
+	'health.checkWebhooks': {
+		riskLevel: 'read',
+		description: 'Get app details, such as version and deployment location.',
+	},
 	'invoices.archive': {
 		riskLevel: 'write',
 		description:
-			'Archive an existing invoice. In the response, the `archived` field is set as `true`. You can restore an archived invoice with `POST /v3/invoices/{invoiceId}/restore`. There is no change when you archive an archived invoice.',
+			'Archive an existing invoice. You can restore an archived invoice with `POST /v3/invoices/{invoiceId}/restore`. There is no change when you archive an archived invoice.',
 	},
 	'invoices.create': {
 		riskLevel: 'destructive',
@@ -1485,8 +1461,7 @@ export const billcomEndpointMeta = {
 	},
 	'invoices.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of invoice objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.',
+		description: 'Get a list of invoice objects.',
 	},
 	'invoices.recordPayment': {
 		riskLevel: 'destructive',
@@ -1501,7 +1476,7 @@ export const billcomEndpointMeta = {
 	'invoices.restore': {
 		riskLevel: 'write',
 		description:
-			'Restore an archived invoice. In the response, the `archived` field is set as `false`. You can perform any valid BILL operation on restored invoices. There is no change when you restore a restored invoice.',
+			'Restore an archived invoice. You can perform any valid BILL operation on restored invoices. There is no change when you restore a restored invoice.',
 	},
 	'invoices.send': {
 		riskLevel: 'destructive',
@@ -1515,13 +1490,11 @@ export const billcomEndpointMeta = {
 	},
 	'items.archive': {
 		riskLevel: 'write',
-		description:
-			'Archive an existing item. In the response, the `archived` field is set as `true`.',
+		description: 'Archive an existing item.',
 	},
 	'items.archiveMany': {
 		riskLevel: 'write',
-		description:
-			'Archive multiple items with one API request. In the response, the `archived` field for each object is set as `true`.',
+		description: 'Archive multiple items with one API request.',
 	},
 	'items.create': {
 		riskLevel: 'write',
@@ -1539,18 +1512,15 @@ export const billcomEndpointMeta = {
 	},
 	'items.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of item objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.',
+		description: 'Get a list of item objects.',
 	},
 	'items.restore': {
 		riskLevel: 'write',
-		description:
-			'Restore an archived item. In the response, the `archived` field is set as `false`.',
+		description: 'Restore an archived item.',
 	},
 	'items.restoreMany': {
 		riskLevel: 'write',
-		description:
-			'Restore multiple items with one API request. In the response, the `archived` field for each object is set as `false`.',
+		description: 'Restore multiple items with one API request.',
 	},
 	'items.update': {
 		riskLevel: 'write',
@@ -1562,13 +1532,11 @@ export const billcomEndpointMeta = {
 	},
 	'jobs.archive': {
 		riskLevel: 'write',
-		description:
-			'Archive an existing job. In the response, the `archived` field is set as `true`.',
+		description: 'Archive an existing job.',
 	},
 	'jobs.archiveMany': {
 		riskLevel: 'write',
-		description:
-			'Archive multiple jobs with one API request. In the response, the `archived` field for each object is set as `true`.',
+		description: 'Archive multiple jobs with one API request.',
 	},
 	'jobs.create': {
 		riskLevel: 'write',
@@ -1586,18 +1554,15 @@ export const billcomEndpointMeta = {
 	},
 	'jobs.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of job objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.',
+		description: 'Get a list of job objects.',
 	},
 	'jobs.restore': {
 		riskLevel: 'write',
-		description:
-			'Restore an archived job. In the response, the `archived` field is set as `false`.',
+		description: 'Restore an archived job.',
 	},
 	'jobs.restoreMany': {
 		riskLevel: 'write',
-		description:
-			'Restore multiple jobs with one API request. In the response, the `archived` field for each object is set as `false`.',
+		description: 'Restore multiple jobs with one API request.',
 	},
 	'jobs.update': {
 		riskLevel: 'write',
@@ -1609,13 +1574,11 @@ export const billcomEndpointMeta = {
 	},
 	'locations.archive': {
 		riskLevel: 'write',
-		description:
-			'Archive an existing location. In the response, the `archived` field is set as `true`.',
+		description: 'Archive an existing location.',
 	},
 	'locations.archiveMany': {
 		riskLevel: 'write',
-		description:
-			'Archive multiple locations with one API request. In the response, the `archived` field for each object is set as `true`.',
+		description: 'Archive multiple locations with one API request.',
 	},
 	'locations.create': {
 		riskLevel: 'write',
@@ -1632,18 +1595,15 @@ export const billcomEndpointMeta = {
 	},
 	'locations.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of location objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.',
+		description: 'Get a list of location objects.',
 	},
 	'locations.restore': {
 		riskLevel: 'write',
-		description:
-			'Restore an archived location. In the response, the `archived` field is set as `false`.',
+		description: 'Restore an archived location.',
 	},
 	'locations.restoreMany': {
 		riskLevel: 'write',
-		description:
-			'Restore multiple locations with one API request. In the response, the `archived` field for each object is set as `false`.',
+		description: 'Restore multiple locations with one API request.',
 	},
 	'locations.update': {
 		riskLevel: 'write',
@@ -1717,7 +1677,7 @@ export const billcomEndpointMeta = {
 	'organizations.getPricePlan': {
 		riskLevel: 'read',
 		description:
-			'Get the BILL price plan details for an existing organization. The currently signed-in user must have the `ADMINISTRATOR` user role in the BILL organization to perform this operation. A BILL price plan for an organization provides a range of information, including monthly subscription fees and the terms and conditions for additional charges in the price plan. In the response, the `planTerms` object includes information about charges for price plan features based on a combination of charge `tier`, `quantity`, and `price`. We explain plan terms with an example. * If `"tier": 1`, `"quantity": 5`, and `"price": 10`, the first 5 users will be charged $10 each.',
+			'Get the BILL price plan details for an existing organization. The currently signed-in user must have the `ADMINISTRATOR` user role in the BILL organization to perform this operation. A BILL price plan for an organization provides a range of information, including monthly subscription fees and the terms and conditions for additional charges in the price plan. In the response, the `planTerms` object includes information about charges for price plan features based on a combination of charge `tier`, `quantity`, and `price`. For example: * If `"tier": 1`, `"quantity": 5`, and `"price": 10`, the first 5 users will be charged $10 each.',
 	},
 	'organizations.listIndustries': {
 		riskLevel: 'read',
@@ -1740,8 +1700,7 @@ export const billcomEndpointMeta = {
 	},
 	'paymentTerms.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of payment terms for the organization. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.',
+		description: 'Get a list of payment terms for the organization.',
 	},
 	'paymentTerms.update': {
 		riskLevel: 'write',
@@ -1770,12 +1729,11 @@ export const billcomEndpointMeta = {
 	'payments.getCheckImage': {
 		riskLevel: 'destructive',
 		description:
-			"Get an image of an existing check sent to a vendor. The check image is available when the vendor bank processes the check payment. BILL checks in with the bank every 30 minutes to get the check image. The image file format is determined by the vendor bank. From the response, use `downloadLink` in a GET request to download the front and back images of the check. ``` curl '{downloadLink}' --header 'sessionId: {session_id}' --output {check_name} ``` The check image shows the paying bank account's routing and account numbers, so the call needs approval.",
+			"Get an image of an existing check sent to a vendor. The check image is available when the vendor bank processes the check payment. BILL checks in with the bank every 30 minutes to get the check image. The image file format is determined by the vendor bank. From the response, use `downloadLink` in a GET request to download the front and back images of the check. The check image shows the paying bank account's routing and account numbers, so the call needs approval.",
 	},
 	'payments.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of payment objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.',
+		description: 'Get a list of payment objects.',
 	},
 	'payments.listOptions': {
 		riskLevel: 'read',
@@ -1799,13 +1757,12 @@ export const billcomEndpointMeta = {
 	},
 	'receivablePayments.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of received payment objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.',
+		description: 'Get a list of received payment objects.',
 	},
 	'recurringBills.archive': {
 		riskLevel: 'write',
 		description:
-			'Archive a recurring bill. In the response, the `archived` field is set as `true`. You can restore an archived recurring bill with `POST /v3/recurringbills/{recurringbillId}/restore`. There is no change when you archive an archived recurring bill. When a recurring bill is modified, all future bills are automatically changed.',
+			'Archive a recurring bill. You can restore an archived recurring bill with `POST /v3/recurringbills/{recurringbillId}/restore`. There is no change when you archive an archived recurring bill. When a recurring bill is modified, all future bills are automatically changed.',
 	},
 	'recurringBills.create': {
 		riskLevel: 'destructive',
@@ -1818,8 +1775,7 @@ export const billcomEndpointMeta = {
 	},
 	'recurringBills.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of recurring bill objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.',
+		description: 'Get a list of recurring bill objects.',
 	},
 	'recurringBills.replace': {
 		riskLevel: 'destructive',
@@ -1827,9 +1783,9 @@ export const billcomEndpointMeta = {
 			'Update the number of line items in a recurring bill. You can also update other recurring bill details. You can use the PUT operation to add, remove, or replace the number of line items in a recurring bill. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the bill. * When you omit an existing line item `id`, the line item is removed from the bill. When a recurring bill is modified, all future bills are automatically changed.',
 	},
 	'recurringBills.restore': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Restore an archived recurring bill. In the response, the `archived` field is set as `false`. You can perform any valid BILL operation on restored recurring bills. There is no change when you restore a restored recurring bill. When a recurring bill is modified, all future bills are automatically changed.',
+			'Restore an archived recurring bill. You can perform any valid BILL operation on restored recurring bills. There is no change when you restore a restored recurring bill. When a recurring bill is modified, all future bills are automatically changed.',
 	},
 	'recurringBills.update': {
 		riskLevel: 'destructive',
@@ -1839,7 +1795,7 @@ export const billcomEndpointMeta = {
 	'recurringInvoices.archive': {
 		riskLevel: 'write',
 		description:
-			'Archive a recurring invoice. In the response, the `archived` field is set as `true`. You can restore an archived recurring invoice with `POST /v3/recurring-invoices/{recurringinvoiceId}/restore`. There is no change when you archive an archived recurring invoice. When a recurring invoice is modified, all future invoices are automatically changed.',
+			'Archive a recurring invoice. You can restore an archived recurring invoice with `POST /v3/recurring-invoices/{recurringinvoiceId}/restore`. There is no change when you archive an archived recurring invoice. When a recurring invoice is modified, all future invoices are automatically changed.',
 	},
 	'recurringInvoices.create': {
 		riskLevel: 'destructive',
@@ -1852,8 +1808,7 @@ export const billcomEndpointMeta = {
 	},
 	'recurringInvoices.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of recurring invoice objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.',
+		description: 'Get a list of recurring invoice objects.',
 	},
 	'recurringInvoices.replace': {
 		riskLevel: 'destructive',
@@ -1861,9 +1816,9 @@ export const billcomEndpointMeta = {
 			'Update the number of line items in a recurring invoice. You can also update other recurring invoice details. You can use the PUT operation to add, remove, or replace the number of line items in a recurring invoice. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the invoice. * When you omit an existing line item `id`, the line item is removed from the invoice. When a recurring invoice is modified, all future invoices are automatically changed.',
 	},
 	'recurringInvoices.restore': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Restore an archived recurring invoice. In the response, the `archived` field is set as `false`. You can perform any valid BILL operation on restored recurring invoices. There is no change when you restore a restored recurring invoice. When a recurring invoice is modified, all future invoices are automatically changed.',
+			'Restore an archived recurring invoice. You can perform any valid BILL operation on restored recurring invoices. There is no change when you restore a restored recurring invoice. When a recurring invoice is modified, all future invoices are automatically changed.',
 	},
 	'recurringInvoices.update': {
 		riskLevel: 'destructive',
@@ -1906,307 +1861,284 @@ export const billcomEndpointMeta = {
 	},
 	'spend.budgetMembers.delete': {
 		riskLevel: 'destructive',
-		description:
-			'Delete a user member from an existing budget. Spend & Expense routes take OAuth client credentials.',
+		description: 'Delete a user member from an existing budget.',
 	},
 	'spend.budgetMembers.get': {
 		riskLevel: 'read',
 		description:
-			'Get details about a user member assigned to an existing budget. Spend & Expense routes take OAuth client credentials.',
+			'Get details about a user member assigned to an existing budget.',
 	},
 	'spend.budgetMembers.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of user members assigned to an existing budget. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. Spend & Expense routes take OAuth client credentials.',
+		description: 'Get a list of user members assigned to an existing budget.',
 	},
 	'spend.budgetMembers.upsert': {
 		riskLevel: 'destructive',
 		description:
-			'Add a new user member to an existing budget. You can also update details about an existing user member assigned to the budget. Spend & Expense routes take OAuth client credentials.',
+			'Add a new user member to an existing budget. You can also update details about an existing user member assigned to the budget.',
 	},
 	'spend.budgetMembers.upsertMany': {
 		riskLevel: 'destructive',
 		description:
-			'Update details about multiple user members assigned to an existing budget. Spend & Expense routes take OAuth client credentials.',
+			'Update details about multiple user members assigned to an existing budget.',
 	},
 	'spend.budgets.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new budget for a company. See Budgets and Users in the Guides section for more information, sample requests, and responses. Spend & Expense routes take OAuth client credentials.',
+			'Create a new budget for a company. See Budgets and Users in the Guides section for more information, sample requests, and responses.',
 	},
 	'spend.budgets.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete an existing budget. A deleted budget cannot be restored. The deleted budget is not available in the list of budgets. **Note**: * While you cannot restore a deleted budget with the API, you can unretire budgets in the BILL web app and mobile app. An unretired budget is active and is available for use. * A one-time budget can be unretired at any time. A `recurringInterval` budget can be unretired within one interval. For example, if a `MONTHLY` budget is retired in January, you can unretire it in February. You cannot unretire this budget in March or any later month. Spend & Expense routes take OAuth client credentials.',
+			'Delete an existing budget. A deleted budget cannot be restored. The deleted budget is not available in the list of budgets. **Note**: * While you cannot restore a deleted budget with the API, you can unretire budgets in the BILL web app and mobile app. An unretired budget is active and is available for use. * A one-time budget can be unretired at any time. A `recurringInterval` budget can be unretired within one interval. For example, if a `MONTHLY` budget is retired in January, you can unretire it in February. You cannot unretire this budget in March or any later month.',
 	},
 	'spend.budgets.get': {
 		riskLevel: 'read',
-		description:
-			'Get details about an existing budget. Spend & Expense routes take OAuth client credentials.',
+		description: 'Get details about an existing budget.',
 	},
 	'spend.budgets.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of budget objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. Spend & Expense routes take OAuth client credentials.',
+		description: 'Get a list of budget objects.',
 	},
 	'spend.budgets.update': {
 		riskLevel: 'destructive',
-		description:
-			'Update details about an existing budget. Spend & Expense routes take OAuth client credentials.',
+		description: 'Update details about an existing budget.',
 	},
 	'spend.cardPayments.list': {
 		riskLevel: 'read',
 		description:
-			'Get a list of payments made towards your card balance. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. The payments are for your company, which is determined by your authentication. Card payments are not linked to individual transactions. Spend & Expense routes take OAuth client credentials.',
+			'Get a list of payments made towards your card balance. The payments are for your company, which is determined by your authentication. Card payments are not linked to individual transactions.',
 	},
 	'spend.cards.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new vendor card. See Vendor cards in the Guides section for more information, sample requests, and responses. Spend & Expense routes take OAuth client credentials.',
+			'Create a new vendor card. See Vendor cards in the Guides section for more information, sample requests, and responses.',
 	},
 	'spend.cards.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete an existing vendor card. A deleted card cannot be restored. The deleted card is not available in the list of cards. Spend & Expense routes take OAuth client credentials.',
+			'Delete an existing vendor card. A deleted card cannot be restored. The deleted card is not available in the list of cards.',
 	},
 	'spend.cards.freeze': {
 		riskLevel: 'destructive',
 		description:
-			'Freeze an existing vendor card. You can freeze virtual cards and physical cards. A frozen card cannot be used for payments. Spend & Expense routes take OAuth client credentials.',
+			'Freeze an existing vendor card. You can freeze virtual cards and physical cards. A frozen card cannot be used for payments.',
 	},
 	'spend.cards.get': {
 		riskLevel: 'read',
-		description:
-			'Get details about an existing vendor card. Spend & Expense routes take OAuth client credentials.',
+		description: 'Get details about an existing vendor card.',
 	},
 	'spend.cards.getPanToken': {
 		riskLevel: 'destructive',
 		description:
-			"Get a JWT token for a vendor card. The JWT token for a card contains all the information required for retrieving details about the card (16-digit PAN, CVV, and expiration date). The JWT token lifespan is 5 minutes. You can decode the JWT token to get PAN details with `POST https://app-dev-bdc-stg.divvy.co/de/rest/pan`. ``` curl --request POST 'https://app-dev-bdc-stg.divvy.co/de/rest/pan' --header 'Content-Type: application/json' --header 'x-divvy-api-token: {api_token}' --data '{\"token\": \"{JWT_token}\"}' ``` **Note**: Use `POST https://api.divvy.co/de/rest/pan` in the production environment. The token reveals the full card number and CVV in BILL's card display, so the call needs approval. Spend & Expense routes take OAuth client credentials.",
+			"Get a JWT token for a vendor card. The JWT token for a card contains all the information required for retrieving details about the card (16-digit PAN, CVV, and expiration date). The JWT token lifespan is 5 minutes. You can decode the JWT token to get PAN details with `POST https://app-dev-bdc-stg.divvy.co/de/rest/pan`. **Note**: Use `POST https://api.divvy.co/de/rest/pan` in the production environment. The token reveals the full card number and CVV in BILL's card display, so the call needs approval.",
 	},
 	'spend.cards.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of card objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. Spend & Expense routes take OAuth client credentials.',
+		description: 'Get a list of card objects.',
 	},
 	'spend.cards.unfreeze': {
 		riskLevel: 'destructive',
 		description:
-			'Unfreeze an existing vendor card. You can unfreeze virtual cards and physical cards. Spend & Expense routes take OAuth client credentials.',
+			'Unfreeze an existing vendor card. You can unfreeze virtual cards and physical cards.',
 	},
 	'spend.cards.update': {
 		riskLevel: 'destructive',
-		description:
-			'Update details about an existing vendor card. Spend & Expense routes take OAuth client credentials.',
+		description: 'Update details about an existing vendor card.',
 	},
 	'spend.creditInfo.get': {
 		riskLevel: 'read',
 		description:
-			"Get the credit information of the current user's company. The response includes the total credit limit and, for each active card network program, the balance, the credit limit, and the available credit limit. All amounts are in dollars. Spend & Expense routes take OAuth client credentials.",
+			"Get the credit information of the current user's company. The response includes the total credit limit and, for each active card network program, the balance, the credit limit, and the available credit limit. All amounts are in dollars.",
 	},
 	'spend.customFieldRules.create': {
 		riskLevel: 'write',
 		description:
-			'Create a new custom field rule. A rule matches only when all of its `conditions` match, and an empty list of conditions matches everything. When a rule matches, the custom fields in `visibilityEntries` are shown, and required if the entry is set as required. Spend & Expense routes take OAuth client credentials.',
+			'Create a new custom field rule. A rule matches only when all of its `conditions` match, and an empty list of conditions matches everything. When a rule matches, the custom fields in `visibilityEntries` are shown, and required if the entry is set as required.',
 	},
 	'spend.customFieldRules.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete an existing custom field rule. A deleted custom field rule cannot be restored. The deleted custom field rule is not available in the list of custom field rules. Spend & Expense routes take OAuth client credentials.',
+			'Delete an existing custom field rule. A deleted custom field rule cannot be restored. The deleted custom field rule is not available in the list of custom field rules.',
 	},
 	'spend.customFieldRules.get': {
 		riskLevel: 'read',
-		description:
-			'Get details about an existing custom field rule. Spend & Expense routes take OAuth client credentials.',
+		description: 'Get details about an existing custom field rule.',
 	},
 	'spend.customFieldRules.list': {
 		riskLevel: 'read',
 		description:
-			'Get a list of custom field rule objects. A custom field rule decides which custom fields are shown, and which are required, when its conditions match. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. Spend & Expense routes take OAuth client credentials.',
+			'Get a list of custom field rule objects. A custom field rule decides which custom fields are shown, and which are required, when its conditions match.',
 	},
 	'spend.customFieldRules.update': {
 		riskLevel: 'write',
 		description:
-			'Update details about an existing custom field rule. When you set `conditions` or `visibilityEntries`, the list replaces the current list in full. A list that you leave out stays as it is. Spend & Expense routes take OAuth client credentials.',
+			'Update details about an existing custom field rule. When you set `conditions` or `visibilityEntries`, the list replaces the current list in full. A list that you leave out stays as it is.',
 	},
 	'spend.customFieldValues.create': {
 		riskLevel: 'write',
-		description:
-			'Create a new value for an existing custom field. Spend & Expense routes take OAuth client credentials.',
+		description: 'Create a new value for an existing custom field.',
 	},
 	'spend.customFieldValues.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete an existing custom field value. A deleted value cannot be restored. The deleted value is not available in the list of custom field values. In addition, the deleted value cannot be assigned to current or future transactions. The deleted value will continue to be assigned to past transactions. Spend & Expense routes take OAuth client credentials.',
+			'Delete an existing custom field value. A deleted value cannot be restored. The deleted value is not available in the list of custom field values. In addition, the deleted value cannot be assigned to current or future transactions. The deleted value will continue to be assigned to past transactions.',
 	},
 	'spend.customFieldValues.get': {
 		riskLevel: 'read',
-		description:
-			'Get details about an existing custom field value. Spend & Expense routes take OAuth client credentials.',
+		description: 'Get details about an existing custom field value.',
 	},
 	'spend.customFieldValues.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of custom field value objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. Spend & Expense routes take OAuth client credentials.',
+		description: 'Get a list of custom field value objects.',
 	},
 	'spend.customFields.create': {
 		riskLevel: 'write',
 		description:
-			'Create a new custom field. See Transactions in the Guides section for more information, sample requests, and responses. Spend & Expense routes take OAuth client credentials.',
+			'Create a new custom field. See Transactions in the Guides section for more information, sample requests, and responses.',
 	},
 	'spend.customFields.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete an existing custom field. A deleted custom field cannot be restored. The deleted custom field is not available in the list of custom fields. Spend & Expense routes take OAuth client credentials.',
+			'Delete an existing custom field. A deleted custom field cannot be restored. The deleted custom field is not available in the list of custom fields.',
 	},
 	'spend.customFields.get': {
 		riskLevel: 'read',
-		description:
-			'Get details about an existing custom field. Spend & Expense routes take OAuth client credentials.',
+		description: 'Get details about an existing custom field.',
 	},
 	'spend.customFields.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of custom field objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. Spend & Expense routes take OAuth client credentials.',
+		description: 'Get a list of custom field objects.',
 	},
 	'spend.customFields.update': {
 		riskLevel: 'write',
-		description:
-			'Update details about an existing custom field. Spend & Expense routes take OAuth client credentials.',
+		description: 'Update details about an existing custom field.',
 	},
 	'spend.reimbursements.addReceipt': {
 		riskLevel: 'write',
 		description:
-			'Add a receipt to an existing reimbursement. In the request, use the same upload url that you used to upload the receipt image. See Create a reimbursement upload URL to learn about creating a reimbursement image upload URL. Spend & Expense routes take OAuth client credentials.',
+			'Add a receipt to an existing reimbursement. In the request, use the same upload url that you used to upload the receipt image. See Create a reimbursement upload URL to learn about creating a reimbursement image upload URL.',
 	},
 	'spend.reimbursements.approveOrDeny': {
 		riskLevel: 'destructive',
 		description:
-			'Approve or deny a reimbursement request. See Reimbursements in the Guides section for more information, sample requests, and responses. Spend & Expense routes take OAuth client credentials.',
+			'Approve or deny a reimbursement request. See Reimbursements in the Guides section for more information, sample requests, and responses.',
 	},
 	'spend.reimbursements.create': {
 		riskLevel: 'write',
 		description:
-			'Create a new reimbursement. See Reimbursements in the Guides section for more information, sample requests, and responses. Spend & Expense routes take OAuth client credentials.',
+			'Create a new reimbursement. See Reimbursements in the Guides section for more information, sample requests, and responses.',
 	},
 	'spend.reimbursements.createUploadUrl': {
 		riskLevel: 'write',
 		description:
-			"Create a reimbursement image upload URL. From the response, use the upload `url` to upload a receipt image for the reimbursement. For example, to upload a JPEG image, use the following `curl` command. To upload a PNG image, set the content type as `image/png`. ``` curl -i -X PUT '{image_upload_url}' -H 'Content-Type: image/jpeg' --upload-file {file_name_with_extension} ``` **Note**: BILL supports JPG and PNG file formats for reimbursement images. See Reimbursements in the Guides section for more information, sample requests, and responses. Spend & Expense routes take OAuth client credentials.",
+			'Create a reimbursement image upload URL. From the response, use the upload `url` to upload a receipt image for the reimbursement. For example, upload a JPEG image with `Content-Type: image/jpeg`. To upload a PNG image, set the content type as `image/png`. **Note**: BILL supports JPG and PNG file formats for reimbursement images. See Reimbursements in the Guides section for more information, sample requests, and responses.',
 	},
 	'spend.reimbursements.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete an existing reimbursement. A deleted reimbursement cannot be restored. The deleted reimbursement is not available in the list of reimbursements. Spend & Expense routes take OAuth client credentials.',
+			'Delete an existing reimbursement. A deleted reimbursement cannot be restored. The deleted reimbursement is not available in the list of reimbursements.',
 	},
 	'spend.reimbursements.deleteReceipt': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a receipt from an existing reimbursement. A deleted receipt cannot be restored. The deleted receipt is not available in the reimbursement details. Spend & Expense routes take OAuth client credentials.',
+			'Delete a receipt from an existing reimbursement. A deleted receipt cannot be restored. The deleted receipt is not available in the reimbursement details.',
 	},
 	'spend.reimbursements.get': {
 		riskLevel: 'read',
-		description:
-			'Get details about an existing reimbursement. Spend & Expense routes take OAuth client credentials.',
+		description: 'Get details about an existing reimbursement.',
 	},
 	'spend.reimbursements.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of reimbursement objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. Spend & Expense routes take OAuth client credentials.',
+		description: 'Get a list of reimbursement objects.',
 	},
 	'spend.reimbursements.update': {
 		riskLevel: 'write',
-		description:
-			'Update details about an existing reimbursement. Spend & Expense routes take OAuth client credentials.',
+		description: 'Update details about an existing reimbursement.',
 	},
 	'spend.transactions.addReceipt': {
 		riskLevel: 'write',
 		description:
-			'Add a receipt to an existing transaction. In the request, use the same upload `url` that you used to upload the receipt image. See Create a transaction upload URL to learn about creating a transaction image upload URL. Spend & Expense routes take OAuth client credentials.',
+			'Add a receipt to an existing transaction. In the request, use the same upload `url` that you used to upload the receipt image. See Create a transaction upload URL to learn about creating a transaction image upload URL.',
 	},
 	'spend.transactions.answer3dsChallenge': {
 		riskLevel: 'destructive',
 		description:
-			'Accept or reject a transaction 3D Secure (3DS) challenge. When a transaction is created, a 3DS challenge may trigger to verify the identity of the cardholder. Use this endpoint to approve or deny the transaction. The Spend & Expense user must have the `ADMIN` user role to perform this operation. Subscribe to the `spend.three-ds-challenge.created` event to get a webhook notification when a 3DS challenge is triggered for a transaction. See Spend & Expense 3DS challenge notification payload for more information. See 3-D Secure - BILL Spend & Expense in the BILL Help Center to learn more about 3D Secure at BILL. Spend & Expense routes take OAuth client credentials.',
+			'Accept or reject a transaction 3D Secure (3DS) challenge. When a transaction is created, a 3DS challenge may trigger to verify the identity of the cardholder. Use this endpoint to approve or deny the transaction. The Spend & Expense user must have the `ADMIN` user role to perform this operation. Subscribe to the `spend.three-ds-challenge.created` event to get a webhook notification when a 3DS challenge is triggered for a transaction. See Spend & Expense 3DS challenge notification payload for more information. See 3-D Secure - BILL Spend & Expense in the BILL Help Center to learn more about 3D Secure at BILL.',
 	},
 	'spend.transactions.createUploadUrl': {
 		riskLevel: 'write',
 		description:
-			"Create a transaction image upload URL. From the response, use the upload `url` to upload a receipt image for the transaction. For example, to upload a JPEG image, use the following `curl` command. To upload a PNG image, set the content type as `image/png`. ``` curl '{upload_url}' -H 'Content-Type: image/jpeg' --upload-file {file_name_with_extension} ``` **Note**: BILL supports JPG and PNG file formats for transaction images. See Transactions in the Guides section for more information, sample requests, and responses. Spend & Expense routes take OAuth client credentials.",
+			'Create a transaction image upload URL. From the response, use the upload `url` to upload a receipt image for the transaction. For example, upload a JPEG image with `Content-Type: image/jpeg`. To upload a PNG image, set the content type as `image/png`. **Note**: BILL supports JPG and PNG file formats for transaction images. See Transactions in the Guides section for more information, sample requests, and responses.',
 	},
 	'spend.transactions.deleteReceipt': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a receipt from an existing transaction. A deleted receipt cannot be restored. The deleted receipt is not available in the transaction details. Spend & Expense routes take OAuth client credentials.',
+			'Delete a receipt from an existing transaction. A deleted receipt cannot be restored. The deleted receipt is not available in the transaction details.',
 	},
 	'spend.transactions.get': {
 		riskLevel: 'read',
 		description:
-			'Get details about an existing transaction. In the response, you get information about transactions, reversals, and refunds. * **Transaction**: For a standard transaction, the `transactionType` is set as `AUTHORIZATION` or `DECLINE`. The status is updated to `CLEAR` once BILL moves the money from the funding account. The `CLEAR` transactions receive a new ID and reference to the original `AUTHORIZATION` transaction via the `originalAuthTransactionUuid` field. * **Reversal**: For a reversal (a cancellation before funds are settled), the `transactionType` remains `AUTHORIZATION`, but the `amount` is typically a negative value. Spend & Expense routes take OAuth client credentials.',
+			'Get details about an existing transaction. In the response, you get information about transactions, reversals, and refunds. * **Transaction**: For a standard transaction, the `transactionType` is set as `AUTHORIZATION` or `DECLINE`. The status is updated to `CLEAR` once BILL moves the money from the funding account. The `CLEAR` transactions receive a new ID and reference to the original `AUTHORIZATION` transaction via the `originalAuthTransactionUuid` field. * **Reversal**: For a reversal (a cancellation before funds are settled), the `transactionType` remains `AUTHORIZATION`, but the `amount` is typically a negative value.',
 	},
 	'spend.transactions.list': {
 		riskLevel: 'read',
 		description:
-			'Get a list of transaction objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. In the response, you get information about transactions, reversals, and refunds. * **Transaction**: For a standard transaction, the `transactionType` is set as `AUTHORIZATION` or `DECLINE`. The status is updated to `CLEAR` once BILL moves the money from the funding account. The `CLEAR` transactions receive a new ID and reference to the original `AUTHORIZATION` transaction via the `originalAuthTransactionUuid` field. Spend & Expense routes take OAuth client credentials.',
+			'Get a list of transaction objects. In the response, you get information about transactions, reversals, and refunds. * **Transaction**: For a standard transaction, the `transactionType` is set as `AUTHORIZATION` or `DECLINE`. The status is updated to `CLEAR` once BILL moves the money from the funding account. The `CLEAR` transactions receive a new ID and reference to the original `AUTHORIZATION` transaction via the `originalAuthTransactionUuid` field. * **Reversal**: For a reversal (a cancellation before funds are settled), the `transactionType` remains `AUTHORIZATION`, but the `amount` is typically a negative value.',
 	},
 	'spend.transactions.listCustomFieldValues': {
 		riskLevel: 'read',
 		description:
-			'Get a list of custom field value objects applied to an existing transaction. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. Spend & Expense routes take OAuth client credentials.',
+			'Get a list of custom field value objects applied to an existing transaction.',
 	},
 	'spend.transactions.listCustomFields': {
 		riskLevel: 'read',
 		description:
-			'Get a list of custom field objects applied to an existing transaction. Spend & Expense routes take OAuth client credentials.',
+			'Get a list of custom field objects applied to an existing transaction.',
 	},
 	'spend.transactions.update': {
 		riskLevel: 'write',
-		description:
-			'Update the budget for an existing transaction. Spend & Expense routes take OAuth client credentials.',
+		description: 'Update the budget for an existing transaction.',
 	},
 	'spend.transactions.updateCustomFields': {
 		riskLevel: 'write',
 		description:
-			'Update details about custom fields and their values applied to an existing transaction. You cannot update custom fields in a locked transaction. When a transaction is locked, `isLocked` is set as `true`. You can get information about your transactions with `GET /v3/spend/transactions` or `GET /v3/spend/transactions/{transactionId}. See Lock or unlock custom fields for a transaction in the BILL Help Center for more information. Spend & Expense routes take OAuth client credentials.',
+			'Update details about custom fields and their values applied to an existing transaction. You cannot update custom fields in a locked transaction. When a transaction is locked, `isLocked` is set as `true`. You can get information about your transactions with `GET /v3/spend/transactions` or `GET /v3/spend/transactions/{transactionId}. See Lock or unlock custom fields for a transaction in the BILL Help Center for more information.',
 	},
 	'spend.users.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new user. See Budgets and Users in the Guides section for more information, sample requests, and responses. Spend & Expense routes take OAuth client credentials.',
+			'Create a new user. See Budgets and Users in the Guides section for more information, sample requests, and responses.',
 	},
 	'spend.users.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an existing user. Spend & Expense routes take OAuth client credentials.',
+		description: 'Delete an existing user.',
 	},
 	'spend.users.get': {
 		riskLevel: 'read',
-		description:
-			'Get details about an existing user. Spend & Expense routes take OAuth client credentials.',
+		description: 'Get details about an existing user.',
 	},
 	'spend.users.getCurrent': {
 		riskLevel: 'read',
 		description:
-			'Get details about the current user. This is the user that generated the Spend & Expense API token. Spend & Expense routes take OAuth client credentials.',
+			'Get details about the current user. This is the user that generated the Spend & Expense API token.',
 	},
 	'spend.users.list': {
 		riskLevel: 'read',
-		description:
-			"Get a list of user objects in the current user's company. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. Spend & Expense routes take OAuth client credentials.",
+		description: "Get a list of user objects in the current user's company.",
 	},
 	'spend.users.update': {
 		riskLevel: 'destructive',
-		description:
-			'Update details about an existing user. Spend & Expense routes take OAuth client credentials.',
+		description: 'Update details about an existing user.',
 	},
 	'userRoles.get': {
 		riskLevel: 'read',
@@ -2214,13 +2146,12 @@ export const billcomEndpointMeta = {
 	},
 	'userRoles.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of user role objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.',
+		description: 'Get a list of user role objects.',
 	},
 	'users.archive': {
 		riskLevel: 'destructive',
 		description:
-			'Archive an existing user. In the response, the `archived` field is set as `true`." You can restore an archived user with `POST /v3/users/{userId}/restore`. There is no change when you archive an archived user.',
+			'Archive an existing user. " You can restore an archived user with `POST /v3/users/{userId}/restore`. There is no change when you archive an archived user.',
 	},
 	'users.create': {
 		riskLevel: 'destructive',
@@ -2233,13 +2164,12 @@ export const billcomEndpointMeta = {
 	},
 	'users.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of user objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.',
+		description: 'Get a list of user objects.',
 	},
 	'users.restore': {
 		riskLevel: 'destructive',
 		description:
-			'Restore an archived user. In the response, the `archived` field is set as `false`. You can perform any valid BILL operation on restored users. There is no change when you restore a restored user.',
+			'Restore an archived user. You can perform any valid BILL operation on restored users. There is no change when you restore a restored user.',
 	},
 	'users.update': {
 		riskLevel: 'destructive',
@@ -2248,7 +2178,7 @@ export const billcomEndpointMeta = {
 	'vendorBankAccounts.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a vendor bank account for an existing vendor. To update vendor bank account information, you must first delete the existing vendor bank account (with `DELETE /v3/vendors/{vendorId}/bank-account`), and then create a new vendor bank account (with `POST /v3/vendors/{vendorId}/bank-account`) with the updated information. **Note**: When you add a vendor bank account in the production environment, BILL requires 2 business days to complete a one-time verification of the bank account. To pay such a vendor, you must set a `processDate` that is 2 business days from the current date. Bank account and routing numbers and tax IDs in the answer are masked to their last 4 characters.',
+			'Create a vendor bank account for an existing vendor. To update vendor bank account information, you must first delete the existing vendor bank account (with `DELETE /v3/vendors/{vendorId}/bank-account`), and then create a new vendor bank account (with `POST /v3/vendors/{vendorId}/bank-account`) with the updated information. **Note**: When you add a vendor bank account in the production environment, BILL requires 2 business days to complete a one-time verification of the bank account. To pay such a vendor, you must set a `processDate` that is 2 business days from the current date.',
 	},
 	'vendorBankAccounts.delete': {
 		riskLevel: 'destructive',
@@ -2258,18 +2188,17 @@ export const billcomEndpointMeta = {
 	},
 	'vendorBankAccounts.get': {
 		riskLevel: 'read',
-		description:
-			'Get details about an existing vendor bank account. Bank account and routing numbers and tax IDs in the answer are masked to their last 4 characters.',
+		description: 'Get details about an existing vendor bank account.',
 	},
 	'vendorCredits.archive': {
 		riskLevel: 'write',
 		description:
-			'Archive an existing vendor credit. In the response, the `archived` field is set as `true`. An archived vendor credit cannot be restored.',
+			'Archive an existing vendor credit. An archived vendor credit cannot be restored.',
 	},
 	'vendorCredits.archiveMany': {
 		riskLevel: 'write',
 		description:
-			'Archive multiple vendor credits with one API request. In the response, the `archived` field for each object is set as `true`. An archived vendor credit cannot be restored.',
+			'Archive multiple vendor credits with one API request. An archived vendor credit cannot be restored.',
 	},
 	'vendorCredits.create': {
 		riskLevel: 'write',
@@ -2287,8 +2216,7 @@ export const billcomEndpointMeta = {
 	},
 	'vendorCredits.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of vendor credit objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples.',
+		description: 'Get a list of vendor credit objects.',
 	},
 	'vendorCredits.replace': {
 		riskLevel: 'write',
@@ -2313,22 +2241,21 @@ export const billcomEndpointMeta = {
 	'vendors.archive': {
 		riskLevel: 'write',
 		description:
-			'Archive an existing vendor. In the response, the `archived` field is set as `true`. You can restore an archived vendor with `POST /v3/vendors/{vendorId}/restore`. There is no change when you archive an archived vendor. Bank account and routing numbers and tax IDs in the answer are masked to their last 4 characters.',
+			'Archive an existing vendor. You can restore an archived vendor with `POST /v3/vendors/{vendorId}/restore`. There is no change when you archive an archived vendor.',
 	},
 	'vendors.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new vendor. Requirements for enabling vendor payments Vendor address details are required for paying a vendor by check or for inviting the vendor to join the BILL network. * `line1` * `city` * `stateOrProvince` * `zipOrPostalCode` * `country` * `payeeName` **Note**: A vendor can be enrolled to accept virtual card payments even without being connected in the BILL network. See Virtual card FAQ in the BILL Help Center for more information. Address state/province rules for international vendors The `address.stateOrProvince` field enforces strict validation for the US, Canada, and Australia: * **United States (US)**: 2-character state code (for example, `CA`, `NY`). Bank account and routing numbers and tax IDs in the answer are masked to their last 4 characters.',
+			'Create a new vendor. Requirements for enabling vendor payments Vendor address details are required for paying a vendor by check or for inviting the vendor to join the BILL network. * `line1` * `city` * `stateOrProvince` * `zipOrPostalCode` * `country` * `payeeName` **Note**: A vendor can be enrolled to accept virtual card payments even without being connected in the BILL network. See Virtual card FAQ in the BILL Help Center for more information. Address state/province rules for international vendors The `address.stateOrProvince` field enforces strict validation for the US, Canada, and Australia: * **United States (US)**: 2-character state code (for example, `CA`, `NY`).',
 	},
 	'vendors.createMany': {
 		riskLevel: 'destructive',
 		description:
-			'Create multiple vendors with one API request. You can create up to 20 vendors with one `POST /v3/vendors/bulk` request. In your bulk vendor creation request, all your vendors must be successfully created for a successful response. If any vendor creation is not successful, the entire request fails and none of the vendors in the request are created. Requirements for enabling vendor payments Vendor address details are required for paying a vendor by check or for inviting the vendor to join the BILL network. Bank account and routing numbers and tax IDs in the answer are masked to their last 4 characters.',
+			'Create multiple vendors with one API request. You can create up to 20 vendors with one `POST /v3/vendors/bulk` request. In your bulk vendor creation request, all your vendors must be successfully created for a successful response. If any vendor creation is not successful, the entire request fails and none of the vendors in the request are created. Requirements for enabling vendor payments Vendor address details are required for paying a vendor by check or for inviting the vendor to join the BILL network.',
 	},
 	'vendors.get': {
 		riskLevel: 'read',
-		description:
-			'Get details about an existing vendor. Bank account and routing numbers and tax IDs in the answer are masked to their last 4 characters.',
+		description: 'Get details about an existing vendor.',
 	},
 	'vendors.getAuditTrail': {
 		riskLevel: 'read',
@@ -2347,73 +2274,70 @@ export const billcomEndpointMeta = {
 	},
 	'vendors.list': {
 		riskLevel: 'read',
-		description:
-			'Get a list of vendor objects. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. See Search operations with lists in the Guides section for filtering, sorting, and pagination examples. Bank account and routing numbers and tax IDs in the answer are masked to their last 4 characters.',
+		description: 'Get a list of vendor objects.',
 	},
 	'vendors.restore': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Restore an archived vendor. In the response, the `archived` field is set as `false`. You can perform any valid BILL operation on restored vendors. There is no change when you restore a restored vendor. Bank account and routing numbers and tax IDs in the answer are masked to their last 4 characters.',
+			'Restore an archived vendor. You can perform any valid BILL operation on restored vendors. There is no change when you restore a restored vendor.',
 	},
 	'vendors.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update details about an existing vendor. Requirements for enabling vendor payments Vendor address details are required for paying a vendor by check or for inviting the vendor to join the BILL network. * `line1` * `city` * `stateOrProvince` * `zipOrPostalCode` * `country` * `payeeName` Address state/province rules for international vendors The `address.stateOrProvince` field enforces strict validation for the US, Canada, and Australia: * **United States (US)**: 2-character state code (for example, `CA`, `NY`). * **Canada (CA)**: 2-character province code (for example, `AB`, `BC`, `ON`). * **Australia (AU)**: 2 or 3-character state code (for example, `WA`, `NT`, `ACT`, `NSW`, `QLD`). Bank account and routing numbers and tax IDs in the answer are masked to their last 4 characters.',
+			'Update details about an existing vendor. Requirements for enabling vendor payments Vendor address details are required for paying a vendor by check or for inviting the vendor to join the BILL network. * `line1` * `city` * `stateOrProvince` * `zipOrPostalCode` * `country` * `payeeName` Address state/province rules for international vendors The `address.stateOrProvince` field enforces strict validation for the US, Canada, and Australia: * **United States (US)**: 2-character state code (for example, `CA`, `NY`). * **Canada (CA)**: 2-character province code (for example, `AB`, `BC`, `ON`). * **Australia (AU)**: 2 or 3-character state code (for example, `WA`, `NT`, `ACT`, `NSW`, `QLD`).',
 	},
 	'webhookEvents.list': {
 		riskLevel: 'read',
 		description:
-			'Get a list of event notifications sent to you for a subscription. You can use this endpoint to address any issues with notification retries. In the request, set `createdTimeFrom` and `createdTimeTo` to get event notifications for the specified time range. If you do not set `createdTimeTo`, the current date and time is used. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. **Note**: In this list operation, pagination is available only in one direction. The `nextPage` value is available in the response for you to retrieve the next page of results. However, you cannot retrieve the previous page of results. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials.',
+			'Get a list of event notifications sent to you for a subscription. You can use this endpoint to address any issues with notification retries. In the request, set `createdTimeFrom` and `createdTimeTo` to get event notifications for the specified time range. If you do not set `createdTimeTo`, the current date and time is used. **Note**: In this list operation, pagination is available only in one direction. The `nextPage` value is available in the response for you to retrieve the next page of results. However, you cannot retrieve the previous page of results. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events.',
 	},
 	'webhookEvents.listTypes': {
 		riskLevel: 'read',
 		description:
-			'Get the complete list of available events that you can subscribe to. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials.',
+			'Get the complete list of available events that you can subscribe to. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events.',
 	},
 	'webhookEvents.resend': {
 		riskLevel: 'write',
 		description:
-			'Resend an existing event notification. **Note**: When an event notification fails, BILL tries to send the notification again with exponential backoff. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials.',
+			'Resend an existing event notification. **Note**: When an event notification fails, BILL tries to send the notification again with exponential backoff. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events.',
 	},
 	'webhookSubscriptions.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new event subscription. You can subscribe to multiple events with a single request. You can create up to 10 webhook subscriptions per organization. BILL provides a full catalog of all the events that you can subscribe to with `GET /v3/events/catalog`. See Get events catalog in the API reference for more information. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored.',
+			'Create a new event subscription. You can subscribe to multiple events with a single request. You can create up to 10 webhook subscriptions per organization. BILL provides a full catalog of all the events that you can subscribe to with `GET /v3/events/catalog`. See Get events catalog in the API reference for more information. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored.',
 	},
 	'webhookSubscriptions.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an existing subscription. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials.',
+		description: 'Delete an existing subscription.',
 	},
 	'webhookSubscriptions.get': {
 		riskLevel: 'read',
-		description:
-			'Get details about an existing subscription. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials.',
+		description: 'Get details about an existing subscription.',
 	},
 	'webhookSubscriptions.list': {
 		riskLevel: 'read',
 		description:
-			'Get a list of all your created subscriptions. By default, you get 20 results on one page of results. Set `max` in your request to get up to 100 results on one page. **Note**: In this list operation, pagination is available only in one direction. The `nextPage` value is available in the response for you to retrieve the next page of results. However, you cannot retrieve the previous page of results. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials.',
+			'Get a list of all your created subscriptions. **Note**: In this list operation, pagination is available only in one direction. The `nextPage` value is available in the response for you to retrieve the next page of results. However, you cannot retrieve the previous page of results. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events.',
 	},
 	'webhookSubscriptions.replace': {
 		riskLevel: 'destructive',
 		description:
-			'Update the events that you are subscribed to. You can use the PUT operation to add, remove, or replace events in a subscription. For example, you can replace the `bill.created` event with `bill.updated` in your subscription. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials.',
+			'Update the events that you are subscribed to. You can use the PUT operation to add, remove, or replace events in a subscription. For example, you can replace the `bill.created` event with `bill.updated` in your subscription.',
 	},
 	'webhookSubscriptions.rotateSecurityKey': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new security key for your subscription. When you create a new subscription, a one-time `securityKey` is one of the generated values in the response. All event notifications sent to your `notificationUrl` are signed with this key using the HMAC-SHA256 algorithm. The key is sent as the `x-bill-sha-signature` header value in the notification. You can use the security key to verify all notifications sent to you. It is good practice to keep the security key for your subscription updated in a timely manner. You can use this endpoint to generate a new security key based on your desired frequency. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored.',
+			'Create a new security key for your subscription. When you create a new subscription, a one-time `securityKey` is one of the generated values in the response. All event notifications sent to your `notificationUrl` are signed with this key using the HMAC-SHA256 algorithm. The key is sent as the `x-bill-sha-signature` header value in the notification. You can use the security key to verify all notifications sent to you. It is good practice to keep the security key for your subscription updated in a timely manner. You can use this endpoint to generate a new security key based on your desired frequency. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored.',
 	},
 	'webhookSubscriptions.sendTest': {
 		riskLevel: 'write',
 		description:
-			'Generate a new test event notification. After you create a subscription, use this endpoint for BILL to send a test event notification to your specified notification URL. In your request, all the fields are optional. To see specific information in the test event notification, you can set `eventType`, `version`, and any details. You can get the BILL events catalog with `GET /v3/events/catalog`. **Note**: All the fields in the test event notification are test values. You cannot use any of the test values for any other operation. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials.',
+			'Generate a new test event notification. After you create a subscription, use this endpoint for BILL to send a test event notification to your specified notification URL. In your request, all the fields are optional. To see specific information in the test event notification, you can set `eventType`, `version`, and any details. You can get the BILL events catalog with `GET /v3/events/catalog`. **Note**: All the fields in the test event notification are test values. You cannot use any of the test values for any other operation. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events.',
 	},
 	'webhookSubscriptions.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update details about a subscription. You can use the PATCH operation to modify existing subscription details, such as `name`, `status`, and `notificationUrl`. The webhooks API takes a developer-key sign-in (dev_key, username, password, organization_id), not OAuth client credentials.',
+			'Update details about a subscription. You can use the PATCH operation to modify existing subscription details, such as `name`, `status`, and `notificationUrl`.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof billcomEndpointsNested>;
