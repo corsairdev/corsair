@@ -149,6 +149,23 @@ it('removes emails and phone numbers from error messages', async () => {
 	expect(JSON.stringify(error.body)).not.toMatch(/555|example\.com/);
 });
 
+// The contact scan is linear: a long body with a stray `@` can't stall the error path.
+it('scans a long error body for contacts in linear time', async () => {
+	const filler = 'a'.repeat(200_000);
+	expectCall(
+		'GET',
+		`${BASE}/v1/calls/${CALL}`,
+		Response.json(
+			{ status: 'error', message: `${filler}@ ${filler} x@y` },
+			{ status: 403 },
+		),
+	);
+	const started = Date.now();
+	const error = await failure(api.calls.get({ call_id: CALL }));
+	expect(Date.now() - started).toBeLessThan(2000);
+	expect(error.status).toBe(403);
+});
+
 // X31: a 5xx is retried on reads only; sip.generatePassword is a GET that makes a new password.
 it('retries a 5xx on a read but not on a GET that makes something', async () => {
 	const fetch = jest.spyOn(globalThis, 'fetch');
