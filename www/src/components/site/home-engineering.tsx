@@ -18,7 +18,7 @@ const ROWS = [
 		id: 'webhooks',
 		label: 'Webhooks',
 		title: 'Always up to date',
-		body: 'Every connected app sends Corsair a webhook the moment something changes. Your agent reads what is true now, not what was true at the last sync.',
+		body: 'Anything your agent reads is completely up to date. Even a Slack message from a few seconds ago.',
 		Art: WebhookArt,
 	},
 	{
