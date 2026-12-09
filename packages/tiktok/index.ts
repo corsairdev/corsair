@@ -121,7 +121,8 @@ export type ExternalTikTokPlugin<T extends TikTokPluginOptions> =
 
 /**
  * The auth type a `key` option picks: `api_key` for a non-empty key, the
- * default for an empty one, and either for a key typed only as `string`.
+ * default for an empty one, and either for a key typed only as `string` or
+ * one that may be left out (unless it can only be empty).
  */
 type TikTokKeyAuthType<T> = T extends { key: infer Key }
 	? Key extends ''
@@ -131,25 +132,32 @@ type TikTokKeyAuthType<T> = T extends { key: infer Key }
 			: Key extends string
 				? 'api_key'
 				: typeof defaultAuthType
-	: typeof defaultAuthType;
+	: 'key' extends keyof T
+		? [NonNullable<T[Extract<'key', keyof T>]>] extends ['']
+			? typeof defaultAuthType
+			: 'api_key' | typeof defaultAuthType
+		: typeof defaultAuthType;
 
 /**
  * The auth type the factory picks: the one passed, `api_key` when a non-empty
  * `key` is passed, otherwise {@link defaultAuthType}. An `authType` that may be
- * left out keeps both of its outcomes; one no narrower than the options type
- * (nothing passed, or an explicit `undefined`) counts as unset.
+ * left out keeps every outcome (options typed as the plugin's options type
+ * keep them all); an explicit `undefined` counts as unset.
  */
 export type TikTokAuthTypeFor<T extends TikTokPluginOptions> = T extends {
 	authType: infer Chosen extends NonNullable<TikTokPluginOptions['authType']>;
 }
 	? Chosen
-	: TikTokPluginOptions['authType'] extends T['authType']
-		? TikTokKeyAuthType<T>
-		: NonNullable<T['authType']> | TikTokKeyAuthType<T>;
+	: 'authType' extends keyof T
+		? NonNullable<T['authType']> | TikTokKeyAuthType<T>
+		: TikTokKeyAuthType<T>;
 
-export function tiktok<const T extends TikTokPluginOptions>(
+export function tiktok<
+	// No options passed: nothing to infer, so nothing is picked but the default.
+	const T extends TikTokPluginOptions = Record<never, never>,
+>(
 	// Safe: every TikTokPluginOptions field is optional, so an empty object satisfies it.
-	incomingOptions: TikTokPluginOptions & T = {} as TikTokPluginOptions & T,
+	incomingOptions: T = {} as T,
 ): ExternalTikTokPlugin<
 	Omit<T, 'authType'> & { authType: TikTokAuthTypeFor<T> }
 > {

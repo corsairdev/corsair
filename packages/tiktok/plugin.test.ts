@@ -3,6 +3,7 @@ import { ApiError } from 'corsair/http';
 import { tiktokEndpointMeta } from './endpoints/catalog';
 import { tiktokOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
+import type { TikTokPluginOptions } from './index';
 import { tiktok } from './index';
 
 // `unknown` because each case gives the key builder only the context fields it reads.
@@ -143,6 +144,11 @@ describe('tiktok auth type', () => {
 	it('types an empty key, an optional authType and an unset one as the factory picks them', () => {
 		const empty: 'api_key' | undefined = tiktok({ key: '' }).options?.authType;
 		expect(empty).toBe('api_key');
+		// A key that may be left out but can only be empty picks nothing else.
+		const maybeEmpty: { key?: '' } = {};
+		const optionalEmpty: 'api_key' | undefined =
+			tiktok(maybeEmpty).options?.authType;
+		expect(optionalEmpty).toBe('api_key');
 		const unset: 'api_key' | undefined = tiktok({
 			authType: undefined,
 		}).options?.authType;
@@ -157,5 +163,19 @@ describe('tiktok auth type', () => {
 		// Reading a field fails type-checking if the options collapsed to `never`.
 		const key: string | undefined = plugin.options?.key;
 		expect(key).toBe('k3y-for-tests');
+	});
+
+	it('keeps every auth type for options typed as TikTokPluginOptions', () => {
+		const broad: TikTokPluginOptions = {
+			authType: 'api_key',
+			key: 'k3y-for-tests',
+		};
+		const picked = tiktok(broad).options?.authType;
+		// Fails type-checking if the picked type drops api_key or oauth_2.
+		const both: ['api_key', 'oauth_2'] extends [typeof picked, typeof picked]
+			? true
+			: false = true;
+		expect(both).toBe(true);
+		expect(picked).toBe('api_key');
 	});
 });
