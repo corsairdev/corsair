@@ -399,8 +399,9 @@ export const driveChanged: GoogleDriveWebhooks['driveChanged'] = {
 						}
 					}
 
+					// owners are stored, but kept out of the event log
 					folders.push({
-						folder: file,
+						folder: { ...file, owners: undefined },
 						filePath,
 						change,
 						changeType,
@@ -431,7 +432,7 @@ export const driveChanged: GoogleDriveWebhooks['driveChanged'] = {
 					}
 
 					files.push({
-						file,
+						file: { ...file, owners: undefined },
 						filePath,
 						change,
 						changeType,
