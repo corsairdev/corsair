@@ -15,7 +15,7 @@ export function SiteHeader() {
 				<nav className="topnav" aria-label="Site">
 					<Link href="/integrations">Integrations</Link>
 					<Link href="/skills">Skills</Link>
-					<Link href="/pricing">Pricing</Link>
+					<Link href="/#pricing">Pricing</Link>
 					<a href={DOCS_URL}>Docs</a>
 				</nav>
 				<ThemeToggle />
