@@ -199,7 +199,7 @@ const FAQ: FaqItem[] = [
 	},
 	{
 		q: 'How many tools does my agent see through Corsair?',
-		a: "At most 22, such as search, list_operations and run_script, however many apps you connect. The agent asks for an app's operations when it needs them, so connected apps don't fill its context window.",
+		a: "At most 11, such as search, list_operations and run_script, however many apps you connect. The agent asks for an app's operations when it needs them, so connected apps don't fill its context window.",
 	},
 	{
 		q: 'How do I add my MCP URL to Claude?',

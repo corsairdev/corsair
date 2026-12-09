@@ -289,7 +289,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		metaDescription:
 			"Corsair and Pipedream's free MCP server side by side: apps, tool count, approvals, skills, routines and built-in apps, with sources.",
 		intro:
-			"Pipedream MCP is a free MCP URL for 3,000+ APIs, where you sign in and pick the apps to turn on. It is the cheapest way to reach a long list of apps. Corsair keeps the agent's tool list to 22 however many apps are connected, holds deletes for approval, and adds skills, routines and its own files and memories.",
+			"Pipedream MCP is a free MCP URL for 3,000+ APIs, where you sign in and pick the apps to turn on. It is the cheapest way to reach a long list of apps. Corsair keeps the agent's tool list to 11 or fewer however many apps are connected, holds deletes for approval, and adds skills, routines and its own files and memories.",
 		rows: [
 			{
 				label: 'What it is',
