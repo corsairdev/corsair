@@ -207,35 +207,38 @@ it("puts Phrase's field validation errors in the message and leaves the token ou
 	expect(JSON.stringify(outcome)).not.toContain(TOKEN);
 });
 
-it('waits for X-Rate-Limit-Reset (a UNIX timestamp) after a 429, not the 1-second fallback, then retries', async () => {
-	// 980 ms into a second: the reset two seconds on is 1,020 ms away, so a
-	// request that ignored it and waited the 1,000 ms fallback would differ.
-	jest.useFakeTimers({ now: 1796741126 * 1000 + 980 });
-	const reset = 1796741126 + 2;
-	const fetch = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			Response.json(
-				{ message: 'Rate limit exceeded' },
-				{
-					status: 429,
-					headers: {
-						'X-Rate-Limit-Limit': '1000',
-						'X-Rate-Limit-Remaining': '0',
-						'X-Rate-Limit-Reset': String(reset),
-						'X-Rate-Limit-Reason': 'global-rate',
-					},
+it('returns a 429 at once with the reset from X-Rate-Limit-Reset, never sleeping until it (X59)', async () => {
+	// Phrase's window is 5 minutes (global-rate): core would sleep up to that
+	// long, so the 429 goes back to the caller with the reset instead.
+	const now = 1796741126 * 1000 + 980;
+	jest.useFakeTimers({ now });
+	const reset = 1796741126 + 240;
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+		Response.json(
+			{ message: 'Rate limit exceeded' },
+			{
+				status: 429,
+				headers: {
+					'X-Rate-Limit-Limit': '1000',
+					'X-Rate-Limit-Remaining': '0',
+					'X-Rate-Limit-Reset': String(reset),
+					'X-Rate-Limit-Reason': 'global-rate',
 				},
-			),
-		)
-		.mockResolvedValueOnce(Response.json([]));
-	const pending = createPhraseOperation('projects.list')(ctx(), {});
-	await jest.advanceTimersByTimeAsync(1_000);
-	// Past the fallback's deadline, before the reset: no retry yet.
+			},
+		),
+	);
+	const error = await createPhraseOperation('projects.list')(ctx(), {}).catch(
+		(caught: unknown) => caught,
+	);
 	expect(fetch).toHaveBeenCalledTimes(1);
-	await jest.advanceTimersByTimeAsync(20);
-	await expect(pending).resolves.toEqual([]);
-	expect(fetch).toHaveBeenCalledTimes(2);
+	expect(error).toBeInstanceOf(ApiError);
+	expect(error).toMatchObject({
+		status: 429,
+		rateLimitReset: reset * 1000,
+		retryAfter: reset * 1000 - now,
+		rateLimitRemaining: 0,
+		rateLimitLimit: 1000,
+	});
 });
 
 it('keeps the HTTP reason phrase out of errors: a fixed label for the status', async () => {

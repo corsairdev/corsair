@@ -106,13 +106,15 @@ function configFor(
 }
 
 /**
- * Core retries a 429 three times, after `Retry-After` (whole seconds) or
- * `X-Rate-Limit-Reset` (a UNIX timestamp), with a backoff of 1, 2 and 4
- * seconds when neither is there.
+ * Phrase counts 1,000 requests per user per 5 minutes (and 8 at a time), so
+ * the reset of a 429 can be minutes away. Core would sleep until it with no
+ * cap; the 429 goes back at once instead, its ApiError carrying `retryAfter`
+ * (ms to the reset) and `rateLimitReset` from `X-Rate-Limit-Reset` (a UNIX
+ * timestamp) or `Retry-After` (whole seconds).
  */
 export const PHRASE_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
-	maxRetries: 3,
+	maxRetries: 0,
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
 	// Phrase: X-Rate-Limit-Reset is a UNIX timestamp (core reads it as one).
