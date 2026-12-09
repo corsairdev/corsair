@@ -586,6 +586,7 @@ export const BaseProviders = [
 	'microsoftintune',
 	'microsoftplanner',
 	'microsofttodo',
+	'mindbody',
 	'minerstat',
 	'minimax',
 	'mireye',
@@ -1604,6 +1605,7 @@ export const ProviderDisplayNames = {
 	microsoftintune: 'Microsoft Intune',
 	microsoftplanner: 'Microsoft Planner',
 	microsofttodo: 'Microsoft To Do',
+	mindbody: 'Mindbody',
 	minerstat: 'Minerstat',
 	minimax: 'MiniMax',
 	mireye: 'Mireye',
@@ -2629,6 +2631,7 @@ export type AllProviders =
 	| 'microsoftintune'
 	| 'microsoftplanner'
 	| 'microsofttodo'
+	| 'mindbody'
 	| 'minerstat'
 	| 'minimax'
 	| 'mireye'
