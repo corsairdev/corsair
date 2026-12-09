@@ -1,0 +1,2999 @@
+---
+title: "Aviato API: Companies"
+sidebarTitle: "Companies"
+description: "Aviato API reference for Companies: 15 `aviato.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aviato API reference](/plugins/aviato/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## enrich
+
+`companies.enrich`
+
+Get enriched details on a company. Preview is free. A lookup that fails the require test returns 404 without charging a credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.companies.enrich({ linkedinURL: 'https://www.linkedin.com/company/google' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinNumID` | `string` | No | — |
+| `linkedinURL` | `string` | No | LinkedIn URL, accepts company URLs like linkedin.com/company/google or linkedin.com/company/1441 |
+| `facebookID` | `string` | No | — |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `pitchbookID` | `string` | No | — |
+| `producthuntID` | `string` | No | — |
+| `dealroomID` | `string` | No | — |
+| `goldenID` | `string` | No | — |
+| `angellistID` | `string` | No | — |
+| `wellfoundID` | `string` | No | — |
+| `website` | `string` | No | — |
+| `preview` | `boolean` | No | When true, returns only minimal identification info (id, name, URLs) without charging a credit. |
+| `full` | `boolean` | No | When true, returns all relational data including funding rounds, investments, acquisitions, founders, and funds. |
+| `require` | `string[]` | No | List of top-level response fields that must each have a non-empty value, otherwise a 404 is returned and no credit is charged. Example: `?require=description&require=industryList`. Ignored when `preview=true`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The Aviato ID of the company |
+| `name` | `string \| null` | No | The name of the company |
+| `description` | `string \| null` | No | Description of the company |
+| `country` | `string \| null` | No | The country of the company (Full country name) |
+| `region` | `string \| null` | No | The region of the company (state/province) |
+| `locality` | `string \| null` | No | The locality of the company (city/town/village) |
+| `URLs` | `object \| null` | No | This object represents different urls that can be associated with any type of entity. (Does not include http prefix) |
+| `industryList` | `string[] \| null` | No | The industries the company is associated with. |
+| `linkedinIndustries` | `string[] \| null` | No | Industry labels reported by LinkedIn, without Aviato taxonomy normalization. |
+| `headcount` | `number \| null` | No | The current number of employees at the company |
+| `computed_headcount` | `number \| null` | No | The computed headcount based on Aviato's algorithms |
+| `weeklyFacebookChange` | `number \| null` | No | The absolute change in the number of Facebook likes the company has over the past week. |
+| `weeklyFacebookPercent` | `number \| null` | No | The percentage change in the number of Facebook likes the company has over the past week. This is the change in the number of likes divided by the number of likes at the start of the week. |
+| `monthlyFacebookChange` | `number \| null` | No | The absolute change in the number of Facebook likes the company has over the past month. |
+| `monthlyFacebookPercent` | `number \| null` | No | The percentage change in the number of Facebook likes the company has over the past month. This is the change in the number of likes divided by the number of likes at the start of the month. |
+| `triMonthlyFacebookChange` | `number \| null` | No | The absolute change in the number of Facebook likes the company has over the past 3 months. |
+| `triMonthlyFacebookPercent` | `number \| null` | No | The percentage change in the number of Facebook likes the company has over the past 3 months. This is the change in the number of likes divided by the number of likes at the start of the 3 months. |
+| `yearlyFacebookChange` | `number \| null` | No | The absolute change in the number of Facebook likes the company has over the past year. |
+| `yearlyFacebookPercent` | `number \| null` | No | The percentage change in the number of Facebook likes the company has over the past year. This is the change in the number of likes divided by the number of likes at the start of the year. |
+| `weeklyTwitterChange` | `number \| null` | No | The absolute change in the number of Twitter followers the company has over the past week. |
+| `weeklyTwitterPercent` | `number \| null` | No | The percentage change in the number of Twitter followers the company has over the past week. This is the change in the number of followers divided by the number of followers at the start of the week. |
+| `monthlyTwitterChange` | `number \| null` | No | The absolute change in the number of Twitter followers the company has over the past month. |
+| `monthlyTwitterPercent` | `number \| null` | No | The percentage change in the number of Twitter followers the company has over the past month. This is the change in the number of followers divided by the number of followers at the start of the month. |
+| `triMonthlyTwitterChange` | `number \| null` | No | The absolute change in the number of Twitter followers the company has over the past 3 months. |
+| `triMonthlyTwitterPercent` | `number \| null` | No | The percentage change in the number of Twitter followers the company has over the past 3 months. This is the change in the number of followers divided by the number of followers at the start of the 3 months. |
+| `yearlyTwitterChange` | `number \| null` | No | The absolute change in the number of Twitter followers the company has over the past year. |
+| `yearlyTwitterPercent` | `number \| null` | No | The percentage change in the number of Twitter followers the company has over the past year. This is the change in the number of followers divided by the number of followers at the start of the year. |
+| `facebookHistorical` | `Record<string, number> \| null` | No | This object represents a historical metric. It is a map of Unix timestamps (in milliseconds) to the value of the metric at that time. |
+| `twitterHistorical` | `Record<string, number> \| null` | No | This object represents a historical metric. It is a map of Unix timestamps (in milliseconds) to the value of the metric at that time. |
+| `facebookLikes` | `number \| null` | No | The current number of Facebook likes the company has. |
+| `twitterFollowers` | `number \| null` | No | The current number of Twitter followers the company has. |
+| `linkedinFollowers` | `number \| null` | No | The current number of LinkedIn followers the company has. |
+| `monthlyWebTrafficChange` | `number \| null` | No | The absolute change in the number of web visitors the company has had over the past month. |
+| `monthlyWebTrafficPercent` | `number \| null` | No | The percentage change in the number of web visitors the company has had over the past month. This is the change in the number of visitors divided by the number of visitors at the start of the month. |
+| `triMonthlyWebTrafficChange` | `number \| null` | No | The absolute change in the number of web visitors the company has had over the past 3 months. |
+| `triMonthlyWebTrafficPercent` | `number \| null` | No | The percentage change in the number of web visitors the company has had over the past 3 months. This is the change in the number of visitors divided by the number of visitors at the start of the 3 months. |
+| `yearlyWebTrafficChange` | `number \| null` | No | The absolute change in the number of web visitors the company has had over the past year. |
+| `yearlyWebTrafficPercent` | `number \| null` | No | The percentage change in the number of web visitors the company has had over the past year. This is the change in the number of visitors divided by the number of visitors at the start of the year. |
+| `currentWebTraffic` | `number \| null` | No | The current number of web visitors the company has. |
+| `webTrafficSources` | `object \| null` | No | — |
+| `webTrafficHistorical` | `Record<string, number> \| null` | No | This object represents a historical metric. It is a map of Unix timestamps (in milliseconds) to the value of the metric at that time. |
+| `webViewerCountries` | `object[] \| null` | No | The countries of the web visitors the company has had. |
+| `cageCode` | `string \| null` | No | The Cage Code of the company. |
+| `dunsNumber` | `string \| null` | No | The DUNS Number of the company. |
+| `NAICSCode` | `string \| null` | No | The NAICS Code of the company. |
+| `CIKNumber` | `string \| null` | No | The CIK Number of the company. |
+| `wikidataID` | `string \| null` | No | The Wikidata ID of the company. |
+| `wellfoundID` | `string \| null` | No | The Wellfound ID of the company. |
+| `huggingFaceID` | `string \| null` | No | The Hugging Face ID of the company |
+| `glassdoorID` | `string \| null` | No | The Glassdoor ID of the company |
+| `legalEntityID` | `string \| null` | No | The legal entity ID of the company |
+| `legalName` | `string \| null` | No | The legal name of the company |
+| `alternateNames` | `string[] \| null` | No | Alternative names for the company |
+| `tagline` | `string \| null` | No | The company's tagline or slogan |
+| `founded` | `string \| null` | No | The date the company was founded |
+| `computed_tags` | `string[] \| null` | No | Tags computed by Aviato's algorithms |
+| `officeLocations` | `object[] \| null` | No | Known office locations for the company. |
+| `employeeCountRange` | `object \| null` | No | The published employee-count range for a company. |
+| `financingStatus` | `string \| null` | No | The current financing status of the company |
+| `ownershipStatus` | `string \| null` | No | The ownership status of the company (public, private, etc.) |
+| `status` | `string \| null` | No | The current operational status of the company |
+| `ipoDate` | `string \| null` | No | The date the company went public (IPO) |
+| `latestDealType` | `string \| null` | No | The type of the company's latest funding deal |
+| `latestDealDate` | `string \| null` | No | The date of the company's latest funding deal |
+| `latestDealAmount` | `number \| null` | No | The amount raised in the company's latest funding deal |
+| `investmentCount` | `number \| null` | No | The number of investments made by the company |
+| `investorCount` | `number \| null` | No | The number of investors that have invested in the company |
+| `leadInvestorCount` | `number \| null` | No | The number of lead investors for the company |
+| `leadInvestmentCount` | `number \| null` | No | The number of investments where the company was a lead investor |
+| `stockExchange` | `string \| null` | No | The stock exchange where the company is listed |
+| `stockSymbol` | `string \| null` | No | The stock symbol of the company |
+| `exitCount` | `number \| null` | No | The number of exits (acquisitions/IPOs) for the company |
+| `totalFunding` | `number \| null` | No | The total amount of funding (USD) raised by the company |
+| `fundingRoundCount` | `number \| null` | No | The number of funding rounds the company has raised |
+| `lastRoundValuation` | `number \| null` | No | The valuation (USD) of the company's last funding round |
+| `outstandingShares` | `number \| null` | No | The number of outstanding shares of the company |
+| `sharePrice` | `number \| null` | No | The current share price (USD) of the company |
+| `sharePriceHistorical` | `Record<string, number> \| null` | No | This object represents a historical metric. It is a map of Unix timestamps (in milliseconds) to the value of the metric at that time. |
+| `revenue` | `object \| null` | No | Aviato's modelled estimate of a company's annual revenue (USD). This is a derived estimate, not a reported figure — treat `low` and `high` as the range the true value most likely falls in, and use `confidence` to decide how much weight to give it. Absent for companies where there wasn't enough signal to produce an estimate. |
+| `targetMarketList` | `string[] \| null` | No | The target markets that the company serves |
+| `monthlyHeadcountChange` | `number \| null` | No | The absolute change in headcount over the past month |
+| `monthlyHeadcountPercent` | `number \| null` | No | The percentage change in headcount over the past month |
+| `triMonthlyHeadcountChange` | `number \| null` | No | The absolute change in headcount over the past 3 months |
+| `triMonthlyHeadcountPercent` | `number \| null` | No | The percentage change in headcount over the past 3 months |
+| `yearlyHeadcountChange` | `number \| null` | No | The absolute change in headcount over the past year |
+| `yearlyHeadcountPercent` | `number \| null` | No | The percentage change in headcount over the past year |
+| `headcountHistorical` | `Record<string, number> \| null` | No | This object represents a historical metric. It is a map of Unix timestamps (in milliseconds) to the value of the metric at that time. |
+| `producthuntFollowerCount` | `number \| null` | No | The number of followers the company has on Product Hunt |
+| `producthuntAvgRating` | `number \| null` | No | The average rating of the company's products on Product Hunt |
+| `producthuntTotalVotes` | `number \| null` | No | The total number of votes received on Product Hunt |
+| `productList` | `object[] \| null` | No | List of products created by the company |
+| `screenshotList` | `string[] \| null` | No | List of screenshot URLs for the company's products |
+| `linkedinID` | `string \| null` | No | The LinkedIn company ID or page name |
+| `linkedinNumID` | `string \| null` | No | The numeric ID of the company on LinkedIn |
+| `businessModelList` | `string[] \| null` | No | List of business models employed by the company |
+| `marketCap` | `number \| null` | No | The market capitalization of the company |
+| `patentCount` | `number \| null` | No | The number of patents owned by the company |
+| `equityCompensation` | `object \| null` | No | — |
+| `monetaryCompensation` | `object \| null` | No | — |
+| `departmentMonetaryCompensation` | `object \| null` | No | Maps department names to their monetary compensation (USD) data |
+| `jobListingList` | `object[] \| null` | No | List of current job openings at the company |
+| `embeddedNews` | `object[] \| null` | No | Recent news articles related to the company |
+| `isAcquired` | `boolean \| null` | No | Whether the company has been acquired |
+| `acquiredBy` | `object \| null` | No | — |
+| `isGovernment` | `boolean \| null` | No | Whether the company is a government entity |
+| `isNonProfit` | `boolean \| null` | No | Whether the company is a non-profit organization |
+| `techStackList` | `object[] \| null` | No | List of technologies used by the company |
+| `isExited` | `boolean \| null` | No | Whether the company has exited (via IPO or acquisition) |
+| `isShutDown` | `boolean \| null` | No | Whether the company has shut down operations |
+| `jobFamilyList` | `string[] \| null` | No | List of job families/departments at the company |
+| `paySchedule` | `string \| null` | No | The pay schedule used by the company (weekly, bi-weekly, monthly, etc.) |
+| `customerTypes` | `string[] \| null` | No | Types of customers the company serves (B2B, B2C, B2G) |
+| `g2AverageStars` | `number \| null` | No | The average star rating of the company on G2 |
+| `g2ReviewCount` | `number \| null` | No | The number of reviews the company has on G2 |
+| `weeklyG2StarsChange` | `number \| null` | No | The absolute change in G2 star rating over the past week |
+| `weeklyG2StarsPercent` | `number \| null` | No | The percentage change in G2 star rating over the past week |
+| `monthlyG2StarsChange` | `number \| null` | No | The absolute change in G2 star rating over the past month |
+| `monthlyG2StarsPercent` | `number \| null` | No | The percentage change in G2 star rating over the past month |
+| `triMonthlyG2StarsChange` | `number \| null` | No | The absolute change in G2 star rating over the past 3 months |
+| `triMonthlyG2StarsPercent` | `number \| null` | No | The percentage change in G2 star rating over the past 3 months |
+| `yearlyG2StarsChange` | `number \| null` | No | The absolute change in G2 star rating over the past year |
+| `yearlyG2StarsPercent` | `number \| null` | No | The percentage change in G2 star rating over the past year |
+| `weeklyG2ReviewCountChange` | `number \| null` | No | The absolute change in G2 review count over the past week |
+| `weeklyG2ReviewCountPercent` | `number \| null` | No | The percentage change in G2 review count over the past week |
+| `monthlyG2ReviewCountChange` | `number \| null` | No | The absolute change in G2 review count over the past month |
+| `monthlyG2ReviewCountPercent` | `number \| null` | No | The percentage change in G2 review count over the past month |
+| `triMonthlyG2ReviewCountChange` | `number \| null` | No | The absolute change in G2 review count over the past 3 months |
+| `triMonthlyG2ReviewCountPercent` | `number \| null` | No | The percentage change in G2 review count over the past 3 months |
+| `yearlyG2ReviewCountChange` | `number \| null` | No | The absolute change in G2 review count over the past year |
+| `yearlyG2ReviewCountPercent` | `number \| null` | No | The percentage change in G2 review count over the past year |
+| `g2StarsHistorical` | `Record<string, number> \| null` | No | This object represents a historical metric. It is a map of Unix timestamps (in milliseconds) to the value of the metric at that time. |
+| `g2ReviewCountHistorical` | `Record<string, number> \| null` | No | This object represents a historical metric. It is a map of Unix timestamps (in milliseconds) to the value of the metric at that time. |
+| `stockPriceHistorical` | `object \| null` | No | Historical stock price data for the company |
+| `ownedPatents` | `object \| null` | No | — |
+| `governmentAwards` | `object \| null` | No | — |
+| `locationIDList` | `number[] \| null` | No | All Geoencoded IDs of the locations the company is associated with. These IDs are typically used to quickly and efficiently filter companies by location. Use the Geocoder Search endpoint to turn a location string into a Geocoded ID (https://docs.data.aviato.co/api-reference/geocoder/search) |
+| `locationDetails` | `object \| null` | No | This object represents the detailed location data of the entity. The below placetypes are the only placetypes that we support in the Who's On First gazetter. The returned IDs are valid Who's On First location ids. See [https://github.com/whosonfirst/whosonfirst-placetypes](this page) for a detailed description of the various placetypes |
+| `fundingRoundList` | `object[] \| null` | No | List of funding rounds raised by this company |
+| `investmentList` | `object[] \| null` | No | List of investments received by this company |
+| `outboundInvestmentList` | `object[] \| null` | No | List of investments made by this company |
+| `acquisitionList` | `object[] \| null` | No | List of acquisitions made by this company |
+| `founderList` | `object[] \| null` | No | List of founders of this company |
+| `fundList` | `object[] \| null` | No | List of funds raised by this company |
+| `fundInvestmentList` | `object[] \| null` | No | List of fund investments made by this company |
+
+<AccordionGroup>
+<Accordion title="URLs full type">
+
+```text
+{
+  golden?: string | null,
+  contact?: string | null,
+  twitter?: string | null,
+  website?: string | null,
+  facebook?: string | null,
+  github?: string | null,
+  linkedin?: string | null,
+  pitchbook?: string | null,
+  angelList?: string | null,
+  signalNFX?: string | null,
+  crunchbase?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webTrafficSources full type">
+
+```text
+{
+  mail?: number | null,
+  direct?: number | null,
+  search?: number | null,
+  social?: number | null,
+  referrals?: number | null,
+  paidReferrals?: number | null,
+  genAi?: number | null,
+  affiliate?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webViewerCountries full type">
+
+```text
+{
+  country?: string | null,
+  percentage?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="officeLocations full type">
+
+```text
+{
+  localizedName?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  address?: {
+    city?: string | null,
+    country?: string | null,
+    geographicArea?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    postalCode?: string | null
+  } | null,
+  description?: string | null,
+  headquarter?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="employeeCountRange full type">
+
+```text
+{
+  start?: number | null,
+  end?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="revenue full type">
+
+```text
+{
+  low?: number | null,
+  mid?: number | null,
+  high?: number | null,
+  bucket?: string | null,
+  confidence?: string | null,
+  computedAt?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="productList full type">
+
+```text
+{
+  createdAt?: string | null,
+  imageID?: string | null,
+  producthuntURL?: string | null,
+  productName?: string | null,
+  productURL?: string | null,
+  tagline?: string | null,
+  votes?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="equityCompensation full type">
+
+```text
+{
+  max?: number | null,
+  mean?: number | null,
+  min?: number | null,
+  p10?: number | null,
+  p25?: number | null,
+  p50?: number | null,
+  p75?: number | null,
+  p90?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="monetaryCompensation full type">
+
+```text
+{
+  max?: number | null,
+  mean?: number | null,
+  min?: number | null,
+  p10?: number | null,
+  p25?: number | null,
+  p50?: number | null,
+  p75?: number | null,
+  p90?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="departmentMonetaryCompensation full type">
+
+```text
+Record<string, {
+  max?: number | null,
+  mean?: number | null,
+  min?: number | null,
+  p10?: number | null,
+  p25?: number | null,
+  p50?: number | null,
+  p75?: number | null,
+  p90?: number | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="jobListingList full type">
+
+```text
+{
+  category?: string | null,
+  subCategory?: string | null,
+  title?: string | null,
+  isFullTime?: boolean | null,
+  isRemote?: boolean | null,
+  locations?: string[] | null,
+  mdDescription?: string | null,
+  slug?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="embeddedNews full type">
+
+```text
+{
+  date?: string | null,
+  title?: string | null,
+  author?: string | null,
+  source?: string | null,
+  linkUrl?: string | null,
+  imageUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="acquiredBy full type">
+
+```text
+{
+  id?: number | null,
+  announcedOn?: string | null,
+  acquirerName?: string | null,
+  acquireeName?: string | null,
+  price?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="techStackList full type">
+
+```text
+{
+  productName?: string | null,
+  productCategories?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stockPriceHistorical full type">
+
+```text
+Record<string, {
+  high?: number | null,
+  volume?: number | null,
+  open?: number | null,
+  low?: number | null,
+  close?: number | null,
+  adjclose?: number | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="ownedPatents full type">
+
+```text
+{
+  documentId?: string | null,
+  documentUrl?: string | null,
+  inventionTitle?: string | null,
+  latestFilingDate?: string | null,
+  datePublished?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="governmentAwards full type">
+
+```text
+{
+  awardId?: string | null,
+  awardType?: string | null,
+  awardAmount?: number | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  actionDate?: string | null,
+  dateSigned?: string | null,
+  awardingTopTierAgency?: string | null,
+  awardingSubTierAgency?: string | null,
+  productOrServiceDescription?: string | null,
+  cfdaProgram?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="locationDetails full type">
+
+```text
+{
+  continent?: {
+    id?: number | null,
+    name?: string | null,
+    placeType?: string | null,
+    geometry?: {
+      area_square_degrees?: number | null,
+      bbox?: string | null,
+      lat?: number | null,
+      lon?: number | null
+    } | null
+  } | null,
+  country?: {
+    id?: number | null,
+    name?: string | null,
+    placeType?: string | null,
+    geometry?: {
+      area_square_degrees?: number | null,
+      bbox?: string | null,
+      lat?: number | null,
+      lon?: number | null
+    } | null
+  } | null,
+  county?: {
+    id?: number | null,
+    name?: string | null,
+    placeType?: string | null,
+    geometry?: {
+      area_square_degrees?: number | null,
+      bbox?: string | null,
+      lat?: number | null,
+      lon?: number | null
+    } | null
+  } | null,
+  localadmin?: {
+    id?: number | null,
+    name?: string | null,
+    placeType?: string | null,
+    geometry?: {
+      area_square_degrees?: number | null,
+      bbox?: string | null,
+      lat?: number | null,
+      lon?: number | null
+    } | null
+  } | null,
+  locality?: {
+    id?: number | null,
+    name?: string | null,
+    placeType?: string | null,
+    geometry?: {
+      area_square_degrees?: number | null,
+      bbox?: string | null,
+      lat?: number | null,
+      lon?: number | null
+    } | null
+  } | null,
+  borough?: {
+    id?: number | null,
+    name?: string | null,
+    placeType?: string | null,
+    geometry?: {
+      area_square_degrees?: number | null,
+      bbox?: string | null,
+      lat?: number | null,
+      lon?: number | null
+    } | null
+  } | null,
+  macroregion?: {
+    id?: number | null,
+    name?: string | null,
+    placeType?: string | null,
+    geometry?: {
+      area_square_degrees?: number | null,
+      bbox?: string | null,
+      lat?: number | null,
+      lon?: number | null
+    } | null
+  } | null,
+  region?: {
+    id?: number | null,
+    name?: string | null,
+    placeType?: string | null,
+    geometry?: {
+      area_square_degrees?: number | null,
+      bbox?: string | null,
+      lat?: number | null,
+      lon?: number | null
+    } | null
+  } | null,
+  macrohood?: {
+    id?: number | null,
+    name?: string | null,
+    placeType?: string | null,
+    geometry?: {
+      area_square_degrees?: number | null,
+      bbox?: string | null,
+      lat?: number | null,
+      lon?: number | null
+    } | null
+  } | null,
+  neighbourhood?: {
+    id?: number | null,
+    name?: string | null,
+    placeType?: string | null,
+    geometry?: {
+      area_square_degrees?: number | null,
+      bbox?: string | null,
+      lat?: number | null,
+      lon?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fundingRoundList full type">
+
+```text
+{
+  id?: number | null,
+  announcedOn?: string | null,
+  moneyRaised?: number | null,
+  name?: string | null,
+  stage?: string | null,
+  valuation?: any | null,
+  leadPersonInvestorList?: {
+    id?: string | null,
+    fullName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    entityType?: string | null,
+    location?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null
+  }[] | null,
+  personInvestorList?: {
+    id?: string | null,
+    fullName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    entityType?: string | null,
+    location?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null
+  }[] | null,
+  leadCompanyInvestorList?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  }[] | null,
+  companyInvestorList?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  }[] | null,
+  companyID?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="investmentList full type">
+
+```text
+{
+  id?: number | null,
+  totalAmountRaised?: number | null,
+  date?: string | null,
+  createdBy?: string | null,
+  personID?: string | null,
+  companyID?: string | null,
+  companyInvestorID?: string | null,
+  person?: {
+    id?: string | null,
+    fullName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    entityType?: string | null,
+    location?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null
+  } | null,
+  companyInvestor?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="outboundInvestmentList full type">
+
+```text
+{
+  id?: number | null,
+  totalAmountRaised?: number | null,
+  date?: string | null,
+  createdBy?: string | null,
+  personID?: string | null,
+  companyID?: string | null,
+  companyInvestorID?: string | null,
+  company?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="acquisitionList full type">
+
+```text
+{
+  id?: number | null,
+  announcedOn?: string | null,
+  acquirerName?: string | null,
+  acquireeName?: string | null,
+  price?: number | null,
+  acquireeCompany?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="founderList full type">
+
+```text
+{
+  id?: string | null,
+  fullName?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  entityType?: string | null,
+  location?: string | null,
+  URLs?: {
+    golden?: string | null,
+    contact?: string | null,
+    twitter?: string | null,
+    website?: string | null,
+    facebook?: string | null,
+    github?: string | null,
+    linkedin?: string | null,
+    pitchbook?: string | null,
+    angelList?: string | null,
+    signalNFX?: string | null,
+    crunchbase?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fundList full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  date?: string | null,
+  amountRaised?: number | null,
+  companyInvestorList?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  }[] | null,
+  personInvestorList?: {
+    id?: string | null,
+    fullName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    entityType?: string | null,
+    location?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fundInvestmentList full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  date?: string | null,
+  amountRaised?: number | null,
+  companyInvestorList?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  }[] | null,
+  personInvestorList?: {
+    id?: string | null,
+    fullName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    entityType?: string | null,
+    location?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enrichBulk
+
+`companies.enrichBulk`
+
+Get enriched details on multiple companies. Each successful lookup returns the same company object as `/company/enrich`. At most 100 billable lookups in one call at the team’s rate. Lookups without a matching result are uncharged. Aviato does not publish the unit rate for this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.companies.enrichBulk({
+	lookups: [{ linkedinURL: 'https://www.linkedin.com/company/google' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lookups` | `object[]` | Yes | List of company lookups to perform (max 100) |
+| `require` | `string[]` | No | List of top-level response fields that must each have a non-empty value on a given lookup. Lookups that don't satisfy this gate are returned with `lookupSuccessful=false` and are not billed. |
+
+<AccordionGroup>
+<Accordion title="lookups full type">
+
+```text
+{
+  id?: string,
+  name?: string,
+  linkedinID?: string,
+  linkedinNumID?: string,
+  linkedinURL?: string,
+  facebookID?: string,
+  twitterID?: string,
+  crunchbaseID?: string,
+  pitchbookID?: string,
+  producthuntID?: string,
+  dealroomID?: string,
+  goldenID?: string,
+  angellistID?: string,
+  wellfoundID?: string,
+  website?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="companies full type">
+
+```text
+{
+  lookupSuccessful?: boolean | null,
+  company?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null,
+    weeklyFacebookChange?: number | null,
+    weeklyFacebookPercent?: number | null,
+    monthlyFacebookChange?: number | null,
+    monthlyFacebookPercent?: number | null,
+    triMonthlyFacebookChange?: number | null,
+    triMonthlyFacebookPercent?: number | null,
+    yearlyFacebookChange?: number | null,
+    yearlyFacebookPercent?: number | null,
+    weeklyTwitterChange?: number | null,
+    weeklyTwitterPercent?: number | null,
+    monthlyTwitterChange?: number | null,
+    monthlyTwitterPercent?: number | null,
+    triMonthlyTwitterChange?: number | null,
+    triMonthlyTwitterPercent?: number | null,
+    yearlyTwitterChange?: number | null,
+    yearlyTwitterPercent?: number | null,
+    facebookHistorical?: Record<string, number> | null,
+    twitterHistorical?: Record<string, number> | null,
+    facebookLikes?: number | null,
+    twitterFollowers?: number | null,
+    linkedinFollowers?: number | null,
+    monthlyWebTrafficChange?: number | null,
+    monthlyWebTrafficPercent?: number | null,
+    triMonthlyWebTrafficChange?: number | null,
+    triMonthlyWebTrafficPercent?: number | null,
+    yearlyWebTrafficChange?: number | null,
+    yearlyWebTrafficPercent?: number | null,
+    currentWebTraffic?: number | null,
+    webTrafficSources?: {
+      mail?: number | null,
+      direct?: number | null,
+      search?: number | null,
+      social?: number | null,
+      referrals?: number | null,
+      paidReferrals?: number | null,
+      genAi?: number | null,
+      affiliate?: number | null
+    } | null,
+    webTrafficHistorical?: Record<string, number> | null,
+    webViewerCountries?: {
+      country?: string | null,
+      percentage?: number | null
+    }[] | null,
+    cageCode?: string | null,
+    dunsNumber?: string | null,
+    NAICSCode?: string | null,
+    CIKNumber?: string | null,
+    wikidataID?: string | null,
+    wellfoundID?: string | null,
+    huggingFaceID?: string | null,
+    glassdoorID?: string | null,
+    legalEntityID?: string | null,
+    legalName?: string | null,
+    alternateNames?: string[] | null,
+    tagline?: string | null,
+    founded?: string | null,
+    computed_tags?: string[] | null,
+    officeLocations?: {
+      localizedName?: string | null,
+      latitude?: number | null,
+      longitude?: number | null,
+      address?: {
+        city?: string | null,
+        country?: string | null,
+        geographicArea?: string | null,
+        line1?: string | null,
+        line2?: string | null,
+        postalCode?: string | null
+      } | null,
+      description?: string | null,
+      headquarter?: boolean | null
+    }[] | null,
+    employeeCountRange?: {
+      start?: number | null,
+      end?: number | null
+    } | null,
+    financingStatus?: string | null,
+    ownershipStatus?: string | null,
+    status?: string | null,
+    ipoDate?: string | null,
+    latestDealType?: string | null,
+    latestDealDate?: string | null,
+    latestDealAmount?: number | null,
+    investmentCount?: number | null,
+    investorCount?: number | null,
+    leadInvestorCount?: number | null,
+    leadInvestmentCount?: number | null,
+    stockExchange?: string | null,
+    stockSymbol?: string | null,
+    exitCount?: number | null,
+    totalFunding?: number | null,
+    fundingRoundCount?: number | null,
+    lastRoundValuation?: number | null,
+    outstandingShares?: number | null,
+    sharePrice?: number | null,
+    sharePriceHistorical?: Record<string, number> | null,
+    revenue?: {
+      low?: number | null,
+      mid?: number | null,
+      high?: number | null,
+      bucket?: string | null,
+      confidence?: string | null,
+      computedAt?: number | null
+    } | null,
+    targetMarketList?: string[] | null,
+    monthlyHeadcountChange?: number | null,
+    monthlyHeadcountPercent?: number | null,
+    triMonthlyHeadcountChange?: number | null,
+    triMonthlyHeadcountPercent?: number | null,
+    yearlyHeadcountChange?: number | null,
+    yearlyHeadcountPercent?: number | null,
+    headcountHistorical?: Record<string, number> | null,
+    producthuntFollowerCount?: number | null,
+    producthuntAvgRating?: number | null,
+    producthuntTotalVotes?: number | null,
+    productList?: {
+      createdAt?: string | null,
+      imageID?: string | null,
+      producthuntURL?: string | null,
+      productName?: string | null,
+      productURL?: string | null,
+      tagline?: string | null,
+      votes?: number | null
+    }[] | null,
+    screenshotList?: string[] | null,
+    linkedinID?: string | null,
+    linkedinNumID?: string | null,
+    businessModelList?: string[] | null,
+    marketCap?: number | null,
+    patentCount?: number | null,
+    equityCompensation?: {
+      max?: number | null,
+      mean?: number | null,
+      min?: number | null,
+      p10?: number | null,
+      p25?: number | null,
+      p50?: number | null,
+      p75?: number | null,
+      p90?: number | null
+    } | null,
+    monetaryCompensation?: {
+      max?: number | null,
+      mean?: number | null,
+      min?: number | null,
+      p10?: number | null,
+      p25?: number | null,
+      p50?: number | null,
+      p75?: number | null,
+      p90?: number | null
+    } | null,
+    departmentMonetaryCompensation?: Record<string, {
+      max?: number | null,
+      mean?: number | null,
+      min?: number | null,
+      p10?: number | null,
+      p25?: number | null,
+      p50?: number | null,
+      p75?: number | null,
+      p90?: number | null
+    }> | null,
+    jobListingList?: {
+      category?: string | null,
+      subCategory?: string | null,
+      title?: string | null,
+      isFullTime?: boolean | null,
+      isRemote?: boolean | null,
+      locations?: string[] | null,
+      mdDescription?: string | null,
+      slug?: string | null,
+      url?: string | null
+    }[] | null,
+    embeddedNews?: {
+      date?: string | null,
+      title?: string | null,
+      author?: string | null,
+      source?: string | null,
+      linkUrl?: string | null,
+      imageUrl?: string | null
+    }[] | null,
+    isAcquired?: boolean | null,
+    acquiredBy?: {
+      id?: number | null,
+      announcedOn?: string | null,
+      acquirerName?: string | null,
+      acquireeName?: string | null,
+      price?: number | null
+    } | null,
+    isGovernment?: boolean | null,
+    isNonProfit?: boolean | null,
+    techStackList?: {
+      productName?: string | null,
+      productCategories?: string[] | null
+    }[] | null,
+    isExited?: boolean | null,
+    isShutDown?: boolean | null,
+    jobFamilyList?: string[] | null,
+    paySchedule?: string | null,
+    customerTypes?: string[] | null,
+    g2AverageStars?: number | null,
+    g2ReviewCount?: number | null,
+    weeklyG2StarsChange?: number | null,
+    weeklyG2StarsPercent?: number | null,
+    monthlyG2StarsChange?: number | null,
+    monthlyG2StarsPercent?: number | null,
+    triMonthlyG2StarsChange?: number | null,
+    triMonthlyG2StarsPercent?: number | null,
+    yearlyG2StarsChange?: number | null,
+    yearlyG2StarsPercent?: number | null,
+    weeklyG2ReviewCountChange?: number | null,
+    weeklyG2ReviewCountPercent?: number | null,
+    monthlyG2ReviewCountChange?: number | null,
+    monthlyG2ReviewCountPercent?: number | null,
+    triMonthlyG2ReviewCountChange?: number | null,
+    triMonthlyG2ReviewCountPercent?: number | null,
+    yearlyG2ReviewCountChange?: number | null,
+    yearlyG2ReviewCountPercent?: number | null,
+    g2StarsHistorical?: Record<string, number> | null,
+    g2ReviewCountHistorical?: Record<string, number> | null,
+    stockPriceHistorical?: Record<string, {
+      high?: number | null,
+      volume?: number | null,
+      open?: number | null,
+      low?: number | null,
+      close?: number | null,
+      adjclose?: number | null
+    }> | null,
+    ownedPatents?: {
+      documentId?: string | null,
+      documentUrl?: string | null,
+      inventionTitle?: string | null,
+      latestFilingDate?: string | null,
+      datePublished?: string | null
+    } | null,
+    governmentAwards?: {
+      awardId?: string | null,
+      awardType?: string | null,
+      awardAmount?: number | null,
+      startDate?: string | null,
+      endDate?: string | null,
+      actionDate?: string | null,
+      dateSigned?: string | null,
+      awardingTopTierAgency?: string | null,
+      awardingSubTierAgency?: string | null,
+      productOrServiceDescription?: string | null,
+      cfdaProgram?: string | null
+    } | null,
+    locationIDList?: number[] | null,
+    locationDetails?: {
+      continent?: {
+        id?: number | null,
+        name?: string | null,
+        placeType?: string | null,
+        geometry?: {
+          area_square_degrees?: number | null,
+          bbox?: string | null,
+          lat?: number | null,
+          lon?: number | null
+        } | null
+      } | null,
+      country?: {
+        id?: number | null,
+        name?: string | null,
+        placeType?: string | null,
+        geometry?: {
+          area_square_degrees?: number | null,
+          bbox?: string | null,
+          lat?: number | null,
+          lon?: number | null
+        } | null
+      } | null,
+      county?: {
+        id?: number | null,
+        name?: string | null,
+        placeType?: string | null,
+        geometry?: {
+          area_square_degrees?: number | null,
+          bbox?: string | null,
+          lat?: number | null,
+          lon?: number | null
+        } | null
+      } | null,
+      localadmin?: {
+        id?: number | null,
+        name?: string | null,
+        placeType?: string | null,
+        geometry?: {
+          area_square_degrees?: number | null,
+          bbox?: string | null,
+          lat?: number | null,
+          lon?: number | null
+        } | null
+      } | null,
+      locality?: {
+        id?: number | null,
+        name?: string | null,
+        placeType?: string | null,
+        geometry?: {
+          area_square_degrees?: number | null,
+          bbox?: string | null,
+          lat?: number | null,
+          lon?: number | null
+        } | null
+      } | null,
+      borough?: {
+        id?: number | null,
+        name?: string | null,
+        placeType?: string | null,
+        geometry?: {
+          area_square_degrees?: number | null,
+          bbox?: string | null,
+          lat?: number | null,
+          lon?: number | null
+        } | null
+      } | null,
+      macroregion?: {
+        id?: number | null,
+        name?: string | null,
+        placeType?: string | null,
+        geometry?: {
+          area_square_degrees?: number | null,
+          bbox?: string | null,
+          lat?: number | null,
+          lon?: number | null
+        } | null
+      } | null,
+      region?: {
+        id?: number | null,
+        name?: string | null,
+        placeType?: string | null,
+        geometry?: {
+          area_square_degrees?: number | null,
+          bbox?: string | null,
+          lat?: number | null,
+          lon?: number | null
+        } | null
+      } | null,
+      macrohood?: {
+        id?: number | null,
+        name?: string | null,
+        placeType?: string | null,
+        geometry?: {
+          area_square_degrees?: number | null,
+          bbox?: string | null,
+          lat?: number | null,
+          lon?: number | null
+        } | null
+      } | null,
+      neighbourhood?: {
+        id?: number | null,
+        name?: string | null,
+        placeType?: string | null,
+        geometry?: {
+          area_square_degrees?: number | null,
+          bbox?: string | null,
+          lat?: number | null,
+          lon?: number | null
+        } | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFinancials
+
+`companies.getFinancials`
+
+Get a company's financial information, including the estimated annual revenue range. Returns 404 without charging when no category data is available.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.companies.getFinancials({ linkedinURL: 'https://www.linkedin.com/company/google' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinNumID` | `string` | No | — |
+| `linkedinURL` | `string` | No | LinkedIn URL, accepts company URLs like linkedin.com/company/google or linkedin.com/company/1441 |
+| `facebookID` | `string` | No | — |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `pitchbookID` | `string` | No | — |
+| `producthuntID` | `string` | No | — |
+| `dealroomID` | `string` | No | — |
+| `goldenID` | `string` | No | — |
+| `angellistID` | `string` | No | — |
+| `wellfoundID` | `string` | No | — |
+| `website` | `string` | No | — |
+| `require` | `string[]` | No | Each requested top-level response field must be non-empty; otherwise returns 404 without charging. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `financingStatus` | `string \| null` | No | — |
+| `ownershipStatus` | `string \| null` | No | — |
+| `ipoDate` | `string \| null` | No | — |
+| `latestDealType` | `string \| null` | No | — |
+| `latestDealDate` | `string \| null` | No | — |
+| `latestDealAmount` | `number \| null` | No | — |
+| `investmentCount` | `number \| null` | No | — |
+| `leadInvestmentCount` | `number \| null` | No | — |
+| `investorCount` | `number \| null` | No | — |
+| `leadInvestorCount` | `number \| null` | No | — |
+| `participatedLeadInvestorFundingRoundList` | `object[] \| null` | No | — |
+| `participatedInvestorFundingRoundList` | `object[] \| null` | No | — |
+| `totalFunding` | `number \| null` | No | — |
+| `fundingRoundList` | `object[] \| null` | No | — |
+| `acquisitionCount` | `number \| null` | No | — |
+| `marketCap` | `number \| null` | No | — |
+| `lastRoundValuation` | `number \| null` | No | — |
+| `outstandingShares` | `number \| null` | No | — |
+| `sharePrice` | `number \| null` | No | — |
+| `sharePriceHistorical` | `Record<string, number> \| null` | No | This object represents a historical metric. It is a map of Unix timestamps (in milliseconds) to the value of the metric at that time. |
+| `revenue` | `object \| null` | No | Aviato's modelled estimate of a company's annual revenue (USD). This is a derived estimate, not a reported figure — treat `low` and `high` as the range the true value most likely falls in, and use `confidence` to decide how much weight to give it. Absent for companies where there wasn't enough signal to produce an estimate. |
+
+<AccordionGroup>
+<Accordion title="participatedLeadInvestorFundingRoundList full type">
+
+```text
+{
+  id?: number | null,
+  announcedOn?: string | null,
+  moneyRaised?: number | null,
+  name?: string | null,
+  stage?: string | null,
+  valuation?: any | null,
+  leadPersonInvestorList?: {
+    id?: string | null,
+    fullName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    entityType?: string | null,
+    location?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null
+  }[] | null,
+  personInvestorList?: {
+    id?: string | null,
+    fullName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    entityType?: string | null,
+    location?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null
+  }[] | null,
+  leadCompanyInvestorList?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  }[] | null,
+  companyInvestorList?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  }[] | null,
+  companyID?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="participatedInvestorFundingRoundList full type">
+
+```text
+{
+  id?: number | null,
+  announcedOn?: string | null,
+  moneyRaised?: number | null,
+  name?: string | null,
+  stage?: string | null,
+  valuation?: any | null,
+  leadPersonInvestorList?: {
+    id?: string | null,
+    fullName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    entityType?: string | null,
+    location?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null
+  }[] | null,
+  personInvestorList?: {
+    id?: string | null,
+    fullName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    entityType?: string | null,
+    location?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null
+  }[] | null,
+  leadCompanyInvestorList?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  }[] | null,
+  companyInvestorList?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  }[] | null,
+  companyID?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fundingRoundList full type">
+
+```text
+{
+  id?: number | null,
+  announcedOn?: string | null,
+  moneyRaised?: number | null,
+  name?: string | null,
+  stage?: string | null,
+  valuation?: any | null,
+  leadPersonInvestorList?: {
+    id?: string | null,
+    fullName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    entityType?: string | null,
+    location?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null
+  }[] | null,
+  personInvestorList?: {
+    id?: string | null,
+    fullName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    entityType?: string | null,
+    location?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null
+  }[] | null,
+  leadCompanyInvestorList?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  }[] | null,
+  companyInvestorList?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  }[] | null,
+  companyID?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="revenue full type">
+
+```text
+{
+  low?: number | null,
+  mid?: number | null,
+  high?: number | null,
+  bucket?: string | null,
+  confidence?: string | null,
+  computedAt?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLegal
+
+`companies.getLegal`
+
+Get a company's legal identifiers and registered name. Returns 404 without charging when no category data is available.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.companies.getLegal({ linkedinURL: 'https://www.linkedin.com/company/google' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinNumID` | `string` | No | — |
+| `linkedinURL` | `string` | No | LinkedIn URL, accepts company URLs like linkedin.com/company/google or linkedin.com/company/1441 |
+| `facebookID` | `string` | No | — |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `pitchbookID` | `string` | No | — |
+| `producthuntID` | `string` | No | — |
+| `dealroomID` | `string` | No | — |
+| `goldenID` | `string` | No | — |
+| `angellistID` | `string` | No | — |
+| `wellfoundID` | `string` | No | — |
+| `website` | `string` | No | — |
+| `require` | `string[]` | No | Each requested top-level response field must be non-empty; otherwise returns 404 without charging. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cageCode` | `string \| null` | No | The Cage Code of the company. |
+| `dunsNumber` | `string \| null` | No | The DUNS Number of the company. |
+| `NAICSCode` | `string \| null` | No | The NAICS Code of the company. |
+| `CIKNumber` | `string \| null` | No | The CIK Number of the company. |
+| `wikidataID` | `string \| null` | No | The Wikidata ID of the company. |
+| `wellfoundID` | `string \| null` | No | The Wellfound ID of the company. |
+| `huggingFaceID` | `string \| null` | No | The Hugging Face ID of the company |
+| `glassdoorID` | `string \| null` | No | The Glassdoor ID of the company |
+| `legalEntityID` | `string \| null` | No | The legal entity ID of the company |
+| `legalName` | `string \| null` | No | The legal name of the company |
+
+
+
+---
+
+## getSocialMetrics
+
+`companies.getSocialMetrics`
+
+Get a company's social audience counts and growth metrics. Returns 404 without charging when no category data is available.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.companies.getSocialMetrics({ linkedinURL: 'https://www.linkedin.com/company/google' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinNumID` | `string` | No | — |
+| `linkedinURL` | `string` | No | LinkedIn URL, accepts company URLs like linkedin.com/company/google or linkedin.com/company/1441 |
+| `facebookID` | `string` | No | — |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `pitchbookID` | `string` | No | — |
+| `producthuntID` | `string` | No | — |
+| `dealroomID` | `string` | No | — |
+| `goldenID` | `string` | No | — |
+| `angellistID` | `string` | No | — |
+| `wellfoundID` | `string` | No | — |
+| `website` | `string` | No | — |
+| `require` | `string[]` | No | Each requested top-level response field must be non-empty; otherwise returns 404 without charging. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `weeklyFacebookChange` | `number \| null` | No | The absolute change in the number of Facebook likes the company has over the past week. |
+| `weeklyFacebookPercent` | `number \| null` | No | The percentage change in the number of Facebook likes the company has over the past week. This is the change in the number of likes divided by the number of likes at the start of the week. |
+| `monthlyFacebookChange` | `number \| null` | No | The absolute change in the number of Facebook likes the company has over the past month. |
+| `monthlyFacebookPercent` | `number \| null` | No | The percentage change in the number of Facebook likes the company has over the past month. This is the change in the number of likes divided by the number of likes at the start of the month. |
+| `triMonthlyFacebookChange` | `number \| null` | No | The absolute change in the number of Facebook likes the company has over the past 3 months. |
+| `triMonthlyFacebookPercent` | `number \| null` | No | The percentage change in the number of Facebook likes the company has over the past 3 months. This is the change in the number of likes divided by the number of likes at the start of the 3 months. |
+| `yearlyFacebookChange` | `number \| null` | No | The absolute change in the number of Facebook likes the company has over the past year. |
+| `yearlyFacebookPercent` | `number \| null` | No | The percentage change in the number of Facebook likes the company has over the past year. This is the change in the number of likes divided by the number of likes at the start of the year. |
+| `weeklyTwitterChange` | `number \| null` | No | The absolute change in the number of Twitter followers the company has over the past week. |
+| `weeklyTwitterPercent` | `number \| null` | No | The percentage change in the number of Twitter followers the company has over the past week. This is the change in the number of followers divided by the number of followers at the start of the week. |
+| `monthlyTwitterChange` | `number \| null` | No | The absolute change in the number of Twitter followers the company has over the past month. |
+| `monthlyTwitterPercent` | `number \| null` | No | The percentage change in the number of Twitter followers the company has over the past month. This is the change in the number of followers divided by the number of followers at the start of the month. |
+| `triMonthlyTwitterChange` | `number \| null` | No | The absolute change in the number of Twitter followers the company has over the past 3 months. |
+| `triMonthlyTwitterPercent` | `number \| null` | No | The percentage change in the number of Twitter followers the company has over the past 3 months. This is the change in the number of followers divided by the number of followers at the start of the 3 months. |
+| `yearlyTwitterChange` | `number \| null` | No | The absolute change in the number of Twitter followers the company has over the past year. |
+| `yearlyTwitterPercent` | `number \| null` | No | The percentage change in the number of Twitter followers the company has over the past year. This is the change in the number of followers divided by the number of followers at the start of the year. |
+| `facebookHistorical` | `Record<string, number> \| null` | No | This object represents a historical metric. It is a map of Unix timestamps (in milliseconds) to the value of the metric at that time. |
+| `twitterHistorical` | `Record<string, number> \| null` | No | This object represents a historical metric. It is a map of Unix timestamps (in milliseconds) to the value of the metric at that time. |
+| `facebookLikes` | `number \| null` | No | The current number of Facebook likes the company has. |
+| `twitterFollowers` | `number \| null` | No | The current number of Twitter followers the company has. |
+| `linkedinFollowers` | `number \| null` | No | The current number of LinkedIn followers the company has. |
+
+
+
+---
+
+## getWebTraffic
+
+`companies.getWebTraffic`
+
+Get a company's web traffic history, sources, and visitor geography. Returns 404 without charging when no category data is available.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.companies.getWebTraffic({ linkedinURL: 'https://www.linkedin.com/company/google' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinNumID` | `string` | No | — |
+| `linkedinURL` | `string` | No | LinkedIn URL, accepts company URLs like linkedin.com/company/google or linkedin.com/company/1441 |
+| `facebookID` | `string` | No | — |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `pitchbookID` | `string` | No | — |
+| `producthuntID` | `string` | No | — |
+| `dealroomID` | `string` | No | — |
+| `goldenID` | `string` | No | — |
+| `angellistID` | `string` | No | — |
+| `wellfoundID` | `string` | No | — |
+| `website` | `string` | No | — |
+| `require` | `string[]` | No | Each requested top-level response field must be non-empty; otherwise returns 404 without charging. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monthlyWebTrafficChange` | `number \| null` | No | The absolute change in the number of web visitors the company has had over the past month. |
+| `monthlyWebTrafficPercent` | `number \| null` | No | The percentage change in the number of web visitors the company has had over the past month. This is the change in the number of visitors divided by the number of visitors at the start of the month. |
+| `triMonthlyWebTrafficChange` | `number \| null` | No | The absolute change in the number of web visitors the company has had over the past 3 months. |
+| `triMonthlyWebTrafficPercent` | `number \| null` | No | The percentage change in the number of web visitors the company has had over the past 3 months. This is the change in the number of visitors divided by the number of visitors at the start of the 3 months. |
+| `yearlyWebTrafficChange` | `number \| null` | No | The absolute change in the number of web visitors the company has had over the past year. |
+| `yearlyWebTrafficPercent` | `number \| null` | No | The percentage change in the number of web visitors the company has had over the past year. This is the change in the number of visitors divided by the number of visitors at the start of the year. |
+| `currentWebTraffic` | `number \| null` | No | The current number of web visitors the company has. |
+| `webTrafficSources` | `object \| null` | No | — |
+| `webTrafficHistorical` | `Record<string, number> \| null` | No | This object represents a historical metric. It is a map of Unix timestamps (in milliseconds) to the value of the metric at that time. |
+| `webViewerCountries` | `object[] \| null` | No | The countries of the web visitors the company has had. |
+
+<AccordionGroup>
+<Accordion title="webTrafficSources full type">
+
+```text
+{
+  mail?: number | null,
+  direct?: number | null,
+  search?: number | null,
+  social?: number | null,
+  referrals?: number | null,
+  paidReferrals?: number | null,
+  genAi?: number | null,
+  affiliate?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webViewerCountries full type">
+
+```text
+{
+  country?: string | null,
+  percentage?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAcquisitions
+
+`companies.listAcquisitions`
+
+Get the companies that have been acquired by the specified company.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.companies.listAcquisitions({ linkedinURL: 'https://www.linkedin.com/company/google', page: 1, perPage: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinNumID` | `string` | No | — |
+| `linkedinURL` | `string` | No | LinkedIn URL, accepts company URLs like linkedin.com/company/google or linkedin.com/company/1441 |
+| `facebookID` | `string` | No | — |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `pitchbookID` | `string` | No | — |
+| `producthuntID` | `string` | No | — |
+| `dealroomID` | `string` | No | — |
+| `goldenID` | `string` | No | — |
+| `angellistID` | `string` | No | — |
+| `wellfoundID` | `string` | No | — |
+| `website` | `string` | No | — |
+| `perPage` | `number` | Yes | Number of items per page. |
+| `page` | `number` | Yes | Page number, starts from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acquisitions` | `object[] \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="acquisitions full type">
+
+```text
+{
+  id?: number | null,
+  announcedOn?: string | null,
+  acquirerName?: string | null,
+  acquireeName?: string | null,
+  price?: number | null,
+  acquireeCompany?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEmployees
+
+`companies.listEmployees`
+
+Get the employees of the specified company.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.companies.listEmployees({ linkedinURL: 'https://www.linkedin.com/company/google', page: 1, perPage: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinNumID` | `string` | No | — |
+| `linkedinURL` | `string` | No | LinkedIn URL, accepts company URLs like linkedin.com/company/google or linkedin.com/company/1441 |
+| `facebookID` | `string` | No | — |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `pitchbookID` | `string` | No | — |
+| `producthuntID` | `string` | No | — |
+| `dealroomID` | `string` | No | — |
+| `goldenID` | `string` | No | — |
+| `angellistID` | `string` | No | — |
+| `wellfoundID` | `string` | No | — |
+| `website` | `string` | No | — |
+| `perPage` | `number` | Yes | Number of items per page. |
+| `page` | `number` | Yes | Page number, starts from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employees` | `object[] \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  endDate?: string | null,
+  startDate?: string | null,
+  startDatePrecision?: string | null,
+  endDatePrecision?: string | null,
+  linkedinNumID?: string | null,
+  linkedinID?: string | null,
+  entityType?: string | null,
+  positionList?: {
+    startDate?: string | null,
+    endDate?: string | null,
+    startDatePrecision?: string | null,
+    endDatePrecision?: string | null,
+    title?: string | null,
+    location?: string | null,
+    department?: string | null,
+    seniorityScore?: number | null,
+    description?: string | null,
+    employmentType?: string | null,
+    skills?: string[] | null
+  }[] | null,
+  personID?: string | null,
+  companyID?: string | null,
+  companyName?: string | null,
+  person?: {
+    id?: string | null,
+    fullName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    entityType?: string | null,
+    location?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFounders
+
+`companies.listFounders`
+
+Get the founders of the specified company.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.companies.listFounders({ linkedinURL: 'https://www.linkedin.com/company/google', page: 1, perPage: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinNumID` | `string` | No | — |
+| `linkedinURL` | `string` | No | LinkedIn URL, accepts company URLs like linkedin.com/company/google or linkedin.com/company/1441 |
+| `facebookID` | `string` | No | — |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `pitchbookID` | `string` | No | — |
+| `producthuntID` | `string` | No | — |
+| `dealroomID` | `string` | No | — |
+| `goldenID` | `string` | No | — |
+| `angellistID` | `string` | No | — |
+| `wellfoundID` | `string` | No | — |
+| `website` | `string` | No | — |
+| `perPage` | `number` | Yes | Number of items per page. |
+| `page` | `number` | Yes | Page number, starts from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `founders` | `object[] \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="founders full type">
+
+```text
+{
+  id?: string | null,
+  fullName?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  entityType?: string | null,
+  location?: string | null,
+  URLs?: {
+    golden?: string | null,
+    contact?: string | null,
+    twitter?: string | null,
+    website?: string | null,
+    facebook?: string | null,
+    github?: string | null,
+    linkedin?: string | null,
+    pitchbook?: string | null,
+    angelList?: string | null,
+    signalNFX?: string | null,
+    crunchbase?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFundingRounds
+
+`companies.listFundingRounds`
+
+Get the funding rounds of the specified company.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.companies.listFundingRounds({ linkedinURL: 'https://www.linkedin.com/company/google', page: 1, perPage: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinNumID` | `string` | No | — |
+| `linkedinURL` | `string` | No | LinkedIn URL, accepts company URLs like linkedin.com/company/google or linkedin.com/company/1441 |
+| `facebookID` | `string` | No | — |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `pitchbookID` | `string` | No | — |
+| `producthuntID` | `string` | No | — |
+| `dealroomID` | `string` | No | — |
+| `goldenID` | `string` | No | — |
+| `angellistID` | `string` | No | — |
+| `wellfoundID` | `string` | No | — |
+| `website` | `string` | No | — |
+| `perPage` | `number` | Yes | Number of items per page. |
+| `page` | `number` | Yes | Page number, starts from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fundingRounds` | `object[] \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fundingRounds full type">
+
+```text
+{
+  id?: number | null,
+  announcedOn?: string | null,
+  moneyRaised?: number | null,
+  name?: string | null,
+  stage?: string | null,
+  valuation?: any | null,
+  leadPersonInvestorList?: {
+    id?: string | null,
+    fullName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    entityType?: string | null,
+    location?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null
+  }[] | null,
+  personInvestorList?: {
+    id?: string | null,
+    fullName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    entityType?: string | null,
+    location?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null
+  }[] | null,
+  leadCompanyInvestorList?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  }[] | null,
+  companyInvestorList?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  }[] | null,
+  companyID?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFundInvestments
+
+`companies.listFundInvestments`
+
+Get the individual funds that a company has invested in. For example, Sequoia Capital may have a "Growth Fund".
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.companies.listFundInvestments({ linkedinURL: 'https://www.linkedin.com/company/google', page: 1, perPage: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinNumID` | `string` | No | — |
+| `linkedinURL` | `string` | No | LinkedIn URL, accepts company URLs like linkedin.com/company/google or linkedin.com/company/1441 |
+| `facebookID` | `string` | No | — |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `pitchbookID` | `string` | No | — |
+| `producthuntID` | `string` | No | — |
+| `dealroomID` | `string` | No | — |
+| `goldenID` | `string` | No | — |
+| `angellistID` | `string` | No | — |
+| `wellfoundID` | `string` | No | — |
+| `website` | `string` | No | — |
+| `perPage` | `number` | Yes | Number of items per page. |
+| `page` | `number` | Yes | Page number, starts from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `funds` | `object[] \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="funds full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  date?: string | null,
+  amountRaised?: number | null,
+  companyInvestorList?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  }[] | null,
+  personInvestorList?: {
+    id?: string | null,
+    fullName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    entityType?: string | null,
+    location?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFunds
+
+`companies.listFunds`
+
+Gets the funds that a company has raised.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.companies.listFunds({ linkedinURL: 'https://www.linkedin.com/company/google', page: 1, perPage: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinNumID` | `string` | No | — |
+| `linkedinURL` | `string` | No | LinkedIn URL, accepts company URLs like linkedin.com/company/google or linkedin.com/company/1441 |
+| `facebookID` | `string` | No | — |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `pitchbookID` | `string` | No | — |
+| `producthuntID` | `string` | No | — |
+| `dealroomID` | `string` | No | — |
+| `goldenID` | `string` | No | — |
+| `angellistID` | `string` | No | — |
+| `wellfoundID` | `string` | No | — |
+| `website` | `string` | No | — |
+| `perPage` | `number` | Yes | Number of items per page. |
+| `page` | `number` | Yes | Page number, starts from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `funds` | `object[] \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="funds full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  date?: string | null,
+  amountRaised?: number | null,
+  companyInvestorList?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  }[] | null,
+  personInvestorList?: {
+    id?: string | null,
+    fullName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    entityType?: string | null,
+    location?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvestments
+
+`companies.listInvestments`
+
+Get a list of the investments made into the specified company.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.companies.listInvestments({ linkedinURL: 'https://www.linkedin.com/company/google', page: 1, perPage: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinNumID` | `string` | No | — |
+| `linkedinURL` | `string` | No | LinkedIn URL, accepts company URLs like linkedin.com/company/google or linkedin.com/company/1441 |
+| `facebookID` | `string` | No | — |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `pitchbookID` | `string` | No | — |
+| `producthuntID` | `string` | No | — |
+| `dealroomID` | `string` | No | — |
+| `goldenID` | `string` | No | — |
+| `angellistID` | `string` | No | — |
+| `wellfoundID` | `string` | No | — |
+| `website` | `string` | No | — |
+| `perPage` | `number` | Yes | Number of items per page. |
+| `page` | `number` | Yes | Page number, starts from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investments` | `object[] \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="investments full type">
+
+```text
+{
+  id?: number | null,
+  totalAmountRaised?: number | null,
+  date?: string | null,
+  createdBy?: string | null,
+  personID?: string | null,
+  companyID?: string | null,
+  companyInvestorID?: string | null,
+  person?: {
+    id?: string | null,
+    fullName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    entityType?: string | null,
+    location?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null
+  } | null,
+  companyInvestor?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOutboundInvestments
+
+`companies.listOutboundInvestments`
+
+Gets the outbound investments that a company has made.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.companies.listOutboundInvestments({ linkedinURL: 'https://www.linkedin.com/company/google', page: 1, perPage: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinNumID` | `string` | No | — |
+| `linkedinURL` | `string` | No | LinkedIn URL, accepts company URLs like linkedin.com/company/google or linkedin.com/company/1441 |
+| `facebookID` | `string` | No | — |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `pitchbookID` | `string` | No | — |
+| `producthuntID` | `string` | No | — |
+| `dealroomID` | `string` | No | — |
+| `goldenID` | `string` | No | — |
+| `angellistID` | `string` | No | — |
+| `wellfoundID` | `string` | No | — |
+| `website` | `string` | No | — |
+| `perPage` | `number` | Yes | Number of items per page. |
+| `page` | `number` | Yes | Page number, starts from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investments` | `object[] \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="investments full type">
+
+```text
+{
+  id?: number | null,
+  totalAmountRaised?: number | null,
+  date?: string | null,
+  createdBy?: string | null,
+  personID?: string | null,
+  companyID?: string | null,
+  companyInvestorID?: string | null,
+  company?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`companies.search`
+
+Search using the Aviato DSL. There is no application clause-count cap. Filter nesting is capped at 100 groups; excessive nesting returns 400. Backend query limits, request-size limits, and runtime/resource limits can still constrain searches. A customer may run at most 15 searches concurrently, shared across all API keys, person GET/POST search and company search. Excess concurrency returns 429 with Retry-After. Admission failures return 503 rather than bypassing the limit. Enrichment rate limits are unchanged. Request up to 250 matches at a time. Offset plus limit must be at most 10,000.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.companies.search({
+	dsl: {
+		filters: [{
+			country: { operation: 'eq', value: 'United States' },
+		}, {
+			description: { operation: 'fts', value: 'artificial intelligence' },
+		}, {
+			headcount: { operation: 'gte', value: 50 },
+		}],
+		limit: 10,
+		offset: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dsl` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dsl full type">
+
+```text
+{
+  offset: number,
+  limit: number,
+  sort?: Record<string, {
+    order: asc | desc
+  }>[],
+  nameQuery?: string,
+  filters: (
+    {
+      AND: (
+        {
+          AND: (recursive)[]
+        } | {
+          OR: (
+            {
+              AND: (recursive)[]
+            } | {
+              OR: (recursive)[]
+            } | Record<string, {
+              operation: eq | lt | lte | gt | gte | noteq | fts | in | notin | geowithin | textcontains,
+              value: string | number | string[] | number[],
+              quantifier?: some | none
+            }>
+          )[]
+        } | Record<string, {
+          operation: eq | lt | lte | gt | gte | noteq | fts | in | notin | geowithin | textcontains,
+          value: string | number | string[] | number[],
+          quantifier?: some | none
+        }>
+      )[]
+    } | {
+      OR: (
+        {
+          AND: (
+            {
+              AND: (recursive)[]
+            } | {
+              OR: (recursive)[]
+            } | Record<string, {
+              operation: eq | lt | lte | gt | gte | noteq | fts | in | notin | geowithin | textcontains,
+              value: string | number | string[] | number[],
+              quantifier?: some | none
+            }>
+          )[]
+        } | {
+          OR: (recursive)[]
+        } | Record<string, {
+          operation: eq | lt | lte | gt | gte | noteq | fts | in | notin | geowithin | textcontains,
+          value: string | number | string[] | number[],
+          quantifier?: some | none
+        }>
+      )[]
+    } | Record<string, {
+      operation: eq | lt | lte | gt | gte | noteq | fts | in | notin | geowithin | textcontains,
+      value: string | number | string[] | number[],
+      quantifier?: some | none
+    }>
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="count full type">
+
+```text
+{
+  value?: string | null,
+  isEstimate?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  country?: string | null,
+  region?: string | null,
+  locality?: string | null,
+  URLs?: {
+    golden?: string | null,
+    contact?: string | null,
+    twitter?: string | null,
+    website?: string | null,
+    facebook?: string | null,
+    github?: string | null,
+    linkedin?: string | null,
+    pitchbook?: string | null,
+    angelList?: string | null,
+    signalNFX?: string | null,
+    crunchbase?: string | null
+  } | null,
+  industryList?: string[] | null,
+  linkedinIndustries?: string[] | null,
+  headcount?: number | null,
+  computed_headcount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

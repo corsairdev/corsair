@@ -1,0 +1,143 @@
+---
+title: "Aviato API: Exports"
+sidebarTitle: "Exports"
+description: "Aviato API reference for Exports: 4 `aviato.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aviato API reference](/plugins/aviato/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getChunkLink
+
+`exports.getChunkLink`
+
+Get the download link for a specific chunk. These presigned URLs grant access to exported records until expiry. Use the shortest expiry that meets the download requirements.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aviato.api.exports.getChunkLink({ exportID: 'exportID', chunk: 'chunk', expiry: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exportID` | `string` | Yes | The ID of the export you would like to get chunks for |
+| `team` | `string` | No | — |
+| `chunk` | `string` | Yes | — |
+| `expiry` | `number` | Yes | How long this download link should be valid for, in minutes. |
+
+
+
+**Output:** `string`
+
+
+---
+
+## getLinks
+
+`exports.getLinks`
+
+Get a download link for each chunk in the export. These presigned URLs grant access to exported records until expiry. Use the shortest expiry that meets the download requirements.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aviato.api.exports.getLinks({ exportID: 'exportID', expiry: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exportID` | `string` | Yes | The ID of the export you would like to get chunks for |
+| `team` | `string` | No | — |
+| `expiry` | `number` | Yes | How long these download links should be valid for, in minutes. |
+| `table` | `string` | No | For multi-table exports, use this attribute to limit the export chunks to the given table. |
+| `excludeDeleted` | `boolean` | No | If true, exclude chunks that have been marked deleted. |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## list
+
+`exports.list`
+
+Fetch all available exports.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.exports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team` | `string` | No | — |
+| `excludeDeleted` | `boolean` | No | If true, exclude exports that have been marked deleted. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  exportTypeId?: string | null,
+  exportTypeName?: string | null,
+  description?: string | null,
+  createdAt?: string | null,
+  expiresAt?: string | null,
+  isDeleted?: boolean | null,
+  includedTables?: Record<string, {
+    entityCount?: number | null,
+    chunkCount?: number | null,
+    description?: string | null
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listChunks
+
+`exports.listChunks`
+
+Fetch all chunks in a given export.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.exports.listChunks({ exportID: 'exportID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exportID` | `string` | Yes | The ID of the export you would like to get chunks for |
+| `team` | `string` | No | — |
+| `table` | `string` | No | For multi-table exports, use this attribute to limit the export chunks to the given table. |
+| `excludeDeleted` | `boolean` | No | If true, exclude chunks that have been marked deleted. |
+
+
+
+**Output:** `string[]`
+
+
+---
+

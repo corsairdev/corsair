@@ -1,0 +1,2197 @@
+---
+title: "Aviato API: People"
+sidebarTitle: "People"
+description: "Aviato API reference for People: 14 `aviato.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aviato API reference](/plugins/aviato/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## enrich
+
+`people.enrich`
+
+Get enriched details on a person. Preview is free. A lookup that fails the require test returns 404 without charging a credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.people.enrich({ id: 'personID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinEntityId` | `string` | No | LinkedIn entity ID |
+| `linkedinURL` | `string` | No | LinkedIn public profile URL (linkedin.com/in/) |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `angelListID` | `string` | No | — |
+| `signalNfxID` | `string` | No | — |
+| `polyworkID` | `string` | No | — |
+| `email` | `string` | No | — |
+| `preview` | `boolean` | No | When true, returns only minimal identification info (id, name, URLs) without charging a credit. |
+| `full` | `boolean` | No | When true, returns all relational data including company investments, fund investments, and founded companies. |
+| `require` | `string[]` | No | List of top-level response fields that must each have a non-empty value, otherwise a 404 is returned and no credit is charged. Example: `?require=fullName&require=URLs`. Ignored when `preview=true`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The Aviato ID of the person |
+| `fullName` | `string \| null` | No | The full name of the person |
+| `firstName` | `string \| null` | No | The first name of the person |
+| `lastName` | `string \| null` | No | The last name of the person |
+| `entityType` | `string \| null` | No | — |
+| `location` | `string \| null` | No | The location of the person. |
+| `URLs` | `object \| null` | No | This object represents different urls that can be associated with any type of entity. (Does not include http prefix) |
+| `about` | `string \| null` | No | Short description about the person |
+| `headline` | `string \| null` | No | Headline of the person. |
+| `skills` | `string[] \| null` | No | Skills that the person has listed. |
+| `certifications` | `object[] \| null` | No | Ceritifcations that the person has listed. |
+| `gender` | `string \| null` | No | The gender of the person |
+| `linkedinID` | `string \| null` | No | The ID of the person on LinkedIn, this is the bit that appears after /in/ in the profile URL. Also known as the "slug", or "username" |
+| `linkedinNumID` | `string \| null` | No | The numeric ID of the person on LinkedIn |
+| `linkedinEntityID` | `string \| null` | No | The LinkedIn entity ID of the person. |
+| `investedRoundList` | `string[] \| null` | No | The round stages the person has invested in |
+| `investedIndustries` | `string[] \| null` | No | The industries that the person has invested in |
+| `investorCategoryList` | `string[] \| null` | No | The categories that the person has invested in |
+| `investorCurrentFirmID` | `string \| null` | No | The ID of the current firm the person is an investor at |
+| `investorDisinterests` | `string \| null` | No | The disinterests of the person |
+| `investorFirmPosition` | `string \| null` | No | The position of the person at their current firm |
+| `investorInterests` | `string \| null` | No | The interests of the person |
+| `investorMaxInvestment` | `number \| null` | No | The maximum investment the person is willing to make |
+| `investorMinInvestment` | `number \| null` | No | The minimum investment the person is willing to make |
+| `investorParticipatedRoundsCount` | `number \| null` | No | The number of rounds the person has participated in |
+| `investorPreviousFirmID` | `string \| null` | No | The ID of the previous firm the person was an investor at |
+| `investorPreviousFirmPosition` | `string \| null` | No | The position of the person at their previous firm |
+| `investorTargetInvestment` | `number \| null` | No | The target investment the person is looking for |
+| `investorTitle` | `string \| null` | No | The title of the person |
+| `investorType` | `string \| null` | No | The type of investor the person is |
+| `computed_highlightList` | `string[] \| null` | No | Highlights of the person, computed internally by Aviato |
+| `lastUpdated` | `string \| null` | No | The date this person's data was last updated. |
+| `locationIDList` | `number[] \| null` | No | All Geoencoded IDs of the locations the person is associated with. These IDs are typically used to quickly and efficiently filter people by location. Use the Geocoder Search endpoint to turn a location string into a Geocoded ID (https://docs.data.aviato.co/api-reference/geocoder/search) |
+| `linkedinConnections` | `number \| null` | No | The number of connections the person has on LinkedIn |
+| `linkedinFollowers` | `number \| null` | No | The number of followers the person has on LinkedIn |
+| `experienceList` | `object[] \| null` | No | List of work experiences with company information |
+| `educationList` | `object[] \| null` | No | List of educational experiences |
+| `locationDetails` | `object \| null` | No | This object represents the detailed location data of the entity. The below placetypes are the only placetypes that we support in the Who's On First gazetter. The returned IDs are valid Who's On First location ids. See [https://github.com/whosonfirst/whosonfirst-placetypes](this page) for a detailed description of the various placetypes |
+| `languageList` | `object[] \| null` | No | List of languages the person speaks |
+| `emailAvailable` | `boolean \| null` | No | Whether at least one email address is available for this person |
+| `personalEmailAvailable` | `boolean \| null` | No | Whether at least one personal email address is available for this person |
+| `workEmailAvailable` | `boolean \| null` | No | Whether at least one work email address is available for this person |
+| `companyInvestmentList` | `object[] \| null` | No | List of company investments made by this person |
+| `fundInvestmentList` | `object[] \| null` | No | List of fund investments made by this person |
+| `foundedCompanyList` | `object[] \| null` | No | List of companies founded by this person |
+
+<AccordionGroup>
+<Accordion title="URLs full type">
+
+```text
+{
+  golden?: string | null,
+  contact?: string | null,
+  twitter?: string | null,
+  website?: string | null,
+  facebook?: string | null,
+  github?: string | null,
+  linkedin?: string | null,
+  pitchbook?: string | null,
+  angelList?: string | null,
+  signalNFX?: string | null,
+  crunchbase?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="certifications full type">
+
+```text
+{
+  name?: string | null,
+  url?: string | null,
+  issued?: string | null,
+  expires?: string | null,
+  companyID?: string | null,
+  companyName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="experienceList full type">
+
+```text
+{
+  endDate?: string | null,
+  startDate?: string | null,
+  startDatePrecision?: string | null,
+  endDatePrecision?: string | null,
+  linkedinNumID?: string | null,
+  linkedinID?: string | null,
+  entityType?: string | null,
+  positionList?: {
+    startDate?: string | null,
+    endDate?: string | null,
+    startDatePrecision?: string | null,
+    endDatePrecision?: string | null,
+    title?: string | null,
+    location?: string | null,
+    department?: string | null,
+    seniorityScore?: number | null,
+    description?: string | null,
+    employmentType?: string | null,
+    skills?: string[] | null
+  }[] | null,
+  personID?: string | null,
+  companyID?: string | null,
+  companyName?: string | null,
+  company?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="educationList full type">
+
+```text
+{
+  id?: string | null,
+  endDate?: string | null,
+  startDate?: string | null,
+  startDatePrecision?: string | null,
+  endDatePrecision?: string | null,
+  linkedinID?: string | null,
+  linkedinNumID?: number | null,
+  name?: string | null,
+  subject?: string | null,
+  degreeName?: string | null,
+  school?: {
+    id?: string | null,
+    linkedinID?: string | null,
+    linkedinNumID?: number | null,
+    fullName?: string | null,
+    location?: string | null,
+    entityType?: string | null
+  } | null,
+  grade?: string | null,
+  activities?: string | null,
+  personID?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="locationDetails full type">
+
+```text
+{
+  continent?: {
+    id?: number | null,
+    name?: string | null,
+    placeType?: string | null,
+    geometry?: {
+      area_square_degrees?: number | null,
+      bbox?: string | null,
+      lat?: number | null,
+      lon?: number | null
+    } | null
+  } | null,
+  country?: {
+    id?: number | null,
+    name?: string | null,
+    placeType?: string | null,
+    geometry?: {
+      area_square_degrees?: number | null,
+      bbox?: string | null,
+      lat?: number | null,
+      lon?: number | null
+    } | null
+  } | null,
+  county?: {
+    id?: number | null,
+    name?: string | null,
+    placeType?: string | null,
+    geometry?: {
+      area_square_degrees?: number | null,
+      bbox?: string | null,
+      lat?: number | null,
+      lon?: number | null
+    } | null
+  } | null,
+  localadmin?: {
+    id?: number | null,
+    name?: string | null,
+    placeType?: string | null,
+    geometry?: {
+      area_square_degrees?: number | null,
+      bbox?: string | null,
+      lat?: number | null,
+      lon?: number | null
+    } | null
+  } | null,
+  locality?: {
+    id?: number | null,
+    name?: string | null,
+    placeType?: string | null,
+    geometry?: {
+      area_square_degrees?: number | null,
+      bbox?: string | null,
+      lat?: number | null,
+      lon?: number | null
+    } | null
+  } | null,
+  borough?: {
+    id?: number | null,
+    name?: string | null,
+    placeType?: string | null,
+    geometry?: {
+      area_square_degrees?: number | null,
+      bbox?: string | null,
+      lat?: number | null,
+      lon?: number | null
+    } | null
+  } | null,
+  macroregion?: {
+    id?: number | null,
+    name?: string | null,
+    placeType?: string | null,
+    geometry?: {
+      area_square_degrees?: number | null,
+      bbox?: string | null,
+      lat?: number | null,
+      lon?: number | null
+    } | null
+  } | null,
+  region?: {
+    id?: number | null,
+    name?: string | null,
+    placeType?: string | null,
+    geometry?: {
+      area_square_degrees?: number | null,
+      bbox?: string | null,
+      lat?: number | null,
+      lon?: number | null
+    } | null
+  } | null,
+  macrohood?: {
+    id?: number | null,
+    name?: string | null,
+    placeType?: string | null,
+    geometry?: {
+      area_square_degrees?: number | null,
+      bbox?: string | null,
+      lat?: number | null,
+      lon?: number | null
+    } | null
+  } | null,
+  neighbourhood?: {
+    id?: number | null,
+    name?: string | null,
+    placeType?: string | null,
+    geometry?: {
+      area_square_degrees?: number | null,
+      bbox?: string | null,
+      lat?: number | null,
+      lon?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="languageList full type">
+
+```text
+{
+  languageName?: string | null,
+  proficiency?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="companyInvestmentList full type">
+
+```text
+{
+  id?: number | null,
+  totalAmountRaised?: number | null,
+  date?: string | null,
+  createdBy?: string | null,
+  personID?: string | null,
+  companyID?: string | null,
+  companyInvestorID?: string | null,
+  company?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fundInvestmentList full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  date?: string | null,
+  amountRaised?: number | null,
+  companyInvestorList?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  }[] | null,
+  personInvestorList?: {
+    id?: string | null,
+    fullName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    entityType?: string | null,
+    location?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="foundedCompanyList full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  country?: string | null,
+  region?: string | null,
+  locality?: string | null,
+  URLs?: {
+    golden?: string | null,
+    contact?: string | null,
+    twitter?: string | null,
+    website?: string | null,
+    facebook?: string | null,
+    github?: string | null,
+    linkedin?: string | null,
+    pitchbook?: string | null,
+    angelList?: string | null,
+    signalNFX?: string | null,
+    crunchbase?: string | null
+  } | null,
+  industryList?: string[] | null,
+  linkedinIndustries?: string[] | null,
+  headcount?: number | null,
+  computed_headcount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enrichBulk
+
+`people.enrichBulk`
+
+Get enriched details on multiple people at once. Max 20 at a time. At most 20 billable lookups in one call at the team’s rate. Lookups without a matching result are uncharged. Aviato does not publish the unit rate for this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.people.enrichBulk({
+	lookups: [{ id: 'personID' }],
+	preview: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lookups` | `object[]` | Yes | — |
+| `preview` | `boolean` | No | When true, returns only minimal identification info (id, name, URLs) without charging credits. |
+| `require` | `string[]` | No | List of top-level response fields that must each have a non-empty value on a given lookup. Lookups that don't satisfy this gate are returned with `lookupSuccessful=false` and are not billed. Ignored when `preview=true`. |
+
+<AccordionGroup>
+<Accordion title="lookups full type">
+
+```text
+{
+  id?: string,
+  linkedinID?: string,
+  linkedinEntityId?: string,
+  linkedinURL?: string,
+  twitterID?: string,
+  crunchbaseID?: string,
+  angelListID?: string,
+  signalNfxID?: string,
+  polyworkID?: string,
+  email?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  person?: {
+    id?: string | null,
+    fullName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    entityType?: string | null,
+    location?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    about?: string | null,
+    headline?: string | null,
+    skills?: string[] | null,
+    certifications?: {
+      name?: string | null,
+      url?: string | null,
+      issued?: string | null,
+      expires?: string | null,
+      companyID?: string | null,
+      companyName?: string | null
+    }[] | null,
+    gender?: string | null,
+    linkedinID?: string | null,
+    linkedinNumID?: string | null,
+    linkedinEntityID?: string | null,
+    investedRoundList?: string[] | null,
+    investedIndustries?: string[] | null,
+    investorCategoryList?: string[] | null,
+    investorCurrentFirmID?: string | null,
+    investorDisinterests?: string | null,
+    investorFirmPosition?: string | null,
+    investorInterests?: string | null,
+    investorMaxInvestment?: number | null,
+    investorMinInvestment?: number | null,
+    investorParticipatedRoundsCount?: number | null,
+    investorPreviousFirmID?: string | null,
+    investorPreviousFirmPosition?: string | null,
+    investorTargetInvestment?: number | null,
+    investorTitle?: string | null,
+    investorType?: string | null,
+    computed_highlightList?: string[] | null,
+    lastUpdated?: string | null,
+    locationIDList?: number[] | null,
+    linkedinConnections?: number | null,
+    linkedinFollowers?: number | null,
+    experienceList?: {
+      endDate?: string | null,
+      startDate?: string | null,
+      startDatePrecision?: string | null,
+      endDatePrecision?: string | null,
+      linkedinNumID?: string | null,
+      linkedinID?: string | null,
+      entityType?: string | null,
+      positionList?: {
+        startDate?: string | null,
+        endDate?: string | null,
+        startDatePrecision?: string | null,
+        endDatePrecision?: string | null,
+        title?: string | null,
+        location?: string | null,
+        department?: string | null,
+        seniorityScore?: number | null,
+        description?: string | null,
+        employmentType?: string | null,
+        skills?: string[] | null
+      }[] | null,
+      personID?: string | null,
+      companyID?: string | null,
+      companyName?: string | null,
+      company?: {
+        id?: string | null,
+        name?: string | null,
+        description?: string | null,
+        country?: string | null,
+        region?: string | null,
+        locality?: string | null,
+        URLs?: {
+          golden?: string | null,
+          contact?: string | null,
+          twitter?: string | null,
+          website?: string | null,
+          facebook?: string | null,
+          github?: string | null,
+          linkedin?: string | null,
+          pitchbook?: string | null,
+          angelList?: string | null,
+          signalNFX?: string | null,
+          crunchbase?: string | null
+        } | null,
+        industryList?: string[] | null,
+        linkedinIndustries?: string[] | null,
+        headcount?: number | null,
+        computed_headcount?: number | null
+      } | null
+    }[] | null,
+    educationList?: {
+      id?: string | null,
+      endDate?: string | null,
+      startDate?: string | null,
+      startDatePrecision?: string | null,
+      endDatePrecision?: string | null,
+      linkedinID?: string | null,
+      linkedinNumID?: number | null,
+      name?: string | null,
+      subject?: string | null,
+      degreeName?: string | null,
+      school?: {
+        id?: string | null,
+        linkedinID?: string | null,
+        linkedinNumID?: number | null,
+        fullName?: string | null,
+        location?: string | null,
+        entityType?: string | null
+      } | null,
+      grade?: string | null,
+      activities?: string | null,
+      personID?: string | null
+    }[] | null,
+    locationDetails?: {
+      continent?: {
+        id?: number | null,
+        name?: string | null,
+        placeType?: string | null,
+        geometry?: {
+          area_square_degrees?: number | null,
+          bbox?: string | null,
+          lat?: number | null,
+          lon?: number | null
+        } | null
+      } | null,
+      country?: {
+        id?: number | null,
+        name?: string | null,
+        placeType?: string | null,
+        geometry?: {
+          area_square_degrees?: number | null,
+          bbox?: string | null,
+          lat?: number | null,
+          lon?: number | null
+        } | null
+      } | null,
+      county?: {
+        id?: number | null,
+        name?: string | null,
+        placeType?: string | null,
+        geometry?: {
+          area_square_degrees?: number | null,
+          bbox?: string | null,
+          lat?: number | null,
+          lon?: number | null
+        } | null
+      } | null,
+      localadmin?: {
+        id?: number | null,
+        name?: string | null,
+        placeType?: string | null,
+        geometry?: {
+          area_square_degrees?: number | null,
+          bbox?: string | null,
+          lat?: number | null,
+          lon?: number | null
+        } | null
+      } | null,
+      locality?: {
+        id?: number | null,
+        name?: string | null,
+        placeType?: string | null,
+        geometry?: {
+          area_square_degrees?: number | null,
+          bbox?: string | null,
+          lat?: number | null,
+          lon?: number | null
+        } | null
+      } | null,
+      borough?: {
+        id?: number | null,
+        name?: string | null,
+        placeType?: string | null,
+        geometry?: {
+          area_square_degrees?: number | null,
+          bbox?: string | null,
+          lat?: number | null,
+          lon?: number | null
+        } | null
+      } | null,
+      macroregion?: {
+        id?: number | null,
+        name?: string | null,
+        placeType?: string | null,
+        geometry?: {
+          area_square_degrees?: number | null,
+          bbox?: string | null,
+          lat?: number | null,
+          lon?: number | null
+        } | null
+      } | null,
+      region?: {
+        id?: number | null,
+        name?: string | null,
+        placeType?: string | null,
+        geometry?: {
+          area_square_degrees?: number | null,
+          bbox?: string | null,
+          lat?: number | null,
+          lon?: number | null
+        } | null
+      } | null,
+      macrohood?: {
+        id?: number | null,
+        name?: string | null,
+        placeType?: string | null,
+        geometry?: {
+          area_square_degrees?: number | null,
+          bbox?: string | null,
+          lat?: number | null,
+          lon?: number | null
+        } | null
+      } | null,
+      neighbourhood?: {
+        id?: number | null,
+        name?: string | null,
+        placeType?: string | null,
+        geometry?: {
+          area_square_degrees?: number | null,
+          bbox?: string | null,
+          lat?: number | null,
+          lon?: number | null
+        } | null
+      } | null
+    } | null,
+    languageList?: {
+      languageName?: string | null,
+      proficiency?: string | null
+    }[] | null,
+    emailAvailable?: boolean | null,
+    personalEmailAvailable?: boolean | null,
+    workEmailAvailable?: boolean | null,
+    companyInvestmentList?: {
+      id?: number | null,
+      totalAmountRaised?: number | null,
+      date?: string | null,
+      createdBy?: string | null,
+      personID?: string | null,
+      companyID?: string | null,
+      companyInvestorID?: string | null,
+      company?: {
+        id?: string | null,
+        name?: string | null,
+        description?: string | null,
+        country?: string | null,
+        region?: string | null,
+        locality?: string | null,
+        URLs?: {
+          golden?: string | null,
+          contact?: string | null,
+          twitter?: string | null,
+          website?: string | null,
+          facebook?: string | null,
+          github?: string | null,
+          linkedin?: string | null,
+          pitchbook?: string | null,
+          angelList?: string | null,
+          signalNFX?: string | null,
+          crunchbase?: string | null
+        } | null,
+        industryList?: string[] | null,
+        linkedinIndustries?: string[] | null,
+        headcount?: number | null,
+        computed_headcount?: number | null
+      } | null
+    }[] | null,
+    fundInvestmentList?: {
+      id?: number | null,
+      name?: string | null,
+      date?: string | null,
+      amountRaised?: number | null,
+      companyInvestorList?: {
+        id?: string | null,
+        name?: string | null,
+        description?: string | null,
+        country?: string | null,
+        region?: string | null,
+        locality?: string | null,
+        URLs?: {
+          golden?: string | null,
+          contact?: string | null,
+          twitter?: string | null,
+          website?: string | null,
+          facebook?: string | null,
+          github?: string | null,
+          linkedin?: string | null,
+          pitchbook?: string | null,
+          angelList?: string | null,
+          signalNFX?: string | null,
+          crunchbase?: string | null
+        } | null,
+        industryList?: string[] | null,
+        linkedinIndustries?: string[] | null,
+        headcount?: number | null,
+        computed_headcount?: number | null
+      }[] | null,
+      personInvestorList?: {
+        id?: string | null,
+        fullName?: string | null,
+        firstName?: string | null,
+        lastName?: string | null,
+        entityType?: string | null,
+        location?: string | null,
+        URLs?: {
+          golden?: string | null,
+          contact?: string | null,
+          twitter?: string | null,
+          website?: string | null,
+          facebook?: string | null,
+          github?: string | null,
+          linkedin?: string | null,
+          pitchbook?: string | null,
+          angelList?: string | null,
+          signalNFX?: string | null,
+          crunchbase?: string | null
+        } | null
+      }[] | null
+    }[] | null,
+    foundedCompanyList?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      country?: string | null,
+      region?: string | null,
+      locality?: string | null,
+      URLs?: {
+        golden?: string | null,
+        contact?: string | null,
+        twitter?: string | null,
+        website?: string | null,
+        facebook?: string | null,
+        github?: string | null,
+        linkedin?: string | null,
+        pitchbook?: string | null,
+        angelList?: string | null,
+        signalNFX?: string | null,
+        crunchbase?: string | null
+      } | null,
+      industryList?: string[] | null,
+      linkedinIndustries?: string[] | null,
+      headcount?: number | null,
+      computed_headcount?: number | null
+    }[] | null
+  } | null,
+  lookupSuccessful?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAdEmailHashes
+
+`people.getAdEmailHashes`
+
+Get a person's personal email addresses hashed for ad-platform audience matching (customer lists, matched audiences, conversion APIs). Returns the same emails as `/person/email-hash`. Each platform expects emails normalized in its own way before hashing, and a hash of a differently normalized address can never match, so this endpoint normalizes each email the way each requested platform specifies and returns the hashes in the encoding that platform expects, ready to upload as-is. Hashes that come out identical after normalization are returned once. One charge per lookup that returns at least one hash, however many platforms are requested.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aviato.api.people.getAdEmailHashes({ id: 'personID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platforms` | `string` | No | Comma-separated platforms to return hashes for, or `all` (the default). Values: `google`, `meta`, `linkedin`, `x`, `reddit`, `microsoft`, `vibe`, `tiktok`, `snapchat`, `pinterest`, `amazon`, `nextdoor`, `criteo`, `taboola`, `liveramp`, `yahoo`, `spotify`, `viant`, `mntn`, `zeta`, `adobe`, `roku`, `quora`, `adroll`, `stackadapt`, `uid2`. Aliases: `facebook` and `instagram` for `meta`, `twitter` for `x`, `bing` for `microsoft`, `liveintent` for `zeta`, `rollworks` and `nextroll` for `adroll`, `ttd` and `thetradedesk` for `uid2`. |
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinEntityId` | `string` | No | LinkedIn entity ID |
+| `linkedinURL` | `string` | No | LinkedIn public profile URL (linkedin.com/in/) |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `angelListID` | `string` | No | — |
+| `signalNfxID` | `string` | No | — |
+| `polyworkID` | `string` | No | — |
+| `email` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hashedEmails` | `object \| null` | No | Hashed emails per requested platform. Only the requested platforms are present; a platform with no hashes has an empty list. - `google`: Google Ads Customer Match and Enhanced Conversions. Trimmed and lowercased; for gmail.com and googlemail.com addresses, dots and any `+suffix` are removed from the local part. - `meta`: Facebook / Instagram Custom Audiences and the Conversions API `em` field. Trimmed and lowercased. - `linkedin`: LinkedIn Matched Audiences and the Conversions API. Lowercased with all whitespace removed. - `x`: X (Twitter) Custom Audiences and the Conversion API. Trimmed and lowercased. - `reddit`: Reddit customer-list audiences, advanced matching and the Conversions API. Trimmed and lowercased; dots and any `+suffix` are removed from the local part on every domain. - `microsoft`: Microsoft Advertising (Bing) Customer Match and the UET Conversions API. Lowercased with whitespace and accents removed; dots and any `+suffix` are removed from the local part on every domain. - `vibe`: Vibe CTV audience uploads. Trimmed and lowercased; for gmail.com addresses, dots and any `+suffix` are removed from the local part. - `tiktok`: TikTok customer-file audiences and the Events API. Trimmed and lowercased. - `snapchat`: Snapchat customer-list segments and the Conversions API. Trimmed and lowercased. - `pinterest`: Pinterest customer-list audiences and the Conversions API. Trimmed and lowercased. - `amazon`: Amazon DSP hashed audiences, Amazon Marketing Cloud and the Events API. Trimmed and lowercased, keeping only letters, digits, `.`, `@` and `-`. - `nextdoor`: Nextdoor custom audiences and the Conversions API. Trimmed and lowercased. - `criteo`: Criteo contact-list audiences. Trimmed and lowercased. - `taboola`: Taboola audience onboarding. Trimmed and lowercased. - `liveramp`: LiveRamp onboarding (RampID). Lowercased with all whitespace removed. - `yahoo`: Yahoo DSP audiences, ConnectID and the Conversion API. Trimmed and lowercased. - `spotify`: Spotify Ads customer lists. Trimmed and lowercased; for gmail.com addresses, dots and any `+suffix` are removed from the local part. - `viant`: Viant DSP audiences and the Conversions API. Lowercased with all whitespace and quotation marks removed. - `mntn`: MNTN CRM audiences. Lowercased with all whitespace removed. - `zeta`: Zeta Global / LiveIntent audiences. Lowercased with all whitespace removed. - `adobe`: Adobe Advertising DSP (Email_LC_SHA256). Trimmed and lowercased. - `roku`: Roku customer lists. Trimmed and lowercased. - `quora`: Quora list match. Lowercased with all whitespace removed. - `adroll`: AdRoll / RollWorks customer lists. Trimmed and lowercased. **MD5**, lowercase hex. - `stackadapt`: StackAdapt CRM lists. Trimmed and lowercased. **SHA-1**, lowercase hex. - `uid2`: The Trade Desk Unified ID 2.0 and EUID hashed-email input. Trimmed and lowercased; for gmail.com addresses, dots and any `+suffix` are removed from the local part. Base64-encoded. Every hash is SHA-256 as lowercase hex unless noted. Where a platform accepts several hash types, one of them is returned. |
+
+<AccordionGroup>
+<Accordion title="hashedEmails full type">
+
+```text
+{
+  google?: string[] | null,
+  meta?: string[] | null,
+  linkedin?: string[] | null,
+  x?: string[] | null,
+  reddit?: string[] | null,
+  microsoft?: string[] | null,
+  vibe?: string[] | null,
+  tiktok?: string[] | null,
+  snapchat?: string[] | null,
+  pinterest?: string[] | null,
+  amazon?: string[] | null,
+  nextdoor?: string[] | null,
+  criteo?: string[] | null,
+  taboola?: string[] | null,
+  liveramp?: string[] | null,
+  yahoo?: string[] | null,
+  spotify?: string[] | null,
+  viant?: string[] | null,
+  mntn?: string[] | null,
+  zeta?: string[] | null,
+  adobe?: string[] | null,
+  roku?: string[] | null,
+  quora?: string[] | null,
+  adroll?: string[] | null,
+  stackadapt?: string[] | null,
+  uid2?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContactInfo
+
+`people.getContactInfo`
+
+Pull a person's contact info.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.people.getContactInfo({ id: 'personID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `personal \| work \| student` | No | — |
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinEntityId` | `string` | No | LinkedIn entity ID |
+| `linkedinURL` | `string` | No | LinkedIn public profile URL (linkedin.com/in/) |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `angelListID` | `string` | No | — |
+| `signalNfxID` | `string` | No | — |
+| `polyworkID` | `string` | No | — |
+| `email` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  email?: string | null,
+  type?: string | null,
+  companyID?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContactInfoBulk
+
+`people.getContactInfoBulk`
+
+Get contact info (emails, phones) for multiple people at once. Max 100 at a time. Only charges credits for people with contact data found. At most 100 billable lookups in one call at the team’s rate. Lookups without a matching result are uncharged. Aviato does not publish the unit rate for this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.people.getContactInfoBulk({
+	lookups: [{ id: 'personID' }],
+	type: 'work',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lookups` | `object[]` | Yes | — |
+| `type` | `personal \| work \| student` | No | — |
+
+<AccordionGroup>
+<Accordion title="lookups full type">
+
+```text
+{
+  id?: string,
+  linkedinID?: string,
+  linkedinEntityId?: string,
+  linkedinURL?: string,
+  twitterID?: string,
+  crunchbaseID?: string,
+  angelListID?: string,
+  signalNfxID?: string,
+  polyworkID?: string,
+  email?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  lookupSuccessful?: boolean | null,
+  id?: string | null,
+  emails?: {
+    email?: string | null,
+    type?: string | null,
+    companyID?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEmail
+
+`people.getEmail`
+
+Get a person's email addresses.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.people.getEmail({ id: 'personID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `personal \| work \| student` | No | — |
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinEntityId` | `string` | No | LinkedIn entity ID |
+| `linkedinURL` | `string` | No | LinkedIn public profile URL (linkedin.com/in/) |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `angelListID` | `string` | No | — |
+| `signalNfxID` | `string` | No | — |
+| `polyworkID` | `string` | No | — |
+| `email` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  email?: string | null,
+  type?: string | null,
+  companyID?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEmailHash
+
+`people.getEmailHash`
+
+Get SHA-256 hashed personal email addresses for a person. Returns only personal emails, hashed for privacy-safe matching.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aviato.api.people.getEmailHash({ id: 'personID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinEntityId` | `string` | No | LinkedIn entity ID |
+| `linkedinURL` | `string` | No | LinkedIn public profile URL (linkedin.com/in/) |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `angelListID` | `string` | No | — |
+| `signalNfxID` | `string` | No | — |
+| `polyworkID` | `string` | No | — |
+| `email` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hashedEmails` | `string[] \| null` | No | — |
+
+
+
+---
+
+## getPhone
+
+`people.getPhone`
+
+Get a person's phone numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.people.getPhone({ id: 'personID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinEntityId` | `string` | No | LinkedIn entity ID |
+| `linkedinURL` | `string` | No | LinkedIn public profile URL (linkedin.com/in/) |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `angelListID` | `string` | No | — |
+| `signalNfxID` | `string` | No | — |
+| `polyworkID` | `string` | No | — |
+| `email` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phones` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="phones full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  score?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompanyInvestments
+
+`people.listCompanyInvestments`
+
+Get the companies that a person has invested in, along with investment info.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.people.listCompanyInvestments({ id: 'personID', page: 1, perPage: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinEntityId` | `string` | No | LinkedIn entity ID |
+| `linkedinURL` | `string` | No | LinkedIn public profile URL (linkedin.com/in/) |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `angelListID` | `string` | No | — |
+| `signalNfxID` | `string` | No | — |
+| `polyworkID` | `string` | No | — |
+| `email` | `string` | No | — |
+| `perPage` | `number` | Yes | Number of items per page. |
+| `page` | `number` | Yes | Page number, starts from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investments` | `object[] \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="investments full type">
+
+```text
+{
+  id?: number | null,
+  totalAmountRaised?: number | null,
+  date?: string | null,
+  createdBy?: string | null,
+  personID?: string | null,
+  companyID?: string | null,
+  companyInvestorID?: string | null,
+  company?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFoundedCompanies
+
+`people.listFoundedCompanies`
+
+Get the companies that a person has founded.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.people.listFoundedCompanies({ id: 'personID', page: 1, perPage: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinEntityId` | `string` | No | LinkedIn entity ID |
+| `linkedinURL` | `string` | No | LinkedIn public profile URL (linkedin.com/in/) |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `angelListID` | `string` | No | — |
+| `signalNfxID` | `string` | No | — |
+| `polyworkID` | `string` | No | — |
+| `email` | `string` | No | — |
+| `perPage` | `number` | Yes | Number of items per page. |
+| `page` | `number` | Yes | Page number, starts from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companies` | `object[] \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="companies full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  country?: string | null,
+  region?: string | null,
+  locality?: string | null,
+  URLs?: {
+    golden?: string | null,
+    contact?: string | null,
+    twitter?: string | null,
+    website?: string | null,
+    facebook?: string | null,
+    github?: string | null,
+    linkedin?: string | null,
+    pitchbook?: string | null,
+    angelList?: string | null,
+    signalNFX?: string | null,
+    crunchbase?: string | null
+  } | null,
+  industryList?: string[] | null,
+  linkedinIndustries?: string[] | null,
+  headcount?: number | null,
+  computed_headcount?: number | null,
+  weeklyFacebookChange?: number | null,
+  weeklyFacebookPercent?: number | null,
+  monthlyFacebookChange?: number | null,
+  monthlyFacebookPercent?: number | null,
+  triMonthlyFacebookChange?: number | null,
+  triMonthlyFacebookPercent?: number | null,
+  yearlyFacebookChange?: number | null,
+  yearlyFacebookPercent?: number | null,
+  weeklyTwitterChange?: number | null,
+  weeklyTwitterPercent?: number | null,
+  monthlyTwitterChange?: number | null,
+  monthlyTwitterPercent?: number | null,
+  triMonthlyTwitterChange?: number | null,
+  triMonthlyTwitterPercent?: number | null,
+  yearlyTwitterChange?: number | null,
+  yearlyTwitterPercent?: number | null,
+  facebookHistorical?: Record<string, number> | null,
+  twitterHistorical?: Record<string, number> | null,
+  facebookLikes?: number | null,
+  twitterFollowers?: number | null,
+  linkedinFollowers?: number | null,
+  monthlyWebTrafficChange?: number | null,
+  monthlyWebTrafficPercent?: number | null,
+  triMonthlyWebTrafficChange?: number | null,
+  triMonthlyWebTrafficPercent?: number | null,
+  yearlyWebTrafficChange?: number | null,
+  yearlyWebTrafficPercent?: number | null,
+  currentWebTraffic?: number | null,
+  webTrafficSources?: {
+    mail?: number | null,
+    direct?: number | null,
+    search?: number | null,
+    social?: number | null,
+    referrals?: number | null,
+    paidReferrals?: number | null,
+    genAi?: number | null,
+    affiliate?: number | null
+  } | null,
+  webTrafficHistorical?: Record<string, number> | null,
+  webViewerCountries?: {
+    country?: string | null,
+    percentage?: number | null
+  }[] | null,
+  cageCode?: string | null,
+  dunsNumber?: string | null,
+  NAICSCode?: string | null,
+  CIKNumber?: string | null,
+  wikidataID?: string | null,
+  wellfoundID?: string | null,
+  huggingFaceID?: string | null,
+  glassdoorID?: string | null,
+  legalEntityID?: string | null,
+  legalName?: string | null,
+  alternateNames?: string[] | null,
+  tagline?: string | null,
+  founded?: string | null,
+  computed_tags?: string[] | null,
+  officeLocations?: {
+    localizedName?: string | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    address?: {
+      city?: string | null,
+      country?: string | null,
+      geographicArea?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      postalCode?: string | null
+    } | null,
+    description?: string | null,
+    headquarter?: boolean | null
+  }[] | null,
+  employeeCountRange?: {
+    start?: number | null,
+    end?: number | null
+  } | null,
+  financingStatus?: string | null,
+  ownershipStatus?: string | null,
+  status?: string | null,
+  ipoDate?: string | null,
+  latestDealType?: string | null,
+  latestDealDate?: string | null,
+  latestDealAmount?: number | null,
+  investmentCount?: number | null,
+  investorCount?: number | null,
+  leadInvestorCount?: number | null,
+  leadInvestmentCount?: number | null,
+  stockExchange?: string | null,
+  stockSymbol?: string | null,
+  exitCount?: number | null,
+  totalFunding?: number | null,
+  fundingRoundCount?: number | null,
+  lastRoundValuation?: number | null,
+  outstandingShares?: number | null,
+  sharePrice?: number | null,
+  sharePriceHistorical?: Record<string, number> | null,
+  revenue?: {
+    low?: number | null,
+    mid?: number | null,
+    high?: number | null,
+    bucket?: string | null,
+    confidence?: string | null,
+    computedAt?: number | null
+  } | null,
+  targetMarketList?: string[] | null,
+  monthlyHeadcountChange?: number | null,
+  monthlyHeadcountPercent?: number | null,
+  triMonthlyHeadcountChange?: number | null,
+  triMonthlyHeadcountPercent?: number | null,
+  yearlyHeadcountChange?: number | null,
+  yearlyHeadcountPercent?: number | null,
+  headcountHistorical?: Record<string, number> | null,
+  producthuntFollowerCount?: number | null,
+  producthuntAvgRating?: number | null,
+  producthuntTotalVotes?: number | null,
+  productList?: {
+    createdAt?: string | null,
+    imageID?: string | null,
+    producthuntURL?: string | null,
+    productName?: string | null,
+    productURL?: string | null,
+    tagline?: string | null,
+    votes?: number | null
+  }[] | null,
+  screenshotList?: string[] | null,
+  linkedinID?: string | null,
+  linkedinNumID?: string | null,
+  businessModelList?: string[] | null,
+  marketCap?: number | null,
+  patentCount?: number | null,
+  equityCompensation?: {
+    max?: number | null,
+    mean?: number | null,
+    min?: number | null,
+    p10?: number | null,
+    p25?: number | null,
+    p50?: number | null,
+    p75?: number | null,
+    p90?: number | null
+  } | null,
+  monetaryCompensation?: {
+    max?: number | null,
+    mean?: number | null,
+    min?: number | null,
+    p10?: number | null,
+    p25?: number | null,
+    p50?: number | null,
+    p75?: number | null,
+    p90?: number | null
+  } | null,
+  departmentMonetaryCompensation?: Record<string, {
+    max?: number | null,
+    mean?: number | null,
+    min?: number | null,
+    p10?: number | null,
+    p25?: number | null,
+    p50?: number | null,
+    p75?: number | null,
+    p90?: number | null
+  }> | null,
+  jobListingList?: {
+    category?: string | null,
+    subCategory?: string | null,
+    title?: string | null,
+    isFullTime?: boolean | null,
+    isRemote?: boolean | null,
+    locations?: string[] | null,
+    mdDescription?: string | null,
+    slug?: string | null,
+    url?: string | null
+  }[] | null,
+  embeddedNews?: {
+    date?: string | null,
+    title?: string | null,
+    author?: string | null,
+    source?: string | null,
+    linkUrl?: string | null,
+    imageUrl?: string | null
+  }[] | null,
+  isAcquired?: boolean | null,
+  acquiredBy?: {
+    id?: number | null,
+    announcedOn?: string | null,
+    acquirerName?: string | null,
+    acquireeName?: string | null,
+    price?: number | null
+  } | null,
+  isGovernment?: boolean | null,
+  isNonProfit?: boolean | null,
+  techStackList?: {
+    productName?: string | null,
+    productCategories?: string[] | null
+  }[] | null,
+  isExited?: boolean | null,
+  isShutDown?: boolean | null,
+  jobFamilyList?: string[] | null,
+  paySchedule?: string | null,
+  customerTypes?: string[] | null,
+  g2AverageStars?: number | null,
+  g2ReviewCount?: number | null,
+  weeklyG2StarsChange?: number | null,
+  weeklyG2StarsPercent?: number | null,
+  monthlyG2StarsChange?: number | null,
+  monthlyG2StarsPercent?: number | null,
+  triMonthlyG2StarsChange?: number | null,
+  triMonthlyG2StarsPercent?: number | null,
+  yearlyG2StarsChange?: number | null,
+  yearlyG2StarsPercent?: number | null,
+  weeklyG2ReviewCountChange?: number | null,
+  weeklyG2ReviewCountPercent?: number | null,
+  monthlyG2ReviewCountChange?: number | null,
+  monthlyG2ReviewCountPercent?: number | null,
+  triMonthlyG2ReviewCountChange?: number | null,
+  triMonthlyG2ReviewCountPercent?: number | null,
+  yearlyG2ReviewCountChange?: number | null,
+  yearlyG2ReviewCountPercent?: number | null,
+  g2StarsHistorical?: Record<string, number> | null,
+  g2ReviewCountHistorical?: Record<string, number> | null,
+  stockPriceHistorical?: Record<string, {
+    high?: number | null,
+    volume?: number | null,
+    open?: number | null,
+    low?: number | null,
+    close?: number | null,
+    adjclose?: number | null
+  }> | null,
+  ownedPatents?: {
+    documentId?: string | null,
+    documentUrl?: string | null,
+    inventionTitle?: string | null,
+    latestFilingDate?: string | null,
+    datePublished?: string | null
+  } | null,
+  governmentAwards?: {
+    awardId?: string | null,
+    awardType?: string | null,
+    awardAmount?: number | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    actionDate?: string | null,
+    dateSigned?: string | null,
+    awardingTopTierAgency?: string | null,
+    awardingSubTierAgency?: string | null,
+    productOrServiceDescription?: string | null,
+    cfdaProgram?: string | null
+  } | null,
+  locationIDList?: number[] | null,
+  locationDetails?: {
+    continent?: {
+      id?: number | null,
+      name?: string | null,
+      placeType?: string | null,
+      geometry?: {
+        area_square_degrees?: number | null,
+        bbox?: string | null,
+        lat?: number | null,
+        lon?: number | null
+      } | null
+    } | null,
+    country?: {
+      id?: number | null,
+      name?: string | null,
+      placeType?: string | null,
+      geometry?: {
+        area_square_degrees?: number | null,
+        bbox?: string | null,
+        lat?: number | null,
+        lon?: number | null
+      } | null
+    } | null,
+    county?: {
+      id?: number | null,
+      name?: string | null,
+      placeType?: string | null,
+      geometry?: {
+        area_square_degrees?: number | null,
+        bbox?: string | null,
+        lat?: number | null,
+        lon?: number | null
+      } | null
+    } | null,
+    localadmin?: {
+      id?: number | null,
+      name?: string | null,
+      placeType?: string | null,
+      geometry?: {
+        area_square_degrees?: number | null,
+        bbox?: string | null,
+        lat?: number | null,
+        lon?: number | null
+      } | null
+    } | null,
+    locality?: {
+      id?: number | null,
+      name?: string | null,
+      placeType?: string | null,
+      geometry?: {
+        area_square_degrees?: number | null,
+        bbox?: string | null,
+        lat?: number | null,
+        lon?: number | null
+      } | null
+    } | null,
+    borough?: {
+      id?: number | null,
+      name?: string | null,
+      placeType?: string | null,
+      geometry?: {
+        area_square_degrees?: number | null,
+        bbox?: string | null,
+        lat?: number | null,
+        lon?: number | null
+      } | null
+    } | null,
+    macroregion?: {
+      id?: number | null,
+      name?: string | null,
+      placeType?: string | null,
+      geometry?: {
+        area_square_degrees?: number | null,
+        bbox?: string | null,
+        lat?: number | null,
+        lon?: number | null
+      } | null
+    } | null,
+    region?: {
+      id?: number | null,
+      name?: string | null,
+      placeType?: string | null,
+      geometry?: {
+        area_square_degrees?: number | null,
+        bbox?: string | null,
+        lat?: number | null,
+        lon?: number | null
+      } | null
+    } | null,
+    macrohood?: {
+      id?: number | null,
+      name?: string | null,
+      placeType?: string | null,
+      geometry?: {
+        area_square_degrees?: number | null,
+        bbox?: string | null,
+        lat?: number | null,
+        lon?: number | null
+      } | null
+    } | null,
+    neighbourhood?: {
+      id?: number | null,
+      name?: string | null,
+      placeType?: string | null,
+      geometry?: {
+        area_square_degrees?: number | null,
+        bbox?: string | null,
+        lat?: number | null,
+        lon?: number | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFundInvestments
+
+`people.listFundInvestments`
+
+Get the funds that a person has invested in.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.people.listFundInvestments({ id: 'personID', page: 1, perPage: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinEntityId` | `string` | No | LinkedIn entity ID |
+| `linkedinURL` | `string` | No | LinkedIn public profile URL (linkedin.com/in/) |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `angelListID` | `string` | No | — |
+| `signalNfxID` | `string` | No | — |
+| `polyworkID` | `string` | No | — |
+| `email` | `string` | No | — |
+| `perPage` | `number` | Yes | Number of items per page. |
+| `page` | `number` | Yes | Page number, starts from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `funds` | `object[] \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="funds full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  date?: string | null,
+  amountRaised?: number | null,
+  companyInvestorList?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    country?: string | null,
+    region?: string | null,
+    locality?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null,
+    industryList?: string[] | null,
+    linkedinIndustries?: string[] | null,
+    headcount?: number | null,
+    computed_headcount?: number | null
+  }[] | null,
+  personInvestorList?: {
+    id?: string | null,
+    fullName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    entityType?: string | null,
+    location?: string | null,
+    URLs?: {
+      golden?: string | null,
+      contact?: string | null,
+      twitter?: string | null,
+      website?: string | null,
+      facebook?: string | null,
+      github?: string | null,
+      linkedin?: string | null,
+      pitchbook?: string | null,
+      angelList?: string | null,
+      signalNFX?: string | null,
+      crunchbase?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVestings
+
+`people.listVestings`
+
+Get the vestings of a person.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.people.listVestings({ id: 'personID', page: 1, perPage: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `linkedinID` | `string` | No | — |
+| `linkedinEntityId` | `string` | No | LinkedIn entity ID |
+| `linkedinURL` | `string` | No | LinkedIn public profile URL (linkedin.com/in/) |
+| `twitterID` | `string` | No | — |
+| `crunchbaseID` | `string` | No | — |
+| `angelListID` | `string` | No | — |
+| `signalNfxID` | `string` | No | — |
+| `polyworkID` | `string` | No | — |
+| `email` | `string` | No | — |
+| `perPage` | `number` | Yes | Number of items per page. |
+| `page` | `number` | Yes | Page number, starts from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vestings` | `object[] \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vestings full type">
+
+```text
+{
+  id?: string | null,
+  grantDate?: string | null,
+  initialShares?: number | null,
+  initialSharesValue?: number | null,
+  sharePriceAtGrantDate?: number | null,
+  currentSharePrice?: number | null,
+  cliffPeriod?: number | null,
+  daysPastCliff?: number | null,
+  selectedJobFamily?: string | null,
+  selectedLevel?: string | null,
+  experienceID?: string | null,
+  companyID?: string | null,
+  percentVested?: number | null,
+  minVestedShares?: number | null,
+  maxVestedShares?: number | null,
+  nextBatchDate?: string | null,
+  nextBatchMinShares?: number | null,
+  nextBatchMaxShares?: number | null,
+  nextBatchMinValueOfficial?: number | null,
+  nextBatchMaxValueOfficial?: number | null,
+  nextBatchMinValueSecondary?: number | null,
+  nextBatchMaxValueSecondary?: number | null,
+  vestingStatus?: string | null,
+  minVestedSharesValueOfficial?: number | null,
+  minVestedSharesValueSecondary?: number | null,
+  maxVestedSharesValueOfficial?: number | null,
+  maxVestedSharesValueSecondary?: number | null,
+  vestingPeriods?: number | null,
+  avgTotalCompensationPerYear?: number | null,
+  avgBaseSalaryPerYear?: number | null,
+  avgStockGrantPerYear?: number | null,
+  personLatestJobFamily?: string | null,
+  personLatestLevel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`people.search`
+
+Search for people using the Aviato DSL. See the [DSL documentation](/aviato-dsl/aviato-dsl-v-1). There is no application clause-count cap. Filter nesting is capped at 100 groups; excessive nesting returns 400. Backend query limits, request-size limits, and runtime/resource limits can still constrain searches. A customer may run at most 15 searches concurrently, shared across all API keys, person GET/POST search and company search. Excess concurrency returns 429 with Retry-After. Admission failures return 503 rather than bypassing the limit. Enrichment rate limits are unchanged. Request up to 250 matches at a time. Offset plus limit must be at most 10,000.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.people.search({
+	dsl: {
+		filters: [{
+			country: { operation: 'eq', value: 'United States' },
+		}, {
+			headline: { operation: 'fts', value: 'software engineer' },
+		}, {
+			linkedinConnections: { operation: 'gte', value: 500 },
+		}],
+		limit: 10,
+		offset: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dsl` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="dsl full type">
+
+```text
+{
+  offset: number,
+  limit: number,
+  sort?: Record<string, {
+    order: asc | desc
+  }>[],
+  nameQuery?: string,
+  filters: (
+    {
+      AND: (
+        {
+          AND: (recursive)[]
+        } | {
+          OR: (
+            {
+              AND: (recursive)[]
+            } | {
+              OR: (recursive)[]
+            } | Record<string, {
+              operation: eq | lt | lte | gt | gte | noteq | fts | in | notin | geowithin | textcontains,
+              value: string | number | string[] | number[],
+              quantifier?: some | none
+            }>
+          )[]
+        } | Record<string, {
+          operation: eq | lt | lte | gt | gte | noteq | fts | in | notin | geowithin | textcontains,
+          value: string | number | string[] | number[],
+          quantifier?: some | none
+        }>
+      )[]
+    } | {
+      OR: (
+        {
+          AND: (
+            {
+              AND: (recursive)[]
+            } | {
+              OR: (recursive)[]
+            } | Record<string, {
+              operation: eq | lt | lte | gt | gte | noteq | fts | in | notin | geowithin | textcontains,
+              value: string | number | string[] | number[],
+              quantifier?: some | none
+            }>
+          )[]
+        } | {
+          OR: (recursive)[]
+        } | Record<string, {
+          operation: eq | lt | lte | gt | gte | noteq | fts | in | notin | geowithin | textcontains,
+          value: string | number | string[] | number[],
+          quantifier?: some | none
+        }>
+      )[]
+    } | Record<string, {
+      operation: eq | lt | lte | gt | gte | noteq | fts | in | notin | geowithin | textcontains,
+      value: string | number | string[] | number[],
+      quantifier?: some | none
+    }>
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `object \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="count full type">
+
+```text
+{
+  value?: string | null,
+  isEstimate?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  fullName?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  entityType?: string | null,
+  location?: string | null,
+  URLs?: {
+    golden?: string | null,
+    contact?: string | null,
+    twitter?: string | null,
+    website?: string | null,
+    facebook?: string | null,
+    github?: string | null,
+    linkedin?: string | null,
+    pitchbook?: string | null,
+    angelList?: string | null,
+    signalNFX?: string | null,
+    crunchbase?: string | null
+  } | null,
+  currentExperienceSummary?: {
+    title?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    company?: {
+      id?: string | null,
+      name?: string | null,
+      URLs?: {
+        golden?: string | null,
+        contact?: string | null,
+        twitter?: string | null,
+        website?: string | null,
+        facebook?: string | null,
+        github?: string | null,
+        linkedin?: string | null,
+        pitchbook?: string | null,
+        angelList?: string | null,
+        signalNFX?: string | null,
+        crunchbase?: string | null
+      } | null,
+      headcount?: number | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchSimple
+
+`people.searchSimple`
+
+Search for people using simple query parameters. The resulting DSL has no application clause-count cap. Filter nesting is capped at 100 groups; excessive nesting returns 400. Backend query limits, request-size limits, and runtime/resource limits can still constrain searches. Shares the customer's 15 concurrent-search budget with person POST search and company search across all API keys. Excess concurrency returns 429 with Retry-After; admission failures return 503. At most 100 results per call. With enrich enabled, the maximum is 100 person credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.aviato.api.people.searchSimple({ page: 1, perPage: 1, headline: 'Software Engineer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | Yes | — |
+| `perPage` | `number` | Yes | Maximum 100 results per page |
+| `enrich` | `boolean` | No | If true, automatically enrich results (charges 1 person credit per result). Otherwise returns minimal results. |
+| `fullName` | `string` | No | Fuzzy query on name |
+| `firstName` | `string[]` | No | Exact match (case insensitive). Multiple values are OR'd. |
+| `lastName` | `string[]` | No | Exact match (case insensitive). Multiple values are OR'd. |
+| `headline` | `string` | No | Keyword search on headline |
+| `minLinkedinConnections` | `number` | No | Minimum number of LinkedIn connections |
+| `maxLinkedinConnections` | `number` | No | Maximum number of LinkedIn connections |
+| `minLinkedinFollowers` | `number` | No | Minimum number of LinkedIn followers |
+| `maxLinkedinFollowers` | `number` | No | Maximum number of LinkedIn followers |
+| `country` | `string[]` | No | Filter by country. Multiple values are OR'd. |
+| `region` | `string[]` | No | Filter by region/state. Multiple values are OR'd. |
+| `locality` | `string[]` | No | Filter by city/locality. Multiple values are OR'd. |
+| `skills` | `string[]` | No | All specified skills must be present (AND condition) |
+| `allTitles` | `string[]` | No | Filter by all titles a person has had. Multiple values are OR'd. |
+| `currentTitles` | `string[]` | No | Filter by current titles. Multiple values are OR'd. |
+| `pastTitles` | `string[]` | No | Filter by past (non-current) titles. Multiple values are OR'd. |
+| `allDepartments` | `string[]` | No | Filter by all departments. Multiple values are OR'd. |
+| `currentDepartments` | `string[]` | No | Filter by current departments. Multiple values are OR'd. |
+| `pastDepartments` | `string[]` | No | Filter by past departments. Multiple values are OR'd. |
+| `degrees` | `string[]` | No | Filter by degrees. Multiple values are OR'd. |
+| `fieldsOfStudy` | `string[]` | No | Filter by fields of study. Multiple values are OR'd. |
+| `allSchoolLinkedinIDs` | `string[]` | No | Filter by all schools (LinkedIn ID). Multiple values are OR'd. |
+| `currentSchoolLinkedinIDs` | `string[]` | No | Filter by current schools (LinkedIn ID). Multiple values are OR'd. |
+| `pastSchoolLinkedinIDs` | `string[]` | No | Filter by past schools (LinkedIn ID). Multiple values are OR'd. |
+| `allSchoolLinkedinNumIDs` | `string[]` | No | Filter by all schools (LinkedIn Num ID). Multiple values are OR'd. |
+| `currentSchoolLinkedinNumIDs` | `string[]` | No | Filter by current schools (LinkedIn Num ID). Multiple values are OR'd. |
+| `pastSchoolLinkedinNumIDs` | `string[]` | No | Filter by past schools (LinkedIn Num ID). Multiple values are OR'd. |
+| `allCompanyLinkedinIDs` | `string[]` | No | Filter by all companies (LinkedIn ID). Multiple values are OR'd. |
+| `currentCompanyLinkedinIDs` | `string[]` | No | Filter by current companies (LinkedIn ID). Multiple values are OR'd. |
+| `pastCompanyLinkedinIDs` | `string[]` | No | Filter by past companies (LinkedIn ID). Multiple values are OR'd. |
+| `allCompanyLinkedinNumIDs` | `string[]` | No | Filter by all companies (LinkedIn Num ID). Multiple values are OR'd. |
+| `currentCompanyLinkedinNumIDs` | `string[]` | No | Filter by current companies (LinkedIn Num ID). Multiple values are OR'd. |
+| `pastCompanyLinkedinNumIDs` | `string[]` | No | Filter by past companies (LinkedIn Num ID). Multiple values are OR'd. |
+| `allCompanyNames` | `string[]` | No | Filter by all company names. Multiple values are OR'd. |
+| `currentCompanyNames` | `string[]` | No | Filter by current company names. Multiple values are OR'd. |
+| `pastCompanyNames` | `string[]` | No | Filter by past company names. Multiple values are OR'd. |
+| `allExperienceDescriptions` | `string` | No | Keyword search on all experience descriptions |
+| `currentExperienceDescriptions` | `string` | No | Keyword search on current experience descriptions |
+| `pastExperienceDescriptions` | `string` | No | Keyword search on past experience descriptions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `object \| null` | No | — |
+| `items` | `any[] \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="count full type">
+
+```text
+{
+  value?: string | null,
+  isEstimate?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

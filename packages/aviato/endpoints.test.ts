@@ -1,0 +1,244 @@
+import { createCorsair } from 'corsair/core';
+import { getAviatoOutputSchema } from './endpoints';
+import type { AviatoOperationId } from './endpoints/operation-types';
+import { aviato } from './index';
+import samples from './response-examples.json';
+
+jest.mock('corsair/core', () => ({
+	...jest.requireActual<typeof import('corsair/core')>('corsair/core'),
+	logEventFromContext: jest.fn().mockResolvedValue(null),
+}));
+
+const key = 'mock-aviato-key';
+const plugin = aviato({ key });
+const { api } = createCorsair({ plugins: [plugin] }).aviato;
+let fetchMock: jest.SpyInstance<
+	ReturnType<typeof fetch>,
+	Parameters<typeof fetch>
+>;
+
+beforeEach(() => {
+	fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected fetch in a build-only test'));
+});
+afterEach(() => jest.restoreAllMocks());
+
+function wire(
+	method: string,
+	path: string,
+	response: unknown,
+	payload?: unknown,
+	init?: ResponseInit,
+) {
+	return async (url: string | URL | Request, request?: RequestInit) => {
+		expect(String(url)).toBe(`https://data.api.aviato.co${path}`);
+		expect(request?.method).toBe(method);
+		expect(request?.redirect).toBe('manual');
+		expect(new Headers(request?.headers).get('Authorization')).toBe(
+			`Bearer ${key}`,
+		);
+		if (payload === undefined) expect(request?.body).toBeUndefined();
+		else {
+			expect(new Headers(request?.headers).get('Content-Type')).toBe(
+				'application/json',
+			);
+			expect(JSON.parse(String(request?.body))).toEqual(payload);
+		}
+		return Response.json(response, init);
+	};
+}
+
+function responseExample(id: AviatoOperationId): unknown {
+	const sample = samples.find((item) => item.id === id);
+	if (!sample) throw new Error(`Missing response example for ${id}`);
+	return sample.response;
+}
+
+it.each(samples)('parses the published $id response', ({ id, response }) => {
+	expect(
+		getAviatoOutputSchema(id).safeParse(response).error?.issues ?? [],
+	).toEqual([]);
+});
+
+it('reads credits from the billing endpoint', async () => {
+	fetchMock.mockImplementationOnce(
+		wire('GET', '/billing/balance', { balance: 1.1, lastTopupBalance: 1.1 }),
+	);
+	await expect(api.billing.getBalance({})).resolves.toMatchObject({
+		balance: 1.1,
+	});
+});
+
+it.each([
+	[
+		'company',
+		'/company/search',
+		api.companies.search,
+		'companies.search',
+		{ description: { operation: 'fts', value: 'artificial intelligence' } },
+	],
+	[
+		'person',
+		'/person/search',
+		api.people.search,
+		'people.search',
+		{ headline: { operation: 'fts', value: 'software engineer' } },
+	],
+] as const)(
+	'posts a %s DSL filter body',
+	async (_, path, search, id, filter) => {
+		const dsl = { filters: [filter], limit: 10, offset: 0 };
+		fetchMock.mockImplementationOnce(
+			wire('POST', path, responseExample(id), { dsl }),
+		);
+		await expect(search({ dsl })).resolves.toHaveProperty('items');
+	},
+);
+
+it('posts bulk company lookups using the documented JSON object', async () => {
+	const values = {
+		lookups: [{ linkedinURL: 'https://www.linkedin.com/company/google' }],
+	};
+	fetchMock.mockImplementationOnce(
+		wire(
+			'POST',
+			'/company/bulk-enrich',
+			responseExample('companies.enrichBulk'),
+			values,
+		),
+	);
+	await expect(api.companies.enrichBulk(values)).resolves.toHaveProperty(
+		'companies.0.lookupSuccessful',
+		true,
+	);
+});
+
+it('posts bulk person lookups in preview mode', async () => {
+	const values = { lookups: [{ id: 'personID' }], preview: true };
+	fetchMock.mockImplementationOnce(
+		wire(
+			'POST',
+			'/person/bulk/enrich',
+			responseExample('people.enrichBulk'),
+			values,
+		),
+	);
+	await expect(api.people.enrichBulk(values)).resolves.toHaveProperty(
+		'0.lookupSuccessful',
+		true,
+	);
+});
+
+it('posts bulk contact lookups with the documented work filter', async () => {
+	const values = { lookups: [{ id: 'personID' }], type: 'work' as const };
+	fetchMock.mockImplementationOnce(
+		wire(
+			'POST',
+			'/person/bulk/contact-info',
+			responseExample('people.getContactInfoBulk'),
+			values,
+		),
+	);
+	await expect(api.people.getContactInfoBulk(values)).resolves.toHaveProperty(
+		'0.lookupSuccessful',
+		true,
+	);
+});
+
+it('passes a capped link expiry and export ID in the documented locations', async () => {
+	fetchMock.mockImplementationOnce(
+		wire(
+			'GET',
+			'/exports/exportID/download-url?chunk=chunk&expiry=10',
+			'https://download.example.com/export.csv',
+		),
+	);
+	await expect(
+		api.exports.getChunkLink({
+			exportID: 'exportID',
+			chunk: 'chunk',
+			expiry: 10,
+		}),
+	).resolves.toBe('https://download.example.com/export.csv');
+});
+
+it('rejects unexpected nested fields and batches larger than the documented cap', async () => {
+	await expect(
+		api.people.enrichBulk({
+			lookups: Array.from({ length: 21 }, () => ({ id: 'personID' })),
+		}),
+	).rejects.toThrow('lookups');
+	await expect(
+		api.people.enrichBulk({
+			lookups: [{ id: 'personID', other: true } as never],
+		}),
+	).rejects.toThrow('lookups');
+	expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it(
+	'retries a search admission error with Retry-After',
+	async () => {
+		const data = responseExample('people.searchSimple');
+		const path = '/person/simple/search?page=1&perPage=1';
+		fetchMock
+			.mockImplementationOnce(
+				wire('GET', path, null, undefined, {
+					status: 429,
+					headers: { 'Retry-After': '0' },
+				}),
+			)
+			.mockImplementationOnce(wire('GET', path, data));
+		await expect(
+			api.people.searchSimple({ page: 1, perPage: 1 }),
+		).resolves.toEqual(data);
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+	},
+	process.env.CI ? 10_000 : 5_000,
+);
+
+it('keeps the vendor message shape while scrubbing submitted values and the key', async () => {
+	fetchMock.mockImplementationOnce(
+		wire(
+			'GET',
+			'/company/enrich?website=example.com',
+			{ message: 'website example.com was rejected for mock-aviato-key' },
+			undefined,
+			{ status: 400 },
+		),
+	);
+	const error = await api.companies
+		.enrich({ website: 'example.com' })
+		.catch((failure: unknown) => failure);
+	expect(error).toMatchObject({
+		status: 400,
+		body: { message: 'website [REDACTED] was rejected for [REDACTED]' },
+	});
+});
+
+it('prefers the scoped tenant key and uses the factory key only for the default tenant', async () => {
+	const endpoint = plugin.keyBuilder;
+	const ctx = {
+		tenantId: 'marketing',
+		keys: { get_api_key: async () => 'mock-tenant-key' },
+	} as Parameters<NonNullable<typeof plugin.keyBuilder>>[0];
+	await expect(endpoint?.(ctx, 'endpoint')).resolves.toBe('mock-tenant-key');
+	await expect(
+		endpoint?.(
+			{ tenantId: 'marketing' } as Parameters<
+				NonNullable<typeof plugin.keyBuilder>
+			>[0],
+			'endpoint',
+		),
+	).rejects.toThrow();
+});
+
+const testKey = process.env.AVIATO_API_KEY;
+(testKey ? it : it.skip)('reads the live team credit balance', async () => {
+	jest.restoreAllMocks();
+	const live = createCorsair({ plugins: [aviato({ key: testKey })] }).aviato;
+	await expect(live.api.billing.getBalance({})).resolves.toHaveProperty(
+		'balance',
+	);
+});
