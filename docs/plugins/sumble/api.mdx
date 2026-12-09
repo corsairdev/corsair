@@ -1,0 +1,2981 @@
+---
+title: "Sumble API reference"
+sidebarTitle: "API"
+description: "API reference for the Sumble plugin in Corsair: every `sumble.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Contact Lists
+
+### addPeople
+
+`contactLists.addPeople`
+
+Add people to a contact list.
+
+**Risk:** `write`
+
+```ts
+await corsair.sumble.api.contactLists.addPeople({
+	list_id: 14,
+	people_ids: [177409621, 254399875],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number` | Yes | — |
+| `people_ids` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `added` | `number \| null` | No | — |
+| `already_on_list` | `number \| null` | No | — |
+
+
+
+---
+
+### create
+
+`contactLists.create`
+
+Create a contact list.
+
+**Risk:** `write`
+
+```ts
+await corsair.sumble.api.contactLists.create({ name: 'Target contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`contactLists.get`
+
+Get contact list details. Costs 1 credit for each contact returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.contactLists.get({ list_id: 14 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `list_info` | `object \| null` | No | — |
+| `people` | `object[] \| null` | No | Person rows. Empty when `file` is present because the file contains these rows. |
+
+<AccordionGroup>
+<Accordion title="list_info full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  people_count?: number | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="people full type">
+
+```text
+{
+  id?: number | string | null,
+  url?: string | null,
+  name?: string | null,
+  job_title?: string | null | null,
+  job_function_name?: string | null | null,
+  job_function_slug?: string | null | null,
+  linkedin_url?: string | null | null,
+  organization_id?: number | null | null,
+  organization_name?: string | null | null,
+  organization_slug?: string | null | null,
+  contact_info?: {
+    emails?: string[] | null,
+    phone?: string | null | null,
+    requested?: {
+      email?: boolean | null,
+      phone?: boolean | null
+    } | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`contactLists.list`
+
+List contact lists. Costs 1 credit for each contact list returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.contactLists.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `contact_lists` | `object[] \| null` | No | Saved contact lists. Empty when `file` is present because the file contains these rows. |
+
+<AccordionGroup>
+<Accordion title="contact_lists full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  people_count?: number | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Conversations
+
+### get
+
+`conversations.get`
+
+Read the durable transcript, generated files, and credit stats. Free. Returns messages from `message_offset` on, up to about 60,000 characters of message text. Pass `next_message_offset` back to read the rest. Only the owner can read a conversation here, including when it is shared in the web app. Missing conversations and other users' conversations return the same 404. Historical messages may have no credit accounting.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.conversations.get({ conversation_id: '019980d2-bc85-7571-9d60-7bc1d3084249' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `message_offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `title` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `sumble_url` | `string \| null` | No | Open this conversation in the Sumble web app. |
+| `message_count` | `number \| null` | No | — |
+| `turn_count` | `number \| null` | No | Number of user messages, including pending turns. |
+| `messages` | `object[] \| null` | No | — |
+| `next_message_offset` | `number \| null \| null` | No | Pass this as message_offset to read the rest of the transcript; null means this page reaches the last message. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  turn_id?: string | null | null,
+  role?: string | null,
+  text?: string | null,
+  created_at?: string | null,
+  attachments?: string[] | null,
+  credits_charged?: number | null | null,
+  credits_refunded?: number | null | null,
+  elapsed_seconds?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`conversations.list`
+
+Return 30 conversations per page, most recently updated first. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.conversations.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversations` | `object[] \| null` | No | — |
+| `next_page` | `number \| null \| null` | No | Pass this as page to read more; null means there are no more results. |
+
+<AccordionGroup>
+<Accordion title="conversations full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sumble_url?: string | null,
+  message_count?: number | null,
+  turn_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Documentation
+
+### search
+
+`documentation.search`
+
+Search the documentation corpus and return whole-page matches. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.documentation.search({ query: 'organization filters' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Words or a short question to search for. Uses BM25 and bag of words. |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  path?: string | null,
+  title?: string | null,
+  url?: string | null | null,
+  excerpt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Events
+
+### get
+
+`events.get`
+
+One event with every person Sumble matched to it, best fit to your ICP first, and every company its site lists as a sponsor. The filters narrow the people and sponsors as they do on `POST /events`, except `person_ids`, which only search takes. People are paginated with `limit` (default and maximum 100) and `offset`; `total_people` counts them across pages. Every page carries all the matching sponsors.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.events.get({
+	event_id: 6,
+	filter: {
+		job_functions: ['Engineering'],
+		job_levels: ['VP', 'Director'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `number` | Yes | — |
+| `filter` | `object` | No | Filters on an event's people and sponsors. Filters combine with AND; values inside one filter combine with OR. An empty list is no filter. `organization_ids` and `account_list_ids` can't be combined with `speaker_organization_ids` or `sponsor_organization_ids`. |
+| `limit` | `number` | No | Maximum number of people to return. 0 returns only the event and its sponsors, at no cost. |
+| `offset` | `number` | No | Number of people to skip. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  keywords?: string | null,
+  organization_ids?: number[] | null,
+  account_list_ids?: number[] | null,
+  speaker_organization_ids?: number[] | null,
+  sponsor_organization_ids?: number[] | null,
+  job_functions?: string[] | null,
+  job_levels?: string[] | null,
+  account_status?: (customer | prospect | not_in_crm | yours)[] | null,
+  crm?: (champion | new_lead | yours)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `total_people` | `number \| null` | No | People matching the filter, across all pages. |
+| `event` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  starts_on?: string | null,
+  ends_on?: string | null | null,
+  location?: string | null | null,
+  official_url?: string | null,
+  sumble_url?: string | null,
+  people_count?: number | null,
+  matching_people_count?: number | null,
+  people?: {
+    person_id?: number | null,
+    name?: string | null,
+    job_title?: string | null | null,
+    company?: string | null | null,
+    role?: string | null,
+    speaker_page_url?: string | null,
+    roles?: {
+      role?: string | null,
+      session?: string | null | null,
+      day?: string | null | null,
+      url?: string | null | null,
+      abstract?: string | null | null
+    }[] | null,
+    sumble_url?: string | null,
+    organization?: {
+      id?: number | null,
+      name?: string | null,
+      slug?: string | null,
+      sumble_url?: string | null,
+      account_status?: string | null | null,
+      account_owned_by_you?: boolean | null | null,
+      organization_lists?: {
+        id?: number | null,
+        name?: string | null
+      }[] | null
+    } | null | null,
+    relevance?: number | null | null,
+    crm?: {
+      is_champion?: boolean | null,
+      is_owned_by_you?: boolean | null,
+      is_new_lead?: boolean | null
+    } | null | null,
+    contact_lists?: {
+      id?: number | null,
+      name?: string | null
+    }[] | null
+  }[] | null,
+  sponsor_count?: number | null,
+  matching_sponsor_count?: number | null,
+  sponsors?: {
+    name?: string | null,
+    role?: string | null,
+    tier?: string | null | null,
+    website_url?: string | null | null,
+    sponsor_page_url?: string | null | null,
+    organization?: {
+      id?: number | null,
+      name?: string | null,
+      slug?: string | null,
+      sumble_url?: string | null,
+      account_status?: string | null | null,
+      account_owned_by_you?: boolean | null | null,
+      organization_lists?: {
+        id?: number | null,
+        name?: string | null
+      }[] | null
+    } | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`events.search`
+
+Conferences and other industry events, with the people Sumble matched as their speakers, and the companies their sites list as sponsors. Filter by the event (`period`, `locations`, `sizes`, `keywords`), by its sponsors, and by its people (person IDs, employer, organization list, job function, job level, CRM status); an event matches when any of its people do. `organization_ids` and `account_list_ids` match an event those organizations speak at or sponsor; `speaker_organization_ids` and `sponsor_organization_ids` match one side only. Each event carries up to 2 matching people, best fit to your ICP first, and up to 2 matching sponsors; `matching_people_count` and `matching_sponsor_count` count every match, and `people_count` and `sponsor_count` everyone at the event. `POST /events/{event_id}` returns the rest. Your ICP ranks events and people but doesn't filter them; without one, `has_icp` is false. Results are paginated with `limit` (default 20, maximum 100) and `offset`.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.events.search({
+	filter: {
+		locations: ['US:California'],
+	},
+	order_by_column: 'date',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | Filters on events. People filters keep an event when any of its people match them, so they leave out an event with no matched people. |
+| `order_by_column` | `relevance \| date` | No | `relevance` puts events with the most people who fit your ICP first. `date` puts the soonest start first. |
+| `order_by_direction` | `ASC \| DESC \| null` | No | Reverses `order_by_column` when it differs from that column's own direction: DESC for `relevance`, ASC for `date`. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  keywords?: string | null,
+  organization_ids?: number[] | null,
+  account_list_ids?: number[] | null,
+  speaker_organization_ids?: number[] | null,
+  sponsor_organization_ids?: number[] | null,
+  job_functions?: string[] | null,
+  job_levels?: string[] | null,
+  account_status?: (customer | prospect | not_in_crm | yours)[] | null,
+  crm?: (champion | new_lead | yours)[] | null,
+  period?: upcoming | previous | all,
+  locations?: string[] | null,
+  sizes?: (small | medium | large)[] | null,
+  person_ids?: number[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `has_icp` | `boolean \| null` | No | Whether your ICP names a persona or a technology. Without one, `relevance` order falls back to start date, soonest first for upcoming events and latest first otherwise, and people's `relevance` is null. |
+| `total` | `number \| null` | No | Events matching the filter, across all pages. |
+| `events` | `object[] \| null` | No | Each with up to 2 of the matching people, best fit to your ICP first, and up to 2 of the matching sponsors. Get the rest from `POST /events/{event_id}`. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  starts_on?: string | null,
+  ends_on?: string | null | null,
+  location?: string | null | null,
+  official_url?: string | null,
+  sumble_url?: string | null,
+  people_count?: number | null,
+  matching_people_count?: number | null,
+  people?: {
+    person_id?: number | null,
+    name?: string | null,
+    job_title?: string | null | null,
+    company?: string | null | null,
+    role?: string | null,
+    speaker_page_url?: string | null,
+    roles?: {
+      role?: string | null,
+      session?: string | null | null,
+      day?: string | null | null,
+      url?: string | null | null,
+      abstract?: string | null | null
+    }[] | null,
+    sumble_url?: string | null,
+    organization?: {
+      id?: number | null,
+      name?: string | null,
+      slug?: string | null,
+      sumble_url?: string | null,
+      account_status?: string | null | null,
+      account_owned_by_you?: boolean | null | null,
+      organization_lists?: {
+        id?: number | null,
+        name?: string | null
+      }[] | null
+    } | null | null,
+    relevance?: number | null | null,
+    crm?: {
+      is_champion?: boolean | null,
+      is_owned_by_you?: boolean | null,
+      is_new_lead?: boolean | null
+    } | null | null,
+    contact_lists?: {
+      id?: number | null,
+      name?: string | null
+    }[] | null
+  }[] | null,
+  sponsor_count?: number | null,
+  matching_sponsor_count?: number | null,
+  sponsors?: {
+    name?: string | null,
+    role?: string | null,
+    tier?: string | null | null,
+    website_url?: string | null | null,
+    sponsor_page_url?: string | null | null,
+    organization?: {
+      id?: number | null,
+      name?: string | null,
+      slug?: string | null,
+      sumble_url?: string | null,
+      account_status?: string | null | null,
+      account_owned_by_you?: boolean | null | null,
+      organization_lists?: {
+        id?: number | null,
+        name?: string | null
+      }[] | null
+    } | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Jobs
+
+### lookupTitles
+
+`jobs.lookupTitles`
+
+Look up the function and level for job titles. One credit per 100 matched titles. At most 100 titles per call.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.jobs.lookupTitles({
+	titles: ['software engineer', 'senior data scientist'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `titles` | `string[]` | Yes | List of job titles to look up |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `matched_count` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | One classification per input title. When `file` is present, the file contains these rows instead of including them inline. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  input?: string | null,
+  job_function?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null
+  } | null | null,
+  job_level?: {
+    id?: number | null,
+    name?: string | null,
+    level_rank?: number | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### query
+
+`jobs.query`
+
+Unified jobs endpoint. At most 50 jobs per call. Each match costs 1 credit plus 1 per paid attribute and up to 10 credits for related people returned. The conservative maximum is 1,050 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.jobs.query({
+	filter: {
+		organization_ids: [1726684],
+	},
+	select: {
+		attributes: ['title', 'location'],
+	},
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[] \| null` | No | List of jobs to enrich by id. One result row per entry, in input order. Mutually exclusive with `filter`. |
+| `filter` | `object \| null` | No | Query selecting the jobs to return. Mutually exclusive with `jobs`. |
+| `select` | `object` | Yes | — |
+| `limit` | `number` | No | Maximum number of jobs to return (filter mode only; ignored when `jobs` is provided). |
+| `offset` | `number` | No | Number of results to skip (filter mode only; ignored when `jobs` is provided). |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  job_id: number
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  organization_ids?: number[] | null,
+  organization_list_id?: number | null,
+  query?: {
+    query: string
+  } | null,
+  search?: {
+    query: string,
+    locations?: string[] | null,
+    last_seen_from?: string | null,
+    last_seen_to?: string | null,
+    requested_total?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="select full type">
+
+```text
+{
+  attributes?: (title | description | location | posted_date | organization | technologies | teams | job_functions | job_levels | projects)[] | all,
+  related_people?: {
+    attributes?: (name | email | phone | linkedin_url | job_title | job_function | job_level | location | country | current_employer | technologies | experience | summary | person_score | confidence)[] | all,
+    limit?: number,
+    job_levels?: string[],
+    job_functions?: string[],
+    sort_order?: score | level,
+    sort_direction?: desc | asc
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `jobs` | `object[] \| null` | No | Jobs returned by the request. Empty when `file_name` was provided; download the rows from `file` instead. |
+| `matched_count` | `number \| null \| null` | No | List mode only: how many input entries matched a Sumble job. |
+| `total` | `number \| null` | No | — |
+| `source_data_url` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  input?: {
+    job_id?: number | null
+  } | null | null,
+  job_id?: number | null | null,
+  sumble_url?: string | null | null,
+  attributes?: {
+    title?: string | null | null,
+    description?: string | null | null,
+    location?: string | null | null,
+    posted_date?: string | null | null,
+    organization?: {
+      organization_id?: number | null,
+      name?: string | null | null,
+      domain?: string | null | null,
+      sumble_url?: string | null | null
+    } | null | null,
+    technologies?: {
+      name?: string | null,
+      slug?: string | null,
+      used?: boolean | null,
+      sumble_url?: string | null | null
+    }[] | null | null,
+    teams?: {
+      team_id?: number | null,
+      name?: string | null,
+      slug?: string | null,
+      sumble_url?: string | null | null
+    }[] | null | null,
+    job_functions?: {
+      name?: string | null,
+      slug?: string | null,
+      sumble_url?: string | null | null
+    }[] | null | null,
+    job_levels?: {
+      name?: string | null
+    }[] | null | null,
+    projects?: {
+      name?: string | null,
+      slug?: string | null,
+      goal?: string | null | null,
+      sumble_url?: string | null | null
+    }[] | null | null
+  } | null | null,
+  related_people?: {
+    person_id?: number | null,
+    sumble_url?: string | null,
+    confidence?: {
+      score?: number | null,
+      technology_contribution?: number | null,
+      job_function_contribution?: number | null,
+      team_contribution?: number | null,
+      location_contribution?: number | null,
+      title_similarity_contribution?: number | null,
+      matched_features?: {
+        match_type?: string | null,
+        name?: string | null,
+        slug?: string | null | null,
+        contribution?: number | null
+      }[] | null
+    } | null | null,
+    attributes?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      linkedin_url?: string | null | null,
+      job_title?: string | null | null,
+      job_function?: string | null | null,
+      job_level?: string | null | null,
+      location?: string | null | null,
+      country?: string | null | null,
+      current_employer?: {
+        organization_id?: number | null,
+        name?: string | null | null,
+        slug?: string | null | null,
+        start_date?: string | null | null,
+        sumble_url?: string | null | null
+      } | null | null,
+      technologies?: {
+        name?: string | null,
+        slug?: string | null
+      }[] | null | null,
+      experience?: {
+        title?: string | null | null,
+        start_date?: string | null | null,
+        end_date?: string | null | null,
+        duration?: string | null | null,
+        location?: string | null | null,
+        description?: string | null | null,
+        employer?: {
+          organization_id?: number | null | null,
+          name?: string | null | null,
+          slug?: string | null | null,
+          linkedin_url?: string | null | null,
+          sumble_url?: string | null | null
+        } | null
+      }[] | null | null,
+      summary?: string | null | null,
+      person_score?: {
+        value?: number | null,
+        skill_contribution?: number | null,
+        job_function_contribution?: number | null,
+        seniority_contribution?: number | null,
+        matched_features?: {
+          name?: string | null,
+          slug?: string | null,
+          match_type?: string | null,
+          contribution?: number | null
+        }[] | null
+      } | null | null
+    } | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Locations
+
+### find
+
+`locations.find`
+
+Find codes for hq_location and country filters. Search names with query, list a location's children with parent, or omit both fields to list top-level regions and countries. Passing both fields or a blank value returns a 422 error. Name searches return up to 100 results. City listings return up to 500. A request with results costs 1 credit. A request with no matches costs no credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.locations.find({ query: 'San Francisco' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string \| null` | No | Search country, state, and city names and aliases, such as 'austin'. Omit parent when using query. |
+| `parent` | `string \| null` | No | List children of a region, country, or state code, such as 'EMEA', 'US', or 'US:Texas'. Omit query when using parent. Omit both fields to list top-level regions and countries. Codes are case-sensitive. An unknown code or a city code returns a 400 error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `locations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  type?: string | null,
+  path?: string[] | null,
+  expandable?: boolean | null,
+  orgs_count?: number | null,
+  jobs_count?: number | null,
+  people_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Organization Lists
+
+### addOrganizations
+
+`organizationLists.addOrganizations`
+
+Add organizations to a list.
+
+**Risk:** `write`
+
+```ts
+await corsair.sumble.api.organizationLists.addOrganizations({
+	list_id: 14,
+	organization_ids: [1, 99999999],
+	organization_slugs: ['sumble', 'non-existing-org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number` | Yes | — |
+| `organization_ids` | `number[]` | No | — |
+| `organization_slugs` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `added` | `number[] \| null` | No | — |
+| `failed_ids` | `number[] \| null` | No | — |
+| `failed_slugs` | `string[] \| null` | No | — |
+
+
+
+---
+
+### create
+
+`organizationLists.create`
+
+Create an organization list.
+
+**Risk:** `write`
+
+```ts
+await corsair.sumble.api.organizationLists.create({ name: 'Enterprise Targets' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`organizationLists.get`
+
+Get organization list details. Costs 1 credit for each organization returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.organizationLists.get({ list_id: 14 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number` | Yes | — |
+| `include_deleted` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `list_info` | `object \| null` | No | — |
+| `organizations` | `object[] \| null` | No | Organization rows. Empty when `file` is present because the file contains these rows. |
+
+<AccordionGroup>
+<Accordion title="list_info full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null,
+  organizations_count?: number | null,
+  type?: string | null,
+  read_only?: boolean | null,
+  deletable?: boolean | null,
+  deleted?: boolean | null,
+  include_in_signals?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organizations full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null,
+  slug?: string | null | null,
+  sumble_url?: string | null | null,
+  url?: string | null | null,
+  employee_count?: number | null | null,
+  account_status?: string | null | null,
+  crm_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`organizationLists.list`
+
+List organization lists. Costs 1 credit for each organization list returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.organizationLists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_deleted` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `organization_lists` | `object[] \| null` | No | Saved organization lists. Empty when `file` is present because the file contains these rows. |
+
+<AccordionGroup>
+<Accordion title="organization_lists full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  url?: string | null,
+  organizations_count?: number | null,
+  type?: string | null,
+  read_only?: boolean | null,
+  deletable?: boolean | null,
+  deleted?: boolean | null,
+  include_in_signals?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### rename
+
+`organizationLists.rename`
+
+Rename one of your organization lists. Only the list's name changes: its id, url, and organizations are untouched. Names are not unique, so renaming never conflicts with another list. Group lists (read-only territories synced from your CRM) cannot be renamed.
+
+**Risk:** `write`
+
+```ts
+await corsair.sumble.api.organizationLists.rename({ list_id: 14, name: 'Enterprise Targets' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+### setDeleted
+
+`organizationLists.setDeleted`
+
+Soft-delete or restore an organization list. Soft-deletion is reversible: pass ``deleted=false`` to restore a list. Deleting or restoring a list does not delete or restore individual organizations in the list. Pass ``include_deleted=true`` to the list/detail endpoints to see deleted lists.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumble.api.organizationLists.setDeleted({ list_id: 14, deleted: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number` | Yes | — |
+| `deleted` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+### setSignals
+
+`organizationLists.setSignals`
+
+Include or exclude an organization list's accounts from your signals feed. Pass ``include_in_signals=false`` to exclude this list's accounts from your signals, or ``true`` to include them again. Lists are included by default. This mirrors the per-list signals toggle in the dashboard. Enabling inclusion can result in recurring charged webhook deliveries.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumble.api.organizationLists.setSignals({ list_id: 14, include_in_signals: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number` | Yes | — |
+| `include_in_signals` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `include_in_signals` | `boolean \| null` | No | — |
+
+
+
+---
+
+## Organizations
+
+### getIntelligenceBrief
+
+`organizations.getIntelligenceBrief`
+
+Retrieve the intelligence brief for an organization. Calling may start generation. A completed brief costs 50 credits. A 202 response is free and includes retryAfterSeconds when the Retry-After header is present.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumble.api.organizations.getIntelligenceBrief({ organization_id: 1726684 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  credits_used?: number | null,
+  credits_remaining?: number | null,
+  organization_id?: number | null,
+  organization_slug?: string | null,
+  title?: string | null,
+  body?: string | null,
+  sumble_url?: string | null
+} | {
+  status?: string | null,
+  organization_id?: number | null,
+  organization_slug?: string | null,
+  message?: string | null,
+  retryAfterSeconds?: number | null
+} | {
+  status?: string | null,
+  organization_id?: number | null,
+  organization_slug?: string | null,
+  message?: string | null,
+  retryAfterSeconds?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getTechStack
+
+`organizations.getTechStack`
+
+Get organization tech stack. Costs 1 credit per confirmed technology returned. Empty results are free.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.organizations.getTechStack({ organization_id: 1726684 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `custom_technology_categories` | `string[] \| null` | No | Custom category slugs to add to the tech stack, such as custom:cloud. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `organization_id` | `number \| null` | No | — |
+| `organization_slug` | `string \| null` | No | — |
+| `business_functions` | `object[] \| null` | No | The confirmed-used tech stack. Empty when `file` is present because the file contains these rows. |
+
+<AccordionGroup>
+<Accordion title="business_functions full type">
+
+```text
+{
+  business_function?: string | null,
+  categories?: {
+    category_slug?: string | null,
+    category_name?: string | null,
+    category_name_full?: string | null,
+    is_custom?: boolean | null,
+    technologies?: {
+      name?: string | null,
+      slug?: string | null,
+      job_post_used_count?: number | null,
+      domain?: string | null | null
+    }[] | null,
+    evidence?: {
+      name?: string | null,
+      job_post_used_count?: number | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listSignals
+
+`organizations.listSignals`
+
+Get organization signals. Costs 1 credit per signal returned. Empty results are free.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.organizations.listSignals({ organization_id: 1726684 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `technology_slugs` | `string[] \| null` | No | Technology slugs to filter signals by. Repeat this query parameter to filter by multiple technologies. Use POST /technologies/lookup to resolve technology names, slugs, or aliases to canonical slugs; use POST /technologies/find to search for matching technologies. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `signals` | `object[] \| null` | No | Organization signals. Empty when `file` is present because the file contains these rows. |
+
+<AccordionGroup>
+<Accordion title="signals full type">
+
+```text
+{
+  signal_id?: number | null | null,
+  title?: string | null,
+  subtitle?: string | null | null,
+  explanation?: string | null | null,
+  sales_angle?: string | null | null,
+  date?: string | null,
+  sumble_url?: string | null | null,
+  display_type?: string | null,
+  type?: string | null | null,
+  matched_technologies?: {
+    name?: string | null,
+    slug?: string | null,
+    label?: string | null | null
+  }[] | null | null,
+  organization_name?: string | null | null,
+  organization_id?: number | null | null,
+  job_post_id?: number | null | null,
+  person_id?: number | null | null,
+  person_sumble_url?: string | null | null,
+  linkedin_url?: string | null | null,
+  location?: string | null | null,
+  job_function?: string | null | null,
+  priority?: string | null | null,
+  signal_config_id?: number | null | null,
+  signal_config_name?: string | null | null,
+  suggested_contacts?: {
+    people?: {
+      person_id?: number | null | null,
+      name?: string | null | null,
+      title?: string | null | null,
+      sumble_url?: string | null | null,
+      linkedin_url?: string | null | null,
+      score?: number | null | null
+    }[] | null,
+    sumble_url?: string | null | null
+  } | null | null,
+  account_status?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### query
+
+`organizations.query`
+
+Unified organizations endpoint. At most 50 organizations per request. Each match costs 1 credit plus 1 per paid attribute and up to 50 requested entity metrics. The conservative maximum is 6,250 credits per call. Unmatched entries are free.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.organizations.query({
+	organizations: [{ url: 'https://www.vanta.com' }],
+	select: {
+		attributes: ['name', 'url'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizations` | `object[] \| null` | No | List of organizations to resolve and enrich. Mutually exclusive with `filter`. |
+| `filter` | `object \| null` | No | Advanced query selecting the organizations to return. Mutually exclusive with `organizations`. |
+| `include_closed` | `boolean` | No | Filter mode only: include organizations marked permanently closed (`status` = 'closed') in the results — they are excluded by default. Request the `status` / `status_reason` attributes to identify which results are closed. Not valid with `organizations` (direct lookups always resolve closed organizations). |
+| `select` | `object` | Yes | — |
+| `limit` | `number` | No | Maximum number of results to return. |
+| `offset` | `number` | No | Number of results to skip. |
+| `order_by_column` | `industry \| employee_count \| employee_count_int \| first_activity_time \| last_activity_time \| jobs_count \| teams_count \| people_count \| jobs_count_growth_6mo \| cloud_spend_estimate_millions_usd \| ai_token_spend_usd \| account_score \| people_concentration \| people_count_growth_1y \| job_post_concentration \| null` | No | Column to order by (filter mode only). Parameterized sorts (this endpoint only): `people_concentration` and `people_count_growth_1y` sort by the named job function's people metrics — the all-time fraction of the org's tracked people in it, and its current YoY people growth % (latest month vs. one year earlier; orgs without growth data sort last) respectively — and require `order_by_job_function`. `job_post_concentration` sorts by the all-time fraction of the org's job posts matching `order_by_advanced_query`, which it requires. `source_data_url` is omitted for all three, since the listing page cannot reproduce their ordering. |
+| `order_by_direction` | `ASC \| DESC \| null` | No | Direction to order by (filter mode only). |
+| `order_by_job_function` | `string \| null` | No | Job function whose people metrics drive the sort. Required with (and only valid with) `order_by_column="people_concentration"` or `order_by_column="people_count_growth_1y"`. |
+| `order_by_advanced_query` | `string \| null` | No | Advanced query whose matching job posts form the sort numerator. Required with (and only valid with) `order_by_column="job_post_concentration"`. Allowed fields: technology, technology_category, job_function, project, job_level, country. Both the matching and total job counts are all-time. |
+| `match_source` | `any \| job_post` | No | Filter mode only. Which evidence an organization may match the `filter` on. `any` (default) matches on either job posts or its employees' LinkedIn/Coresignal profiles: the skills they list, and where they are based. `job_post` restricts matches to job-post evidence only, so an org that matches solely through its employees is excluded, such as one whose employees list the technology but whose job posts never mention it, or one with staff in the `country` location but no job posts there. Applies to all job-side filters (technology, job function, `country`, etc.). |
+
+<AccordionGroup>
+<Accordion title="organizations full type">
+
+```text
+{
+  name?: string | null,
+  url?: string | null,
+  location?: string | null,
+  id?: number | null,
+  slug?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  query: string
+} | null
+```
+</Accordion>
+
+<Accordion title="select full type">
+
+```text
+{
+  attributes?: (id | slug | name | url | employee_count | industry | jobs_count | teams_count | jobs_count_rollup | jobs_count_no_rollup | teams_count_rollup | teams_count_no_rollup | people_count_rollup | people_count_no_rollup | headquarters_country | sumble_score | sumble_fit | sumble_url | linkedin_url | parent_id | subsidiary_ids | tags | status | status_reason | account_status | funding_total_raised | funding_valuation | funding_last_round_raised | funding_last_round_type | funding_last_round_date | funding_last_round_investors | revenue | revenue_currency | revenue_usd | revenue_usd_rate_year | revenue_usd_rate_source | revenue_basis | revenue_as_of | revenue_status | revenue_source | revenue_sources | revenue_note | revenue_is_floor | revenue_annual_is_floor | revenue_annual | revenue_annual_status | revenue_fiscal_year | revenue_fiscal_year_end | revenue_quarter | revenue_quarter_status | revenue_quarter_fiscal_year | revenue_quarter_fiscal_period | revenue_quarter_end | revenue_growth_yoy | revenue_annual_source | revenue_quarter_source | revenue_growth_sources | revenue_attribution | revenue_acquired_by_id | revenue_acquired_by_name | revenue_acquired_on | revenue_estimate_usd | revenue_estimate_basis | revenue_estimate_basis_note | revenue_estimate_low | revenue_estimate_high | revenue_estimate_as_of | revenue_estimate_source | revenue_estimate_source_url | total_employees_status | total_employees_basis | total_employees_source | total_employees_source_url | total_employees_as_of)[],
+  entities?: {
+    type: job_function | technology | project | advanced_query | technology_category,
+    term: string,
+    metrics: string[],
+    granularity?: aggregate | null,
+    since?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `organizations` | `object[] \| null` | No | Organizations returned by the request. Empty when `file_name` was provided; download the rows from `file` instead. |
+| `matched_count` | `number \| null \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `source_data_url` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organizations full type">
+
+```text
+{
+  input?: {
+    name?: string | null | null,
+    url?: string | null | null,
+    location?: string | null | null,
+    id?: number | null | null,
+    slug?: string | null | null
+  } | null | null,
+  attributes?: {
+    id?: number | null | null,
+    slug?: string | null | null,
+    name?: string | null | null,
+    url?: string | null | null,
+    employee_count?: number | null | null,
+    industry?: string | null | null,
+    jobs_count?: number | null | null,
+    teams_count?: number | null | null,
+    jobs_count_rollup?: number | null | null,
+    jobs_count_no_rollup?: number | null | null,
+    teams_count_rollup?: number | null | null,
+    teams_count_no_rollup?: number | null | null,
+    people_count_rollup?: number | null | null,
+    people_count_no_rollup?: number | null | null,
+    headquarters_country?: string | null | null,
+    sumble_score?: number | null | null,
+    sumble_fit?: string | null | null,
+    sumble_url?: string | null | null,
+    linkedin_url?: string | null | null,
+    parent_id?: number | null | null,
+    subsidiary_ids?: number[] | null | null,
+    tags?: string[] | null | null,
+    status?: string | null | null,
+    status_reason?: string | null | null,
+    account_status?: string | null | null,
+    funding_total_raised?: number | null | null,
+    funding_valuation?: number | null | null,
+    funding_last_round_raised?: number | null | null,
+    funding_last_round_type?: string | null | null,
+    funding_last_round_date?: string | null | null,
+    funding_last_round_investors?: string[] | null | null,
+    revenue?: number | null | null,
+    revenue_currency?: string | null | null,
+    revenue_usd?: number | null | null,
+    revenue_usd_rate_year?: number | null | null,
+    revenue_usd_rate_source?: string | null | null,
+    revenue_basis?: string | null | null,
+    revenue_as_of?: string | null | null,
+    revenue_status?: string | null | null,
+    revenue_source?: string | null | null,
+    revenue_sources?: {
+      role?: string | null | null,
+      period_type?: string | null | null,
+      fiscal_year?: number | null | null,
+      fiscal_period?: string | null | null,
+      period_start?: string | null | null,
+      period_end?: string | null | null,
+      revenue?: number | null | null,
+      document_type?: string | null | null,
+      filed_on?: string | null | null,
+      url?: string | null | null,
+      quote?: string | null | null,
+      stated_growth?: number | null | null
+    }[] | null | null,
+    revenue_note?: string | null | null,
+    revenue_is_floor?: boolean | null | null,
+    revenue_annual_is_floor?: boolean | null | null,
+    revenue_annual?: number | null | null,
+    revenue_annual_status?: string | null | null,
+    revenue_fiscal_year?: number | null | null,
+    revenue_fiscal_year_end?: string | null | null,
+    revenue_quarter?: number | null | null,
+    revenue_quarter_status?: string | null | null,
+    revenue_quarter_fiscal_year?: number | null | null,
+    revenue_quarter_fiscal_period?: string | null | null,
+    revenue_quarter_end?: string | null | null,
+    revenue_growth_yoy?: number | null | null,
+    revenue_annual_source?: {
+      role?: string | null | null,
+      period_type?: string | null | null,
+      fiscal_year?: number | null | null,
+      fiscal_period?: string | null | null,
+      period_start?: string | null | null,
+      period_end?: string | null | null,
+      revenue?: number | null | null,
+      document_type?: string | null | null,
+      filed_on?: string | null | null,
+      url?: string | null | null,
+      quote?: string | null | null,
+      stated_growth?: number | null | null
+    } | null | null,
+    revenue_quarter_source?: {
+      role?: string | null | null,
+      period_type?: string | null | null,
+      fiscal_year?: number | null | null,
+      fiscal_period?: string | null | null,
+      period_start?: string | null | null,
+      period_end?: string | null | null,
+      revenue?: number | null | null,
+      document_type?: string | null | null,
+      filed_on?: string | null | null,
+      url?: string | null | null,
+      quote?: string | null | null,
+      stated_growth?: number | null | null
+    } | null | null,
+    revenue_growth_sources?: {
+      role?: string | null | null,
+      period_type?: string | null | null,
+      fiscal_year?: number | null | null,
+      fiscal_period?: string | null | null,
+      period_start?: string | null | null,
+      period_end?: string | null | null,
+      revenue?: number | null | null,
+      document_type?: string | null | null,
+      filed_on?: string | null | null,
+      url?: string | null | null,
+      quote?: string | null | null,
+      stated_growth?: number | null | null
+    }[] | null | null,
+    revenue_attribution?: string | null | null,
+    revenue_acquired_by_id?: number | null | null,
+    revenue_acquired_by_name?: string | null | null,
+    revenue_acquired_on?: string | null | null,
+    revenue_estimate_usd?: number | null | null,
+    revenue_estimate_basis?: string | null | null,
+    revenue_estimate_basis_note?: string | null | null,
+    revenue_estimate_low?: number | null | null,
+    revenue_estimate_high?: number | null | null,
+    revenue_estimate_as_of?: string | null | null,
+    revenue_estimate_source?: string | null | null,
+    revenue_estimate_source_url?: string | null | null,
+    total_employees?: number | null | null,
+    total_employees_status?: string | null | null,
+    total_employees_basis?: string | null | null,
+    total_employees_source?: string | null | null,
+    total_employees_source_url?: string | null | null,
+    total_employees_as_of?: string | null | null,
+    cloud_spend_estimate_millions_usd?: number | null | null,
+    ai_token_spend_usd?: number | null | null
+  } | null | null,
+  entities?: {
+    type?: string | null,
+    term?: string | null,
+    job_post_count?: number | null | null,
+    job_post_count_url?: string | null | null,
+    job_post_used_count?: number | null | null,
+    team_count?: number | null | null,
+    team_count_url?: string | null | null,
+    people_count?: number | null | null,
+    people_count_url?: string | null | null,
+    job_post_concentration?: number | null | null,
+    people_concentration?: number | null | null,
+    people_count_growth_1y?: number | null | null,
+    people_count_growth_1y_url?: string | null | null,
+    job_post_count_growth_1y?: number | null | null,
+    job_post_count_growth_1y_url?: string | null | null,
+    job_post_count_no_rollup?: number | null | null,
+    team_count_no_rollup?: number | null | null,
+    people_count_no_rollup?: number | null | null,
+    granularity?: string | null | null,
+    components?: {
+      type?: string | null,
+      term?: string | null,
+      job_post_count?: number | null | null,
+      job_post_count_url?: string | null | null,
+      job_post_used_count?: number | null | null,
+      team_count?: number | null | null,
+      team_count_url?: string | null | null,
+      people_count?: number | null | null,
+      people_count_url?: string | null | null,
+      job_post_concentration?: number | null | null,
+      people_concentration?: number | null | null,
+      people_count_growth_1y?: number | null | null,
+      people_count_growth_1y_url?: string | null | null,
+      job_post_count_growth_1y?: number | null | null,
+      job_post_count_growth_1y_url?: string | null | null,
+      job_post_count_no_rollup?: number | null | null,
+      team_count_no_rollup?: number | null | null,
+      people_count_no_rollup?: number | null | null,
+      granularity?: string | null | null,
+      components?: (recursive)[] | null | null
+    }[] | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## People
+
+### enrich
+
+`people.enrich`
+
+Match people by ID, profile, or email, or start a filtered search. Starts a job or polls one with request_id alone. At most 25 people across all pages. A match costs 1 credit plus 1 per paid attribute, up to 20 for an email identifier and up to 90 for first contact reveals. The conservative maximum is 3,150 credits per job, charged once on the first successful poll. Failed jobs and unmatched inputs are free.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumble.api.people.enrich({
+	filter: {
+		organization_ids: [1726684],
+	},
+	select: {
+		attributes: ['name', 'job_title'],
+	},
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people` | `object[] \| null` | No | List of people to resolve and enrich. One result row per entry, in input order. Mutually exclusive with `filter`. |
+| `filter` | `object \| null` | No | Organization scope and an advanced `query` or plain-language `search` to select people. Scope is optional with `search`. Mutually exclusive with `people`. |
+| `select` | `object` | No | — |
+| `limit` | `number` | No | Maximum number of people to return (filter mode only; ignored when `people` is provided). |
+| `offset` | `number` | No | Number of results to skip (filter mode only; ignored when `people` is provided). |
+| `requested_total` | `number \| null` | No | Maximum people for the whole search, across pages. Only available with `filter.search`; defaults to `limit`. Set this before the first page and keep it unchanged when paging with `limit` and `offset`. |
+| `order_by_column` | `person_score \| start_date \| job_level \| null` | No | Column to order by (filter mode only): `start_date` (current role start), `job_level` (seniority rank), or `person_score`. `person_score` sorts people by how well they match your ideal customer profile (ICP) and includes — and charges for — the `person_score` attribute on every row; it requires the filter to resolve to exactly one organization and an ICP configured for your account, and only supports descending order. With `filter.search`, the sort covers the search's results up to `requested_total`. Default: Sumble's standard people ordering, or relevance with `filter.search`. |
+| `order_by_direction` | `ASC \| DESC \| null` | No | Sort direction; DESC when omitted. |
+| `request_id` | `string \| null` | No | (v8 only) Id of a previously started async request (returned by the kickoff call). Provide this alone to poll for the status and result. |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+{
+  person_id?: number | null,
+  linkedin_url?: string | null,
+  name?: string | null,
+  company_name?: string | null,
+  company_domain?: string | null,
+  job_title?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  organization_ids?: number[] | null,
+  organization_list_id?: number | null,
+  query?: {
+    query: string
+  } | null,
+  search?: string | null,
+  include_past_employers?: boolean,
+  locations?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="select full type">
+
+```text
+{
+  attributes?: (name | email | phone | linkedin_url | job_title | job_function | job_level | location | country | current_employer | technologies | experience | summary | person_score | confidence)[] | all
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `request_id` | `string \| null \| null` | No | (v8 only) Id of the async request. Poll POST /people with this id to retrieve the status and result. |
+| `status` | `string \| null \| null` | No | (v8 only) Request status: pending, running, succeeded, or failed. Null on the synchronous (&lt;= v7) endpoint. |
+| `error` | `object \| null` | No | (v8 only) Why the request failed. Set only when status is failed. |
+| `people` | `object[] \| null` | No | People returned by the request. Empty when `file_name` was provided; download the rows from `file` instead. |
+| `matched_count` | `number \| null \| null` | No | List mode only: how many input entries resolved to a Sumble person. |
+| `total` | `number \| null \| null` | No | — |
+| `source_data_url` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  retry_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="people full type">
+
+```text
+{
+  input?: {
+    person_id?: number | null | null,
+    linkedin_url?: string | null | null,
+    name?: string | null | null,
+    company_name?: string | null | null,
+    company_domain?: string | null | null,
+    job_title?: string | null | null,
+    email?: string | null | null
+  } | null | null,
+  person_id?: number | null | null,
+  sumble_url?: string | null | null,
+  attributes?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    linkedin_url?: string | null | null,
+    job_title?: string | null | null,
+    job_function?: string | null | null,
+    job_level?: string | null | null,
+    location?: string | null | null,
+    country?: string | null | null,
+    current_employer?: {
+      organization_id?: number | null,
+      name?: string | null | null,
+      slug?: string | null | null,
+      start_date?: string | null | null,
+      sumble_url?: string | null | null
+    } | null | null,
+    technologies?: {
+      name?: string | null,
+      slug?: string | null
+    }[] | null | null,
+    experience?: {
+      title?: string | null | null,
+      start_date?: string | null | null,
+      end_date?: string | null | null,
+      duration?: string | null | null,
+      location?: string | null | null,
+      description?: string | null | null,
+      employer?: {
+        organization_id?: number | null | null,
+        name?: string | null | null,
+        slug?: string | null | null,
+        linkedin_url?: string | null | null,
+        sumble_url?: string | null | null
+      } | null
+    }[] | null | null,
+    summary?: string | null | null,
+    person_score?: {
+      value?: number | null,
+      skill_contribution?: number | null,
+      job_function_contribution?: number | null,
+      seniority_contribution?: number | null,
+      matched_features?: {
+        name?: string | null,
+        slug?: string | null,
+        match_type?: string | null,
+        contribution?: number | null
+      }[] | null
+    } | null | null
+  } | null | null,
+  related_people?: {
+    managers?: {
+      person_id?: number | null,
+      sumble_url?: string | null,
+      confidence?: {
+        score?: number | null,
+        technology_contribution?: number | null,
+        job_function_contribution?: number | null,
+        team_contribution?: number | null,
+        location_contribution?: number | null,
+        title_similarity_contribution?: number | null,
+        matched_features?: {
+          match_type?: string | null,
+          name?: string | null,
+          slug?: string | null | null,
+          contribution?: number | null
+        }[] | null
+      } | null | null,
+      attributes?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        phone?: string | null | null,
+        linkedin_url?: string | null | null,
+        job_title?: string | null | null,
+        job_function?: string | null | null,
+        job_level?: string | null | null,
+        location?: string | null | null,
+        country?: string | null | null,
+        current_employer?: {
+          organization_id?: number | null,
+          name?: string | null | null,
+          slug?: string | null | null,
+          start_date?: string | null | null,
+          sumble_url?: string | null | null
+        } | null | null,
+        technologies?: {
+          name?: string | null,
+          slug?: string | null
+        }[] | null | null,
+        experience?: {
+          title?: string | null | null,
+          start_date?: string | null | null,
+          end_date?: string | null | null,
+          duration?: string | null | null,
+          location?: string | null | null,
+          description?: string | null | null,
+          employer?: {
+            organization_id?: number | null | null,
+            name?: string | null | null,
+            slug?: string | null | null,
+            linkedin_url?: string | null | null,
+            sumble_url?: string | null | null
+          } | null
+        }[] | null | null,
+        summary?: string | null | null,
+        person_score?: {
+          value?: number | null,
+          skill_contribution?: number | null,
+          job_function_contribution?: number | null,
+          seniority_contribution?: number | null,
+          matched_features?: {
+            name?: string | null,
+            slug?: string | null,
+            match_type?: string | null,
+            contribution?: number | null
+          }[] | null
+        } | null | null
+      } | null | null
+    }[] | null | null,
+    direct_reports?: {
+      person_id?: number | null,
+      sumble_url?: string | null,
+      confidence?: {
+        score?: number | null,
+        technology_contribution?: number | null,
+        job_function_contribution?: number | null,
+        team_contribution?: number | null,
+        location_contribution?: number | null,
+        title_similarity_contribution?: number | null,
+        matched_features?: {
+          match_type?: string | null,
+          name?: string | null,
+          slug?: string | null | null,
+          contribution?: number | null
+        }[] | null
+      } | null | null,
+      attributes?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        phone?: string | null | null,
+        linkedin_url?: string | null | null,
+        job_title?: string | null | null,
+        job_function?: string | null | null,
+        job_level?: string | null | null,
+        location?: string | null | null,
+        country?: string | null | null,
+        current_employer?: {
+          organization_id?: number | null,
+          name?: string | null | null,
+          slug?: string | null | null,
+          start_date?: string | null | null,
+          sumble_url?: string | null | null
+        } | null | null,
+        technologies?: {
+          name?: string | null,
+          slug?: string | null
+        }[] | null | null,
+        experience?: {
+          title?: string | null | null,
+          start_date?: string | null | null,
+          end_date?: string | null | null,
+          duration?: string | null | null,
+          location?: string | null | null,
+          description?: string | null | null,
+          employer?: {
+            organization_id?: number | null | null,
+            name?: string | null | null,
+            slug?: string | null | null,
+            linkedin_url?: string | null | null,
+            sumble_url?: string | null | null
+          } | null
+        }[] | null | null,
+        summary?: string | null | null,
+        person_score?: {
+          value?: number | null,
+          skill_contribution?: number | null,
+          job_function_contribution?: number | null,
+          seniority_contribution?: number | null,
+          matched_features?: {
+            name?: string | null,
+            slug?: string | null,
+            match_type?: string | null,
+            contribution?: number | null
+          }[] | null
+        } | null | null
+      } | null | null
+    }[] | null | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Projects
+
+### lookup
+
+`projects.lookup`
+
+Look up projects by name. One credit per 100 matched projects. At most 100 lookups per call.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.projects.lookup({
+	projects: ['cloud migration', 'generative_ai'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projects` | `string[]` | Yes | List of project names or slugs to look up |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `matched_count` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | One match per input project. When `file` is present, the file contains these rows instead of including them inline. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  input?: string | null,
+  project?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Signals
+
+### getConfigHealth
+
+`signals.getConfigHealth`
+
+Return delivery and engagement metrics for every signal config visible to your account. Metrics cover your own deliveries, except when you are a customer admin whose readable configs are the customer's shared configs, in which case they are aggregated across that customer. Read-only and free.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.signals.getConfigHealth({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `weeks` | `number` | No | Number of weeks of delivery and engagement history to include. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `weeks` | `number \| null` | No | Number of weeks included in each config's delivery history. |
+| `audience` | `string \| null` | No | 'self' means metrics cover only signals delivered to you. 'customer' means they are aggregated across your customer's users. |
+| `signal_configs` | `object[] \| null` | No | Health metrics for each signal config visible to the audience. |
+| `message` | `string \| null \| null` | No | Explains when no signal configs are visible. Otherwise the REST API omits this field and MCP returns it as null. |
+
+<AccordionGroup>
+<Accordion title="signal_configs full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null | null,
+  slug?: string | null,
+  type?: string | null | null,
+  priority?: string | null | null,
+  scope?: string | null,
+  sort_order?: number | null | null,
+  sumble_url?: string | null | null,
+  delivered?: number | null,
+  clicked?: number | null,
+  positive?: number | null,
+  not_relevant?: number | null,
+  not_my_account?: number | null,
+  recipients?: number | null,
+  click_rate?: number | null | null,
+  positive_rate?: number | null | null,
+  not_relevant_rate?: number | null | null,
+  share_of_feed?: number | null | null,
+  weekly_delivered?: number[] | null,
+  zero_signal_weeks?: number | null,
+  not_relevant_reasons?: {
+    reason?: string | null,
+    count?: number | null,
+    top_values?: {
+      value?: string | null,
+      count?: number | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listConfigs
+
+`signals.listConfigs`
+
+List the signal configs that decide which signals you receive -- their names, types, priorities, lookback windows, and filters, plus how many signals each has produced in the last 7 days and a link to its settings page. Read-only, and scoped exactly as the web app's signal settings page is: your own configs, your Sumble Enterprise account's shared configs, or your email domain's shared configs, whichever apply to you. Normal listings exclude deleted configs; an explicit ID lookup can return an authorized deleted config without a settings link. Free -- does not consume credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.signals.listConfigs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  signal_config_ids?: number[] | null,
+  types?: (project | org_technology_first_mentions | team_technology_first_mentions | job_function_recent_hires | job_function_any_mentions | job_keyword_any_mentions | technology_any_mentions | technology_trends | technology_recent_hires | job_function_trends | champion_alert | funding_event | mna_event)[] | null,
+  priorities?: (high | medium | low)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signal_configs` | `object[] \| null` | No | Matching signal configs. Empty when `file` is present because the file contains these rows. |
+| `message` | `string \| null \| null` | No | Explains when the account has no signal configs or a requested `signal_config_ids` value is not visible. Otherwise the REST API omits this field and MCP returns it as null. |
+
+<AccordionGroup>
+<Accordion title="signal_configs full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null | null,
+  slug?: string | null,
+  type?: string | null | null,
+  priority?: string | null | null,
+  scope?: string | null,
+  sumble_url?: string | null | null,
+  deleted?: boolean | null,
+  sort_order?: number | null | null,
+  days?: number | null | null,
+  job_level?: string | null | null,
+  sales_play?: string | null | null,
+  increasing?: boolean | null | null,
+  filter_by?: string | null | null,
+  people_filter?: string | null | null,
+  advanced_query?: {
+    operator?: string | null,
+    children?: {
+      operator?: string | null,
+      children?: (recursive)[] | null | null,
+      field?: string | null | null,
+      value?: string | number | string | null | null,
+      values?: string[] | number[] | string[] | (string | number | string)[] | null | null
+    }[] | null | null,
+    field?: string | null | null,
+    value?: string | number | string | null | null,
+    values?: string[] | number[] | string[] | (string | number | string)[] | null | null
+  } | null | null,
+  signal_count_7d?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`signals.search`
+
+Signals are sales-relevant events such as champion job changes, recent hires and promotions, technology and product mentions, projects and initiatives, and technology and job-function trends. Job-post signals (technology and product mentions, projects, and first mentions) also include `suggested_contacts`: the top few people to consider reaching out to at the account, plus a link to view all of them. Each signal also carries `account_status`: the CRM relationship between the signal's organization and the calling account ('customer', 'prospect', or 'not_in_crm'). Only populated when the calling account has a linked CRM seat (Salesforce or HubSpot). Results are paginated with `limit` (default and maximum 100) and `offset` (default 0, maximum 10,000). Costs 1 credit per returned signal, up to 50 per call. Empty results are free.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.signals.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `limit` | `number` | No | Maximum number of signals to return. |
+| `offset` | `number` | No | Number of signals to skip. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  organization_ids?: number[] | null,
+  person_ids?: number[] | null,
+  signal_ids?: number[] | null,
+  technology_slugs?: string[] | null,
+  job_functions?: string[] | null,
+  priorities?: (high | medium | low)[] | null,
+  account_list_ids?: number[] | null,
+  signal_config_ids?: number[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `signals` | `object[] \| null` | No | Matching signals. Empty when `file` is present because the file contains these rows. |
+
+<AccordionGroup>
+<Accordion title="signals full type">
+
+```text
+{
+  signal_id?: number | null | null,
+  title?: string | null,
+  subtitle?: string | null | null,
+  explanation?: string | null | null,
+  sales_angle?: string | null | null,
+  date?: string | null,
+  sumble_url?: string | null | null,
+  display_type?: string | null,
+  type?: string | null | null,
+  matched_technologies?: {
+    name?: string | null,
+    slug?: string | null,
+    label?: string | null | null
+  }[] | null | null,
+  organization_name?: string | null | null,
+  organization_id?: number | null | null,
+  job_post_id?: number | null | null,
+  person_id?: number | null | null,
+  person_sumble_url?: string | null | null,
+  linkedin_url?: string | null | null,
+  location?: string | null | null,
+  job_function?: string | null | null,
+  priority?: string | null | null,
+  signal_config_id?: number | null | null,
+  signal_config_name?: string | null | null,
+  suggested_contacts?: {
+    people?: {
+      person_id?: number | null | null,
+      name?: string | null | null,
+      title?: string | null | null,
+      sumble_url?: string | null | null,
+      linkedin_url?: string | null | null,
+      score?: number | null | null
+    }[] | null,
+    sumble_url?: string | null | null
+  } | null | null,
+  account_status?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### searchPriority
+
+`signals.searchPriority`
+
+Priority signals are AI-generated digest items summarizing the most important signals in a user's account feed. They optionally can be searched by signal, organization, person, or job post IDs attached to their source signals. Returns the most recent priority signals based on the specified filters, or omit filters to simply return the latest. Results are paginated with `limit` (default 20, maximum 100) and `offset` (default 0, maximum 10,000). Costs 1 credit per returned signal, up to 50 per call. Empty results are free.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.signals.searchPriority({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `limit` | `number` | No | Maximum number of priority signals to return. |
+| `offset` | `number` | No | Number of priority signals to skip. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  organization_ids?: number[] | null,
+  person_ids?: number[] | null,
+  signal_ids?: number[] | null,
+  job_post_ids?: number[] | null,
+  is_relevant?: boolean | null,
+  has_feedback?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `priority_signals` | `object[] \| null` | No | Matching priority signals. Empty when `file` is present because the file contains these rows. |
+
+<AccordionGroup>
+<Accordion title="priority_signals full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null,
+  headline?: string | null,
+  content?: string | null,
+  date?: string | null,
+  signal_ids?: number[] | null,
+  organization_ids?: number[] | null,
+  person_ids?: number[] | null,
+  job_post_ids?: number[] | null,
+  is_relevant?: boolean | null | null,
+  feedback?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setFeedback
+
+`signals.setFeedback`
+
+Record why a priority signal (identified by its `id` from Search Priority Signals) was or wasn't relevant, in your own words. Replaces any earlier feedback; pass `feedback: null` to clear it. Sumble uses this feedback when it writes your future priority signals. Free -- does not consume credits.
+
+**Risk:** `write`
+
+```ts
+await corsair.sumble.api.signals.setFeedback({ item_id: 14, feedback: 'Already a customer, so expansion signals matter more than new hiring.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+| `feedback` | `string \| null` | Yes | Why this priority signal was or wasn't relevant, in your own words. Replaces any earlier feedback. Pass null or an empty string to clear it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `feedback` | `string \| null \| null` | No | — |
+
+
+
+---
+
+### setRelevance
+
+`signals.setRelevance`
+
+Mark a priority signal (identified by its `id` from Search Priority Signals) as relevant or not relevant, or clear previously-set feedback by passing `is_relevant: null`. Mirrors the relevant / not relevant feedback available in the web app. Free -- does not consume credits.
+
+**Risk:** `write`
+
+```ts
+await corsair.sumble.api.signals.setRelevance({ item_id: 14, is_relevant: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `number` | Yes | — |
+| `is_relevant` | `boolean \| null` | Yes | Whether this priority signal is relevant (true) or not relevant (false). Pass null to clear previously-set feedback. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `is_relevant` | `boolean \| null \| null` | No | — |
+
+
+
+---
+
+## Support
+
+### reportDataQuality
+
+`support.reportDataQuality`
+
+Report a data quality issue. Routed to the data team for triage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumble.api.support.reportDataQuality({ url: 'https://sumble.com/orgs/vanta', message: 'The company name on this page is outdated.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `page_title` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### submitRequest
+
+`support.submitRequest`
+
+Submit a general support request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumble.api.support.submitRequest({ message: 'Where can I review my API credit usage?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+| `url` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## Teams
+
+### query
+
+`teams.query`
+
+Unified teams endpoint. At most 50 teams per call. Each match costs 1 credit plus 1 per paid attribute, up to 10 related people and up to 10 job posts. The conservative maximum is 1,500 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.teams.query({
+	filter: {
+		organization_ids: [1726684],
+	},
+	select: {
+		attributes: ['jobs_count'],
+	},
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teams` | `number[] \| null` | No | List of Sumble team ids to retrieve and enrich. One result row per entry, in input order. Mutually exclusive with `filter`. |
+| `filter` | `object \| null` | No | Query selecting the teams to return. Mutually exclusive with `teams`. |
+| `select` | `object` | Yes | — |
+| `limit` | `number` | No | Maximum number of teams to return (filter mode only; ignored when `teams` is provided). |
+| `offset` | `number` | No | Number of results to skip (filter mode only; ignored when `teams` is provided). |
+| `order_by_column` | `jobs_count \| first_activity \| last_activity \| score \| null` | No | Column to order by (filter mode only): `jobs_count`, `first_activity` or `last_activity`. Default: jobs_count. |
+| `order_by_direction` | `ASC \| DESC \| null` | No | Sort direction; DESC when omitted. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  organization_ids: number[],
+  query?: {
+    query: string
+  } | null,
+  since?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="select full type">
+
+```text
+{
+  attributes?: (organization | breadcrumbs | jobs_count | technology_list | job_function_list | location_list | first_activity | last_activity | score)[] | all,
+  related_people?: {
+    attributes?: (name | email | phone | linkedin_url | job_title | job_function | job_level | location | country | current_employer | technologies | experience | summary | person_score | confidence)[] | all,
+    max_per_team?: number
+  } | null,
+  job_posts?: {
+    components?: (job_details | technologies | job_functions | job_level)[] | all,
+    max_per_team?: number,
+    since?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `matched_count` | `number \| null \| null` | No | List mode only: how many input ids matched a Sumble team. |
+| `total` | `number \| null` | No | — |
+| `source_data_url` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="teams full type">
+
+```text
+{
+  input?: number | null | null,
+  team_id?: number | null | null,
+  name?: string | null | null,
+  sumble_url?: string | null | null,
+  attributes?: {
+    organization?: {
+      organization_id?: number | null,
+      name?: string | null | null,
+      sumble_url?: string | null | null
+    } | null | null,
+    breadcrumbs?: {
+      team_id?: number | null | null,
+      name?: string | null,
+      slug?: string | null | null,
+      sumble_url?: string | null | null
+    }[] | null | null,
+    jobs_count?: number | null | null,
+    technology_list?: {
+      name?: string | null,
+      slug?: string | null,
+      used?: boolean | null,
+      jobs_count?: number | null | null
+    }[] | null | null,
+    job_function_list?: {
+      name?: string | null,
+      slug?: string | null,
+      jobs_count?: number | null | null
+    }[] | null | null,
+    location_list?: {
+      name?: string | null,
+      jobs_count?: number | null | null
+    }[] | null | null,
+    first_activity?: string | null | null,
+    last_activity?: string | null | null,
+    score?: {
+      value?: number | null,
+      fit?: string | null | null,
+      components?: {
+        name?: string | null | null,
+        slug?: string | null | null,
+        match_type?: string | null,
+        contribution?: number | null
+      }[] | null
+    } | null | null
+  } | null | null,
+  related_people?: {
+    person_id?: number | null,
+    sumble_url?: string | null,
+    confidence?: {
+      score?: number | null,
+      matched_features?: {
+        match_type?: string | null,
+        name?: string | null | null,
+        slug?: string | null | null,
+        is_parent?: boolean | null,
+        score?: number | null
+      }[] | null
+    } | null | null,
+    attributes?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      phone?: string | null | null,
+      linkedin_url?: string | null | null,
+      job_title?: string | null | null,
+      job_function?: string | null | null,
+      job_level?: string | null | null,
+      location?: string | null | null,
+      country?: string | null | null,
+      current_employer?: {
+        organization_id?: number | null,
+        name?: string | null | null,
+        slug?: string | null | null,
+        start_date?: string | null | null,
+        sumble_url?: string | null | null
+      } | null | null,
+      technologies?: {
+        name?: string | null,
+        slug?: string | null
+      }[] | null | null,
+      experience?: {
+        title?: string | null | null,
+        start_date?: string | null | null,
+        end_date?: string | null | null,
+        duration?: string | null | null,
+        location?: string | null | null,
+        description?: string | null | null,
+        employer?: {
+          organization_id?: number | null | null,
+          name?: string | null | null,
+          slug?: string | null | null,
+          linkedin_url?: string | null | null,
+          sumble_url?: string | null | null
+        } | null
+      }[] | null | null,
+      summary?: string | null | null,
+      person_score?: {
+        value?: number | null,
+        skill_contribution?: number | null,
+        job_function_contribution?: number | null,
+        seniority_contribution?: number | null,
+        matched_features?: {
+          name?: string | null,
+          slug?: string | null,
+          match_type?: string | null,
+          contribution?: number | null
+        }[] | null
+      } | null | null
+    } | null | null
+  }[] | null | null,
+  job_posts?: {
+    job_id?: number | null,
+    sumble_url?: string | null | null,
+    attributes?: {
+      title?: string | null | null,
+      description?: string | null | null,
+      location?: string | null | null,
+      posted_date?: string | null | null,
+      organization?: {
+        organization_id?: number | null,
+        name?: string | null | null,
+        domain?: string | null | null,
+        sumble_url?: string | null | null
+      } | null | null,
+      technologies?: {
+        name?: string | null,
+        slug?: string | null,
+        used?: boolean | null,
+        sumble_url?: string | null | null
+      }[] | null | null,
+      teams?: {
+        team_id?: number | null,
+        name?: string | null,
+        slug?: string | null,
+        sumble_url?: string | null | null
+      }[] | null | null,
+      job_functions?: {
+        name?: string | null,
+        slug?: string | null,
+        sumble_url?: string | null | null
+      }[] | null | null,
+      job_levels?: {
+        name?: string | null
+      }[] | null | null,
+      projects?: {
+        name?: string | null,
+        slug?: string | null,
+        goal?: string | null | null,
+        sumble_url?: string | null | null
+      }[] | null | null
+    } | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Technologies
+
+### find
+
+`technologies.find`
+
+Find technologies by name. Costs one credit when there are results.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.technologies.find({ query: 's3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `technologies` | `object[] \| null` | No | Matching technologies. When `file` is present, the file contains these rows instead of including them inline. |
+| `total_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="technologies full type">
+
+```text
+{
+  slug?: string | null,
+  name?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### lookup
+
+`technologies.lookup`
+
+Look up technologies by name, slug, or alias. One credit per 100 matched technologies. At most 100 lookups per call.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.technologies.lookup({
+	technologies: ['bigquery', 'windows-azure'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `technologies` | `string[]` | Yes | List of technology names, slugs, or aliases to look up |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `matched_count` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | One match per input technology. When `file` is present, the file contains these rows instead of including them inline. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  input?: string | null,
+  technology?: {
+    id?: number | null,
+    slug?: string | null,
+    name?: string | null,
+    categories?: {
+      slug?: string | null,
+      name?: string | null,
+      name_short?: string | null
+    }[] | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### lookupCategories
+
+`technologies.lookupCategories`
+
+Look up technology categories by slug or name. One credit per 100 matched categories. At most 100 lookups per call.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumble.api.technologies.lookupCategories({
+	technology_categories: ['cloud-vendor'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `technology_categories` | `string[]` | Yes | List of technology category slugs or names to look up |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `credits_used` | `number \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | — |
+| `matched_count` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | One match per input category. When `file` is present, the file contains these rows instead of including them inline. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  input?: string | null,
+  category?: {
+    slug?: string | null,
+    name?: string | null,
+    name_short?: string | null,
+    is_custom?: boolean | null,
+    technologies?: {
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null
+    }[] | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

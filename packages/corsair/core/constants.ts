@@ -927,6 +927,7 @@ export const BaseProviders = [
 	'storyblok',
 	'studiobyai21labs',
 	'suitedash',
+	'sumble',
 	'superchat',
 	'supermemory',
 	'supersaas',
@@ -2024,6 +2025,7 @@ export const ProviderDisplayNames = {
 	storyblok: 'Storyblok',
 	studiobyai21labs: 'StudioByAI21Labs',
 	suitedash: 'SuiteDash',
+	sumble: 'Sumble',
 	superchat: 'Superchat',
 	supermemory: 'Supermemory',
 	supersaas: 'SuperSaaS',
@@ -3128,6 +3130,7 @@ export type AllProviders =
 	| 'storyblok'
 	| 'studiobyai21labs'
 	| 'suitedash'
+	| 'sumble'
 	| 'superchat'
 	| 'supermemory'
 	| 'supersaas'
