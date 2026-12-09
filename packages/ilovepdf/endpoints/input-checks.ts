@@ -434,3 +434,35 @@ export function checkIlovepdfInput(
 	if (id === 'tasks.process') checkProcessInput(input);
 	if (id === 'files.upload') checkUploadInput(input);
 }
+
+/**
+ * The aliases and file names inside a map field sent as a JSON string
+ * (`files_organize: '{"A":"x.pdf"}'`), so the error scrub sees each one, as
+ * it does for the object form, not only the whole string.
+ */
+// `unknown` because the input fields were validated by the operation's schema.
+export function jsonMapStrings(
+	id: string,
+	input: Record<string, unknown>,
+): string[] {
+	if (id !== 'tasks.process' || typeof input.tool !== 'string') return [];
+	const found: string[] = [];
+	for (const name of ILOVEPDF_PROCESS_TOOLS[input.tool]?.jsonMaps ?? []) {
+		const raw = input[name];
+		if (typeof raw !== 'string') continue;
+		// `unknown` because the string is caller JSON; checkProcessInput has
+		// refused anything but a map of strings.
+		let map: unknown;
+		try {
+			map = JSON.parse(raw);
+		} catch {
+			continue;
+		}
+		if (typeof map !== 'object' || map === null || Array.isArray(map)) continue;
+		for (const [key, value] of Object.entries(map)) {
+			found.push(key);
+			if (typeof value === 'string') found.push(value);
+		}
+	}
+	return found;
+}

@@ -5,7 +5,7 @@ import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { IlovepdfRequest } from '../client';
 import { ILOVEPDF_UPLOAD_MAX_BYTES, makeIlovepdfRequest } from '../client';
 import type { IlovepdfContext } from '../index';
-import { checkIlovepdfInput } from './input-checks';
+import { checkIlovepdfInput, jsonMapStrings } from './input-checks';
 import type { IlovepdfOperationDefinition } from './manifest';
 import {
 	customerMapKeys,
@@ -334,9 +334,13 @@ export function isUsableFile(
 
 /** Signatures of the file types a download route can document. */
 const FILE_SIGNATURES: Record<string, (bytes: Uint8Array) => boolean> = {
-	// A PDF header may follow a little junk; readers look in the first 1,024 bytes.
-	'application/pdf': (bytes) =>
-		new TextDecoder('latin1').decode(bytes.subarray(0, 1024)).includes('%PDF-'),
+	// A PDF header may follow a little junk (readers look in the first 1,024
+	// bytes), but never markup: an HTML page that mentions `%PDF-` is no PDF.
+	'application/pdf': (bytes) => {
+		const head = new TextDecoder('latin1').decode(bytes.subarray(0, 1024));
+		if (/^(?:\s|\u00ef\u00bb\u00bf)*</.test(head)) return false;
+		return head.includes('%PDF-');
+	},
 	'application/zip': (bytes) => bytes[0] === 0x50 && bytes[1] === 0x4b,
 };
 
@@ -442,7 +446,11 @@ export function createIlovepdfOperation<Id extends IlovepdfOperationId>(
 				? { responseType: 'binary' as const }
 				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
-			sensitive: customerMapKeys(operation.input, parsedInput.data),
+			sensitive: [
+				...customerMapKeys(operation.input, parsedInput.data),
+				// A map sent as a JSON string: each alias and file name in it.
+				...jsonMapStrings(id, parsedInput.data),
+			],
 			fixedValues: fixedValuesOf(operation, parsedInput.data),
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.

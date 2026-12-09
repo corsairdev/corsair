@@ -618,6 +618,35 @@ describe('tasks.process: what each tool needs', () => {
 });
 
 describe('review fixes: errors', () => {
+	it('scrubs each alias and file name of a files_organize JSON string', async () => {
+		answer(() =>
+			json(
+				{
+					error: {
+						type: 'ProcessingError',
+						message:
+							'alias contract has no file secret-contract-2026.pdf; ndaterms points to nothing',
+					},
+				},
+				400,
+			),
+		);
+		const error = await failure(
+			api.tasks.process({
+				server: SERVER,
+				task: TASK,
+				tool: 'organize',
+				files: [{ server_filename: FILE, filename: 'merged.pdf' }],
+				files_organize:
+					'{"contract":"secret-contract-2026.pdf","ndaterms":"cd29201ebe5257c95d9843.pdf"}',
+				options: 'contract:1-2,ndaterms:1',
+			}),
+		);
+		expect(error.message).toBe(
+			'iLovePDF 400: ProcessingError: alias [REDACTED] has no file [REDACTED]; [REDACTED] points to nothing',
+		);
+	});
+
 	it('scrubs a password even when it equals the tool name', async () => {
 		answer(() =>
 			json(
@@ -799,6 +828,45 @@ describe('downloads and deletes', () => {
 				token_requester: 'a8b3c2d1e0f9a8b7c6d5e4f3',
 			}),
 		).rejects.toThrow();
+	});
+
+	it('refuses an HTML page that mentions %PDF- in place of the audit PDF', async () => {
+		for (const page of [
+			'<!doctype html><p>Get a %PDF-1.7 viewer</p>',
+			'\ufeff \n<html><body>%PDF-1.7</body></html>',
+			'<?xml version="1.0"?><error>%PDF-</error>',
+		]) {
+			answer(
+				() =>
+					new Response(page, {
+						status: 200,
+						headers: { 'content-type': 'application/octet-stream' },
+					}),
+			);
+			await expect(
+				api.signatures.downloadAudit({
+					server: SERVER,
+					token_requester: 'a8b3c2d1e0f9a8b7c6d5e4f3',
+				}),
+			).rejects.toThrow(
+				'iLovePDF signatures.downloadAudit answered without a file',
+			);
+			jest.restoreAllMocks();
+		}
+		// A little junk before the header is still a PDF.
+		answer(
+			() =>
+				new Response(new TextEncoder().encode('\n\n%PDF-1.7\n%audit\n'), {
+					status: 200,
+					headers: { 'content-type': 'application/octet-stream' },
+				}),
+		);
+		await expect(
+			api.signatures.downloadAudit({
+				server: SERVER,
+				token_requester: 'a8b3c2d1e0f9a8b7c6d5e4f3',
+			}),
+		).resolves.toMatchObject({ contentType: 'application/octet-stream' });
 	});
 
 	it('refuses an empty audit body, even sent as a PDF', async () => {
