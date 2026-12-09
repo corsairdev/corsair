@@ -422,7 +422,7 @@
         "properties": {
           "q": {
             "type": "string",
-            "description": "Natural-language description of the data you want. `query` is accepted as an alias.",
+            "description": "Natural-language description of the data you want. Valyu also accepts `query`; this plugin takes `q`.",
             "x-corsair-in": "query"
           },
           "limit": {
@@ -430,7 +430,7 @@
             "minimum": 1,
             "maximum": 100,
             "default": 20,
-            "description": "Maximum number of datasets to return. Values above 100 are capped at 100.",
+            "description": "Maximum number of datasets to return. This plugin accepts 1 to 100 (Valyu caps higher values at 100).",
             "x-corsair-in": "query"
           }
         },
@@ -767,11 +767,11 @@
           },
           "brand_collection_id": {
             "type": "string",
-            "description": "Brand kit to apply to the PDF report and the deliverables. Send a kit ID from the Valyu platform, or `\"none\"` for no branding. If you don't send it, the organisation's default kit applies to the report and any deliverables, if the default kit is ready. Brand kits need the Comfortably Pro, Serious Business or Enterprise plan. See [Brand kits](/guides/deepresearch-brand-kits)."
+            "description": "Brand kit to apply to the PDF report and the deliverables. Send a kit ID from the Valyu platform, or `\"none\"` for no branding. If you don't send it, the organisation's default kit applies to the report and any deliverables, if the default kit is ready. Brand kits need the Comfortably Pro, Serious Business or Enterprise plan. See [Brand kits](https://docs.valyu.ai/guides/deepresearch-brand-kits)."
           },
           "cover_art": {
             "type": "object",
-            "description": "Cover art for this one report. It replaces the brand kit's cover art on the PDF report cover, the PDF deliverable and the title slide of a PPTX deck, and works without a kit. Send exactly one of `data` or `url`. The picture must be a PNG or JPEG, at most 2 MB after base64 decoding, and at least 800 px on the short side. Cropping it to the A4 page must keep at least 25% of it. For a large picture, send `url`. A malformed field returns `400`. A picture that cannot be used, including a private or unreachable `url`, never fails the task: the kit's cover art or the standard cover applies, and `warnings` carries `cover_art_not_used`. See [Brand kits](/guides/deepresearch-brand-kits).",
+            "description": "Cover art for this one report. It replaces the brand kit's cover art on the PDF report cover, the PDF deliverable and the title slide of a PPTX deck, and works without a kit. Send exactly one of `data` or `url`. The picture must be a PNG or JPEG, at most 2 MB after base64 decoding, and at least 800 px on the short side. Cropping it to the A4 page must keep at least 25% of it. For a large picture, send `url`. A malformed field returns `400`. A picture that cannot be used, including a private or unreachable `url`, never fails the task: the kit's cover art or the standard cover applies, and `warnings` carries `cover_art_not_used`. See [Brand kits](https://docs.valyu.ai/guides/deepresearch-brand-kits).",
             "properties": {
               "kind": {
                 "type": "string",
@@ -1330,7 +1330,7 @@
           },
           "max_num_results": {
             "type": "integer",
-            "description": "Maximum number of results to return. Higher limits (up to 100) are available on request. A value above your limit is lowered to it, and the response carries a `max_num_results_capped` warning.",
+            "description": "Maximum number of results to return. Higher limits (up to 100) are available on request. A value above your limit is lowered to it, and the response carries a `max_num_results_capped` warning. This plugin accepts 1 to 20; a higher limit Valyu grants on request is refused here before the call.",
             "default": 5,
             "minimum": 1,
             "maximum": 20
@@ -2042,7 +2042,7 @@
       "properties": {
         "query": {
           "type": "string",
-          "description": "The research query. Use `query` (preferred) or `input` (deprecated)."
+          "description": "The research query. Required. The deprecated `input` field can be sent too, but never instead of `query`."
         },
         "input": {
           "type": "string",
@@ -4397,7 +4397,15 @@
         "write_plan": {
           "$ref": "HitlWritePlan"
         }
-      }
+      },
+      "anyOf": [
+        {
+          "required": ["approved"]
+        },
+        {
+          "required": ["write_plan"]
+        }
+      ]
     },
     "HitlPlanReviewData": {
       "type": "object",
@@ -5257,7 +5265,7 @@
         "next_cursor": {
           "type": "string",
           "nullable": true,
-          "description": "Pagination cursor for the next page, or `null` when there are no more results."
+          "description": "Pagination cursor for the next page, or `null` when there are no more results. Valyu documents no request parameter that takes it back, so workflows.list returns one page; narrow it with `vertical`, `scope`, `q` or `tags`."
         },
         "verticals": {
           "type": "array",

@@ -54,7 +54,7 @@ export type ValyuOperationId = (typeof VALYU_OPERATION_IDS)[number];
 
 /** A task to add to a batch. */
 export type ValyuBatchTaskInputInput = {
-	/** The research query. Use `query` (preferred) or `input` (deprecated). */
+	/** The research query. Required. The deprecated `input` field can be sent too, but never instead of `query`. */
 	query: string;
 	/** **Deprecated.** Use `query` instead. */
 	input?: string;
@@ -1583,7 +1583,7 @@ export type ValyuWorkflowListResponse = {
 	workflows?: Array<ValyuWorkflow> | null;
 	/** Total number of workflows matching the filter. */
 	total?: number | null;
-	/** Pagination cursor for the next page, or `null` when there are no more results. */
+	/** Pagination cursor for the next page, or `null` when there are no more results. Valyu documents no request parameter that takes it back, so workflows.list returns one page; narrow it with `vertical`, `scope`, `q` or `tags`. */
 	next_cursor?: string | null;
 	/** Distinct verticals present across the curated catalog. */
 	verticals?: Array<string> | null;
@@ -1769,9 +1769,9 @@ export type ValyuOperationInputs = {
 	};
 	'datasources.listCategories': Record<string, never>;
 	'datasources.search': {
-		/** Natural-language description of the data you want. `query` is accepted as an alias. */
+		/** Natural-language description of the data you want. Valyu also accepts `query`; this plugin takes `q`. */
 		q: string;
-		/** Maximum number of datasets to return. Values above 100 are capped at 100. */
+		/** Maximum number of datasets to return. This plugin accepts 1 to 100 (Valyu caps higher values at 100). */
 		limit?: number;
 	};
 	'deepResearch.addInstruction': {
@@ -2006,7 +2006,7 @@ export type ValyuOperationInputs = {
 	'search.run': {
 		/** The search query to execute. Supports natural language queries. */
 		query: string;
-		/** Maximum number of results to return. Higher limits (up to 100) are available on request. A value above your limit is lowered to it, and the response carries a `max_num_results_capped` warning. */
+		/** Maximum number of results to return. Higher limits (up to 100) are available on request. A value above your limit is lowered to it, and the response carries a `max_num_results_capped` warning. This plugin accepts 1 to 20; a higher limit Valyu grants on request is refused here before the call. */
 		max_num_results?: number;
 		/** Controls which data sources are searched. - `all` - Web and proprietary sources (default). An LLM router selects the best sources for your query. - `web` - Web search only. Best for current events and general topics. - `proprietary` - Academic, financial, and premium sources only. Best for… */
 		search_type?: 'all' | 'web' | 'proprietary' | 'news';

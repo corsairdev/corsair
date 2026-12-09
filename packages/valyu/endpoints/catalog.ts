@@ -118,7 +118,7 @@ export const valyuEndpointMeta = {
 	'batches.create': {
 		riskLevel: 'destructive',
 		description:
-			"Create a batch for running multiple DeepResearch tasks with shared configuration. After creation, add tasks with batches.addTasks. The batch transitions from `open` to `processing` when tasks are added. Creating the batch costs nothing; batches.addTasks starts and charges its tasks. Marked destructive (X63): `webhook_url` makes Valyu POST every task's result to that URL. The `webhook_secret` Valyu returns for it is left out of the result.",
+			'Create a batch for running multiple DeepResearch tasks with shared configuration. After creation, add tasks with batches.addTasks. The batch transitions from `open` to `processing` when tasks are added. Creating the batch costs nothing; batches.addTasks starts and charges its tasks. Marked destructive (X63): `webhook_url` makes Valyu POST the batch to that URL once, when it ends (`completed`, `completed_with_errors` or `cancelled`). The `webhook_secret` Valyu returns for it is left out of the result.',
 	},
 	'batches.get': {
 		riskLevel: 'read',
@@ -182,12 +182,12 @@ export const valyuEndpointMeta = {
 	'deepResearch.edits.create': {
 		riskLevel: 'destructive',
 		description:
-			"Submit a small, targeted natural-language edit to a completed DeepResearch markdown report or one of its generated deliverable files. Edits apply exact replacements so untouched text stays byte-for-byte identical, and new citations only point to sources the task already gathered. Set `wait_seconds` (0 to 20) to wait inline: if the edit finishes in time, this operation returns `200` with the full edit record; otherwise it returns `202` and you poll deepResearch.edits.get. Send `idempotency_key` (Valyu's `Idempotency-Key` header) so retries return the same edit. Only the task owner can submit edits. The task must be completed and must be a markdown report (not a structured JSON-schema output). Only one edit or restore runs at a time per task. Marked destructive: an edit runs a model on the report and changes its current version (deepResearch.versions.restore brings an earlier one back).",
+			"Submit a small, targeted natural-language edit to a completed DeepResearch markdown report or one of its generated deliverable files. Edits apply exact replacements so untouched text stays byte-for-byte identical, and new citations only point to sources the task already gathered. Set `wait_seconds` (0 to 20) to wait inline: the result is the edit record, and while its `status` is `running` you poll deepResearch.edits.get with its `edit_id` until `status` is `applied`, `declined` or `failed`. Send `idempotency_key` (Valyu's `Idempotency-Key` header) so retries return the same edit. Only the task owner can submit edits. The task must be completed and must be a markdown report (not a structured JSON-schema output). Only one edit or restore runs at a time per task. Marked destructive: an edit runs a model on the report and changes its current version (deepResearch.versions.restore brings an earlier one back).",
 	},
 	'deepResearch.edits.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieve the status and full record of a single DeepResearch edit. Poll this operation after deepResearch.edits.create returns `202` until `status` is `applied`, `declined`, or `failed`. Only the task owner can read edit records.',
+			"Retrieve the status and full record of a single DeepResearch edit. Poll this operation while deepResearch.edits.create's result has `status` `running`, until `status` is `applied`, `declined`, or `failed`. Only the task owner can read edit records.",
 	},
 	'deepResearch.edits.list': {
 		riskLevel: 'read',
@@ -222,7 +222,7 @@ export const valyuEndpointMeta = {
 	'deepResearch.share': {
 		riskLevel: 'destructive',
 		description:
-			'Add or remove people and company domains who can open a DeepResearch report. The report stays private: only the people and domains it is shared with, and members of your organization, can open it after signing in to Valyu with a verified email address. Additions and removals apply together or not at all. Each person you add is emailed a link unless `notify` is `false`; domains are never emailed. A report can be shared with up to 100 people and domains. Only the API key that created the task can call this operation. Sharing is independent of the `public` flag set with deepResearch.setPublic.',
+			'Add or remove people and company domains who can open a DeepResearch report. A private report (the default) stays private: only the people and domains it is shared with, and members of your organization, can open it after signing in to Valyu with a verified email address. Additions and removals apply together or not at all. Each person you add is emailed a link unless `notify` is `false`; domains are never emailed. A report can be shared with up to 100 people and domains. Only the API key that created the task can call this operation. Sharing is independent of the `public` flag set with deepResearch.setPublic. A public report stays readable by anyone with its link, so set `public: false` first to limit access to the share list.',
 	},
 	'deepResearch.versions.list': {
 		riskLevel: 'read',
@@ -277,6 +277,6 @@ export const valyuEndpointMeta = {
 	'workflows.update': {
 		riskLevel: 'write',
 		description:
-			'Beta. Edit an organization workflow, publishing a new immutable version. A `changelog` is required (`changelog_required` otherwise). Valyu-curated workflows are read-only and return `403 cannot_edit_valyu_workflow`. Checked live 2026-12-08: a title-only edit without `changelog` succeeded and still published a new version (1 to 2); an edit with a new `version` body and its `changelog` published the next one. Earlier versions stay readable with workflows.getVersion.',
+			'Beta. Edit an organization workflow, publishing a new immutable version. A new `version` body needs its `changelog` (`changelog_required` otherwise); an edit of the metadata only (title, description, tags) needs none. Valyu-curated workflows are read-only and return `403 cannot_edit_valyu_workflow`. Checked live 2026-12-08: a title-only edit without `changelog` succeeded and still published a new version (1 to 2); an edit with a new `version` body and its `changelog` published the next one. Earlier versions stay readable with workflows.getVersion.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof valyuEndpointsNested>;

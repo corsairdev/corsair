@@ -97,21 +97,50 @@ export function queryValue(value: unknown, join?: string): unknown {
 /**
  * Credentials Valyu mints never reach the agent: the `webhook_secret` a create
  * call returns for its `webhook_url` (X71), and each deliverable's token-signed
- * download `url`, which opens the file without a key (X68).
+ * download `url`, which opens the file without a key (X68). Only Valyu's own
+ * fields are touched: the task's `deliverables` (deepResearch.get), each batch
+ * task's (batches.listTasks), and the secret on a create or batch result. A
+ * research `output` keeps every field, `url`s included, as Valyu returned it.
  */
-export function withoutMintedCredentials(value: unknown, key = ''): unknown {
-	if (Array.isArray(value)) {
-		return value.map((item) => withoutMintedCredentials(item, key));
+export function withoutMintedCredentials(value: unknown): unknown {
+	if (!isRecord(value)) return value;
+	const out = withoutDeliverableUrls(withoutKey(value, 'webhook_secret'));
+	if (Array.isArray(out.tasks)) {
+		out.tasks = out.tasks.map((task) =>
+			isRecord(task) ? withoutDeliverableUrls(task) : task,
+		);
 	}
-	if (value === null || typeof value !== 'object') return value;
-	// `unknown` because the result is any JSON object Valyu returns.
-	const out: Record<string, unknown> = {};
-	for (const [name, child] of Object.entries(value)) {
-		if (name === 'webhook_secret') continue;
-		if (key === 'deliverables' && name === 'url') continue;
-		out[name] = withoutMintedCredentials(child, name);
+	if (Array.isArray(out.batches)) {
+		out.batches = out.batches.map((batch) =>
+			isRecord(batch) ? withoutKey(batch, 'webhook_secret') : batch,
+		);
 	}
 	return out;
+}
+
+// `unknown` because these are JSON objects Valyu returns.
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function withoutKey(
+	value: Record<string, unknown>,
+	key: string,
+): Record<string, unknown> {
+	const { [key]: _dropped, ...rest } = value;
+	return rest;
+}
+
+function withoutDeliverableUrls(
+	value: Record<string, unknown>,
+): Record<string, unknown> {
+	if (!Array.isArray(value.deliverables)) return value;
+	return {
+		...value,
+		deliverables: value.deliverables.map((file) =>
+			isRecord(file) ? withoutKey(file, 'url') : file,
+		),
+	};
 }
 
 export function createValyuOperation<Id extends ValyuOperationId>(

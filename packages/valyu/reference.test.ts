@@ -516,3 +516,69 @@ it('pages batch tasks with the last_key cursor', async () => {
 		pagination: { count: 1, last_key: null, has_more: false },
 	});
 });
+
+// #3222 CodeRabbit: only Valyu's own deliverable links are dropped; a research
+// output that has its own `deliverables[].url` keeps them.
+it('keeps url fields inside a research output', async () => {
+	const output = {
+		deliverables: [
+			{ name: 'Pricing page', url: 'https://example.com/pricing' },
+		],
+	};
+	expectCall(
+		'GET',
+		`${BASE}/v1/deepresearch/tasks/${TASK}/status`,
+		Response.json({
+			deepresearch_id: TASK,
+			status: 'completed',
+			query: 'Competitor pricing pages',
+			mode: 'fast',
+			created_at: '2026-01-15T10:30:00Z',
+			output_type: 'json',
+			output,
+		}),
+	);
+	const task = await api.deepResearch.get({ id: TASK });
+	expect(task.output).toEqual(output);
+});
+
+// #3222 CodeRabbit: an outline review answer needs `approved` or `write_plan`.
+it('refuses an outline review answer with neither approved nor write_plan', async () => {
+	const fetchSpy = noFetch();
+	await expect(
+		api.deepResearch.respond({
+			id: TASK,
+			interaction_id: 'int_01',
+			response: {},
+		} as never),
+	).rejects.toThrow(/Invalid input/);
+	expect(fetchSpy).not.toHaveBeenCalled();
+});
+
+// An operation header (`Idempotency-Key`) is dropped from the error with the
+// rest of the request, but the body can still quote it back.
+it('scrubs a sent header value that an error body quotes back', async () => {
+	expectCall(
+		'POST',
+		`${BASE}/v1/deepresearch/tasks/${TASK}/edit`,
+		Response.json(
+			{
+				success: false,
+				error:
+					'Idempotency key edit-key-7f3a9c2d was used with another request',
+				code: 'idempotency_conflict',
+			},
+			{ status: 409 },
+		),
+	);
+	const error = await failure(
+		api.deepResearch.edits.create({
+			id: TASK,
+			idempotency_key: 'edit-key-7f3a9c2d',
+			instruction: 'Shorten the executive summary to three sentences.',
+		}),
+	);
+	expect(error.status).toBe(409);
+	expect(error.message).not.toContain('edit-key-7f3a9c2d');
+	expect(error.message).toContain('Idempotency key [REDACTED] was used');
+});

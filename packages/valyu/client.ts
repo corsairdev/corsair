@@ -479,6 +479,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
+	// Operation headers (`Idempotency-Key`): the error drops the headers,
+	// but a body can still quote one back.
+	visit(request.headers, 0, false);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
