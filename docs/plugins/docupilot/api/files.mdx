@@ -1,0 +1,208 @@
+---
+title: "Docupilot API: Files"
+sidebarTitle: "Files"
+description: "Docupilot API reference for Files: 3 `docupilot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Docupilot API reference](/plugins/docupilot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## append
+
+`files.append`
+
+Append supported files into a single PDF and return the configured output. Processing may consume workspace document credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.files.append({
+	files: [{ base64: 'JVBERi0xLjQKJSVFT0YK', filename: 'order-confirmation.pdf' }],
+	output_file_name: 'Order confirmation.pdf',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `files` | `object[]` | Yes | — |
+| `output_file_name` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  file_url?: string | null,
+  file_name?: string | null
+} | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## convert
+
+`files.convert`
+
+Convert source files to the selected format using the workspace document service. Processing may consume workspace document credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.files.convert({
+	file: { type: 'docx', url: 'https://example.com/order.docx' },
+	output_file_name: 'Order.pdf',
+	output_type: 'pdf',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `response_type` | `stream \| url` | No | If stream, returns the converted file as a downloadable binary (PDF / PNG / ZIP). If url, returns JSON with file_url and file_name. |
+| `test` | `boolean` | No | If true, the document will be generated in test mode (with watermark and without deducting merge credits). |
+| `output_file_name` | `string` | Yes | — |
+| `output_type` | `pdf \| png \| png.zip` | Yes | — |
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  url: string,
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  file_url?: string | null,
+  file_name?: string | null
+} | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## transformPdf
+
+`files.transformPdf`
+
+Create an output PDF using the supplied page transformations. Processing may consume workspace document credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.files.transformPdf({
+	inputs: [{ file_url: 'https://example.com/order.pdf', id: 'order' }],
+	operations: [{ type: 'append', input: 'order' }],
+	output_file_name: 'Order packet.pdf',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `response_type` | `stream \| url` | No | If stream, returns the transformed file as a downloadable PDF. If url, returns JSON with file_url and file_name. |
+| `test` | `boolean` | No | If true, the document will be generated in test mode (with watermark and without deducting merge credits). |
+| `inputs` | `object[]` | Yes | — |
+| `operations` | `Record<string, any>[]` | Yes | — |
+| `output_file_name` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inputs full type">
+
+```text
+{
+  id: string,
+  file_url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  file_url?: string | null,
+  file_name?: string | null
+} | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

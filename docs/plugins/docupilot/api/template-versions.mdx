@@ -1,0 +1,438 @@
+---
+title: "Docupilot API: Template Versions"
+sidebarTitle: "Template Versions"
+description: "Docupilot API reference for Template Versions: 9 `docupilot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Docupilot API reference](/plugins/docupilot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`templateVersions.copy`
+
+Copy template from version including preferences, deliveries in the connected Docupilot workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.templateVersions.copy({ id: '1', template_id: 1, title: 'Order confirmation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+| `template_id` | `number` | Yes | Template id |
+| `folder` | `number \| null` | No | — |
+| `title` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `preferences` | `object \| null` | No | — |
+| `folder` | `object \| null` | No | — |
+| `has_docusign_delivery` | `boolean \| null` | No | — |
+| `published` | `boolean \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `updated_time` | `string \| null \| null` | No | — |
+| `document_status` | `string \| null` | No | — |
+| `deleted_time` | `string \| null \| null` | No | — |
+| `use_v2_editor` | `boolean \| null` | No | — |
+| `created_by` | `number \| null` | No | — |
+| `updated_by` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="preferences full type">
+
+```text
+{
+  margin?: {
+    top?: number | null,
+    left?: number | null,
+    right?: number | null,
+    bottom?: number | null
+  } | null | null,
+  timezone?: string | null,
+  info?: {
+    width?: number | null,
+    height?: number | null,
+    no_of_pages?: number | null,
+    dynamic_images?: Record<string, any> | null | null
+  } | null,
+  dynamic_images?: {
+    token?: string | null,
+    page?: number | null,
+    left?: number | null,
+    top?: number | null,
+    width?: number | null,
+    height?: number | null
+  }[] | null | null,
+  output_file_name?: string | null,
+  output_type?: string | null,
+  password?: string | null | null,
+  format?: string | null,
+  orientation?: string | null,
+  header?: string | null | null,
+  footer?: string | null | null,
+  width?: number | null | null,
+  height?: number | null | null,
+  auto_number?: number | null | null,
+  flatten_pdf?: boolean | null,
+  emulate_mode?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="folder full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  created_time?: string | null | null,
+  updated_time?: string | null | null,
+  created_by?: number | null,
+  updated_by?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## download
+
+`templateVersions.download`
+
+Download template version file in the connected Docupilot workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.templateVersions.download({ id: '1', template_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `format` | `json \| octet-stream` | No | — |
+| `id` | `string` | Yes | — |
+| `template_id` | `number` | Yes | Template id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`templateVersions.get`
+
+Get one template version in the connected Docupilot workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupilot.api.templateVersions.get({ id: '1', template_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+| `template_id` | `number` | Yes | Template id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `version_type` | `string \| null \| null` | No | — |
+| `starred` | `boolean \| null` | No | — |
+| `live` | `boolean \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `created_by_user_name` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`templateVersions.list`
+
+Get list of template versions in the connected Docupilot workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupilot.api.templateVersions.list({ template_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `ordering` | `string` | No | Which field to use when ordering the results. |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `search` | `string` | No | A search term. |
+| `template_id` | `number` | Yes | Template id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null \| null` | No | — |
+| `previous` | `string \| null \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null | null,
+  version_type?: string | null | null,
+  starred?: boolean | null,
+  live?: boolean | null,
+  created_time?: string | null,
+  created_by_user_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMinor
+
+`templateVersions.listMinor`
+
+Get template minor versions in the connected Docupilot workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupilot.api.templateVersions.listMinor({ id: '1', template_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+| `ordering` | `string` | No | Which field to use when ordering the results. |
+| `search` | `string` | No | A search term. |
+| `template_id` | `number` | Yes | Template id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null | null,
+  version_type?: string | null | null,
+  starred?: boolean | null,
+  live?: boolean | null,
+  created_time?: string | null,
+  created_by_user_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## publish
+
+`templateVersions.publish`
+
+Set a template version to live version in the connected Docupilot workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.templateVersions.publish({ id: '1', template_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+| `template_id` | `number` | Yes | Template id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `version_type` | `string \| null \| null` | No | — |
+| `starred` | `boolean \| null` | No | — |
+| `live` | `boolean \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `created_by_user_name` | `string \| null` | No | — |
+
+
+
+---
+
+## rename
+
+`templateVersions.rename`
+
+Update template version name in the connected Docupilot workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.docupilot.api.templateVersions.rename({ id: '1', template_id: 1, name: 'December order layout' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+| `template_id` | `number` | Yes | Template id |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `version_type` | `string \| null \| null` | No | — |
+| `starred` | `boolean \| null` | No | — |
+| `live` | `boolean \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `created_by_user_name` | `string \| null` | No | — |
+
+
+
+---
+
+## restore
+
+`templateVersions.restore`
+
+Restore template version in the connected Docupilot workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.templateVersions.restore({ id: '1', template_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+| `template_id` | `number` | Yes | Template id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Docupilot accepted the call; it answered with no body. |
+
+
+
+---
+
+## toggleStarred
+
+`templateVersions.toggleStarred`
+
+Toggle template version starred in the connected Docupilot workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.docupilot.api.templateVersions.toggleStarred({ id: '1', template_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Workspace unique_key |
+| `id` | `string` | Yes | — |
+| `template_id` | `number` | Yes | Template id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `version_type` | `string \| null \| null` | No | — |
+| `starred` | `boolean \| null` | No | — |
+| `live` | `boolean \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `created_by_user_name` | `string \| null` | No | — |
+
+
+
+---

@@ -1,0 +1,110 @@
+---
+title: "Docupilot API: Extensions"
+sidebarTitle: "Extensions"
+description: "Docupilot API reference for Extensions: 2 `docupilot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Docupilot API reference](/plugins/docupilot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`extensions.get`
+
+Get extension config by unique id in the connected Docupilot workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.docupilot.api.extensions.get({ extension_unique: 'extension_456', workspace_unique: 'workspace_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `extension_unique` | `string` | Yes | — |
+| `workspace_unique` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## run
+
+`extensions.run`
+
+Execute extension by unique id in the connected Docupilot workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.extensions.run({
+	workspace_unique: 'workspace_123',
+	extension_unique: 'extension_456',
+	data: { order_number: 'ORD-1001' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `extension_unique` | `string` | Yes | — |
+| `workspace_unique` | `string` | Yes | — |
+| `data` | `object` | Yes | The template, workflow or extension input fields from its published schema. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  template_id?: number | null,
+  file_name?: string | null,
+  file_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  template_id?: number | null | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
