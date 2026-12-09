@@ -12,11 +12,53 @@ import { PosterBlocks } from '@/components/site/patterns';
 import { Pricing } from '@/components/site/pricing';
 import { SiteFooter } from '@/components/site/site-footer';
 import { SiteHeader } from '@/components/site/site-header';
+import { FAQ_ITEMS } from '@/lib/home-faq';
 import { getAppNames } from '@/lib/site/catalog';
 import { getSkills, skillBySlug } from '@/lib/site/skills';
 
 // One skill from each kind of work, as a taste of /skills.
 const FEATURED_SKILLS = ['morning-brief', 'revenue-digest', 'team-standup'];
+
+// Links the old home page carried: they keep these pages in the site's link graph.
+const EXPLORE = [
+	{
+		head: 'Use cases',
+		links: [
+			['/use-cases/sales-call-prep-hubspot', 'Sales call prep from HubSpot'],
+			[
+				'/use-cases/executive-assistant-morning-briefing',
+				'Morning briefing from Gmail and Google Calendar',
+			],
+			[
+				'/use-cases/github-pull-request-digest-slack',
+				'GitHub pull request digest in Slack',
+			],
+			[
+				'/use-cases/slack-thread-to-linear-issue',
+				'Slack thread to Linear issue',
+			],
+		],
+	},
+	{
+		head: 'Compare',
+		links: [
+			['/compare/composio', 'Corsair vs Composio'],
+			['/compare/nango', 'Corsair vs Nango'],
+			['/mcp-gateway', 'How the MCP gateway works'],
+		],
+	},
+	{
+		head: 'Pay per call, no API key',
+		links: [
+			['/integrations/exa', 'Exa'],
+			['/integrations/firecrawl', 'Firecrawl'],
+			['/integrations/reducto', 'Reducto'],
+			['/integrations/apollo', 'Apollo'],
+			['/integrations/tinyfish', 'TinyFish'],
+			['/integrations/contextdev', 'Context.dev'],
+		],
+	},
+] as const;
 
 const TITLE = 'Corsair: The MCP Gateway for Faster, Smarter Agents';
 const DESCRIPTION =
@@ -58,9 +100,7 @@ export default async function Home() {
 						</div>
 						<div className="hero-main">
 							<div className="hero-copy">
-								<h1 className="subhead">
-									The drop-in MCP gateway for faster, smarter agents
-								</h1>
+								<h1 className="subhead">One MCP URL for every app and agent</h1>
 								<ClaimForm />
 							</div>
 							<PosterBlocks />
@@ -149,6 +189,47 @@ export default async function Home() {
 							<Link href="/skills" className="btn outline">
 								Browse all {skills.length} skills
 							</Link>
+						</div>
+					</div>
+				</section>
+				<section className="block" aria-label="More from Corsair">
+					<div className="wrap">
+						<nav className="explore">
+							{EXPLORE.map((g) => (
+								<div key={g.head}>
+									<h3>{g.head}</h3>
+									<ul>
+										{g.links.map(([href, label]) => (
+											<li key={href}>
+												<Link href={href}>{label}</Link>
+											</li>
+										))}
+									</ul>
+								</div>
+							))}
+						</nav>
+					</div>
+				</section>
+				<section className="block" id="faq">
+					<div className="wrap">
+						<div className="center-head">
+							<h2>FAQ</h2>
+						</div>
+						<div className="faq home-faq">
+							{FAQ_ITEMS.map((item) => (
+								<details key={item.id}>
+									<summary>{item.question}</summary>
+									<p>
+										{item.answer}
+										{'link' in item ? (
+											<>
+												{' '}
+												<Link href={item.link.href}>{item.link.label} →</Link>
+											</>
+										) : null}
+									</p>
+								</details>
+							))}
 						</div>
 					</div>
 				</section>

@@ -65,7 +65,10 @@ export function HomeHow() {
 					<u>any agent</u>
 				</h2>
 				<p className="ow-lede">
-					<span>Paste it into any agent that takes MCP.</span>
+					<span>
+						Paste it into Claude, ChatGPT, Cursor, Codex or any agent that takes
+						MCP.
+					</span>
 					<span>It already knows how to use it.</span>
 				</p>
 			</div>

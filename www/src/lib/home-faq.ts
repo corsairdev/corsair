@@ -5,7 +5,7 @@ export const FAQ_ITEMS = [
 		id: 'what-is-it',
 		question: 'What is an MCP URL?',
 		answer:
-			'One address, such as yourname.lug.dev/work, that you add to Claude, ChatGPT, Cursor, Codex or any MCP client. Behind it are the apps you connected to Corsair. The agent sees a short list of tools and looks up an app’s operations only when it needs them, so 700+ apps don’t fill its context window.',
+			'One address, such as yourname.lug.dev/work, that you add to Claude, ChatGPT, Cursor, Codex or any MCP client. Behind it are the apps you connected to Corsair. The agent sees a short list of tools and looks up an app’s operations only when it needs them, so 1,000+ apps don’t fill its context window.',
 		link: { href: '/mcp-gateway', label: 'How the MCP gateway works' },
 	},
 	{
@@ -32,8 +32,8 @@ export const FAQ_ITEMS = [
 		id: 'cost',
 		question: 'What does it cost?',
 		answer:
-			"It's free for 10 connected accounts and 100 credits a month. Pro is $20 a month for 30 connections and 10,000 credits. Apps that run on Corsair's own key, such as Exa and Firecrawl, cost credits per call, and $5 buys 1,000 more.",
-		link: { href: '/pricing', label: 'See the plans' },
+			"It's free for 30 connections and 10,000 tool calls a month. Pro is $20 a month for unlimited connections and 100,000 tool calls, plus integration sharing and governance for teams.",
+		link: { href: '/#pricing', label: 'See the plans' },
 	},
 	{
 		id: 'missing-integration',
