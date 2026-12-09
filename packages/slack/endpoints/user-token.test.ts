@@ -80,4 +80,22 @@ describe('slack user token', () => {
 			listMine(connected('xoxp-u'), { limit: 'many' as unknown as number }),
 		).rejects.toThrow();
 	});
+
+	it('saves the channels listMine returns, as list does', async () => {
+		mocked.mockResolvedValueOnce({
+			ok: true,
+			channels: [{ id: 'C1', name: 'internal' }],
+		});
+		const upsertByEntityId = jest.fn().mockResolvedValue(undefined);
+		const ctx = {
+			...connected('xoxp-u'),
+			db: { channels: { upsertByEntityId } },
+		} as unknown as SlackContext;
+		await listMine(ctx, {});
+		expect(upsertByEntityId).toHaveBeenCalledTimes(1);
+		expect(upsertByEntityId).toHaveBeenCalledWith('C1', {
+			id: 'C1',
+			name: 'internal',
+		});
+	});
 });
