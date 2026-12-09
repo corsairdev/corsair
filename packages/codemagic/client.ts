@@ -366,20 +366,6 @@ function scrubString(text: string, sent: SentString[]): string {
 /** A field named for a contact detail (`phone`, `owner_email`, `mobile`) holds one whatever its type. */
 const CONTACT_KEY = /e-?mail|phone|mobile|msisdn|fax|telephone/i;
 
-/** A value under a contact key: strings and numbers are dropped, arrays item by item. */
-// `unknown` because the error body is untrusted provider JSON.
-function contactValue(
-	value: unknown,
-	sent: SentString[],
-	depth: number,
-): unknown {
-	if (typeof value === 'string' || typeof value === 'number') return REDACTED;
-	if (Array.isArray(value) && depth <= MAX_ERROR_DEPTH) {
-		return value.map((item) => contactValue(item, sent, depth + 1));
-	}
-	return scrubError(value, sent, depth);
-}
-
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
 
@@ -696,16 +682,26 @@ function escapeRegExp(text: string): string {
 
 /**
  * Drops emails, phone numbers and every string the call sent from an error
- * body, keys included; a field named for a contact detail loses its value.
+ * body, keys included. Everything under a field named for a contact detail
+ * is part of that contact, so its strings and numbers are dropped at any
+ * depth (`{ phone: { number: 14155550100 } }`) while its siblings stay.
  * Emails and phone numbers are people's data even when this call did not
  * send them (a member the error names, an owner's phone).
  */
 // `unknown` because the error body is untrusted provider JSON.
-function scrubError(value: unknown, sent: SentString[], depth = 0): unknown {
+function scrubError(
+	value: unknown,
+	sent: SentString[],
+	depth = 0,
+	contact = false,
+): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (contact && (typeof value === 'string' || typeof value === 'number')) {
+		return REDACTED;
+	}
 	if (typeof value === 'string') return scrubString(value, sent);
 	if (Array.isArray(value)) {
-		return value.map((item) => scrubError(item, sent, depth + 1));
+		return value.map((item) => scrubError(item, sent, depth + 1, contact));
 	}
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is scrubbed by its own type.
@@ -723,9 +719,12 @@ function scrubError(value: unknown, sent: SentString[], depth = 0): unknown {
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
 			const name = scrubError(key, sent, depth + 1) as string;
-			result[name === key ? key : fresh()] = CONTACT_KEY.test(key)
-				? contactValue(inner, sent, depth + 1)
-				: scrubError(inner, sent, depth + 1);
+			result[name === key ? key : fresh()] = scrubError(
+				inner,
+				sent,
+				depth + 1,
+				contact || CONTACT_KEY.test(key),
+			);
 		}
 		return result;
 	}

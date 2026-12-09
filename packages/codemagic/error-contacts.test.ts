@@ -321,3 +321,21 @@ it('drops a bare phone number before a full stop but keeps a decimal', () => {
 	expect(text).toContain('Call [REDACTED].');
 	expect(text).toContain('4155550100.5 kept');
 });
+
+it('drops a phone number nested under a contact field and keeps its siblings', () => {
+	const clean = withoutRequestData(
+		conflict({
+			code: 'INVALID_PHONE',
+			message: 'Phone rejected',
+			phone: { number: 14155550100, digits: ['4155550100'] },
+		}),
+		undefined,
+		'https://api.example.test',
+	);
+	const text = `${clean.message} ${JSON.stringify(clean.body)}`;
+	expect(text).not.toContain('4155550100');
+	expect(clean.body).toMatchObject({
+		code: 'INVALID_PHONE',
+		message: 'Phone rejected',
+	});
+});
