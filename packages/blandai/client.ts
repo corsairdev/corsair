@@ -427,7 +427,7 @@ const SECRET_KEY =
 type SentString = { text: string; wholeWord: boolean };
 
 /**
- * Every string this call sent (JSON body, query values, path values), longest
+ * Every string this call sent (JSON body, query, path and header values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
  * Any of them can be user data (a note, a name), so length doesn't exempt
  * one; short ones are matched as whole words, so they can't take out letters
@@ -474,6 +474,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
+	// Operation headers (`encrypted_key`, `idempotency-key`, `x-bland-org-id`):
+	// the error drops the headers, but a body can still quote one back.
+	visit(request.headers, 0, false);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);

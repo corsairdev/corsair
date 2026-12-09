@@ -219,6 +219,30 @@ it('reads a call, sending encrypted_key as a header', async () => {
 	).resolves.toEqual(call);
 });
 
+// #3227 review: a header value the call sent (`encrypted_key`, a Twilio key
+// reference) quoted back in an error body is scrubbed like body values.
+it('scrubs a sent header value that an error body quotes back', async () => {
+	expectCall(
+		'GET',
+		`${BASE}/v1/calls/${CALL}`,
+		Response.json(
+			{
+				status: 'error',
+				message: 'encrypted_key twilio-key-ref-7f3a9c is not valid',
+			},
+			{ status: 403 },
+		),
+	);
+	const error = await failure(
+		api.calls.get({ call_id: CALL, encrypted_key: 'twilio-key-ref-7f3a9c' }),
+	);
+	expect(error.status).toBe(403);
+	expect(error.message).toBe(
+		'Bland 403: encrypted_key [REDACTED] is not valid',
+	);
+	expect(JSON.stringify(error.body)).not.toContain('twilio-key-ref-7f3a9c');
+});
+
 it('sends idempotency_key, include_text and org_id as Bland header names', async () => {
 	const accepted = {
 		data: {
