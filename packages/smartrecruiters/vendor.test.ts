@@ -7,7 +7,7 @@ import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import {
 	SMARTRECRUITERS_DEFAULT_TIMEOUT_MS,
-	SMARTRECRUITERS_RATE_LIMIT_CONFIG,
+	SMARTRECRUITERS_MAX_RETRIES,
 } from './client';
 import { createSmartRecruitersOperation } from './endpoints';
 import type { SmartRecruitersContext } from './index';
@@ -743,6 +743,41 @@ describe('SmartRecruiters limits (Rate Limiting guide)', () => {
 		expect(SMARTRECRUITERS_DEFAULT_TIMEOUT_MS).toBe(128_000);
 	});
 
+	it('retries a header-paged 429 after a short Retry-After, never after an hour', async () => {
+		jest.useFakeTimers({
+			doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'],
+		});
+		respond(
+			[
+				429,
+				{ errors: [{ code: 'TOO_MANY_REQUESTS' }] },
+				{ 'retry-after': '2' },
+			],
+			[200, [{ id: 'm1', content: 'Great call with the candidate.' }]],
+		);
+		const list = createSmartRecruitersOperation('messages.list');
+		const first = list(context(), { candidateId: 'cid', limit: 1 });
+		await jest.advanceTimersByTimeAsync(2_000);
+		expect(await first).toEqual({
+			messages: [{ id: 'm1', content: 'Great call with the candidate.' }],
+			nextCursor: null,
+		});
+		expect(sent).toHaveLength(2);
+
+		sent.length = 0;
+		respond([
+			429,
+			{ errors: [{ code: 'TOO_MANY_REQUESTS', message: 'Too many requests' }] },
+			{ 'retry-after': '3600' },
+		]);
+		const error = await list(context(), { candidateId: 'cid', limit: 1 }).catch(
+			(e: unknown) => e,
+		);
+		expect(sent).toHaveLength(1);
+		expect((error as ApiError).status).toBe(429);
+		expect((error as ApiError).retryAfter).toBe(3_600_000);
+	});
+
 	it('retries a 429 with backoff and keeps X-RateLimit-Remaining on the final error', async () => {
 		jest.useFakeTimers({
 			doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'],
@@ -758,7 +793,7 @@ describe('SmartRecruiters limits (Rate Limiting guide)', () => {
 		).catch((e: unknown) => e);
 		await jest.advanceTimersByTimeAsync(10_000);
 		const error = await call;
-		expect(sent).toHaveLength(SMARTRECRUITERS_RATE_LIMIT_CONFIG.maxRetries + 1);
+		expect(sent).toHaveLength(SMARTRECRUITERS_MAX_RETRIES + 1);
 		expect(error).toBeInstanceOf(ApiError);
 		expect((error as ApiError).status).toBe(429);
 		expect((error as ApiError).rateLimitRemaining).toBe(0);

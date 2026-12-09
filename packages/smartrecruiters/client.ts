@@ -125,14 +125,18 @@ function configFor(base: string, key: string) {
 
 /**
  * SmartRecruiters allows about 10 requests a second per credential and 8 at a
- * time, answers 429 above that and recommends exponential backoff; it
- * documents no Retry-After or reset header, only `X-RateLimit-Limit` and
- * `X-RateLimit-Remaining`. Core retries a 429 three times after 1, 2 and 4
- * seconds (or after a Retry-After, should one be sent).
+ * time, answers 429 above that and recommends exponential backoff; it documents
+ * no Retry-After or reset header, only `X-RateLimit-Limit` and
+ * `X-RateLimit-Remaining`. Core sleeps any `Retry-After` in full, however long
+ * (an hourly or daily reset), so it sends each request once (`maxRetries: 0`)
+ * and both request paths retry a 429 as `smartRecruitersRetryWaitMs` allows: up
+ * to three times, after `Retry-After` or 1, 2 and 4 seconds, and never when the
+ * wait would pass a minute. That 429 reaches the caller at once with its
+ * `retryAfter`.
  */
 export const SMARTRECRUITERS_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
-	maxRetries: 3,
+	maxRetries: 0,
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
 	headerNames: {
@@ -140,6 +144,26 @@ export const SMARTRECRUITERS_RATE_LIMIT_CONFIG: RateLimitConfig = {
 		limit: 'x-ratelimit-limit',
 	},
 };
+
+/** How many times a 429 is retried. */
+export const SMARTRECRUITERS_MAX_RETRIES = 3;
+
+/** The longest wait before a retry; a longer `Retry-After` fails at once. */
+export const SMARTRECRUITERS_MAX_RETRY_WAIT_MS = 60_000;
+
+/**
+ * The wait before retrying a failed call, or undefined when it must not be
+ * retried: not a 429, out of retries, a wait past a minute.
+ */
+export function smartRecruitersRetryWaitMs(
+	error: Pick<ApiError, 'status' | 'retryAfter'>,
+	attempt: number,
+): number | undefined {
+	if (error.status !== 429 || attempt > SMARTRECRUITERS_MAX_RETRIES)
+		return undefined;
+	const wait = error.retryAfter ?? 1000 * 2 ** (attempt - 1);
+	return wait > SMARTRECRUITERS_MAX_RETRY_WAIT_MS ? undefined : wait;
+}
 
 function mediaTypeFor(options: SmartRecruitersRequest): string | undefined {
 	if (options.mediaType) return options.mediaType;
@@ -152,8 +176,8 @@ function mediaTypeFor(options: SmartRecruitersRequest): string | undefined {
 }
 
 /**
- * Sends one SmartRecruiters call through core's transport, which retries a 429 three
- * times (honouring Retry-After) and raises `ApiError` with the status.
+ * Sends one SmartRecruiters call through core's transport; retries a 429 as
+ * `smartRecruitersRetryWaitMs` allows and raises `ApiError` with the status.
  */
 export async function makeSmartRecruitersRequest(
 	ctx: SmartRecruitersCallContext,
@@ -174,20 +198,30 @@ export async function makeSmartRecruitersRequest(
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
-	try {
-		return await request<unknown>(config, requestOptions, {
-			rateLimitConfig: SMARTRECRUITERS_RATE_LIMIT_CONFIG,
-		});
-	} catch (error) {
-		if (error instanceof ApiError) {
-			throw withoutRequestData(
-				error,
-				secretOf(ctx.key),
-				base,
-				options.sensitive,
-			);
+	for (let attempt = 1; ; attempt++) {
+		try {
+			return await request<unknown>(config, requestOptions, {
+				rateLimitConfig: SMARTRECRUITERS_RATE_LIMIT_CONFIG,
+			});
+		} catch (error) {
+			const wait =
+				error instanceof ApiError
+					? smartRecruitersRetryWaitMs(error, attempt)
+					: undefined;
+			if (wait !== undefined) {
+				await new Promise((done) => setTimeout(done, wait));
+				continue;
+			}
+			if (error instanceof ApiError) {
+				throw withoutRequestData(
+					error,
+					secretOf(ctx.key),
+					base,
+					options.sensitive,
+				);
+			}
+			throw error;
 		}
-		throw error;
 	}
 }
 
@@ -430,28 +464,89 @@ const EMAIL =
 	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 
 /**
+ * A phone number: `+` and 7 to 15 digits, or ten digits written
+ * `(415) 555-0142`, `415-555-0142` or `415.555.0142`. A provider's error text
+ * can quote a number the call never sent (a matched contact's phone). Each
+ * step takes one digit, so a long run of digits is scanned once.
+ */
+const PHONE =
+	/(?<![\w+])\+\d(?:[ .()-]{0,2}\d){6,14}(?!\d)|(?<![\w.-])(?:\(\d{3}\) ?|\d{3}[.-])\d{3}[ .-]\d{4}(?![\w])/g;
+
+/**
+ * Patterns replaced whether the call sent them or not. When a pattern has a
+ * capture group, the text it captured stays (a URL's host and path).
+ */
+const UNSENT: readonly (readonly [RegExp, string])[] = [
+	[EMAIL, '[email]'],
+	[PHONE, '[phone]'],
+];
+
+/**
+ * Marks every sent string and every UNSENT match on the text as it came
+ * back, then replaces each run of overlapping marks once, with the label of
+ * its outermost mark. A sent value that holds an email still matches in
+ * full, and an email that holds a sent value still goes whole.
+ */
+function scrubText(text: string, sent: SentString[]): string {
+	const marks: { start: number; end: number; label: string }[] = [];
+	for (const [pattern, label] of UNSENT) {
+		for (const match of text.matchAll(pattern)) {
+			const at = match.index ?? 0;
+			marks.push({
+				start: at + (match[1]?.length ?? 0),
+				end: at + match[0].length,
+				label,
+			});
+		}
+	}
+	for (const item of sent) {
+		if (item.wholeWord) {
+			const pattern = new RegExp(
+				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
+				'g',
+			);
+			for (const match of text.matchAll(pattern)) {
+				const at = match.index ?? 0;
+				marks.push({ start: at, end: at + match[0].length, label: REDACTED });
+			}
+			continue;
+		}
+		for (
+			let at = text.indexOf(item.text);
+			at !== -1;
+			at = text.indexOf(item.text, at + item.text.length)
+		) {
+			marks.push({ start: at, end: at + item.text.length, label: REDACTED });
+		}
+	}
+	// Earliest first, and the longest of those, so a run starts on its outermost mark.
+	const [first, ...rest] = marks.sort(
+		(a, b) => a.start - b.start || b.end - a.end,
+	);
+	if (!first) return text;
+	let result = '';
+	let kept = 0;
+	let run = { ...first };
+	for (const mark of rest) {
+		if (mark.start < run.end) {
+			run.end = Math.max(run.end, mark.end);
+			continue;
+		}
+		result += text.slice(kept, run.start) + run.label;
+		kept = run.end;
+		run = { ...mark };
+	}
+	return result + text.slice(kept, run.start) + run.label + text.slice(run.end);
+}
+
+/**
  * Replaces every sent string inside an error body with [REDACTED], and every
- * email address with [email], sent or not.
+ * email address and phone number with [email] / [phone], sent or not.
  */
 // `unknown` because the error body is untrusted provider JSON.
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
-	if (typeof value === 'string') {
-		// Emails first: a sent value inside an address would otherwise break it.
-		let text = value.replace(EMAIL, '[email]');
-		for (const item of sent) {
-			text = item.wholeWord
-				? text.replace(
-						new RegExp(
-							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
-							'g',
-						),
-						REDACTED,
-					)
-				: text.split(item.text).join(REDACTED);
-		}
-		return text;
-	}
+	if (typeof value === 'string') return scrubText(value, sent);
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
@@ -530,9 +625,6 @@ export type SmartRecruitersHeaderPage = {
 	header: string | null;
 };
 
-/** The longest backoff when a 429 has no Retry-After, as in core. */
-const MAX_RETRY_DELAY_MS = 60_000;
-
 /**
  * The URL core's `request()` builds for the same options: path values through
  * the same encoder, lists as repeated keys, maps as `name[key]=value`.
@@ -580,8 +672,9 @@ function retryAfterMs(value: string | null): number | undefined {
  * routes: an RFC 8288 `Link` header with a `rel="next"` URL). Core's `request()` returns the body or
  * one header, never both, so this sends the call with `fetch` and keeps the
  * header. Everything else matches `makeSmartRecruitersRequest`: the same URL, API key
- * header and timeout, a 429 retried three times (after 1, 2 and 4 s, or a
- * Retry-After in seconds), and failures raised as the same scrubbed `ApiError`.
+ * header and timeout, a 429 retried as `smartRecruitersRetryWaitMs` allows
+ * (a Retry-After in seconds or as a date), and failures raised as the same
+ * scrubbed `ApiError`.
  */
 export async function makeSmartRecruitersHeaderPagedRequest(
 	ctx: SmartRecruitersCallContext,
@@ -604,7 +697,6 @@ export async function makeSmartRecruitersHeaderPagedRequest(
 		query: options.query,
 		headers: options.headers,
 	};
-	const maxRetries = SMARTRECRUITERS_RATE_LIMIT_CONFIG.maxRetries;
 	for (let attempt = 1; ; attempt++) {
 		const response = await fetch(url, {
 			method: 'GET',
@@ -612,20 +704,13 @@ export async function makeSmartRecruitersHeaderPagedRequest(
 			signal: AbortSignal.timeout(config.TIMEOUT),
 		});
 		const retryAfter = retryAfterMs(response.headers.get('retry-after'));
-		if (response.status === 429 && attempt <= maxRetries) {
+		const wait = smartRecruitersRetryWaitMs(
+			{ status: response.status, retryAfter },
+			attempt,
+		);
+		if (wait !== undefined) {
 			await response.body?.cancel().catch(() => undefined);
-			await new Promise((done) =>
-				setTimeout(
-					done,
-					retryAfter ??
-						Math.min(
-							SMARTRECRUITERS_RATE_LIMIT_CONFIG.initialRetryDelay *
-								SMARTRECRUITERS_RATE_LIMIT_CONFIG.backoffMultiplier **
-									(attempt - 1),
-							MAX_RETRY_DELAY_MS,
-						),
-				),
-			);
+			await new Promise((done) => setTimeout(done, wait));
 			continue;
 		}
 		const text = await response.text();
