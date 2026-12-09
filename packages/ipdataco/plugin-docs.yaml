@@ -1,0 +1,44 @@
+displayName: IPdata.co
+description: Look up IP geolocation, network ownership, threat intelligence, and advanced ASN data through IPdata.co.
+domain: ipdata.co
+recommendedAuth: api_key
+overviewNote: |
+  The keyed IPdata.co API authenticates every request with the `api-key` query parameter. Corsair sends it only to the provider and redacts it from surfaced errors; event payloads never include IP addresses or response data.
+
+  `free.lookup` calls the separate `https://ipdata.free` host without a key. Its compact response has `ip`, `country`, `asn` and `org`; city-level fields are omitted when unknown and after the documented 1,000 daily city-level requests per caller address. Country and ASN lookups continue without limit. This host is not the keyed API and does not have the same response shape. The free host counts by source address, so calls through the same Corsair server egress share that daily quota. IPdata.co documents `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` and `X-Quota-Status` headers; Corsair currently returns the response JSON, not those headers. No separate `/lite` route is documented.
+
+  The current pricing page names Free, Startup, Business and Enterprise plans: Startup is listed at 50,000 requests/day, Business at 100,000/day, and Enterprise is custom. Company data and OSINT blocklists start at Startup; VPN detection, reputation scores, commercial blocklists and Extended ASN API are listed at Business. The API status guide says ASN data is available on paid plans, which is less specific than pricing. Older docs also describe a free API-key quota (including a 20,000/day status-code entry and a 1,500/day FAQ), so those figures are not used as current keyed-tier limits here. The current agent guide separately states 10, 50 and 100 requests/second for Free, Startup and Business; it does not document a 429 retry policy. The core lookup includes fields according to the account's plan.
+
+  The Quick Start calls use unversioned paths, while the official API Reference OpenAPI defines `/v1/{ip}/` and `/v1/{asn}/`; the keyed endpoints in this plugin follow those explicit OpenAPI paths. The documentation also provides a dedicated EU host with the same functionality; pass `region: 'eu'` to use it. The API Reference lists 400, 401, 403 and 404 responses; it does not specify 429 retry behavior. Corsair captures `Retry-After` when supplied and does not automatically retry keyed or keyless requests. Bulk lookup is excluded because the guide's `/bulk` raw-array contract conflicts with the OpenAPI's `/v1/bulk` `{ resources }` contract; JSONP and CLI batch processing are also excluded.
+apiNotes:
+  ip.lookup: |
+    Requires an IP address. `fields` is an optional comma-separated list from IPdata.co's documented response field names; the response is an object containing the selected subset. Choose `region: 'eu'` to route through the documented EU endpoint.
+  asn.lookup: |
+    Requires an uppercase `AS` prefix followed by digits. It returns the advanced ASN fields documented by IPdata.co and supports the same global/EU region selection.
+  free.lookup: |
+    Accepts an optional IP address; omitting it asks IPdata.co to look up the caller's address. It has no authentication and uses the separate `ipdata.free` response contract.
+apiExamples:
+  ip.lookup:
+    args: {"ip": "8.8.8.8", "fields": "ip,city,country_code,asn"}
+  asn.lookup:
+    args: {"asn": "AS15169"}
+  free.lookup:
+    args: {"ip": "8.8.8.8"}
+examples:
+  read:
+    path: ip.lookup
+    title: Look up a public IP address
+    args: {"ip": "8.8.8.8", "fields": "ip,city,country_code,asn"}
+references:
+  - title: IPdata.co API reference and OpenAPI index
+    url: https://docs.ipdata.co/reference/
+  - title: Authentication
+    url: https://docs.ipdata.co/reference/authentication
+  - title: Quick Start
+    url: https://docs.ipdata.co/docs/getting-started.md
+  - title: ipdata.free contract
+    url: https://ipdata.co/free
+  - title: Current plan pricing and feature availability
+    url: https://ipdata.co/pricing
+  - title: IPdata guidance for agent clients
+    url: https://ipdata.co/agents

@@ -7,7 +7,7 @@ export const HERO_TITLE_LEAD = 'One MCP URL';
 export const HERO_TITLE_REST = 'for every app and agent';
 export const HERO_TITLE = `${HERO_TITLE_LEAD} ${HERO_TITLE_REST}`;
 export const HERO_SUBTITLE =
-	'Connect Gmail, Slack, GitHub, Notion and 700+ more apps once. Paste one URL into Claude, ChatGPT, Cursor or Codex, and every change follows the rules you set.';
+	'Connect Gmail, Slack, GitHub, Notion and 1,000+ more apps once. Paste one URL into Claude, ChatGPT, Cursor or Codex, and every change follows the rules you set.';
 
 // skill.md adds Corsair to the client the agent runs in, with the person signing
 // in once. auth.md (an account with no one signed in) is for agents on their own.
@@ -46,7 +46,7 @@ export const PILLARS = [
 	{
 		id: 'connect',
 		eyebrow: 'Connect',
-		title: '700+ apps, one URL',
+		title: '1,000+ apps, one URL',
 		body: 'Sign in to each app once. Claude, ChatGPT, Cursor and Codex all use the same URL, so you never set an app up twice.',
 		href: '/integrations',
 		cta: 'Browse integrations',
