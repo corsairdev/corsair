@@ -635,6 +635,31 @@ describe('errors', () => {
 		expect(JSON.stringify(geo)).not.toContain('40.7127753');
 	});
 
+	it('scrubs sent coordinates echoed as JSON numbers, keeping other numbers', async () => {
+		respond([
+			400,
+			{
+				error: 'bad_request',
+				message: 'No places found',
+				// `input` is dropped whole; another field echoing them still loses them.
+				details: { latitude: 40.7127753, longitude: -74.0059728, radius_km: 1 },
+			},
+		]);
+		const error = await rejection(
+			endpointFor(
+				api,
+				'geoLeads.create',
+			)(docs.apiExamples['geoLeads.create']?.args ?? {}),
+		);
+		expect(error.body).toMatchObject({
+			details: {
+				latitude: '[REDACTED]',
+				longitude: '[REDACTED]',
+				radius_km: 1,
+			},
+		});
+	});
+
 	it('keeps the status when a validation location is not text', async () => {
 		respond([
 			422,
