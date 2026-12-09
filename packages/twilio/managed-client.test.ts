@@ -182,11 +182,17 @@ describe('errors keep numbers out of the request too', () => {
 		);
 		const error = await twilioCall(ctx(managedKey), 'Messages.json', {
 			method: 'GET',
-			query: { To: '+15550001111', PageSize: 5 },
+			query: { To: '+15550001111', From: '+1555', PageSize: 5 },
 			// unknown: a rejection can be anything; the assertion narrows it.
 		}).catch((e: unknown) => e);
 		expect((error as ApiError).request.query).toEqual({
 			To: '[number]',
+			From: '[number]',
+			PageSize: 5,
+		});
+		expect(JSON.parse(fetchMock.mock.calls[0][1].body).query).toEqual({
+			To: '+15550001111',
+			From: '+1555',
 			PageSize: 5,
 		});
 	});

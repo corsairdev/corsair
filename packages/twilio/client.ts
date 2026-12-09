@@ -334,7 +334,11 @@ export async function sendThroughHub<T>(
 			? Object.fromEntries(
 					Object.entries(query).map(([name, value]) => [
 						name,
-						typeof value === 'string' ? redactPhoneNumbers(value) : value,
+						PHONE_PARAMS.has(name)
+							? '[number]'
+							: typeof value === 'string'
+								? redactPhoneNumbers(value)
+								: value,
 					]),
 				)
 			: undefined;
@@ -348,6 +352,9 @@ export async function sendThroughHub<T>(
 	}
 	return (body ?? undefined) as T;
 }
+
+/** Query fields that hold a phone number whatever their length. */
+const PHONE_PARAMS = new Set(['To', 'From']);
 
 /** Replaces anything shaped like a phone number with "[number]". */
 export function redactPhoneNumbers(text: string): string {
