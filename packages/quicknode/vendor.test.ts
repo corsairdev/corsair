@@ -502,6 +502,38 @@ describe('streams.testFilter returns what the filter returned', () => {
 	});
 });
 
+describe('stream and webhook deletes answer 200 with no body', () => {
+	it.each([
+		['streams.delete', `/streams/rest/v1/streams/${STREAM}`, { id: STREAM }],
+		['webhooks.delete', `/webhooks/rest/v1/webhooks/${STREAM}`, { id: STREAM }],
+		['streams.deleteAll', '/streams/rest/v1/streams', {}],
+		['webhooks.deleteAll', '/webhooks/rest/v1/webhooks', {}],
+	] as const)('%s', async (id, path, input) => {
+		const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			new Response('', {
+				status: 200,
+				headers: { 'content-type': 'text/html; charset=utf-8' },
+			}),
+		);
+		await expect(
+			createQuickNodeOperation(id)(ctx(), input as never),
+		).resolves.toEqual({ success: true });
+		expect(urlOf(fetch)).toBe(`${BASE}${path}`);
+		expect(initOf(fetch)?.method).toBe('DELETE');
+	});
+
+	it('still takes the documented JSON answer', async () => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(
+				Response.json({ code: 200, msg: 'Stream deleted', data: null }),
+			);
+		await expect(
+			createQuickNodeOperation('streams.delete')(ctx(), { id: STREAM }),
+		).resolves.toEqual({ success: true });
+	});
+});
+
 describe('risk', () => {
 	it.each([
 		['endpoints.list', 'destructive'],

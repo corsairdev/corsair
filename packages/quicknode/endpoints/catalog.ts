@@ -1041,12 +1041,13 @@ export const quicknodeEndpointMeta = {
 	'webhooks.createFromTemplate': {
 		riskLevel: 'destructive',
 		description:
-			"Creates a Webhook from a template (evmWalletFilter, evmContractEvents, solanaWalletFilter and others) on a network, posting matches to destination_attributes.url. Deliveries are signed with the account's stored webhook secret, which the plugin sends as its security_token.",
+			"Creates a Webhook from a template (evmWalletFilter, evmContractEvents, solanaWalletFilter and others) on a network, posting matches to destination_attributes.url. It starts active. Wallet templates also create a Key-Value Store list for the wallets (wh_<id>_wallets). Deliveries are signed with the account's stored webhook secret, which the plugin sends as its security_token.",
 	},
 	'webhooks.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes a Webhook; its deliveries stop.',
+		description:
+			'Deletes a Webhook; its deliveries stop. A Webhook made from a wallet template keeps the Key-Value Store list QuickNode made for its wallets (wh_<id>_wallets): remove it with kv.lists.delete.',
 	},
 	'webhooks.deleteAll': {
 		riskLevel: 'destructive',

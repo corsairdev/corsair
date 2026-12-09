@@ -2868,20 +2868,12 @@ export type QuickNodeOperationOutputs = {
 		updated_at?: string | null;
 	};
 	'streams.delete': {
-		/** HTTP status code (200 for success) */
-		code?: number | null;
-		/** Confirmation message */
-		msg?: string | null;
-		/** No additional data returned */
-		data?: QuickNodeJsonValue | null;
+		/** QuickNode accepted the call; it answered with no body. */
+		success: true;
 	};
 	'streams.deleteAll': {
-		/** HTTP status code (200 for success) */
-		code?: number | null;
-		/** Confirmation message */
-		msg?: string | null;
-		/** No additional data returned */
-		data?: QuickNodeJsonValue | null;
+		/** QuickNode accepted the call; it answered with no body. */
+		success: true;
 	};
 	'streams.get': {
 		/** Unique stream identifier (UUID) */
@@ -3761,20 +3753,12 @@ export type QuickNodeOperationOutputs = {
 		templateArgs?: Record<string, QuickNodeJsonValue> | null;
 	};
 	'webhooks.delete': {
-		/** Response status code */
-		code?: number | null;
-		/** Response message */
-		msg?: string | null;
-		/** No additional data */
-		data?: QuickNodeJsonValue | null;
+		/** QuickNode accepted the call; it answered with no body. */
+		success: true;
 	};
 	'webhooks.deleteAll': {
-		/** Response status code */
-		code?: number | null;
-		/** Response message */
-		msg?: string | null;
-		/** No additional data */
-		data?: QuickNodeJsonValue | null;
+		/** QuickNode accepted the call; it answered with no body. */
+		success: true;
 	};
 	'webhooks.get': {
 		/** The ID of the webhook */
