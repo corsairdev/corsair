@@ -508,28 +508,80 @@ const PHONE =
 	/(?<![\w+])\+\d(?:[ .()-]{0,2}\d){6,14}(?!\d)|(?<![\w.-])(?:\(\d{3}\) ?|\d{3}[.-])\d{3}[ .-]\d{4}(?![\w])/g;
 
 /**
+ * Patterns replaced whether the call sent them or not. When a pattern has a
+ * capture group, the text it captured stays (a URL's host and path).
+ */
+const UNSENT: readonly (readonly [RegExp, string])[] = [
+	[EMAIL, '[email]'],
+	[PHONE, '[phone]'],
+];
+
+/**
+ * Marks every sent string and every UNSENT match on the text as it came
+ * back, then replaces each run of overlapping marks once, with the label of
+ * its outermost mark. A sent value that holds an email still matches in
+ * full, and an email that holds a sent value still goes whole.
+ */
+function scrubText(text: string, sent: SentString[]): string {
+	const marks: { start: number; end: number; label: string }[] = [];
+	for (const [pattern, label] of UNSENT) {
+		for (const match of text.matchAll(pattern)) {
+			const at = match.index ?? 0;
+			marks.push({
+				start: at + (match[1]?.length ?? 0),
+				end: at + match[0].length,
+				label,
+			});
+		}
+	}
+	for (const item of sent) {
+		if (item.wholeWord) {
+			const pattern = new RegExp(
+				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
+				'g',
+			);
+			for (const match of text.matchAll(pattern)) {
+				const at = match.index ?? 0;
+				marks.push({ start: at, end: at + match[0].length, label: REDACTED });
+			}
+			continue;
+		}
+		for (
+			let at = text.indexOf(item.text);
+			at !== -1;
+			at = text.indexOf(item.text, at + item.text.length)
+		) {
+			marks.push({ start: at, end: at + item.text.length, label: REDACTED });
+		}
+	}
+	// Earliest first, and the longest of those, so a run starts on its outermost mark.
+	const [first, ...rest] = marks.sort(
+		(a, b) => a.start - b.start || b.end - a.end,
+	);
+	if (!first) return text;
+	let result = '';
+	let kept = 0;
+	let run = { ...first };
+	for (const mark of rest) {
+		if (mark.start < run.end) {
+			run.end = Math.max(run.end, mark.end);
+			continue;
+		}
+		result += text.slice(kept, run.start) + run.label;
+		kept = run.end;
+		run = { ...mark };
+	}
+	return result + text.slice(kept, run.start) + run.label + text.slice(run.end);
+}
+
+/**
  * Replaces every sent string inside an error body with [REDACTED], and every
  * email address and phone number with [email] / [phone], sent or not.
  */
 // `unknown` because the error body is untrusted provider JSON.
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
-	if (typeof value === 'string') {
-		// Emails and phones first: a sent value inside one would otherwise break it.
-		let text = value.replace(EMAIL, '[email]').replace(PHONE, '[phone]');
-		for (const item of sent) {
-			text = item.wholeWord
-				? text.replace(
-						new RegExp(
-							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
-							'g',
-						),
-						REDACTED,
-					)
-				: text.split(item.text).join(REDACTED);
-		}
-		return text;
-	}
+	if (typeof value === 'string') return scrubText(value, sent);
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
