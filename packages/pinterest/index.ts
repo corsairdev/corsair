@@ -123,7 +123,8 @@ export type ExternalPinterestPlugin<T extends PinterestPluginOptions> =
 
 /**
  * The auth type a `key` option picks: `api_key` for a non-empty key, the
- * default for an empty one, and either for a key typed only as `string`.
+ * default for an empty one, and either for a key typed only as `string` or
+ * one that may be left out (unless it can only be empty).
  */
 type PinterestKeyAuthType<T> = T extends { key: infer Key }
 	? Key extends ''
@@ -133,13 +134,17 @@ type PinterestKeyAuthType<T> = T extends { key: infer Key }
 			: Key extends string
 				? 'api_key'
 				: typeof defaultAuthType
-	: typeof defaultAuthType;
+	: 'key' extends keyof T
+		? [NonNullable<T[Extract<'key', keyof T>]>] extends ['']
+			? typeof defaultAuthType
+			: 'api_key' | typeof defaultAuthType
+		: typeof defaultAuthType;
 
 /**
  * The auth type the factory picks: the one passed, `api_key` when a non-empty
  * `key` is passed, otherwise {@link defaultAuthType}. An `authType` that may be
- * left out keeps both of its outcomes; one no narrower than the options type
- * (nothing passed, or an explicit `undefined`) counts as unset.
+ * left out keeps every outcome (options typed as the plugin's options type
+ * keep them all); an explicit `undefined` counts as unset.
  */
 export type PinterestAuthTypeFor<T extends PinterestPluginOptions> = T extends {
 	authType: infer Chosen extends NonNullable<
@@ -147,14 +152,16 @@ export type PinterestAuthTypeFor<T extends PinterestPluginOptions> = T extends {
 	>;
 }
 	? Chosen
-	: PinterestPluginOptions['authType'] extends T['authType']
-		? PinterestKeyAuthType<T>
-		: NonNullable<T['authType']> | PinterestKeyAuthType<T>;
+	: 'authType' extends keyof T
+		? NonNullable<T['authType']> | PinterestKeyAuthType<T>
+		: PinterestKeyAuthType<T>;
 
-export function pinterest<const T extends PinterestPluginOptions>(
+export function pinterest<
+	// No options passed: nothing to infer, so nothing is picked but the default.
+	const T extends PinterestPluginOptions = Record<never, never>,
+>(
 	// Safe: every PinterestPluginOptions field is optional, so an empty object satisfies it.
-	incomingOptions: PinterestPluginOptions & T = {} as PinterestPluginOptions &
-		T,
+	incomingOptions: T = {} as T,
 ): ExternalPinterestPlugin<
 	Omit<T, 'authType'> & { authType: PinterestAuthTypeFor<T> }
 > {

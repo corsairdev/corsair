@@ -99,7 +99,14 @@ export function baseUrlOf(ctx: PinterestCallContext): string {
 			'Pinterest baseUrl must be an https URL (plain http only for localhost)',
 		);
 	}
-	return configured.replace(/\/+$/, '');
+	return withoutTrailingSlashes(configured);
+}
+
+/** `url` without its trailing slashes (a loop: CodeQL flags `/\/+$/` on input as slow). */
+function withoutTrailingSlashes(url: string): string {
+	let end = url.length;
+	while (end > 0 && url[end - 1] === '/') end--;
+	return url.slice(0, end);
 }
 
 function configFor(base: string, key: string, timeoutMs?: number) {
@@ -228,15 +235,30 @@ const EMAIL_ADDRESS =
 /** Strings (and keys) longer than this are replaced whole, before any matching. */
 const MAX_MASKED_LENGTH = 4_096;
 
+/**
+ * A phone number anywhere in a string: one written with `+` and 8 to 15
+ * digits, or a North American `(NNN) NNN-NNNN` / `NNN-NNN-NNNN`. A bare run
+ * of digits is left alone, since ids look the same.
+ */
+const PHONE_NUMBER =
+	/(?<![\w+])(?:\+\d[\d\s().-]{6,20}\d|\(\d{3}\)\s?\d{3}[-.\s]\d{4}|\d{3}[-.]\d{3}[-.]\d{4})(?!\w)/g;
+
 function maskText(text: string): string {
 	if (text.length > MAX_MASKED_LENGTH) return REDACTED;
-	return text.replace(EMAIL_ADDRESS, '[email]');
+	return text
+		.replace(EMAIL_ADDRESS, '[email]')
+		.replace(PHONE_NUMBER, (found) => {
+			if (!found.startsWith('+')) return '[phone]';
+			const digits = found.replace(/\D/g, '').length;
+			return digits >= 8 && digits <= 15 ? '[phone]' : found;
+		});
 }
 
 /**
- * Masks every email address left in an error body, keys included. A call can
- * send several addresses in one string, and the provider may quote back just
- * one of them, which the scrub of sent values can't match.
+ * Masks every email address and phone number left in an error body, keys
+ * included. A call can send several addresses in one string, and the provider
+ * may quote back just one of them, which the scrub of sent values can't match;
+ * a contact's details can come back on a call that never sent them.
  */
 // `unknown` because error bodies are untrusted provider JSON.
 function maskEmails(value: unknown, depth = 0): unknown {
@@ -248,10 +270,20 @@ function maskEmails(value: unknown, depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is masked by its own type.
 		const result: Record<string, unknown> = {};
+		// The keys as they came are reserved first, so a renamed key never takes
+		// one (a body can carry a literal `[email]#0` too).
+		const taken = new Set(Object.keys(value));
+		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
 			const name = maskText(key);
-			result[name === key ? key : `${name}#${Object.keys(result).length}`] =
-				maskEmails(inner, depth + 1);
+			let target = key;
+			if (name !== key) {
+				do {
+					target = `${name}#${renamed++}`;
+				} while (taken.has(target));
+				taken.add(target);
+			}
+			result[target] = maskEmails(inner, depth + 1);
 		}
 		return result;
 	}
@@ -313,6 +345,19 @@ export function withoutRequestData(
 	);
 }
 
+/**
+ * A validation entry's location (`loc` or `path` segments), or undefined when a
+ * segment isn't a string or number.
+ */
+// `unknown` because the segments come from untrusted provider JSON.
+function locationText(parts: unknown[]): string | undefined {
+	return parts.every(
+		(part) => typeof part === 'string' || typeof part === 'number',
+	)
+		? parts.join('.')
+		: undefined;
+}
+
 // `unknown` because error bodies are untrusted provider JSON, narrowed below.
 function textOf(value: unknown): string | undefined {
 	if (typeof value === 'string' && value.trim().length > 0) return value.trim();
@@ -330,11 +375,11 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? locationText(entry.loc.filter((part) => part !== 'body'))
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? locationText(entry.path)
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
@@ -421,7 +466,19 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 		}
 	};
-	visit(request.body, 0, false);
+	if (
+		typeof request.body === 'string' &&
+		request.mediaType === 'application/x-www-form-urlencoded'
+	) {
+		for (const [key, value] of new URLSearchParams(request.body)) {
+			const secret = SECRET_KEY.test(key);
+			visit(value, 1, secret);
+			// A list is sent as one comma-separated value.
+			if (value.includes(',')) visit(value.split(','), 1, secret);
+		}
+	} else {
+		visit(request.body, 0, false);
+	}
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
 	return [...found]
@@ -453,17 +510,38 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		}
 		return text;
 	}
+	// An id the call sent as text, echoed back as a JSON number ("180512345"
+	// sent, 180512345 back). Six digits or more only: a shorter number is more
+	// likely a fault code than a value the call sent.
+	if (
+		typeof value === 'number' &&
+		Number.isSafeInteger(value) &&
+		value >= 100_000 &&
+		sent.some((item) => item.text === String(value))
+	) {
+		return REDACTED;
+	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is scrubbed by its own type.
 		const result: Record<string, unknown> = {};
+		// The keys as they came are reserved first, so a renamed key never takes
+		// one (a body can carry a literal `[REDACTED]#0` too).
+		const taken = new Set(Object.keys(value));
+		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
 			const name = scrubSent(key, sent, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
-				scrubSent(inner, sent, depth + 1);
+			let target = key;
+			if (name !== key) {
+				do {
+					target = `${REDACTED}#${renamed++}`;
+				} while (taken.has(target));
+				taken.add(target);
+			}
+			result[target] = scrubSent(inner, sent, depth + 1);
 		}
 		return result;
 	}
