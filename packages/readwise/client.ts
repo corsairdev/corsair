@@ -372,9 +372,12 @@ function escapeRegExp(text: string): string {
 }
 
 // The characters around an `@` that can belong to an address.
-const LOCAL_CHAR = /[A-Za-z0-9._%+-]/;
-const DOMAIN_CHAR = /[A-Za-z0-9.-]/;
-const DOMAIN = /^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
+// Local-part characters (RFC 5322 atext and `.`), less `=` and `'`, so a
+// `key=` prefix or an opening quote stays outside the address.
+const LOCAL_CHAR = /[A-Za-z0-9._%+!#$&*/?^`{|}~-]/;
+const LABEL_CHAR = /[A-Za-z0-9-]/;
+/** The longest local part an address can have (RFC 5321). */
+const MAX_LOCAL = 64;
 
 /**
  * Replaces email addresses with `[email]`, as core does in the errors it
@@ -391,15 +394,37 @@ function withoutEmails(text: string): string {
 	let copied = 0;
 	while (at !== -1) {
 		let start = at;
-		while (start > copied && LOCAL_CHAR.test(text[start - 1] as string)) {
-			start -= 1;
+		if (text[at - 1] === '"') {
+			// A quoted local part ("sam smith"@acme.test): back to its opening
+			// quote, looking at most 64 characters back so long text stays linear.
+			const floor = Math.max(copied, at - MAX_LOCAL - 2);
+			for (let open = at - 2; open >= floor; open -= 1) {
+				if (text[open] === '"') {
+					start = open;
+					break;
+				}
+			}
+		} else {
+			while (start > copied && LOCAL_CHAR.test(text[start - 1] as string)) {
+				start -= 1;
+			}
 		}
+		// The domain, label by label: a dot counts only between two labels,
+		// so `acme.test...already` and `acme.test.` end at `test`.
 		let end = at + 1;
-		while (end < text.length && DOMAIN_CHAR.test(text[end] as string)) {
-			end += 1;
+		let labels = 0;
+		for (let next = end; ; ) {
+			let stop = next;
+			while (stop < text.length && LABEL_CHAR.test(text[stop] as string)) {
+				stop += 1;
+			}
+			if (stop === next) break;
+			labels += 1;
+			end = stop;
+			if (text[stop] !== '.' || !LABEL_CHAR.test(text[stop + 1] ?? '')) break;
+			next = stop + 1;
 		}
-		while (end > at + 1 && /[.-]/.test(text[end - 1] as string)) end -= 1;
-		if (start < at && DOMAIN.test(text.slice(at + 1, end))) {
+		if (start < at && labels >= 2) {
 			out += `${text.slice(copied, start)}[email]`;
 			copied = end;
 		}

@@ -461,3 +461,46 @@ describe('error scrubbing (shared runtime fix, X64)', () => {
 		expect(JSON.stringify(masked)).not.toContain(KEY);
 	});
 });
+
+describe('email scrubbing edge cases (CodeRabbit 12-09)', () => {
+	function failed(message: string) {
+		return new ApiError(
+			{ method: 'GET', url: '/x' },
+			{
+				url: `${READWISE_API_BASE}/x`,
+				ok: false,
+				status: 400,
+				statusText: 'Error',
+				body: { message },
+			},
+			'x',
+		);
+	}
+
+	it('redacts a local part with !, a quoted local part, and an address before consecutive dots', () => {
+		const clean = withoutRequestData(
+			failed(
+				'Contact sam!@acme.test, "sam smith"@acme.test or ops@acme.test...already exists. Not x@y, but a.b@c.test.',
+			),
+			KEY,
+			READWISE_API_BASE,
+		);
+		const text = JSON.stringify(clean.body);
+		expect(text).toContain(
+			'Contact [email], [email] or [email]...already exists. Not x@y, but [email].',
+		);
+		expect(`${clean.message} ${text}`).not.toContain('acme.test');
+		expect(`${clean.message} ${text}`).not.toContain('sam');
+	});
+
+	it('scans long text with many quotes and @ signs in one pass', () => {
+		const noise = `${'"x'.repeat(40_000)}${'"@'.repeat(40_000)}${'a.'.repeat(40_000)}`;
+		const clean = withoutRequestData(
+			failed(`${noise} "sam"@acme.test`),
+			KEY,
+			READWISE_API_BASE,
+		);
+		expect(JSON.stringify(clean.body)).toContain('[email]');
+		expect(JSON.stringify(clean.body)).not.toContain('acme.test');
+	});
+});
