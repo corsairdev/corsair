@@ -521,6 +521,7 @@ export const BaseProviders = [
 	'kibana',
 	'kick',
 	'kickbox',
+	'kintone',
 	'kit',
 	'klaviyo',
 	'klazify',
@@ -1569,6 +1570,7 @@ export const ProviderDisplayNames = {
 	kibana: 'Kibana',
 	kick: 'Kick',
 	kickbox: 'Kickbox',
+	kintone: 'Kintone',
 	kit: 'Kit',
 	klaviyo: 'Klaviyo',
 	klazify: 'Klazify',
@@ -2624,6 +2626,7 @@ export type AllProviders =
 	| 'kibana'
 	| 'kick'
 	| 'kickbox'
+	| 'kintone'
 	| 'kit'
 	| 'klaviyo'
 	| 'klazify'
