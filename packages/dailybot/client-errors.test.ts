@@ -33,10 +33,40 @@ describe('rebuilt errors', () => {
 				},
 			),
 			'key-7d1e9c',
+			'https://api.example',
 		);
 		expect(error.message).not.toMatch(/555/);
 		expect(error.message).toContain('[phone]');
 		expect(error.message).toContain('retry in 30 seconds on 2026-12-08');
+	});
+
+	it('drops a sent value whole when it holds an email', () => {
+		const note = 'Call jane@northwind.example about Dana Whitfield';
+		const error = withoutRequestData(
+			failed(
+				{ method: 'POST', url: '/contacts', body: { note } },
+				{ message: `note "${note}" is too long` },
+			),
+			'key-7d1e9c',
+			'https://api.example',
+		);
+		expect(error.message).not.toContain('Dana Whitfield');
+		expect(error.message).not.toContain('jane@northwind.example');
+		expect(error.message).toContain('is too long');
+	});
+
+	it('drops an email the call never sent whole when it holds a sent value', () => {
+		const error = withoutRequestData(
+			failed(
+				{ method: 'POST', url: '/contacts', body: { company: 'Northwind' } },
+				{ message: 'jane.doe@Northwind.example is already a member' },
+			),
+			'key-7d1e9c',
+			'https://api.example',
+		);
+		expect(error.message).not.toContain('jane.doe');
+		expect(error.message).not.toContain('Northwind');
+		expect(error.message).toContain('[email] is already a member');
 	});
 
 	it('treats every field and file name of an upload as sent', () => {
@@ -52,6 +82,7 @@ describe('rebuilt errors', () => {
 				},
 			),
 			'key-7d1e9c',
+			'https://api.example',
 		);
 		expect(error.message).not.toContain('maya-okafor-intake.pdf');
 		expect(error.message).not.toContain('Knee rehab intake for Maya');
