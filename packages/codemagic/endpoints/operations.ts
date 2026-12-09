@@ -85,7 +85,7 @@ const EXTENSIONS: Record<string, string> = {
 
 /**
  * What to call a downloaded file, from the operation and the content type:
- * `codemagic-sessions-downloads-list.zip`.
+ * `codemagic-artifacts-download.zip`.
  */
 export function fileNameFor(id: string, contentType?: string | null): string {
 	const what = id
@@ -98,6 +98,41 @@ export function fileNameFor(id: string, contentType?: string | null): string {
 
 /** Marks a 2xx that came back without a body. */
 const EMPTY = Symbol('empty');
+
+/**
+ * An artifact's short_lived_download_url downloads it without the API token
+ * (a credential-like value), so it never goes back to the caller. When its
+ * path is /artifacts/<group>/<id>/<file>, those parts come back as
+ * `download`: what artifacts.download and artifacts.createPublicUrl take.
+ */
+export function withoutArtifactUrls(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(withoutArtifactUrls);
+	if (!value || typeof value !== 'object') return value;
+	const out: Record<string, unknown> = {};
+	for (const [key, item] of Object.entries(value)) {
+		if (key === 'short_lived_download_url') {
+			const parts = artifactParts(item);
+			if (parts) out.download = parts;
+			continue;
+		}
+		out[key] = withoutArtifactUrls(item);
+	}
+	return out;
+}
+
+function artifactParts(url: unknown) {
+	if (typeof url !== 'string') return undefined;
+	try {
+		const segments = new URL(url).pathname.split('/').filter(Boolean);
+		if (segments.length !== 4 || segments[0] !== 'artifacts') return undefined;
+		const [artifact_group, artifact_id, file_name] = segments
+			.slice(1)
+			.map((segment) => decodeURIComponent(segment));
+		return { artifact_group, artifact_id, file_name };
+	} catch {
+		return undefined;
+	}
+}
 
 /** Why a Codemagic API route answers an HTML page (live 2026-12-08). */
 const HTML_PAGE_HINT =
@@ -315,6 +350,7 @@ export function createCodemagicOperation<Id extends CodemagicOperationId>(
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
+		if (operation.response !== 'file') response = withoutArtifactUrls(response);
 		const parsedOutput = getCodemagicOutputSchema(id).safeParse(response);
 		if (!parsedOutput.success) {
 			throw new Error(

@@ -1,4 +1,5 @@
-// Generated with endpoints/operation-types.ts from Codemagic's OpenAPI spec:
+// Generated with endpoints/operation-types.ts from Codemagic's OpenAPI spec
+// and 7 legacy routes from its docs pages:
 // one entry per operation in codemagic-manifest.json. Risk levels follow
 // .github/PLUGIN_PR_RULES.md (R8).
 import type {
@@ -482,9 +483,9 @@ export const codemagicEndpointMeta = {
 			"Creates a paid subscription for a team. Codemagic charges the team's payment method.",
 	},
 	'billing.subscriptions.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			"Returns a team's subscription: pricing model, status, category, trial end and its items.",
+			"Returns a team's subscription: pricing model, status, category, trial end, its items and, while the first payment waits on a 3-D Secure check, sca_secret (a Stripe client secret), so this read is rated destructive.",
 	},
 	'billing.subscriptions.getInvoicePreview': {
 		riskLevel: 'read',
@@ -533,14 +534,14 @@ export const codemagicEndpointMeta = {
 			"Replaces a build schedule's workflow, branch and times. Each scheduled build uses build minutes.",
 	},
 	'builds.cancel': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Cancels a running build and releases its machine. A finished build answers an error.',
+			"Cancels a running build and releases its machine; the build's work so far is lost. A finished build answers an error.",
 	},
 	'builds.get': {
 		riskLevel: 'read',
 		description:
-			'Returns a build: status, app, workflow, branch or tag, commit, start and finish times, and its artifacts with their download URLs (artifacts.download takes the parts after /artifacts/).',
+			'Returns a build: status, app, workflow, branch or tag, commit, start and finish times, and its artifacts: name, size, type, version and `download` (the artifact_group, artifact_id and file_name that artifacts.download and artifacts.createPublicUrl take). Codemagic also sends a short-lived download URL that works without the API token; the plugin leaves it out.',
 	},
 	'builds.getRemoteAccess': {
 		riskLevel: 'destructive',
@@ -560,7 +561,7 @@ export const codemagicEndpointMeta = {
 	'builds.start': {
 		riskLevel: 'destructive',
 		description:
-			"Starts a build of an app: workflow_id (a codemagic.yaml workflow key or a Workflow Editor workflow id) and exactly one of branch or tag; optional labels, instance type, workflow inputs and environment overrides. Builds use the team's build minutes, billed past the plan's free allowance.",
+			"Starts a build of an app: workflow_id (a codemagic.yaml workflow key or a Workflow Editor workflow id) and exactly one of branch or tag; optional labels, instance type, priority, workflow inputs and environment overrides, and ssh_access_enabled (opens SSH and VNC access to the build machine while it runs). The workflow's own publishing steps run too: a release workflow can upload to App Store Connect, Google Play or other stores. Builds use the team's build minutes, billed past the plan's free allowance.",
 	},
 	'caches.delete': {
 		riskLevel: 'destructive',
@@ -702,9 +703,9 @@ export const codemagicEndpointMeta = {
 			"Returns the Flutter versions Codemagic's Shorebird integration supports and the Shorebird version it uses. Needs no token.",
 	},
 	'previews.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Returns an app preview: platform, app, build, artifact, creation, expiry and, once stopped, when it was deleted.',
+			"Returns an app preview: platform, app, build, artifact, creation, expiry, once stopped when it was deleted, and the streaming_public_key that opens a running preview's stream (rated destructive, like previews.share).",
 	},
 	'previews.getShared': {
 		riskLevel: 'read',
@@ -712,9 +713,9 @@ export const codemagicEndpointMeta = {
 			'Returns a shared app preview by its shared id. Needs no token.',
 	},
 	'previews.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			"Lists a team's app previews: platform, app, build, artifact, creation and expiry; pages with page and page_size.",
+			"Lists a team's app previews: platform, app, build, artifact, creation and expiry, and the streaming_public_key that opens a running preview's stream (rated destructive, like previews.share); pages with page and page_size.",
 	},
 	'previews.share': {
 		riskLevel: 'destructive',
@@ -868,9 +869,9 @@ export const codemagicEndpointMeta = {
 			"Lists a team's environment variable groups (shared by its apps); pages with page and page_size.",
 	},
 	'variableGroups.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Renames a variable group or changes a team group's advanced security settings (which apps and branches may use it).",
+			"Renames a variable group or changes a team group's advanced security settings: which apps and branches may read its variables, secure ones included. Rated destructive, since it can open a team's secrets to more builds.",
 	},
 	'variables.delete': {
 		riskLevel: 'destructive',

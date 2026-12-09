@@ -1,4 +1,4 @@
-// Generated from Codemagic's OpenAPI spec (https://codemagic.io/api/v3/schema/openapi.json,
+// Generated from Codemagic's OpenAPI spec plus 7 legacy routes from its docs pages (https://codemagic.io/api/v3/schema/openapi.json,
 // fetched 2026-12-08); codemagic-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every field optional and nullable and keep unknown fields, matching how
@@ -395,12 +395,16 @@ export type CodemagicArtifact = {
 	/** Size of the artifact in bytes. */
 	size_in_bytes?: number | null;
 	type?: CodemagicArtifactType | null;
-	/** URL to download the artifact. It stays valid for a limited time. */
-	short_lived_download_url?: string | null;
 	/** Version code of the app in the artifact, if known. */
 	version_code?: string | null;
 	/** Version name of the app in the artifact, if known. */
 	version_name?: string | null;
+	/** What artifacts.download and artifacts.createPublicUrl take for this artifact. Absent when Codemagic's download URL does not have the /artifacts/<group>/<id>/<file> form. */
+	download?: {
+		artifact_group?: string | null;
+		artifact_id?: string | null;
+		file_name?: string | null;
+	} | null;
 };
 
 /** The kind of file a build artifact is. */

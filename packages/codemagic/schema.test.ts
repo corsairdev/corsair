@@ -187,8 +187,11 @@ describe('risk levels (R8)', () => {
 
 	it('applies the documented GET operation risk levels', () => {
 		const overrides = new Map<string, string>([
+			['billing.subscriptions.get', 'destructive'],
 			['builds.getRemoteAccess', 'destructive'],
 			['codePush.deploymentKeys.list', 'destructive'],
+			['previews.get', 'destructive'],
+			['previews.list', 'destructive'],
 		]);
 		const wrong = codemagicOperations
 			.filter((o) => o.method === 'GET')

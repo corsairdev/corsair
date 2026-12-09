@@ -1,4 +1,7 @@
 import { resolveCodemagicTarget } from './auth';
+import manifest from './codemagic-manifest.json';
+import { codemagicEndpointMeta } from './endpoints/catalog';
+import { withoutArtifactUrls } from './endpoints/operations';
 import type { CodemagicContext } from './index';
 import { createCodemagicOperation } from './index';
 
@@ -110,6 +113,37 @@ describe('paging', () => {
 		expect(result).toEqual({ data: [], page_size: 25, cursor: null });
 		expect(String(fetch.mock.calls[0]?.[0])).toBe(
 			`${V3}/teams/${TEAM}/builds?status=failed&branch=main&label=nightly&label=release&cursor=6575b2d1e4f9a80012d3c6a7&page_size=25`,
+		);
+	});
+
+	it("follows a team's builds to the next page with the cursor from the last answer", async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json({
+					data: [],
+					page_size: 1,
+					cursor: '6575b2d1e4f9a80012d3c6a7',
+				}),
+			)
+			.mockResolvedValueOnce(
+				Response.json({ data: [], page_size: 1, cursor: null }),
+			);
+		const first = (await createCodemagicOperation('builds.list')(ctx(), {
+			team_id: TEAM,
+			page_size: 1,
+		})) as { cursor: string | null };
+		const second = (await createCodemagicOperation('builds.list')(ctx(), {
+			team_id: TEAM,
+			page_size: 1,
+			cursor: first.cursor ?? undefined,
+		})) as { cursor: string | null };
+		expect(second.cursor).toBeNull();
+		expect(String(fetch.mock.calls[0]?.[0])).toBe(
+			`${V3}/teams/${TEAM}/builds?page_size=1`,
+		);
+		expect(String(fetch.mock.calls[1]?.[0])).toBe(
+			`${V3}/teams/${TEAM}/builds?cursor=6575b2d1e4f9a80012d3c6a7&page_size=1`,
 		);
 	});
 
@@ -235,11 +269,11 @@ describe('downloads', () => {
 			{
 				artifact_group: 'ef45fb91-4c89-4395-8f7d-9368b97490de',
 				artifact_id: '2dd0b3d6-ae58-4894-b470-8bc2b24e259a',
-				file_name: 'release-artifacts.apk',
+				file_name: 'app-release.apk',
 			},
 		)) as { byteLength?: number; contentType?: string };
 		expect(String(fetch.mock.calls[0]?.[0])).toBe(
-			`${LEGACY}/artifacts/ef45fb91-4c89-4395-8f7d-9368b97490de/2dd0b3d6-ae58-4894-b470-8bc2b24e259a/release-artifacts.apk`,
+			`${LEGACY}/artifacts/ef45fb91-4c89-4395-8f7d-9368b97490de/2dd0b3d6-ae58-4894-b470-8bc2b24e259a/app-release.apk`,
 		);
 		expect(result).toMatchObject({
 			byteLength: 4,
@@ -265,6 +299,68 @@ describe('downloads', () => {
 		);
 		expect(result.byteLength).toBe(new TextEncoder().encode(csv).length);
 		expect(result.contentType).toBe('text/csv');
+	});
+});
+
+describe('artifact download URLs (X68)', () => {
+	it('replaces a short-lived download URL with the parts artifacts.download takes', () => {
+		const build = {
+			id: '6575b2d1e4f9a80012d3c6a7',
+			artifacts: [
+				{
+					name: 'app-release.apk',
+					type: 'apk',
+					size_in_bytes: 2048,
+					short_lived_download_url:
+						'https://api.codemagic.io/artifacts/ef45fb91-4c89-4395-8f7d-9368b97490de/2dd0b3d6-ae58-4894-b470-8bc2b24e259a/app-release.apk?expires=1796083200&signature=b64sig',
+				},
+				{
+					name: 'Runner.ipa',
+					type: 'ipa',
+					size_in_bytes: 4096,
+					short_lived_download_url:
+						'https://api.codemagic.io/artifacts/.eJwVwcmSQ0AAANB_signed.TtMPNvwHXeoH3yrF',
+				},
+			],
+		};
+		const cleaned = withoutArtifactUrls(build) as typeof build;
+		expect(JSON.stringify(cleaned)).not.toContain('short_lived_download_url');
+		expect(JSON.stringify(cleaned)).not.toContain('signature');
+		expect(cleaned.artifacts[0]).toEqual({
+			name: 'app-release.apk',
+			type: 'apk',
+			size_in_bytes: 2048,
+			download: {
+				artifact_group: 'ef45fb91-4c89-4395-8f7d-9368b97490de',
+				artifact_id: '2dd0b3d6-ae58-4894-b470-8bc2b24e259a',
+				file_name: 'app-release.apk',
+			},
+		});
+		expect(cleaned.artifacts[1]).toEqual({
+			name: 'Runner.ipa',
+			type: 'ipa',
+			size_in_bytes: 4096,
+		});
+	});
+
+	it('documents `download` on artifacts, not the URL', () => {
+		const artifact = (
+			manifest as unknown as {
+				definitions: Record<string, { properties: Record<string, unknown> }>;
+			}
+		).definitions.Artifact;
+		expect(artifact?.properties).toHaveProperty('download');
+		expect(artifact?.properties).not.toHaveProperty('short_lived_download_url');
+	});
+
+	it.each([
+		'billing.subscriptions.get',
+		'previews.list',
+		'previews.get',
+		'variableGroups.update',
+		'builds.cancel',
+	] as const)('rates %s destructive', (id) => {
+		expect(codemagicEndpointMeta[id].riskLevel).toBe('destructive');
 	});
 });
 
