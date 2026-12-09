@@ -121,6 +121,45 @@ describe('fellow plugin', () => {
 		).rejects.toBeInstanceOf(AuthMissingError);
 	});
 
+	it('refuses a pasted URL on another host, and a malformed one, with the generic error', () => {
+		for (const pasted of [
+			'https://intranet/',
+			'https://acme.example.com/notes',
+			'https://user:p4ss@acme.fellow.app:99999/',
+		]) {
+			let thrown: unknown;
+			try {
+				fellowOrigin(pasted);
+			} catch (error) {
+				thrown = error;
+			}
+			expect((thrown as Error).message).toBe(
+				'Enter your Fellow workspace subdomain, such as acme for acme.fellow.app',
+			);
+			expect(JSON.stringify(thrown)).not.toContain('p4ss');
+			expect((thrown as { cause?: unknown }).cause).toBeUndefined();
+		}
+		// A bare label is still a label.
+		expect(fellowOrigin('intranet')).toBe('https://intranet.fellow.app');
+	});
+
+	it('uses the stored key when the key option is empty', async () => {
+		const plugin = fellow({ key: '', subdomain: 'acme' });
+		await expect(
+			keyBuilderOf(plugin)(
+				{
+					tenantId: 'default',
+					options: plugin.options,
+					keys: {
+						get_api_key: () => Promise.resolve('stored'),
+						get_subdomain: () => Promise.resolve('acme'),
+					},
+				},
+				'endpoint',
+			),
+		).resolves.toBe('stored');
+	});
+
 	it('keeps only the subdomain of a pasted URL, and refuses a run of slashes at once', () => {
 		expect(fellowOrigin('https://acme.fellow.app/notes/abc')).toBe(
 			'https://acme.fellow.app',

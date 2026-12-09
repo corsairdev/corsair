@@ -282,6 +282,24 @@ describe('responses', () => {
 		});
 	});
 
+	it('leaves a malformed recording as sent, so the schema refuses it', async () => {
+		expect(withoutMediaUrls('recordings.get', { recording: [] })).toEqual({
+			recording: [],
+		});
+		expect(
+			withoutMediaUrls('recordings.list', {
+				recordings: { page_info: { cursor: null }, data: [[]] },
+			}),
+		).toEqual({ recordings: { page_info: { cursor: null }, data: [[]] } });
+		reply(200, { recording: [] });
+		await expect(
+			endpointFor('recordings.get')(
+				ctx(),
+				docs.apiExamples['recordings.get']?.args ?? {},
+			),
+		).rejects.toThrow(/did not match its documented schema/);
+	});
+
 	it('refuses an object route that answers a list', async () => {
 		const operation = fellowOperations.find(
 			(o) => o.response === 'json' && resolveSchema(o.output).type === 'object',
@@ -298,6 +316,53 @@ describe('responses', () => {
 });
 
 describe('errors', () => {
+	it('uses the standard text for the status, never the reason phrase sent', () => {
+		const error = new ApiError(
+			{ method: 'GET', url: '/notes' },
+			{
+				url: 'https://corsair-test.fellow.app/api/v1/notes',
+				ok: false,
+				status: 404,
+				statusText: 'No note for jane@acme.test',
+				body: {},
+			},
+			'x',
+		);
+		const clean = withoutRequestData(error, KEY);
+		expect(clean.message).toBe('Fellow 404: Not Found');
+		expect(clean.statusText).toBe('Not Found');
+		expect(`${clean.message} ${clean.statusText}`).not.toContain('jane');
+	});
+
+	it('formats only string and number locations, and keeps the error when one is odd', () => {
+		const odd = { toString: 5 };
+		expect(
+			fellowErrorMessage(422, 'x', {
+				detail: [{ loc: ['body', odd], msg: 'bad value' }],
+			}),
+		).toBe('Fellow 422: [REDACTED]: bad value');
+		expect(
+			fellowErrorMessage(422, 'x', {
+				detail: [{ loc: ['body', 'items', 0], msg: 'bad value' }],
+			}),
+		).toBe('Fellow 422: items.0: bad value');
+		const error = new ApiError(
+			{ method: 'POST', url: '/notes' },
+			{
+				url: 'https://corsair-test.fellow.app/api/v1/notes',
+				ok: false,
+				status: 503,
+				statusText: 'Service Unavailable',
+				body: { errors: [{ path: [odd], message: 'try later' }] },
+			},
+			'x',
+		);
+		const clean = withoutRequestData(error, KEY);
+		expect(clean).toBeInstanceOf(ApiError);
+		expect(clean.status).toBe(503);
+		expect(clean.message).toBe('Fellow 503: [REDACTED]: try later');
+	});
+
 	it('keeps the status and reason and drops the request data', async () => {
 		const operation = fellowOperations.find((o) => o.request === 'json');
 		if (!operation) throw new Error('no route for this check');

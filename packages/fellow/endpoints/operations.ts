@@ -81,7 +81,15 @@ export function describeIssues(
 export function withoutMediaUrls(id: string, response: unknown): unknown {
 	// `unknown` because each recording is untrusted provider JSON.
 	const strip = (recording: unknown): unknown => {
-		if (typeof recording !== 'object' || recording === null) return recording;
+		// Only a recording object loses `media_url`; an array or any other
+		// value is left as sent, so the output schema refuses it.
+		if (
+			typeof recording !== 'object' ||
+			recording === null ||
+			Array.isArray(recording)
+		) {
+			return recording;
+		}
 		const { media_url: _dropped, ...rest } = recording as Record<
 			string,
 			unknown

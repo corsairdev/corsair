@@ -163,7 +163,8 @@ export function fellow<const T extends FellowPluginOptions>(
 				);
 			}
 			if (source !== 'endpoint') return '';
-			const optionKey = local?.key;
+			// An empty key option means none: the stored key is used.
+			const optionKey = local?.key || undefined;
 			const [subdomain, storedKey] = await Promise.all([
 				subdomainFor(ctx),
 				optionKey ? undefined : tryGetStoredKey(() => ctx.keys?.get_api_key()),

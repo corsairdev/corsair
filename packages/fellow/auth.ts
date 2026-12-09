@@ -16,6 +16,9 @@ export type FellowStoredKeys = {
 	get_subdomain?: () => Promise<string | null | undefined>;
 };
 
+const SUBDOMAIN_ERROR =
+	'Enter your Fellow workspace subdomain, such as acme for acme.fellow.app';
+
 /** One DNS label: each Fellow workspace is `<subdomain>.fellow.app`. */
 const FELLOW_SUBDOMAIN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
@@ -25,7 +28,18 @@ const FELLOW_SUBDOMAIN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
  */
 export function fellowOrigin(subdomain: string): string {
 	let host = subdomain.trim().toLowerCase();
-	if (/^https:\/\//.test(host)) host = new URL(host).hostname;
+	if (/^https:\/\//.test(host)) {
+		// A malformed URL (a bad port) throws a TypeError that carries the
+		// pasted text, which can hold credentials: answer the generic error.
+		try {
+			host = new URL(host).hostname;
+		} catch {
+			throw new Error(SUBDOMAIN_ERROR);
+		}
+		// A pasted URL names its host: only a Fellow one is accepted, so
+		// `https://intranet/` isn't read as the label `intranet`.
+		if (!host.endsWith('.fellow.app')) throw new Error(SUBDOMAIN_ERROR);
+	}
 	// Everything from the first slash on (a path), cut by index: a regex here
 	// would backtrack over a long run of slashes (CodeQL js/polynomial-redos).
 	const slash = host.indexOf('/');
@@ -33,11 +47,7 @@ export function fellowOrigin(subdomain: string): string {
 	const label = host.endsWith('.fellow.app')
 		? host.slice(0, -'.fellow.app'.length)
 		: host;
-	if (!FELLOW_SUBDOMAIN.test(label)) {
-		throw new Error(
-			'Enter your Fellow workspace subdomain, such as acme for acme.fellow.app',
-		);
-	}
+	if (!FELLOW_SUBDOMAIN.test(label)) throw new Error(SUBDOMAIN_ERROR);
 	return `https://${label}.fellow.app`;
 }
 

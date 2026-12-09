@@ -1,3 +1,4 @@
+import { fellowOrigin } from './auth';
 import { createFellowOperation } from './endpoints';
 import type { FellowContext } from './index';
 
@@ -19,11 +20,12 @@ if (!key || !subdomain)
 			db: {},
 			$getAccountId: () => Promise.resolve('live-test'),
 		} as unknown as FellowContext;
-		const me = await createFellowOperation('me.get')(ctx, {});
-		expect(me).toEqual(
-			expect.objectContaining({
-				workspace: expect.objectContaining({ subdomain }),
-			}),
+		const me = (await createFellowOperation('me.get')(ctx, {})) as {
+			workspace?: { subdomain?: string };
+		};
+		// Compared as origins: `ACME.fellow.app` configured, `acme` returned.
+		expect(fellowOrigin(String(me.workspace?.subdomain))).toBe(
+			fellowOrigin(String(subdomain)),
 		);
 		const notes = await createFellowOperation('notes.list')(ctx, {
 			pagination: { page_size: 1 },

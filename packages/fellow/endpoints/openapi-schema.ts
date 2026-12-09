@@ -244,9 +244,27 @@ function schemaFromOpenApi(
 		if (!Array.isArray(list)) continue;
 		const members = list.filter((member) => !isNullSchema(member));
 		if (members.length > 0 && members.every(isConstraintOnly)) break;
-		const schema = unionOf(
-			members.map((member) => schemaFromOpenApi(member, mode, cache)),
+		const memberSchemas = members.map((member) =>
+			schemaFromOpenApi(member, mode, cache),
 		);
+		let schema = unionOf(memberSchemas);
+		// A request `oneOf` takes exactly one shape: an input that two members
+		// accept (`token` plus `username` and `password`) is refused, since the
+		// union would keep and send both. `anyOf` stays inclusive.
+		if (key === 'oneOf' && strict && memberSchemas.length > 1) {
+			schema = schema.superRefine((input, ctx) => {
+				const matches = memberSchemas.filter(
+					(member) => member.safeParse(input).success,
+				).length;
+				if (matches > 1) {
+					ctx.addIssue({
+						code: 'custom',
+						message:
+							'Matches more than one of the allowed shapes; send the fields of exactly one',
+					});
+				}
+			});
+		}
 		const isNullable = nullable || members.length !== list.length;
 		return withDescription(isNullable ? schema.nullable() : schema, value);
 	}

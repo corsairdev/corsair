@@ -117,8 +117,8 @@ function configFor(base: string, key: string, timeoutMs?: number) {
 }
 
 /**
- * Core retries a 429 three times, honouring `Retry-After` (seconds or an
- * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
+ * Core retries a 429 three times, honouring a `Retry-After` given in seconds
+ * (core reads no HTTP date), with a backoff of 1, 2 and 4 seconds otherwise.
  */
 export const FELLOW_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -191,7 +191,10 @@ export function withoutRequestData(
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
-	const message = fellowErrorMessage(error.status, error.statusText, body);
+	// The HTTP reason phrase comes from Fellow or a proxy and is never
+	// scrubbed, so both copies use the standard text for the status instead.
+	const statusText = standardStatusText(error.status);
+	const message = fellowErrorMessage(error.status, statusText, body);
 	return new ApiError(
 		{
 			...error.request,
@@ -205,7 +208,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText,
 			body,
 		},
 		message,
@@ -216,6 +219,43 @@ export function withoutRequestData(
 			rateLimitLimit: error.rateLimitLimit,
 		},
 	);
+}
+
+/** Reason phrases for the statuses an API answers; any other is `Error`. */
+const STATUS_TEXT: Record<number, string> = {
+	400: 'Bad Request',
+	401: 'Unauthorized',
+	402: 'Payment Required',
+	403: 'Forbidden',
+	404: 'Not Found',
+	405: 'Method Not Allowed',
+	409: 'Conflict',
+	413: 'Payload Too Large',
+	415: 'Unsupported Media Type',
+	422: 'Unprocessable Entity',
+	429: 'Too Many Requests',
+	500: 'Internal Server Error',
+	502: 'Bad Gateway',
+	503: 'Service Unavailable',
+	504: 'Gateway Timeout',
+};
+
+export function standardStatusText(status: number): string {
+	return STATUS_TEXT[status] ?? 'Error';
+}
+
+/**
+ * A validation entry's `loc` or `path` list as `a.b.0`. Only strings and
+ * numbers are joined: anything else (an object, perhaps with a `toString`
+ * that isn't a function) makes the location [REDACTED], keeping the reason.
+ */
+// `unknown` because the list is untrusted provider JSON.
+function locationOf(parts: unknown[]): string {
+	return parts.every(
+		(part) => typeof part === 'string' || typeof part === 'number',
+	)
+		? parts.join('.')
+		: REDACTED;
 }
 
 // `unknown` because error bodies are untrusted provider JSON, narrowed below.
@@ -235,13 +275,13 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? locationOf(entry.loc.filter((part) => part !== 'body'))
 					: typeof entry.location === 'string'
 						? entry.location
 						: typeof entry.path === 'string'
 							? entry.path
 							: Array.isArray(entry.path)
-								? entry.path.join('.')
+								? locationOf(entry.path)
 								: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})

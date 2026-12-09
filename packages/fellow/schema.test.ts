@@ -209,6 +209,40 @@ describe('string lengths', () => {
 		expect(
 			schema.safeParse({ ...base, title: '\u{1F600}'.repeat(256) }).success,
 		).toBe(false);
-		expect(schema.safeParse({ url: '' }).success).toBe(false);
+	});
+
+	it('refuses an empty url on an otherwise valid upload, at url', () => {
+		const schema = getFellowInputSchema('recordings.upload');
+		const valid = { url: 'https://media.test/call.mp4', title: 'Weekly sync' };
+		expect(schema.safeParse(valid).success).toBe(true);
+		const empty = schema.safeParse({ ...valid, url: '' });
+		expect(empty.success).toBe(false);
+		expect(empty.error?.issues.map((issue) => issue.path.join('.'))).toEqual([
+			'url',
+		]);
+	});
+});
+
+describe('oneOf on a request', () => {
+	it('takes exactly one media_auth shape, and keeps null and single shapes', () => {
+		const schema = getFellowInputSchema('recordings.upload');
+		const upload = { url: 'https://media.test/call.mp4', title: 'Weekly sync' };
+		for (const media_auth of [
+			null,
+			{ token: 'abc' },
+			{ type: 'bearer_token', token: 'abc' },
+			{ type: 'basic_auth', username: 'u', password: 'p' },
+			{ username: 'u', password: 'p' },
+		]) {
+			expect(schema.safeParse({ ...upload, media_auth }).success).toBe(true);
+		}
+		const both = schema.safeParse({
+			...upload,
+			media_auth: { token: 'abc', username: 'u', password: 'p' },
+		});
+		expect(both.success).toBe(false);
+		expect(JSON.stringify(both.error?.issues)).toContain(
+			'Matches more than one of the allowed shapes',
+		);
 	});
 });

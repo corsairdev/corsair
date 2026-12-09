@@ -88,7 +88,7 @@ export const fellowEndpointMeta = {
 	'actionItems.list': {
 		riskLevel: 'read',
 		description:
-			"List action items with optional filters and pagination. Privileged access allows you to get action items for the account. Non-privileged access allows you to get action items for the authenticated user only. The `scope` filter controls which action items are returned: - (no scope - default): All action items the user has access to - assigned_to_me: Only action items assigned to the authenticated user - assigned_to_others: Only action items the user can edit, assigned to teammates The `created_at_start`, `created_at_end`, `updated_at_start` and `updated_at_end` filters take a YYYY-MM-DD date or an ISO datetime and are inclusive. A value without a time means midnight UTC, so pass a time on an end bound (`2024-01-05T23:59:59`) to cover the whole day. To page through a window of changes, combine `updated_at_start` with `order_by: updated_at_asc`. Whether `updated_at` moves depends on where the change was made. Edits in the note itself, including its text, completion, assignees and due date, all bump `updated_at`. An assignee or due date changed outside the note, such as from the action items list, is written to a separate record and leaves `updated_at` unchanged, so the `updated_at` filters do not pick that item up. Fellow's reference wraps the page (`{ action_items: { page_info, data } }`) while its guides show it bare (`{ page_info, data }`); the plugin accepts both and always returns the wrapped form.",
+			"List action items with optional filters and pagination. Privileged access allows you to get action items for the account. Non-privileged access allows you to get action items for the authenticated user only. The `scope` filter controls which action items are returned: - (no scope - default): All action items the user has access to - assigned_to_me: Only action items assigned to the authenticated user - assigned_to_others: Only action items the user can edit, assigned to teammates The `created_at_start`, `created_at_end`, `updated_at_start` and `updated_at_end` filters take a YYYY-MM-DD date or an ISO datetime and are inclusive. A value without a time means midnight UTC, so pass a time on an end bound (`2024-01-05T23:59:59`) to cover the whole day. To page through a window of changes, combine `updated_at_start` with `order_by: updated_at_asc`. Whether `updated_at` moves depends on where the change was made. Edits in the note itself, including its text, completion, assignees and due date, all bump `updated_at`. An assignee or due date changed outside the note, such as from the action items list, is written to a separate record and leaves `updated_at` unchanged, so the `updated_at` filters do not pick that item up. Fellow's reference wraps the page (`{ action_items: { page_info, data } }`) while its guides show it bare (`{ page_info, data }`); the plugin accepts both and always returns the wrapped form, so the next page's token is `action_items.page_info.cursor`, passed back as `pagination.cursor`.",
 	},
 	'actionItems.markComplete': {
 		riskLevel: 'write',
@@ -124,7 +124,7 @@ export const fellowEndpointMeta = {
 	'notes.list': {
 		riskLevel: 'read',
 		description:
-			"Lists meeting notes, newest first, 20 per page by default and 50 at most (`pagination.page_size`); pass the answer's `page_info.cursor` as `pagination.cursor` for the next page, until it is null. Filter by `title`, `event_guid`, `channel_id`, `event_attendees` (emails) or created/updated dates; `include` adds attendees, organizer email and the note content. A regular key lists the notes its owner can see; a Super Admin key lists the whole workspace. Fellow's reference wraps the page (`{ notes: { page_info, data } }`) while its guides show it bare (`{ page_info, data }`); the plugin accepts both and always returns the wrapped form.",
+			"Lists meeting notes, newest first, 20 per page by default and 50 at most (`pagination.page_size`); pass the answer's `notes.page_info.cursor` as `pagination.cursor` for the next page, until it is null. Filter by `title`, `event_guid`, `channel_id`, `event_attendees` (emails) or created/updated dates; `include` adds attendees, organizer email and the note content. A regular key lists the notes its owner can see; a Super Admin key lists the whole workspace. Fellow's reference wraps the page (`{ notes: { page_info, data } }`) while its guides show it bare (`{ page_info, data }`); the plugin accepts both and always returns the wrapped form, so the next page's token is `notes.page_info.cursor`, passed back as `pagination.cursor`.",
 	},
 	'notes.prependToAgenda': {
 		riskLevel: 'destructive',
@@ -150,7 +150,7 @@ export const fellowEndpointMeta = {
 	'recordings.list': {
 		riskLevel: 'read',
 		description:
-			"Lists recordings, newest first, 20 per page by default and 50 at most; pass `page_info.cursor` as `pagination.cursor` for the next page. Filter by `title`, `event_guid`, `channel_id` or created/updated dates; `include` adds transcripts and AI notes. Fellow's reference wraps the page (`{ recordings: { page_info, data } }`) while its guides show it bare (`{ page_info, data }`); the plugin accepts both and always returns the wrapped form.",
+			"Lists recordings, newest first, 20 per page by default and 50 at most; pass the answer's `recordings.page_info.cursor` as `pagination.cursor` for the next page. Filter by `title`, `event_guid`, `channel_id` or created/updated dates; `include` adds transcripts and AI notes. Fellow's reference wraps the page (`{ recordings: { page_info, data } }`) while its guides show it bare (`{ page_info, data }`); the plugin accepts both and always returns the wrapped form, so the next page's token is `recordings.page_info.cursor`, passed back as `pagination.cursor`.",
 	},
 	'recordings.upload': {
 		riskLevel: 'destructive',
@@ -165,7 +165,7 @@ export const fellowEndpointMeta = {
 	'uploads.list': {
 		riskLevel: 'read',
 		description:
-			"Lists recordings sent with recordings.upload and their import status, newest first, 20 per page by default and 50 at most; filter by `status`, `title`, `event_guid`, `channel_id` or dates. Fellow's reference wraps the page (`{ uploads: { page_info, data } }`) while its guides show it bare (`{ page_info, data }`); the plugin accepts both and always returns the wrapped form.",
+			"Lists recordings sent with recordings.upload and their import status, newest first, 20 per page by default and 50 at most; filter by `status`, `title`, `event_guid`, `channel_id` or dates. Fellow's reference wraps the page (`{ uploads: { page_info, data } }`) while its guides show it bare (`{ page_info, data }`); the plugin accepts both and always returns the wrapped form, so the next page's token is `uploads.page_info.cursor`, passed back as `pagination.cursor`.",
 	},
 	'webhooks.create': {
 		riskLevel: 'destructive',
