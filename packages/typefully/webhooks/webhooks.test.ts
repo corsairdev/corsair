@@ -348,6 +348,35 @@ describe('Typefully webhook hooks', () => {
 		await hook?.before?.(ctx, { headers: {}, payload, hubVerified: true });
 		expect(before).toHaveBeenCalledTimes(2);
 	});
+
+	it('runs no before hook for a signed delivery the handler refuses', async () => {
+		const before = jest.fn((hookCtx, request) => ({
+			ctx: hookCtx,
+			args: request,
+			continue: true,
+		}));
+		const hook = protectTypefullyWebhookHooks({
+			draftCreated: { before },
+		})?.draftCreated;
+		const { social_set_id: _, ...data } = draftFor('draft.created');
+		const payload = { event: 'draft.created', data } as never;
+		const rawBody = raw(payload);
+		const request = {
+			headers: sign(rawBody, 'draft.created'),
+			payload,
+			rawBody,
+		};
+
+		// Signed, but no social set: the handler answers 400, so the hook never runs.
+		await expect(
+			webhookFor('draft.created').handler(ctx, request),
+		).resolves.toMatchObject({ success: false, statusCode: 400 });
+		const skipped = await hook?.before?.(ctx, request);
+		expect(before).not.toHaveBeenCalled();
+		expect(skipped).toMatchObject({ continue: true });
+		await hook?.before?.(ctx, { headers: {}, payload, hubVerified: true });
+		expect(before).not.toHaveBeenCalled();
+	});
 });
 
 describe('Typefully webhook secret', () => {

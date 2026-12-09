@@ -47,7 +47,7 @@ export const TYPEFULLY_OPERATION_IDS = [
 export type TypefullyOperationId = (typeof TYPEFULLY_OPERATION_IDS)[number];
 
 /** Configuration for Bluesky */
-export type TypefullyBlueskyPlatformInput = TypefullyJsonValue & {
+export type TypefullyBlueskyPlatformInput = {
 	/** Required. Set true and include `posts` to publish to this platform; false (no `posts`) leaves it off. */
 	enabled: boolean;
 	/** Posts for this platform. Required when `enabled` is true; omit when false. */
@@ -72,7 +72,7 @@ export type TypefullyBlueskyPostInput = {
 export type TypefullyBlueskySettingsInput = Record<string, TypefullyJsonValue>;
 
 /** Configuration for LinkedIn */
-export type TypefullyLinkedInPlatformInput = TypefullyJsonValue & {
+export type TypefullyLinkedInPlatformInput = {
 	/** Required. Set true and include `posts` to publish to this platform; false (no `posts`) leaves it off. */
 	enabled: boolean;
 	/** Posts for this platform. Required when `enabled` is true; omit when false. */
@@ -100,7 +100,7 @@ export type TypefullyLinkedInSettingsInput = {
 };
 
 /** Configuration for Mastodon */
-export type TypefullyMastodonPlatformInput = TypefullyJsonValue & {
+export type TypefullyMastodonPlatformInput = {
 	/** Required. Set true and include `posts` to publish to this platform; false (no `posts`) leaves it off. */
 	enabled: boolean;
 	/** Posts for this platform. Required when `enabled` is true; omit when false. */
@@ -153,7 +153,7 @@ export type TypefullyQueueScheduleRuleSchemaInput = {
 };
 
 /** Configuration for Substack Notes. Substack doesn't support threads, so `posts` must contain a single post. */
-export type TypefullySubstackPlatformInput = TypefullyJsonValue & {
+export type TypefullySubstackPlatformInput = {
 	/** Required. Set true and include `posts` to publish to this platform; false (no `posts`) leaves it off. */
 	enabled: boolean;
 	/** Single note for this platform. Required when `enabled` is true; omit when false. */
@@ -178,7 +178,7 @@ export type TypefullySubstackPostInput = {
 export type TypefullySubstackSettingsInput = Record<string, TypefullyJsonValue>;
 
 /** Configuration for Threads */
-export type TypefullyThreadsPlatformInput = TypefullyJsonValue & {
+export type TypefullyThreadsPlatformInput = {
 	/** Required. Set true and include `posts` to publish to this platform; false (no `posts`) leaves it off. */
 	enabled: boolean;
 	/** Posts for this platform. Required when `enabled` is true; omit when false. */
@@ -211,7 +211,7 @@ export type TypefullyXArticlePlatformInput = {
 };
 
 /** Configuration for X (Twitter) */
-export type TypefullyXPlatformInput = TypefullyJsonValue & {
+export type TypefullyXPlatformInput = {
 	/** Required. Set true and include `posts` to publish to this platform; false (no `posts`) leaves it off. */
 	enabled: boolean;
 	/** Posts for this platform. Required when `enabled` is true; omit when false. */

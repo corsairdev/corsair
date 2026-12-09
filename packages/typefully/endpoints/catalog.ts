@@ -118,7 +118,7 @@ export const typefullyEndpointMeta = {
 	'comments.listThreads': {
 		riskLevel: 'read',
 		description:
-			'Retrieve comment threads attached to a draft, ordered by creation time. Each thread includes the original `selected_text` snapshot and the full ordered list of comments. By default this endpoint returns only unresolved threads (`status=unresolved`). Use `status=resolved` to list resolved threads or `status=all` to list both unresolved and resolved threads. Example: `GET /v2/social-sets/4/drafts/12/comment-threads?status=all&limit=50`.',
+			'Retrieve comment threads attached to a draft, ordered by creation time. Each thread includes the original `selected_text` snapshot and the full ordered list of comments. By default this endpoint returns only unresolved threads (`status=unresolved`). Use `status=resolved` to list resolved threads or `status=all` to list both unresolved and resolved threads.',
 	},
 	'comments.resolveThread': {
 		riskLevel: 'write',
@@ -151,7 +151,7 @@ export const typefullyEndpointMeta = {
 	'drafts.list': {
 		riskLevel: 'read',
 		description:
-			"Lists a social set's drafts, most recently edited first, filtered by `status` or `tag`. Statuses: 'draft' (saved), 'planned' (dated, never auto-publishes until confirmed), 'scheduled' (auto-publishes at its `scheduled_date`), 'publishing', 'published' and 'error' (publishing failed).",
+			"Lists a social set's drafts, most recently edited first, filtered by `status` or `tag`. Statuses: 'draft' (saved), 'planned' (dated, never auto-publishes until confirmed), 'scheduled' (auto-publishes at its `scheduled_date`), 'publishing', 'published' and 'error' (publishing failed). One page per call: pass `limit` (up to 50, default 10) and `offset`, and fetch again with the next offset while the response's `next` is not null.",
 	},
 	'drafts.update': {
 		riskLevel: 'destructive',
@@ -163,7 +163,7 @@ export const typefullyEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Makes another unpublished draft (`draft_id`, in any social set you can publish to) publish `offset_seconds` after this one and quote its post (`engagement_kind: quote`). If this draft already published, the engagement is scheduled for now plus the offset. Needs PUBLISH access to the engagement draft's social set.",
+			"Makes another unpublished draft (`engagement_draft_id`, in any social set you can publish to) publish `offset_seconds` after this one (`draft_id`, the parent) and quote its post (`engagement_kind: quote`). If this draft already published, the engagement is scheduled for now plus the offset. Needs PUBLISH access to the engagement draft's social set.",
 	},
 	'engagements.detach': {
 		riskLevel: 'destructive',
@@ -231,7 +231,7 @@ export const typefullyEndpointMeta = {
 	'socialSets.list': {
 		riskLevel: 'read',
 		description:
-			'Retrieve all social sets (accounts) you can access. This includes accounts you own directly and accounts that belong to teams you are a member of.',
+			"Lists the social sets (accounts) you can access, one page per call: the ones you own and the ones of teams you belong to. Pass `limit` (up to 50, default 10) and `offset`, and fetch again with the next offset while the response's `next` is not null.",
 	},
 	'tags.create': {
 		riskLevel: 'write',
@@ -241,7 +241,7 @@ export const typefullyEndpointMeta = {
 	'tags.list': {
 		riskLevel: 'read',
 		description:
-			'Retrieve all tags for a social set, ordered by their slugs. Required permission: READ access to the social set.',
+			"Lists a social set's tags, ordered by slug, one page per call. Pass `limit` (up to 50, default 10) and `offset`, and fetch again with the next offset while the response's `next` is not null. Required permission: READ access to the social set.",
 	},
 	'user.get': {
 		riskLevel: 'read',

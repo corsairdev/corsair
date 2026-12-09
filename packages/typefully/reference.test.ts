@@ -1,6 +1,6 @@
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { typefullyErrorMessage } from './client';
+import { typefullyErrorMessage, typefullyRetryWaitMs } from './client';
 import { errorHandlers } from './error-handlers';
 import { typefully } from './index';
 
@@ -118,28 +118,120 @@ describe('Typefully requests', () => {
 		);
 	});
 
-	it('lists drafts with limit-offset paging', async () => {
-		const calls = record(() =>
+	it('lists drafts page by page with limit and offset until next is null', async () => {
+		const pageUrl = (offset: number) =>
+			`https://api.typefully.com/v2/social-sets/67890/drafts?limit=1&offset=${offset}`;
+		const second = { ...draft, id: 12346, draft_id: 12346 };
+		const calls = record((call) =>
+			new URL(call.url).searchParams.get('offset') === '1'
+				? Response.json({
+						results: [second],
+						count: 2,
+						limit: 1,
+						offset: 1,
+						next: null,
+						previous: pageUrl(0),
+					})
+				: Response.json({
+						results: [draft],
+						count: 2,
+						limit: 1,
+						offset: 0,
+						next: pageUrl(1),
+						previous: null,
+					}),
+		);
+		// Response fields are nullish: a field Typefully drops still parses.
+		const ids: unknown[] = [];
+		let offset = 0;
+		for (let page = 0; page < 5; page++) {
+			const result = await api().drafts.list({
+				social_set_id: 67890,
+				status: 'scheduled',
+				limit: 1,
+				offset,
+			});
+			ids.push(...(result.results ?? []).map((item) => item.id));
+			if (!result.next) break;
+			offset = (result.offset ?? offset) + (result.limit ?? 1);
+		}
+		expect(ids).toEqual([12345, 12346]);
+		expect(calls).toHaveLength(2);
+		const urls = calls.map((call) => new URL(call.url));
+		expect(urls[0]?.pathname).toBe('/v2/social-sets/67890/drafts');
+		expect(urls.map((url) => url.searchParams.get('offset'))).toEqual([
+			'0',
+			'1',
+		]);
+		expect(urls[1]?.searchParams.get('status')).toBe('scheduled');
+		expect(urls[1]?.searchParams.get('limit')).toBe('1');
+	});
+
+	it('checks each platform object before sending a draft', async () => {
+		const calls = record(() => Response.json(draft, { status: 201 }));
+		await api().drafts.create({
+			social_set_id: 67890,
+			platforms: {
+				x: { enabled: true, posts: [{ text: 'Just shipped a new feature!' }] },
+				linkedin: { enabled: false },
+			},
+		});
+		expect(JSON.parse(calls[0]?.body ?? '{}')).toEqual({
+			platforms: {
+				x: { enabled: true, posts: [{ text: 'Just shipped a new feature!' }] },
+				linkedin: { enabled: false },
+			},
+		});
+
+		for (const x of [
+			// A post's text is a string.
+			{ enabled: true, posts: [{ text: 42 }] },
+			// Enabled needs posts (the spec's if/then).
+			{ enabled: true },
+			// The platform object is closed.
+			{ enabled: true, posts: [{ text: 'Hi' }], schedule: 'now' },
+		]) {
+			const error = await failure(
+				api().drafts.create({
+					social_set_id: 67890,
+					// `never`: each of these breaks the platform schema on purpose.
+					platforms: { x } as never,
+				}),
+			);
+			expect(error?.message).toContain(
+				'Invalid input for typefully drafts.create',
+			);
+			expect(error?.message).toContain('platforms.x');
+		}
+		expect(calls).toHaveLength(1);
+	});
+
+	it("refuses a draft response whose enabled platform isn't valid", async () => {
+		record(() =>
 			Response.json({
-				results: [draft],
-				count: 1,
-				limit: 10,
-				offset: 0,
-				next: null,
-				previous: null,
+				...draft,
+				platforms: {
+					x: { enabled: true, posts: 42 },
+					linkedin: { enabled: false },
+				},
 			}),
 		);
-		const page = await api().drafts.list({
-			social_set_id: 67890,
-			status: 'scheduled',
-			limit: 10,
-			offset: 0,
+		const error = await failure(
+			api().drafts.get({ social_set_id: 67890, draft_id: 12345 }),
+		);
+		expect(error?.message).toContain('did not match its documented schema');
+
+		record(() =>
+			Response.json({
+				...draft,
+				platforms: { ...draft.platforms, linkedin: { enabled: false } },
+			}),
+		);
+		await expect(
+			api().drafts.get({ social_set_id: 67890, draft_id: 12345 }),
+		).resolves.toMatchObject({
+			platforms: { x: { enabled: true }, linkedin: { enabled: false } },
 		});
-		expect(page).toMatchObject({ count: 1, results: [{ id: 12345 }] });
-		const url = new URL(calls[0]?.url ?? '');
-		expect(url.pathname).toBe('/v2/social-sets/67890/drafts');
-		expect(url.searchParams.get('status')).toBe('scheduled');
-		expect(url.searchParams.get('limit')).toBe('10');
 	});
 
 	it('takes the 204 of a deleted draft', async () => {
@@ -253,6 +345,32 @@ describe('Typefully errors', () => {
 		expect(errorHandlers[other].match(error)).toBe(false);
 	});
 
+	it('keeps the error code when the call sent a word of it', async () => {
+		record(() =>
+			Response.json(
+				{
+					error: {
+						code: 'MONETIZATION_ERROR',
+						message: 'You need to upgrade to use X communities',
+					},
+				},
+				{ status: 403 },
+			),
+		);
+		const error = await failure(
+			api().drafts.create({
+				social_set_id: 67890,
+				draft_title: 'ERROR',
+				platforms: { x: { enabled: true, posts: [{ text: 'Hello' }] } },
+			}),
+		);
+		if (!(error instanceof ApiError)) throw new Error('Expected an ApiError');
+		expect(error.body).toMatchObject({ error: { code: 'MONETIZATION_ERROR' } });
+		expect(error.message).toContain('MONETIZATION_ERROR');
+		expect(errorHandlers.BAD_REQUEST_ERROR.match(error)).toBe(true);
+		expect(errorHandlers.AUTH_ERROR.match(error)).toBe(false);
+	});
+
 	it('keeps the key out of the error', async () => {
 		record(() =>
 			Response.json(
@@ -266,6 +384,84 @@ describe('Typefully errors', () => {
 		expect(error?.message).toContain('UNAUTHORIZED');
 		expect(JSON.stringify(error)).not.toContain(key);
 		expect(error?.message).not.toContain(key);
+	});
+});
+
+describe('Typefully rate limits', () => {
+	const limited = (retryAfter: string) =>
+		Response.json(
+			{
+				error: {
+					code: 'RATE_LIMITED',
+					message: 'Rate limit exceeded. Try again later.',
+				},
+			},
+			{
+				status: 429,
+				headers: {
+					'Retry-After': retryAfter,
+					'X-RateLimit-User-Limit': '500',
+					'X-RateLimit-User-Remaining': '0',
+					'X-RateLimit-User-Reset': '1796778900',
+				},
+			},
+		);
+
+	it('returns a 429 at once when Typefully asks to wait past a minute', async () => {
+		const calls = record(() => limited('3600'));
+		const error = await failure(api().user.get({}));
+		expect(calls).toHaveLength(1);
+		if (!(error instanceof ApiError)) throw new Error('Expected an ApiError');
+		expect(error.status).toBe(429);
+		expect(error.retryAfter).toBe(3_600_000);
+		expect(error.rateLimitRemaining).toBe(0);
+		expect(errorHandlers.RATE_LIMIT_ERROR.match(error)).toBe(true);
+	});
+
+	it('retries a 429 whose wait is short', async () => {
+		let sent = 0;
+		const calls = record(() =>
+			sent++ === 0
+				? limited('0')
+				: Response.json({
+						id: 1,
+						name: 'Corsair Tests',
+						email: 'corsair-tests@inkboxmail.com',
+						signup_date: '2025-01-15T10:30:00Z',
+					}),
+		);
+		await expect(api().user.get({})).resolves.toMatchObject({ id: 1 });
+		expect(calls).toHaveLength(2);
+	});
+
+	it.each([
+		[429, undefined, 1, 1000],
+		[429, undefined, 3, 4000],
+		[429, 30_000, 2, 30_000],
+		[429, 60_000, 1, 60_000],
+		[429, 61_000, 1, undefined],
+		[429, 1000, 4, undefined],
+		[503, undefined, 1, undefined],
+	] as const)(
+		'waits for a %s with Retry-After %s ms on attempt %s: %s ms',
+		(status, retryAfter, attempt, wait) => {
+			const error = new ApiError(
+				{ method: 'GET', url: '/v2/me' },
+				{
+					url: 'https://api.typefully.com/v2/me',
+					ok: false,
+					status,
+					statusText: '',
+					body: {},
+				},
+				`Typefully ${status}`,
+				{ retryAfter },
+			);
+			expect(typefullyRetryWaitMs(error, attempt)).toBe(wait);
+		},
+	);
+	it('never retries an error that is not a Typefully 429', () => {
+		expect(typefullyRetryWaitMs(new Error('network down'), 1)).toBeUndefined();
 	});
 });
 

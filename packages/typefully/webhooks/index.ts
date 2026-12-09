@@ -262,9 +262,10 @@ export const typefullyWebhookSchemas = Object.fromEntries(
 type Hooks = InternalTypefullyPlugin['webhookHooks'];
 
 /**
- * Core runs a webhook's `before` hook ahead of its handler, so an unsigned
- * request would reach a caller's hook before the handler refuses it. Each
- * `before` runs only for a delivery the handler would accept.
+ * Core runs a webhook's `before` hook ahead of its handler, so a delivery the
+ * handler refuses (unsigned, or signed but not a valid event) would reach a
+ * caller's hook first. Each `before` runs only for a delivery the handler
+ * would accept: trusted, and parsed by the same event schema.
  */
 export function protectTypefullyWebhookHooks(hooks: Hooks): Hooks {
 	if (!hooks) return hooks;
@@ -272,6 +273,9 @@ export function protectTypefullyWebhookHooks(hooks: Hooks): Hooks {
 		Object.entries(hooks).map(([name, hook]) => {
 			const before = hook?.before;
 			if (!before) return [name, hook];
+			const event = EVENTS.find(
+				(candidate) => TYPEFULLY_WEBHOOK_EVENTS[candidate] === name,
+			);
 			return [
 				name,
 				{
@@ -280,7 +284,13 @@ export function protectTypefullyWebhookHooks(hooks: Hooks): Hooks {
 						const trusted =
 							request.hubVerified === true ||
 							verifyTypefullySignature(request, ctx.key);
-						return trusted
+						const accepted =
+							trusted &&
+							event !== undefined &&
+							schemas[event].safeParse(
+								bodyObject(request.rawBody ?? request.payload),
+							).success;
+						return accepted
 							? before(ctx, request)
 							: { ctx, args: request, continue: true };
 					},

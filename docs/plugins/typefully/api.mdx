@@ -211,7 +211,7 @@ await corsair.typefully.api.comments.deleteThread({ social_set_id: 67890, draft_
 
 `comments.listThreads`
 
-Retrieve comment threads attached to a draft, ordered by creation time. Each thread includes the original `selected_text` snapshot and the full ordered list of comments. By default this endpoint returns only unresolved threads (`status=unresolved`). Use `status=resolved` to list resolved threads or `status=all` to list both unresolved and resolved threads. Example: `GET /v2/social-sets/4/drafts/12/comment-threads?status=all&limit=50`.
+Retrieve comment threads attached to a draft, ordered by creation time. Each thread includes the original `selected_text` snapshot and the full ordered list of comments. By default this endpoint returns only unresolved threads (`status=unresolved`). Use `status=resolved` to list resolved threads or `status=all` to list both unresolved and resolved threads.
 
 **Risk:** `read`
 
@@ -431,12 +431,80 @@ await corsair.typefully.api.drafts.create({
 
 ```ts
 {
-  x?: any | null,
-  linkedin?: any | null,
-  mastodon?: any | null,
-  threads?: any | null,
-  bluesky?: any | null,
-  substack?: any | null,
+  x?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null,
+      subscribers_only?: boolean,
+      reply_settings?: following | mentionedUsers | subscribers | verified | null,
+      paid_partnership?: boolean,
+      made_with_ai?: boolean
+    }[],
+    settings?: {
+      reply_to_url?: string | null,
+      community_id?: string | null,
+      share_with_followers?: boolean | null
+    } | null
+  } | null,
+  linkedin?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      linkedin_reshare_target?: string | null
+    }[],
+    settings?: {
+      first_comment?: string | null
+    } | null
+  } | null,
+  mastodon?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null
+    }[],
+    settings?: {
+    } | null
+  } | null,
+  threads?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null
+    }[],
+    settings?: {
+    } | null
+  } | null,
+  bluesky?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null
+    }[],
+    settings?: {
+    } | null
+  } | null,
+  substack?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null
+    }[],
+    settings?: {
+    } | null
+  } | null,
   x_article?: {
     content_markdown?: string | null,
     cover_media_id?: string | null
@@ -793,7 +861,7 @@ await corsair.typefully.api.drafts.get({ social_set_id: 67890, draft_id: 12345 }
 
 `drafts.list`
 
-Lists a social set's drafts, most recently edited first, filtered by `status` or `tag`. Statuses: 'draft' (saved), 'planned' (dated, never auto-publishes until confirmed), 'scheduled' (auto-publishes at its `scheduled_date`), 'publishing', 'published' and 'error' (publishing failed).
+Lists a social set's drafts, most recently edited first, filtered by `status` or `tag`. Statuses: 'draft' (saved), 'planned' (dated, never auto-publishes until confirmed), 'scheduled' (auto-publishes at its `scheduled_date`), 'publishing', 'published' and 'error' (publishing failed). One page per call: pass `limit` (up to 50, default 10) and `offset`, and fetch again with the next offset while the response's `next` is not null.
 
 **Risk:** `read`
 
@@ -907,12 +975,80 @@ await corsair.typefully.api.drafts.update({ social_set_id: 67890, draft_id: 1234
 
 ```ts
 {
-  x?: any | null,
-  linkedin?: any | null,
-  mastodon?: any | null,
-  threads?: any | null,
-  bluesky?: any | null,
-  substack?: any | null,
+  x?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null,
+      subscribers_only?: boolean,
+      reply_settings?: following | mentionedUsers | subscribers | verified | null,
+      paid_partnership?: boolean,
+      made_with_ai?: boolean
+    }[],
+    settings?: {
+      reply_to_url?: string | null,
+      community_id?: string | null,
+      share_with_followers?: boolean | null
+    } | null
+  } | null,
+  linkedin?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      linkedin_reshare_target?: string | null
+    }[],
+    settings?: {
+      first_comment?: string | null
+    } | null
+  } | null,
+  mastodon?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null
+    }[],
+    settings?: {
+    } | null
+  } | null,
+  threads?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null
+    }[],
+    settings?: {
+    } | null
+  } | null,
+  bluesky?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null
+    }[],
+    settings?: {
+    } | null
+  } | null,
+  substack?: {
+    enabled: boolean,
+    posts?: {
+      text: string,
+      media_ids?: string[],
+      hide_link_preview?: boolean | null,
+      quote_post_url?: string | null
+    }[],
+    settings?: {
+    } | null
+  } | null,
   x_article?: {
     content_markdown?: string | null,
     cover_media_id?: string | null
@@ -1074,7 +1210,7 @@ await corsair.typefully.api.drafts.update({ social_set_id: 67890, draft_id: 1234
 
 `engagements.create`
 
-Makes another unpublished draft (`draft_id`, in any social set you can publish to) publish `offset_seconds` after this one and quote its post (`engagement_kind: quote`). If this draft already published, the engagement is scheduled for now plus the offset. Needs PUBLISH access to the engagement draft's social set.
+Makes another unpublished draft (`engagement_draft_id`, in any social set you can publish to) publish `offset_seconds` after this one (`draft_id`, the parent) and quote its post (`engagement_kind: quote`). If this draft already published, the engagement is scheduled for now plus the offset. Needs PUBLISH access to the engagement draft's social set.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1811,7 +1947,7 @@ await corsair.typefully.api.socialSets.get({ social_set_id: 67890 });
 
 `socialSets.list`
 
-Retrieve all social sets (accounts) you can access. This includes accounts you own directly and accounts that belong to teams you are a member of.
+Lists the social sets (accounts) you can access, one page per call: the ones you own and the ones of teams you belong to. Pass `limit` (up to 50, default 10) and `offset`, and fetch again with the next offset while the response's `next` is not null.
 
 **Risk:** `read`
 
@@ -1900,7 +2036,7 @@ await corsair.typefully.api.tags.create({ social_set_id: 67890, name: 'Marketing
 
 `tags.list`
 
-Retrieve all tags for a social set, ordered by their slugs. Required permission: READ access to the social set.
+Lists a social set's tags, ordered by slug, one page per call. Pass `limit` (up to 50, default 10) and `offset`, and fetch again with the next offset while the response's `next` is not null. Required permission: READ access to the social set.
 
 **Risk:** `read`
 

@@ -264,7 +264,15 @@ function schemaFromOpenApi(
 	}
 
 	if (Array.isArray(value.allOf)) {
-		const merged = mergeAllOf(value.allOf);
+		// An empty member (`{}`: a condition the manifest can't carry) adds no
+		// constraint, so the enclosing object is built with its own fields.
+		const members = value.allOf.filter(
+			(member) => !(isRecord(member) && Object.keys(member).length === 0),
+		);
+		if (members.length === 0) {
+			return schemaFromOpenApi({ ...value, allOf: undefined }, mode, cache);
+		}
+		const merged = mergeAllOf(members);
 		const schema = merged
 			? schemaFromOpenApi(
 					{
@@ -285,7 +293,7 @@ function schemaFromOpenApi(
 					mode,
 					cache,
 				)
-			: value.allOf
+			: members
 					.map((member) => schemaFromOpenApi(member, mode, cache))
 					.reduce((left, right) => z.intersection(left, right));
 		return withDescription(nullable ? schema.nullable() : schema, value);
@@ -295,9 +303,13 @@ function schemaFromOpenApi(
 	if (value.format === 'binary') {
 		schema = strict ? TypefullyFileInputSchema : z.string();
 	} else if ('const' in value) {
-		schema = strict
-			? z.literal(value.const as string | number | boolean)
-			: openScalarSchema(type, [value.const]);
+		// A boolean const stays exact in a response too: it can't gain values,
+		// and it tells an enabled platform (`enabled: true` with posts) from a
+		// disabled one, so `{ enabled: true, posts: 42 }` can't pass as disabled.
+		schema =
+			strict || typeof value.const === 'boolean'
+				? z.literal(value.const as string | number | boolean)
+				: openScalarSchema(type, [value.const]);
 	} else if (Array.isArray(value.enum)) {
 		if (value.enum.includes(null)) nullable = true;
 		const members = value.enum.filter((member) => member !== null);
@@ -435,6 +447,30 @@ function schemaFromOpenApi(
 							message: `Typefully needs at least one of: ${alternatives
 								.map((names) => names.join(' + '))
 								.join(', ')}`,
+						});
+					}
+				});
+			}
+			// A platform (`enabled` + `posts`): posts are required when enabled is
+			// true. The spec says so with an if/then the manifest can't carry
+			// (kit typefully_spec.py removes it), so it is checked here.
+			if (
+				strict &&
+				isRecord(properties.enabled) &&
+				properties.enabled.type === 'boolean' &&
+				isRecord(properties.posts) &&
+				properties.posts.type === 'array'
+			) {
+				objectSchema = objectSchema.superRefine((input, ctx) => {
+					const given = input as Record<string, unknown>;
+					if (
+						given.enabled === true &&
+						(given.posts === undefined || given.posts === null)
+					) {
+						ctx.addIssue({
+							code: 'custom',
+							path: ['posts'],
+							message: 'Typefully needs `posts` when `enabled` is true',
 						});
 					}
 				});
