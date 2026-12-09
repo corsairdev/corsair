@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL = 'team@corsair.dev';
-const LAST_UPDATED = 'October 21, 2026';
+const LAST_UPDATED = 'December 9, 2026';
 const LIABILITY_LOOKBACK_MONTHS = 12;
 
 export default function TermsOfServicePage() {
@@ -125,6 +125,30 @@ export default function TermsOfServicePage() {
 						advertising, model training, analytics unrelated to operating the
 						Service, or Corsair product features outside that use case, as
 						further described in our{' '}
+						<Link href="/privacy-policy" className={legalLinkClassName}>
+							Privacy Policy
+						</Link>
+						.
+					</p>
+				</LegalSubsection>
+
+				<LegalSubsection title="YouTube">
+					<p>
+						Corsair&apos;s YouTube features use YouTube API Services. By using
+						Corsair&apos;s YouTube features, you agree to be bound by the{' '}
+						<a
+							href="https://www.youtube.com/t/terms"
+							target="_blank"
+							rel="noopener noreferrer"
+							className={legalLinkClassName}
+						>
+							YouTube Terms of Service
+						</a>
+						. If your Customer Application offers YouTube features to End Users,
+						you must tell them that using those features means agreeing to the
+						YouTube Terms of Service. Corsair makes a change on YouTube, such as
+						an upload, comment, or reply, only after you or your End User
+						approve that specific change in Corsair, as described in our{' '}
 						<Link href="/privacy-policy" className={legalLinkClassName}>
 							Privacy Policy
 						</Link>

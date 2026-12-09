@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL = 'team@corsair.dev';
-const LAST_UPDATED = 'October 25, 2026';
+const LAST_UPDATED = 'December 9, 2026';
 const LOG_RETENTION_PERIOD = '90 days';
 
 export default function PrivacyPolicyPage() {
@@ -403,15 +403,31 @@ export default function PrivacyPolicyPage() {
 						settings, as applicable.
 					</p>
 				</LegalSubsection>
+
+				<LegalSubsection title="Cookies and analytics">
+					<p>
+						Both corsair.dev and Hub store cookies and similar data in your
+						browser. Hub uses them to keep you signed in. Each site uses
+						PostHog, and corsair.dev also uses Google Analytics, to count visits
+						and see which pages people open and what they click. PostHog also
+						records some visits as session replays. These services set their own
+						cookies and receive your IP address and details about your browser
+						and device. We use what they collect only to run and improve our
+						sites. We don&apos;t show ads on our sites or let third parties
+						serve ads there.
+					</p>
+				</LegalSubsection>
 			</LegalSection>
 
 			<LegalSection title="5. Google User Data">
 				<p>
-					This section applies to data Corsair receives from Google APIs when an
-					End User connects a Google account (Gmail, Google Calendar, Google
-					Drive, Google Docs, or Google Sheets) to a Customer Application
-					through Corsair. For that data, it takes precedence over any other
-					part of this policy.
+					This section applies to data Corsair receives from Google APIs,
+					including YouTube API Services, when an End User connects a Google
+					account (Gmail, Google Calendar, Google Drive, Google Docs, Google
+					Sheets, Google Slides, YouTube, Google Photos, Google Tasks, Google
+					Contacts, Google Meet, Google Analytics, or Google Search Console) to
+					a Customer Application through Corsair. For that data, it takes
+					precedence over any other part of this policy.
 				</p>
 
 				<LegalSubsection title="What we access">
@@ -421,8 +437,17 @@ export default function PrivacyPolicyPage() {
 						what the Customer Application does, these can include reading,
 						drafting, sending, labeling, and deleting email; viewing and editing
 						calendar events and free/busy information; and viewing, creating,
-						editing, sharing, and deleting files in Google Drive, Docs, and
-						Sheets.
+						editing, sharing, and deleting files in Google Drive, Docs, Sheets,
+						and Slides. They can also include adding photos and videos to Google
+						Photos, and viewing and editing the albums and items Corsair added;
+						viewing, creating, editing, and deleting tasks and contacts, and
+						viewing the other contacts Google saves automatically; creating and
+						managing Google Meet meeting spaces, and viewing their conference
+						records, participants, recordings, transcripts, and notes; viewing
+						Google Analytics reports and managing Analytics account and property
+						settings; and viewing Search Console search data and URL inspection
+						results, and managing sites and sitemaps. The YouTube part at the
+						end of this section describes YouTube access.
 					</p>
 				</LegalSubsection>
 
@@ -581,6 +606,111 @@ export default function PrivacyPolicyPage() {
 						, including the Limited Use requirements.
 					</p>
 				</LegalSubsection>
+
+				<LegalSubsection title="YouTube">
+					<p>
+						Corsair&apos;s YouTube integration uses YouTube API Services. The{' '}
+						<a
+							href="http://www.google.com/policies/privacy"
+							target="_blank"
+							rel="noopener noreferrer"
+							className={legalLinkClassName}
+						>
+							Google Privacy Policy
+						</a>{' '}
+						covers how Google itself handles YouTube data. The rest of this
+						Section 5 applies to YouTube data too.
+					</p>
+					<p>
+						<strong className="font-medium text-[#1c1c1c]">
+							Approval before every change.
+						</strong>{' '}
+						Corsair never changes anything on YouTube unless the End User has
+						approved that specific action in Corsair first. This covers
+						uploading or editing videos, thumbnails, and captions; posting,
+						replying to, editing, or moderating comments; rating or reporting
+						videos; creating or changing playlists, channel sections, channel
+						settings, or subscriptions; and deleting anything. Corsair&apos;s
+						approval page on hub.corsair.dev shows the End User the action and
+						its details, and approving it runs that action once. Reads, such as
+						searching YouTube or listing a channel&apos;s videos, run without
+						approval, and only when the End User&apos;s agent, the Customer
+						Application, or a workflow the Customer set up asks for them.
+						Corsair does not sync YouTube data in the background.
+					</p>
+					<p>
+						<strong className="font-medium text-[#1c1c1c]">
+							What we access.
+						</strong>{' '}
+						With the End User&apos;s permission, Corsair can read the connected
+						channel&apos;s videos, playlists, channel sections and settings,
+						subscriptions, comments, caption tracks, channel activity, video
+						ratings, live chat messages, and Super Chat events. It can also read
+						public YouTube data, such as search results, video details, and
+						comments on other channels&apos; videos.
+					</p>
+					<p>
+						<strong className="font-medium text-[#1c1c1c]">
+							What we store.
+						</strong>{' '}
+						Corsair stores the connection&apos;s OAuth tokens. When a request
+						returns YouTube records, the SDK keeps a copy in the project&apos;s
+						database, described in Section 2. That copy can include video
+						details such as title, description, tags, privacy status, and view,
+						like, and comment counts; playlists and the videos in them;
+						channels; subscriptions; channel activity; the names and languages
+						of caption tracks; and comments, with the comment text and the
+						author&apos;s display name and channel ID. Corsair does not keep
+						uploaded video files, caption text, or live chat messages. An
+						approval request keeps the details of the action it is waiting on,
+						such as the text of a reply to be posted. The storage and retention
+						rules earlier in this section say how long Corsair keeps all of
+						this.
+					</p>
+					<p>
+						<strong className="font-medium text-[#1c1c1c]">
+							How we use and share it.
+						</strong>{' '}
+						Corsair uses YouTube data only to run the requests that the End
+						User&apos;s agent, the Customer Application, or the Customer&apos;s
+						workflows make, and to keep the connection working. It goes only to
+						the recipients listed earlier in this section, mainly the Customer
+						Application or AI assistant that made the request. If a Customer
+						uses Corsair&apos;s AI features with YouTube data, the AI terms
+						earlier in this section apply. We do not use YouTube data for
+						advertising or to train AI models, and we do not sell it. Corsair
+						doesn&apos;t show ads in Hub or on corsair.dev, or let third parties
+						serve ads there. Section 4 describes the cookies our sites use.
+					</p>
+					<p>
+						<strong className="font-medium text-[#1c1c1c]">
+							Revoking access.
+						</strong>{' '}
+						An End User can remove the YouTube connection in Corsair at any
+						time. Corsair then deletes its tokens and stored YouTube data,
+						following the storage and retention rules earlier in this section.
+						The End User can also revoke Corsair&apos;s access to their Google
+						account on the{' '}
+						<a
+							href="https://security.google.com/settings/security/permissions"
+							target="_blank"
+							rel="noopener noreferrer"
+							className={legalLinkClassName}
+						>
+							Google security settings page
+						</a>
+						.
+					</p>
+					<p>
+						<strong className="font-medium text-[#1c1c1c]">Questions.</strong>{' '}
+						Send questions or complaints about how Corsair handles YouTube data
+						to{' '}
+						<a href={`mailto:${CONTACT_EMAIL}`} className={legalLinkClassName}>
+							{CONTACT_EMAIL}
+						</a>
+						.
+					</p>
+				</LegalSubsection>
 			</LegalSection>
 
 			<LegalSection title="6. How We Use Information">
@@ -688,6 +818,10 @@ export default function PrivacyPolicyPage() {
 					<li>
 						Email delivery providers that send account, product, and marketing
 						emails on our behalf;
+					</li>
+					<li>
+						PostHog and Google Analytics, which measure how people use
+						corsair.dev and Hub, as described in Section 4;
 					</li>
 					<li>
 						AI model providers (currently Microsoft Azure OpenAI Service), only
