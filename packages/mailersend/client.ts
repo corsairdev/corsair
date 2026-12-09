@@ -411,11 +411,11 @@ const MAX_ERROR_DEPTH = 6;
 /**
  * An email address anywhere in a string (the shape core masks in its own
  * messages). A match only starts where a run of address characters starts
- * (or right after a `+`, so `a@x.com+b@y.org` masks both),
+ * (addresses joined by `+`, as in `a@x.com+b@y.org`, are one match),
  * so a long run without `@` is scanned once, not once per character.
  */
 const EMAIL_ADDRESS =
-	/(?<![A-Za-z0-9._%-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?:\+[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})*/g;
 
 /** Strings (and keys) longer than this are replaced whole, before any matching. */
 const MAX_MASKED_LENGTH = 4_096;
@@ -494,7 +494,13 @@ export function withoutRequestData(
 	originalQuery?: Record<string, unknown>,
 ): ApiError {
 	const sent = [
-		...(key ? [{ text: key, wholeWord: false }] : []),
+		// The key as configured and with HTTP whitespace trimmed (what the header sends).
+		...[key, key?.replace(/^[\t\n\r ]+|[\t\n\r ]+$/g, '')]
+			.filter(
+				(form, index, all): form is string =>
+					form !== undefined && form.length >= 4 && all.indexOf(form) === index,
+			)
+			.map((form) => ({ text: form, wholeWord: false })),
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
@@ -502,7 +508,19 @@ export function withoutRequestData(
 			...error.request,
 			query: originalQuery ?? error.request.query,
 		}),
-	].sort((a, b) => b.text.length - a.text.length);
+	];
+	// Contacts are masked first (below), so a sent value with an email or phone
+	// in it comes back with the contact masked: that form is scrubbed too.
+	const maskedForms = sent.flatMap((item) => {
+		const masked = maskText(item.text);
+		return masked !== item.text &&
+			masked !== REDACTED &&
+			/\w/.test(masked.replace(/\[(?:email|phone)\]/g, ''))
+			? [{ ...item, text: masked }]
+			: [];
+	});
+	sent.push(...maskedForms);
+	sent.sort((a, b) => b.text.length - a.text.length);
 	// Contacts are masked before sent values are scrubbed (scrub_r2): a short
 	// sent value can't split a phone first, and an over-long string is
 	// replaced before the per-value scan.
