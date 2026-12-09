@@ -58,6 +58,7 @@ jobs:
       plugin: ${{ steps.scope.outputs.plugin }}
       build_matrix: ${{ steps.scope.outputs.build_matrix }}
       test_matrix: ${{ steps.scope.outputs.test_matrix }}
+      runner: ${{ steps.runner.outputs.runner }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -72,6 +73,29 @@ jobs:
         run: node --experimental-strip-types scripts/pr-review/pr-scope-main.ts
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Where Static checks, Build and Test run. Blacksmith for pushes to main
+      # and for authors who have landed a commit here before, with 8 vCPU when
+      # the full lane builds and tests many packages. First-time contributors
+      # stay on GitHub's runners, which are free for a public repo. Blacksmith
+      # jobs read and write Blacksmith's cache, not GitHub's.
+      - name: Pick runner
+        id: runner
+        env:
+          EVENT: ${{ github.event_name }}
+          AUTHOR: ${{ github.event.pull_request.author_association }}
+          LANE: ${{ steps.scope.outputs.lane }}
+        run: |
+          case "$EVENT:$AUTHOR" in
+            push:* | *:OWNER | *:MEMBER | *:COLLABORATOR | *:CONTRIBUTOR)
+              if [ "$LANE" = full ]; then
+                runner=blacksmith-8vcpu-ubuntu-2404
+              else
+                runner=blacksmith-4vcpu-ubuntu-2404
+              fi ;;
+            *) runner=ubuntu-24.04 ;;
+          esac
+          echo "runner=$runner" >> "$GITHUB_OUTPUT"
 
       # Docs-only PRs skip the build job and its lint, so check here that the
       # docs nav still parses; generate:docs and the docs site both read it.
@@ -92,7 +116,7 @@ jobs:
     # and GitHub skips every job downstream of a skipped job unless the job's
     # `if` checks status itself, so check the scope result directly.
     if: ${{ !cancelled() && needs.scope.result == 'success' && needs.scope.outputs.skip_heavy != 'true' }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ needs.scope.outputs.runner }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -168,7 +192,7 @@ jobs:
     # `if` checks status itself, so check the scope result directly.
     # An empty matrix means no package is affected.
     if: ${{ !cancelled() && needs.scope.result == 'success' && needs.scope.outputs.skip_heavy != 'true' && needs.scope.outputs.lane != 'www' && needs.scope.outputs.build_matrix != '[]' }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ needs.scope.outputs.runner }}
     timeout-minutes: 30
     # The full lane builds only the packages the change affects, split into as
     # many shards as that needs (affected.ts); other lanes build one package.
@@ -236,7 +260,7 @@ jobs:
     # `if` checks status itself, so check the scope result directly.
     # An empty matrix means no package is affected.
     if: ${{ !cancelled() && needs.scope.result == 'success' && needs.scope.outputs.skip_heavy != 'true' && needs.scope.outputs.test_matrix != '[]' }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ needs.scope.outputs.runner }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -308,7 +332,9 @@ jobs:
     needs: [scope, build, test]
     # After the shards whatever their result: tasks that passed are kept.
     if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.scope.result == 'success' && (needs.scope.outputs.build_matrix != '[]' || needs.scope.outputs.test_matrix != '[]') }}
-    runs-on: ubuntu-24.04
+    # On Blacksmith like the shards on main, so it reads and writes the same
+    # cache they restore.
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
