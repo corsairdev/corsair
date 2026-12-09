@@ -410,7 +410,6 @@ export const driveChanged: GoogleDriveWebhooks['driveChanged'] = {
 
 					if (ctx.db?.files && file.id) {
 						try {
-							// the mask omits fields the row already holds, so lay the fetch over it
 							const prior = (await ctx.db.files.findByEntityId(file.id))?.data;
 							const entity = await ctx.db.files.upsertByEntityId(file.id, {
 								...prior,
