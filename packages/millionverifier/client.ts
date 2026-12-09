@@ -219,7 +219,45 @@ export function uploadFileFrom(input: {
 	const text = input.emails
 		? `${input.emails.join('\n')}\n`
 		: (input.content ?? '');
+	// One call verifies at most MAX_UPLOAD_EMAILS addresses, so it spends
+	// at most that many credits. A row with an email holds an `@`.
+	let rows = 0;
+	for (const line of text.split(/\r\n|\r|\n/)) {
+		if (line.includes('@')) rows += 1;
+		if (rows > MAX_UPLOAD_EMAILS) {
+			throw new Error(
+				'Invalid input for millionverifier files.upload: content holds more than 10,000 rows with an email; split it into several uploads',
+			);
+		}
+	}
 	return { fileName: input.file_name, text };
+}
+
+/** Most emails one files.upload call verifies (and credits it can spend). */
+export const MAX_UPLOAD_EMAILS = 10_000;
+
+/**
+ * Every cell of an upload's text, each counted as a sent value for the error
+ * scrub: a name or company in another CSV column is as private as the
+ * email. Quotes around a cell are dropped, and an email inside a longer cell
+ * counts on its own too.
+ */
+export function uploadCells(text: string): string[] {
+	const cells = new Set<string>();
+	for (const raw of text.split(/[\r\n,;\t]+/)) {
+		const cell = raw
+			.trim()
+			.replace(/^["']+|["']+$/g, '')
+			.trim();
+		if (cell.length < 2) continue;
+		cells.add(cell);
+		if (cell.includes('@')) {
+			for (const part of cell.split(/[\s"']+/)) {
+				if (part.includes('@')) cells.add(part);
+			}
+		}
+	}
+	return [...cells];
 }
 
 /** Error reasons in 200 answers, checked in order; anything else is a 400. */
@@ -335,7 +373,7 @@ export function withoutRequestData(
 	sensitive: readonly string[] = [],
 ): ApiError {
 	const sent = [
-		...(key ? [{ text: key, wholeWord: false }] : []),
+		...(key ? sentKeyForms(key) : []),
 		...sensitive
 			.filter((text) => text.length >= 2)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
@@ -484,7 +522,7 @@ const WHOLE_WORD_BELOW = 6;
  * length counts.
  */
 const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$|name$|latitude|longitude|^lat$|^lng$|^lon$/i;
 
 type SentString = { text: string; wholeWord: boolean };
 
@@ -531,31 +569,103 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		.sort((a, b) => b.text.length - a.text.length);
 }
 
+/**
+ * Scrub budget charged for each pass on top of the text it scans, so a body
+ * of many tiny strings is bounded by the pattern runs it causes too.
+ */
+const PASS_COST = 32;
+
+/** Each sent list's texts, to match a number in an error body exactly. */
+const sentTextSets = new WeakMap<SentString[], Set<string>>();
+
+function sentTexts(sent: SentString[]): Set<string> {
+	let texts = sentTextSets.get(sent);
+	if (!texts) {
+		texts = new Set(sent.map((item) => item.text));
+		sentTextSets.set(sent, texts);
+	}
+	return texts;
+}
+
+/** Each short sent string's whole-word pattern, built once per sent list. */
+const wholeWordPatterns = new WeakMap<SentString, RegExp>();
+
+function wholeWordPattern(item: SentString): RegExp {
+	let pattern = wholeWordPatterns.get(item);
+	if (!pattern) {
+		pattern = new RegExp(
+			`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
+			'g',
+		);
+		wholeWordPatterns.set(item, pattern);
+	}
+	return pattern;
+}
+
 function escapeRegExp(text: string): string {
 	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** Replaces every sent string inside an error body with [REDACTED]. */
+// The characters around an `@` that can belong to an address.
+const LOCAL_CHAR = /[A-Za-z0-9._%+-]/;
+const DOMAIN_CHAR = /[A-Za-z0-9.-]/;
+const DOMAIN = /^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
+
+/**
+ * Replaces email addresses with `[email]`, as core does in the errors it
+ * builds: an error reason can name an address the call never sent. Each `@`
+ * is widened to the address characters around it (so `email=a@b.test!` loses
+ * the address but keeps `email=` and `!`), and a trailing `.` stays outside.
+ * Every character is looked at once or twice, so long text stays linear.
+ */
+function withoutEmails(text: string): string {
+	let at = text.indexOf('@');
+	if (at === -1) return text;
+	let out = '';
+	let copied = 0;
+	while (at !== -1) {
+		let start = at;
+		while (start > copied && LOCAL_CHAR.test(text[start - 1] as string)) {
+			start -= 1;
+		}
+		let end = at + 1;
+		while (end < text.length && DOMAIN_CHAR.test(text[end] as string)) {
+			end += 1;
+		}
+		while (end > at + 1 && /[.-]/.test(text[end - 1] as string)) end -= 1;
+		if (start < at && DOMAIN.test(text.slice(at + 1, end))) {
+			out += `${text.slice(copied, start)}[email]`;
+			copied = end;
+		}
+		at = text.indexOf('@', Math.max(end, at + 1));
+	}
+	return out + text.slice(copied);
+}
+
+/**
+ * Replaces every sent string inside an error body with [REDACTED], and every
+ * email address with [email].
+ */
 // `unknown` because the error body is untrusted provider JSON.
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
-	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
+		// An empty string can't hold a sent value.
+		if (value === '') return value;
 		let text = value;
 		for (const item of sent) {
-			scrubWorkLeft -= text.length;
+			scrubWorkLeft -= text.length + PASS_COST;
 			if (scrubWorkLeft < 0) throw new ScrubBudgetSpent();
 			text = item.wholeWord
-				? text.replace(
-						new RegExp(
-							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
-							'g',
-						),
-						REDACTED,
-					)
+				? text.replace(wholeWordPattern(item), REDACTED)
 				: text.split(item.text).join(REDACTED);
 		}
-		return text;
+		return withoutEmails(text);
+	}
+	// A sent number (a coordinate, a phone number) can come back as a JSON
+	// number; only an exact match is replaced.
+	if (typeof value === 'number' && sentTexts(sent).has(String(value))) {
+		return REDACTED;
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
@@ -617,6 +727,14 @@ const ECHO_KEYS = new Set(['value', 'values', 'input', 'received', 'params']);
 
 /** Drops fields a validation error may use to echo back what was sent. */
 // `unknown` because the error body is untrusted provider JSON.
+/** The key as given, and as a header sends it (without surrounding whitespace). */
+function sentKeyForms(key: string): SentString[] {
+	const trimmed = key.replace(/^[\t\n\r ]+|[\t\n\r ]+$/g, '');
+	return [key, ...(trimmed && trimmed !== key ? [trimmed] : [])].map(
+		(text) => ({ text, wholeWord: false }),
+	);
+}
+
 function withoutEchoedValues(body: unknown, depth = 0): unknown {
 	copyValuesLeft -= 1;
 	if (copyValuesLeft < 0) throw new ScrubBudgetSpent();

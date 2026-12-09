@@ -2,7 +2,11 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse } from 'corsair/http';
 import type { MillionVerifierRequest } from '../client';
-import { makeMillionVerifierRequest, uploadFileFrom } from '../client';
+import {
+	makeMillionVerifierRequest,
+	uploadCells,
+	uploadFileFrom,
+} from '../client';
 import type { MillionVerifierContext } from '../index';
 import {
 	customerMapKeys,
@@ -160,7 +164,8 @@ export function createMillionVerifierOperation<
 		}
 		if (id === 'files.upload') {
 			// Sent as the multipart file MillionVerifier documents; its name and
-			// emails are scrubbed from errors like any value sent.
+			// every cell (not only the emails) are scrubbed from errors like any
+			// value sent.
 			const upload = uploadFileFrom(
 				body as Parameters<typeof uploadFileFrom>[0],
 			);
@@ -168,7 +173,7 @@ export function createMillionVerifierOperation<
 			request.sensitive = [
 				...(request.sensitive ?? []),
 				upload.fileName,
-				...upload.text.split(/[\s,;"']+/).filter((part) => part.includes('@')),
+				...uploadCells(upload.text),
 			];
 		} else if (operation.request === 'json') {
 			request.body = body;

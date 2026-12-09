@@ -19,7 +19,7 @@ pnpm add @corsair-dev/millionverifier
 | `files.get` | `millionverifier.api.files.get` | `read` | Read one uploaded file's progress and counts: status, percent, unique emails, ok, catch_all, disposable, invalid, unknown, credits used and the estimated time left. |
 | `files.list` | `millionverifier.api.files.list` | `read` | List uploaded files, newest first, up to 50 per page, filtered by id, name, state, dates, progress or errors. |
 | `files.stop` | `millionverifier.api.files.stop` | `write` | Stop a file that is being verified. Emails already verified stay in its report, which can be downloaded a few seconds later; the rest are not verified. |
-| `files.upload` | `millionverifier.api.files.upload` | `destructive` | Upload a list of emails for bulk verification, as a list or as the text of a .txt/.csv file. Verification starts at once and spends up to 1 credit per unique email (risky results are not charged); the answer is the file record with its file_id. |
+| `files.upload` | `millionverifier.api.files.upload` | `destructive` | Upload a list of emails for bulk verification, as a list or as the text of a .txt/.csv file, at most 10,000 emails per call. Verification starts at once and spends up to 1 credit per unique email (risky results are not charged), so at worst 10,000 credits a call. The list and its report stay stored at MillionVerifier until files.delete. The answer is the file record with its file_id. |
 
 ## Auth
 

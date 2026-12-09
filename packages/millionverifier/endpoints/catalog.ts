@@ -76,7 +76,7 @@ export const millionverifierEndpointMeta = {
 	'files.upload': {
 		riskLevel: 'destructive',
 		description:
-			'Upload a list of emails for bulk verification, as a list or as the text of a .txt/.csv file. Verification starts at once and spends up to 1 credit per unique email (risky results are not charged); the answer is the file record with its file_id.',
+			'Upload a list of emails for bulk verification, as a list or as the text of a .txt/.csv file, at most 10,000 emails per call. Verification starts at once and spends up to 1 credit per unique email (risky results are not charged), so at worst 10,000 credits a call. The list and its report stay stored at MillionVerifier until files.delete. The answer is the file record with its file_id.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof millionverifierEndpointsNested

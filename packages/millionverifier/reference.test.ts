@@ -475,6 +475,73 @@ describe('errors in 200 answers', () => {
 			'MillionVerifier 400: cannot read [REDACTED] in [REDACTED]',
 		);
 	});
+
+	it('scrubs every cell of an uploaded CSV, not only the emails', async () => {
+		respond([
+			200,
+			{
+				error:
+					'row 2: Samantha at Acme Rockets has no lead@millionverifier.com',
+			},
+		]);
+		const error = await rejection(
+			api.files.upload({
+				file_name: 'leads.csv',
+				content:
+					'email,first_name,company\nlead@millionverifier.com,Samantha,"Acme Rockets"\n',
+			}),
+		);
+		expect(error.message).toBe(
+			'MillionVerifier 400: row 2: [REDACTED] at [REDACTED] has no [REDACTED]',
+		);
+	});
+
+	it('masks an email the call never sent in an error', async () => {
+		respond([200, { error: 'file belongs to owner@example.test.' }]);
+		const error = await rejection(api.files.get({ file_id: FILE_ID }));
+		expect(error.message).toBe('MillionVerifier 400: file belongs to [email].');
+		expect(JSON.stringify(error.body)).not.toContain('owner@example.test');
+	});
+
+	it('takes at most 10,000 emails per upload, so one call spends at most 10,000 credits', async () => {
+		const seen = respond([200, { file_id: '942' }]);
+		const rows = (count: number) =>
+			Array.from(
+				{ length: count },
+				(_, index) => `lead${index}@millionverifier.com`,
+			);
+		await expect(
+			endpointFor(
+				api,
+				'files.upload',
+			)({ file_name: 'list.txt', emails: rows(10_001) }),
+		).rejects.toThrow(
+			/Invalid input for millionverifier files\.upload: emails/,
+		);
+		await expect(
+			api.files.upload({
+				file_name: 'list.csv',
+				content: `email\n${rows(10_001).join('\n')}\n`,
+			}),
+		).rejects.toThrow(
+			'Invalid input for millionverifier files.upload: content holds more than 10,000 rows with an email; split it into several uploads',
+		);
+		await expect(
+			endpointFor(
+				api,
+				'files.upload',
+			)({ file_name: 'list.csv', content: 'x'.repeat(5_000_001) }),
+		).rejects.toThrow(
+			/Invalid input for millionverifier files\.upload: content: Too long/,
+		);
+		expect(seen).toHaveLength(0);
+		// 10,000 rows under a header go out as one file.
+		await api.files.upload({
+			file_name: 'list.csv',
+			content: `email\n${rows(10_000).join('\n')}\n`,
+		});
+		expect(seen).toHaveLength(1);
+	});
 });
 
 describe('error text', () => {
