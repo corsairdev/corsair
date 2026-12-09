@@ -493,6 +493,7 @@ export const BaseProviders = [
 	'interzoid',
 	'ip2proxy',
 	'ip2whois',
+	'ipdataco',
 	'ipinfo',
 	'iplocate',
 	'jigsawstack',
@@ -1520,6 +1521,7 @@ export const ProviderDisplayNames = {
 	interzoid: 'Interzoid',
 	ip2proxy: 'IP2Proxy',
 	ip2whois: 'IP2WHOIS',
+	ipdataco: 'IPdata.co',
 	ipinfo: 'IPinfo',
 	iplocate: 'IPLocate',
 	jigsawstack: 'JigsawStack',
@@ -2554,6 +2556,7 @@ export type AllProviders =
 	| 'interzoid'
 	| 'ip2proxy'
 	| 'ip2whois'
+	| 'ipdataco'
 	| 'ipinfo'
 	| 'iplocate'
 	| 'jigsawstack'
