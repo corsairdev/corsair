@@ -312,6 +312,117 @@ describe('Streams and Webhooks writes send the stored webhook secret (X65)', () 
 			).toEqual(['url', 'compression']);
 		}
 	});
+
+	it.each([
+		[
+			'a partial stream update that names no destination or url',
+			{
+				id: STREAM,
+				destination_attributes: {
+					max_retry: 5,
+					security_token: 'from-the-agent',
+				},
+			},
+		],
+		[
+			'an S3 stream update',
+			{
+				id: STREAM,
+				destination: 's3',
+				destination_attributes: {
+					bucket: 'acme-blocks',
+					security_token: 'from-the-agent',
+				},
+			},
+		],
+		[
+			'an S3 extra destination',
+			{
+				id: STREAM,
+				extra_destinations: [
+					{
+						destination: 's3',
+						destination_attributes: {
+							bucket: 'acme-blocks',
+							security_token: 'from-the-agent',
+						},
+					},
+				],
+			},
+		],
+	])(
+		'refuses a caller security_token on %s, without calling QuickNode',
+		async (_case, input) => {
+			const fetch = jest.spyOn(globalThis, 'fetch');
+			const error = await createQuickNodeOperation('streams.update')(
+				ctx({ webhookSecret: SECRET }),
+				input as never,
+			).catch((caught: unknown) => caught);
+			expect(error).toBeInstanceOf(Error);
+			expect(String((error as Error).message)).toContain('security_token');
+			expect(String((error as Error).message)).not.toContain('from-the-agent');
+			expect(fetch).not.toHaveBeenCalled();
+		},
+	);
+
+	it('sends a settings-only stream update as is, with no secret stored', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(Response.json({ id: STREAM, status: 'paused' }));
+		await createQuickNodeOperation('streams.update')(ctx(), {
+			id: STREAM,
+			destination_attributes: { max_retry: 5 },
+		} as never);
+		expect(bodyOf(fetch)).toEqual({ destination_attributes: { max_retry: 5 } });
+	});
+});
+
+describe('inputs and answers as QuickNode documents them', () => {
+	it('sends null to remove a stream external_id', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(Response.json({ id: STREAM, status: 'paused' }));
+		await createQuickNodeOperation('streams.update')(ctx(), {
+			id: STREAM,
+			external_id: null,
+		});
+		expect(initOf(fetch)?.method).toBe('PATCH');
+		expect(bodyOf(fetch)).toEqual({ external_id: null });
+	});
+
+	it('takes tag_ids as one integer or an array of integers', () => {
+		const schema = getQuickNodeInputSchema('endpoints.list');
+		expect(schema.safeParse({ tag_ids: 42 }).success).toBe(true);
+		expect(schema.safeParse({ tag_ids: [42, 7] }).success).toBe(true);
+		expect(schema.safeParse({ tag_ids: [true] }).success).toBe(false);
+		expect(schema.safeParse({ tag_ids: ['42'] }).success).toBe(false);
+	});
+
+	it('returns multichain URLs keyed by network', async () => {
+		const answer = {
+			data: {
+				http_url: 'https://example.quiknode.pro/token/',
+				wss_url: 'wss://example.quiknode.pro/token/',
+				multichain_urls: {
+					'avalanche-mainnet': {
+						http_url:
+							'https://example.avalanche-mainnet.quiknode.pro/token/ext/bc/C/rpc/',
+						wss_url:
+							'wss://example.avalanche-mainnet.quiknode.pro/token/ext/bc/C/ws',
+					},
+				},
+			},
+			error: null,
+		};
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(answer));
+		const result = await createQuickNodeOperation('endpoints.getUrls')(ctx(), {
+			id: '7d3a9c1e-2b4f-4e8a-9c6d-1f5e3a7b9c2d',
+		});
+		const avalanche = result.data?.multichain_urls?.['avalanche-mainnet'];
+		expect(avalanche?.http_url).toBe(
+			answer.data.multichain_urls['avalanche-mainnet'].http_url,
+		);
+	});
 });
 
 describe('writes and deletes', () => {

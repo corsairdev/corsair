@@ -1766,23 +1766,21 @@
               },
               "multichain_urls": {
                 "type": "object",
-                "properties": {
-                  "{network}": {
-                    "type": "object",
-                    "properties": {
-                      "http_url": {
-                        "type": "string",
-                        "description": "The HTTP URL to access the endpoint on this network"
-                      },
-                      "wss_url": {
-                        "type": "string",
-                        "description": "The WebSocket URL to access the endpoint on this network"
-                      }
+                "description": "Only present for multichain endpoints. An object keyed by network identifier (e.g. `avalanche-mainnet`), where each value contains the HTTP and WebSocket URLs for that network.",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "http_url": {
+                      "type": "string",
+                      "description": "The HTTP URL to access the endpoint on this network"
                     },
-                    "description": "Per-network URL entry. The key is the network identifier (e.g. `avalanche-mainnet`)."
-                  }
-                },
-                "description": "Only present for multichain endpoints. An object keyed by network identifier (e.g. `avalanche-mainnet`), where each value contains the HTTP and WebSocket URLs for that network."
+                    "wss_url": {
+                      "type": "string",
+                      "description": "The WebSocket URL to access the endpoint on this network"
+                    }
+                  },
+                  "description": "The HTTP and WebSocket URLs for one network."
+                }
               }
             },
             "description": "The data object which contains the following fields:"
@@ -1861,6 +1859,9 @@
           "tag_ids": {
             "type": ["integer", "array"],
             "description": "Filter endpoints by tag IDs. Can be a single integer or an array of integers. Optional. Cannot be used together with tag_labels",
+            "items": {
+              "type": "integer"
+            },
             "x-corsair-in": "query"
           },
           "tag_labels": {
@@ -6383,8 +6384,9 @@
             "description": "More destinations that get the same data, each {destination, destination_attributes} like the main one; webhook destinations are signed with the stored webhook secret too."
           },
           "external_id": {
-            "type": "string",
-            "description": "No | Set or change your own identifier for the stream (unique within your account), or send `null` to remove it. Returns `409 Conflict` if another stream already uses the value. See Safe retries with external_id (https://www.quicknode.com/docs/streams/rest-api/create-stream#safe-retries-with-external_id)"
+            "type": ["string", "null"],
+            "description": "Set or change your own identifier for the stream (unique within your account), or send null to remove it. QuickNode answers 409 Conflict if another stream already uses the value.",
+            "nullable": true
           }
         },
         "additionalProperties": false,

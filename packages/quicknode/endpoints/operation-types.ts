@@ -298,7 +298,7 @@ export type QuickNodeOperationInputs = {
 		/** Filter for flat rate endpoints only */
 		is_flat_rate?: boolean;
 		/** Filter endpoints by tag IDs. Can be a single integer or an array of integers. Optional. Cannot be used together with tag_labels */
-		tag_ids?: number | Array<QuickNodeJsonValue>;
+		tag_ids?: number | Array<number>;
 		/** Filter endpoints by tag labels. Can be a single string or an array of strings. Optional. Cannot be used together with tag_ids */
 		tag_labels?: string | Array<QuickNodeJsonValue>;
 	};
@@ -848,8 +848,8 @@ export type QuickNodeOperationInputs = {
 			/** Settings for that destination, as for destination_attributes. */
 			destination_attributes: Record<string, QuickNodeJsonValue>;
 		}>;
-		/** No | Set or change your own identifier for the stream (unique within your account), or send `null` to remove it. Returns `409 Conflict` if another stream already uses the value. See Safe retries with external_id… */
-		external_id?: string;
+		/** Set or change your own identifier for the stream (unique within your account), or send null to remove it. QuickNode answers 409 Conflict if another stream already uses the value. */
+		external_id?: string | null;
 	};
 	'tags.delete': {
 		/** The unique identifier for the tag to delete */
@@ -1859,13 +1859,12 @@ export type QuickNodeOperationOutputs = {
 			wss_url?: string | null;
 			/** Only present for multichain endpoints. An object keyed by network identifier (e.g. `avalanche-mainnet`), where each value contains the HTTP and WebSocket URLs for that network. */
 			multichain_urls?: {
-				/** Per-network URL entry. The key is the network identifier (e.g. `avalanche-mainnet`). */
-				'{network}'?: {
+				[key: string]: {
 					/** The HTTP URL to access the endpoint on this network */
 					http_url?: string | null;
 					/** The WebSocket URL to access the endpoint on this network */
 					wss_url?: string | null;
-				} | null;
+				};
 			} | null;
 		} | null;
 		/** Contains error information, if any */

@@ -322,6 +322,24 @@ async function signDestinations(
 		stream && Array.isArray(body.extra_destinations)
 			? body.extra_destinations
 			: undefined;
+	// A token on a destination the plugin does not sign (a partial update
+	// naming neither the destination nor its url, or an S3, Azure or Postgres
+	// one) would go out as the caller sent it, so the write is refused.
+	const hasToken = (attrs: unknown) =>
+		isRecord(attrs) && 'security_token' in attrs;
+	if (
+		(!signMain && hasToken(main)) ||
+		extras?.some(
+			(extra) =>
+				!signsExtra(extra) &&
+				isRecord(extra) &&
+				hasToken(extra.destination_attributes),
+		)
+	) {
+		throw new Error(
+			`QuickNode ${id} sets security_token itself, to the stored webhook secret: leave it out, or name the webhook destination (destination 'webhook', or its url on an update) so the plugin signs it.`,
+		);
+	}
 	if (!signMain && !extras?.some(signsExtra)) return;
 	const secret = await storedWebhookSecret(ctx);
 	if (!secret) {

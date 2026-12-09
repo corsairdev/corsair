@@ -909,7 +909,7 @@ Returns an endpoint's RPC and HTTP error counts for a time range; kind narrows t
 **Risk:** `read`
 
 ```ts
-await corsair.quicknode.api.endpoints.getErrorSummary({ id: '7d3a9c1e-2b4f-4e8a-9c6d-1f5e3a7b9c2d' });
+await corsair.quicknode.api.endpoints.getErrorSummary({ id: '7d3a9c1e-2b4f-4e8a-9c6d-1f5e3a7b9c2d', last: '1h' });
 ```
 
 **Input**
@@ -1083,14 +1083,10 @@ await corsair.quicknode.api.endpoints.getUrls({ id: '7d3a9c1e-2b4f-4e8a-9c6d-1f5
 {
   http_url?: string | null,
   wss_url?: string | null,
-  multichain_urls?: {
-    {
-      network
-    }?: {
-      http_url?: string | null,
-      wss_url?: string | null
-    } | null
-  } | null
+  multichain_urls?: Record<string, {
+    http_url?: string | null,
+    wss_url?: string | null
+  }> | null
 } | null
 ```
 </Accordion>
@@ -1126,7 +1122,7 @@ await corsair.quicknode.api.endpoints.list({});
 | `labels` | `any[]` | No | Filter by endpoint label(s) |
 | `dedicated` | `boolean` | No | Filter for dedicated endpoints only |
 | `is_flat_rate` | `boolean` | No | Filter for flat rate endpoints only |
-| `tag_ids` | `number \| any[]` | No | Filter endpoints by tag IDs. Can be a single integer or an array of integers. Optional. Cannot be used together with tag_labels |
+| `tag_ids` | `number \| number[]` | No | Filter endpoints by tag IDs. Can be a single integer or an array of integers. Optional. Cannot be used together with tag_labels |
 | `tag_labels` | `string \| any[]` | No | Filter endpoints by tag labels. Can be a single string or an array of strings. Optional. Cannot be used together with tag_ids |
 
 
@@ -1245,9 +1241,9 @@ Limits how often some RPC methods can be called on an endpoint: methods, interva
 ```ts
 await corsair.quicknode.api.endpoints.methodRateLimits.create({
 	id: '7d3a9c1e-2b4f-4e8a-9c6d-1f5e3a7b9c2d',
-	interval: 'day',
+	interval: 'minute',
 	methods: ['eth_getLogs'],
-	rate: 1,
+	rate: 100,
 });
 ```
 
@@ -3709,7 +3705,7 @@ Returns the account's RPC and HTTP error counts for a time range; kind narrows t
 **Risk:** `read`
 
 ```ts
-await corsair.quicknode.api.metrics.getErrorSummary({});
+await corsair.quicknode.api.metrics.getErrorSummary({ last: '1h' });
 ```
 
 **Input**
@@ -3768,7 +3764,7 @@ Returns the account's successful requests, transferred bytes, credits and distin
 **Risk:** `read`
 
 ```ts
-await corsair.quicknode.api.metrics.getTrafficSummary({});
+await corsair.quicknode.api.metrics.getTrafficSummary({ last: '1h' });
 ```
 
 **Input**
@@ -3862,7 +3858,7 @@ Runs a SQL query (ClickHouse SQL) on an indexed blockchain dataset (clusterId, s
 **Risk:** `read`
 
 ```ts
-await corsair.quicknode.api.sql.query({ query: 'SELECT number, hash, block_datetime FROM evm_blocks WHERE network = \'ethereum-mainnet\' ORDER BY number DESC LIMIT 10', clusterId: 'hyperliquid-core-mainnet' });
+await corsair.quicknode.api.sql.query({ query: 'SELECT number, hash, block_datetime FROM evm_blocks WHERE network = \'ethereum-mainnet\' ORDER BY number DESC LIMIT 10', clusterId: 'evm-mainnet' });
 ```
 
 **Input**
@@ -4371,7 +4367,7 @@ await corsair.quicknode.api.streams.update({ id: '7d3a9c1e-2b4f-4e8a-9c6d-1f5e3a
 | `destination` | `webhook \| s3 \| azure \| postgres` | No | Where deliveries go: webhook, s3, azure or postgres. |
 | `destination_attributes` | `object` | No | Settings for the destination. webhook: url, compression (none or gzip), max_retry, retry_interval_sec, post_timeout_sec, optional headers, mtls and ssl_ca_pem; the plugin adds security_token itself (the account's stored webhook secret, which signs every delivery). s3: endpoint, bucket, access_key, secret_key, object_prefix, file_compression_type, file_type (.json), max_retry, retry_interval_sec, use_ssl. azure: storage_account, container, sas_token, blob_prefix, file_compression_type, file_type, max_retry, retry_interval_sec. postgres: host, port, username, password, table_name, sslmode (require or disable), max_retry, retry_interval_sec. |
 | `extra_destinations` | `object[]` | No | More destinations that get the same data, each &#123;destination, destination_attributes&#125; like the main one; webhook destinations are signed with the stored webhook secret too. |
-| `external_id` | `string` | No | No \| Set or change your own identifier for the stream (unique within your account), or send `null` to remove it. Returns `409 Conflict` if another stream already uses the value. See Safe retries with external_id (https://www.quicknode.com/docs/streams/rest-api/create-stream#safe-retries-with-external_id) |
+| `external_id` | `string \| null` | No | Set or change your own identifier for the stream (unique within your account), or send null to remove it. QuickNode answers 409 Conflict if another stream already uses the value. |
 
 <AccordionGroup>
 <Accordion title="destination_attributes full type">
@@ -6143,8 +6139,10 @@ await corsair.quicknode.api.webhooks.createFromTemplate({
 	templateId: 'evmWalletFilter',
 	name: 'corsair-plugin-test',
 	network: 'ethereum-mainnet',
-	destination_attributes: {},
-	templateArgs: {},
+	destination_attributes: { url: 'https://hooks.acme.dev/quicknode', compression: 'none' },
+	templateArgs: {
+		wallets: ['0xd8da6bf26964af9d7eed9e03e53415d37aa96045'],
+	},
 });
 ```
 
