@@ -1,0 +1,248 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from PromptLayer's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: PromptLayer
+domain: promptlayer.com
+category: ai
+description: "Manage PromptLayer prompts, release labels, workflows, tools, skill collections and tables, and query request logs and traces."
+recommendedAuth: api_key
+overviewNote: |
+  Each workspace has its own API key. Use prompt labels to select published versions, tables to organize evaluation data, and workflow runs for execution. PromptLayer sends signed workspace events for prompts, workflows, legacy datasets and evaluations, table imports, and skill collections. Set a webhook signing secret in the default plugin options, or store the secret and workspace_id on each account for tenant routing through processWebhook. PromptLayer lists webhooks on its Team and Enterprise plans.
+examples:
+  read:
+    path: prompts.list
+    title: List prompt templates with the production label
+    args: {"page": 1, "per_page": 10, "label": "prod"}
+  write:
+    path: tables.create
+    title: Create a regression suite table
+    args: {"title": "Regression suite"}
+apiExamples:
+  folderEntities.deleteMany:
+    args: {"entities": [{"id": 1, "type": "FOLDER"}]}
+  folderEntities.list:
+    args: {"workspace_id": 123}
+  folderEntities.move:
+    args: {"entities": [{"id": 1, "type": "FOLDER"}]}
+  folderExternalIds.attach:
+    args: {"folder_id": 1, "source": "git", "external_id": "prompts/support-reply"}
+  folderExternalIds.delete:
+    args: {"folder_id": 123, "source": "git", "external_id": "prompts/support-reply"}
+  folderExternalIds.list:
+    args: {"folder_id": 123}
+  folders.create:
+    args: {"name": "production"}
+  folders.resolveId:
+    args: {"workspace_id": 123, "path": "123"}
+  folders.update:
+    args: {"folder_id": 1, "name": "production"}
+  promptExternalIds.attach:
+    args: {"prompt_template_id": 1, "source": "git", "external_id": "prompts/support-reply"}
+  promptExternalIds.delete:
+    args: {"prompt_template_id": 123, "source": "git", "external_id": "prompts/support-reply"}
+  promptExternalIds.list:
+    args: {"prompt_template_id": 123}
+  promptLabels.create:
+    args: {"prompt_id": 123, "prompt_version_number": 2, "name": "production"}
+  promptLabels.delete:
+    args: {"prompt_label_id": 123}
+  promptLabels.list:
+    args: {"identifier": "support-reply"}
+  promptLabels.move:
+    args: {"prompt_label_id": 1, "prompt_version_number": 1}
+  prompts.get:
+    args: {"identifier": "support-reply", "body": {"label": "production"}}
+  prompts.getRaw:
+    args: {"identifier": "support-response", "version": 2, "label": "production", "resolve_snippets": false, "include_llm_kwargs": true}
+  prompts.list:
+    args: {"page": 1, "per_page": 10, "label": "prod"}
+  prompts.listSnippetUsage:
+    args: {"identifier": "support-reply"}
+  prompts.publish:
+    args: {"prompt_template": {"prompt_name": "support-reply"}, "prompt_version": {"prompt_template": {"content": [{"text": "How can I help with your order?"}]}}}
+  prompts.updateVersion:
+    args: {"identifier": "support-reply", "messages": {"0": {"role": "system", "content": [{"type": "text", "text": "You are a helpful assistant."}]}}, "commit_message": "Updated system message"}
+  prompts.upsertByExternalId:
+    args: {"source": "git", "external_id": "prompts/support-reply", "prompt_template": {"prompt_name": "support-reply"}, "prompt_version": {"prompt_template": {"content": [{"text": "How can I help with your order?"}]}}}
+  requests.analyze:
+    args: {"filter_group": {"logic": "AND", "filters": [{"field": "engine", "operator": "is", "value": "gpt-4o"}, {"field": "request_start_time", "operator": "between", "value": ["2025-03-08T00:00:00Z", "2025-03-15T00:00:00Z"]}]}}
+  requests.get:
+    args: {"request_id": 12345}
+  requests.listSuggestions:
+    args: {"field": "tags", "prefix": "prod"}
+  requests.log:
+    args: {"provider": "openai", "model": "gpt-4o", "api_type": "chat-completions", "input": {"type": "chat", "messages": [{"role": "user", "content": [{"type": "text", "text": "Hello!"}]}]}, "output": {"type": "chat", "messages": [{"role": "assistant", "content": [{"type": "text", "text": "Hi there! How can I help you?"}]}]}, "request_start_time": "2024-01-15T10:30:00Z", "request_end_time": "2024-01-15T10:30:05Z", "tags": ["production"], "metadata": {"session_id": "abc123"}}
+  requests.queryAnalytics:
+    args: {"filter_group": {"logic": "AND", "filters": [{"field": "request_start_time", "operator": "between", "value": ["2025-06-01T00:00:00Z", "2025-06-08T00:00:00Z"]}]}, "customCharts": [{"id": "cost_by_model", "title": "Cost by Model", "chartType": "bar", "metric": "sum", "metricField": "cost", "groupByField": "engine", "limit": 10}]}
+  requests.search:
+    args: {"filter_group": {"logic": "AND", "filters": [{"field": "cost", "operator": "gte", "value": 0.1}, {"field": "request_start_time", "operator": "after", "value": "2025-03-14T00:00:00Z"}]}, "sort_by": "cost", "sort_order": "desc"}
+  requests.trackMetadata:
+    args: {"request_id": 12345, "metadata": {"session_id": "abc123", "user_id": "user123"}}
+  requests.trackPrompt:
+    args: {"prompt_name": "support-response", "prompt_input_variables": {"user_message": "Hello"}, "request_id": 12345, "version": 2}
+  requests.trackScore:
+    args: {"request_id": 1, "score": 1}
+  scorecardCalculations.get:
+    args: {"table_id": "123", "sheet_id": "123", "calculation_id": "d9428888-122b-11e1-b85c-61cd3cbb3210"}
+  scorecardRows.get:
+    args: {"table_id": "123", "sheet_id": "123", "row_index": 1}
+  scorecardRows.list:
+    args: {"table_id": "123", "sheet_id": "123"}
+  scorecards.cancel:
+    args: {"table_id": "f2c10645-bc08-4e15-9f43-88f05a27130c", "sheet_id": "26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452"}
+  scorecards.configure:
+    args: {"table_id": "f2c10645-bc08-4e15-9f43-88f05a27130c", "sheet_id": "26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452", "name": "production", "aggregation": {}}
+  scorecards.delete:
+    args: {"table_id": "123", "sheet_id": "123"}
+  scorecards.get:
+    args: {"table_id": "123", "sheet_id": "123"}
+  scorecards.migrate:
+    args: {"table_id": "f2c10645-bc08-4e15-9f43-88f05a27130c", "sheet_id": "26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452"}
+  scorecards.recalculate:
+    args: {"table_id": "f2c10645-bc08-4e15-9f43-88f05a27130c", "sheet_id": "26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452"}
+  sheetCells.get:
+    args: {"table_id": "123", "sheet_id": "123", "cell_id": "123"}
+  sheetCells.recalculate:
+    args: {"table_id": "123", "sheet_id": "123", "cell_id": "123"}
+  sheetCells.recalculateMany:
+    args: {"table_id": "f2c10645-bc08-4e15-9f43-88f05a27130c", "sheet_id": "26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452", "cell_ids": ["f1766bbf-e658-4159-8b81-505b52c97741"]}
+  sheetCells.update:
+    args: {"table_id": "f2c10645-bc08-4e15-9f43-88f05a27130c", "sheet_id": "26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452", "cell_id": "f1766bbf-e658-4159-8b81-505b52c97741"}
+  sheetColumns.create:
+    args: {"table_id": "f2c10645-bc08-4e15-9f43-88f05a27130c", "sheet_id": "26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452", "title": "Regression suite", "type": "TEXT"}
+  sheetColumns.delete:
+    args: {"table_id": "123", "sheet_id": "123", "column_id": "123"}
+  sheetColumns.list:
+    args: {"table_id": "123", "sheet_id": "123"}
+  sheetColumns.update:
+    args: {"table_id": "f2c10645-bc08-4e15-9f43-88f05a27130c", "sheet_id": "26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452", "column_id": "078dcfa0-e15a-4904-a437-d78658478313"}
+  sheetImports.get:
+    args: {"table_id": "123", "operation_id": "d9428888-122b-11e1-b85c-61cd3cbb3210"}
+  sheetImports.importFile:
+    args: {"table_id": "f2c10645-bc08-4e15-9f43-88f05a27130c", "sheet_id": "26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452", "file_name": "regression.csv", "file_content_base64": "cXVlc3Rpb24KSG93IGNhbiBJIHJldHVybiBteSBvcmRlcj8K"}
+  sheetImports.importRequests:
+    args: {"table_id": "f2c10645-bc08-4e15-9f43-88f05a27130c", "sheet_id": "26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452"}
+  sheetOperations.cancel:
+    args: {"table_id": "123", "sheet_id": "123", "operation_id": "d9428888-122b-11e1-b85c-61cd3cbb3210"}
+  sheetOperations.create:
+    args: {"table_id": "f2c10645-bc08-4e15-9f43-88f05a27130c", "sheet_id": "26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452"}
+  sheetOperations.get:
+    args: {"table_id": "123", "sheet_id": "123", "operation_id": "d9428888-122b-11e1-b85c-61cd3cbb3210"}
+  sheetOperations.list:
+    args: {"table_id": "123", "sheet_id": "123"}
+  sheetRows.append:
+    args: {"table_id": "f2c10645-bc08-4e15-9f43-88f05a27130c", "sheet_id": "26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452"}
+  sheetRows.list:
+    args: {"table_id": "123", "sheet_id": "123", "limit": 10}
+  sheetScores.configure:
+    args: {"table_id": "f2c10645-bc08-4e15-9f43-88f05a27130c", "sheet_id": "26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452"}
+  sheetScores.get:
+    args: {"table_id": "123", "sheet_id": "123"}
+  sheetScores.recalculate:
+    args: {"table_id": "123", "sheet_id": "123"}
+  sheetVersions.create:
+    args: {"table_id": "f2c10645-bc08-4e15-9f43-88f05a27130c", "sheet_id": "26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452"}
+  sheetVersions.get:
+    args: {"table_id": "123", "sheet_id": "123", "version_id": "123"}
+  sheetVersions.list:
+    args: {"table_id": "123", "sheet_id": "123"}
+  sheetVersions.listScoreHistory:
+    args: {"table_id": "123", "sheet_id": "123"}
+  sheets.create:
+    args: {"table_id": "f2c10645-bc08-4e15-9f43-88f05a27130c"}
+  sheets.delete:
+    args: {"table_id": "123", "sheet_id": "123"}
+  sheets.get:
+    args: {"table_id": "123", "sheet_id": "123"}
+  sheets.list:
+    args: {"table_id": "123"}
+  sheets.update:
+    args: {"table_id": "f2c10645-bc08-4e15-9f43-88f05a27130c", "sheet_id": "26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452"}
+  skillCollectionExternalIds.attach:
+    args: {"skill_collection_id": "78482d2e-c91a-4065-bbc3-744d56369550", "source": "git", "external_id": "prompts/support-reply"}
+  skillCollectionExternalIds.delete:
+    args: {"skill_collection_id": "123", "source": "git", "external_id": "prompts/support-reply"}
+  skillCollectionExternalIds.list:
+    args: {"skill_collection_id": "123"}
+  skillCollections.create:
+    args: {"name": "production"}
+  skillCollections.get:
+    args: {"identifier": "customer-support-skills", "label": "production"}
+  skillCollections.list:
+    args: {}
+  skillCollections.saveVersion:
+    args: {"identifier": "support-reply"}
+  skillCollections.update:
+    args: {"identifier": "support-reply"}
+  tables.create:
+    args: {"title": "Regression suite"}
+  tables.delete:
+    args: {"table_id": "123"}
+  tables.get:
+    args: {"table_id": "123"}
+  tables.list:
+    args: {"limit": 10}
+  tables.update:
+    args: {"table_id": "f2c10645-bc08-4e15-9f43-88f05a27130c"}
+  toolExternalIds.attach:
+    args: {"tool_id": 1, "source": "git", "external_id": "prompts/support-reply"}
+  toolExternalIds.delete:
+    args: {"tool_id": 123, "source": "git", "external_id": "prompts/support-reply"}
+  toolExternalIds.list:
+    args: {"tool_id": 123}
+  toolVariables.create:
+    args: {"identifier": "support-reply", "key": "SUPPORT_ENDPOINT"}
+  toolVariables.delete:
+    args: {"identifier": "support-reply", "var_id": 123}
+  toolVariables.list:
+    args: {"identifier": "support-reply"}
+  toolVariables.update:
+    args: {"identifier": "support-reply", "var_id": 1, "value": "support"}
+  tools.create:
+    args: {"name": "production", "tool_definition": {}}
+  tools.createVersion:
+    args: {"identifier": "support-reply", "tool_definition": {}}
+  tools.get:
+    args: {"identifier": "support-reply"}
+  tools.list:
+    args: {}
+  tools.testExecution:
+    args: {"identifier": "support-reply"}
+  traces.close:
+    args: {"trace_id": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6"}
+  traces.get:
+    args: {"trace_id": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6"}
+  traces.ingestOtlp:
+    args: {"resourceSpans": [{"resource": {"attributes": [{"key": "service.name", "value": {"stringValue": "my-llm-app"}}]}, "scopeSpans": [{"scope": {"name": "openai.instrumentation", "version": "1.0.0"}, "spans": [{"traceId": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6", "spanId": "1a2b3c4d5e6f7a8b", "name": "chat gpt-4", "kind": 3, "startTimeUnixNano": "1700000000000000000", "endTimeUnixNano": "1700000001500000000", "attributes": [{"key": "gen_ai.request.model", "value": {"stringValue": "gpt-4"}}, {"key": "gen_ai.provider.name", "value": {"stringValue": "openai"}}, {"key": "gen_ai.usage.input_tokens", "value": {"intValue": "25"}}, {"key": "gen_ai.usage.output_tokens", "value": {"intValue": "120"}}], "status": {"code": 1}}]}]}]}
+  traces.ingestSpans:
+    args: {"spans": [{"name": "llm_call", "context": {"trace_id": "d4b5e2a13c8f4e9ab7d61a2b3c4d5e6f", "span_id": "a1b2c3d45e6f7a8b", "trace_state": "promptlayer=enabled"}, "kind": "SpanKind.CLIENT", "parent_id": "parent123", "start_time": 1630000000000000000, "end_time": 1630000001000000000, "status": {"status_code": "StatusCode.OK", "description": "Success"}, "attributes": {"llm.provider": "openai", "llm.model": "gpt-3.5-turbo"}, "resource": {"attributes": {"service.name": "my-app"}, "schema_url": "https://opentelemetry.io/schemas/1.9.0"}, "log_request": {"provider": "openai", "model": "gpt-3.5-turbo", "input": {"type": "chat", "messages": [{"role": "user", "content": [{"type": "text", "text": "Hello!"}]}]}, "output": {"type": "chat", "messages": [{"role": "assistant", "content": [{"type": "text", "text": "Hi there! How can I help you?"}]}]}, "request_start_time": "2024-01-20T10:00:00Z", "request_end_time": "2024-01-20T10:00:01Z", "prompt_name": "greeting_prompt", "prompt_version_number": 1, "input_tokens": 10, "output_tokens": 12, "tags": ["production", "greeting"], "metadata": {"user_id": "user123", "session": "abc123"}}}]}
+  traces.queryAnalytics:
+    args: {"filter_group": {"logic": "AND", "filters": [{"field": "trace_name", "operator": "is", "value": "agent-turn"}, {"field": "trace_start", "operator": "between", "value": ["2026-07-01T00:00:00Z", "2026-07-08T00:00:00Z"]}]}, "customCharts": [{"id": "slowest_tools", "title": "Slowest Tools", "chartType": "bar", "metric": "max", "metricField": "span_duration_ms", "groupByField": "span_tool_name"}]}
+  workflowExternalIds.attach:
+    args: {"workflow_id": 1, "source": "git", "external_id": "prompts/support-reply"}
+  workflowExternalIds.delete:
+    args: {"workflow_id": 123, "source": "git", "external_id": "prompts/support-reply"}
+  workflowExternalIds.list:
+    args: {"workflow_id": 123}
+  workflowRuns.get:
+    args: {"workflow_version_execution_id": 123}
+  workflows.create:
+    args: {"name": "greeting-workflow", "commit_message": "Initial version", "nodes": [{"name": "greeting", "node_type": "VARIABLE", "is_output_node": true, "configuration": {"value": {"type": "string", "value": "Hello, World!"}}, "dependencies": []}], "release_labels": ["production"]}
+  workflows.get:
+    args: {"workflow_id_or_name": "my-workflow", "version": 3, "label": "production"}
+  workflows.list:
+    args: {}
+  workflows.listLabels:
+    args: {"workflow_id_or_name": "support-workflow"}
+  workflows.run:
+    args: {"workflow_name": "support-workflow", "input_variables": {"user_message": "I need help with billing"}, "metadata": {"environment": "production"}, "return_all_outputs": false}
+  workflows.update:
+    args: {"workflow_id_or_name": "support-workflow", "commit_message": "Updated prompt template version", "nodes": {"response_generator": {"configuration": {"template": {"prompt_name": "response-v2", "label": "production"}}}}}
+  workspaceVariables.create:
+    args: {"key": "SUPPORT_ENDPOINT"}
+  workspaceVariables.delete:
+    args: {"var_id": 123}
+  workspaceVariables.list:
+    args: {}
+  workspaceVariables.update:
+    args: {"var_id": 1, "value": "support"}

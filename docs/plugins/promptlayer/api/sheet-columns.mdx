@@ -1,0 +1,295 @@
+---
+title: "PromptLayer API: Sheet Columns"
+sidebarTitle: "Sheet Columns"
+description: "PromptLayer API reference for Sheet Columns: 4 `promptlayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PromptLayer API reference](/plugins/promptlayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sheetColumns.create`
+
+Add a new column to a sheet. Non-text columns will generate cells for all existing rows. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.sheetColumns.create({
+	table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c',
+	sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452',
+	title: 'Regression suite',
+	type: 'TEXT',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | — |
+| `sheet_id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `type` | `TEXT \| ABSOLUTE_NUMERIC_DISTANCE \| AI_DATA_EXTRACTION \| APPLY_DIFF \| ASSERT_VALID \| COALESCE \| CONDITION \| CODE_EXECUTION \| COMBINE_COLUMNS \| COMPARE \| COMPOSITION \| CONTAINS \| CONVERSATION_SIMULATOR \| COSINE_SIMILARITY \| COUNT \| ENDPOINT \| FOR_LOOP \| HUMAN \| JSON_PATH \| LLM_ASSERTION \| MATH_OPERATOR \| MCP \| MIN_MAX \| PARSE_VALUE \| PROMPT_TEMPLATE \| REGEX \| REGEX_EXTRACTION \| VARIABLE \| WHILE_LOOP \| WORKFLOW \| XML_PATH` | Yes | Smart Table column type. Use uppercase backend enum values. Input: TEXT. Reference (Tables only, not in legacy evaluation/workflow enums): COMPOSITION. Computed: all other listed values. Create requests also accept lowercase aliases (text, prompt_template, llm, code, score, comparison, composition), which are normalized to uppercase. Legacy DATASET columns are not creatable. |
+| `config` | `object \| null` | No | Type-specific column configuration. |
+| `dependencies` | `object[] \| null` | No | Column dependency edges for non-text columns. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  column_id: string,
+  reference_type?: string,
+  config_key?: string | null,
+  config_meta?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `column` | `object \| null` | No | A column within a Table sheet. |
+| `cells` | `object[] \| null` | No | — |
+| `version` | `number \| null` | No | Current sheet version_count for this response. It matches the sheet's version_count after any committed changes. |
+
+<AccordionGroup>
+<Accordion title="column full type">
+
+```text
+{
+  id?: string | null,
+  sheet_id?: string | null,
+  workspace_id?: number | null,
+  title?: string | null,
+  type?: string | null,
+  config?: {
+  } | null,
+  position_rank?: number | null,
+  is_output_column?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cells full type">
+
+```text
+{
+  id?: string | null,
+  sheet_id?: string | null,
+  column_id?: string | null,
+  row_index?: number | null,
+  status?: string | null,
+  display_value?: string | null | null,
+  value?: any | null,
+  error?: string | null | null,
+  input_hash?: string | null | null,
+  updated_at?: string | null,
+  request_metrics?: {
+    request_count?: number | null,
+    request_ids?: number[] | null,
+    latency_ms?: number | null | null,
+    price?: number | null | null,
+    input_tokens?: number | null | null,
+    output_tokens?: number | null | null,
+    trace_ids?: string[] | null
+  } | null | null,
+  execution_id?: string | null | null,
+  last_computed_version?: number | null | null,
+  error_message?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`sheetColumns.delete`
+
+Delete a column and its cells. The operation creates a new sheet version and may mark downstream dependent cells as stale. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.sheetColumns.delete({ table_id: '123', sheet_id: '123', column_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | — |
+| `sheet_id` | `string` | Yes | — |
+| `column_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `stale_count` | `number \| null` | No | Number of stale cells on the sheet after downstream dependency propagation. |
+| `version` | `number \| null` | No | Current sheet version_count after the column is deleted. |
+
+
+
+---
+
+## list
+
+`sheetColumns.list`
+
+List columns in a sheet, ordered by position rank. By default, system-managed metadata columns such as price and latency columns are excluded; pass `include_system_columns=true` to include them. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.sheetColumns.list({ table_id: '123', sheet_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | — |
+| `sheet_id` | `string` | Yes | — |
+| `include_system_columns` | `boolean` | No | When true, include system-managed metadata columns such as price and latency columns for prompt-template outputs. |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  sheet_id?: string | null,
+  workspace_id?: number | null,
+  title?: string | null,
+  type?: string | null,
+  config?: {
+  } | null,
+  position_rank?: number | null,
+  is_output_column?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sheetColumns.update`
+
+Update a column's title, config, or dependencies. Returns `requires_recalculation: true` when the change invalidates existing cell values. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.sheetColumns.update({ table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c', sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452', column_id: '078dcfa0-e15a-4904-a437-d78658478313' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | — |
+| `sheet_id` | `string` | Yes | — |
+| `column_id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `dependencies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="dependencies full type">
+
+```text
+{
+  column_id: string,
+  reference_type?: string,
+  config_key?: string | null,
+  config_meta?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `column` | `object \| null` | No | A column within a Table sheet. |
+| `requires_recalculation` | `boolean \| null` | No | — |
+| `affected_column_ids` | `string[] \| null` | No | — |
+| `version` | `number \| null` | No | Current sheet version_count for this response. It matches the sheet's version_count after any committed changes. |
+
+<AccordionGroup>
+<Accordion title="column full type">
+
+```text
+{
+  id?: string | null,
+  sheet_id?: string | null,
+  workspace_id?: number | null,
+  title?: string | null,
+  type?: string | null,
+  config?: {
+  } | null,
+  position_rank?: number | null,
+  is_output_column?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

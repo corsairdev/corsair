@@ -1,0 +1,266 @@
+---
+title: "PromptLayer API: Sheet Versions"
+sidebarTitle: "Sheet Versions"
+description: "PromptLayer API reference for Sheet Versions: 4 `promptlayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PromptLayer API reference](/plugins/promptlayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sheetVersions.create`
+
+Create a named Table sheet version, or restore from an existing version while creating a new version. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.sheetVersions.create({ table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c', sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table ID. |
+| `sheet_id` | `string` | Yes | Table sheet ID. |
+| `name` | `string \| null` | No | Version name. Required when source_version_id is omitted. |
+| `source_version_id` | `string \| null` | No | Existing version to restore from while creating a new version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `version` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+  id?: string | null,
+  sheet_id?: string | null,
+  version_number?: number | null,
+  name?: string | null | null,
+  created_by?: string | null | null,
+  created_at?: string | null | null,
+  metadata?: {
+  } | null,
+  deltas?: {
+  }[] | null,
+  snapshot?: {
+  } | null,
+  score?: {
+  } | null,
+  score_configuration?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`sheetVersions.get`
+
+Retrieve one Table sheet version, including its snapshot. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.sheetVersions.get({ table_id: '123', sheet_id: '123', version_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table ID. |
+| `sheet_id` | `string` | Yes | Table sheet ID. |
+| `version_id` | `string` | Yes | Table sheet version ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `version` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+  id?: string | null,
+  sheet_id?: string | null,
+  version_number?: number | null,
+  name?: string | null | null,
+  created_by?: string | null | null,
+  created_at?: string | null | null,
+  metadata?: {
+  } | null,
+  deltas?: {
+  }[] | null,
+  snapshot?: {
+  } | null,
+  score?: {
+  } | null,
+  score_configuration?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sheetVersions.list`
+
+List saved versions for a Table sheet. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.sheetVersions.list({ table_id: '123', sheet_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table ID. |
+| `sheet_id` | `string` | Yes | Table sheet ID. |
+| `cursor` | `string` | No | Cursor returned from the previous page. Public table cursors encode the current sort, order, cursor value, and a hash of the active filters; reuse the cursor with the same sort, order, and filter parameters from the previous request. |
+| `limit` | `number` | No | Number of versions to return. |
+| `sort` | `version_number` | No | Sort field. Currently supports version_number. |
+| `order` | `asc \| desc` | No | Sort order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | Items returned on this page. |
+| `pagination` | `object \| null` | No | Cursor pagination metadata for public table list endpoints. Cursors are opaque and include the active sort, order, cursor value, and a hash of the active filter set. |
+| `filters` | `object \| null` | No | This endpoint does not echo any filter fields. |
+| `count` | `number \| null` | No | Number of items returned on this page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  sheet_id?: string | null,
+  version_number?: number | null,
+  name?: string | null | null,
+  created_by?: string | null | null,
+  created_at?: string | null | null,
+  metadata?: {
+  } | null,
+  deltas?: {
+  }[] | null,
+  snapshot?: {
+  } | null,
+  score?: {
+  } | null,
+  score_configuration?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor?: string | null | null,
+  prev_cursor?: string | null | null,
+  has_more?: boolean | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listScoreHistory
+
+`sheetVersions.listScoreHistory`
+
+Retrieve score-history points across Table sheet versions. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.sheetVersions.listScoreHistory({ table_id: '123', sheet_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table ID. |
+| `sheet_id` | `string` | Yes | Table sheet ID. |
+| `max_points` | `number` | No | Maximum points to return. |
+| `range` | `all \| last_25 \| last_50 \| last_100 \| last_250` | No | History range. |
+| `resolution` | `auto \| raw \| min_max_bucket` | No | Point resolution. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `score_history` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="score_history full type">
+
+```text
+{
+  points?: {
+  }[] | null,
+  total_points?: number | null,
+  returned_points?: number | null,
+  resolution?: string | null,
+  range?: string | null,
+  max_points?: number | null,
+  is_sampled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

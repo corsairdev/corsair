@@ -773,6 +773,7 @@ export const BaseProviders = [
 	'prisma',
 	'productboard',
 	'productlane',
+	'promptlayer',
 	'proofly',
 	'prospeo',
 	'publora',
@@ -1870,6 +1871,7 @@ export const ProviderDisplayNames = {
 	prisma: 'Prisma',
 	productboard: 'Productboard',
 	productlane: 'Productlane',
+	promptlayer: 'PromptLayer',
 	proofly: 'Proofly',
 	prospeo: 'Prospeo',
 	publora: 'Publora',
@@ -2974,6 +2976,7 @@ export type AllProviders =
 	| 'prisma'
 	| 'productboard'
 	| 'productlane'
+	| 'promptlayer'
 	| 'proofly'
 	| 'prospeo'
 	| 'publora'

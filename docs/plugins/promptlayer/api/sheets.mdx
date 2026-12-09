@@ -1,0 +1,303 @@
+---
+title: "PromptLayer API: Sheets"
+sidebarTitle: "Sheets"
+description: "PromptLayer API reference for Sheets: 5 `promptlayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PromptLayer API reference](/plugins/promptlayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sheets.create`
+
+Create a new sheet in a table. Omit source to create a blank sheet with a default Column A scaffold (returns 201), or import data from a file (CSV or JSON, base64-encoded) or from request log history (returns 202). Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.sheets.create({ table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | — |
+| `title` | `string \| null` | No | Sheet title. Defaults to 'Sheet N' when source is omitted, or to the source file name / 'Request Logs' for imports. |
+| `index` | `number \| null` | No | Display position within the table (0-based). Defaults to appending at the end. |
+| `operation_id` | `string \| null` | No | Optional idempotency key for import operations. Not allowed when source is omitted. |
+| `source` | `object` | No | Optional data source for the sheet. Omit to create a blank sheet with a default Column A scaffold. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  type: file,
+  file_name: string,
+  file_content_base64: string
+} | {
+  type: request_logs,
+  request_log_ids?: number[] | null,
+  prompt_id?: number | null,
+  prompt_version_id?: number | null,
+  prompt_label_id?: number | null,
+  start_time?: string | null,
+  end_time?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  sheet?: {
+    id?: string | null,
+    table_id?: string | null,
+    workspace_id?: number | null,
+    title?: string | null,
+    index?: number | null,
+    row_count?: number | null,
+    version_count?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | {
+  success?: boolean | null,
+  message?: string | null,
+  operation_id?: string | null,
+  operation?: {
+    operation_id?: string | null,
+    source?: string | null,
+    status?: string | null,
+    progress?: number | null | null,
+    message?: string | null | null,
+    rows_added?: number | null | null,
+    row_count?: number | null | null,
+    file_name?: string | null | null,
+    error_message?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null
+  } | null,
+  sheet?: {
+    id?: string | null,
+    table_id?: string | null,
+    workspace_id?: number | null,
+    title?: string | null,
+    index?: number | null,
+    row_count?: number | null,
+    version_count?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`sheets.delete`
+
+Delete a sheet. This soft deletes the sheet and removes it from active sheet list responses. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.sheets.delete({ table_id: '123', sheet_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | — |
+| `sheet_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`sheets.get`
+
+Get Sheet. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.sheets.get({ table_id: '123', sheet_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | — |
+| `sheet_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `sheet` | `object \| null` | No | A sheet within a Table. |
+
+<AccordionGroup>
+<Accordion title="sheet full type">
+
+```text
+{
+  id?: string | null,
+  table_id?: string | null,
+  workspace_id?: number | null,
+  title?: string | null,
+  index?: number | null,
+  row_count?: number | null,
+  version_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sheets.list`
+
+List all sheets in a table, ordered by their index. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.sheets.list({ table_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `prompt_id` | `number` | No | — |
+| `prompt_version_id` | `number` | No | — |
+| `prompt_label_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  table_id?: string | null,
+  workspace_id?: number | null,
+  title?: string | null,
+  index?: number | null,
+  row_count?: number | null,
+  version_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sheets.update`
+
+Update Sheet. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.promptlayer.api.sheets.update({ table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c', sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | — |
+| `sheet_id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `index` | `number \| null` | No | New display position within the table (0-based). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `sheet` | `object \| null` | No | A sheet within a Table. |
+| `version` | `number \| null` | No | Current sheet version_count for this response. It matches the sheet's version_count after any committed changes. |
+
+<AccordionGroup>
+<Accordion title="sheet full type">
+
+```text
+{
+  id?: string | null,
+  table_id?: string | null,
+  workspace_id?: number | null,
+  title?: string | null,
+  index?: number | null,
+  row_count?: number | null,
+  version_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

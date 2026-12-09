@@ -1,0 +1,266 @@
+---
+title: "PromptLayer API: Tables"
+sidebarTitle: "Tables"
+description: "PromptLayer API reference for Tables: 5 `promptlayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PromptLayer API reference](/plugins/promptlayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tables.create`
+
+Create a new Table. By default, an empty Sheet 1 with a Column A text column and one empty row is created. Pass create_default_sheet: false to create a table without a default sheet. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.promptlayer.api.tables.create({ title: 'Regression suite' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| null` | No | Table title. Defaults to a unique 'Untitled Table' name if omitted. |
+| `folder_id` | `number \| null` | No | Folder to place the table in. |
+| `create_default_sheet` | `boolean` | No | When true (default), creates Sheet 1 with a Column A text column and one empty row. When false, creates an empty table with no sheets. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `table` | `object \| null` | No | — |
+| `default_sheet` | `object \| null` | No | The default sheet created when create_default_sheet is true. Omitted when create_default_sheet is false. |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  id?: string | null,
+  workspace_id?: number | null,
+  title?: string | null,
+  folder_id?: number | null | null,
+  sheet_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sheet_row_counts?: Record<string, number> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_sheet full type">
+
+```text
+{
+  id?: string | null,
+  table_id?: string | null,
+  workspace_id?: number | null,
+  title?: string | null,
+  index?: number | null,
+  row_count?: number | null,
+  version_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tables.delete`
+
+Delete a Table. This soft deletes the table and removes it from active list responses. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.tables.delete({ table_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`tables.get`
+
+Get Table. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.tables.get({ table_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `table` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  id?: string | null,
+  workspace_id?: number | null,
+  title?: string | null,
+  folder_id?: number | null | null,
+  sheet_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sheet_row_counts?: Record<string, number> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tables.list`
+
+List Tables in the workspace. Supports cursor-based pagination and optional filtering by folder or prompt column. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.tables.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `number` | No | Filter by folder ID. |
+| `name` | `string` | No | Filter by title (case-insensitive contains match). |
+| `cursor` | `string` | No | Pagination cursor from a previous response. |
+| `limit` | `number` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `prompt_id` | `number` | No | Filter to tables containing a column referencing this prompt. |
+| `prompt_version_id` | `number` | No | — |
+| `prompt_label_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  workspace_id?: number | null,
+  title?: string | null,
+  folder_id?: number | null | null,
+  sheet_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tables.update`
+
+Update Table. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.promptlayer.api.tables.update({ table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `folder_id` | `number \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `table` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  id?: string | null,
+  workspace_id?: number | null,
+  title?: string | null,
+  folder_id?: number | null | null,
+  sheet_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sheet_row_counts?: Record<string, number> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,219 @@
+---
+title: "PromptLayer API: Sheet Scores"
+sidebarTitle: "Sheet Scores"
+description: "PromptLayer API reference for Sheet Scores: 3 `promptlayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PromptLayer API reference](/plugins/promptlayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## configure
+
+`sheetScores.configure`
+
+Configure scoring for a Table sheet. This endpoint updates the configuration and returns whether recalculation is required; it does not queue score calculation. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.sheetScores.configure({ table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c', sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table ID. |
+| `sheet_id` | `string` | Yes | Table sheet ID. |
+| `score_type` | `auto \| boolean \| numeric \| custom \| null` | No | Scoring mode. Required when score_config is provided. |
+| `score_config` | `object \| null` | No | Explicit score configuration. |
+| `column_ids` | `string[] \| null` | No | Column IDs to score. |
+| `column_names` | `string[] \| null` | No | Column titles to score. Titles must be unique in the sheet. |
+| `code` | `string \| null` | No | Custom scoring code. |
+| `code_language` | `PYTHON \| JAVASCRIPT` | No | — |
+| `true_values` | `string[] \| null` | No | Values treated as true for boolean scoring. |
+| `false_values` | `string[] \| null` | No | Values treated as false for boolean scoring. |
+| `assertion_aggregation` | `all \| any \| mean \| null` | No | Aggregation mode for assertion-style boolean scoring. |
+
+<AccordionGroup>
+<Accordion title="score_config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `score_configuration_id` | `string \| null` | No | — |
+| `status` | `string \| null \| null` | No | Returned as null by this endpoint. Use the recalculation endpoint to queue score calculation. |
+| `requires_recalculation` | `boolean \| null` | No | Always true after updating the score configuration. |
+| `version` | `number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`sheetScores.get`
+
+Retrieve the current score payload for a Table sheet. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.sheetScores.get({ table_id: '123', sheet_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table ID. |
+| `sheet_id` | `string` | Yes | Table sheet ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `sheet_id` | `string \| null` | No | — |
+| `scoring_type` | `string \| null \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+| `aggregate_score` | `number \| null \| null` | No | — |
+| `total_rows` | `number \| null` | No | — |
+| `scored_rows` | `number \| null` | No | — |
+| `excluded_rows` | `number \| null` | No | — |
+| `calculated_at` | `string \| null \| null` | No | — |
+| `score_matrix` | `object[] \| null` | No | — |
+| `score_matrix_metrics` | `object[] \| null` | No | — |
+| `status` | `string \| null \| null` | No | — |
+| `score_calculation_error` | `string \| null \| null` | No | — |
+| `has_custom_scoring` | `boolean \| null` | No | — |
+| `score_configuration` | `object \| null` | No | — |
+| `score_type` | `string \| null` | No | — |
+| `overall_score` | `number \| null \| null` | No | — |
+| `details` | `object \| null` | No | — |
+| `aggregate` | `object \| null` | No | — |
+| `per_column` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  column_id?: string | null,
+  title?: string | null,
+  score?: number | null | null,
+  included_count?: number | null,
+  excluded_count?: number | null,
+  resolved_scoring_type?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="score_matrix full type">
+
+```text
+(number | string | {
+  value?: any | null | null,
+  positive_metric?: boolean | null | null
+} | null)[][] | null | null
+```
+</Accordion>
+
+<Accordion title="score_matrix_metrics full type">
+
+```text
+{
+  key?: string | null,
+  label?: string | null,
+  positive_metric?: boolean | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="score_configuration full type">
+
+```text
+{
+  score_type?: string | null,
+  score_config?: {
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="details full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="aggregate full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="per_column full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recalculate
+
+`sheetScores.recalculate`
+
+Queue recalculation for an existing Table sheet score configuration. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.sheetScores.recalculate({ table_id: '123', sheet_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | Table ID. |
+| `sheet_id` | `string` | Yes | Table sheet ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `score_configuration_id` | `string \| null` | No | — |
+| `status` | `string \| null \| null` | No | — |
+
+
+
+---

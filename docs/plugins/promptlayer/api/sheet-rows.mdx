@@ -1,0 +1,222 @@
+---
+title: "PromptLayer API: Sheet Rows"
+sidebarTitle: "Sheet Rows"
+description: "PromptLayer API reference for Sheet Rows: 2 `promptlayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PromptLayer API reference](/plugins/promptlayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## append
+
+`sheetRows.append`
+
+Append one or more rows to a sheet. Text column values can be set immediately; non-text column cells are created with `stale` status and must be triggered via a recalculation. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.sheetRows.append({ table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c', sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | — |
+| `sheet_id` | `string` | Yes | — |
+| `count` | `number` | No | Number of rows to append (1–100). |
+| `values` | `object[] \| null` | No | Per-row initial values for text columns. Each element is a map of column_id → value. |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `rows_created` | `number \| null` | No | — |
+| `start_row_index` | `number \| null` | No | — |
+| `row_indices` | `number[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+| `cell_count` | `number \| null` | No | — |
+| `row_count` | `number \| null` | No | — |
+| `version` | `number \| null` | No | Current sheet version_count for this response. It matches the sheet's version_count after any committed changes. |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  row_index?: number | null,
+  cells?: Record<string, {
+    id?: string | null,
+    sheet_id?: string | null,
+    column_id?: string | null,
+    row_index?: number | null,
+    status?: string | null,
+    display_value?: string | null | null,
+    value?: any | null,
+    error?: string | null | null,
+    input_hash?: string | null | null,
+    updated_at?: string | null,
+    request_metrics?: {
+      request_count?: number | null,
+      request_ids?: number[] | null,
+      latency_ms?: number | null | null,
+      price?: number | null | null,
+      input_tokens?: number | null | null,
+      output_tokens?: number | null | null,
+      trace_ids?: string[] | null
+    } | null | null,
+    execution_id?: string | null | null,
+    last_computed_version?: number | null | null,
+    error_message?: string | null | null
+  }> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sheetRows.list`
+
+List rows in a sheet, each containing a map of column_id to cell. For prompt-template column cells, each cell can include a `request_metrics` object with price, latency, and token usage when available. Pass `include_columns=true` on the first page to receive column metadata alongside rows. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.sheetRows.list({ table_id: '123', sheet_id: '123', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | — |
+| `sheet_id` | `string` | Yes | — |
+| `include_system_columns` | `boolean` | No | When true, include system-managed metadata columns such as price and latency columns for prompt-template outputs. |
+| `include_execution_metadata_aggregates` | `boolean` | No | When true, include sheet-level and per-column aggregates for execution metrics such as price and latency. |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `include_columns` | `boolean` | No | Include column metadata in the response. Defaults to true on the first page. |
+| `include_row_count` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Each item represents one row. |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `row_count` | `number \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+| `version` | `number \| null` | No | Current sheet version_count for this response. It matches the sheet's version_count after any committed changes. |
+| `execution_metadata_aggregates` | `object \| null` | No | Sheet-level and per-column aggregates for price and latency metrics. Only present when `include_execution_metadata_aggregates=true`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  row_index?: number | null,
+  cells?: Record<string, {
+    id?: string | null,
+    sheet_id?: string | null,
+    column_id?: string | null,
+    row_index?: number | null,
+    status?: string | null,
+    display_value?: string | null | null,
+    value?: any | null,
+    error?: string | null | null,
+    input_hash?: string | null | null,
+    updated_at?: string | null,
+    request_metrics?: {
+      request_count?: number | null,
+      request_ids?: number[] | null,
+      latency_ms?: number | null | null,
+      price?: number | null | null,
+      input_tokens?: number | null | null,
+      output_tokens?: number | null | null,
+      trace_ids?: string[] | null
+    } | null | null,
+    execution_id?: string | null | null,
+    last_computed_version?: number | null | null,
+    error_message?: string | null | null
+  }> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+{
+  id?: string | null,
+  sheet_id?: string | null,
+  workspace_id?: number | null,
+  title?: string | null,
+  type?: string | null,
+  config?: {
+  } | null,
+  position_rank?: number | null,
+  is_output_column?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="execution_metadata_aggregates full type">
+
+```text
+{
+  by_column_id?: Record<string, {
+    metric_key?: string | null,
+    metric_label?: string | null | null,
+    count?: number | null,
+    sum?: number | null,
+    avg?: number | null | null,
+    min?: number | null | null,
+    max?: number | null | null,
+    column_id?: string | null,
+    source_column_id?: string | null
+  }> | null,
+  sheet?: {
+    by_metric?: Record<string, {
+      metric_key?: string | null,
+      metric_label?: string | null | null,
+      count?: number | null,
+      sum?: number | null,
+      avg?: number | null | null,
+      min?: number | null | null,
+      max?: number | null | null,
+      column_id?: string | null,
+      source_column_id?: string | null
+    }> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

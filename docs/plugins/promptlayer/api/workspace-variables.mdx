@@ -1,0 +1,183 @@
+---
+title: "PromptLayer API: Workspace Variables"
+sidebarTitle: "Workspace Variables"
+description: "PromptLayer API reference for Workspace Variables: 4 `promptlayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PromptLayer API reference](/plugins/promptlayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workspaceVariables.create`
+
+Create a workspace-scoped environment variable. The key must be a valid identifier (`^[A-Za-z_][A-Za-z0-9_]*$`). The value may be empty to create a placeholder that the user fills in later via the Settings UI.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.workspaceVariables.create({ key: 'SUPPORT_ENDPOINT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Environment variable name. Must start with a letter or underscore and contain only letters, digits, and underscores. |
+| `value` | `string` | No | Value to store. May be empty to create a placeholder that the user will fill in later. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `workspace_env_var` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspace_env_var full type">
+
+```text
+{
+  id?: number | null,
+  key?: string | null,
+  value_suffix?: string | null | null,
+  is_empty?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  workspace_id?: number | null,
+  tool_registry_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workspaceVariables.delete`
+
+Permanently delete a workspace-scoped environment variable.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.workspaceVariables.delete({ var_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `var_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`workspaceVariables.list`
+
+List all environment variables in the workspace scope. Values are not returned — only the key, a 4-character suffix for display, and an `is_empty` flag.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.workspaceVariables.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `workspace_env_vars` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspace_env_vars full type">
+
+```text
+{
+  id?: number | null,
+  key?: string | null,
+  value_suffix?: string | null | null,
+  is_empty?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  workspace_id?: number | null,
+  tool_registry_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workspaceVariables.update`
+
+Update the value of a workspace-scoped environment variable. The new value must be non-empty.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.workspaceVariables.update({ var_id: 1, value: 'support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `var_id` | `number` | Yes | — |
+| `value` | `string` | Yes | New value for the environment variable. Must be non-empty. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `workspace_env_var` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workspace_env_var full type">
+
+```text
+{
+  id?: number | null,
+  key?: string | null,
+  value_suffix?: string | null | null,
+  is_empty?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  workspace_id?: number | null,
+  tool_registry_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

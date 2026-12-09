@@ -1,0 +1,236 @@
+---
+title: "PromptLayer API: Sheet Cells"
+sidebarTitle: "Sheet Cells"
+description: "PromptLayer API reference for Sheet Cells: 4 `promptlayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PromptLayer API reference](/plugins/promptlayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`sheetCells.get`
+
+Retrieve a single cell by ID. For prompt-template column cells, the response includes a `request_metrics` object with price, latency, and token usage when available. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.promptlayer.api.sheetCells.get({ table_id: '123', sheet_id: '123', cell_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | — |
+| `sheet_id` | `string` | Yes | — |
+| `cell_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `cell` | `object \| null` | No | A single cell at the intersection of a column and a row. |
+
+<AccordionGroup>
+<Accordion title="cell full type">
+
+```text
+{
+  id?: string | null,
+  sheet_id?: string | null,
+  column_id?: string | null,
+  row_index?: number | null,
+  status?: string | null,
+  display_value?: string | null | null,
+  value?: any | null,
+  error?: string | null | null,
+  input_hash?: string | null | null,
+  updated_at?: string | null,
+  request_metrics?: {
+    request_count?: number | null,
+    request_ids?: number[] | null,
+    latency_ms?: number | null | null,
+    price?: number | null | null,
+    input_tokens?: number | null | null,
+    output_tokens?: number | null | null,
+    trace_ids?: string[] | null
+  } | null | null,
+  execution_id?: string | null | null,
+  last_computed_version?: number | null | null,
+  error_message?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recalculate
+
+`sheetCells.recalculate`
+
+Trigger recalculation for a single cell. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.sheetCells.recalculate({ table_id: '123', sheet_id: '123', cell_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | — |
+| `sheet_id` | `string` | Yes | — |
+| `cell_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  error?: string | null
+} | {
+  success?: boolean | null,
+  execution_id?: string | null,
+  cell_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## recalculateMany
+
+`sheetCells.recalculateMany`
+
+Trigger recalculation for a batch of cells identified by ID. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.sheetCells.recalculateMany({
+	table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c',
+	sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452',
+	cell_ids: ['f1766bbf-e658-4159-8b81-505b52c97741'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | — |
+| `sheet_id` | `string` | Yes | — |
+| `cell_ids` | `string[]` | Yes | List of cell IDs to recalculate. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null,
+  error?: string | null
+} | {
+  success?: boolean | null,
+  execution_id?: string | null,
+  cell_count?: number | null,
+  selected_cell_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`sheetCells.update`
+
+Edit the value of a text column cell. Only cells in `text` type columns can be edited directly; computed cells are recalculated automatically. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.promptlayer.api.sheetCells.update({ table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c', sheet_id: '26cfe80b-dc63-4fe1-a5a4-5aed2fdcc452', cell_id: 'f1766bbf-e658-4159-8b81-505b52c97741' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_id` | `string` | Yes | — |
+| `sheet_id` | `string` | Yes | — |
+| `cell_id` | `string` | Yes | — |
+| `display_value` | `string \| null` | No | Human-readable display value. |
+| `value` | `any` | No | Structured value to store. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `cell` | `object \| null` | No | A single cell at the intersection of a column and a row. |
+| `version` | `number \| null` | No | Current sheet version_count for this response. It matches the sheet's version_count after any committed changes. |
+| `stale_count` | `number \| null` | No | Number of downstream cells marked stale due to this edit. |
+
+<AccordionGroup>
+<Accordion title="cell full type">
+
+```text
+{
+  id?: string | null,
+  sheet_id?: string | null,
+  column_id?: string | null,
+  row_index?: number | null,
+  status?: string | null,
+  display_value?: string | null | null,
+  value?: any | null,
+  error?: string | null | null,
+  input_hash?: string | null | null,
+  updated_at?: string | null,
+  request_metrics?: {
+    request_count?: number | null,
+    request_ids?: number[] | null,
+    latency_ms?: number | null | null,
+    price?: number | null | null,
+    input_tokens?: number | null | null,
+    output_tokens?: number | null | null,
+    trace_ids?: string[] | null
+  } | null | null,
+  execution_id?: string | null | null,
+  last_computed_version?: number | null | null,
+  error_message?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

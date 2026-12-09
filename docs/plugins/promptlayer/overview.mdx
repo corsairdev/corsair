@@ -1,0 +1,139 @@
+---
+title: "PromptLayer plugin"
+sidebarTitle: "Overview"
+description: "Manage PromptLayer prompts, release labels, workflows, tools, skill collections and tables, and query request logs and traces."
+---
+
+Use **PromptLayer** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Each workspace has its own API key. Use prompt labels to select published versions, tables to organize evaluation data, and workflow runs for execution. PromptLayer sends signed workspace events for prompts, workflows, legacy datasets and evaluations, table imports, and skill collections. Set a webhook signing secret in the default plugin options, or store the secret and workspace_id on each account for tenant routing through processWebhook. PromptLayer lists webhooks on its Team and Enterprise plans.
+
+**What you get:**
+
+- 114 typed API operations
+- 20 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/promptlayer better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/promptlayer better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/promptlayer better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/promptlayer better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { promptlayer } from '@corsair-dev/promptlayer';
+
+export const corsair = createCorsair({
+	plugins: [
+		promptlayer(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the PromptLayer API key before the first call: `pnpm corsair setup --plugin=promptlayer --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+promptlayer()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'promptlayer',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List prompt templates with the production label**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.promptlayer.api.prompts.list({ page: 1, per_page: 10, label: 'prod' });
+```
+
+
+**Create a regression suite table**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.promptlayer.api.tables.create({ title: 'Regression suite' });
+```
+
+
+See the full list on the [API](/plugins/promptlayer/api) page.
+
+## Webhooks
+
+This plugin registers **20** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/promptlayer/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/promptlayer/api">
+    Every `promptlayer.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/promptlayer/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
