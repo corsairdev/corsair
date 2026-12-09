@@ -50,16 +50,24 @@ export async function cleverreachVerifyToken(
 	const keys = keysOf(ctx);
 	const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 	let stored: string | null | undefined;
+	let unreadable = false;
 	try {
 		stored = await keys?.get_webhook_signature();
 	} catch {
-		stored = undefined;
+		unreadable = true;
 	}
 	const option = isDefaultTenant ? ctx.options.webhookSecret : undefined;
 	const existing = parseCleverReachWebhookSecret(
 		[option, stored].filter(Boolean).join(' '),
 	).verifyToken;
 	if (existing) return existing;
+	// Writing a new value now would replace the stored call tokens and secrets
+	// with the verify token alone, and every existing registration would get 401s.
+	if (unreadable) {
+		throw new Error(
+			"CleverReach webhooks.register couldn't read this tenant's stored webhook secret, so it can't add a verify token without losing the stored tokens; nothing was registered",
+		);
+	}
 
 	// 32 hex characters: within CleverReach's 10-50, and never a call token.
 	const token = randomBytes(16).toString('hex');

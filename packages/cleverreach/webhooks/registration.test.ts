@@ -30,7 +30,12 @@ function record(answer: unknown) {
 
 function tenant(
 	stored: string | null,
-	{ failSet = false, tenantId = 'acme', webhookSecret = '' } = {},
+	{
+		failGet = false,
+		failSet = false,
+		tenantId = 'acme',
+		webhookSecret = '',
+	} = {},
 ) {
 	let value = stored;
 	const writes: string[] = [];
@@ -40,7 +45,10 @@ function tenant(
 		options: webhookSecret ? { webhookSecret } : {},
 		keys: {
 			get_api_key: async () => key,
-			get_webhook_signature: async () => value,
+			get_webhook_signature: async () => {
+				if (failGet) throw new Error('read failed');
+				return value;
+			},
 			set_webhook_signature: async (next: string) => {
 				if (failSet) throw new Error('store failed');
 				writes.push(next);
@@ -119,6 +127,18 @@ describe('CleverReach webhooks.register', () => {
 		await expect(
 			run('webhooks.register', ctx, { url, event: 'receiver' }),
 		).rejects.toThrow("couldn't store a verify token");
+		expect(calls).toHaveLength(0);
+	});
+
+	it("keeps the stored tokens and registers nothing when they can't be read", async () => {
+		const calls = record({ success: true, call_token: callToken, secret });
+		const { ctx, writes } = tenant('call=earlier-call secret=earlier-secret', {
+			failGet: true,
+		});
+		await expect(
+			run('webhooks.register', ctx, { url, event: 'receiver' }),
+		).rejects.toThrow("couldn't read this tenant's stored webhook secret");
+		expect(writes).toHaveLength(0);
 		expect(calls).toHaveLength(0);
 	});
 

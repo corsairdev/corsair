@@ -3305,7 +3305,7 @@ await corsair.cleverreach.api.receivers.create({
 | `check_blacklist` | `boolean` | No | Check blacklist before insert |
 | `email` | `string` | Yes | The receiver's email address. |
 | `registered` | `number` | No | Unix time the receiver registered; send the current time for a new receiver. |
-| `activated` | `number` | No | Unix time the receiver was activated. A new receiver sent without `registered`, `activated` and `deactivated` is active at once. For one who must confirm a double opt-in first, send `registered` (the current Unix time) with `activated: 0`: the receiver stays inactive until it confirms the double opt-in mail, which a CleverReach flow or form sends (this call sends none). |
+| `activated` | `number` | No | This call sends no confirmation email. Unix time the receiver was activated. A new receiver without `registered`, `activated` and `deactivated` is active at once; for a double opt-in, send `registered` (now) with `activated: 0` and let a CleverReach flow or form send the mail. |
 | `deactivated` | `number` | No | Anything but 0 makes the receiver inactive; 0 can reactivate one. Leave it out unless you mean to change the status. |
 | `source` | `string` | No | Where the receiver came from (shown in CleverReach). |
 | `attributes` | `Record<string, string>` | No | Group (local) attribute values by attribute name. |
@@ -4519,7 +4519,7 @@ await corsair.cleverreach.api.receivers.update({
 | `id` | `string` | Yes | ID or email of receiver |
 | `email` | `string` | No | The receiver's email address. |
 | `registered` | `number` | No | Unix time the receiver registered; send the current time for a new receiver. |
-| `activated` | `number` | No | Unix time the receiver was activated. A new receiver sent without `registered`, `activated` and `deactivated` is active at once. For one who must confirm a double opt-in first, send `registered` (the current Unix time) with `activated: 0`: the receiver stays inactive until it confirms the double opt-in mail, which a CleverReach flow or form sends (this call sends none). |
+| `activated` | `number` | No | This call sends no confirmation email. Unix time the receiver was activated. Leave it out to keep an existing receiver's status; receivers.activate and receivers.deactivate change it. |
 | `deactivated` | `number` | No | Anything but 0 makes the receiver inactive; 0 can reactivate one. Leave it out unless you mean to change the status. |
 | `source` | `string` | No | Where the receiver came from (shown in CleverReach). |
 | `attributes` | `Record<string, string>` | No | Group (local) attribute values by attribute name. |
@@ -5438,7 +5438,7 @@ await corsair.cleverreach.api.webhooks.deleteForCondition({ eventname: 'receiver
 
 `webhooks.list`
 
-Lists the account's webhook registrations: each event or category, its condition and URL; JSON null when there are none. Rated destructive like a read of secrets: the live run couldn't make a registration to see whether the list includes each one's call token.
+Lists the account's webhook registrations: each event or category, its condition and URL; JSON null when there are none. A call token or secret in an entry is removed.
 
 **Risk:** `read`
 
@@ -5481,7 +5481,7 @@ await corsair.cleverreach.api.webhooks.register({ url: 'https://example.com/webh
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `success` | `boolean \| null` | No | — |
-| `tokens_stored` | `boolean \| null` | No | Whether the registration's call token and secret were stored on this tenant, where the webhook check reads them. When false, events to this endpoint are refused: delete the registration (webhooks.delete) and register again once the tenant's key store works. |
+| `tokens_stored` | `boolean \| null` | No | Whether the registration's call token and secret were stored on this tenant, where the webhook check reads them. When false, events to this endpoint are refused: delete the registration (webhooks.deleteForCondition with the same event and condition when one was sent, else webhooks.delete) and register again once the tenant's key store works. |
 
 
 

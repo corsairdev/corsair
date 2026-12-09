@@ -828,7 +828,7 @@ export type CleverReachOperationInputs = {
 		email: string;
 		/** Unix time the receiver registered; send the current time for a new receiver. */
 		registered?: number;
-		/** Unix time the receiver was activated. A new receiver sent without `registered`, `activated` and `deactivated` is active at once. For one who must confirm a double opt-in first, send `registered` (the current Unix time) with `activated: 0`: the receiver stays inactive until it confirms the double… */
+		/** This call sends no confirmation email. Unix time the receiver was activated. A new receiver without `registered`, `activated` and `deactivated` is active at once; for a double opt-in, send `registered` (now) with `activated: 0` and let a CleverReach flow or form send the mail. */
 		activated?: number;
 		/** Anything but 0 makes the receiver inactive; 0 can reactivate one. Leave it out unless you mean to change the status. */
 		deactivated?: number;
@@ -941,7 +941,7 @@ export type CleverReachOperationInputs = {
 			email: string;
 			/** Unix time the receiver registered; send the current time for a new receiver. */
 			registered?: number;
-			/** Unix time the receiver was activated. A new receiver sent without `registered`, `activated` and `deactivated` is active at once. For one who must confirm a double opt-in first, send `registered` (the current Unix time) with `activated: 0`: the receiver stays inactive until it confirms the double… */
+			/** This call sends no confirmation email. Unix time the receiver was activated. A new receiver without `registered`, `activated` and `deactivated` is active at once; for a double opt-in, send `registered` (now) with `activated: 0` and let a CleverReach flow or form send the mail. */
 			activated?: number;
 			/** Anything but 0 makes the receiver inactive; 0 can reactivate one. Leave it out unless you mean to change the status. */
 			deactivated?: number;
@@ -1142,7 +1142,7 @@ export type CleverReachOperationInputs = {
 		email?: string;
 		/** Unix time the receiver registered; send the current time for a new receiver. */
 		registered?: number;
-		/** Unix time the receiver was activated. A new receiver sent without `registered`, `activated` and `deactivated` is active at once. For one who must confirm a double opt-in first, send `registered` (the current Unix time) with `activated: 0`: the receiver stays inactive until it confirms the double… */
+		/** This call sends no confirmation email. Unix time the receiver was activated. Leave it out to keep an existing receiver's status; receivers.activate and receivers.deactivate change it. */
 		activated?: number;
 		/** Anything but 0 makes the receiver inactive; 0 can reactivate one. Leave it out unless you mean to change the status. */
 		deactivated?: number;
@@ -1185,7 +1185,7 @@ export type CleverReachOperationInputs = {
 			email: string;
 			/** Unix time the receiver registered; send the current time for a new receiver. */
 			registered?: number;
-			/** Unix time the receiver was activated. A new receiver sent without `registered`, `activated` and `deactivated` is active at once. For one who must confirm a double opt-in first, send `registered` (the current Unix time) with `activated: 0`: the receiver stays inactive until it confirms the double… */
+			/** This call sends no confirmation email. Unix time the receiver was activated. Leave it out to keep an existing receiver's status; receivers.activate and receivers.deactivate change it. */
 			activated?: number;
 			/** Anything but 0 makes the receiver inactive; 0 can reactivate one. Leave it out unless you mean to change the status. */
 			deactivated?: number;
@@ -1229,7 +1229,7 @@ export type CleverReachOperationInputs = {
 			email: string;
 			/** Unix time the receiver registered; send the current time for a new receiver. */
 			registered?: number;
-			/** Unix time the receiver was activated. A new receiver sent without `registered`, `activated` and `deactivated` is active at once. For one who must confirm a double opt-in first, send `registered` (the current Unix time) with `activated: 0`: the receiver stays inactive until it confirms the double… */
+			/** This call sends no confirmation email. Unix time the receiver was activated. Leave it out to keep an existing receiver's status; receivers.activate and receivers.deactivate change it. */
 			activated?: number;
 			/** Anything but 0 makes the receiver inactive; 0 can reactivate one. Leave it out unless you mean to change the status. */
 			deactivated?: number;
@@ -1321,7 +1321,7 @@ export type CleverReachOperationInputs = {
 			email: string;
 			/** Unix time the receiver registered; send the current time for a new receiver. */
 			registered?: number;
-			/** Unix time the receiver was activated. A new receiver sent without `registered`, `activated` and `deactivated` is active at once. For one who must confirm a double opt-in first, send `registered` (the current Unix time) with `activated: 0`: the receiver stays inactive until it confirms the double… */
+			/** This call sends no confirmation email. Unix time the receiver was activated; left out, an existing receiver keeps its status. A new one without `registered`, `activated` and `deactivated` is active at once; for a double opt-in, send `registered` (now) with `activated: 0`. */
 			activated?: number;
 			/** Anything but 0 makes the receiver inactive; 0 can reactivate one. Leave it out unless you mean to change the status. */
 			deactivated?: number;
@@ -1365,7 +1365,7 @@ export type CleverReachOperationInputs = {
 			email: string;
 			/** Unix time the receiver registered; send the current time for a new receiver. */
 			registered?: number;
-			/** Unix time the receiver was activated. A new receiver sent without `registered`, `activated` and `deactivated` is active at once. For one who must confirm a double opt-in first, send `registered` (the current Unix time) with `activated: 0`: the receiver stays inactive until it confirms the double… */
+			/** This call sends no confirmation email. Unix time the receiver was activated; left out, an existing receiver keeps its status. A new one without `registered`, `activated` and `deactivated` is active at once; for a double opt-in, send `registered` (now) with `activated: 0`. */
 			activated?: number;
 			/** Anything but 0 makes the receiver inactive; 0 can reactivate one. Leave it out unless you mean to change the status. */
 			deactivated?: number;
@@ -2514,7 +2514,7 @@ export type CleverReachOperationOutputs = {
 	'webhooks.list': CleverReachJsonValue;
 	'webhooks.register': {
 		success?: boolean | null;
-		/** Whether the registration's call token and secret were stored on this tenant, where the webhook check reads them. When false, events to this endpoint are refused: delete the registration (webhooks.delete) and register again once the tenant's key store works. */
+		/** Whether the registration's call token and secret were stored on this tenant, where the webhook check reads them. When false, events to this endpoint are refused: delete the registration (webhooks.deleteForCondition with the same event and condition when one was sent, else webhooks.delete) and… */
 		tokens_stored?: boolean | null;
 	};
 };

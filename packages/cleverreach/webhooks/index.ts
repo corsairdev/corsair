@@ -330,9 +330,15 @@ function eventWebhook<E extends CleverReachWebhookEvent>(
 	};
 }
 
+/** A decrypted value that reads as one email address (a wrong secret gives bytes). */
+const PLAIN_EMAIL = /^[^\s@\p{Cc}�]+@[^\s@\p{Cc}�]+\.[^\s@\p{Cc}�]+$/u;
+
 /**
- * Adds `decrypted_email` to a receiver.deleted payload when one of the
- * tenant's stored registration secrets opens its encrypted `email`.
+ * Adds `decrypted_email` to a receiver.deleted payload when exactly one of
+ * the tenant's stored registration secrets opens its encrypted `email` to an
+ * address. A wrong secret can still pass the CBC padding check, and the
+ * stored secrets aren't tied to their call tokens, so an answer that two
+ * secrets disagree on is left out.
  */
 function withDecryptedEmail(
 	data: { event: string; payload: Record<string, unknown> },
@@ -340,12 +346,15 @@ function withDecryptedEmail(
 ): void {
 	const email = data.payload.email;
 	if (data.event !== 'receiver.deleted' || typeof email !== 'string') return;
+	const found = new Set<string>();
 	for (const secret of parseCleverReachWebhookSecret(stored).secrets) {
 		const decrypted = decryptCleverReachValue(email, secret);
-		if (decrypted !== undefined) {
-			data.payload.decrypted_email = decrypted;
-			return;
+		if (decrypted !== undefined && PLAIN_EMAIL.test(decrypted)) {
+			found.add(decrypted);
 		}
+	}
+	if (found.size === 1) {
+		data.payload.decrypted_email = [...found][0];
 	}
 }
 

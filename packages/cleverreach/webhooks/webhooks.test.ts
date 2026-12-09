@@ -311,9 +311,18 @@ describe('CleverReach encrypted fields', () => {
 				{ key } as unknown as CleverReachContext,
 				{ headers: headersWith(), payload, rawBody: JSON.stringify(payload) },
 			);
-		// The registration's secret is stored next to an older one.
+		// A wrong secret can pass the CBC padding check and give bytes, not an address.
+		expect(
+			decryptCleverReachValue(encrypted, 'older-secret-705'),
+		).toBeDefined();
+		expect(decryptCleverReachValue(encrypted, 'older-secret-705')).not.toMatch(
+			/^[^@\s]+@[^@\s]+$/,
+		);
+		// The registration's secret is stored after older ones.
 		await expect(
-			deliver(`${stored} secret=older-secret secret=${secret}`),
+			deliver(
+				`${stored} secret=older-secret-705 secret=older-secret secret=${secret}`,
+			),
 		).resolves.toMatchObject({
 			success: true,
 			data: {

@@ -1074,7 +1074,7 @@ export const cleverreachEndpointMeta = {
 	'webhooks.list': {
 		riskLevel: 'read',
 		description:
-			"Lists the account's webhook registrations: each event or category, its condition and URL; JSON null when there are none. Rated destructive like a read of secrets: the live run couldn't make a registration to see whether the list includes each one's call token.",
+			"Lists the account's webhook registrations: each event or category, its condition and URL; JSON null when there are none. A call token or secret in an entry is removed.",
 	},
 	'webhooks.register': {
 		riskLevel: 'destructive',
