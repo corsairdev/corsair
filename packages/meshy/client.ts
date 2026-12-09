@@ -123,7 +123,7 @@ function configFor(base: string, key: string, timeoutMs?: number) {
 }
 
 /**
- * Core retries a 429 three times, honoring `Retry-After` in seconds, with a backoff of 1, 2 and 4 seconds when the header is missing.
+ * A 429 is retried three times by withCappedRateLimitWaits: after `Retry-After` in seconds when it is a minute or less, with a backoff of 1, 2 and 4 seconds when the header is missing; a longer `Retry-After` fails at once.
  */
 export const MESHY_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -144,8 +144,8 @@ function mediaTypeFor(options: MeshyRequest): string | undefined {
 }
 
 /**
- * Sends one Meshy call through core's transport, which retries a 429 three
- * times (honouring Retry-After) and raises `ApiError` with the status.
+ * Sends one Meshy call through core's transport (a 429 is retried by
+ * withCappedRateLimitWaits) and raises `ApiError` with the status.
  */
 export async function makeMeshyRequest(
 	ctx: MeshyCallContext,
@@ -167,9 +167,14 @@ export async function makeMeshyRequest(
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
 	try {
-		return await request<unknown>(config, requestOptions, {
-			rateLimitConfig: MESHY_RATE_LIMIT_CONFIG,
-		});
+		const rateLimit = MESHY_RATE_LIMIT_CONFIG;
+		return await withCappedRateLimitWaits(
+			() =>
+				request<unknown>(config, requestOptions, {
+					rateLimitConfig: { ...rateLimit, maxRetries: 0 },
+				}),
+			rateLimit,
+		);
 	} catch (error) {
 		if (error instanceof ApiError) {
 			throw withoutRequestData(error, ctx.key, base, options.sensitive);
@@ -178,10 +183,79 @@ export async function makeMeshyRequest(
 	}
 }
 
+/** The longest Retry-After this client waits out; a longer one fails at once. */
+export const MAX_RATE_LIMIT_WAIT_MS = 60_000;
+
+/**
+ * Runs `send` (one core request with core's own 429 retries off) and retries
+ * a rate-limited answer up to `rateLimit.maxRetries` times: after
+ * `Retry-After` when it is a minute or less, else with core's backoff when
+ * there is none. A longer `Retry-After` (an hourly or daily window) fails at
+ * once with `retryAfter` on the error, instead of holding the call that long.
+ */
+export async function withCappedRateLimitWaits<T>(
+	send: () => Promise<T>,
+	rateLimit: RateLimitConfig,
+): Promise<T> {
+	for (let attempt = 0; ; attempt++) {
+		try {
+			return await send();
+		} catch (error) {
+			if (
+				!(error instanceof ApiError) ||
+				!rateLimit.enabled ||
+				!(
+					error.status === 429 ||
+					rateLimit.isRateLimitError?.(error.status, error.body) === true
+				) ||
+				attempt >= rateLimit.maxRetries
+			) {
+				throw error;
+			}
+			const wait =
+				error.retryAfter ??
+				rateLimit.initialRetryDelay * rateLimit.backoffMultiplier ** attempt;
+			if (wait > MAX_RATE_LIMIT_WAIT_MS) throw error;
+			await new Promise((resolve) => setTimeout(resolve, wait));
+		}
+	}
+}
+
 const REDACTED = '[REDACTED]';
 
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
+
+const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+/** International (`+34 666 666 666`, `+14155550100`) and North American (`(415) 555-0100`) numbers. */
+const PHONE =
+	/\+\d[\d ().-]{5,18}\d|(?<![\w])\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?![\w])/g;
+
+/**
+ * Emails and phone numbers in an error body are people's data even when this
+ * call did not send them, so they are cut from every rebuilt error.
+ */
+// `unknown` because the error body is untrusted provider JSON.
+export function scrubContacts(value: unknown, depth = 0): unknown {
+	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (typeof value === 'string') {
+		return value.replace(EMAIL, REDACTED).replace(PHONE, REDACTED);
+	}
+	if (Array.isArray(value)) {
+		return value.map((item) => scrubContacts(item, depth + 1));
+	}
+	if (typeof value === 'object' && value !== null) {
+		// `unknown` because each field is scrubbed by its own type.
+		const result: Record<string, unknown> = {};
+		for (const [key, inner] of Object.entries(value)) {
+			const name = scrubContacts(key, depth + 1) as string;
+			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
+				scrubContacts(inner, depth + 1);
+		}
+		return result;
+	}
+	return value;
+}
 
 /**
  * Core keeps the sent body on `ApiError.request`. Meshy requests can include customer data, so the error
@@ -206,7 +280,7 @@ export function withoutRequestData(
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
+	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
 	const message = meshyErrorMessage(error.status, error.statusText, body);
 	return new ApiError(
 		{
