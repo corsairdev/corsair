@@ -286,3 +286,38 @@ it('drops a sent value that held a contact as a whole', () => {
 	expect(text).not.toMatch(/415|after 5pm/);
 	expect(text).toContain('is too long');
 });
+
+it('drops a sent value whole when a phone number runs past its edge', () => {
+	const clean = withoutRequestData(
+		conflict({ message: 'Invalid name: Alice 415 555 0100' }),
+		undefined,
+		'https://api.example.test',
+		['Alice 415'],
+	);
+	const text = `${clean.message} ${JSON.stringify(clean.body)}`;
+	expect(text).not.toMatch(/Alice|415|555|0100/);
+	expect(text).toContain('Invalid name');
+});
+
+it('drops a sent value whole before a full stop', () => {
+	const clean = withoutRequestData(
+		conflict({ message: 'Unknown owner alice@example.test or 4155550100.' }),
+		undefined,
+		'https://api.example.test',
+		['alice@example.test or 4155550100'],
+	);
+	const text = `${clean.message} ${JSON.stringify(clean.body)}`;
+	expect(text).not.toMatch(/alice|4155550100/);
+	expect(text).toContain('Unknown owner');
+});
+
+it('drops a bare phone number before a full stop but keeps a decimal', () => {
+	const clean = withoutRequestData(
+		conflict({ message: 'Call 4155550100. Ratio 4155550100.5 kept' }),
+		undefined,
+		'https://api.example.test',
+	);
+	const text = `${clean.message} ${JSON.stringify(clean.body)}`;
+	expect(text).toContain('Call [REDACTED].');
+	expect(text).toContain('4155550100.5 kept');
+});
