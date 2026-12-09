@@ -598,6 +598,7 @@ export const BaseProviders = [
 	'memberspot',
 	'mercury',
 	'merriamwebsterdict',
+	'meshy',
 	'metaads',
 	'metabase',
 	'mezmo',
@@ -1658,6 +1659,7 @@ export const ProviderDisplayNames = {
 	memberspot: 'MemberSpot',
 	mercury: 'Mercury',
 	merriamwebsterdict: 'Merriam-Webster Dictionary',
+	meshy: 'Meshy',
 	metaads: 'Meta Ads',
 	metabase: 'Metabase',
 	mezmo: 'Mezmo',
@@ -2725,6 +2727,7 @@ export type AllProviders =
 	| 'memberspot'
 	| 'mercury'
 	| 'merriamwebsterdict'
+	| 'meshy'
 	| 'metaads'
 	| 'metabase'
 	| 'mezmo'
