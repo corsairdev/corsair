@@ -262,3 +262,27 @@ it('drops the numbers in an array under a contact key', () => {
 	expect(text).not.toMatch(/14155550100|7946/);
 	expect(text).toContain('4091');
 });
+
+it('drops a whole address even when a sent value is part of it', () => {
+	const clean = withoutRequestData(
+		conflict({ message: 'alice@example.test is already a member' }),
+		undefined,
+		'https://api.example.test',
+		['example'],
+	);
+	const text = `${clean.message} ${JSON.stringify(clean.body)}`;
+	expect(text).not.toContain('alice');
+	expect(text).toContain('is already a member');
+});
+
+it('drops a sent value that held a contact as a whole', () => {
+	const clean = withoutRequestData(
+		conflict({ message: 'Note "call +1 415 555 0100 after 5pm" is too long' }),
+		undefined,
+		'https://api.example.test',
+		['call +1 415 555 0100 after 5pm'],
+	);
+	const text = `${clean.message} ${JSON.stringify(clean.body)}`;
+	expect(text).not.toMatch(/415|after 5pm/);
+	expect(text).toContain('is too long');
+});
