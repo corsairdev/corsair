@@ -1,6 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { asErrorRecord, redactProviderText } from './error-detail';
 
 const MAX_RETRY_WAIT_MS = 60_000;
 
@@ -27,50 +28,10 @@ function safeDetail(
 	key: string,
 	sent: Record<string, unknown>,
 ): string | undefined {
-	if (typeof body !== 'object' || body === null) return undefined;
-	const record = body as Record<string, unknown>;
-	const detail = record.message;
-	if (Array.isArray(detail)) {
-		// FastAPI's validation errors wrap untrusted request values under input and ctx.
-		return 'Request validation failed (see the operation input schema)';
-	}
-	if (typeof detail !== 'string') return undefined;
-	const values = new Set<string>([key]);
-	function add(value: unknown) {
-		if (typeof value === 'string' || typeof value === 'number') {
-			const str = String(value);
-			if (str) {
-				values.add(str);
-				values.add(encodeURIComponent(str.toWellFormed()));
-			}
-		} else if (Array.isArray(value)) {
-			value.forEach(add);
-		} else if (typeof value === 'object' && value !== null) {
-			for (const [name, inner] of Object.entries(value)) {
-				add(name);
-				add(inner);
-			}
-		}
-	}
-	Object.values(sent).forEach(add);
-	let cleaned = detail.split(key).join('[REDACTED]');
-	for (const value of [...values].sort((a, b) => b.length - a.length)) {
-		if (value.length < 6) {
-			const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-			cleaned = cleaned.replace(
-				new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'gu'),
-				'[REDACTED]',
-			);
-		} else {
-			cleaned = cleaned.split(value).join('[REDACTED]');
-		}
-	}
-	return cleaned
-		.replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, '[REDACTED]')
-		.replace(
-			/(?:\+\d{1,3}[-. ]?)?(?:\(\d{3}\)|\d{3})[-. ]?\d{3}[-. ]?\d{4}\b/g,
-			'[REDACTED]',
-		);
+	const detail = asErrorRecord(body).message;
+	return typeof detail === 'string'
+		? redactProviderText(key, sent)(detail)
+		: undefined;
 }
 
 function rpcCode(body: unknown): number | undefined {
@@ -138,7 +99,7 @@ export async function getDatagma(
 		const retryAfter = retryAfterMs(response.headers.get('Retry-After'));
 		const wait = retryAfter ?? 1000 * 2 ** attempt;
 		if (response.status === 429 && attempt < 3 && wait <= MAX_RETRY_WAIT_MS) {
-			await response.body?.cancel();
+			await response.body?.cancel().catch(() => undefined);
 			await delay(wait);
 			continue;
 		}

@@ -75,15 +75,15 @@ it('sends the phone country code separately from the national number', async () 
 it('handles Datagma’s documented permission error and redacts lookup data', async () => {
 	const fetchMock = jest.spyOn(globalThis, 'fetch').mockImplementationOnce(
 		get(
-			'https://gateway.datagma.net/api/ingress/v1/search?apiId=mock-datagma-key&email=raphael%40datagma.com',
+			'https://gateway.datagma.net/api/ingress/v1/search?apiId=mock-datagma-key&email=person%40example.com',
 			{
 				code: 7,
-				message: `No permission search people who have data: raphael@datagma.com (apiId ${key})`,
+				message: `No permission search people who have data: person@example.com (apiId ${key})`,
 			},
 		),
 	);
 	const error = await api.phones
-		.find({ email: 'raphael@datagma.com' })
+		.find({ email: 'person@example.com' })
 		.catch((failure: unknown) => failure);
 	expect(error).toBeInstanceOf(ApiError);
 	expect(error).toMatchObject({
@@ -95,6 +95,43 @@ it('handles Datagma’s documented permission error and redacts lookup data', as
 	});
 	expect(errorHandlers.PERMISSION_ERROR.match(error as Error)).toBe(true);
 	expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it('retains the documented permission error body even on HTTP 200', async () => {
+	const body = {
+		code: 7,
+		message: 'No permission search people who have data: ...',
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(
+			get(
+				'https://gateway.datagma.net/api/ingress/v1/search?apiId=mock-datagma-key&email=person%40example.com',
+				body,
+			),
+		);
+	const error = await api.phones
+		.find({ email: 'person@example.com' })
+		.catch((failure: unknown) => failure);
+	expect(error).toMatchObject({
+		status: 403,
+		body,
+		message: 'Datagma HTTP 403: No permission search people who have data: ...',
+	});
+});
+
+it('keeps form-encoded customer values out of messages while preserving field names', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(
+			get(
+				'https://gateway.datagma.net/api/ingress/v8/findEmail?apiId=mock-datagma-key&fullName=Jamie+Lee&company=Example',
+				{ code: 3, message: 'Bad fullName: Jamie+Lee at Example' },
+			),
+		);
+	await expect(
+		api.emails.findWork({ fullName: 'Jamie Lee', company: 'Example' }),
+	).rejects.toThrow('Bad fullName: [REDACTED] at [REDACTED]');
 });
 
 it('fails locally if the full enrichment data field is missing', async () => {

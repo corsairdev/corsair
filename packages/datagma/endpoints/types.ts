@@ -6,7 +6,7 @@ import type {
 } from './operation-types';
 
 // Inputs and outputs of every operation, keyed by its Corsair name
-// (`projects.tasks.create`, `invoices.list`).
+// (`companies.findSiren`, `companies.findSiren`).
 
 export type DatagmaEndpointInputs = DatagmaOperationInputs;
 export type DatagmaEndpointOutputs = DatagmaOperationOutputs;
