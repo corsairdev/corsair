@@ -1,0 +1,28 @@
+displayName: Floo
+description: Build and run production web apps with your agent on Floo, covering orgs, apps, deploys, environment variables and logs through the Floo MCP server.
+domain: getfloo.com
+recommendedAuth: api_key
+overviewNote: |
+  Floo is a platform that runs agents' web apps in production: hosting, Postgres, sign-in for people and agents, scheduled jobs, file storage, secrets and logs. This plugin calls Floo's remote MCP server (`https://api.getfloo.com/mcp`, Streamable HTTP) with a Floo API key sent as `Authorization: Bearer $FLOO_KEY`; the same key works with OAuth where a client supports it. Docs: https://getfloo.com/docs/guides/mcp
+
+  - **API key.** Create a Floo API key and store it as the connection's API key (the `FLOO_KEY` env var in Floo's own docs), or pass it as `key`.
+  - **Tools, not REST paths.** Each operation maps to one verified Floo MCP tool: `list_orgs`, `list_apps`, `create_app`, `plan_deploy`, `list_deploys`, `get_logs` and `set_env_var`.
+  - **Secrets.** `envs.setEnvVar` writes a secret value to an app; values are kept out of the event log and the local store.
+  - **Can't be undone.** Creating an app and setting an environment variable change production state; check the org and app before calling them.
+examples:
+  read:
+    path: apps.list
+    title: List apps
+    args: {}
+  write:
+    path: apps.create
+    title: Create an app
+    args:
+      name: my-app
+apiExamples:
+  orgs.list: {}
+  apps.list: {}
+  deploys.list:
+    appId: app_abc123
+  logs.get:
+    appId: app_abc123
