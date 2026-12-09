@@ -1,0 +1,37 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from an OpenAPI document built from TikTok's API reference;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: TikTok
+domain: tiktok.com
+description: "Read the connected TikTok user's profile and public videos, and post videos and photos to TikTok through the Display and Content Posting APIs."
+recommendedAuth: api_key
+overviewNote: |
+  Covers TikTok's Display API (the connected user's profile, stats and public videos) and Content Posting API (creator posting options, direct video and photo posts, drafts sent to the creator's inbox, post status and cancelling a download). The default auth is `api_key`: a user access token from your own TikTok app, which lasts 2 hours. `oauth_2` (your own app, tokens refreshed with the rotating refresh token) is wired but can't complete a first sign-in yet: TikTok names the app id `client_key` in the sign-in link and the code exchange, and core sends `client_id`. Posts from apps TikTok has not audited are private (SELF_ONLY), and media pulled from a URL must sit on a URL prefix verified for the app. Signed webhooks cover deauthorization and each post's outcome; they work with `processWebhook` (self-hosted), and Hub delivery needs Hub support. Deliveries are signed with your TikTok app's client secret. The plugin checks them against the first of: the `webhookSecret` option (default tenant only), the account's stored `webhook_signature`, and with `oauth_2` the integration's client secret. With `api_key` set one of the first two, or every delivery is refused with 401. When the client secret changes, update or remove the first two as well, since an old value there wins.
+examples:
+  read:
+    path: videos.list
+    title: List the connected user's videos
+    args: {"fields": "id,title,cover_image_url,share_url,create_time", "max_count": 20}
+  write:
+    path: videos.post
+    title: Post a video from a verified URL
+    args: {"post_info": {"title": "Trail report: the ridge loop is open again #trailrunning", "privacy_level": "SELF_ONLY", "disable_comment": false, "disable_duet": false, "disable_stitch": false}, "source_info": {"source": "PULL_FROM_URL", "video_url": "https://media.northwind-outfitters.com/videos/ridge-loop.mp4"}}
+apiExamples:
+  creatorInfo.get:
+    args: {}
+  photos.post:
+    args: {"media_type": "PHOTO", "post_mode": "DIRECT_POST", "post_info": {"title": "Ridge loop", "description": "The ridge loop is open again #trailrunning", "privacy_level": "SELF_ONLY", "auto_add_music": true}, "source_info": {"source": "PULL_FROM_URL", "photo_images": ["https://media.northwind-outfitters.com/photos/ridge-1.webp", "https://media.northwind-outfitters.com/photos/ridge-2.webp"], "photo_cover_index": 0}}
+  publishes.cancel:
+    args: {"publish_id": "v_pub_url~v2-1.7716956562681546773"}
+  publishes.getStatus:
+    args: {"publish_id": "v_pub_url~v2-1.7716956562681546773"}
+  users.get:
+    args: {"fields": "open_id,union_id,avatar_url,display_name"}
+  videos.list:
+    args: {"fields": "id,title,cover_image_url,share_url", "max_count": 20}
+  videos.post:
+    args: {"post_info": {"title": "Trail report: the ridge loop is open again #trailrunning", "privacy_level": "SELF_ONLY", "disable_comment": false, "disable_duet": false, "disable_stitch": false}, "source_info": {"source": "PULL_FROM_URL", "video_url": "https://media.northwind-outfitters.com/videos/ridge-loop.mp4"}}
+  videos.query:
+    args: {"fields": "id,title,like_count,view_count", "filters": {"video_ids": ["7077642457847991554", "7080217258529737986"]}}
+  videos.upload:
+    args: {"source_info": {"source": "PULL_FROM_URL", "video_url": "https://media.northwind-outfitters.com/videos/ridge-loop.mp4"}}

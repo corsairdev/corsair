@@ -925,6 +925,7 @@ export const BaseProviders = [
 	'ticktick',
 	'tiingo',
 	'tikhub',
+	'tiktok',
 	'timecamp',
 	'timelink',
 	'timely',
@@ -1971,6 +1972,7 @@ export const ProviderDisplayNames = {
 	ticktick: 'TickTick',
 	tiingo: 'Tiingo',
 	tikhub: 'TikHub',
+	tiktok: 'TikTok',
 	timecamp: 'TimeCamp',
 	timelink: 'Timelink',
 	timely: 'Timely',
@@ -3024,6 +3026,7 @@ export type AllProviders =
 	| 'ticktick'
 	| 'tiingo'
 	| 'tikhub'
+	| 'tiktok'
 	| 'timecamp'
 	| 'timelink'
 	| 'timely'
