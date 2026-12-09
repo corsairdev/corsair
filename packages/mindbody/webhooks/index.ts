@@ -81,19 +81,25 @@ function bodyOf(
 	}
 }
 
-/** The business a delivery names (`eventData.siteId`), as digits. */
+/**
+ * A site id in one form: `'0123'`, `'123'` and `123` name the same business
+ * (the credential check accepts any whole number), so leading zeros go.
+ */
+function canonicalSite(value: string): string | undefined {
+	const text = value.trim();
+	return /^-?\d{1,12}$/.test(text) ? String(Number(text)) : undefined;
+}
+
+/** The business a delivery names (`eventData.siteId`), canonical. */
 function siteIdOf(
 	body: Record<string, unknown> | undefined,
 ): string | undefined {
 	const data = body?.eventData;
 	const siteId = isRecord(data) ? data.siteId : undefined;
-	if (typeof siteId === 'number' && Number.isInteger(siteId)) {
+	if (typeof siteId === 'number' && Number.isSafeInteger(siteId)) {
 		return String(siteId);
 	}
-	if (typeof siteId === 'string' && /^-?\d{1,12}$/.test(siteId.trim())) {
-		return siteId.trim();
-	}
-	return undefined;
+	return typeof siteId === 'string' ? canonicalSite(siteId) : undefined;
 }
 
 /** What the handler reads from its context: the tenant, the site option and the stored site. */
@@ -104,23 +110,33 @@ type SiteContext = {
 };
 
 /**
- * The business the handling tenant holds: its stored site id, else the
- * `siteId` option for the default tenant. Undefined when it holds none (on a
- * multi-tenant instance, a delivery whose site no tenant stored runs as the
- * default tenant, which usually has no Mindbody account).
+ * Core's error when the tenant has no Mindbody account (or the integration
+ * none at all): configuration that is absent, not a read that failed.
+ */
+const ABSENT_ACCOUNT =
+	/^(Account not found for tenant|Integration "[^"]*" not found)/;
+
+/**
+ * The business the handling tenant holds (canonical): its stored site id,
+ * else the `siteId` option for the default tenant. Undefined when it holds
+ * none: on a multi-tenant instance, a delivery whose site no tenant stored
+ * runs as the default tenant, which usually has no Mindbody account. Any
+ * other failure to read the stored site (storage, decryption) is thrown, so
+ * core answers 500 and Mindbody retries the delivery.
  */
 async function tenantSiteOf(ctx: SiteContext): Promise<string | undefined> {
-	let stored: string | undefined;
+	let stored: string | null | undefined;
 	try {
-		stored = (await ctx.keys?.get_site_id?.())?.trim() || undefined;
-	} catch {
-		stored = undefined;
+		stored = await ctx.keys?.get_site_id?.();
+	} catch (error) {
+		if (!(error instanceof Error && ABSENT_ACCOUNT.test(error.message))) {
+			throw error;
+		}
 	}
 	const option =
-		(ctx.tenantId ?? 'default') === 'default'
-			? ctx.options?.siteId?.trim() || undefined
-			: undefined;
-	return stored ?? option;
+		(ctx.tenantId ?? 'default') === 'default' ? ctx.options?.siteId : undefined;
+	const site = stored?.trim() ? stored : option;
+	return site ? canonicalSite(site) : undefined;
 }
 
 /** The answer for a delivery this tenant doesn't process: 2xx, so Mindbody keeps the subscription active. */
@@ -219,6 +235,18 @@ function event<Id extends MindbodyEventId>(
 		match: (request) => mindbodyEventIdOf(request) === eventId,
 		handler: async (ctx, request) => {
 			const body = bodyOf(request);
+			if (request.hubVerified !== true) {
+				// No signature, or one not in Mindbody's form: not from Mindbody,
+				// whichever site the body names.
+				const signature = header(request.headers, 'x-mindbody-signature');
+				if (!signature || !SIGNATURE.test(signature.trim())) {
+					return {
+						success: false,
+						statusCode: 401,
+						error: 'Invalid Mindbody signature',
+					};
+				}
+			}
 			// A site this tenant doesn't hold: no tenant stored it, so the delivery
 			// fell to the default tenant. Answered 2xx (the subscription serves every
 			// business on the developer account), with nothing processed.
@@ -232,15 +260,6 @@ function event<Id extends MindbodyEventId>(
 				);
 			}
 			if (request.hubVerified !== true) {
-				// No signature, or one not in Mindbody's form: not from Mindbody.
-				const signature = header(request.headers, 'x-mindbody-signature');
-				if (!signature || !SIGNATURE.test(signature.trim())) {
-					return {
-						success: false,
-						statusCode: 401,
-						error: 'Invalid Mindbody signature',
-					};
-				}
 				// Signed, but by no key this tenant has: the subscription's key may be
 				// stored only on the tenant that created it. Not processed, and not
 				// refused either, since a 4xx would deactivate the subscription for

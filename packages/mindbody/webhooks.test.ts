@@ -290,6 +290,94 @@ describe('Mindbody webhook events', () => {
 		});
 	});
 
+	it('answers 401 to a missing or malformed signature, whichever site the body names', async () => {
+		const other = JSON.stringify(
+			envelopeOf('client.created', {
+				...MINDBODY_EVENTS['client.created'].example,
+				siteId: 5734,
+			}),
+		);
+		for (const signature of [undefined, 'md5=abc']) {
+			await expect(
+				mindbodyWebhooksNested.client.created.handler(ctx, {
+					headers: signature ? { 'x-mindbody-signature': signature } : {},
+					payload: JSON.parse(other),
+					rawBody: other,
+				}),
+			).resolves.toEqual({
+				success: false,
+				statusCode: 401,
+				error: 'Invalid Mindbody signature',
+			});
+		}
+	});
+
+	it("compares site ids as numbers: '0123' holds site 123", async () => {
+		await expect(
+			mindbodyWebhooksNested.client.created.handler(
+				{ key: KEY, options: { siteId: '0123' } } as never,
+				{
+					headers: headers(CREATED),
+					payload: JSON.parse(CREATED),
+					rawBody: CREATED,
+				},
+			),
+		).resolves.toMatchObject({ success: true });
+		await expect(
+			mindbodyWebhooksNested.client.created.handler(
+				{
+					key: KEY,
+					tenantId: 'northside',
+					keys: { get_site_id: async () => ' 00123 ' },
+				} as never,
+				{
+					headers: headers(CREATED),
+					payload: JSON.parse(CREATED),
+					rawBody: CREATED,
+				},
+			),
+		).resolves.toMatchObject({ success: true });
+	});
+
+	it('throws (core answers 500, Mindbody retries) when the stored site cannot be read; a missing account is no site', async () => {
+		const delivery = {
+			headers: headers(CREATED),
+			payload: JSON.parse(CREATED),
+			rawBody: CREATED,
+		};
+		await expect(
+			mindbodyWebhooksNested.client.created.handler(
+				{
+					key: KEY,
+					tenantId: 'northside',
+					keys: {
+						get_site_id: async () => {
+							throw new Error('connection terminated');
+						},
+					},
+				} as never,
+				delivery,
+			),
+		).rejects.toThrow('connection terminated');
+		await expect(
+			mindbodyWebhooksNested.client.created.handler(
+				{
+					key: KEY,
+					tenantId: 'default',
+					options: {},
+					keys: {
+						get_site_id: async () => {
+							throw new Error(
+								'Account not found for tenant "default" and integration "mindbody". Make sure to create the account first.',
+							);
+						},
+					},
+				} as never,
+				delivery,
+			),
+		).resolves.toMatchObject({ success: false, statusCode: 202 });
+	});
+
 	it('answers 400 for a signed delivery in the wrong shape', async () => {
 		const body = JSON.stringify({
 			...envelopeOf('client.created'),
@@ -335,6 +423,10 @@ describe('Mindbody webhook events', () => {
 		expect(tenantOf({ siteId: ' 5734 ' })).toEqual({
 			linkType: 'site_id',
 			externalId: '5734',
+		});
+		expect(tenantOf({ siteId: '0123' })).toEqual({
+			linkType: 'site_id',
+			externalId: '123',
 		});
 		expect(tenantOf({ siteId: 1.5 })).toBeNull();
 		expect(tenantOf({ siteId: '5734; drop' })).toBeNull();
