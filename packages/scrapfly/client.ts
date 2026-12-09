@@ -156,6 +156,15 @@ const MAX_SCRUB_STRINGS = 2_000;
 /** ...and most sent strings times error-body characters. */
 const MAX_SCRUB_WORK = 20_000_000;
 
+/**
+ * Characters the running scrub may still scan. Replacements can make the text
+ * longer than the estimate above, so every pass is counted.
+ */
+let scrubWorkLeft = 0;
+
+/** The scrub reached MAX_SCRUB_WORK; the provider's text is withheld. */
+class ScrubBudgetSpent extends Error {}
+
 /** Characters in an error body's strings and keys, counted up to `cap`. */
 // `unknown` because the error body is untrusted provider JSON.
 function textLength(value: unknown, cap: number, depth = 0): number {
@@ -202,15 +211,24 @@ export function withoutRequestData(
 	// regular expression), so a large forwarded body could block the event
 	// loop for seconds. Past the budget the provider's text is withheld rather
 	// than shown unchecked; the status and retry fields stay.
-	const withheld =
+	let withheld =
 		sent.length > MAX_SCRUB_STRINGS ||
 		sent.length * textLength(echoed, MAX_SCRUB_WORK) > MAX_SCRUB_WORK;
-	const body = withheld
-		? REDACTED
-		: scrubSent(
+	// `unknown` because the scrubbed body keeps the provider's JSON shape.
+	let body: unknown = REDACTED;
+	if (!withheld) {
+		scrubWorkLeft = MAX_SCRUB_WORK;
+		try {
+			body = scrubSent(
 				echoed,
 				sent.sort((a, b) => b.text.length - a.text.length),
 			);
+		} catch (scrubError) {
+			if (!(scrubError instanceof ScrubBudgetSpent)) throw scrubError;
+			body = REDACTED;
+			withheld = true;
+		}
+	}
 	const message = withheld
 		? `Scrapfly ${error.status}: error details withheld (the request sent more values than an error is checked against)`
 		: scrapflyErrorMessage(error.status, error.statusText, body);
@@ -369,6 +387,8 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'string') {
 		let text = value;
 		for (const item of sent) {
+			scrubWorkLeft -= text.length;
+			if (scrubWorkLeft < 0) throw new ScrubBudgetSpent();
 			text = item.wholeWord
 				? text.replace(
 						new RegExp(
