@@ -712,6 +712,7 @@ export const BaseProviders = [
 	'perplexityai',
 	'personio',
 	'phantombuster',
+	'phrase',
 	'piggy',
 	'pinata',
 	'pingdom',
@@ -1774,6 +1775,7 @@ export const ProviderDisplayNames = {
 	perplexityai: 'Perplexity AI',
 	personio: 'Personio',
 	phantombuster: 'PhantomBuster',
+	phrase: 'Phrase Strings',
 	piggy: 'Piggy',
 	pinata: 'Pinata',
 	pingdom: 'Pingdom',
@@ -2843,6 +2845,7 @@ export type AllProviders =
 	| 'perplexityai'
 	| 'personio'
 	| 'phantombuster'
+	| 'phrase'
 	| 'piggy'
 	| 'pinata'
 	| 'pinecone'
