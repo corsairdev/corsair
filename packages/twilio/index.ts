@@ -329,9 +329,13 @@ export function twilio<const T extends TwilioPluginOptions>(
 						"[auth-missing:twilio:managed]: One-click Twilio runs through Hub. Pass hub: { ... } to createCorsair(), or use authType 'api_key' with your Account SID and Auth Token.",
 					);
 				}
+				// Hub delivers the connected account's SID as its access token, so
+				// the account the caller picked (accounts: { twilio }) is the one
+				// whose token core resolved here.
 				return packTwilioManagedCredentials({
 					hub: ctx.hub,
 					tenantId: ctx.tenantId,
+					account: await ctx.keys.get_access_token(),
 				});
 			}
 

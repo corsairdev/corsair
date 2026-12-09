@@ -147,20 +147,34 @@ describe('twilio keyBuilder authentication', () => {
 
 describe('twilio keyBuilder: managed (Twilio Connect through Hub)', () => {
 	const plugin = twilio({ authType: 'managed' });
-	const managedCtx = (hub?: TwilioKeyBuilderContext['hub']) =>
-		({
-			authType: 'managed',
-			options: { authType: 'managed' },
-			keys: {
-				get_dek: async () => 'test-dek',
-				issue_new_dek: async () => 'test-dek',
-				get_access_token: async () => null,
-				get_webhook_signature: async () => null,
-				get_accountSid: async () => null,
-			},
-			tenantId: 'tenant-1',
-			hub,
-		}) as unknown as TwilioKeyBuilderContext;
+	type ManagedCtx = Extract<TwilioKeyBuilderContext, { authType: 'managed' }>;
+	const SUB = `AC${'1'.repeat(32)}`;
+	const ignoreSetter = async (): Promise<void> => undefined;
+	const managedCtx = (
+		hub?: ManagedCtx['hub'],
+		accessToken: string | null = null,
+	): ManagedCtx => ({
+		authType: 'managed',
+		options: { authType: 'managed' },
+		keys: {
+			get_dek: async () => 'test-dek',
+			issue_new_dek: async () => 'test-dek',
+			get_access_token: async () => accessToken,
+			set_access_token: ignoreSetter,
+			get_refresh_token: async () => null,
+			set_refresh_token: ignoreSetter,
+			get_expires_at: async () => null,
+			set_expires_at: ignoreSetter,
+			get_scope: async () => null,
+			set_scope: ignoreSetter,
+			get_webhook_signature: async () => null,
+			set_webhook_signature: ignoreSetter,
+			get_accountSid: async () => null,
+			set_accountSid: ignoreSetter,
+		},
+		tenantId: 'tenant-1',
+		hub,
+	});
 
 	it('packs the Hub config and tenant; no Twilio secret is involved', async () => {
 		const key = await resolveKey(
@@ -169,7 +183,8 @@ describe('twilio keyBuilder: managed (Twilio Connect through Hub)', () => {
 				apiUrl: 'https://auth.corsair.dev',
 				projectApiKey: 'ck_project',
 				instanceKey: 'inst',
-			} as TwilioKeyBuilderContext['hub']),
+				signingSecret: 'test-signing-secret',
+			}),
 			'endpoint',
 		);
 		expect(JSON.parse(key)).toEqual({
@@ -187,5 +202,44 @@ describe('twilio keyBuilder: managed (Twilio Connect through Hub)', () => {
 		await expect(
 			resolveKey(plugin, managedCtx(undefined), 'endpoint'),
 		).rejects.toBeInstanceOf(AuthMissingError);
+	});
+});
+
+describe('twilio keyBuilder: managed account selection', () => {
+	it("carries the selected connection's account SID to Hub", async () => {
+		const plugin = twilio({ authType: 'managed' });
+		const build = plugin.keyBuilder;
+		if (!build) throw new Error('twilio plugin must define keyBuilder');
+		const sub = `AC${'2'.repeat(32)}`;
+		const key = await build(
+			{
+				authType: 'managed',
+				options: { authType: 'managed' },
+				keys: {
+					get_dek: async () => 'd',
+					issue_new_dek: async () => 'd',
+					get_access_token: async () => sub,
+					set_access_token: async () => undefined,
+					get_refresh_token: async () => null,
+					set_refresh_token: async () => undefined,
+					get_expires_at: async () => null,
+					set_expires_at: async () => undefined,
+					get_scope: async () => null,
+					set_scope: async () => undefined,
+					get_webhook_signature: async () => null,
+					set_webhook_signature: async () => undefined,
+					get_accountSid: async () => null,
+					set_accountSid: async () => undefined,
+				},
+				tenantId: 'tenant-1',
+				hub: {
+					apiUrl: 'https://auth.corsair.dev',
+					projectApiKey: 'ck',
+					signingSecret: 'test-signing-secret',
+				},
+			},
+			'endpoint',
+		);
+		expect(JSON.parse(key).account).toBe(sub);
 	});
 });

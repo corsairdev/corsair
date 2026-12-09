@@ -22,6 +22,7 @@ const ctx = (key: string) => ({
 	keys: { get_accountSid: async () => null },
 });
 
+// unknown: the stub answers with whatever JSON a test needs, as Hub would.
 const hubAnswer = (status: number, body: unknown) =>
 	new Response(JSON.stringify(body), {
 		status,
@@ -32,6 +33,7 @@ let fetchMock: jest.Mock;
 
 beforeEach(() => {
 	fetchMock = jest.fn();
+	// unknown: a jest.Mock has no fetch signature; the tests read its calls.
 	global.fetch = fetchMock as unknown as typeof fetch;
 });
 
@@ -113,10 +115,31 @@ describe('twilioCall through Hub', () => {
 		const error = await twilioCall(ctx(managedKey), 'Messages.json', {
 			method: 'POST',
 			body: { To: 'x' },
+			// unknown: a rejection can be anything; the assertions narrow it.
 		}).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(ApiError);
 		expect((error as ApiError).status).toBe(400);
 		expect((error as Error).message).toContain('is not valid');
+	});
+
+	it('keeps phone numbers out of the error message', async () => {
+		fetchMock.mockResolvedValue(
+			hubAnswer(200, {
+				status: 400,
+				body: {
+					code: 21211,
+					message: "The 'To' number +1 (555) 000-1111 is not valid.",
+				},
+			}),
+		);
+		const error = await twilioCall(ctx(managedKey), 'Messages.json', {
+			method: 'POST',
+			body: { To: '+15550001111' },
+			// unknown: a rejection can be anything; the assertion reads its message.
+		}).catch((e: unknown) => e);
+		expect((error as Error).message).toBe(
+			"Twilio returned HTTP 400: The 'To' number [number] is not valid.",
+		);
 	});
 
 	it('turns a reconnect answer from Hub into ReconnectRequiredError', async () => {
@@ -143,5 +166,30 @@ describe('twilioCall through Hub', () => {
 		await expect(twilioCall(ctx(managedKey), 'Keys.json')).rejects.toThrow(
 			/Corsair Hub refused the Twilio call \(HTTP 403\)/,
 		);
+	});
+});
+
+describe('account selection', () => {
+	it('names the selected account to Hub', async () => {
+		const sub = `AC${'3'.repeat(32)}`;
+		const key = packTwilioManagedCredentials({
+			hub: { apiUrl: 'https://auth.corsair.dev', projectApiKey: 'ck' },
+			tenantId: 'tenant-1',
+			account: sub,
+		});
+		fetchMock.mockResolvedValue(
+			hubAnswer(200, { status: 200, body: { messages: [] } }),
+		);
+		await twilioCall(ctx(key), 'Messages.json');
+		expect(JSON.parse(fetchMock.mock.calls[0][1].body).account).toBe(sub);
+	});
+
+	it('leaves out an account that is not an account SID', () => {
+		const key = packTwilioManagedCredentials({
+			hub: { apiUrl: 'https://auth.corsair.dev', projectApiKey: 'ck' },
+			tenantId: 'tenant-1',
+			account: 'not-a-sid',
+		});
+		expect(JSON.parse(key).account).toBeUndefined();
 	});
 });
