@@ -250,9 +250,9 @@ await corsair.polar.api.licenseKeys.get({ id: 'b6e2f1a9-4c3d-4e5f-8a7b-0c1d2e3f4
 
 `licenseKeys.getActivation`
 
-Get a license key activation. Returns id, license_key_id, label, meta, created_at, modified_at, license_key. Scope: license_keys:read or license_keys:write. The answer holds the license key itself, which unlocks the software for whoever has it, so the call needs approval.
+Returns one activation of a license key (label, meta, when it was made) with the license key it belongs to, without the key string (display_key stays). Returns id, license_key_id, label, meta, created_at, modified_at, license_key. Scope: license_keys:read or license_keys:write.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.polar.api.licenseKeys.getActivation({ id: 'b6e2f1a9-4c3d-4e5f-8a7b-0c1d2e3f4a55', activation_id: 'f2d4c6b8-0a1e-4c3b-9d5f-7e8a9b0c1d66' });
@@ -345,9 +345,9 @@ await corsair.polar.api.licenseKeys.getActivation({ id: 'b6e2f1a9-4c3d-4e5f-8a7b
 
 `licenseKeys.list`
 
-Get license keys connected to the given organization & filters. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id, benefit_id, status. Scope: license_keys:read or license_keys:write. The answer holds the license keys themselves, which unlock the software for whoever has them, so the call needs approval.
+Lists license keys connected to the organization (filter by benefit). Each key comes back without its key string: display_key, the masked form, stays; licenseKeys.get returns the full key. Filters: organization_id, benefit_id, status. Scope: license_keys:read or license_keys:write.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.polar.api.licenseKeys.list({});

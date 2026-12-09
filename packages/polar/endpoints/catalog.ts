@@ -334,7 +334,7 @@ export const polarEndpointMeta = {
 	'benefitGrants.list': {
 		riskLevel: 'read',
 		description:
-			"List benefit grants across all benefits accessible to the authenticated subject. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id, customer_id, external_customer_id, is_granted. sorting orders the results (a field name, - in front for descending). Scope: benefits:read or benefits:write.",
+			'List benefit grants across all benefits accessible to the authenticated subject. Filters: organization_id, customer_id, external_customer_id, is_granted, sorting. Scope: benefits:read or benefits:write.',
 	},
 	'benefits.create': {
 		riskLevel: 'write',
@@ -355,17 +355,17 @@ export const polarEndpointMeta = {
 	'benefits.list': {
 		riskLevel: 'read',
 		description:
-			"List benefits. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id, type, id, exclude_id. query searches by text. metadata filters by metadata keys (metadata[key]=value). sorting orders the results (a field name, - in front for descending). Scope: benefits:read or benefits:write.",
+			'List benefits. Filters: organization_id, type, id, exclude_id, query, sorting, metadata. Scope: benefits:read or benefits:write.',
 	},
 	'benefits.listFiles': {
 		riskLevel: 'read',
 		description:
-			"List the downloadable files for a benefit with their download statistics. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Scope: benefits:read or benefits:write.",
+			'List the downloadable files for a benefit with their download statistics. Pages with page and limit. Scope: benefits:read or benefits:write.',
 	},
 	'benefits.listGrants': {
 		riskLevel: 'read',
 		description:
-			"List the individual grants for a benefit. It's especially useful to check if a user has been granted a benefit. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: is_granted, customer_id, member_id. Scope: benefits:read or benefits:write.",
+			"List the individual grants for a benefit. It's especially useful to check if a user has been granted a benefit. Filters: is_granted, customer_id, member_id. Scope: benefits:read or benefits:write.",
 	},
 	'benefits.update': {
 		riskLevel: 'destructive',
@@ -390,7 +390,7 @@ export const polarEndpointMeta = {
 	'checkoutLinks.list': {
 		riskLevel: 'read',
 		description:
-			"List checkout links. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id, product_id. sorting orders the results (a field name, - in front for descending). Scope: checkout_links:read or checkout_links:write.",
+			'List checkout links. Filters: organization_id, product_id, sorting. Scope: checkout_links:read or checkout_links:write.',
 	},
 	'checkoutLinks.update': {
 		riskLevel: 'write',
@@ -410,7 +410,7 @@ export const polarEndpointMeta = {
 	'checkouts.list': {
 		riskLevel: 'read',
 		description:
-			"List checkout sessions. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id, product_id, customer_id, external_customer_id, status. query searches by text. sorting orders the results (a field name, - in front for descending). Scope: checkouts:read or checkouts:write.",
+			'List checkout sessions. Filters: organization_id, product_id, customer_id, external_customer_id, status, query, sorting. Scope: checkouts:read or checkouts:write.',
 	},
 	'checkouts.update': {
 		riskLevel: 'write',
@@ -435,7 +435,7 @@ export const polarEndpointMeta = {
 	'customFields.list': {
 		riskLevel: 'read',
 		description:
-			"List custom fields. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id, type. query searches by text. sorting orders the results (a field name, - in front for descending). Scope: custom_fields:read or custom_fields:write.",
+			'List custom fields. Filters: organization_id, query, type, sorting. Scope: custom_fields:read or custom_fields:write.',
 	},
 	'customFields.update': {
 		riskLevel: 'write',
@@ -450,7 +450,7 @@ export const polarEndpointMeta = {
 	'customerMeters.list': {
 		riskLevel: 'read',
 		description:
-			"List customer meters. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id, customer_id, external_customer_id, meter_id. sorting orders the results (a field name, - in front for descending). Scope: customer_meters:read.",
+			'List customer meters. Filters: organization_id, customer_id, external_customer_id, meter_id, sorting. Scope: customer_meters:read.',
 	},
 	'customerSeats.assign': {
 		riskLevel: 'destructive',
@@ -517,17 +517,17 @@ export const polarEndpointMeta = {
 	'customers.list': {
 		riskLevel: 'read',
 		description:
-			"List customers. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id, email, active. query searches by text. metadata filters by metadata keys (metadata[key]=value). sorting orders the results (a field name, - in front for descending). Scope: customers:read or customers:write.",
+			'List customers. Filters: organization_id, email, query, active, sorting, metadata. Scope: customers:read or customers:write.',
 	},
 	'customers.listPaymentMethods': {
 		riskLevel: 'read',
 		description:
-			"Get saved payment methods of a customer. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Scope: customers:read or customers:write.",
+			'Get saved payment methods of a customer. Pages with page and limit. Scope: customers:read or customers:write.',
 	},
 	'customers.listPaymentMethodsByExternalId': {
 		riskLevel: 'read',
 		description:
-			"Get saved payment methods of a customer by external ID. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Scope: customers:read or customers:write.",
+			'Get saved payment methods of a customer by external ID. Pages with page and limit. Scope: customers:read or customers:write.',
 	},
 	'customers.update': {
 		riskLevel: 'write',
@@ -557,7 +557,7 @@ export const polarEndpointMeta = {
 	'discounts.list': {
 		riskLevel: 'read',
 		description:
-			"List discounts. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id. query searches by text. sorting orders the results (a field name, - in front for descending). Scope: discounts:read or discounts:write.",
+			'List discounts. Filters: organization_id, query, sorting. Scope: discounts:read or discounts:write.',
 	},
 	'discounts.update': {
 		riskLevel: 'destructive',
@@ -578,12 +578,12 @@ export const polarEndpointMeta = {
 	'disputes.list': {
 		riskLevel: 'read',
 		description:
-			"List disputes. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id, order_id, status. sorting orders the results (a field name, - in front for descending). Scope: disputes:read or disputes:write.",
+			'List disputes. Filters: organization_id, order_id, status, sorting. Scope: disputes:read or disputes:write.',
 	},
 	'eventTypes.list': {
 		riskLevel: 'read',
 		description:
-			"List event types with aggregated statistics. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id, customer_id, external_customer_id, root_events, parent_id, source. query searches by text. sorting orders the results (a field name, - in front for descending). Scope: events:read or events:write.",
+			'List event types with aggregated statistics. Filters: organization_id, customer_id, external_customer_id, query, root_events, parent_id, source, sorting. Scope: events:read or events:write.',
 	},
 	'eventTypes.update': {
 		riskLevel: 'write',
@@ -604,12 +604,12 @@ export const polarEndpointMeta = {
 	'events.list': {
 		riskLevel: 'read',
 		description:
-			"List events. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id, filter, start_timestamp, end_timestamp, customer_id, external_customer_id, meter_id, name, source, parent_id, depth. query searches by text. metadata filters by metadata keys (metadata[key]=value). sorting orders the results (a field name, - in front for descending). Scope: events:read or events:write.",
+			'List events. Filters: organization_id, query, filter, start_timestamp, end_timestamp, customer_id, external_customer_id, meter_id, name, source, parent_id, depth, sorting, metadata. Scope: events:read or events:write.',
 	},
 	'events.listNames': {
 		riskLevel: 'read',
 		description:
-			"List event names. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id, customer_id, external_customer_id, source. query searches by text. sorting orders the results (a field name, - in front for descending). Scope: events:read or events:write.",
+			'List event names. Filters: organization_id, customer_id, external_customer_id, source, query, sorting. Scope: events:read or events:write.',
 	},
 	'files.completeUpload': {
 		riskLevel: 'write',
@@ -629,7 +629,7 @@ export const polarEndpointMeta = {
 	'files.list': {
 		riskLevel: 'read',
 		description:
-			"List files. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id, ids. Scope: files:read or files:write.",
+			'List files. Filters: organization_id, ids. Scope: files:read or files:write.',
 	},
 	'files.update': {
 		riskLevel: 'write',
@@ -651,14 +651,14 @@ export const polarEndpointMeta = {
 			'Get a license key. Returns id, created_at, modified_at, organization_id, customer_id, customer, member_id, member, benefit_id, key, display_key, status…. Scope: license_keys:read or license_keys:write. The answer holds the license key itself, which unlocks the software for whoever has it, so the call needs approval.',
 	},
 	'licenseKeys.getActivation': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'Get a license key activation. Returns id, license_key_id, label, meta, created_at, modified_at, license_key. Scope: license_keys:read or license_keys:write. The answer holds the license key itself, which unlocks the software for whoever has it, so the call needs approval.',
+			'Returns one activation of a license key (label, meta, when it was made) with the license key it belongs to, without the key string (display_key stays). Returns id, license_key_id, label, meta, created_at, modified_at, license_key. Scope: license_keys:read or license_keys:write.',
 	},
 	'licenseKeys.list': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			"Get license keys connected to the given organization & filters. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id, benefit_id, status. Scope: license_keys:read or license_keys:write. The answer holds the license keys themselves, which unlock the software for whoever has them, so the call needs approval.",
+			'Lists license keys connected to the organization (filter by benefit). Each key comes back without its key string: display_key, the masked form, stays; licenseKeys.get returns the full key. Filters: organization_id, benefit_id, status. Scope: license_keys:read or license_keys:write.',
 	},
 	'licenseKeys.rotate': {
 		riskLevel: 'destructive',
@@ -709,12 +709,12 @@ export const polarEndpointMeta = {
 	'members.list': {
 		riskLevel: 'read',
 		description:
-			"List the members of a customer. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: role. sorting orders the results (a field name, - in front for descending). Scope: members:read or members:write.",
+			'List the members of a customer. Filters: role, sorting. Scope: members:read or members:write.',
 	},
 	'members.listByCustomerExternalId': {
 		riskLevel: 'read',
 		description:
-			"List the members of a customer identified by its external ID. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: role. sorting orders the results (a field name, - in front for descending). Scope: members:read or members:write.",
+			'List the members of a customer identified by its external ID. Filters: role, sorting. Scope: members:read or members:write.',
 	},
 	'members.update': {
 		riskLevel: 'destructive',
@@ -744,7 +744,7 @@ export const polarEndpointMeta = {
 	'meters.list': {
 		riskLevel: 'read',
 		description:
-			"List meters. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id, is_archived. query searches by text. metadata filters by metadata keys (metadata[key]=value). sorting orders the results (a field name, - in front for descending). Scope: meters:read or meters:write.",
+			'List meters. Filters: organization_id, query, is_archived, sorting, metadata. Scope: meters:read or meters:write.',
 	},
 	'meters.update': {
 		riskLevel: 'destructive',
@@ -800,7 +800,7 @@ export const polarEndpointMeta = {
 	'orders.list': {
 		riskLevel: 'read',
 		description:
-			"List orders. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id, product_id, product_billing_type, discount_id, customer_id, external_customer_id, checkout_id, subscription_id, status, created_after, created_before. metadata filters by metadata keys (metadata[key]=value). sorting orders the results (a field name, - in front for descending). Scope: orders:read.",
+			'List orders. Filters: organization_id, product_id, product_billing_type, discount_id, customer_id, external_customer_id, checkout_id, subscription_id, status, created_after, created_before, sorting, metadata. Scope: orders:read.',
 	},
 	'orders.update': {
 		riskLevel: 'write',
@@ -810,7 +810,7 @@ export const polarEndpointMeta = {
 	'organizations.create': {
 		riskLevel: 'write',
 		description:
-			"Creates an organization owned by the signed-in user. Needs an oauth_2 connection: an organization access token can't create organizations. Body: name (required), slug (required), avatar_url, legal_entity, email, website, socials, details, country, feature_settings, and more. Scope: organizations:write.",
+			"Creates an organization owned by the signed-in user. Needs an oauth_2 connection: an organization access token can't create organizations. Body: name (required), slug (required), avatar_url, legal_entity, email, website, socials, country, feature_settings, subscription_settings, and more. Scope: organizations:write.",
 	},
 	'organizations.get': {
 		riskLevel: 'read',
@@ -820,12 +820,12 @@ export const polarEndpointMeta = {
 	'organizations.list': {
 		riskLevel: 'read',
 		description:
-			"List organizations. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: slug. sorting orders the results (a field name, - in front for descending). Scope: organizations:read or organizations:write.",
+			'List organizations. Filters: slug, sorting. Scope: organizations:read or organizations:write.',
 	},
 	'organizations.update': {
 		riskLevel: 'write',
 		description:
-			'Update an organization. Body: name, avatar_url, email, website, socials, details, country, feature_settings, subscription_settings, customer_email_settings, and more. Scope: organizations:write.',
+			'Update an organization. Body: name, avatar_url, email, website, socials, country, feature_settings, subscription_settings, customer_email_settings, customer_portal_settings, and more. Scope: organizations:write.',
 	},
 	'payments.get': {
 		riskLevel: 'read',
@@ -835,7 +835,7 @@ export const polarEndpointMeta = {
 	'payments.list': {
 		riskLevel: 'read',
 		description:
-			"List payments. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id, checkout_id, order_id, customer_id, status, method, customer_email. sorting orders the results (a field name, - in front for descending). Scope: payments:read.",
+			'List payments. Filters: organization_id, checkout_id, order_id, customer_id, status, method, customer_email, sorting. Scope: payments:read.',
 	},
 	'products.create': {
 		riskLevel: 'destructive',
@@ -856,7 +856,7 @@ export const polarEndpointMeta = {
 	'products.list': {
 		riskLevel: 'read',
 		description:
-			"List products. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: id, organization_id, is_archived, is_recurring, benefit_id, visibility. query searches by text. metadata filters by metadata keys (metadata[key]=value). sorting orders the results (a field name, - in front for descending). Scope: products:read or products:write.",
+			'List products. Filters: id, organization_id, query, is_archived, is_recurring, benefit_id, visibility, sorting, metadata. Scope: products:read or products:write.',
 	},
 	'products.update': {
 		riskLevel: 'destructive',
@@ -877,7 +877,7 @@ export const polarEndpointMeta = {
 	'refunds.list': {
 		riskLevel: 'read',
 		description:
-			"List refunds. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: id, organization_id, order_id, subscription_id, customer_id, external_customer_id, succeeded. sorting orders the results (a field name, - in front for descending). Scope: refunds:read or refunds:write.",
+			'List refunds. Filters: id, organization_id, order_id, subscription_id, customer_id, external_customer_id, succeeded, sorting. Scope: refunds:read or refunds:write.',
 	},
 	'subscriptions.create': {
 		riskLevel: 'destructive',
@@ -892,7 +892,7 @@ export const polarEndpointMeta = {
 	'subscriptions.list': {
 		riskLevel: 'read',
 		description:
-			"List subscriptions. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id, product_id, customer_id, external_customer_id, discount_id, active, status, cancel_at_period_end, customer_cancellation_reason, canceled_at_after, canceled_at_before, started_after, started_before. metadata filters by metadata keys (metadata[key]=value). sorting orders the results (a field name, - in front for descending). Scope: subscriptions:read or subscriptions:write.",
+			'List subscriptions. Filters: organization_id, product_id, customer_id, external_customer_id, discount_id, status, cancel_at_period_end, customer_cancellation_reason, canceled_at_after, canceled_at_before, started_after, started_before, sorting, metadata. Scope: subscriptions:read or subscriptions:write.',
 	},
 	'subscriptions.revoke': {
 		riskLevel: 'destructive',
@@ -908,7 +908,7 @@ export const polarEndpointMeta = {
 	'webhookDeliveries.list': {
 		riskLevel: 'read',
 		description:
-			"List webhook deliveries. Deliveries are all the attempts to deliver a webhook event to an endpoint. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: endpoint_id, start_timestamp, end_timestamp, succeeded, http_code_class, event_type. query searches by text. Scope: webhooks:read or webhooks:write.",
+			'List webhook deliveries. Deliveries are all the attempts to deliver a webhook event to an endpoint. Filters: endpoint_id, start_timestamp, end_timestamp, succeeded, query, http_code_class, event_type. Scope: webhooks:read or webhooks:write.',
 	},
 	'webhookEndpoints.create': {
 		riskLevel: 'destructive',
@@ -928,7 +928,7 @@ export const polarEndpointMeta = {
 	'webhookEndpoints.list': {
 		riskLevel: 'read',
 		description:
-			"List webhook endpoints. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id. Scope: webhooks:read or webhooks:write.",
+			'List webhook endpoints. Filters: organization_id. Scope: webhooks:read or webhooks:write.',
 	},
 	'webhookEndpoints.resetSecret': {
 		riskLevel: 'destructive',

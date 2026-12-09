@@ -4,6 +4,7 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createPolarOperation } from './endpoints';
+import { polarEndpointMeta } from './endpoints/catalog';
 import type { PolarContext } from './index';
 import { POLAR_DEFAULT_SCOPES, polar } from './index';
 
@@ -242,6 +243,52 @@ describe('Polar API', () => {
 		);
 		expect(result).not.toHaveProperty('secret');
 		expect(result).toMatchObject({ events: ['order.paid'] });
+	});
+
+	it('lists license keys without the key string; licenseKeys.get returns it', async () => {
+		const key = {
+			id: 'b6e2f1a9-4c3d-4e5f-8a7b-0c1d2e3f4a55',
+			organization_id: ORG,
+			customer_id: CUSTOMER,
+			benefit_id: '7b1f4f38-6a3c-4f0d-a5f6-3c2b2d8a9e10',
+			key: 'LUMEN-5C1B8F2E-9A4D-4E7B-B3C6-0D8F1A2E4B9C',
+			display_key: '****-4B9C',
+			status: 'granted',
+			limit_activations: 3,
+			usage: 0,
+			validations: 4,
+		};
+		respond(
+			[200, { items: [key], pagination: { total_count: 1, max_page: 1 } }],
+			[200, { ...key, activations: [] }],
+		);
+		const list = await createPolarOperation('licenseKeys.list')(context(), {});
+		expect(JSON.stringify(list)).not.toContain('5C1B8F2E');
+		expect(list).toMatchObject({ items: [{ display_key: '****-4B9C' }] });
+		const one = await createPolarOperation('licenseKeys.get')(context(), {
+			id: key.id,
+		});
+		expect(one).toMatchObject({ key: key.key, display_key: '****-4B9C' });
+		expect(sent.map((call) => call.url)).toEqual([
+			`${API}/license-keys/`,
+			`${API}/license-keys/${key.id}`,
+		]);
+	});
+
+	it('rates the reads that hand out a key or a presigned link destructive, and only those', () => {
+		const levels = Object.fromEntries(
+			Object.entries(polarEndpointMeta).map(([id, meta]) => [
+				id,
+				meta.riskLevel,
+			]),
+		);
+		expect(levels['licenseKeys.get']).toBe('destructive');
+		expect(levels['orders.getInvoice']).toBe('destructive');
+		expect(levels['orders.getReceipt']).toBe('destructive');
+		expect(levels['licenseKeys.list']).toBe('read');
+		expect(levels['licenseKeys.getActivation']).toBe('read');
+		expect(levels['webhookEndpoints.get']).toBe('read');
+		expect(levels['webhookDeliveries.list']).toBe('read');
 	});
 
 	it('cleans checkout client secrets out of delivered event payloads', async () => {

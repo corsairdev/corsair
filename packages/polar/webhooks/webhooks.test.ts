@@ -13,8 +13,9 @@ import {
 	verifyPolarSignature,
 } from './index';
 
-// examples.json: one body per event, built from the 2026-10 payload schemas; every organization
-// id in them is this one.
+// examples.json: one body per event, built from the 2026-10 payload schemas (coverage of every
+// event; it proves the handlers take each type, not the schemas). Every organization id in them
+// is this one. The hand-written customer.created test below doesn't use it.
 const ORG = '3f1c2a8e-5b7d-4e9a-a1c6-0d2e4f6a8b10';
 const SECRET = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
 const now = Math.floor(Date.now() / 1000);
@@ -160,6 +161,53 @@ describe('Polar webhook events', () => {
 			).resolves.toMatchObject({ success: false, statusCode: 401 });
 		},
 	);
+
+	it('parses a hand-written customer.created delivery and routes it by its organization', async () => {
+		// Written from the customer.created reference page (Customer fields), not from examples.json.
+		const payload = {
+			type: 'customer.created',
+			timestamp: '2026-11-20T15:04:05.000000Z',
+			api_version: '2026-10',
+			data: {
+				id: '992fae2a-2a17-4b7a-8d9e-e287cf90131b',
+				created_at: '2026-11-20T15:04:05.000000Z',
+				modified_at: null,
+				metadata: { plan_source: 'signup-form' },
+				external_id: 'usr_8f14e45f',
+				email: 'dana.reyes@lumenlabs.dev',
+				email_verified: false,
+				type: 'individual',
+				name: 'Dana Reyes',
+				billing_name: null,
+				billing_address: null,
+				tax_id: null,
+				organization_id: ORG,
+				deleted_at: null,
+			},
+		};
+		const rawBody = JSON.stringify(payload);
+		const headers = signed(rawBody);
+		// `unknown` because the hand-written body is checked by the handler, not by TypeScript.
+		const delivery = payload as unknown as PolarWebhookPayload;
+		expect(matchPolarWebhook({ headers, body: rawBody })).toBe(true);
+		expect(matchPolarTenantWebhook({ headers, body: delivery })).toEqual({
+			linkType: 'organization_id',
+			externalId: ORG,
+		});
+		await expect(
+			handlerFor('customer.created').handler(ctx, {
+				headers,
+				payload: delivery,
+				rawBody,
+			}),
+		).resolves.toMatchObject({
+			success: true,
+			data: {
+				type: 'customer.created',
+				data: { email: 'dana.reyes@lumenlabs.dev', organization_id: ORG },
+			},
+		});
+	});
 
 	it('routes each event by the body alone, and leaves other bodies alone', () => {
 		const payload = bodyOf('subscription.past_due');

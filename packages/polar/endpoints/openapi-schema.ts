@@ -1,4 +1,4 @@
-import { FileInputSchema, FileOutputSchema } from 'corsair/http';
+import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 import type { PolarOpenApiSchema, PolarOperationDefinition } from './manifest';
 import { polarDefinitions, polarOperations } from './manifest';
@@ -25,11 +25,6 @@ function isRecord(value: unknown): value is OpenApiDocument {
  */
 type SchemaMode = 'request' | 'response';
 
-/** A file field: a public URL, `{ url }`, `{ base64 }`, or (in TypeScript) a Blob. */
-export const PolarFileInputSchema = z
-	.union([FileInputSchema, z.instanceof(Blob)])
-	.describe(FileInputSchema.description ?? 'A file');
-
 function unionOf(options: z.ZodType[]): z.ZodType {
 	const [first, second, ...rest] = options;
 	if (!first) return z.never();
@@ -38,7 +33,7 @@ function unionOf(options: z.ZodType[]): z.ZodType {
 }
 
 /**
- * The spec's `pattern` as a RegExp (an E.164 number, a hex hash, a handle).
+ * The spec's `pattern` as a RegExp (a hex hash, a handle).
  * A pattern JavaScript can't compile is skipped rather than failing the whole
  * schema: Polar still checks it.
  */
@@ -329,9 +324,7 @@ function schemaFromOpenApi(
 	}
 
 	let schema: z.ZodType;
-	if (value.format === 'binary') {
-		schema = strict ? PolarFileInputSchema : z.string();
-	} else if ('const' in value) {
+	if ('const' in value) {
 		schema = strict
 			? z.literal(value.const as string | number | boolean)
 			: openScalarSchema(type, [value.const]);
@@ -544,18 +537,6 @@ function buildOutputSchema(
 		'response',
 		definitionCache,
 	);
-	const paging = operation.headerCursor;
-	if (paging) {
-		return z.object({
-			[paging.items]: schema.describe('This page of results.'),
-			nextCursor: z
-				.string()
-				.nullable()
-				.describe(
-					`Pass as ${paging.input} to read the next page; null on the last page.`,
-				),
-		});
-	}
 	if (!operation.emptyOk) return schema;
 	if (!bodyOnly) return z.union([schema, PolarEmptyResponseSchema]);
 	// A body that came back is never the marker that stands for no body.
@@ -635,28 +616,22 @@ export const polarInputSchemas = lazyRecord(getPolarInputSchema);
 export const polarOutputSchemas = lazyRecord(getPolarOutputSchema);
 
 /**
- * - `path`, `query`, `header`: the named parameter.
+ * - `path`, `query`: the named parameter.
  * - `body`: one field of the JSON body (the default).
- * - `rawBody`: the whole body (a JSON array or a file the route takes as-is).
  */
-export type PolarFieldLocation =
-	| 'path'
-	| 'query'
-	| 'header'
-	| 'body'
-	| 'rawBody';
+export type PolarFieldLocation = 'path' | 'query' | 'body';
+
+const HANDLED_LOCATIONS: ReadonlySet<string> = new Set([
+	'path',
+	'query',
+	'body',
+]);
 
 export type PolarInputField = {
 	name: string;
 	in: PolarFieldLocation;
 	/** The name on the wire when the input renames it (a body field that clashes with a path id). */
 	wire: string;
-	/** The HTTP header a header field is sent as. */
-	header?: string;
-	/** A query list sent as one joined value (`include=chunks,memories`). */
-	join?: string;
-	/** A path value that may hold slashes (a file path): each segment is encoded on its own. */
-	slashes?: boolean;
 };
 
 const fieldCache = new Map<string, readonly PolarInputField[]>();
@@ -673,68 +648,20 @@ export function polarInputFields(id: string): readonly PolarInputField[] {
 		const record = isRecord(property) ? property : {};
 		const location =
 			typeof record['x-corsair-in'] === 'string'
-				? (record['x-corsair-in'] as PolarFieldLocation)
+				? record['x-corsair-in']
 				: 'body';
+		// A location operations.ts doesn't send would drop the field silently.
+		if (!HANDLED_LOCATIONS.has(location)) {
+			throw new Error(`Polar field ${name} has an unknown location`);
+		}
 		return {
 			name,
-			in: location,
-			wire:
-				typeof record['x-corsair-name'] === 'string'
-					? record['x-corsair-name']
-					: name,
-			...(typeof record['x-corsair-header'] === 'string'
-				? { header: record['x-corsair-header'] }
-				: {}),
-			...(typeof record['x-corsair-join'] === 'string'
-				? { join: record['x-corsair-join'] }
-				: {}),
-			...(record['x-corsair-slashes'] === true ? { slashes: true } : {}),
+			in: location as PolarFieldLocation,
+			wire: name,
 		};
 	});
 	fieldCache.set(id, fields);
 	return fields;
-}
-
-/**
- * The keys a caller chose inside map-shaped fields (metadata, filters by
- * key): customer data the transport can't tell from field names, so the
- * client scrubs them from error bodies too. Declared field names are not
- * collected.
- */
-// `unknown` because the walk pairs a validated value with its raw JSON Schema.
-export function customerMapKeys(
-	schema: unknown,
-	value: unknown,
-	depth = 0,
-): string[] {
-	if (depth > 10 || value === null || typeof value !== 'object') return [];
-	const options = alternatives(schema);
-	if (Array.isArray(value)) {
-		const items = options.find((option) => option.items !== undefined)?.items;
-		return value.flatMap((item) => customerMapKeys(items, item, depth + 1));
-	}
-	const keys: string[] = [];
-	for (const [key, inner] of Object.entries(value)) {
-		const declared = options.find(
-			(option) => isRecord(option.properties) && key in option.properties,
-		);
-		if (declared && isRecord(declared.properties)) {
-			for (const found of customerMapKeys(
-				declared.properties[key],
-				inner,
-				depth + 1,
-			))
-				keys.push(found);
-			continue;
-		}
-		keys.push(key);
-		const map = options.find((option) =>
-			isRecord(option.additionalProperties),
-		)?.additionalProperties;
-		for (const found of customerMapKeys(map, inner, depth + 1))
-			keys.push(found);
-	}
-	return keys;
 }
 
 /** Shown in place of a map key (a metadata key, a header name) in an issue path. */
@@ -769,15 +696,7 @@ export function maskedIssuePath(
 	// `unknown` is necessary because the walk covers raw JSON Schema documents.
 	let current: unknown = mode === 'input' ? operation.input : operation.output;
 	const parts: string[] = [];
-	let rest = path;
-	// A header-paged output wraps the documented list in `{ <items>, nextCursor }`.
-	const paging = mode === 'output' ? operation.headerCursor : undefined;
-	if (paging && (path[0] === paging.items || path[0] === 'nextCursor')) {
-		parts.push(String(path[0]));
-		if (path[0] === 'nextCursor') return parts.join('.');
-		rest = path.slice(1);
-	}
-	for (const segment of rest) {
+	for (const segment of path) {
 		const options = alternatives(current);
 		if (typeof segment === 'number') {
 			parts.push(String(segment));

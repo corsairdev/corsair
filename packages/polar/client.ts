@@ -87,20 +87,11 @@ export type PolarRequest = {
 	pathParameters?: Record<string, string>;
 	// `unknown` because query values are validated scalars or lists.
 	query?: Record<string, unknown>;
-	headers?: Record<string, string>;
 	/** A JSON value. */
 	// `unknown` because a JSON body is any validated value (an object or a list).
 	body?: unknown;
-	/** The content type of a raw body. */
-	mediaType?: string;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
-	/**
-	 * Caller strings that aren't values the transport can see: map keys
-	 * (metadata keys). Scrubbed from error bodies like the
-	 * values sent.
-	 */
-	sensitive?: string[];
 };
 
 /**
@@ -172,7 +163,6 @@ export function polarRetryWaitMs(
 }
 
 function mediaTypeFor(options: PolarRequest): string | undefined {
-	if (options.mediaType) return options.mediaType;
 	const body = options.body;
 	if (body === undefined) return undefined;
 	return 'application/json';
@@ -196,7 +186,6 @@ export async function makePolarRequest(
 		url: options.path,
 		path: options.pathParameters,
 		query: options.query,
-		headers: options.headers,
 		body: options.body,
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
@@ -219,7 +208,7 @@ export async function makePolarRequest(
 				continue;
 			}
 			if (error instanceof ApiError) {
-				throw withoutRequestData(error, ctx.key, base, options.sensitive);
+				throw withoutRequestData(error, ctx.key, base);
 			}
 			throw error;
 		}
@@ -234,10 +223,17 @@ export async function makePolarRequest(
  */
 const BEARER_FIELDS = new Set(['client_secret', 'invite_url']);
 
+/** License key reads that leave the key string out; licenseKeys.get returns it. */
+const KEYLESS_ROUTES = new Set([
+	'/license-keys/',
+	'/license-keys/{id}/activations/{activation_id}',
+]);
+
 /**
- * An answer without its credential fields (BEARER_FIELDS, and a webhook
- * endpoint's signing `secret`). The event payloads webhookDeliveries.list
- * returns are JSON text, so they are cleaned too.
+ * An answer without its credential fields (BEARER_FIELDS, a webhook
+ * endpoint's signing `secret`, and a license key's `key` in list and
+ * activation reads, where its masked `display_key` stays). The event payloads
+ * webhookDeliveries.list returns are JSON text, so they are cleaned too.
  */
 // `unknown` because the answer is untrusted provider JSON, checked by the output schema next.
 export function withoutBearerFields(
@@ -252,10 +248,16 @@ export function withoutBearerFields(
 	}
 	const endpoint = route.startsWith('/webhooks/endpoints');
 	const deliveries = route.startsWith('/webhooks/deliveries');
+	const keyless = KEYLESS_ROUTES.has(route) && 'display_key' in value;
 	// `unknown` because each field keeps its own type.
 	const result: Record<string, unknown> = {};
 	for (const [key, inner] of Object.entries(value)) {
-		if (BEARER_FIELDS.has(key) || (endpoint && key === 'secret')) continue;
+		if (
+			BEARER_FIELDS.has(key) ||
+			(endpoint && key === 'secret') ||
+			(keyless && key === 'key')
+		)
+			continue;
 		result[key] =
 			deliveries && key === 'payload' && typeof inner === 'string'
 				? withoutBearerText(inner)
@@ -292,13 +294,9 @@ export function withoutRequestData(
 	error: ApiError,
 	key?: string,
 	base: string = POLAR_API_BASE,
-	sensitive: readonly string[] = [],
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
-		...sensitive
-			.filter((text) => text.length >= 1)
-			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
@@ -487,18 +485,6 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			if (!found.has(text)) found.set(text, true);
 			return;
 		}
-		// A multipart upload: every field and each file's name was sent.
-		if (typeof FormData !== 'undefined' && value instanceof FormData) {
-			for (const [name, part] of value.entries()) {
-				visit(
-					typeof part === 'string' ? part : part.name,
-					depth + 1,
-					secret || SECRET_KEY.test(name),
-					sentBody,
-				);
-			}
-			return;
-		}
 		if (Array.isArray(value)) {
 			for (const item of value) visit(item, depth + 1, secret, sentBody);
 			return;
@@ -510,7 +496,6 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 	};
 	visit(request.body, 0, false, true);
-	visit(request.formData, 0, false, true);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
 	return [...found]
@@ -672,8 +657,18 @@ export function withoutQuery(url: string): string {
 	return mark === -1 ? url : `${url.slice(0, mark)}?${REDACTED}`;
 }
 
-/** Fields an error body may use to echo back what was sent. */
-const ECHO_KEYS = new Set(['value', 'values', 'input', 'received', 'params']);
+/**
+ * Fields an error body may use to echo back what was sent (a FastAPI validation
+ * entry's `input` and `ctx`); `loc`, `msg` and `type` stay.
+ */
+const ECHO_KEYS = new Set([
+	'value',
+	'values',
+	'input',
+	'ctx',
+	'received',
+	'params',
+]);
 
 /** Drops fields a validation error may use to echo back what was sent. */
 // `unknown` because the error body is untrusted provider JSON.

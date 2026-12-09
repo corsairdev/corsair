@@ -21,7 +21,7 @@ function apiError(status: number, method = 'GET', url = '/x'): ApiError {
 	return new ApiError(
 		{ method: method as 'GET', url },
 		{
-			url: `https://api.northwindlabs.co${url}`,
+			url: `https://api.polar.sh/v1${url}`,
 			ok: false,
 			status,
 			statusText: 'x',

@@ -9,11 +9,11 @@ recommendedAuth: api_key
 overviewNote: |
   Polar authenticates with an **organization access token** (`polar_oat_…`, Settings > Access Tokens in Polar, one organization, the scopes you pick) sent as a Bearer token, or with **OAuth 2.0** (`oauth_2`, your own Polar OAuth app; tokens act for the user who signs in, across the organizations they allow). Every call pins `Polar-Version: 2026-10`, the Current API version on 2026-12-09.
 
-  Production is `api.polar.sh` and the sandbox is `sandbox-api.polar.sh`: each has its own accounts, organizations and tokens, and nothing in the sandbox moves money. Store `environment=sandbox` on a token account to send its calls to the sandbox; without a stored value the `environment` plugin option (`production` by default) applies. That option also picks the OAuth sign-in and token URLs (`polar.sh` or `sandbox.polar.sh`), so an OAuth app made in the sandbox needs `environment: 'sandbox'`.
+  The plugin talks to Polar's hosted API only (Polar's server is open source, but self-hosted servers aren't supported). Production is `api.polar.sh` and the sandbox is `sandbox-api.polar.sh`: each has its own accounts, organizations and tokens, and nothing in the sandbox moves money. Store `environment=sandbox` on a token account to send its calls to the sandbox; without a stored value the `environment` plugin option (`production` by default) applies. That option also picks the OAuth sign-in and token URLs (`polar.sh` or `sandbox.polar.sh`), so an OAuth app made in the sandbox needs `environment: 'sandbox'`.
 
-  Lists take `page` (from 1) and `limit` (default 10, at most 100), and answer `{ items, pagination: { total_count, max_page } }`. Polar allows 500 requests a minute per organization in production (100 in the sandbox) and answers 429 with `Retry-After` above that.
+  Lists take `page` (from 1) and `limit` (default 10, at most 100), and answer `{ items, pagination: { total_count, max_page } }`; `sorting` takes field names (`-created_at` for newest first), `query` searches by text and `metadata` filters by metadata keys (`metadata[key]=value`). Polar allows 500 requests a minute per organization in production (100 in the sandbox) and answers 429 with `Retry-After` above that.
 
-  Refunds, finalizing an order (an off-session charge), accepting a dispute, revoking a subscription, changing prices or visibility, discounts, deleting customers or benefits, rotating license keys, assigning seats (it emails an invitation), ingesting usage events and creating customer sessions need approval. License key reads need approval too: the answers hold the keys. Checkout and checkout link answers leave out their client secret (the `url` stays: it is the page to send the customer), webhook endpoint answers leave out the signing secret (copy it from the dashboard, also after `webhookEndpoints.resetSecret`), and Slack shared-channel grants leave out their invite link; the event payloads `webhookDeliveries.list` returns are cleaned the same way.
+  Refunds, finalizing an order (an off-session charge), accepting a dispute, revoking a subscription, changing prices or visibility, discounts, deleting customers or benefits, rotating license keys, assigning seats (it emails an invitation), ingesting usage events and creating customer sessions need approval. `licenseKeys.get` needs approval too: its answer holds the key itself. `licenseKeys.list` and `licenseKeys.getActivation` leave the key string out (`display_key`, the masked form, stays), so they stay reads. Checkout and checkout link answers leave out their client secret (the `url` stays: it is the page to send the customer), webhook endpoint answers leave out the signing secret (copy it from the dashboard, also after `webhookEndpoints.resetSecret`), and Slack shared-channel grants leave out their invite link; the event payloads `webhookDeliveries.list` returns are cleaned the same way.
 
   Left out: the Customer Portal API (`/v1/customer-portal/*`, 47 routes: they take a customer session token minted per customer), the OAuth 2.0 routes (`/v1/oauth2/*`, 9: the sign-in flow and client registration), the browser-side checkout routes keyed by a checkout's client secret (`/v1/checkouts/client/*`, 3) and the seat-claim routes for an invited member's browser (`/v1/customer-seats/claim*`, 2).
 
@@ -33,47 +33,47 @@ apiExamples:
   benefits.create:
     args: {"type": "license_keys", "description": "Lumen CLI Pro license", "properties": {"prefix": "LUMEN", "activations": {"limit": 3, "enable_customer_admin": true}}}
   benefits.delete:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "7b1f4f38-6a3c-4f0d-a5f6-3c2b2d8a9e10"}
   benefits.get:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "7b1f4f38-6a3c-4f0d-a5f6-3c2b2d8a9e10"}
   benefits.list:
     args: {}
   benefits.listFiles:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "7b1f4f38-6a3c-4f0d-a5f6-3c2b2d8a9e10"}
   benefits.listGrants:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "7b1f4f38-6a3c-4f0d-a5f6-3c2b2d8a9e10"}
   benefits.update:
     args: {"id": "7b1f4f38-6a3c-4f0d-a5f6-3c2b2d8a9e10", "type": "license_keys", "description": "Lumen CLI Pro license (3 machines)"}
   checkoutLinks.create:
     args: {"payment_processor": "stripe", "products": ["d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23"], "label": "Pricing page: Pro monthly", "success_url": "https://app.lumenlabs.dev/billing/success?checkout_id={CHECKOUT_ID}"}
   checkoutLinks.delete:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "4b8e2c6a-1d3f-4a5b-9c7e-8f0a2b4c6d13"}
   checkoutLinks.get:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "4b8e2c6a-1d3f-4a5b-9c7e-8f0a2b4c6d13"}
   checkoutLinks.list:
     args: {}
   checkoutLinks.update:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "4b8e2c6a-1d3f-4a5b-9c7e-8f0a2b4c6d13", "label": "Pricing page: Pro yearly", "allow_discount_codes": false}
   checkouts.create:
     args: {"products": ["d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23"], "customer_email": "dana.reyes@lumenlabs.dev", "external_customer_id": "usr_8f14e45f", "success_url": "https://app.lumenlabs.dev/billing/success?checkout_id={CHECKOUT_ID}"}
   checkouts.get:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "2c4e6a8b-0d1f-4e3a-b5c7-9d1e3f5a7b24"}
   checkouts.list:
     args: {}
   checkouts.update:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "2c4e6a8b-0d1f-4e3a-b5c7-9d1e3f5a7b24", "customer_name": "Dana Reyes", "customer_email": "dana.reyes@lumenlabs.dev"}
   customFields.create:
     args: {"type": "select", "slug": "company_size", "name": "Company size", "properties": {"options": [{"value": "1-10", "label": "1 to 10"}, {"value": "11-50", "label": "11 to 50"}, {"value": "51+", "label": "More than 50"}]}}
   customFields.delete:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "6d1c3e5a-7b9f-4a2d-8e0c-4f6b8d0a2c95"}
   customFields.get:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "6d1c3e5a-7b9f-4a2d-8e0c-4f6b8d0a2c95"}
   customFields.list:
     args: {}
   customFields.update:
     args: {"id": "6d1c3e5a-7b9f-4a2d-8e0c-4f6b8d0a2c95", "type": "select", "name": "Team size"}
   customerMeters.get:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "7e9a1c3b-5d2f-4b6a-8c0e-2f4a6b8d0e35"}
   customerMeters.list:
     args: {}
   customerSeats.assign:
@@ -113,9 +113,9 @@ apiExamples:
   discounts.create:
     args: {"name": "Launch week 20% off", "code": "LAUNCH20", "type": "percentage", "basis_points": 2000, "duration": "repeating", "duration_in_months": 3, "max_redemptions": 200, "products": ["d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23"]}
   discounts.delete:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "c0a2f6c4-58b5-4e44-bb28-4ad93a0e4f51"}
   discounts.get:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "c0a2f6c4-58b5-4e44-bb28-4ad93a0e4f51"}
   discounts.list:
     args: {}
   discounts.update:
@@ -123,7 +123,7 @@ apiExamples:
   disputes.accept:
     args: {"id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6"}
   disputes.get:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6"}
   disputes.list:
     args: {}
   eventTypes.list:
@@ -131,7 +131,7 @@ apiExamples:
   eventTypes.update:
     args: {"id": "8c7d6e5f-4a3b-4c2d-9e1f-0a9b8c7d6e99", "label": "AI usage"}
   events.get:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "3a5c7e9b-1d2f-4c4e-a6b8-0c2e4a6c8e46"}
   events.ingest:
     args: {"events": [{"name": "ai_usage", "external_customer_id": "usr_8f14e45f", "metadata": {"model": "gpt-4.1-mini", "tokens": 1834}}]}
   events.list:
@@ -143,11 +143,11 @@ apiExamples:
   files.create:
     args: {"name": "lumen-cli-2.4.0.tar.gz", "mime_type": "application/gzip", "size": 18342510, "service": "downloadable", "upload": {"parts": [{"number": 1, "chunk_start": 0, "chunk_end": 18342510}]}}
   files.delete:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "a4c1d9e7-3b2f-4e6a-8d5c-9f0e1b2c3d44"}
   files.list:
     args: {}
   files.update:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "a4c1d9e7-3b2f-4e6a-8d5c-9f0e1b2c3d44", "name": "lumen-cli-2.4.1.tar.gz", "version": "2.4.1"}
   licenseKeys.activate:
     args: {"key": "LUMEN-5C1B8F2E-9A4D-4E7B-B3C6-0D8F1A2E4B9C", "organization_id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737", "label": "dana-macbook-pro"}
   licenseKeys.deactivate:
@@ -181,13 +181,13 @@ apiExamples:
   members.listByCustomerExternalId:
     args: {"external_id": "usr_8f14e45f"}
   members.update:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b", "member_id": "2f7c9a1e-6b4d-4e8f-a3c5-1d9b7e5f3a88"}
+    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b", "member_id": "2f7c9a1e-6b4d-4e8f-a3c5-1d9b7e5f3a88", "role": "billing_manager"}
   members.updateByExternalId:
-    args: {"external_id": "usr_8f14e45f", "member_external_id": "mem_2c9e71"}
+    args: {"external_id": "usr_8f14e45f", "member_external_id": "mem_2c9e71", "name": "Sam Cho"}
   meters.create:
     args: {"name": "AI tokens", "filter": {"conjunction": "and", "clauses": [{"property": "name", "operator": "eq", "value": "ai_usage"}]}, "aggregation": {"func": "sum", "property": "tokens"}}
   meters.get:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "5f6a9c2d-1e3b-4a7f-9c8d-2b4e6f8a0c13"}
   meters.getQuantities:
     args: {"id": "5f6a9c2d-1e3b-4a7f-9c8d-2b4e6f8a0c13", "start_timestamp": "2026-11-01T00:00:00Z", "end_timestamp": "2026-12-01T00:00:00Z", "interval": "day"}
   meters.list:
@@ -203,15 +203,15 @@ apiExamples:
   orders.export:
     args: {}
   orders.finalize:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "3e2a6b0c-91b4-4f53-8f8e-0f2c1b6d7a41", "payment_method_id": "1f3a5c7e-9b2d-4f6a-8c0e-4a6c8e0b2d79"}
   orders.generateInvoice:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "3e2a6b0c-91b4-4f53-8f8e-0f2c1b6d7a41"}
   orders.get:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "3e2a6b0c-91b4-4f53-8f8e-0f2c1b6d7a41"}
   orders.getInvoice:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "3e2a6b0c-91b4-4f53-8f8e-0f2c1b6d7a41"}
   orders.getReceipt:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "3e2a6b0c-91b4-4f53-8f8e-0f2c1b6d7a41"}
   orders.list:
     args: {"customer_id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b", "limit": 25}
   orders.update:
@@ -219,21 +219,21 @@ apiExamples:
   organizations.create:
     args: {"name": "Lumen Labs", "slug": "lumen-labs"}
   organizations.get:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737"}
   organizations.list:
     args: {}
   organizations.update:
     args: {"id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737", "website": "https://lumenlabs.dev"}
   payments.get:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "5b7d9f1a-3c4e-4d6f-b8a0-2c4e6a8c0f57"}
   payments.list:
     args: {}
   products.create:
     args: {"name": "Lumen CLI Pro", "description": "Unlimited projects and team sync for the Lumen CLI.", "visibility": "private", "recurring_interval": "month", "prices": [{"amount_type": "fixed", "price_amount": 1900, "price_currency": "usd"}]}
   products.delete:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23"}
   products.get:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23"}
   products.list:
     args: {"is_archived": false, "is_recurring": true, "limit": 25}
   products.update:
@@ -247,9 +247,9 @@ apiExamples:
   subscriptions.create:
     args: {"product_id": "0e4f6a8c-2b1d-4f3e-9a7c-5d8b0e2f4a61", "customer_id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
   subscriptions.get:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "e5149aae-e521-42b9-b24c-abb3d71eef2e"}
   subscriptions.list:
-    args: {"customer_id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b", "active": true, "limit": 25}
+    args: {"customer_id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b", "status": "active", "limit": 25}
   subscriptions.revoke:
     args: {"id": "e5149aae-e521-42b9-b24c-abb3d71eef2e"}
   subscriptions.update:
@@ -259,14 +259,14 @@ apiExamples:
   webhookEndpoints.create:
     args: {"url": "https://app.lumenlabs.dev/api/polar/webhooks", "format": "raw", "api_version": "2026-10", "events": ["order.paid", "subscription.updated", "customer.state_changed"]}
   webhookEndpoints.delete:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "e1d2c3b4-a5f6-4e7d-8c9b-0a1f2e3d4c22"}
   webhookEndpoints.get:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "e1d2c3b4-a5f6-4e7d-8c9b-0a1f2e3d4c22"}
   webhookEndpoints.list:
     args: {}
   webhookEndpoints.resetSecret:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "e1d2c3b4-a5f6-4e7d-8c9b-0a1f2e3d4c22"}
   webhookEndpoints.update:
     args: {"id": "e1d2c3b4-a5f6-4e7d-8c9b-0a1f2e3d4c22", "enabled": true}
   webhookEvents.redeliver:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+    args: {"id": "6c8e0a2b-4d5f-4e7a-9b1c-3d5f7b9d1a68"}

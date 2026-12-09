@@ -7,7 +7,6 @@ import { makePolarRequest } from '../client';
 import type { PolarContext } from '../index';
 import type { PolarOperationDefinition } from './manifest';
 import {
-	customerMapKeys,
 	getPolarInputSchema,
 	getPolarOutputSchema,
 	getPolarResponseBodySchema,
@@ -153,14 +152,10 @@ function isBinaryResponse(value: unknown): value is BinaryResponse {
 }
 
 /**
- * Query values: lists repeat the key (or go out as one joined value where
- * the spec says `explode: false`), maps go out as `name[key]=value`.
+ * Query values: lists repeat the key, maps go out as `name[key]=value`.
  */
 // `unknown` because query values are validated scalars, lists or maps.
-export function queryValue(value: unknown, join?: string): unknown {
-	if (Array.isArray(value) && join !== undefined) {
-		return value.map(String).join(join);
-	}
+export function queryValue(value: unknown): unknown {
 	if (Array.isArray(value)) {
 		return value.map((item) =>
 			typeof item === 'object' && item !== null ? JSON.stringify(item) : item,
@@ -172,8 +167,7 @@ export function queryValue(value: unknown, join?: string): unknown {
 
 /**
  * One endpoint per manifest operation. The caller passes one flat object;
- * each named field goes to the path, query string or a header as the spec
- * says, and everything else is the request body.
+ * each named field goes to the path or the query string as the spec says, and everything else is the request body.
  */
 export function createPolarOperation<Id extends PolarOperationId>(
 	id: Id,
@@ -191,13 +185,10 @@ export function createPolarOperation<Id extends PolarOperationId>(
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
 		const fields = polarInputFields(id);
-		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
-		const wire = (name: string) => wireNames.get(name) ?? name;
 
 		const pathParameters: Record<string, string> = {};
 		// `unknown` because query values are validated scalars or lists.
 		const query: Record<string, unknown> = {};
-		const headers: Record<string, string> = {};
 		for (const field of fields) {
 			if (field.in === 'body') continue;
 			const value = valid[field.name];
@@ -208,11 +199,8 @@ export function createPolarOperation<Id extends PolarOperationId>(
 				case 'path':
 					pathParameters[field.wire] = String(value);
 					break;
-				case 'header':
-					headers[field.header ?? field.wire] = String(value);
-					break;
 				case 'query':
-					query[field.wire] = queryValue(value, field.join);
+					query[field.wire] = queryValue(value);
 					break;
 			}
 		}
@@ -222,19 +210,17 @@ export function createPolarOperation<Id extends PolarOperationId>(
 			path: operation.path,
 			pathParameters,
 			query,
-			headers,
 			// A route that may answer with no body is read as bytes: core turns
 			// both an empty body and JSON it can't decode into `undefined`, and
 			// only the second is an error.
 			...(operation.emptyOk || operation.response === 'empty'
 				? { responseType: 'binary' as const }
 				: {}),
-			sensitive: customerMapKeys(operation.input, parsedInput.data),
 		};
 		// `unknown` because each body field keeps its validated type.
 		const body: Record<string, unknown> = {};
 		for (const [name, value] of Object.entries(valid)) {
-			if (value !== undefined) body[wire(name)] = value;
+			if (value !== undefined) body[name] = value;
 		}
 		if (operation.request === 'json') {
 			request.body = body;

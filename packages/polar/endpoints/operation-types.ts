@@ -919,35 +919,6 @@ export type PolarOrganizationCustomerPortalSettingsInput = {
 	customer?: PolarCustomerPortalCustomerSettingsInput;
 };
 
-export type PolarOrganizationDetailsInput = {
-	/** Description of digital products being sold. */
-	product_description?: string | null;
-	/** Categories of products being sold. */
-	selling_categories?: Array<string>;
-	/** Pricing models used by the organization. */
-	pricing_models?: Array<string>;
-	/** Switching from another platform? */
-	switching?: boolean;
-	/** Which platform the organization is migrating from. */
-	switching_from?:
-		| 'paddle'
-		| 'lemon_squeezy'
-		| 'gumroad'
-		| 'stripe'
-		| 'other'
-		| null;
-	/** Brief information about you and your business. */
-	about?: string | null;
-	/** How the organization will integrate and use Polar. */
-	intended_use?: string | null;
-	/** Main customer acquisition channels. */
-	customer_acquisition?: Array<string>;
-	/** Estimated revenue in the next 12 months */
-	future_annual_revenue?: number | null;
-	/** Revenue from last year if applicable. */
-	previous_annual_revenue?: number | null;
-};
-
 export type PolarOrganizationDisputeSettingsUpdateInput = {
 	/** Concede disputes below this amount, in USD cents, without asking the organization. A dispute charged in another currency converts at the rate its payment settled at. `null` turns it off. The disputed amount and the processor's dispute fee are still deducted. */
 	auto_accept_below_amount?: number | null;
@@ -1456,7 +1427,7 @@ export type PolarBalanceCreditOrderEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -1500,7 +1471,7 @@ export type PolarBalanceDisputeEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -1549,7 +1520,7 @@ export type PolarBalanceDisputeReversalEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -1580,7 +1551,7 @@ export type PolarBalanceOrderEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -1628,7 +1599,7 @@ export type PolarBalanceRefundEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -1678,7 +1649,7 @@ export type PolarBalanceRefundReversalEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -1770,7 +1741,7 @@ export type PolarBenefitCycledEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -2133,7 +2104,7 @@ export type PolarBenefitGrantedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -2297,7 +2268,7 @@ export type PolarBenefitRevokedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -2390,7 +2361,7 @@ export type PolarBenefitUpdatedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -2606,7 +2577,7 @@ export type PolarCheckoutCreatedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -2989,7 +2960,7 @@ export type PolarCustomerCreatedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -3027,7 +2998,7 @@ export type PolarCustomerDeletedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -3466,7 +3437,7 @@ export type PolarCustomerUpdatedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -3803,7 +3774,7 @@ export type PolarDispute = {
 	modified_at?: string | null;
 	/** The ID of the object. */
 	id?: string | null;
-	/** Status of the dispute. `prevented` means we issued a refund before the dispute was escalated, avoiding any fees. */
+	/** Status of the dispute. `prevented` means Polar issued a refund before the dispute was escalated, avoiding any fees. */
 	status?: PolarDisputeStatus | null;
 	/** Whether the dispute has been resolved (won or lost). */
 	resolved?: boolean | null;
@@ -3901,7 +3872,7 @@ export type PolarEventName = {
 	name?: string | null;
 	/** Human readable label of the event. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: PolarEventSource | null;
 	/** Number of times the event has occurred. */
 	occurrences?: number | null;
@@ -4537,7 +4508,7 @@ export type PolarMeterCreditEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -4587,7 +4558,7 @@ export type PolarMeterResetEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -4996,7 +4967,7 @@ export type PolarOrderPaidEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -5084,7 +5055,7 @@ export type PolarOrderRefundedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -5186,7 +5157,7 @@ export type PolarOrderUnvoidedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -5223,7 +5194,7 @@ export type PolarOrderVoidedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -5765,7 +5736,7 @@ export type PolarRefund = {
 	dispute?: PolarRefundDispute | null;
 };
 
-/** Dispute associated with a refund, in case we prevented a dispute by issuing a refund. */
+/** Dispute associated with a refund, in case Polar prevented a dispute by issuing a refund. */
 export type PolarRefundDispute = {
 	/** Creation timestamp of the object. */
 	created_at?: string | null;
@@ -5773,7 +5744,7 @@ export type PolarRefundDispute = {
 	modified_at?: string | null;
 	/** The ID of the object. */
 	id?: string | null;
-	/** Status of the dispute. `prevented` means we issued a refund before the dispute was escalated, avoiding any fees. */
+	/** Status of the dispute. `prevented` means Polar issued a refund before the dispute was escalated, avoiding any fees. */
 	status?: PolarDisputeStatus | null;
 	/** Whether the dispute has been resolved (won or lost). */
 	resolved?: boolean | null;
@@ -5962,7 +5933,7 @@ export type PolarSubscriptionBillingPeriodUpdatedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -5999,7 +5970,7 @@ export type PolarSubscriptionCanceledEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -6044,7 +6015,7 @@ export type PolarSubscriptionCreatedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -6119,7 +6090,7 @@ export type PolarSubscriptionCycledEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -6179,7 +6150,7 @@ export type PolarSubscriptionMigratedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -6217,7 +6188,7 @@ export type PolarSubscriptionPastDueEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -6258,7 +6229,7 @@ export type PolarSubscriptionPausedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -6300,7 +6271,7 @@ export type PolarSubscriptionProductUpdatedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -6339,7 +6310,7 @@ export type PolarSubscriptionReactivatedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -6379,7 +6350,7 @@ export type PolarSubscriptionReinstatedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -6419,7 +6390,7 @@ export type PolarSubscriptionResumedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -6459,7 +6430,7 @@ export type PolarSubscriptionRevokedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -6499,7 +6470,7 @@ export type PolarSubscriptionSeatsUpdatedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -6539,7 +6510,7 @@ export type PolarSubscriptionUncanceledEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -6579,7 +6550,7 @@ export type PolarSubscriptionUnitsUpdatedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -6617,7 +6588,7 @@ export type PolarSubscriptionUpdateClearedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -6652,7 +6623,7 @@ export type PolarSubscriptionUpdatedEvent = {
 	parent_id?: string | null;
 	/** Human readable label of the event type. */
 	label?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	/** The name of the event. */
 	name?: string | null;
@@ -6781,7 +6752,7 @@ export type PolarUserEvent = {
 	label?: string | null;
 	/** The name of the event. */
 	name?: string | null;
-	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through our ingestion API. */
+	/** The source of the event. `system` events are created by Polar. `user` events are the one you create through Polar's ingestion API. */
 	source?: string | null;
 	metadata?: PolarEventMetadataOutput | null;
 };
@@ -7234,8 +7205,6 @@ export type PolarOperationInputs = {
 		return_url?: string | null;
 		/** If you plan to embed the checkout session, set this to the Origin of the embedding page. It'll allow the Polar iframe to communicate with the parent page. */
 		embed_origin?: string | null;
-		/** ID of the product price to checkout. Must correspond to a price present in the checkout's product list. */
-		product_price_id?: string | null;
 	};
 	'customFields.create': {
 		/** Key-value object allowing you to store additional information. The key must be a string with a maximum length of **40 characters**. The value must be either: * A string with a maximum length of **500 characters** * An integer * A floating-point number * A boolean You can store up to **50… */
@@ -7492,8 +7461,6 @@ export type PolarOperationInputs = {
 		/** Number of months the discount should be applied. Required when `duration` is `repeating`. Must be omitted otherwise. For this to work on yearly pricing, you should multiply this by 12. For example, to apply the discount for 2 years, set this to 24. */
 		duration_in_months?: number | null;
 		amounts?: Record<string, number> | null;
-		amount?: number | null;
-		currency?: PolarPresentmentCurrencyInput | null;
 		/** Discount percentage in basis points. A basis point is 1/100th of a percent. For example, to create a 25.5% discount, set this to 2550. */
 		basis_points?: number;
 	};
@@ -7539,8 +7506,6 @@ export type PolarOperationInputs = {
 		amounts?: Record<string, number> | null;
 		basis_points?: number | null;
 		products?: Array<string> | null;
-		amount?: number | null;
-		currency?: PolarPresentmentCurrencyInput | null;
 	};
 	'disputes.accept': {
 		/** The dispute ID. */
@@ -9260,8 +9225,6 @@ export type PolarOperationInputs = {
 		website?: string | null;
 		/** Link to social profiles. */
 		socials?: Array<PolarOrganizationSocialLinkInput> | null;
-		/** Additional, private, business details Polar needs about active organizations for compliance (KYC). */
-		details?: PolarOrganizationDetailsInput | null;
 		/** Two-letter country code (ISO 3166-1 alpha-2). */
 		country?:
 			| 'AD'
@@ -9543,8 +9506,6 @@ export type PolarOperationInputs = {
 		website?: string | null;
 		/** Links to social profiles. */
 		socials?: Array<PolarOrganizationSocialLinkInput> | null;
-		/** Additional, private, business details Polar needs about active organizations for compliance (KYC). */
-		details?: PolarOrganizationDetailsInput | null;
 		/** Two-letter country code (ISO 3166-1 alpha-2). */
 		country?:
 			| 'AD'
@@ -10006,8 +9967,6 @@ export type PolarOperationInputs = {
 		external_customer_id?: (string | Array<string>) | null;
 		/** Filter by discount ID. */
 		discount_id?: (string | Array<string>) | null;
-		/** Filter by active or inactive subscription. */
-		active?: boolean | null;
 		/** Filter by subscription status. */
 		status?:
 			| (PolarSubscriptionStatusInput | Array<PolarSubscriptionStatusInput>)
