@@ -752,6 +752,7 @@ export const BaseProviders = [
 	'pilvio',
 	'planetscale',
 	'platerecognizer',
+	'plausible',
 	'ploid',
 	'pointagram',
 	'polygon',
@@ -1849,6 +1850,7 @@ export const ProviderDisplayNames = {
 	pilvio: 'Pilvio',
 	planetscale: 'PlanetScale',
 	platerecognizer: 'Plate Recognizer',
+	plausible: 'Plausible',
 	ploid: 'Ploid',
 	pointagram: 'Pointagram',
 	polygon: 'Polygon OMS',
@@ -2953,6 +2955,7 @@ export type AllProviders =
 	| 'pilvio'
 	| 'planetscale'
 	| 'platerecognizer'
+	| 'plausible'
 	| 'ploid'
 	| 'pointagram'
 	| 'polygon'
