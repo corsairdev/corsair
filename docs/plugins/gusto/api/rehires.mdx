@@ -1,0 +1,181 @@
+---
+title: "Gusto API: Rehires"
+sidebarTitle: "Rehires"
+description: "Gusto API reference for Rehires: 4 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`rehires.create`
+
+Rehire is created whenever an employee is scheduled to return to the company. Gusto scope: employments:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.rehires.create({
+	employee_id: '9779767c-6044-48e0-bf68-aeb370b9a2e7',
+	effective_date: '2023-06-30',
+	file_new_hire_report: true,
+	work_location_uuid: 'b6ae9d93-d4b8-4119-8c96-dba595dd8c30',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+| `effective_date` | `string` | Yes | The day when the employee returns to work. |
+| `file_new_hire_report` | `boolean` | Yes | The boolean flag indicating whether Gusto will file a new hire report for the employee. |
+| `work_location_uuid` | `string` | Yes | The uuid of the employee's work location. |
+| `employment_status` | `part_time \| full_time \| part_time_eligible \| variable \| seasonal \| not_set` | No | The employee's employment status. Supplying an invalid option will set the employment_status to *not_set*. |
+| `two_percent_shareholder` | `boolean` | No | Whether the employee is a two percent shareholder of the company. This field only applies to companies with an S-Corp entity type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/versioning#object-layer) for information on how to use this field. |
+| `effective_date` | `string \| null` | No | The day when the employee returns to work. |
+| `file_new_hire_report` | `boolean \| null` | No | The boolean flag indicating whether Gusto will file a new hire report for the employee. |
+| `work_location_uuid` | `string \| null` | No | The uuid of the employee's work location. |
+| `employment_status` | `string \| null` | No | The employee's employment status. Supplying an invalid option will set the employment_status to *not_set*. |
+| `two_percent_shareholder` | `boolean \| null` | No | Whether the employee is a two percent shareholder of the company. This field only applies to companies with an S-Corp entity type. |
+| `employee_uuid` | `string \| null` | No | The UUID of the employee. |
+| `active` | `boolean \| null` | No | Whether the employee's rehire has gone into effect. |
+
+
+
+---
+
+## delete
+
+`rehires.delete`
+
+Delete an employee rehire. An employee rehire cannot be deleted if it's active (past effective date). Gusto scope: employments:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.rehires.delete({ employee_id: '9779767c-6044-48e0-bf68-aeb370b9a2e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gusto accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`rehires.get`
+
+Retrieve an employee's rehire, which contains information on when the employee returns to work. Gusto scope: employments:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.rehires.get({ employee_id: '9779767c-6044-48e0-bf68-aeb370b9a2e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  version?: string | null,
+  effective_date?: string | null,
+  file_new_hire_report?: boolean | null,
+  work_location_uuid?: string | null,
+  employment_status?: string | null,
+  two_percent_shareholder?: boolean | null,
+  employee_uuid?: string | null,
+  active?: boolean | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`rehires.update`
+
+Update an employee's rehire. Gusto scope: employments:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.rehires.update({
+	employee_id: '9779767c-6044-48e0-bf68-aeb370b9a2e7',
+	version: 'db0edd04aaac4506f7edab03ac855d56',
+	effective_date: '2023-06-30',
+	file_new_hire_report: true,
+	work_location_uuid: 'b6ae9d93-d4b8-4119-8c96-dba595dd8c30',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+| `version` | `string` | Yes | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `effective_date` | `string` | Yes | The day when the employee returns to work. |
+| `file_new_hire_report` | `boolean` | Yes | The boolean flag indicating whether Gusto will file a new hire report for the employee. |
+| `work_location_uuid` | `string` | Yes | The uuid of the employee's work location. |
+| `employment_status` | `part_time \| full_time \| part_time_eligible \| variable \| seasonal \| not_set` | No | The employee's employment status. Supplying an invalid option will set the employment_status to *not_set*. |
+| `two_percent_shareholder` | `boolean` | No | Whether the employee is a two percent shareholder of the company. This field only applies to companies with an S-Corp entity type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/versioning#object-layer) for information on how to use this field. |
+| `effective_date` | `string \| null` | No | The day when the employee returns to work. |
+| `file_new_hire_report` | `boolean \| null` | No | The boolean flag indicating whether Gusto will file a new hire report for the employee. |
+| `work_location_uuid` | `string \| null` | No | The uuid of the employee's work location. |
+| `employment_status` | `string \| null` | No | The employee's employment status. Supplying an invalid option will set the employment_status to *not_set*. |
+| `two_percent_shareholder` | `boolean \| null` | No | Whether the employee is a two percent shareholder of the company. This field only applies to companies with an S-Corp entity type. |
+| `employee_uuid` | `string \| null` | No | The UUID of the employee. |
+| `active` | `boolean \| null` | No | Whether the employee's rehire has gone into effect. |
+
+
+
+---
+

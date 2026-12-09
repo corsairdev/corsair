@@ -1,0 +1,274 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Gusto's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Gusto
+domain: gusto.com
+category: hr
+description: "Read and manage Gusto companies, employees, contractors, payrolls, benefits, garnishments, time off and time sheets through the App Integrations API (124 operations)."
+recommendedAuth: oauth_2
+overviewNote: |
+  Gusto's API is for approved partner apps: create an app in the [Gusto Developer Portal](https://dev.gusto.com), build against the demo environment (`api.gusto-demo.com`), and ask Gusto for production access (a pre-approval form, then QA). Gusto assigns the app's scopes during that review; the sign-in link does not ask for scopes. Connect a company with OAuth 2 (`oauth_2`): store the app's `client_id` and `client_secret` on the integration, and each tenant signs in with a Gusto admin of the company it connects. Access tokens last 2 hours and each refresh token works once; core refreshes them.
+
+  Set `environment: 'demo'` for an app built in the demo environment. The option covers the default tenant only; for other tenants store `environment` (`demo` or `production`) on the integration next to the client id. Every request is pinned to API version `2026-12-01` with the `X-Gusto-API-Version` header.
+
+  Most operations take the company as `company_id` or `company_uuid`: `tokenInfo.get` returns it as `resource.uuid`. Lists that page take `page` and `per` (25 a page unless set); read the next page until one comes back short. Payroll, pay rate, garnishment, reimbursement, benefit deduction, termination and rehire changes need approval. `companies.get` drops the company's full EIN from its answer.
+
+  Webhooks: Gusto signs each event with HMAC-SHA256 of the body, keyed by the subscription's `verification_token`, in `X-Gusto-Signature`. One subscription serves the whole app, so store the token on the integration as `webhook_secret` (or pass `webhookSecret` for the default tenant). Events route to the tenant whose company is the event's `resource_uuid`.
+examples:
+  read:
+    path: employees.list
+    title: List a company's employees
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2", "page": 1, "per": 25}
+  write:
+    path: departments.create
+    title: Create a department
+    args: {"company_uuid": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2", "title": "Stage Hands"}
+apiExamples:
+  admins.list:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2"}
+  benefits.get:
+    args: {"benefit_id": "1"}
+  benefits.getRequirements:
+    args: {"benefit_id": "1"}
+  benefits.list:
+    args: {}
+  companies.get:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2"}
+  companies.listCustomFields:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2"}
+  companies.update:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2", "contractor_only": true}
+  companyBenefits.create:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2", "description": "Quarterly performance bonus"}
+  companyBenefits.delete:
+    args: {"company_benefit_id": "f68abb42-431e-4392-bc3f-2795627e00f3"}
+  companyBenefits.get:
+    args: {"company_benefit_id": "f68abb42-431e-4392-bc3f-2795627e00f3"}
+  companyBenefits.getContributionExclusions:
+    args: {"company_benefit_id": "f68abb42-431e-4392-bc3f-2795627e00f3"}
+  companyBenefits.getSummary:
+    args: {"company_benefit_id": "f68abb42-431e-4392-bc3f-2795627e00f3"}
+  companyBenefits.list:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2"}
+  companyBenefits.listEmployeeBenefits:
+    args: {"company_benefit_id": "f68abb42-431e-4392-bc3f-2795627e00f3"}
+  companyBenefits.update:
+    args: {"company_benefit_id": "f68abb42-431e-4392-bc3f-2795627e00f3", "version": "db0edd04aaac4506f7edab03ac855d56"}
+  companyBenefits.updateContributionExclusions:
+    args: {"company_benefit_id": "f68abb42-431e-4392-bc3f-2795627e00f3", "contribution_exclusions": [{"contribution_uuid": "082dfd3e-5b55-11f0-bb42-ab7136ba04e2", "contribution_type": "Bonus", "excluded": true}]}
+  companyBenefits.updateEmployeeBenefits:
+    args: {"company_benefit_id": "f68abb42-431e-4392-bc3f-2795627e00f3", "employee_benefits": [{"employee_uuid": "d7282d99-ab6b-42f5-ba45-f4a670e886a8", "active": true, "employee_deduction": "100.00"}]}
+  compensations.create:
+    args: {"job_id": "64711ac7-7a8b-4b3f-91f4-a2a1c2d3e4f5"}
+  compensations.delete:
+    args: {"compensation_id": "ae2b2a1d-6a8e-4b3f-8d0f-6f4b0a3c9d21"}
+  compensations.get:
+    args: {"compensation_id": "ae2b2a1d-6a8e-4b3f-8d0f-6f4b0a3c9d21"}
+  compensations.list:
+    args: {"job_id": "64711ac7-7a8b-4b3f-91f4-a2a1c2d3e4f5"}
+  compensations.update:
+    args: {"compensation_id": "ae2b2a1d-6a8e-4b3f-8d0f-6f4b0a3c9d21", "version": "db0edd04aaac4506f7edab03ac855d56"}
+  contractorPayments.get:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2", "contractor_payment_id": "1a2f6b9e-4c2d-4e6a-9b1f-3c5d7e9f0a12"}
+  contractorPayments.list:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2", "start_date": "2020-01-01", "end_date": "2020-12-31"}
+  contractors.create:
+    args: {"company_uuid": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2"}
+  contractors.get:
+    args: {"contractor_uuid": "c3b8a9de-2e5f-4b9a-8c31-1f0e6d7a2b44"}
+  contractors.list:
+    args: {"company_uuid": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2"}
+  contractors.update:
+    args: {"contractor_uuid": "c3b8a9de-2e5f-4b9a-8c31-1f0e6d7a2b44", "version": "db0edd04aaac4506f7edab03ac855d56"}
+  departments.addPeople:
+    args: {"department_uuid": "64a4c8e3-6a2c-4c1b-9f2e-8d7b5a3e1f90", "version": "db0edd04aaac4506f7edab03ac855d56"}
+  departments.create:
+    args: {"company_uuid": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2", "title": "Stage Hand"}
+  departments.delete:
+    args: {"department_uuid": "64a4c8e3-6a2c-4c1b-9f2e-8d7b5a3e1f90"}
+  departments.get:
+    args: {"department_uuid": "64a4c8e3-6a2c-4c1b-9f2e-8d7b5a3e1f90"}
+  departments.list:
+    args: {"company_uuid": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2"}
+  departments.removePeople:
+    args: {"department_uuid": "64a4c8e3-6a2c-4c1b-9f2e-8d7b5a3e1f90", "version": "db0edd04aaac4506f7edab03ac855d56"}
+  departments.update:
+    args: {"department_uuid": "64a4c8e3-6a2c-4c1b-9f2e-8d7b5a3e1f90", "version": "db0edd04aaac4506f7edab03ac855d56", "title": "Stage Hand"}
+  earningTypes.create:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2", "name": "Bonus"}
+  earningTypes.deactivate:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2", "earning_type_uuid": "b2b6f7a4-6e7e-4ad1-9b5f-2c1d3e4f5a6b"}
+  earningTypes.list:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2"}
+  earningTypes.update:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2", "earning_type_uuid": "b2b6f7a4-6e7e-4ad1-9b5f-2c1d3e4f5a6b"}
+  employeeBenefits.create:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7", "company_benefit_uuid": "f68abb42-431e-4392-bc3f-2795627e00f3"}
+  employeeBenefits.delete:
+    args: {"employee_benefit_id": "d2bbd5a8-4a1b-4c3f-9e6d-7f8a9b0c1d2e"}
+  employeeBenefits.get:
+    args: {"employee_benefit_id": "d2bbd5a8-4a1b-4c3f-9e6d-7f8a9b0c1d2e"}
+  employeeBenefits.list:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7"}
+  employeeBenefits.update:
+    args: {"employee_benefit_id": "d2bbd5a8-4a1b-4c3f-9e6d-7f8a9b0c1d2e", "version": "db0edd04aaac4506f7edab03ac855d56"}
+  employees.create:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2", "first_name": "Soren", "last_name": "Kierkegaard"}
+  employees.delete:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7"}
+  employees.get:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7"}
+  employees.getEmploymentHistory:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7"}
+  employees.list:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2"}
+  employees.listCustomFields:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7"}
+  employees.listTimeOffActivities:
+    args: {"employee_uuid": "9779767c-6044-48e0-bf68-aeb370b9a2e7", "time_off_type": "vacation"}
+  employees.update:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7", "version": "db0edd04aaac4506f7edab03ac855d56"}
+  garnishments.create:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7", "amount": "100.00", "court_ordered": true}
+  garnishments.get:
+    args: {"garnishment_id": "4c7d1e2f-8a9b-4c0d-9e1f-2a3b4c5d6e7f"}
+  garnishments.getChildSupportData:
+    args: {}
+  garnishments.list:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7"}
+  garnishments.update:
+    args: {"garnishment_id": "4c7d1e2f-8a9b-4c0d-9e1f-2a3b4c5d6e7f", "version": "db0edd04aaac4506f7edab03ac855d56"}
+  homeAddresses.create:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7"}
+  homeAddresses.delete:
+    args: {"home_address_uuid": "6b1351a2-de35-4499-b948-43abab274634"}
+  homeAddresses.get:
+    args: {"home_address_uuid": "6b1351a2-de35-4499-b948-43abab274634"}
+  homeAddresses.list:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7"}
+  homeAddresses.update:
+    args: {"home_address_uuid": "6b1351a2-de35-4499-b948-43abab274634", "version": "db0edd04aaac4506f7edab03ac855d56"}
+  locations.create:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2", "phone_number": "8009360383", "street_1": "300 3rd Street", "city": "San Francisco", "state": "CA", "zip": "94107"}
+  locations.get:
+    args: {"location_id": "6b1351a2-de35-4499-b948-43abab274634"}
+  locations.list:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2"}
+  locations.listMinimumWages:
+    args: {"location_uuid": "6b1351a2-de35-4499-b948-43abab274634"}
+  locations.update:
+    args: {"location_id": "6b1351a2-de35-4499-b948-43abab274634", "version": "db0edd04aaac4506f7edab03ac855d56"}
+  notifications.list:
+    args: {"company_uuid": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2"}
+  payPeriods.list:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2"}
+  payPeriods.listUnprocessedTermination:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2"}
+  paySchedules.get:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2", "pay_schedule_id": "1c2f6e3a-9b4d-4a8e-bd1f-7e6c5b4a3d21"}
+  paySchedules.list:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2"}
+  paySchedules.listAssignments:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2"}
+  payrollSyncs.create:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2", "kind": "regular", "pay_schedule_uuid": "123e4567-e89b-12d3-a456-426614174000", "pay_period_start_date": "2025-01-01", "pay_period_end_date": "2025-01-15"}
+  payrollSyncs.get:
+    args: {"payroll_sync_uuid": "7b1d0df1-6403-4a06-8768-c1dd7d24d27a"}
+  payrolls.calculateAccruingTimeOff:
+    args: {"payroll_id": "b50e611d-8f3d-4f24-b001-46675f7b5777", "employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7"}
+  payrolls.get:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2", "payroll_id": "b50e611d-8f3d-4f24-b001-46675f7b5777"}
+  payrolls.list:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2"}
+  payrolls.listBlockers:
+    args: {"company_uuid": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2"}
+  payrolls.prepare:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2", "payroll_id": "b50e611d-8f3d-4f24-b001-46675f7b5777"}
+  payrolls.update:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2", "payroll_id": "b50e611d-8f3d-4f24-b001-46675f7b5777", "employee_compensations": [{}]}
+  recurringReimbursements.create:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7", "description": "Quarterly performance bonus", "amount": 100.0}
+  recurringReimbursements.delete:
+    args: {"id": "7b2b1f2e-6c4d-4f1a-9a3b-5c6d7e8f9a0b"}
+  recurringReimbursements.get:
+    args: {"id": "7b2b1f2e-6c4d-4f1a-9a3b-5c6d7e8f9a0b"}
+  recurringReimbursements.list:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7"}
+  recurringReimbursements.update:
+    args: {"id": "7b2b1f2e-6c4d-4f1a-9a3b-5c6d7e8f9a0b", "version": "db0edd04aaac4506f7edab03ac855d56"}
+  rehires.create:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7", "effective_date": "2023-06-30", "file_new_hire_report": true, "work_location_uuid": "b6ae9d93-d4b8-4119-8c96-dba595dd8c30"}
+  rehires.delete:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7"}
+  rehires.get:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7"}
+  rehires.update:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7", "version": "db0edd04aaac4506f7edab03ac855d56", "effective_date": "2023-06-30", "file_new_hire_report": true, "work_location_uuid": "b6ae9d93-d4b8-4119-8c96-dba595dd8c30"}
+  reports.createGeneralLedger:
+    args: {"payroll_uuid": "b50e611d-8f3d-4f24-b001-46675f7b5777", "aggregation": "default"}
+  reports.get:
+    args: {"request_uuid": "a83d0bd0-4ae8-4f3c-9f2d-9a5a7a3c1e66"}
+  salaryEstimates.accept:
+    args: {"uuid": "0f6c3b2a-1d4e-4f5a-8b9c-7d6e5f4a3b2c", "employee_job_uuid": "7f5d3d93-6d6f-48c0-9f4e-cd12c2d3e4b2"}
+  salaryEstimates.create:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7", "zip_code": "94107", "occupations": [{"code": "151252", "experience_level": "skilled", "time_percentage": "1.0"}]}
+  salaryEstimates.get:
+    args: {"uuid": "0f6c3b2a-1d4e-4f5a-8b9c-7d6e5f4a3b2c"}
+  salaryEstimates.update:
+    args: {"uuid": "0f6c3b2a-1d4e-4f5a-8b9c-7d6e5f4a3b2c", "zip_code": "94107", "occupations": [{"code": "151252", "experience_level": "expert", "time_percentage": "0.6"}]}
+  section603Statuses.create:
+    args: {"employee_uuid": "9779767c-6044-48e0-bf68-aeb370b9a2e7", "effective_year": 2026, "is_high_earner": true}
+  section603Statuses.get:
+    args: {"employee_uuid": "9779767c-6044-48e0-bf68-aeb370b9a2e7", "effective_year": 1}
+  section603Statuses.list:
+    args: {"employee_uuid": "9779767c-6044-48e0-bf68-aeb370b9a2e7"}
+  section603Statuses.update:
+    args: {"employee_uuid": "9779767c-6044-48e0-bf68-aeb370b9a2e7", "effective_year": 1, "is_high_earner": true}
+  terminations.create:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7", "effective_date": "2020-06-30", "run_termination_payroll": false}
+  terminations.delete:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7"}
+  terminations.get:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7"}
+  terminations.list:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7"}
+  terminations.update:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7", "version": "d487dd0b55dfcacdd920ccbdaeafa351", "effective_date": "2020-06-30", "run_termination_payroll": false}
+  timeOffPolicies.addEmployees:
+    args: {"time_off_policy_uuid": "5a4b3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d", "employees": [{"uuid": "0f6c3b2a-1d4e-4f5a-8b9c-7d6e5f4a3b2c"}]}
+  timeOffPolicies.get:
+    args: {"time_off_policy_uuid": "5a4b3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d"}
+  timeOffPolicies.list:
+    args: {"company_uuid": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2"}
+  timeOffRequests.list:
+    args: {"company_id": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2"}
+  timeSheetBatches.create:
+    args: {"company_uuid": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2", "idempotency_key": "2f0c6a4e-8f3b-4d0e-9a51-6f1d2c7b9e10", "batch_action": "create", "time_sheets": [{"external_id": "shift-1001", "entity_uuid": "123e4567-e89b-12d3-a456-426614174000", "entity_type": "Employee", "job_uuid": "123e4567-e89b-12d3-a456-426614174001", "time_zone": "America/Los_Angeles", "shift_started_at": "2024-06-10T16:00:00Z", "shift_ended_at": "2024-06-10T19:00:00Z", "entries": [{"pay_classification": "Regular", "hours_worked": 3}]}, {"external_id": "shift-1002", "entity_uuid": "123e4567-e89b-12d3-a456-426614174000", "entity_type": "Employee", "job_uuid": "123e4567-e89b-12d3-a456-426614174001", "time_zone": "America/Los_Angeles", "shift_started_at": "2024-06-10T20:00:00Z", "shift_ended_at": "2024-06-10T23:00:00Z", "entries": [{"pay_classification": "Regular", "hours_worked": 3}]}]}
+  timeSheetBatches.get:
+    args: {"time_sheets_batch_uuid": "8e7d6c5b-4a39-4281-9f0e-1d2c3b4a5968"}
+  timeSheets.create:
+    args: {"company_uuid": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2", "entity_uuid": "9779767c-6044-48e0-bf68-aeb370b9a2e7", "entity_type": "Employee", "time_zone": "America/Los_Angeles", "shift_started_at": "2026-04-09T10:00:00Z"}
+  timeSheets.delete:
+    args: {"time_sheet_uuid": "2f9a7c4e-1b3d-4e5f-8a6b-9c0d1e2f3a4b", "version": "db0edd04aaac4506f7edab03ac855d56"}
+  timeSheets.get:
+    args: {"time_sheet_uuid": "2f9a7c4e-1b3d-4e5f-8a6b-9c0d1e2f3a4b"}
+  timeSheets.list:
+    args: {"company_uuid": "c44d66dc-c41b-4a60-9e25-5e93ff8583f2"}
+  timeSheets.update:
+    args: {"time_sheet_uuid": "2f9a7c4e-1b3d-4e5f-8a6b-9c0d1e2f3a4b", "version": "db0edd04aaac4506f7edab03ac855d56"}
+  tokenInfo.get:
+    args: {}
+  workAddresses.create:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7"}
+  workAddresses.delete:
+    args: {"work_address_uuid": "34925ac4-1dc6-4ac0-b5f0-a4b2b2b5e8d1"}
+  workAddresses.get:
+    args: {"work_address_uuid": "34925ac4-1dc6-4ac0-b5f0-a4b2b2b5e8d1"}
+  workAddresses.list:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7"}
+  workAddresses.update:
+    args: {"work_address_uuid": "34925ac4-1dc6-4ac0-b5f0-a4b2b2b5e8d1", "version": "db0edd04aaac4506f7edab03ac855d56"}
+  ytdBenefitAmounts.create:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7", "benefit_type": 1, "tax_year": 2000, "ytd_employee_deduction_amount": "1200.00", "ytd_company_contribution_amount": "500.00"}
+  ytdBenefitAmounts.list:
+    args: {"employee_id": "9779767c-6044-48e0-bf68-aeb370b9a2e7"}

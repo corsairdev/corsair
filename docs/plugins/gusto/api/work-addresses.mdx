@@ -1,0 +1,215 @@
+---
+title: "Gusto API: Work Addresses"
+sidebarTitle: "Work Addresses"
+description: "Gusto API reference for Work Addresses: 5 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workAddresses.create`
+
+The work address of an employee describes when an employee began working at an associated company location. Gusto scope: employees:manage.
+
+**Risk:** `write`
+
+```ts
+await corsair.gusto.api.workAddresses.create({ employee_id: '9779767c-6044-48e0-bf68-aeb370b9a2e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+| `location_uuid` | `string` | No | Reference to a company location |
+| `effective_date` | `string` | No | Date the employee began working at the company location |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The unique identifier of this work address. |
+| `effective_date` | `string \| null` | No | The date the employee began working at this location. |
+| `active` | `boolean \| null` | No | Signifies if this address is the active work address for the current date |
+| `location_uuid` | `string \| null` | No | UUID reference to the company location for this work address. |
+| `employee_uuid` | `string \| null` | No | UUID reference to the employee for this work address. |
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `street_1` | `string \| null` | No | — |
+| `street_2` | `string \| null \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`workAddresses.delete`
+
+Used for deleting an employee's work address. Cannot delete the employee's active work address. Gusto scope: employees:manage.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gusto.api.workAddresses.delete({ work_address_uuid: '34925ac4-1dc6-4ac0-b5f0-a4b2b2b5e8d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `work_address_uuid` | `string` | Yes | The UUID of the work address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gusto accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`workAddresses.get`
+
+The work address of an employee is used for payroll tax purposes. Gusto scope: employees:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.workAddresses.get({ work_address_uuid: '34925ac4-1dc6-4ac0-b5f0-a4b2b2b5e8d1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `work_address_uuid` | `string` | Yes | The UUID of the work address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The unique identifier of this work address. |
+| `effective_date` | `string \| null` | No | The date the employee began working at this location. |
+| `active` | `boolean \| null` | No | Signifies if this address is the active work address for the current date |
+| `location_uuid` | `string \| null` | No | UUID reference to the company location for this work address. |
+| `employee_uuid` | `string \| null` | No | UUID reference to the employee for this work address. |
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `street_1` | `string \| null` | No | — |
+| `street_2` | `string \| null \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`workAddresses.list`
+
+Returns a list of an employee's work addresses. Each address includes its effective date and a boolean signifying if it is the currently active work address. Gusto scope: employees:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.workAddresses.list({ employee_id: '9779767c-6044-48e0-bf68-aeb370b9a2e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null,
+  effective_date?: string | null,
+  active?: boolean | null,
+  location_uuid?: string | null,
+  employee_uuid?: string | null,
+  version?: string | null,
+  street_1?: string | null,
+  street_2?: string | null | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`workAddresses.update`
+
+The work address of an employee is used for payroll tax purposes. Gusto scope: employees:manage.
+
+**Risk:** `write`
+
+```ts
+await corsair.gusto.api.workAddresses.update({ work_address_uuid: '34925ac4-1dc6-4ac0-b5f0-a4b2b2b5e8d1', version: 'db0edd04aaac4506f7edab03ac855d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `work_address_uuid` | `string` | Yes | The UUID of the work address |
+| `version` | `string` | Yes | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `location_uuid` | `string` | No | Reference to a company location |
+| `effective_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The unique identifier of this work address. |
+| `effective_date` | `string \| null` | No | The date the employee began working at this location. |
+| `active` | `boolean \| null` | No | Signifies if this address is the active work address for the current date |
+| `location_uuid` | `string \| null` | No | UUID reference to the company location for this work address. |
+| `employee_uuid` | `string \| null` | No | UUID reference to the employee for this work address. |
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `street_1` | `string \| null` | No | — |
+| `street_2` | `string \| null \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+
+
+
+---
+

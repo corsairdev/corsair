@@ -1,0 +1,434 @@
+---
+title: "Gusto API: Contractors"
+sidebarTitle: "Contractors"
+description: "Gusto API reference for Contractors: 4 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contractors.create`
+
+Create an individual or business contractor. With `self_onboarding: true` Gusto emails the person an invitation to finish onboarding, so the call needs approval. Gusto scope: contractors:manage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.contractors.create({ company_uuid: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_uuid` | `string` | Yes | The UUID of the company |
+| `type` | `Individual \| Business` | No | The contractor type. |
+| `wage_type` | `Fixed \| Hourly` | No | The contractor’s wage type. |
+| `start_date` | `string` | No | The day when the contractor will start working for the company. |
+| `hourly_rate` | `string` | No | The contractor’s hourly rate. This attribute is required if the wage_type is `Hourly`. |
+| `self_onboarding` | `boolean` | No | Whether the contractor or the payroll admin will complete onboarding in Gusto. Self-onboarding is recommended so that contractors receive Gusto accounts. If self_onboarding is true, then email is required. |
+| `email` | `string` | No | The contractor’s email address. |
+| `work_email` | `string` | No | The work email address of the contractor. This is provided to support syncing users between our system and yours. You may not use this email address for any other purpose (e.g. marketing). |
+| `first_name` | `string` | No | The contractor’s first name. This attribute is required for `Individual` contractors and will be ignored for `Business` contractors. |
+| `last_name` | `string` | No | The contractor’s last name. This attribute is required for `Individual` contractors and will be ignored for `Business` contractors. |
+| `middle_initial` | `string` | No | The contractor’s middle initial. This attribute is optional for `Individual` contractors and will be ignored for `Business` contractors. |
+| `file_new_hire_report` | `boolean` | No | The boolean flag indicating whether Gusto will file a new hire report for the contractor. This attribute is optional for `Individual` contractors and will be ignored for `Business` contractors. |
+| `work_state` | `string \| null` | No | State where the contractor will be conducting the majority of their work for the company. This value is used when generating the new hire report. This attribute is required for `Individual` contractors if `file_new_hire_report` is true and will be ignored for `Business` contractors. |
+| `ssn` | `string` | No | This attribute is optional for `Individual` contractors and will be ignored for `Business` contractors. Social security number is needed to file the annual 1099 tax form. |
+| `business_name` | `string` | No | The name of the contractor business. This attribute is required for `Business` contractors and will be ignored for `Individual` contractors. |
+| `ein` | `string` | No | The employer identification number of the contractor business. This attribute is optional for `Business` contractors and will be ignored for `Individual` contractors. |
+| `is_active` | `boolean` | No | The status of the contractor. If the contractor's start date is in the future, updating this field to true means we are setting the start date to today. Attempting to deactivate a contractor while a dismissal is already scheduled, or reactivate while a rehire is already scheduled, will return a 422 error. Cancel the pending transition first using the appropriate cancel endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the contractor in Gusto. |
+| `company_uuid` | `string \| null` | No | The UUID of the company the contractor is employed by. |
+| `wage_type` | `string \| null` | No | The contractor's wage type, either "Fixed" or "Hourly". |
+| `is_active` | `boolean \| null` | No | The status of the contractor with the company. |
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `type` | `string \| null` | No | The contractor's type, either "Individual" or "Business". |
+| `first_name` | `string \| null \| null` | No | The contractor’s first name. This attribute is required for “Individual” contractors and will be ignored for “Business” contractors. |
+| `last_name` | `string \| null \| null` | No | The contractor’s last name. This attribute is required for “Individual” contractors and will be ignored for “Business” contractors. |
+| `middle_initial` | `string \| null \| null` | No | The contractor’s middle initial. This attribute is optional for “Individual” contractors and will be ignored for “Business” contractors. |
+| `business_name` | `string \| null \| null` | No | The name of the contractor business. This attribute is required for “Business” contractors and will be ignored for “Individual” contractors. |
+| `masked_ein` | `string \| null \| null` | No | The stored Federal Employer Identification Number of the contractor business in masked form, e.g. "XX-XXX1234". Null for “Individual” contractors and for “Business” contractors with no EIN on file. |
+| `has_ein` | `boolean \| null \| null` | No | Whether the contractor's Employer Identification Number (EIN) is present |
+| `email` | `string \| null \| null` | No | The contractor’s email address. This attribute is optional for “Individual” contractors and will be ignored for “Business” contractors. |
+| `work_email` | `string \| null \| null` | No | The work email address of the contractor. This is provided to support syncing users between our system and yours. You may not use this email address for any other purpose (e.g. marketing). |
+| `start_date` | `string \| null` | No | The contractor's start date. |
+| `address` | `object \| null` | No | The contractor’s home address. |
+| `hourly_rate` | `string \| null` | No | The contractor’s hourly rate. This attribute is required if the wage_type is “Hourly”. |
+| `file_new_hire_report` | `boolean \| null \| null` | No | The boolean flag indicating whether Gusto will file a new hire report for the contractor |
+| `work_state` | `string \| null \| null` | No | State where the contractor will be conducting the majority of their work for the company. This value is used when generating the new hire report. |
+| `onboarded` | `boolean \| null` | No | The updated onboarding status for the contractor |
+| `onboarding_status` | `string \| null` | No | One of the "onboarding_status" enum values. |
+| `payment_method` | `string \| null \| null` | No | The contractor's payment method. |
+| `has_ssn` | `boolean \| null` | No | Indicates whether the contractor has an SSN in Gusto. |
+| `department_uuid` | `string \| null \| null` | No | The UUID of the department the contractor is under |
+| `department` | `string \| null \| null` | No | The contractor's department in the company. |
+| `department_title` | `string \| null \| null` | No | The title of the contractor's department. |
+| `dismissal_date` | `string \| null \| null` | No | The contractor's dismissal date. |
+| `upcoming_employment` | `object \| null` | No | The contractor's upcoming employment details, if a rehire is scheduled. |
+| `dismissal_cancellation_eligible` | `boolean \| null` | No | Whether the contractor's pending dismissal can be cancelled. |
+| `rehire_cancellation_eligible` | `boolean \| null` | No | Whether the contractor's pending rehire can be cancelled. |
+| `member_portal_invitation_status` | `object \| null` | No | Member portal invitation status information. Only included when the include param has the portal_invitations value set. |
+| `partner_portal_invitation_sent` | `boolean \| null \| null` | No | Whether an external partner portal invitation webhook has been sent for this contractor. Only included when the include param has the portal_invitations value set. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street_1?: string | null,
+  street_2?: string | null | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="upcoming_employment full type">
+
+```text
+{
+  start_date?: string | null,
+  setup_status?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="member_portal_invitation_status full type">
+
+```text
+{
+  status?: string | null,
+  token_expired?: boolean | null | null,
+  welcome_email_sent_at?: string | null | null,
+  last_password_resent_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contractors.get`
+
+Get a contractor. Gusto scope: contractors:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.contractors.get({ contractor_uuid: 'c3b8a9de-2e5f-4b9a-8c31-1f0e6d7a2b44' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contractor_uuid` | `string` | Yes | The UUID of the contractor |
+| `include` | `(company_name \| portal_invitations)[]` | No | Include the requested attribute(s) in each contractor response. Multiple options are comma separated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the contractor in Gusto. |
+| `company_uuid` | `string \| null` | No | The UUID of the company the contractor is employed by. |
+| `wage_type` | `string \| null` | No | The contractor's wage type, either "Fixed" or "Hourly". |
+| `is_active` | `boolean \| null` | No | The status of the contractor with the company. |
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `type` | `string \| null` | No | The contractor's type, either "Individual" or "Business". |
+| `first_name` | `string \| null \| null` | No | The contractor’s first name. This attribute is required for “Individual” contractors and will be ignored for “Business” contractors. |
+| `last_name` | `string \| null \| null` | No | The contractor’s last name. This attribute is required for “Individual” contractors and will be ignored for “Business” contractors. |
+| `middle_initial` | `string \| null \| null` | No | The contractor’s middle initial. This attribute is optional for “Individual” contractors and will be ignored for “Business” contractors. |
+| `business_name` | `string \| null \| null` | No | The name of the contractor business. This attribute is required for “Business” contractors and will be ignored for “Individual” contractors. |
+| `masked_ein` | `string \| null \| null` | No | The stored Federal Employer Identification Number of the contractor business in masked form, e.g. "XX-XXX1234". Null for “Individual” contractors and for “Business” contractors with no EIN on file. |
+| `has_ein` | `boolean \| null \| null` | No | Whether the contractor's Employer Identification Number (EIN) is present |
+| `email` | `string \| null \| null` | No | The contractor’s email address. This attribute is optional for “Individual” contractors and will be ignored for “Business” contractors. |
+| `work_email` | `string \| null \| null` | No | The work email address of the contractor. This is provided to support syncing users between our system and yours. You may not use this email address for any other purpose (e.g. marketing). |
+| `start_date` | `string \| null` | No | The contractor's start date. |
+| `address` | `object \| null` | No | The contractor’s home address. |
+| `hourly_rate` | `string \| null` | No | The contractor’s hourly rate. This attribute is required if the wage_type is “Hourly”. |
+| `file_new_hire_report` | `boolean \| null \| null` | No | The boolean flag indicating whether Gusto will file a new hire report for the contractor |
+| `work_state` | `string \| null \| null` | No | State where the contractor will be conducting the majority of their work for the company. This value is used when generating the new hire report. |
+| `onboarded` | `boolean \| null` | No | The updated onboarding status for the contractor |
+| `onboarding_status` | `string \| null` | No | One of the "onboarding_status" enum values. |
+| `payment_method` | `string \| null \| null` | No | The contractor's payment method. |
+| `has_ssn` | `boolean \| null` | No | Indicates whether the contractor has an SSN in Gusto. |
+| `department_uuid` | `string \| null \| null` | No | The UUID of the department the contractor is under |
+| `department` | `string \| null \| null` | No | The contractor's department in the company. |
+| `department_title` | `string \| null \| null` | No | The title of the contractor's department. |
+| `dismissal_date` | `string \| null \| null` | No | The contractor's dismissal date. |
+| `upcoming_employment` | `object \| null` | No | The contractor's upcoming employment details, if a rehire is scheduled. |
+| `dismissal_cancellation_eligible` | `boolean \| null` | No | Whether the contractor's pending dismissal can be cancelled. |
+| `rehire_cancellation_eligible` | `boolean \| null` | No | Whether the contractor's pending rehire can be cancelled. |
+| `member_portal_invitation_status` | `object \| null` | No | Member portal invitation status information. Only included when the include param has the portal_invitations value set. |
+| `partner_portal_invitation_sent` | `boolean \| null \| null` | No | Whether an external partner portal invitation webhook has been sent for this contractor. Only included when the include param has the portal_invitations value set. |
+| `company_name` | `string \| null` | No | The name of the company the contractor is associated with. Only included when the include param has the company_name value set. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street_1?: string | null,
+  street_2?: string | null | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="upcoming_employment full type">
+
+```text
+{
+  start_date?: string | null,
+  setup_status?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="member_portal_invitation_status full type">
+
+```text
+{
+  status?: string | null,
+  token_expired?: boolean | null | null,
+  welcome_email_sent_at?: string | null | null,
+  last_password_resent_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contractors.list`
+
+Get all contractors, active and inactive, individual and business, for a company. Gusto scope: contractors:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.contractors.list({ company_uuid: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_uuid` | `string` | Yes | The UUID of the company |
+| `search_term` | `string` | No | A string to search for in the object's names |
+| `sort_by` | `string` | No | Sort by one or more fields. Options: created_at, type, onboarding_status, name. Append `:asc` or `:desc` to specify direction (e.g., `created_at:asc`). Defaults to ascending. |
+| `onboarded` | `boolean` | No | Filters contractors by those who have completed onboarding |
+| `onboarded_active` | `boolean` | No | Filters contractors who are ready to work (onboarded AND active today) |
+| `terminated` | `boolean` | No | Filters contractors by those who have been or are scheduled to be dismissed |
+| `terminated_today` | `boolean` | No | Filters contractors by those who have been dismissed and whose dismissal is in effect today (excludes active and scheduled to be dismissed) |
+| `include` | `(company_name \| portal_invitations)[]` | No | Include the requested attribute(s) in each contractor response. Multiple options are comma separated. |
+| `page` | `number` | No | The page that is requested. When unspecified, will load all objects unless endpoint forces pagination. |
+| `per` | `number` | No | Number of objects per page. For majority of endpoints will default to 25 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null,
+  company_uuid?: string | null,
+  wage_type?: string | null,
+  is_active?: boolean | null,
+  version?: string | null,
+  type?: string | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  middle_initial?: string | null | null,
+  business_name?: string | null | null,
+  masked_ein?: string | null | null,
+  has_ein?: boolean | null | null,
+  email?: string | null | null,
+  work_email?: string | null | null,
+  start_date?: string | null,
+  address?: {
+    street_1?: string | null,
+    street_2?: string | null | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null
+  } | null | null,
+  hourly_rate?: string | null,
+  file_new_hire_report?: boolean | null | null,
+  work_state?: string | null | null,
+  onboarded?: boolean | null,
+  onboarding_status?: string | null,
+  payment_method?: string | null | null,
+  has_ssn?: boolean | null,
+  department_uuid?: string | null | null,
+  department?: string | null | null,
+  department_title?: string | null | null,
+  dismissal_date?: string | null | null,
+  upcoming_employment?: {
+    start_date?: string | null,
+    setup_status?: string | null | null
+  } | null | null,
+  dismissal_cancellation_eligible?: boolean | null,
+  rehire_cancellation_eligible?: boolean | null,
+  member_portal_invitation_status?: {
+    status?: string | null,
+    token_expired?: boolean | null | null,
+    welcome_email_sent_at?: string | null | null,
+    last_password_resent_at?: string | null | null
+  } | null | null,
+  partner_portal_invitation_sent?: boolean | null | null,
+  company_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contractors.update`
+
+Update a contractor. Watch out when changing a contractor's type (when the contractor is finished onboarding). Specifically, changing contractor type can be dangerous since Gusto won't recognize and file two separate 1099s if they simply change from business to individual. With `self_onboarding: true` Gusto emails the person an invitation to finish onboarding, so the call needs approval. Gusto scope: contractors:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.contractors.update({ contractor_uuid: 'c3b8a9de-2e5f-4b9a-8c31-1f0e6d7a2b44', version: 'db0edd04aaac4506f7edab03ac855d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contractor_uuid` | `string` | Yes | The UUID of the contractor |
+| `version` | `string` | Yes | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `type` | `Individual \| Business` | No | The contractor type. |
+| `wage_type` | `Fixed \| Hourly` | No | The contractor’s wage type. |
+| `start_date` | `string` | No | The day when the contractor will start working for the company. |
+| `hourly_rate` | `string` | No | The contractor’s hourly rate. This attribute is required if the wage_type is `Hourly`. |
+| `self_onboarding` | `boolean` | No | Whether the contractor or the payroll admin will complete onboarding in Gusto. Self-onboarding is recommended so that contractors receive Gusto accounts. If self_onboarding is true, then email is required. |
+| `email` | `string` | No | The contractor’s email address. |
+| `work_email` | `string` | No | The work email address of the contractor. This is provided to support syncing users between our system and yours. You may not use this email address for any other purpose (e.g. marketing). |
+| `first_name` | `string` | No | The contractor’s first name. This attribute is required for `Individual` contractors and will be ignored for `Business` contractors. |
+| `last_name` | `string` | No | The contractor’s last name. This attribute is required for `Individual` contractors and will be ignored for `Business` contractors. |
+| `middle_initial` | `string` | No | The contractor’s middle initial. This attribute is optional for `Individual` contractors and will be ignored for `Business` contractors. |
+| `file_new_hire_report` | `boolean` | No | The boolean flag indicating whether Gusto will file a new hire report for the contractor. This attribute is optional for `Individual` contractors and will be ignored for `Business` contractors. |
+| `work_state` | `string \| null` | No | State where the contractor will be conducting the majority of their work for the company. This value is used when generating the new hire report. This attribute is required for `Individual` contractors if `file_new_hire_report` is true and will be ignored for `Business` contractors. |
+| `ssn` | `string` | No | This attribute is optional for `Individual` contractors and will be ignored for `Business` contractors. Social security number is needed to file the annual 1099 tax form. |
+| `business_name` | `string` | No | The name of the contractor business. This attribute is required for `Business` contractors and will be ignored for `Individual` contractors. |
+| `ein` | `string` | No | The employer identification number of the contractor business. This attribute is optional for `Business` contractors and will be ignored for `Individual` contractors. |
+| `is_active` | `boolean` | No | The status of the contractor. If the contractor's start date is in the future, updating this field to true means we are setting the start date to today. Attempting to deactivate a contractor while a dismissal is already scheduled, or reactivate while a rehire is already scheduled, will return a 422 error. Cancel the pending transition first using the appropriate cancel endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the contractor in Gusto. |
+| `company_uuid` | `string \| null` | No | The UUID of the company the contractor is employed by. |
+| `wage_type` | `string \| null` | No | The contractor's wage type, either "Fixed" or "Hourly". |
+| `is_active` | `boolean \| null` | No | The status of the contractor with the company. |
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `type` | `string \| null` | No | The contractor's type, either "Individual" or "Business". |
+| `first_name` | `string \| null \| null` | No | The contractor’s first name. This attribute is required for “Individual” contractors and will be ignored for “Business” contractors. |
+| `last_name` | `string \| null \| null` | No | The contractor’s last name. This attribute is required for “Individual” contractors and will be ignored for “Business” contractors. |
+| `middle_initial` | `string \| null \| null` | No | The contractor’s middle initial. This attribute is optional for “Individual” contractors and will be ignored for “Business” contractors. |
+| `business_name` | `string \| null \| null` | No | The name of the contractor business. This attribute is required for “Business” contractors and will be ignored for “Individual” contractors. |
+| `masked_ein` | `string \| null \| null` | No | The stored Federal Employer Identification Number of the contractor business in masked form, e.g. "XX-XXX1234". Null for “Individual” contractors and for “Business” contractors with no EIN on file. |
+| `has_ein` | `boolean \| null \| null` | No | Whether the contractor's Employer Identification Number (EIN) is present |
+| `email` | `string \| null \| null` | No | The contractor’s email address. This attribute is optional for “Individual” contractors and will be ignored for “Business” contractors. |
+| `work_email` | `string \| null \| null` | No | The work email address of the contractor. This is provided to support syncing users between our system and yours. You may not use this email address for any other purpose (e.g. marketing). |
+| `start_date` | `string \| null` | No | The contractor's start date. |
+| `address` | `object \| null` | No | The contractor’s home address. |
+| `hourly_rate` | `string \| null` | No | The contractor’s hourly rate. This attribute is required if the wage_type is “Hourly”. |
+| `file_new_hire_report` | `boolean \| null \| null` | No | The boolean flag indicating whether Gusto will file a new hire report for the contractor |
+| `work_state` | `string \| null \| null` | No | State where the contractor will be conducting the majority of their work for the company. This value is used when generating the new hire report. |
+| `onboarded` | `boolean \| null` | No | The updated onboarding status for the contractor |
+| `onboarding_status` | `string \| null` | No | One of the "onboarding_status" enum values. |
+| `payment_method` | `string \| null \| null` | No | The contractor's payment method. |
+| `has_ssn` | `boolean \| null` | No | Indicates whether the contractor has an SSN in Gusto. |
+| `department_uuid` | `string \| null \| null` | No | The UUID of the department the contractor is under |
+| `department` | `string \| null \| null` | No | The contractor's department in the company. |
+| `department_title` | `string \| null \| null` | No | The title of the contractor's department. |
+| `dismissal_date` | `string \| null \| null` | No | The contractor's dismissal date. |
+| `upcoming_employment` | `object \| null` | No | The contractor's upcoming employment details, if a rehire is scheduled. |
+| `dismissal_cancellation_eligible` | `boolean \| null` | No | Whether the contractor's pending dismissal can be cancelled. |
+| `rehire_cancellation_eligible` | `boolean \| null` | No | Whether the contractor's pending rehire can be cancelled. |
+| `member_portal_invitation_status` | `object \| null` | No | Member portal invitation status information. Only included when the include param has the portal_invitations value set. |
+| `partner_portal_invitation_sent` | `boolean \| null \| null` | No | Whether an external partner portal invitation webhook has been sent for this contractor. Only included when the include param has the portal_invitations value set. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street_1?: string | null,
+  street_2?: string | null | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="upcoming_employment full type">
+
+```text
+{
+  start_date?: string | null,
+  setup_status?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="member_portal_invitation_status full type">
+
+```text
+{
+  status?: string | null,
+  token_expired?: boolean | null | null,
+  welcome_email_sent_at?: string | null | null,
+  last_password_resent_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

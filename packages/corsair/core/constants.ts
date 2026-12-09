@@ -462,6 +462,7 @@ export const BaseProviders = [
 	'groqcloud',
 	'gtmetrix',
 	'gumroad',
+	'gusto',
 	'habitica',
 	'hackernews',
 	'halopsa',
@@ -1559,6 +1560,7 @@ export const ProviderDisplayNames = {
 	groqcloud: 'GroqCloud',
 	gtmetrix: 'GTmetrix',
 	gumroad: 'Gumroad',
+	gusto: 'Gusto',
 	habitica: 'Habitica',
 	hackernews: 'Hacker News',
 	halopsa: 'HaloPSA',
@@ -2663,6 +2665,7 @@ export type AllProviders =
 	| 'groqcloud'
 	| 'gtmetrix'
 	| 'gumroad'
+	| 'gusto'
 	| 'habitica'
 	| 'hackernews'
 	| 'halopsa'

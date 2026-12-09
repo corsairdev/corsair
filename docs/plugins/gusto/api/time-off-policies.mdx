@@ -1,0 +1,197 @@
+---
+title: "Gusto API: Time Off Policies"
+sidebarTitle: "Time Off Policies"
+description: "Gusto API reference for Time Off Policies: 3 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addEmployees
+
+`timeOffPolicies.addEmployees`
+
+Add employees to a time off policy. Employees are required to have at least one job to be added to a time off policy. Accepts starting balances for non-unlimited policies. Gusto scope: time_off_policies:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.gusto.api.timeOffPolicies.addEmployees({
+	time_off_policy_uuid: '5a4b3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d',
+	employees: [{ uuid: '0f6c3b2a-1d4e-4f5a-8b9c-7d6e5f4a3b2c' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_off_policy_uuid` | `string` | Yes | The UUID of the time off policy |
+| `employees` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  uuid: string,
+  balance?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | Unique identifier of a time off policy |
+| `company_uuid` | `string \| null` | No | Unique identifier for the company owning the time off policy |
+| `name` | `string \| null` | No | Name of the time off policy |
+| `policy_type` | `string \| null` | No | Type of the time off policy. Only "vacation" and "sick" can be created through the API, but other types may be present if the company was previously a Gusto.com customer. |
+| `accrual_method` | `string \| null` | No | Policy time off accrual method |
+| `accrual_rate` | `string \| null \| null` | No | The rate at which the time off hours will accrue for an employee on the policy. Represented as a float, e.g. "40.0". |
+| `accrual_rate_unit` | `string \| null \| null` | No | The number of hours an employee has to work or be paid for to accrue the number of hours set in the accrual rate. Only used for hourly policies (per_hour_paid, per_hour_paid_no_overtime, per_hour_work, per_hour_worked_no_overtime). Represented as a float, e.g. "40.0". |
+| `paid_out_on_termination` | `boolean \| null` | No | Boolean representing if an employee's accrued time off hours will be paid out on termination |
+| `accrual_waiting_period_days` | `number \| null \| null` | No | Number of days before an employee on the policy will begin accruing time off hours |
+| `carryover_limit_hours` | `string \| null \| null` | No | The max number of hours an employee can carryover from one year to the next |
+| `max_accrual_hours_per_year` | `string \| null \| null` | No | The max number of hours an employee can accrue in a year |
+| `max_hours` | `string \| null \| null` | No | The max number of hours an employee can accrue |
+| `policy_reset_date` | `string \| null \| null` | No | The date the policy resets. Format MM-DD |
+| `complete` | `boolean \| null` | No | boolean representing if a policy has completed configuration |
+| `version` | `string \| null \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/versioning#object-layer) for information on how to use this field. The version will be null if the policy is no longer active. |
+| `is_active` | `boolean \| null` | No | boolean representing if a policy is active or not |
+| `employees` | `object[] \| null` | No | List of employee UUIDs under a time off policy |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  uuid?: string | null,
+  balance?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`timeOffPolicies.get`
+
+Get a time off policy. Gusto scope: time_off_policies:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.timeOffPolicies.get({ time_off_policy_uuid: '5a4b3c2d-1e0f-4a9b-8c7d-6e5f4a3b2c1d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_off_policy_uuid` | `string` | Yes | The UUID of the time off policy |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | Unique identifier of a time off policy |
+| `company_uuid` | `string \| null` | No | Unique identifier for the company owning the time off policy |
+| `name` | `string \| null` | No | Name of the time off policy |
+| `policy_type` | `string \| null` | No | Type of the time off policy. Only "vacation" and "sick" can be created through the API, but other types may be present if the company was previously a Gusto.com customer. |
+| `accrual_method` | `string \| null` | No | Policy time off accrual method |
+| `accrual_rate` | `string \| null \| null` | No | The rate at which the time off hours will accrue for an employee on the policy. Represented as a float, e.g. "40.0". |
+| `accrual_rate_unit` | `string \| null \| null` | No | The number of hours an employee has to work or be paid for to accrue the number of hours set in the accrual rate. Only used for hourly policies (per_hour_paid, per_hour_paid_no_overtime, per_hour_work, per_hour_worked_no_overtime). Represented as a float, e.g. "40.0". |
+| `paid_out_on_termination` | `boolean \| null` | No | Boolean representing if an employee's accrued time off hours will be paid out on termination |
+| `accrual_waiting_period_days` | `number \| null \| null` | No | Number of days before an employee on the policy will begin accruing time off hours |
+| `carryover_limit_hours` | `string \| null \| null` | No | The max number of hours an employee can carryover from one year to the next |
+| `max_accrual_hours_per_year` | `string \| null \| null` | No | The max number of hours an employee can accrue in a year |
+| `max_hours` | `string \| null \| null` | No | The max number of hours an employee can accrue |
+| `policy_reset_date` | `string \| null \| null` | No | The date the policy resets. Format MM-DD |
+| `complete` | `boolean \| null` | No | boolean representing if a policy has completed configuration |
+| `version` | `string \| null \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/versioning#object-layer) for information on how to use this field. The version will be null if the policy is no longer active. |
+| `is_active` | `boolean \| null` | No | boolean representing if a policy is active or not |
+| `employees` | `object[] \| null` | No | List of employee UUIDs under a time off policy |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  uuid?: string | null,
+  balance?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`timeOffPolicies.list`
+
+Get all time off policies for a company. Gusto scope: time_off_policies:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.timeOffPolicies.list({ company_uuid: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_uuid` | `string` | Yes | The UUID of the company |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null,
+  company_uuid?: string | null,
+  name?: string | null,
+  policy_type?: string | null,
+  accrual_method?: string | null,
+  accrual_rate?: string | null | null,
+  accrual_rate_unit?: string | null | null,
+  paid_out_on_termination?: boolean | null,
+  accrual_waiting_period_days?: number | null | null,
+  carryover_limit_hours?: string | null | null,
+  max_accrual_hours_per_year?: string | null | null,
+  max_hours?: string | null | null,
+  policy_reset_date?: string | null | null,
+  complete?: boolean | null,
+  version?: string | null | null,
+  is_active?: boolean | null,
+  employees?: {
+    uuid?: string | null,
+    balance?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

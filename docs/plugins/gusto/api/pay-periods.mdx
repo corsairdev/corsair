@@ -1,0 +1,100 @@
+---
+title: "Gusto API: Pay Periods"
+sidebarTitle: "Pay Periods"
+description: "Gusto API reference for Pay Periods: 2 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`payPeriods.list`
+
+Pay periods are the foundation of payroll. Compensation, time & attendance, taxes, and expense reports all rely on when they happened. To begin submitting information for a given payroll, we need to agree on the time period. By default, this endpoint returns pay periods starting from 6 months ago to the date today. Use the `start_date` and `end_date` parameters to change the scope of the response. End dates can be up to 3 months in the future and there is no limit on start dates. Starting in version 2023-04-01, the `eligible_employees` attribute was removed from the response. Gusto scope: payrolls:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.payPeriods.list({ company_id: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The UUID of the company |
+| `start_date` | `string` | No | Start date (YYYY-MM-DD) for the pay periods range. Defaults to 6 months ago. |
+| `end_date` | `string` | No | End date (YYYY-MM-DD) for the pay periods range. Cannot be more than 3 months in the future. Defaults to today. |
+| `payroll_types` | `regular \| transition \| regular,transition` | No | Comma-separated list of payroll types to include (regular, transition). Defaults to regular only. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null,
+  pay_schedule_uuid?: string | null,
+  payroll?: {
+    payroll_uuid?: string | null,
+    check_date?: string | null,
+    processed?: boolean | null,
+    payroll_deadline?: string | null,
+    payroll_type?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listUnprocessedTermination
+
+`payPeriods.listUnprocessedTermination`
+
+When a payroll admin terminates an employee and selects "Dismissal Payroll" as the employee's final payroll, their last pay period will appear on the list. This endpoint returns the unprocessed pay periods for past and future terminated employees in a given company. Gusto scope: payrolls:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.payPeriods.listUnprocessedTermination({ company_id: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The UUID of the company |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  start_date?: string | null,
+  end_date?: string | null,
+  check_date?: string | null,
+  debit_date?: string | null,
+  employee_name?: string | null,
+  employee_uuid?: string | null,
+  pay_schedule_uuid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,376 @@
+---
+title: "Gusto API: Employee Benefits"
+sidebarTitle: "Employee Benefits"
+description: "Gusto API reference for Employee Benefits: 5 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`employeeBenefits.create`
+
+Employee benefits represent an employee enrolled in a particular company benefit. It includes information specific to that employee's enrollment. When the application has the `employee_benefits:write:benefit_type_limited` data scope, the application can only create employee benefits for benefit types that are permitted for the application. Gusto scope: employee_benefits:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.employeeBenefits.create({ employee_id: '9779767c-6044-48e0-bf68-aeb370b9a2e7', company_benefit_uuid: 'f68abb42-431e-4392-bc3f-2795627e00f3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+| `company_benefit_uuid` | `string` | Yes | The UUID of the company benefit. |
+| `active` | `boolean` | No | Whether the employee benefit is active. |
+| `employee_deduction` | `string` | No | The amount to be deducted, per pay period, from the employee's pay. |
+| `deduct_as_percentage` | `boolean` | No | Whether the employee deduction amount should be treated as a percentage to be deducted from each payroll. |
+| `employee_deduction_annual_maximum` | `string \| null` | No | The maximum employee deduction amount per year. A null value signifies no limit. |
+| `contribution` | `object` | No | An object representing the company contribution type and value. |
+| `elective` | `boolean` | No | Whether the company contribution is elective (aka "matching"). For `tiered`, `elective_amount`, and `elective_percentage` contribution types this is ignored and assumed to be `true`. |
+| `company_contribution_annual_maximum` | `string \| null` | No | The maximum company contribution amount per year. A null value signifies no limit. |
+| `limit_option` | `Family \| Individual \| Joint Filing or Single \| Married and Filing Separately \| null` | No | Some benefits require additional information to determine their limit. `Family` or `Individual`: Applicable to HSA benefit. `Joint Filing or Single` or `Married and Filing Separately`: Applicable to Dependent Care FSA benefit. |
+| `catch_up` | `boolean` | No | Whether the employee should use a benefit's "catch up" rate. Only Roth 401k and 401k benefits use this value for employees over 50. |
+| `coverage_amount` | `string \| null` | No | The amount that the employee is insured for. Note: company contribution cannot be present if coverage amount is set. |
+| `coverage_salary_multiplier` | `string` | No | The coverage amount as a multiple of the employee's salary. Only applicable for Group Term Life benefits. Note: cannot be set if coverage amount is also set. |
+| `deduction_reduces_taxable_income` | `unset \| reduces_taxable_income \| does_not_reduce_taxable_income \| null` | No | Whether the employee deduction reduces taxable income or not. Only valid for Group Term Life benefits. Note: when the value is not "unset", coverage amount and coverage salary multiplier are ignored. |
+| `company_contribution` | `string` | No | The amount to be paid, per pay period, by the company. |
+| `contribute_as_percentage` | `boolean` | No | Whether the company contribution amount should be treated as a percentage to be deducted from each payroll. |
+| `effective_date` | `string` | No | The date the employee benefit will start. If not provided, the benefit will be effective from 1970-01-01 (unix epoch). |
+| `expiration_date` | `string \| null` | No | The date the employee benefit will expire. A null value indicates the benefit will not expire. |
+
+<AccordionGroup>
+<Accordion title="contribution full type">
+
+```text
+{
+  type?: tiered | percentage | amount,
+  value?: string | {
+    rate?: string,
+    threshold?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `active` | `boolean \| null` | No | Whether the employee benefit is active. |
+| `employee_deduction` | `string \| null` | No | The amount to be deducted, per pay period, from the employee's pay. |
+| `deduct_as_percentage` | `boolean \| null` | No | Whether the employee deduction amount should be treated as a percentage to be deducted from each payroll. |
+| `employee_deduction_annual_maximum` | `string \| null \| null` | No | The maximum employee deduction amount per year. A null value signifies no limit. |
+| `contribution` | `object \| null` | No | An object representing the type and value of the company contribution. |
+| `elective` | `boolean \| null` | No | Whether the company contribution is elective (aka matching). For "tiered" contribution types, this is always true. |
+| `company_contribution_annual_maximum` | `string \| null \| null` | No | The maximum company contribution amount per year. A null value signifies no limit. |
+| `limit_option` | `string \| null \| null` | No | Some benefits require additional information to determine their limit. `Family` and `Individual` are applicable to HSA benefit. `Joint Filing or Single` and `Married and Filing Separately` are applicable to Dependent Care FSA benefit. |
+| `catch_up` | `boolean \| null \| null` | No | Whether the employee should use a benefit's "catch up" rate. Only Roth 401k and 401k benefits use this value for employees over 50. |
+| `retirement_loan_identifier` | `string \| null \| null` | No | Identifier for a 401(k) loan assigned by the 401(k) provider |
+| `coverage_amount` | `string \| null \| null` | No | The amount that the employee is insured for. Note: company contribution cannot be present if coverage amount is set. |
+| `deduction_reduces_taxable_income` | `string \| null \| null` | No | Whether the employee deduction reduces taxable income or not. Only valid for Group Term Life benefits. Note: when the value is not "unset", coverage amount and coverage salary multiplier are ignored. |
+| `coverage_salary_multiplier` | `string \| null \| null` | No | The coverage amount as a multiple of the employee's salary. Only applicable for Group Term Life benefits. Note: cannot be set if coverage amount is also set. |
+| `company_contribution` | `string \| null` | No | The amount to be paid, per pay period, by the company. This field will not appear for tiered contribution types. |
+| `contribute_as_percentage` | `boolean \| null` | No | Whether the company_contribution value should be treated as a percentage to be added to each payroll. This field will not appear for tiered contribution types. |
+| `effective_date` | `string \| null` | No | The date the employee benefit will start. |
+| `expiration_date` | `string \| null \| null` | No | The date the employee benefit will expire. A null value indicates the benefit will not expire. |
+| `employee_uuid` | `string \| null` | No | The UUID of the employee to which the benefit belongs. |
+| `company_benefit_uuid` | `string \| null` | No | The UUID of the company benefit. |
+| `uuid` | `string \| null` | No | The UUID of the employee benefit. |
+
+<AccordionGroup>
+<Accordion title="contribution full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | {
+    tiers?: {
+      rate?: string | null,
+      threshold?: string | null,
+      threshold_delta?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`employeeBenefits.delete`
+
+Employee benefits represent an employee enrolled in a particular company benefit. It includes information specific to that employee's enrollment. When the application has the `employee_benefits:write:benefit_type_limited` data scope, the application can only delete employee benefits for benefit types that are permitted for the application. Gusto scope: employee_benefits:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gusto.api.employeeBenefits.delete({ employee_benefit_id: 'd2bbd5a8-4a1b-4c3f-9e6d-7f8a9b0c1d2e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_benefit_id` | `string` | Yes | The UUID of the employee benefit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gusto accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`employeeBenefits.get`
+
+Employee benefits represent an employee enrolled in a particular company benefit. It includes information specific to that employee’s enrollment. Benefits containing PHI are only visible to applications with the `employee_benefits:read:phi` scope. Gusto scope: employee_benefits:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.employeeBenefits.get({ employee_benefit_id: 'd2bbd5a8-4a1b-4c3f-9e6d-7f8a9b0c1d2e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_benefit_id` | `string` | Yes | The UUID of the employee benefit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `active` | `boolean \| null` | No | Whether the employee benefit is active. |
+| `employee_deduction` | `string \| null` | No | The amount to be deducted, per pay period, from the employee's pay. |
+| `deduct_as_percentage` | `boolean \| null` | No | Whether the employee deduction amount should be treated as a percentage to be deducted from each payroll. |
+| `employee_deduction_annual_maximum` | `string \| null \| null` | No | The maximum employee deduction amount per year. A null value signifies no limit. |
+| `contribution` | `object \| null` | No | An object representing the type and value of the company contribution. |
+| `elective` | `boolean \| null` | No | Whether the company contribution is elective (aka matching). For "tiered" contribution types, this is always true. |
+| `company_contribution_annual_maximum` | `string \| null \| null` | No | The maximum company contribution amount per year. A null value signifies no limit. |
+| `limit_option` | `string \| null \| null` | No | Some benefits require additional information to determine their limit. `Family` and `Individual` are applicable to HSA benefit. `Joint Filing or Single` and `Married and Filing Separately` are applicable to Dependent Care FSA benefit. |
+| `catch_up` | `boolean \| null \| null` | No | Whether the employee should use a benefit's "catch up" rate. Only Roth 401k and 401k benefits use this value for employees over 50. |
+| `retirement_loan_identifier` | `string \| null \| null` | No | Identifier for a 401(k) loan assigned by the 401(k) provider |
+| `coverage_amount` | `string \| null \| null` | No | The amount that the employee is insured for. Note: company contribution cannot be present if coverage amount is set. |
+| `deduction_reduces_taxable_income` | `string \| null \| null` | No | Whether the employee deduction reduces taxable income or not. Only valid for Group Term Life benefits. Note: when the value is not "unset", coverage amount and coverage salary multiplier are ignored. |
+| `coverage_salary_multiplier` | `string \| null \| null` | No | The coverage amount as a multiple of the employee's salary. Only applicable for Group Term Life benefits. Note: cannot be set if coverage amount is also set. |
+| `company_contribution` | `string \| null` | No | The amount to be paid, per pay period, by the company. This field will not appear for tiered contribution types. |
+| `contribute_as_percentage` | `boolean \| null` | No | Whether the company_contribution value should be treated as a percentage to be added to each payroll. This field will not appear for tiered contribution types. |
+| `effective_date` | `string \| null` | No | The date the employee benefit will start. |
+| `expiration_date` | `string \| null \| null` | No | The date the employee benefit will expire. A null value indicates the benefit will not expire. |
+| `employee_uuid` | `string \| null` | No | The UUID of the employee to which the benefit belongs. |
+| `company_benefit_uuid` | `string \| null` | No | The UUID of the company benefit. |
+| `uuid` | `string \| null` | No | The UUID of the employee benefit. |
+
+<AccordionGroup>
+<Accordion title="contribution full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | {
+    tiers?: {
+      rate?: string | null,
+      threshold?: string | null,
+      threshold_delta?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`employeeBenefits.list`
+
+Employee benefits represent an employee enrolled in a particular company benefit. It includes information specific to that employee’s enrollment. Returns an array of all employee benefits for this employee Benefits containing PHI are only visible to applications with the `employee_benefits:read:phi` scope. Gusto scope: employee_benefits:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.employeeBenefits.list({ employee_id: '9779767c-6044-48e0-bf68-aeb370b9a2e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+| `page` | `number` | No | The page that is requested. When unspecified, will load all objects unless endpoint forces pagination. |
+| `per` | `number` | No | Number of objects per page. For majority of endpoints will default to 25 |
+| `include` | `all_benefits` | No | Available options: - all_benefits: Include all effective dated benefits for each employee instead of only the current benefits. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  version?: string | null,
+  active?: boolean | null,
+  employee_deduction?: string | null,
+  deduct_as_percentage?: boolean | null,
+  employee_deduction_annual_maximum?: string | null | null,
+  contribution?: {
+    type?: string | null,
+    value?: string | {
+      tiers?: {
+        rate?: string | null,
+        threshold?: string | null,
+        threshold_delta?: string | null
+      }[] | null
+    } | null
+  } | null,
+  elective?: boolean | null,
+  company_contribution_annual_maximum?: string | null | null,
+  limit_option?: string | null | null,
+  catch_up?: boolean | null | null,
+  retirement_loan_identifier?: string | null | null,
+  coverage_amount?: string | null | null,
+  deduction_reduces_taxable_income?: string | null | null,
+  coverage_salary_multiplier?: string | null | null,
+  company_contribution?: string | null,
+  contribute_as_percentage?: boolean | null,
+  effective_date?: string | null,
+  expiration_date?: string | null | null,
+  employee_uuid?: string | null,
+  company_benefit_uuid?: string | null,
+  uuid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`employeeBenefits.update`
+
+Employee benefits represent an employee enrolled in a particular company benefit. It includes information specific to that employee's enrollment. When the application has the `employee_benefits:write:benefit_type_limited` data scope, the application can only update employee benefits for benefit types that are permitted for the application. Gusto scope: employee_benefits:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.employeeBenefits.update({ employee_benefit_id: 'd2bbd5a8-4a1b-4c3f-9e6d-7f8a9b0c1d2e', version: 'db0edd04aaac4506f7edab03ac855d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_benefit_id` | `string` | Yes | The UUID of the employee benefit. |
+| `version` | `string` | Yes | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/versioning#object-layer) for information on how to use this field. |
+| `active` | `boolean` | No | Whether the employee benefit is active. |
+| `employee_deduction` | `string` | No | The amount to be deducted, per pay period, from the employee's pay. |
+| `deduct_as_percentage` | `boolean` | No | Whether the employee deduction amount should be treated as a percentage to be deducted from each payroll. |
+| `employee_deduction_annual_maximum` | `string \| null` | No | The maximum employee deduction amount per year. A null value signifies no limit. |
+| `effective_date` | `string` | No | The date the employee benefit will start. |
+| `expiration_date` | `string \| null` | No | The date the employee benefit will expire. A null value indicates the benefit will not expire. |
+| `contribution` | `object` | No | An object representing the type and value of the company contribution. |
+| `elective` | `boolean` | No | Whether the company contribution is elective (aka "matching"). For `tiered`, `elective_amount`, and `elective_percentage` contribution types this is ignored and assumed to be `true`. |
+| `company_contribution_annual_maximum` | `string \| null` | No | The maximum company contribution amount per year. A null value signifies no limit. |
+| `limit_option` | `Family \| Individual \| Joint Filing or Single \| Married and Filing Separately \| null` | No | Some benefits require additional information to determine their limit. `Family` or `Individual`: Applicable to HSA benefit. `Joint Filing or Single` or `Married and Filing Separately`: Applicable to Dependent Care FSA benefit. |
+| `catch_up` | `boolean` | No | Whether the employee should use a benefit's "catch up" rate. Only Roth 401k and 401k benefits use this value for employees over 50. |
+| `coverage_amount` | `string \| null` | No | The amount that the employee is insured for. Note: company contribution cannot be present if coverage amount is set. |
+| `deduction_reduces_taxable_income` | `unset \| reduces_taxable_income \| does_not_reduce_taxable_income \| null` | No | Whether the employee deduction reduces taxable income or not. Only valid for Group Term Life benefits. Note: when the value is not "unset", coverage amount and coverage salary multiplier are ignored. |
+| `coverage_salary_multiplier` | `string` | No | The coverage amount as a multiple of the employee's salary. Only applicable for Group Term Life benefits. Note: cannot be set if coverage amount is also set. |
+| `company_contribution` | `string` | No | The amount to be paid, per pay period, by the company. |
+| `contribute_as_percentage` | `boolean` | No | Whether the company contribution amount should be treated as a percentage to be deducted from each payroll. |
+
+<AccordionGroup>
+<Accordion title="contribution full type">
+
+```text
+{
+  type?: amount | percentage | tiered,
+  value?: string | {
+    rate?: string,
+    threshold?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `active` | `boolean \| null` | No | Whether the employee benefit is active. |
+| `employee_deduction` | `string \| null` | No | The amount to be deducted, per pay period, from the employee's pay. |
+| `deduct_as_percentage` | `boolean \| null` | No | Whether the employee deduction amount should be treated as a percentage to be deducted from each payroll. |
+| `employee_deduction_annual_maximum` | `string \| null \| null` | No | The maximum employee deduction amount per year. A null value signifies no limit. |
+| `contribution` | `object \| null` | No | An object representing the type and value of the company contribution. |
+| `elective` | `boolean \| null` | No | Whether the company contribution is elective (aka matching). For "tiered" contribution types, this is always true. |
+| `company_contribution_annual_maximum` | `string \| null \| null` | No | The maximum company contribution amount per year. A null value signifies no limit. |
+| `limit_option` | `string \| null \| null` | No | Some benefits require additional information to determine their limit. `Family` and `Individual` are applicable to HSA benefit. `Joint Filing or Single` and `Married and Filing Separately` are applicable to Dependent Care FSA benefit. |
+| `catch_up` | `boolean \| null \| null` | No | Whether the employee should use a benefit's "catch up" rate. Only Roth 401k and 401k benefits use this value for employees over 50. |
+| `retirement_loan_identifier` | `string \| null \| null` | No | Identifier for a 401(k) loan assigned by the 401(k) provider |
+| `coverage_amount` | `string \| null \| null` | No | The amount that the employee is insured for. Note: company contribution cannot be present if coverage amount is set. |
+| `deduction_reduces_taxable_income` | `string \| null \| null` | No | Whether the employee deduction reduces taxable income or not. Only valid for Group Term Life benefits. Note: when the value is not "unset", coverage amount and coverage salary multiplier are ignored. |
+| `coverage_salary_multiplier` | `string \| null \| null` | No | The coverage amount as a multiple of the employee's salary. Only applicable for Group Term Life benefits. Note: cannot be set if coverage amount is also set. |
+| `company_contribution` | `string \| null` | No | The amount to be paid, per pay period, by the company. This field will not appear for tiered contribution types. |
+| `contribute_as_percentage` | `boolean \| null` | No | Whether the company_contribution value should be treated as a percentage to be added to each payroll. This field will not appear for tiered contribution types. |
+| `effective_date` | `string \| null` | No | The date the employee benefit will start. |
+| `expiration_date` | `string \| null \| null` | No | The date the employee benefit will expire. A null value indicates the benefit will not expire. |
+| `employee_uuid` | `string \| null` | No | The UUID of the employee to which the benefit belongs. |
+| `company_benefit_uuid` | `string \| null` | No | The UUID of the company benefit. |
+| `uuid` | `string \| null` | No | The UUID of the employee benefit. |
+
+<AccordionGroup>
+<Accordion title="contribution full type">
+
+```text
+{
+  type?: string | null,
+  value?: string | {
+    tiers?: {
+      rate?: string | null,
+      threshold?: string | null,
+      threshold_delta?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

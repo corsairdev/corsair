@@ -1,0 +1,145 @@
+---
+title: "Gusto plugin"
+sidebarTitle: "Overview"
+description: "Read and manage Gusto companies, employees, contractors, payrolls, benefits, garnishments, time off and time sheets through the App Integrations API (124 operations)."
+---
+
+Use **Gusto** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Gusto's API is for approved partner apps: create an app in the [Gusto Developer Portal](https://dev.gusto.com), build against the demo environment (`api.gusto-demo.com`), and ask Gusto for production access (a pre-approval form, then QA). Gusto assigns the app's scopes during that review; the sign-in link does not ask for scopes. Connect a company with OAuth 2 (`oauth_2`): store the app's `client_id` and `client_secret` on the integration, and each tenant signs in with a Gusto admin of the company it connects. Access tokens last 2 hours and each refresh token works once; core refreshes them.
+
+Set `environment: 'demo'` for an app built in the demo environment. The option covers the default tenant only; for other tenants store `environment` (`demo` or `production`) on the integration next to the client id. Every request is pinned to API version `2026-12-01` with the `X-Gusto-API-Version` header.
+
+Most operations take the company as `company_id` or `company_uuid`: `tokenInfo.get` returns it as `resource.uuid`. Lists that page take `page` and `per` (25 a page unless set); read the next page until one comes back short. Payroll, pay rate, garnishment, reimbursement, benefit deduction, termination and rehire changes need approval. `companies.get` drops the company's full EIN from its answer.
+
+Webhooks: Gusto signs each event with HMAC-SHA256 of the body, keyed by the subscription's `verification_token`, in `X-Gusto-Signature`. One subscription serves the whole app, so store the token on the integration as `webhook_secret` (or pass `webhookSecret` for the default tenant). Events route to the tenant whose company is the event's `resource_uuid`.
+
+**What you get:**
+
+- 124 typed API operations
+- 19 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/gusto better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/gusto better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/gusto better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/gusto better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { gusto } from '@corsair-dev/gusto';
+
+export const corsair = createCorsair({
+	plugins: [
+		gusto(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Gusto OAuth app.
+
+```ts
+gusto()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'gusto',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List a company's employees**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.gusto.api.employees.list({ company_id: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2', page: 1, per: 25 });
+```
+
+
+**Create a department**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.gusto.api.departments.create({ company_uuid: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2', title: 'Stage Hands' });
+```
+
+
+See the full list on the [API](/plugins/gusto/api) page.
+
+## Webhooks
+
+This plugin registers **19** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/gusto/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/gusto/api">
+    Every `gusto.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/gusto/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

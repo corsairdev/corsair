@@ -1,0 +1,200 @@
+---
+title: "Gusto API: Terminations"
+sidebarTitle: "Terminations"
+description: "Gusto API reference for Terminations: 5 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`terminations.create`
+
+Create a termination for an employee. The only things required are an effective date (their last day of work) and whether they should receive their wages in a one-off termination payroll or with the rest of the company. Note that some states require employees to receive their final wages within 24 hours (unless they consent otherwise,) in which case running a one-off payroll may be the only option. Gusto scope: employments:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.terminations.create({ employee_id: '9779767c-6044-48e0-bf68-aeb370b9a2e7', effective_date: '2020-06-30', run_termination_payroll: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+| `effective_date` | `string` | Yes | The employee's last day of work. |
+| `run_termination_payroll` | `boolean` | No | If true, the employee should receive their final wages via an off-cycle payroll. If false, they should receive their final wages on their current pay schedule. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the termination object. |
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `employee_uuid` | `string \| null` | No | The UUID of the employee to which this termination is attached. |
+| `active` | `boolean \| null` | No | Whether the employee's termination has gone into effect. |
+| `cancelable` | `boolean \| null` | No | Whether the employee's termination is cancelable. Cancelable is true if `run_termination_payroll` is false and `effective_date` is in the future. |
+| `effective_date` | `string \| null` | No | The employee's last day of work. |
+| `run_termination_payroll` | `boolean \| null` | No | If true, the employee should receive their final wages via an off-cycle payroll. If false, they should receive their final wages on their current pay schedule. |
+
+
+
+---
+
+## delete
+
+`terminations.delete`
+
+Delete an employee termination. Gusto scope: employments:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.terminations.delete({ employee_id: '9779767c-6044-48e0-bf68-aeb370b9a2e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gusto accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`terminations.get`
+
+Terminations are created whenever an employee is scheduled to leave the company. The only things required are an effective date (their last day of work) and whether they should receive their wages in a one-off termination payroll or with the rest of the company. Note that some states require employees to receive their final wages within 24 hours (unless they consent otherwise,) in which case running a one-off payroll may be the only option. Gusto scope: employments:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.terminations.get({ employee_id: '9779767c-6044-48e0-bf68-aeb370b9a2e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the termination object. |
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `employee_uuid` | `string \| null` | No | The UUID of the employee to which this termination is attached. |
+| `active` | `boolean \| null` | No | Whether the employee's termination has gone into effect. |
+| `cancelable` | `boolean \| null` | No | Whether the employee's termination is cancelable. Cancelable is true if `run_termination_payroll` is false and `effective_date` is in the future. |
+| `effective_date` | `string \| null` | No | The employee's last day of work. |
+| `run_termination_payroll` | `boolean \| null` | No | If true, the employee should receive their final wages via an off-cycle payroll. If false, they should receive their final wages on their current pay schedule. |
+
+
+
+---
+
+## list
+
+`terminations.list`
+
+Terminations are created whenever an employee is scheduled to leave the company. The only things required are an effective date (their last day of work) and whether they should receive their wages in a one-off termination payroll or with the rest of the company. Note that some states require employees to receive their final wages within 24 hours (unless they consent otherwise,) in which case running a one-off payroll may be the only option. Gusto scope: employments:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.terminations.list({ employee_id: '9779767c-6044-48e0-bf68-aeb370b9a2e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null,
+  version?: string | null,
+  employee_uuid?: string | null,
+  active?: boolean | null,
+  cancelable?: boolean | null,
+  effective_date?: string | null,
+  run_termination_payroll?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`terminations.update`
+
+Terminations are created whenever an employee is scheduled to leave the company. The only things required are an effective date (their last day of work) and whether they should receive their wages in a one-off termination payroll or with the rest of the company. Note that some states require employees to receive their final wages within 24 hours (unless they consent otherwise,) in which case running a one-off payroll may be the only option. Gusto scope: employments:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.terminations.update({
+	employee_id: '9779767c-6044-48e0-bf68-aeb370b9a2e7',
+	version: 'd487dd0b55dfcacdd920ccbdaeafa351',
+	effective_date: '2020-06-30',
+	run_termination_payroll: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+| `version` | `string` | Yes | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `effective_date` | `string` | Yes | The employee's last day of work. |
+| `run_termination_payroll` | `boolean` | No | If true, the employee should receive their final wages via an off-cycle payroll. If false, they should receive their final wages on their current pay schedule. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the termination object. |
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `employee_uuid` | `string \| null` | No | The UUID of the employee to which this termination is attached. |
+| `active` | `boolean \| null` | No | Whether the employee's termination has gone into effect. |
+| `cancelable` | `boolean \| null` | No | Whether the employee's termination is cancelable. Cancelable is true if `run_termination_payroll` is false and `effective_date` is in the future. |
+| `effective_date` | `string \| null` | No | The employee's last day of work. |
+| `run_termination_payroll` | `boolean \| null` | No | If true, the employee should receive their final wages via an off-cycle payroll. If false, they should receive their final wages on their current pay schedule. |
+
+
+
+---
+

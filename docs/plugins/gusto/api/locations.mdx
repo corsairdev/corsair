@@ -1,0 +1,313 @@
+---
+title: "Gusto API: Locations"
+sidebarTitle: "Locations"
+description: "Gusto API reference for Locations: 5 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`locations.create`
+
+Create a company location, which represents any address associated with a company: mailing addresses, filing addresses, or work locations. A single address may serve multiple, or all, purposes. Since all company locations are subsets of locations, use the Locations endpoints to get or update an individual record. Gusto scope: companies:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.gusto.api.locations.create({
+	company_id: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2',
+	phone_number: '8009360383',
+	street_1: '300 3rd Street',
+	city: 'San Francisco',
+	state: 'CA',
+	zip: '94107',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The UUID of the company |
+| `street_1` | `string` | Yes | Street address line 1. |
+| `street_2` | `string \| null` | No | Street address line 2. |
+| `city` | `string` | Yes | City. |
+| `state` | `string` | Yes | State code (e.g. CA). Must be a valid two-letter state code. |
+| `zip` | `string` | Yes | ZIP code. Must be a valid US zip (e.g. 12345 or 12345-6789). |
+| `country` | `string` | No | Country code. Defaults to USA. |
+| `phone_number` | `string` | Yes | Phone number. Must be 10 digits. |
+| `mailing_address` | `boolean` | No | Specify if this location is the company's mailing address. |
+| `filing_address` | `boolean` | No | Specify if this location is the company's filing address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the location object. |
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `company_uuid` | `string \| null` | No | The UUID for the company to which the location belongs. Only included if the location belongs to a company. |
+| `phone_number` | `string \| null` | No | The phone number for the location. Required for company locations. Optional for employee locations. |
+| `street_1` | `string \| null` | No | — |
+| `street_2` | `string \| null \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `mailing_address` | `boolean \| null` | No | Specifies if the location is the company's mailing address. Only included if the location belongs to a company. |
+| `filing_address` | `boolean \| null` | No | Specifies if the location is the company's filing address. Only included if the location belongs to a company. |
+| `created_at` | `string \| null` | No | Datetime for when location is created |
+| `updated_at` | `string \| null` | No | Datetime for when location is updated |
+| `active` | `boolean \| null` | No | The status of the location. Inactive locations have been deleted, but may still have historical data associated with them. |
+| `inactive` | `boolean \| null` | No | The status of the location. Inactive locations have been deleted, but may still have historical data associated with them. |
+| `warnings` | `object[] \| null` | No | An array of warning objects that provide additional information about the address. Warnings do not prevent the address from being saved. |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  error_key?: string | null,
+  category?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`locations.get`
+
+Get a location. Gusto scope: companies:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.locations.get({ location_id: '6b1351a2-de35-4499-b948-43abab274634' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | The UUID of the location |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the location object. |
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `company_uuid` | `string \| null` | No | The UUID for the company to which the location belongs. Only included if the location belongs to a company. |
+| `phone_number` | `string \| null` | No | The phone number for the location. Required for company locations. Optional for employee locations. |
+| `street_1` | `string \| null` | No | — |
+| `street_2` | `string \| null \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `mailing_address` | `boolean \| null` | No | Specifies if the location is the company's mailing address. Only included if the location belongs to a company. |
+| `filing_address` | `boolean \| null` | No | Specifies if the location is the company's filing address. Only included if the location belongs to a company. |
+| `created_at` | `string \| null` | No | Datetime for when location is created |
+| `updated_at` | `string \| null` | No | Datetime for when location is updated |
+| `active` | `boolean \| null` | No | The status of the location. Inactive locations have been deleted, but may still have historical data associated with them. |
+| `inactive` | `boolean \| null` | No | The status of the location. Inactive locations have been deleted, but may still have historical data associated with them. |
+| `warnings` | `object[] \| null` | No | An array of warning objects that provide additional information about the address. Warnings do not prevent the address from being saved. |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  error_key?: string | null,
+  category?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`locations.list`
+
+Retrieves all company locations (addresses) associated with a company: mailing addresses, filing addresses, or work locations. A single address may serve multiple, or all, purposes. Since all company locations are subsets of locations, use the Locations endpoints to get or update an individual record. Gusto scope: companies:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.locations.list({ company_id: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The UUID of the company |
+| `page` | `number` | No | The page that is requested. When unspecified, will load all objects unless endpoint forces pagination. |
+| `per` | `number` | No | Number of objects per page. For majority of endpoints will default to 25 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null,
+  version?: string | null,
+  company_uuid?: string | null,
+  phone_number?: string | null,
+  street_1?: string | null,
+  street_2?: string | null | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  mailing_address?: boolean | null,
+  filing_address?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  active?: boolean | null,
+  inactive?: boolean | null,
+  warnings?: {
+    error_key?: string | null,
+    category?: string | null,
+    message?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMinimumWages
+
+`locations.listMinimumWages`
+
+Get minimum wages for a location. Gusto scope: companies:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.locations.listMinimumWages({ location_uuid: '6b1351a2-de35-4499-b948-43abab274634' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_uuid` | `string` | Yes | The UUID of the location |
+| `effective_date` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null,
+  wage?: string | null,
+  wage_type?: string | null,
+  effective_date?: string | null,
+  authority?: string | null,
+  notes?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`locations.update`
+
+Update a location. Gusto scope: companies:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.gusto.api.locations.update({ location_id: '6b1351a2-de35-4499-b948-43abab274634', version: 'db0edd04aaac4506f7edab03ac855d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | The UUID of the location |
+| `version` | `string` | Yes | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `phone_number` | `string` | No | — |
+| `street_1` | `string` | No | — |
+| `street_2` | `string \| null` | No | — |
+| `city` | `string` | No | — |
+| `state` | `string` | No | — |
+| `zip` | `string` | No | — |
+| `country` | `string` | No | — |
+| `mailing_address` | `boolean` | No | For a company location, specify if this location is the company's mailing address. A company has a single mailing address, so this designation will override any previous selection. |
+| `filing_address` | `boolean` | No | For a company location, specify if this location is the company's filing address. A company has a single filing address, so this designation will override any previous selection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the location object. |
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `company_uuid` | `string \| null` | No | The UUID for the company to which the location belongs. Only included if the location belongs to a company. |
+| `phone_number` | `string \| null` | No | The phone number for the location. Required for company locations. Optional for employee locations. |
+| `street_1` | `string \| null` | No | — |
+| `street_2` | `string \| null \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `mailing_address` | `boolean \| null` | No | Specifies if the location is the company's mailing address. Only included if the location belongs to a company. |
+| `filing_address` | `boolean \| null` | No | Specifies if the location is the company's filing address. Only included if the location belongs to a company. |
+| `created_at` | `string \| null` | No | Datetime for when location is created |
+| `updated_at` | `string \| null` | No | Datetime for when location is updated |
+| `active` | `boolean \| null` | No | The status of the location. Inactive locations have been deleted, but may still have historical data associated with them. |
+| `inactive` | `boolean \| null` | No | The status of the location. Inactive locations have been deleted, but may still have historical data associated with them. |
+| `warnings` | `object[] \| null` | No | An array of warning objects that provide additional information about the address. Warnings do not prevent the address from being saved. |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  error_key?: string | null,
+  category?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

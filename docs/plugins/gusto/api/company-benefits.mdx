@@ -1,0 +1,601 @@
+---
+title: "Gusto API: Company Benefits"
+sidebarTitle: "Company Benefits"
+description: "Gusto API reference for Company Benefits: 10 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`companyBenefits.create`
+
+Company benefits represent the benefits that a company is offering to employees. This ties together a particular supported benefit with the company-specific information for the offering of that benefit. Note that company benefits can be deactivated only when no employees are enrolled. When the application has the `company_benefits:write:benefit_type_limited` data scope, the application can only create company benefits for benefit types that are permitted for the application. Gusto scope: company_benefits:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.gusto.api.companyBenefits.create({ company_id: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2', description: 'Quarterly performance bonus' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The UUID of the company |
+| `benefit_type` | `number` | No | The ID of the benefit to which the company benefit belongs. |
+| `active` | `boolean` | No | Whether this benefit is active for employee participation. |
+| `description` | `string` | Yes | The description of the company benefit.For example, a company may offer multiple benefits with an ID of 1 (for Medical Insurance). The description would show something more specific like "Kaiser Permanente" or "Blue Cross/ Blue Shield". |
+| `responsible_for_employer_taxes` | `boolean` | No | Whether the employer is subject to pay employer taxes when an employee is on leave. Only applicable to third party sick pay benefits. |
+| `responsible_for_employee_w2` | `boolean` | No | Whether the employer is subject to file W-2 forms for an employee on leave. Only applicable to third party sick pay benefits. |
+| `catch_up_type` | `elective \| deemed \| null` | No | The type of catch-up contribution for this benefit, as required by Section 603 of the SECURE 2.0 Act. Only applicable to pre-tax 401(k) and 403(b) benefits. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `enrollment_count` | `number \| null` | No | The number of employees enrolled in the benefit, only returned when enrollment_count query param is set to true. |
+| `company_uuid` | `string \| null` | No | The UUID of the company. |
+| `uuid` | `string \| null` | No | The UUID of the company benefit. |
+| `benefit_type` | `number \| null` | No | The type of the benefit to which the company benefit belongs. |
+| `active` | `boolean \| null` | No | Whether this benefit is active for employee participation. Company benefits may only be deactivated if no employees are actively participating. |
+| `description` | `string \| null` | No | The description of the company benefit. For example, a company may offer multiple benefits with an ID of 1 (for Medical Insurance). The description would show something more specific like “Kaiser Permanente” or “Blue Cross/ Blue Shield”. |
+| `source` | `string \| null` | No | The source of the company benefit. This can be "internal", "external", or "partnered". Company benefits created via the API default to "external". Certain partners can create company benefits with a source of "partnered". |
+| `partner_name` | `string \| null \| null` | No | The partner name of the partner that created the company benefit. For example, "XYZ Corp". |
+| `deletable` | `boolean \| null` | No | Whether this company benefit can be deleted. Deletable will be set to true if the benefit has not been used in payroll, has no employee benefits associated, and the benefit is not owned by Gusto or a Partner |
+| `supports_percentage_amounts` | `boolean \| null` | No | Whether employee deductions and company contributions can be set as percentages of payroll for an individual employee. This is determined by the type of benefit and is not configurable by the company. |
+| `responsible_for_employer_taxes` | `boolean \| null` | No | Whether the employer is subject to pay employer taxes when an employee is on leave. Only applicable to third party sick pay benefits. |
+| `responsible_for_employee_w2` | `boolean \| null` | No | Whether the employer is subject to file W-2 forms for an employee on leave. Only applicable to third party sick pay benefits. |
+| `catch_up_type` | `string \| null \| null` | No | The type of catch-up contribution for this benefit, as required by Section 603 of the SECURE 2.0 Act. Only applicable to pre-tax 401(k) and 403(b) benefits. |
+
+
+
+---
+
+## delete
+
+`companyBenefits.delete`
+
+The following must be true in order to delete a company benefit - There are no employee benefits associated with the company benefit - There are no payroll items associated with the company benefit - The benefit is not managed by a Partner or by Gusto (type must be 'External') When the application has the `company_benefits:write:benefit_type_limited` data scope, the application can only delete company benefits for benefit types that are permitted for the application. Gusto scope: company_benefits:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gusto.api.companyBenefits.delete({ company_benefit_id: 'f68abb42-431e-4392-bc3f-2795627e00f3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_benefit_id` | `string` | Yes | The UUID of the company benefit |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gusto accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`companyBenefits.get`
+
+Company benefits represent the benefits that a company is offering to employees. This ties together a particular supported benefit with the company-specific information for the offering of that benefit. Note that company benefits can be deactivated only when no employees are enrolled. When with_employee_benefits parameter with true value is passed, employee_benefits:read scope is required to return employee_benefits. Gusto scope: company_benefits:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.companyBenefits.get({ company_benefit_id: 'f68abb42-431e-4392-bc3f-2795627e00f3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_benefit_id` | `string` | Yes | The UUID of the company benefit |
+| `with_employee_benefits` | `boolean` | No | Whether to return employee benefits associated with the benefit |
+| `include` | `all_benefits` | No | Available options: - all_benefits: If with_employee_benefits=true, include all effective dated benefits for each employee instead of only the current benefits. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `company_uuid` | `string \| null` | No | The UUID of the company. |
+| `uuid` | `string \| null` | No | The UUID of the company benefit. |
+| `benefit_type` | `number \| null` | No | The type of the benefit to which the company benefit belongs (same as benefit_id). |
+| `active` | `boolean \| null` | No | Whether this benefit is active for employee participation. Company benefits may only be deactivated if no employees are actively participating. |
+| `description` | `string \| null` | No | The description of the company benefit. For example, a company may offer multiple benefits with an ID of 1 (for Medical Insurance). The description would show something more specific like “Kaiser Permanente” or “Blue Cross/ Blue Shield”. |
+| `source` | `string \| null` | No | The source of the company benefit. This can be "internal", "external", or "partnered". Company benefits created via the API default to "external". Certain partners can create company benefits with a source of "partnered". |
+| `partner_name` | `string \| null \| null` | No | The partner name of the partner that created the company benefit. For example, "XYZ Corp". |
+| `deletable` | `boolean \| null` | No | Whether this company benefit can be deleted. Deletable will be set to true if the benefit has not been used in payroll, has no employee benefits associated, and the benefit is not owned by Gusto or a Partner |
+| `supports_percentage_amounts` | `boolean \| null` | No | Whether employee deductions and company contributions can be set as percentages of payroll for an individual employee. This is determined by the type of benefit and is not configurable by the company. |
+| `responsible_for_employer_taxes` | `boolean \| null` | No | Whether the employer is subject to pay employer taxes when an employee is on leave. Only applicable to third party sick pay benefits. |
+| `responsible_for_employee_w2` | `boolean \| null` | No | Whether the employer is subject to file W-2 forms for an employee on leave. Only applicable to third party sick pay benefits. |
+| `catch_up_type` | `string \| null \| null` | No | The type of catch-up contribution for this benefit, as required by Section 603 of the SECURE 2.0 Act. Only applicable to pre-tax 401(k) and 403(b) benefits. |
+| `employee_benefits` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="employee_benefits full type">
+
+```text
+{
+  employee_uuid?: string | null,
+  company_benefit_uuid?: string | null,
+  active?: boolean | null,
+  deduct_as_percentage?: boolean | null,
+  employee_deduction?: string | null,
+  company_contribution?: string | null,
+  effective_date?: string | null,
+  expiration_date?: string | null,
+  contribution?: {
+    type?: string | null,
+    value?: string | {
+      tiers?: {
+        rate?: string | null,
+        threshold?: string | null,
+        threshold_delta?: string | null
+      }[] | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContributionExclusions
+
+`companyBenefits.getContributionExclusions`
+
+Returns all contributions for a given company benefit and whether they are excluded or not. Currently this endpoint only works for 401-k and Roth 401-k benefit types. Gusto scope: company_benefits:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.companyBenefits.getContributionExclusions({ company_benefit_id: 'f68abb42-431e-4392-bc3f-2795627e00f3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_benefit_id` | `string` | Yes | The UUID of the company benefit |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contribution_uuid?: string | null,
+  contribution_type?: string | null,
+  excluded?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSummary
+
+`companyBenefits.getSummary`
+
+Returns summary benefit data for the requested company benefit id. Benefits containing PHI are only visible to applications with the `company_benefits:read:phi` scope. Gusto scope: company_benefits:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.companyBenefits.getSummary({ company_benefit_id: 'f68abb42-431e-4392-bc3f-2795627e00f3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_benefit_id` | `string` | Yes | The UUID of the company benefit |
+| `start_date` | `string` | No | The start date for which to retrieve company benefit summary |
+| `end_date` | `string` | No | The end date for which to retrieve company benefit summary. If left empty, defaults to today's date. |
+| `detailed` | `boolean` | No | Display employee payroll item summary |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string \| null` | No | The start date of benefit summary. |
+| `end_date` | `string \| null` | No | The end date of benefit summary. |
+| `description` | `string \| null` | No | Description of the benefit. |
+| `company_benefit_deduction` | `string \| null` | No | The aggregate of employee deduction for all employees given the period of time and the specific company benefit. |
+| `company_benefit_contribution` | `string \| null` | No | The aggregate of company contribution for all employees given the period of time and the specific company benefit. |
+| `employees` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  uuid?: string | null,
+  company_benefit_deduction?: string | null,
+  company_benefit_contribution?: string | null,
+  benefit_deduction?: string | null,
+  benefit_contribution?: string | null,
+  gross_pay?: string | null,
+  imputed_pay?: string | null,
+  payroll_benefits?: {
+    payroll_uuid?: string | null,
+    payroll_type?: string | null,
+    check_date?: string | null,
+    gross_pay?: string | null,
+    imputed_pay?: string | null,
+    company_benefit_deduction?: string | null,
+    company_benefit_contribution?: string | null,
+    pay_period?: {
+      start_date?: string | null | null,
+      end_date?: string | null | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`companyBenefits.list`
+
+Company benefits represent the benefits that a company is offering to employees. This ties together a particular supported benefit with the company-specific information for the offering of that benefit. Note that company benefits can be deactivated only when no employees are enrolled. Benefits containing PHI are only visible to applications with the `company_benefits:read:phi` scope. Gusto scope: company_benefits:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.companyBenefits.list({ company_id: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The UUID of the company |
+| `active` | `boolean` | No | Whether the benefit is currently active |
+| `enrollment_count` | `boolean` | No | Whether to return employee enrollment count |
+| `benefit_type` | `string` | No | Filter by benefit type. Comma-separated list of benefit type IDs, i.e. `?benefit_type=5,105` |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  version?: string | null,
+  enrollment_count?: number | null,
+  company_uuid?: string | null,
+  uuid?: string | null,
+  benefit_type?: number | null,
+  active?: boolean | null,
+  description?: string | null,
+  source?: string | null,
+  partner_name?: string | null | null,
+  deletable?: boolean | null,
+  supports_percentage_amounts?: boolean | null,
+  responsible_for_employer_taxes?: boolean | null,
+  responsible_for_employee_w2?: boolean | null,
+  catch_up_type?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEmployeeBenefits
+
+`companyBenefits.listEmployeeBenefits`
+
+Employee benefits represent an employee enrolled in a particular company benefit. It includes information specific to that employee's enrollment. Returns an array of all employee benefits enrolled for this company benefit. Benefits containing PHI are only visible to applications with the `employee_benefits:read:phi` scope. Gusto scope: employee_benefits:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.companyBenefits.listEmployeeBenefits({ company_benefit_id: 'f68abb42-431e-4392-bc3f-2795627e00f3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_benefit_id` | `string` | Yes | The UUID of the company benefit |
+| `page` | `number` | No | The page that is requested. When unspecified, will load all objects unless endpoint forces pagination. |
+| `per` | `number` | No | Number of objects per page. For majority of endpoints will default to 25 |
+| `include` | `all_benefits` | No | Available options: - all_benefits: Include all effective dated benefits for each employee instead of only the current benefits. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  version?: string | null,
+  active?: boolean | null,
+  employee_deduction?: string | null,
+  deduct_as_percentage?: boolean | null,
+  employee_deduction_annual_maximum?: string | null | null,
+  contribution?: {
+    type?: string | null,
+    value?: string | {
+      tiers?: {
+        rate?: string | null,
+        threshold?: string | null,
+        threshold_delta?: string | null
+      }[] | null
+    } | null
+  } | null,
+  elective?: boolean | null,
+  company_contribution_annual_maximum?: string | null | null,
+  limit_option?: string | null | null,
+  catch_up?: boolean | null | null,
+  retirement_loan_identifier?: string | null | null,
+  coverage_amount?: string | null | null,
+  deduction_reduces_taxable_income?: string | null | null,
+  coverage_salary_multiplier?: string | null | null,
+  company_contribution?: string | null,
+  contribute_as_percentage?: boolean | null,
+  effective_date?: string | null,
+  expiration_date?: string | null | null,
+  employee_uuid?: string | null,
+  company_benefit_uuid?: string | null,
+  uuid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`companyBenefits.update`
+
+Company benefits represent the benefits that a company is offering to employees. This ties together a particular supported benefit with the company-specific information for the offering of that benefit. Note that company benefits can be deactivated only when no employees are enrolled. When the application has the `company_benefits:write:benefit_type_limited` data scope, the application can only update company benefits for benefit types that are permitted for the application. Gusto scope: company_benefits:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.gusto.api.companyBenefits.update({ company_benefit_id: 'f68abb42-431e-4392-bc3f-2795627e00f3', version: 'db0edd04aaac4506f7edab03ac855d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_benefit_id` | `string` | Yes | The UUID of the company benefit |
+| `version` | `string` | Yes | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/versioning#object-layer) for information on how to use this field. |
+| `active` | `boolean` | No | Whether this benefit is active for employee participation. Company benefits may only be deactivated if no employees are actively participating. |
+| `description` | `string` | No | The description of the company benefit.For example, a company may offer multiple benefits with an ID of 1 (for Medical Insurance). The description would show something more specific like "Kaiser Permanente" or "Blue Cross/ Blue Shield". |
+| `responsible_for_employer_taxes` | `boolean` | No | Whether the employer is subject to pay employer taxes when an employee is on leave. Only applicable to short-term and long-term disability benefits (different from voluntary disability). |
+| `responsible_for_employee_w2` | `boolean` | No | Whether the employer is subject to file W-2 forms for an employee on leave. Only applicable to short-term and long-term disability benefits (different from voluntary disability). |
+| `catch_up_type` | `elective \| deemed \| null` | No | The type of catch-up contribution for this benefit, as required by Section 603 of the SECURE 2.0 Act. Only applicable to pre-tax 401(k) and 403(b) benefits. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| null` | No | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `enrollment_count` | `number \| null` | No | The number of employees enrolled in the benefit, only returned when enrollment_count query param is set to true. |
+| `company_uuid` | `string \| null` | No | The UUID of the company. |
+| `uuid` | `string \| null` | No | The UUID of the company benefit. |
+| `benefit_type` | `number \| null` | No | The type of the benefit to which the company benefit belongs. |
+| `active` | `boolean \| null` | No | Whether this benefit is active for employee participation. Company benefits may only be deactivated if no employees are actively participating. |
+| `description` | `string \| null` | No | The description of the company benefit. For example, a company may offer multiple benefits with an ID of 1 (for Medical Insurance). The description would show something more specific like “Kaiser Permanente” or “Blue Cross/ Blue Shield”. |
+| `source` | `string \| null` | No | The source of the company benefit. This can be "internal", "external", or "partnered". Company benefits created via the API default to "external". Certain partners can create company benefits with a source of "partnered". |
+| `partner_name` | `string \| null \| null` | No | The partner name of the partner that created the company benefit. For example, "XYZ Corp". |
+| `deletable` | `boolean \| null` | No | Whether this company benefit can be deleted. Deletable will be set to true if the benefit has not been used in payroll, has no employee benefits associated, and the benefit is not owned by Gusto or a Partner |
+| `supports_percentage_amounts` | `boolean \| null` | No | Whether employee deductions and company contributions can be set as percentages of payroll for an individual employee. This is determined by the type of benefit and is not configurable by the company. |
+| `responsible_for_employer_taxes` | `boolean \| null` | No | Whether the employer is subject to pay employer taxes when an employee is on leave. Only applicable to third party sick pay benefits. |
+| `responsible_for_employee_w2` | `boolean \| null` | No | Whether the employer is subject to file W-2 forms for an employee on leave. Only applicable to third party sick pay benefits. |
+| `catch_up_type` | `string \| null \| null` | No | The type of catch-up contribution for this benefit, as required by Section 603 of the SECURE 2.0 Act. Only applicable to pre-tax 401(k) and 403(b) benefits. |
+
+
+
+---
+
+## updateContributionExclusions
+
+`companyBenefits.updateContributionExclusions`
+
+Updates contribution exclusions for a given company benefit. Currently this endpoint only works for 401-k and Roth 401-k benefit types. Gusto scope: company_benefits:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.companyBenefits.updateContributionExclusions({
+	company_benefit_id: 'f68abb42-431e-4392-bc3f-2795627e00f3',
+	contribution_exclusions: [{ contribution_uuid: '082dfd3e-5b55-11f0-bb42-ab7136ba04e2', contribution_type: 'Bonus', excluded: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_benefit_id` | `string` | Yes | The UUID of the company benefit |
+| `contribution_exclusions` | `object[]` | Yes | The list of contribution exclusions to update |
+
+<AccordionGroup>
+<Accordion title="contribution_exclusions full type">
+
+```text
+{
+  contribution_uuid: string,
+  contribution_type: string,
+  excluded: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contribution_uuid?: string | null,
+  contribution_type?: string | null,
+  excluded?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateEmployeeBenefits
+
+`companyBenefits.updateEmployeeBenefits`
+
+Employee benefits represent an employee enrolled in a particular company benefit. It includes information specific to that employee's enrollment. Create or update(if the employee is already enrolled in the company benefit previously) an employee benefit for the company benefit. Benefits containing PHI are only visible to applications with the `employee_benefits:read:phi` scope. When the application has the `employee_benefits:write:benefit_type_limited` data scope, the application can only create or update employee benefits for benefit types that are permitted for the application. Gusto scope: employee_benefits:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.companyBenefits.updateEmployeeBenefits({
+	company_benefit_id: 'f68abb42-431e-4392-bc3f-2795627e00f3',
+	employee_benefits: [{ employee_uuid: 'd7282d99-ab6b-42f5-ba45-f4a670e886a8', active: true, employee_deduction: '100.00' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_benefit_id` | `string` | Yes | The UUID of the company benefit |
+| `employee_benefits` | `object[]` | Yes | The list of employee benefits to create or update |
+
+<AccordionGroup>
+<Accordion title="employee_benefits full type">
+
+```text
+{
+  version?: string,
+  active?: boolean,
+  employee_deduction?: string,
+  deduct_as_percentage?: boolean,
+  employee_deduction_annual_maximum?: string | null,
+  contribution?: {
+    type?: string,
+    value?: string | {
+      tiers?: {
+        rate?: string,
+        threshold?: string,
+        threshold_delta?: string
+      }[]
+    }
+  },
+  elective?: boolean,
+  company_contribution_annual_maximum?: string | null,
+  limit_option?: string | null,
+  catch_up?: boolean | null,
+  retirement_loan_identifier?: string | null,
+  coverage_amount?: string | null,
+  deduction_reduces_taxable_income?: unset | reduces_taxable_income | does_not_reduce_taxable_income | null,
+  coverage_salary_multiplier?: string | null,
+  company_contribution?: string,
+  contribute_as_percentage?: boolean,
+  effective_date?: string,
+  expiration_date?: string | null,
+  employee_uuid?: string,
+  uuid?: string,
+  action?: create | update
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  version?: string | null,
+  active?: boolean | null,
+  employee_deduction?: string | null,
+  deduct_as_percentage?: boolean | null,
+  employee_deduction_annual_maximum?: string | null | null,
+  contribution?: {
+    type?: string | null,
+    value?: string | {
+      tiers?: {
+        rate?: string | null,
+        threshold?: string | null,
+        threshold_delta?: string | null
+      }[] | null
+    } | null
+  } | null,
+  elective?: boolean | null,
+  company_contribution_annual_maximum?: string | null | null,
+  limit_option?: string | null | null,
+  catch_up?: boolean | null | null,
+  retirement_loan_identifier?: string | null | null,
+  coverage_amount?: string | null | null,
+  deduction_reduces_taxable_income?: string | null | null,
+  coverage_salary_multiplier?: string | null | null,
+  company_contribution?: string | null,
+  contribute_as_percentage?: boolean | null,
+  effective_date?: string | null,
+  expiration_date?: string | null | null,
+  employee_uuid?: string | null,
+  company_benefit_uuid?: string | null,
+  uuid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

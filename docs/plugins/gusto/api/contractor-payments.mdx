@@ -1,0 +1,150 @@
+---
+title: "Gusto API: Contractor Payments"
+sidebarTitle: "Contractor Payments"
+description: "Gusto API reference for Contractor Payments: 2 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`contractorPayments.get`
+
+Returns a single contractor payment. Gusto scope: payrolls:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.contractorPayments.get({ company_id: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2', contractor_payment_id: '1a2f6b9e-4c2d-4e6a-9b1f-3c5d7e9f0a12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The UUID of the company |
+| `contractor_payment_id` | `string` | Yes | The UUID of the contractor payment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The unique identifier of the contractor payment in Gusto. |
+| `contractor_uuid` | `string \| null` | No | The UUID of the contractor. |
+| `bonus` | `string \| null` | No | The bonus amount in the payment. |
+| `date` | `string \| null` | No | The payment date. |
+| `hours` | `string \| null` | No | The number of hours worked for the payment. |
+| `payment_method` | `string \| null` | No | The payment method. |
+| `reimbursement` | `string \| null` | No | The reimbursement amount in the payment. |
+| `status` | `string \| null` | No | Contractor payment status |
+| `hourly_rate` | `string \| null` | No | The rate per hour worked for the payment. Padded to at least two decimal places, but a rate is stored with up to six and is returned at full precision rather than rounded to cents. |
+| `may_cancel` | `boolean \| null` | No | Determine if the contractor payment can be cancelled. |
+| `wage` | `string \| null` | No | The fixed wage of the payment, regardless of hours worked. |
+| `wage_type` | `string \| null` | No | The wage type for the payment. |
+| `wage_total` | `string \| null` | No | (hours * hourly_rate) + wage + bonus |
+| `invoice_number` | `string \| null \| null` | No | An optional invoice number associated with this contractor payment. This will be visible to the contractor on their paystub. Maximum 25 characters. |
+| `memo` | `string \| null \| null` | No | An optional note or memo for this contractor payment. This will be visible to the contractor on their paystub. |
+
+
+
+---
+
+## list
+
+`contractorPayments.list`
+
+Returns an object containing individual contractor payments, within a given time period, including totals. Results are returned in reverse chronological order (newest first). Gusto scope: payrolls:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.contractorPayments.list({ company_id: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2', start_date: '2020-01-01', end_date: '2020-12-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The UUID of the company |
+| `start_date` | `string` | Yes | The time period for which to retrieve contractor payments |
+| `end_date` | `string` | Yes | The time period for which to retrieve contractor payments. If left empty, defaults to today's date. |
+| `contractor_uuid` | `string` | No | The UUID of the contractor. When specified, will load all payments for that contractor. |
+| `group_by_date` | `boolean` | No | Display contractor payments results group by check date if set to true. |
+| `page` | `number` | No | The page that is requested. When unspecified, will load all objects unless endpoint forces pagination. |
+| `per` | `number` | No | Number of objects per page. For majority of endpoints will default to 25 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  total?: {
+    reimbursements?: string | null,
+    wages?: string | null
+  } | null,
+  contractor_payments?: {
+    contractor_uuid?: number | null,
+    reimbursement_total?: string | null,
+    wage_total?: string | null,
+    payments?: {
+      uuid?: string | null,
+      contractor_uuid?: string | null,
+      bonus?: string | null,
+      date?: string | null,
+      hours?: string | null,
+      payment_method?: string | null,
+      reimbursement?: string | null,
+      status?: string | null,
+      hourly_rate?: string | null,
+      may_cancel?: boolean | null,
+      wage?: string | null,
+      wage_type?: string | null,
+      wage_total?: string | null,
+      invoice_number?: string | null | null,
+      memo?: string | null | null
+    }[] | null
+  }[] | null
+} | {
+  total?: {
+    reimbursements?: string | null,
+    wages?: string | null
+  } | null,
+  contractor_payments?: {
+    contractor_uuid?: string | null,
+    check_date?: string | null,
+    reimbursement_total?: string | null,
+    wage_total?: string | null,
+    payments?: {
+      uuid?: string | null,
+      contractor_uuid?: string | null,
+      bonus?: string | null,
+      date?: string | null,
+      hours?: string | null,
+      payment_method?: string | null,
+      reimbursement?: string | null,
+      status?: string | null,
+      hourly_rate?: string | null,
+      may_cancel?: boolean | null,
+      wage?: string | null,
+      wage_type?: string | null,
+      wage_total?: string | null,
+      invoice_number?: string | null | null,
+      memo?: string | null | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

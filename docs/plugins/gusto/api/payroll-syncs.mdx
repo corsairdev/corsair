@@ -1,0 +1,174 @@
+---
+title: "Gusto API: Payroll Syncs"
+sidebarTitle: "Payroll Syncs"
+description: "Gusto API reference for Payroll Syncs: 2 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`payrollSyncs.create`
+
+Initiate a payroll sync for a company. A payroll sync takes approved time sheet data and syncs it to the company's payroll. Asynchronous processing This endpoint triggers an asynchronous operation — the response will return immediately with a status of `pending` while the sync processes in the background. **To track completion:** Subscribe (via POST /v1/webhook_subscriptions) to `PayrollSync` webhook events. Gusto scope: payroll_syncs:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.payrollSyncs.create({
+	company_id: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2',
+	kind: 'regular',
+	pay_schedule_uuid: '123e4567-e89b-12d3-a456-426614174000',
+	pay_period_start_date: '2025-01-01',
+	pay_period_end_date: '2025-01-15',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The UUID of the company |
+| `kind` | `regular` | Yes | The kind of payroll sync. - `regular`: A regular payroll sync |
+| `pay_schedule_uuid` | `string` | Yes | Unique identifier of the pay schedule to sync time sheets for. |
+| `pay_period_start_date` | `string` | Yes | The start date of the pay period per ISO 8601 format. |
+| `pay_period_end_date` | `string` | Yes | The end date of the pay period per ISO 8601 format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | Unique identifier of the payroll sync. |
+| `company_uuid` | `string \| null` | No | Unique identifier of the company to which the payroll sync belongs. |
+| `status` | `string \| null` | No | The current status of the payroll sync. READ-ONLY. ## State Transitions ``` pending ──────► in_progress ──────► success ├─────► failure └─────► partial_success ``` ### Valid Transitions - `pending` → `in_progress`: Automatic when processing begins - `in_progress` → `success`: All time sheet data synced successfully - `in_progress` → `failure`: Sync failed entirely - `in_progress` → `partial_success`: Some members failed to sync |
+| `kind` | `string \| null` | No | The kind of payroll sync. - `regular`: A regular payroll sync |
+| `pay_schedule_uuid` | `string \| null` | No | Unique identifier of the pay schedule associated with this sync. |
+| `pay_period_start_date` | `string \| null` | No | The start date of the pay period per ISO 8601 format. |
+| `pay_period_end_date` | `string \| null` | No | The end date of the pay period per ISO 8601 format. |
+| `submitted_at` | `string \| null` | No | Datetime for when the payroll sync was submitted. |
+| `completed_at` | `string \| null \| null` | No | Datetime for when the payroll sync completed. Null if the sync is still in progress. |
+| `errors` | `object[] \| null` | No | Errors encountered during the sync, if any. Each error follows the standard entity error format. |
+| `warnings` | `string[] \| null` | No | Warnings encountered during the sync, if any. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error_key?: string | null,
+  category?: string | null,
+  message?: string | null,
+  metadata?: {
+    entities?: {
+      entity_type?: string | null,
+      entity_uuid?: string | null,
+      valid_from?: string | null | null,
+      valid_up_to?: string | null | null,
+      key?: string | null | null,
+      state?: string | null | null
+    }[] | null
+  } | {
+    entity_type?: string | null,
+    entity_uuid?: string | null,
+    valid_from?: string | null | null,
+    valid_up_to?: string | null | null,
+    key?: string | null | null,
+    state?: string | null | null
+  } | null,
+  errors?: {
+    error_key?: string | null,
+    category?: string | null,
+    message?: string | null,
+    metadata?: {
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`payrollSyncs.get`
+
+Fetch a payroll sync. A payroll sync represents the result of syncing approved time sheet data to payroll. Use this endpoint to check the status of a previously initiated sync. Gusto scope: payroll_syncs:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.payrollSyncs.get({ payroll_sync_uuid: '7b1d0df1-6403-4a06-8768-c1dd7d24d27a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payroll_sync_uuid` | `string` | Yes | The UUID of the payroll sync |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | Unique identifier of the payroll sync. |
+| `company_uuid` | `string \| null` | No | Unique identifier of the company to which the payroll sync belongs. |
+| `status` | `string \| null` | No | The current status of the payroll sync. READ-ONLY. ## State Transitions ``` pending ──────► in_progress ──────► success ├─────► failure └─────► partial_success ``` ### Valid Transitions - `pending` → `in_progress`: Automatic when processing begins - `in_progress` → `success`: All time sheet data synced successfully - `in_progress` → `failure`: Sync failed entirely - `in_progress` → `partial_success`: Some members failed to sync |
+| `kind` | `string \| null` | No | The kind of payroll sync. - `regular`: A regular payroll sync |
+| `pay_schedule_uuid` | `string \| null` | No | Unique identifier of the pay schedule associated with this sync. |
+| `pay_period_start_date` | `string \| null` | No | The start date of the pay period per ISO 8601 format. |
+| `pay_period_end_date` | `string \| null` | No | The end date of the pay period per ISO 8601 format. |
+| `submitted_at` | `string \| null` | No | Datetime for when the payroll sync was submitted. |
+| `completed_at` | `string \| null \| null` | No | Datetime for when the payroll sync completed. Null if the sync is still in progress. |
+| `errors` | `object[] \| null` | No | Errors encountered during the sync, if any. Each error follows the standard entity error format. |
+| `warnings` | `string[] \| null` | No | Warnings encountered during the sync, if any. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error_key?: string | null,
+  category?: string | null,
+  message?: string | null,
+  metadata?: {
+    entities?: {
+      entity_type?: string | null,
+      entity_uuid?: string | null,
+      valid_from?: string | null | null,
+      valid_up_to?: string | null | null,
+      key?: string | null | null,
+      state?: string | null | null
+    }[] | null
+  } | {
+    entity_type?: string | null,
+    entity_uuid?: string | null,
+    valid_from?: string | null | null,
+    valid_up_to?: string | null | null,
+    key?: string | null | null,
+    state?: string | null | null
+  } | null,
+  errors?: {
+    error_key?: string | null,
+    category?: string | null,
+    message?: string | null,
+    metadata?: {
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

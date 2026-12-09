@@ -1,0 +1,1150 @@
+---
+title: "Gusto API: Employees"
+sidebarTitle: "Employees"
+description: "Gusto API reference for Employees: 8 `gusto.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gusto API reference](/plugins/gusto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`employees.create`
+
+Create an employee. With `self_onboarding: true` Gusto emails the person an invitation to finish onboarding, so the call needs approval. Gusto scope: employees:manage.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.employees.create({ company_id: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2', first_name: 'Soren', last_name: 'Kierkegaard' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Company ID |
+| `first_name` | `string` | Yes | — |
+| `middle_initial` | `string` | No | — |
+| `last_name` | `string` | Yes | — |
+| `email` | `string \| null` | No | The employee's personal email address. Required if self_onboarding is true. |
+| `work_email` | `string` | No | The employee's work email address. |
+| `date_of_birth` | `string` | No | — |
+| `ssn` | `string` | No | — |
+| `preferred_first_name` | `string` | No | — |
+| `self_onboarding` | `boolean` | No | If true, employee is expected to self-onboard. If false, payroll admin is expected to enter in the employee's onboarding information |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the employee in Gusto. |
+| `first_name` | `string \| null` | No | — |
+| `middle_initial` | `string \| null \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `email` | `string \| null \| null` | No | The personal email address of the employee. This is provided to support syncing users between our system and yours. You may not use this email address for any other purpose (e.g. marketing). |
+| `company_uuid` | `string \| null` | No | The UUID of the company the employee is employed by. |
+| `manager_uuid` | `string \| null \| null` | No | The UUID of the employee's manager. |
+| `version` | `string \| null` | No | The current version of the employee. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `department` | `string \| null \| null` | No | The employee's department in the company. |
+| `terminated` | `boolean \| null` | No | Whether the employee is terminated. |
+| `two_percent_shareholder` | `boolean \| null \| null` | No | Whether the employee is a two percent shareholder of the company. This field only applies to companies with an S-Corp entity type. |
+| `work_email` | `string \| null \| null` | No | The work email address of the employee. This is provided to support syncing users between our system and yours. You may not use this email address for any other purpose (e.g. marketing). |
+| `onboarded` | `boolean \| null` | No | Whether the employee has completed onboarding. |
+| `onboarding_status` | `string \| null \| null` | No | The current onboarding status of the employee |
+| `onboarding_documents_config` | `object \| null` | No | Configuration for an employee onboarding documents during onboarding |
+| `jobs` | `object[] \| null` | No | — |
+| `eligible_paid_time_off` | `object[] \| null` | No | — |
+| `terminations` | `object[] \| null` | No | — |
+| `garnishments` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | Custom fields are only included for the employee if the include param has the custom_fields value set |
+| `date_of_birth` | `string \| null \| null` | No | — |
+| `has_ssn` | `boolean \| null` | No | Indicates whether the employee has an SSN in Gusto. |
+| `ssn` | `string \| null` | No | Deprecated. This field always returns an empty string. |
+| `phone` | `string \| null \| null` | No | — |
+| `preferred_first_name` | `string \| null \| null` | No | — |
+| `payment_method` | `string \| null` | No | The employee's payment method |
+| `current_employment_status` | `string \| null \| null` | No | The current employment status of the employee. Full-time employees work 30+ hours per week. Part-time employees are split into two groups: those that work 20-29 hours a week, and those that work under 20 hours a week. Variable employees have hours that vary each week. Seasonal employees are hired for 6 months of the year or less. |
+| `historical` | `boolean \| null` | No | — |
+| `employee_code` | `string \| null` | No | The short format code of the employee |
+| `department_uuid` | `string \| null \| null` | No | The UUID of the department the employee is under |
+| `title` | `string \| null` | No | — |
+| `hired_at` | `string \| null` | No | The date when the employee was hired to the company |
+| `hidden_ssn` | `string \| null` | No | — |
+| `flsa_status` | `string \| null` | No | The FLSA status for this compensation. Salaried ('Exempt') employees are paid a fixed salary every pay period. Salaried with overtime ('Salaried Nonexempt') employees are paid a fixed salary every pay period, and receive overtime pay when applicable. Hourly ('Nonexempt') employees are paid for the hours they work, and receive overtime pay when applicable. Commissioned employees ('Commission Only Exempt') earn wages based only on commission. Commissioned with overtime ('Commission Only Nonexempt') earn wages based on commission, and receive overtime pay when applicable. Owners ('Owner') are employees that own at least twenty percent of the company. |
+| `applicable_tax_ids` | `number[] \| null` | No | — |
+| `member_portal_invitation_status` | `object \| null` | No | Member portal invitation status information. Only included when the include param has the portal_invitations value set. |
+| `partner_portal_invitation_sent` | `boolean \| null \| null` | No | Whether an external partner portal invitation webhook has been sent for this employee. Only included when the include param has the portal_invitations value set. |
+
+<AccordionGroup>
+<Accordion title="onboarding_documents_config full type">
+
+```text
+{
+  uuid?: string | null | null,
+  i9_document?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jobs full type">
+
+```text
+{
+  uuid?: string | null,
+  version?: string | null,
+  employee_uuid?: string | null,
+  hire_date?: string | null,
+  title?: string | null | null,
+  primary?: boolean | null,
+  rate?: string | null | null,
+  payment_unit?: string | null | null,
+  current_compensation_uuid?: string | null | null,
+  two_percent_shareholder?: boolean | null,
+  state_wc_covered?: boolean | string | null | null,
+  state_wc_class_code?: string | null | null,
+  treasury_tipped_occupation_codes?: {
+    code?: string | null | null,
+    effective_date?: string | null
+  }[] | null,
+  compensations?: {
+    uuid?: string | null,
+    version?: string | null,
+    job_uuid?: string | null,
+    employee_uuid?: string | null,
+    rate?: string | null,
+    payment_unit?: string | null,
+    flsa_status?: string | null,
+    title?: string | null,
+    effective_date?: string | null,
+    adjust_for_minimum_wage?: boolean | null,
+    minimum_wages?: {
+      uuid?: string | null,
+      wage?: string | null,
+      effective_date?: string | null
+    }[] | null
+  }[] | null,
+  location_uuid?: string | null,
+  location?: {
+    uuid?: string | null,
+    version?: string | null,
+    company_uuid?: string | null,
+    phone_number?: string | null,
+    street_1?: string | null,
+    street_2?: string | null | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    mailing_address?: boolean | null,
+    filing_address?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    active?: boolean | null,
+    inactive?: boolean | null,
+    warnings?: {
+      error_key?: string | null,
+      category?: string | null,
+      message?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="eligible_paid_time_off full type">
+
+```text
+{
+  name?: string | null | null,
+  policy_name?: string | null | null,
+  policy_uuid?: string | null | null,
+  accrual_unit?: string | null | null,
+  accrual_rate?: string | null | null,
+  accrual_method?: string | null | null,
+  accrual_period?: string | null | null,
+  accrual_balance?: string | null | null,
+  maximum_accrual_balance?: string | null | null,
+  paid_at_termination?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="terminations full type">
+
+```text
+{
+  uuid?: string | null,
+  version?: string | null,
+  employee_uuid?: string | null,
+  active?: boolean | null,
+  cancelable?: boolean | null,
+  effective_date?: string | null,
+  run_termination_payroll?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="garnishments full type">
+
+```text
+{
+  uuid?: string | null,
+  version?: string | null,
+  employee_uuid?: string | null,
+  active?: boolean | null,
+  amount?: string | null,
+  description?: string | null,
+  court_ordered?: boolean | null,
+  times?: number | null | null,
+  recurring?: boolean | null,
+  annual_maximum?: string | null | null,
+  total_amount?: string | null | null,
+  pay_period_maximum?: string | null | null,
+  deduct_as_percentage?: boolean | null,
+  garnishment_type?: string | null | null,
+  child_support?: {
+    state?: string | null,
+    payment_period?: string | null,
+    fips_code?: string | null,
+    case_number?: string | null | null,
+    order_number?: string | null | null,
+    remittance_number?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  company_custom_field_id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  description?: string | null | null,
+  value?: string | null,
+  selection_options?: string[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="member_portal_invitation_status full type">
+
+```text
+{
+  status?: string | null,
+  token_expired?: boolean | null | null,
+  welcome_email_sent_at?: string | null | null,
+  last_password_resent_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`employees.delete`
+
+Use this endpoint to delete an employee who is in onboarding. Deleting an onboarded employee is not allowed and will return a 422 response. Please check out the Terminations api if you need to terminate an onboarded employee. Gusto scope: employees:manage.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gusto.api.employees.delete({ employee_id: '9779767c-6044-48e0-bf68-aeb370b9a2e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gusto accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`employees.get`
+
+Get an employee. Note: Compensation data (pay rate, payment unit, and related fields) represents sensitive employee pay information. When retrieving employee job data, these fields (`rate`, `payment_unit`, `current_compensation_uuid`, `compensations`) are only returned when the `compensations:read` scope is included. This allows you to access employee and job metadata without exposing pay rates. Gusto scope: employees:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.employees.get({ employee_id: '9779767c-6044-48e0-bf68-aeb370b9a2e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+| `include` | `(all_compensations \| all_home_addresses \| company_name \| current_home_address \| custom_fields \| portal_invitations)[]` | No | Include the requested attribute(s) in each employee response. Multiple options are comma separated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the employee in Gusto. |
+| `first_name` | `string \| null` | No | — |
+| `middle_initial` | `string \| null \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `email` | `string \| null \| null` | No | The personal email address of the employee. This is provided to support syncing users between our system and yours. You may not use this email address for any other purpose (e.g. marketing). |
+| `company_uuid` | `string \| null` | No | The UUID of the company the employee is employed by. |
+| `manager_uuid` | `string \| null \| null` | No | The UUID of the employee's manager. |
+| `version` | `string \| null` | No | The current version of the employee. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `department` | `string \| null \| null` | No | The employee's department in the company. |
+| `terminated` | `boolean \| null` | No | Whether the employee is terminated. |
+| `two_percent_shareholder` | `boolean \| null \| null` | No | Whether the employee is a two percent shareholder of the company. This field only applies to companies with an S-Corp entity type. |
+| `work_email` | `string \| null \| null` | No | The work email address of the employee. This is provided to support syncing users between our system and yours. You may not use this email address for any other purpose (e.g. marketing). |
+| `onboarded` | `boolean \| null` | No | Whether the employee has completed onboarding. |
+| `onboarding_status` | `string \| null \| null` | No | The current onboarding status of the employee |
+| `onboarding_documents_config` | `object \| null` | No | Configuration for an employee onboarding documents during onboarding |
+| `jobs` | `object[] \| null` | No | — |
+| `eligible_paid_time_off` | `object[] \| null` | No | — |
+| `terminations` | `object[] \| null` | No | — |
+| `garnishments` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | Custom fields are only included for the employee if the include param has the custom_fields value set |
+| `date_of_birth` | `string \| null \| null` | No | — |
+| `has_ssn` | `boolean \| null` | No | Indicates whether the employee has an SSN in Gusto. |
+| `ssn` | `string \| null` | No | Deprecated. This field always returns an empty string. |
+| `phone` | `string \| null \| null` | No | — |
+| `preferred_first_name` | `string \| null \| null` | No | — |
+| `payment_method` | `string \| null` | No | The employee's payment method |
+| `current_employment_status` | `string \| null \| null` | No | The current employment status of the employee. Full-time employees work 30+ hours per week. Part-time employees are split into two groups: those that work 20-29 hours a week, and those that work under 20 hours a week. Variable employees have hours that vary each week. Seasonal employees are hired for 6 months of the year or less. |
+| `historical` | `boolean \| null` | No | — |
+| `employee_code` | `string \| null` | No | The short format code of the employee |
+| `department_uuid` | `string \| null \| null` | No | The UUID of the department the employee is under |
+| `title` | `string \| null` | No | — |
+| `hired_at` | `string \| null` | No | The date when the employee was hired to the company |
+| `hidden_ssn` | `string \| null` | No | — |
+| `flsa_status` | `string \| null` | No | The FLSA status for this compensation. Salaried ('Exempt') employees are paid a fixed salary every pay period. Salaried with overtime ('Salaried Nonexempt') employees are paid a fixed salary every pay period, and receive overtime pay when applicable. Hourly ('Nonexempt') employees are paid for the hours they work, and receive overtime pay when applicable. Commissioned employees ('Commission Only Exempt') earn wages based only on commission. Commissioned with overtime ('Commission Only Nonexempt') earn wages based on commission, and receive overtime pay when applicable. Owners ('Owner') are employees that own at least twenty percent of the company. |
+| `applicable_tax_ids` | `number[] \| null` | No | — |
+| `member_portal_invitation_status` | `object \| null` | No | Member portal invitation status information. Only included when the include param has the portal_invitations value set. |
+| `partner_portal_invitation_sent` | `boolean \| null \| null` | No | Whether an external partner portal invitation webhook has been sent for this employee. Only included when the include param has the portal_invitations value set. |
+| `company_name` | `string \| null` | No | The name of the company the employee is associated with. Only included when the include param has the company_name value set. |
+| `current_home_address` | `object \| null` | No | — |
+| `all_home_addresses` | `object[] \| null` | No | All of the employee's home addresses, past and present. Only included when the include param has the all_home_addresses value set. |
+
+<AccordionGroup>
+<Accordion title="onboarding_documents_config full type">
+
+```text
+{
+  uuid?: string | null | null,
+  i9_document?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jobs full type">
+
+```text
+{
+  uuid?: string | null,
+  version?: string | null,
+  employee_uuid?: string | null,
+  hire_date?: string | null,
+  title?: string | null | null,
+  primary?: boolean | null,
+  rate?: string | null | null,
+  payment_unit?: string | null | null,
+  current_compensation_uuid?: string | null | null,
+  two_percent_shareholder?: boolean | null,
+  state_wc_covered?: boolean | string | null | null,
+  state_wc_class_code?: string | null | null,
+  treasury_tipped_occupation_codes?: {
+    code?: string | null | null,
+    effective_date?: string | null
+  }[] | null,
+  compensations?: {
+    uuid?: string | null,
+    version?: string | null,
+    job_uuid?: string | null,
+    employee_uuid?: string | null,
+    rate?: string | null,
+    payment_unit?: string | null,
+    flsa_status?: string | null,
+    title?: string | null,
+    effective_date?: string | null,
+    adjust_for_minimum_wage?: boolean | null,
+    minimum_wages?: {
+      uuid?: string | null,
+      wage?: string | null,
+      effective_date?: string | null
+    }[] | null
+  }[] | null,
+  location_uuid?: string | null,
+  location?: {
+    uuid?: string | null,
+    version?: string | null,
+    company_uuid?: string | null,
+    phone_number?: string | null,
+    street_1?: string | null,
+    street_2?: string | null | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    mailing_address?: boolean | null,
+    filing_address?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    active?: boolean | null,
+    inactive?: boolean | null,
+    warnings?: {
+      error_key?: string | null,
+      category?: string | null,
+      message?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="eligible_paid_time_off full type">
+
+```text
+{
+  name?: string | null | null,
+  policy_name?: string | null | null,
+  policy_uuid?: string | null | null,
+  accrual_unit?: string | null | null,
+  accrual_rate?: string | null | null,
+  accrual_method?: string | null | null,
+  accrual_period?: string | null | null,
+  accrual_balance?: string | null | null,
+  maximum_accrual_balance?: string | null | null,
+  paid_at_termination?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="terminations full type">
+
+```text
+{
+  uuid?: string | null,
+  version?: string | null,
+  employee_uuid?: string | null,
+  active?: boolean | null,
+  cancelable?: boolean | null,
+  effective_date?: string | null,
+  run_termination_payroll?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="garnishments full type">
+
+```text
+{
+  uuid?: string | null,
+  version?: string | null,
+  employee_uuid?: string | null,
+  active?: boolean | null,
+  amount?: string | null,
+  description?: string | null,
+  court_ordered?: boolean | null,
+  times?: number | null | null,
+  recurring?: boolean | null,
+  annual_maximum?: string | null | null,
+  total_amount?: string | null | null,
+  pay_period_maximum?: string | null | null,
+  deduct_as_percentage?: boolean | null,
+  garnishment_type?: string | null | null,
+  child_support?: {
+    state?: string | null,
+    payment_period?: string | null,
+    fips_code?: string | null,
+    case_number?: string | null | null,
+    order_number?: string | null | null,
+    remittance_number?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  company_custom_field_id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  description?: string | null | null,
+  value?: string | null,
+  selection_options?: string[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="member_portal_invitation_status full type">
+
+```text
+{
+  status?: string | null,
+  token_expired?: boolean | null | null,
+  welcome_email_sent_at?: string | null | null,
+  last_password_resent_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="current_home_address full type">
+
+```text
+{
+  street_1?: string | null | null,
+  street_2?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  zip?: string | null | null,
+  country?: string | null | null,
+  active?: boolean | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="all_home_addresses full type">
+
+```text
+{
+  street_1?: string | null | null,
+  street_2?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  zip?: string | null | null,
+  country?: string | null | null,
+  active?: boolean | null,
+  uuid?: string | null,
+  effective_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEmploymentHistory
+
+`employees.getEmploymentHistory`
+
+Retrieve the employment history for a given employee, which includes termination and rehire. Gusto scope: employments:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.employees.getEmploymentHistory({ employee_id: '9779767c-6044-48e0-bf68-aeb370b9a2e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  hire_date?: string | null,
+  termination_date?: string | null | null,
+  file_new_hire_report?: boolean | null,
+  two_percent_shareholder?: boolean | null,
+  employment_status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`employees.list`
+
+Get all of the employees, onboarding, active and terminated, for a given company. Note: Compensation data (pay rate, payment unit, and related fields) represents sensitive employee pay information. When retrieving employee job data, these fields (`rate`, `payment_unit`, `current_compensation_uuid`, `compensations`) are only returned when the `compensations:read` scope is included. This allows you to access employee and job metadata without exposing pay rates. Gusto scope: employees:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.employees.list({ company_id: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | The UUID of the company |
+| `location_uuid` | `string` | No | Filter employees by a specific primary work location |
+| `payroll_uuid` | `string` | No | Filter employees by a specific payroll |
+| `search_term` | `string` | No | A string to search for in the object's names |
+| `sort_by` | `string` | No | Sort employees by a given field. Cannot be used with search_term. Append `:asc` or `:desc` to specify direction (e.g., `name:desc`). Defaults to ascending. |
+| `include` | `(all_compensations \| all_home_addresses \| company_name \| current_home_address \| custom_fields \| portal_invitations)[]` | No | Include the requested attribute(s) in each employee response. Multiple options are comma separated. |
+| `onboarded` | `boolean` | No | Filters employees by those who have completed onboarding |
+| `onboarded_active` | `boolean` | No | Filters employees who are ready to work (onboarded AND active today) |
+| `terminated` | `boolean` | No | Filters employees by those who have been or are scheduled to be terminated |
+| `terminated_today` | `boolean` | No | Filters employees by those who have been terminated and whose termination is in effect today (excludes active and scheduled to be terminated) |
+| `uuids` | `string[]` | No | Optional subset of employees to fetch. |
+| `page` | `number` | No | The page that is requested. When unspecified, will load all objects unless endpoint forces pagination. |
+| `per` | `number` | No | Number of objects per page. For majority of endpoints will default to 25 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null,
+  first_name?: string | null,
+  middle_initial?: string | null | null,
+  last_name?: string | null,
+  email?: string | null | null,
+  company_uuid?: string | null,
+  manager_uuid?: string | null | null,
+  version?: string | null,
+  department?: string | null | null,
+  terminated?: boolean | null,
+  two_percent_shareholder?: boolean | null | null,
+  work_email?: string | null | null,
+  onboarded?: boolean | null,
+  onboarding_status?: string | null | null,
+  onboarding_documents_config?: {
+    uuid?: string | null | null,
+    i9_document?: boolean | null
+  } | null,
+  jobs?: {
+    uuid?: string | null,
+    version?: string | null,
+    employee_uuid?: string | null,
+    hire_date?: string | null,
+    title?: string | null | null,
+    primary?: boolean | null,
+    rate?: string | null | null,
+    payment_unit?: string | null | null,
+    current_compensation_uuid?: string | null | null,
+    two_percent_shareholder?: boolean | null,
+    state_wc_covered?: boolean | string | null | null,
+    state_wc_class_code?: string | null | null,
+    treasury_tipped_occupation_codes?: {
+      code?: string | null | null,
+      effective_date?: string | null
+    }[] | null,
+    compensations?: {
+      uuid?: string | null,
+      version?: string | null,
+      job_uuid?: string | null,
+      employee_uuid?: string | null,
+      rate?: string | null,
+      payment_unit?: string | null,
+      flsa_status?: string | null,
+      title?: string | null,
+      effective_date?: string | null,
+      adjust_for_minimum_wage?: boolean | null,
+      minimum_wages?: {
+        uuid?: string | null,
+        wage?: string | null,
+        effective_date?: string | null
+      }[] | null
+    }[] | null,
+    location_uuid?: string | null,
+    location?: {
+      uuid?: string | null,
+      version?: string | null,
+      company_uuid?: string | null,
+      phone_number?: string | null,
+      street_1?: string | null,
+      street_2?: string | null | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null,
+      mailing_address?: boolean | null,
+      filing_address?: boolean | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      active?: boolean | null,
+      inactive?: boolean | null,
+      warnings?: {
+        error_key?: string | null,
+        category?: string | null,
+        message?: string | null
+      }[] | null
+    } | null
+  }[] | null,
+  eligible_paid_time_off?: {
+    name?: string | null | null,
+    policy_name?: string | null | null,
+    policy_uuid?: string | null | null,
+    accrual_unit?: string | null | null,
+    accrual_rate?: string | null | null,
+    accrual_method?: string | null | null,
+    accrual_period?: string | null | null,
+    accrual_balance?: string | null | null,
+    maximum_accrual_balance?: string | null | null,
+    paid_at_termination?: boolean | null
+  }[] | null,
+  terminations?: {
+    uuid?: string | null,
+    version?: string | null,
+    employee_uuid?: string | null,
+    active?: boolean | null,
+    cancelable?: boolean | null,
+    effective_date?: string | null,
+    run_termination_payroll?: boolean | null
+  }[] | null,
+  garnishments?: {
+    uuid?: string | null,
+    version?: string | null,
+    employee_uuid?: string | null,
+    active?: boolean | null,
+    amount?: string | null,
+    description?: string | null,
+    court_ordered?: boolean | null,
+    times?: number | null | null,
+    recurring?: boolean | null,
+    annual_maximum?: string | null | null,
+    total_amount?: string | null | null,
+    pay_period_maximum?: string | null | null,
+    deduct_as_percentage?: boolean | null,
+    garnishment_type?: string | null | null,
+    child_support?: {
+      state?: string | null,
+      payment_period?: string | null,
+      fips_code?: string | null,
+      case_number?: string | null | null,
+      order_number?: string | null | null,
+      remittance_number?: string | null | null
+    } | null | null
+  }[] | null,
+  custom_fields?: {
+    id?: string | null,
+    company_custom_field_id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    description?: string | null | null,
+    value?: string | null,
+    selection_options?: string[] | null | null
+  }[] | null,
+  date_of_birth?: string | null | null,
+  has_ssn?: boolean | null,
+  ssn?: string | null,
+  phone?: string | null | null,
+  preferred_first_name?: string | null | null,
+  payment_method?: string | null,
+  current_employment_status?: string | null | null,
+  historical?: boolean | null,
+  employee_code?: string | null,
+  department_uuid?: string | null | null,
+  title?: string | null,
+  hired_at?: string | null,
+  hidden_ssn?: string | null,
+  flsa_status?: string | null,
+  applicable_tax_ids?: number[] | null,
+  member_portal_invitation_status?: {
+    status?: string & string | null,
+    token_expired?: (boolean | null)& (boolean | null) | null,
+    welcome_email_sent_at?: (string | null)& (string | null) | null,
+    last_password_resent_at?: (string | null)& (string | null) | null
+  } | null,
+  partner_portal_invitation_sent?: (boolean | null)& (boolean | null) | null,
+  company_name?: string | null,
+  current_home_address?: {
+    street_1?: string | null | null,
+    street_2?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    zip?: string | null | null,
+    country?: string | null | null,
+    active?: boolean | null,
+    uuid?: string | null
+  } | null,
+  all_home_addresses?: {
+    street_1?: string | null | null,
+    street_2?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    zip?: string | null | null,
+    country?: string | null | null,
+    active?: boolean | null,
+    uuid?: string | null,
+    effective_date?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCustomFields
+
+`employees.listCustomFields`
+
+Returns a list of the employee's custom fields. Gusto scope: employees:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.employees.listCustomFields({ employee_id: '9779767c-6044-48e0-bf68-aeb370b9a2e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+| `page` | `number` | No | The page that is requested. When unspecified, will load all objects unless endpoint forces pagination. |
+| `per` | `number` | No | Number of objects per page. For majority of endpoints will default to 25 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  company_custom_field_id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  description?: string | null | null,
+  value?: string | null,
+  selection_options?: string[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTimeOffActivities
+
+`employees.listTimeOffActivities`
+
+Get employee time off activities. Gusto scope: employee_time_off_activities:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.gusto.api.employees.listTimeOffActivities({ employee_uuid: '9779767c-6044-48e0-bf68-aeb370b9a2e7', time_off_type: 'vacation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_uuid` | `string` | Yes | The UUID of the employee |
+| `time_off_type` | `string` | Yes | The time off type name you want to query data for. ex: 'sick' or 'vacation' |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  policy_uuid?: string | null | null,
+  time_off_type?: string | null,
+  policy_name?: string | null | null,
+  event_type?: string | null,
+  event_description?: string | null | null,
+  effective_time?: string | null | null,
+  balance?: string | null | null,
+  balance_change?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`employees.update`
+
+Update an employee. With `self_onboarding: true` Gusto emails the person an invitation to finish onboarding, so the call needs approval. Gusto scope: employees:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gusto.api.employees.update({ employee_id: '9779767c-6044-48e0-bf68-aeb370b9a2e7', version: 'db0edd04aaac4506f7edab03ac855d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `string` | Yes | The UUID of the employee |
+| `version` | `string` | Yes | The current version of the object. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `first_name` | `string` | No | — |
+| `middle_initial` | `string \| null` | No | — |
+| `last_name` | `string` | No | — |
+| `email` | `string` | No | — |
+| `work_email` | `string` | No | — |
+| `date_of_birth` | `string` | No | — |
+| `ssn` | `string` | No | — |
+| `preferred_first_name` | `string \| null` | No | — |
+| `two_percent_shareholder` | `boolean` | No | Whether the employee is a two percent shareholder of the company. This field only applies to companies with an S-Corp entity type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | The UUID of the employee in Gusto. |
+| `first_name` | `string \| null` | No | — |
+| `middle_initial` | `string \| null \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `email` | `string \| null \| null` | No | The personal email address of the employee. This is provided to support syncing users between our system and yours. You may not use this email address for any other purpose (e.g. marketing). |
+| `company_uuid` | `string \| null` | No | The UUID of the company the employee is employed by. |
+| `manager_uuid` | `string \| null \| null` | No | The UUID of the employee's manager. |
+| `version` | `string \| null` | No | The current version of the employee. See the [versioning guide](https://docs.gusto.com/embedded-payroll/docs/idempotency) for information on how to use this field. |
+| `department` | `string \| null \| null` | No | The employee's department in the company. |
+| `terminated` | `boolean \| null` | No | Whether the employee is terminated. |
+| `two_percent_shareholder` | `boolean \| null \| null` | No | Whether the employee is a two percent shareholder of the company. This field only applies to companies with an S-Corp entity type. |
+| `work_email` | `string \| null \| null` | No | The work email address of the employee. This is provided to support syncing users between our system and yours. You may not use this email address for any other purpose (e.g. marketing). |
+| `onboarded` | `boolean \| null` | No | Whether the employee has completed onboarding. |
+| `onboarding_status` | `string \| null \| null` | No | The current onboarding status of the employee |
+| `onboarding_documents_config` | `object \| null` | No | Configuration for an employee onboarding documents during onboarding |
+| `jobs` | `object[] \| null` | No | — |
+| `eligible_paid_time_off` | `object[] \| null` | No | — |
+| `terminations` | `object[] \| null` | No | — |
+| `garnishments` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | Custom fields are only included for the employee if the include param has the custom_fields value set |
+| `date_of_birth` | `string \| null \| null` | No | — |
+| `has_ssn` | `boolean \| null` | No | Indicates whether the employee has an SSN in Gusto. |
+| `ssn` | `string \| null` | No | Deprecated. This field always returns an empty string. |
+| `phone` | `string \| null \| null` | No | — |
+| `preferred_first_name` | `string \| null \| null` | No | — |
+| `payment_method` | `string \| null` | No | The employee's payment method |
+| `current_employment_status` | `string \| null \| null` | No | The current employment status of the employee. Full-time employees work 30+ hours per week. Part-time employees are split into two groups: those that work 20-29 hours a week, and those that work under 20 hours a week. Variable employees have hours that vary each week. Seasonal employees are hired for 6 months of the year or less. |
+| `historical` | `boolean \| null` | No | — |
+| `employee_code` | `string \| null` | No | The short format code of the employee |
+| `department_uuid` | `string \| null \| null` | No | The UUID of the department the employee is under |
+| `title` | `string \| null` | No | — |
+| `hired_at` | `string \| null` | No | The date when the employee was hired to the company |
+| `hidden_ssn` | `string \| null` | No | — |
+| `flsa_status` | `string \| null` | No | The FLSA status for this compensation. Salaried ('Exempt') employees are paid a fixed salary every pay period. Salaried with overtime ('Salaried Nonexempt') employees are paid a fixed salary every pay period, and receive overtime pay when applicable. Hourly ('Nonexempt') employees are paid for the hours they work, and receive overtime pay when applicable. Commissioned employees ('Commission Only Exempt') earn wages based only on commission. Commissioned with overtime ('Commission Only Nonexempt') earn wages based on commission, and receive overtime pay when applicable. Owners ('Owner') are employees that own at least twenty percent of the company. |
+| `applicable_tax_ids` | `number[] \| null` | No | — |
+| `member_portal_invitation_status` | `object \| null` | No | Member portal invitation status information. Only included when the include param has the portal_invitations value set. |
+| `partner_portal_invitation_sent` | `boolean \| null \| null` | No | Whether an external partner portal invitation webhook has been sent for this employee. Only included when the include param has the portal_invitations value set. |
+
+<AccordionGroup>
+<Accordion title="onboarding_documents_config full type">
+
+```text
+{
+  uuid?: string | null | null,
+  i9_document?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jobs full type">
+
+```text
+{
+  uuid?: string | null,
+  version?: string | null,
+  employee_uuid?: string | null,
+  hire_date?: string | null,
+  title?: string | null | null,
+  primary?: boolean | null,
+  rate?: string | null | null,
+  payment_unit?: string | null | null,
+  current_compensation_uuid?: string | null | null,
+  two_percent_shareholder?: boolean | null,
+  state_wc_covered?: boolean | string | null | null,
+  state_wc_class_code?: string | null | null,
+  treasury_tipped_occupation_codes?: {
+    code?: string | null | null,
+    effective_date?: string | null
+  }[] | null,
+  compensations?: {
+    uuid?: string | null,
+    version?: string | null,
+    job_uuid?: string | null,
+    employee_uuid?: string | null,
+    rate?: string | null,
+    payment_unit?: string | null,
+    flsa_status?: string | null,
+    title?: string | null,
+    effective_date?: string | null,
+    adjust_for_minimum_wage?: boolean | null,
+    minimum_wages?: {
+      uuid?: string | null,
+      wage?: string | null,
+      effective_date?: string | null
+    }[] | null
+  }[] | null,
+  location_uuid?: string | null,
+  location?: {
+    uuid?: string | null,
+    version?: string | null,
+    company_uuid?: string | null,
+    phone_number?: string | null,
+    street_1?: string | null,
+    street_2?: string | null | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null,
+    mailing_address?: boolean | null,
+    filing_address?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    active?: boolean | null,
+    inactive?: boolean | null,
+    warnings?: {
+      error_key?: string | null,
+      category?: string | null,
+      message?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="eligible_paid_time_off full type">
+
+```text
+{
+  name?: string | null | null,
+  policy_name?: string | null | null,
+  policy_uuid?: string | null | null,
+  accrual_unit?: string | null | null,
+  accrual_rate?: string | null | null,
+  accrual_method?: string | null | null,
+  accrual_period?: string | null | null,
+  accrual_balance?: string | null | null,
+  maximum_accrual_balance?: string | null | null,
+  paid_at_termination?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="terminations full type">
+
+```text
+{
+  uuid?: string | null,
+  version?: string | null,
+  employee_uuid?: string | null,
+  active?: boolean | null,
+  cancelable?: boolean | null,
+  effective_date?: string | null,
+  run_termination_payroll?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="garnishments full type">
+
+```text
+{
+  uuid?: string | null,
+  version?: string | null,
+  employee_uuid?: string | null,
+  active?: boolean | null,
+  amount?: string | null,
+  description?: string | null,
+  court_ordered?: boolean | null,
+  times?: number | null | null,
+  recurring?: boolean | null,
+  annual_maximum?: string | null | null,
+  total_amount?: string | null | null,
+  pay_period_maximum?: string | null | null,
+  deduct_as_percentage?: boolean | null,
+  garnishment_type?: string | null | null,
+  child_support?: {
+    state?: string | null,
+    payment_period?: string | null,
+    fips_code?: string | null,
+    case_number?: string | null | null,
+    order_number?: string | null | null,
+    remittance_number?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | null,
+  company_custom_field_id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  description?: string | null | null,
+  value?: string | null,
+  selection_options?: string[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="member_portal_invitation_status full type">
+
+```text
+{
+  status?: string | null,
+  token_expired?: boolean | null | null,
+  welcome_email_sent_at?: string | null | null,
+  last_password_resent_at?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
