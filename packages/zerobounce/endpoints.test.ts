@@ -85,7 +85,13 @@ async function caught(promise: Promise<unknown>): Promise<unknown> {
 }
 
 beforeEach(() => {
-	fetchMock = jest.spyOn(globalThis, 'fetch');
+	// Every expected call queues its own answer; anything else fails here
+	// instead of reaching ZeroBounce.
+	fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(() =>
+			Promise.reject(new Error('unexpected fetch in a unit test')),
+		);
 	mockLog.mockClear();
 });
 

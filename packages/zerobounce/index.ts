@@ -931,7 +931,7 @@ const zeroBounceEndpointMeta = {
 			'Get one Warmup sending account by its from address. Needs the Warmup API key.',
 	},
 	'warmupAccounts.add': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Register an address for warmup. self_managed needs an engagement rule (0-4); zb_managed has ZeroBounce write and pace the mail from email_content and managed_sending. Warmup mail then goes out from the address. 409 if it is already registered (unless ignore_conflict).',
 	},
@@ -961,7 +961,7 @@ const zeroBounceEndpointMeta = {
 			'Check SPF, DKIM (with an optional selector) and DMARC for the domain of a from address.',
 	},
 	'warmupAccounts.testSmtp': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Send one test email through an SMTP server (host, port, user name, password) to check the settings before warmup. The password goes to ZeroBounce only and is never logged.',
 	},

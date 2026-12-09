@@ -821,45 +821,58 @@ const FromAddressInputSchema = z.object({
 	from_address: email('The sending address.'),
 });
 
-const AddSendingAccountInputSchema = z.object({
-	from_address: email('The address to warm up.'),
-	onboarding_model: z
-		.enum(['self_managed', 'zb_managed'])
-		.describe(
-			'`self_managed`: you send and pick an engagement rule. `zb_managed`: ZeroBounce writes and paces the mail.',
-		),
-	engagement_rule_id: engagementRuleId
-		.optional()
-		.describe('Required for `self_managed`. ' + engagementRuleId.description),
-	ignore_conflict: z
-		.boolean()
-		.optional()
-		.describe('Without true, an address already registered gives 409.'),
-	email_content: z
-		.object({
-			company_name: z.string().optional(),
-			company_website: z.string().optional(),
-			company_description: z.string().optional(),
-			types_of_emails: z
-				.array(z.enum(['transactional', 'newsletter', 'marketing']))
-				.optional(),
-			example_email: z.string().optional(),
-		})
-		.optional()
-		.describe('`zb_managed` only.'),
-	managed_sending: z
-		.object({
-			weekdays_only: z.boolean().optional(),
-			timezone: z
-				.string()
-				.optional()
-				.describe('IANA zone, such as Europe/Bucharest.'),
-			timezone_offset: z.number().min(-11).max(14).optional(),
-			warmup_start_date: ymd('First day, as YYYY-MM-DD.').optional(),
-		})
-		.optional()
-		.describe('`zb_managed` only.'),
-});
+const AddSendingAccountInputSchema = z
+	.object({
+		from_address: email('The address to warm up.'),
+		onboarding_model: z
+			.enum(['self_managed', 'zb_managed'])
+			.describe(
+				'`self_managed`: you send and pick an engagement rule. `zb_managed`: ZeroBounce writes and paces the mail.',
+			),
+		engagement_rule_id: engagementRuleId
+			.optional()
+			.describe('Required for `self_managed`. ' + engagementRuleId.description),
+		ignore_conflict: z
+			.boolean()
+			.optional()
+			.describe('Without true, an address already registered gives 409.'),
+		email_content: z
+			.object({
+				company_name: z.string().optional(),
+				company_website: z.string().optional(),
+				company_description: z.string().optional(),
+				types_of_emails: z
+					.array(z.enum(['transactional', 'newsletter', 'marketing']))
+					.optional(),
+				example_email: z.string().optional(),
+			})
+			.optional()
+			.describe('`zb_managed` only.'),
+		managed_sending: z
+			.object({
+				weekdays_only: z.boolean().optional(),
+				timezone: z
+					.string()
+					.optional()
+					.describe('IANA zone, such as Europe/Bucharest.'),
+				timezone_offset: z.number().min(-11).max(14).optional(),
+				warmup_start_date: ymd('First day, as YYYY-MM-DD.').optional(),
+			})
+			.optional()
+			.describe('`zb_managed` only.'),
+	})
+	.superRefine((input, ctx) => {
+		if (
+			input.onboarding_model === 'self_managed' &&
+			input.engagement_rule_id === undefined
+		) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['engagement_rule_id'],
+				message: 'self_managed needs engagement_rule_id (0 to 4)',
+			});
+		}
+	});
 
 const UpdateSendingAccountInputSchema = z.object({
 	from_address: email('The sending address to change.'),
@@ -918,26 +931,31 @@ const CFromInputSchema = z.object({
 	c_from: email('The sending address.'),
 });
 
-const CustomEngagementInputSchema = z.object({
-	c_from: email('The sending address.'),
-	reply_pct: z
-		.number()
-		.min(5)
-		.max(45)
-		.describe('Share of warmup mail answered, 5 to 45.'),
-	important_pct: z
-		.number()
-		.min(5)
-		.max(40)
-		.describe('Share marked important, 5 to 40.'),
-	click_pct: z
-		.number()
-		.min(0)
-		.max(70)
-		.describe(
-			'Share with a link clicked, 0 to 70 and at most important_pct × 1.75.',
-		),
-});
+const CustomEngagementInputSchema = z
+	.object({
+		c_from: email('The sending address.'),
+		reply_pct: z
+			.number()
+			.min(5)
+			.max(45)
+			.describe('Share of warmup mail answered, 5 to 45.'),
+		important_pct: z
+			.number()
+			.min(5)
+			.max(40)
+			.describe('Share marked important, 5 to 40.'),
+		click_pct: z
+			.number()
+			.min(0)
+			.max(70)
+			.describe(
+				'Share with a link clicked, 0 to 70 and at most important_pct × 1.75.',
+			),
+	})
+	.refine((input) => input.click_pct <= input.important_pct * 1.75, {
+		path: ['click_pct'],
+		message: 'click_pct can be at most important_pct × 1.75',
+	});
 
 const CustomEngagementSchema = z
 	.object({
@@ -1038,7 +1056,12 @@ const TestSmtpResponseSchema = z
 
 // ── warmup webhooks ───────────────────────────────────────────────────────
 
-const webhookId = z.string().min(1).describe('The webhook endpoint `id`.');
+// ZeroBounce's answers may carry the id as a number; both forms are accepted
+// so an id read from `get` or `list` can be passed straight back.
+const webhookId = z
+	.union([z.string().min(1), z.number().int()])
+	.transform(String)
+	.describe('The webhook endpoint `id`.');
 const WebhookIdInputSchema = z.object({ id: webhookId });
 
 const WarmupWebhookEventTypesSchema = z.union([
@@ -1066,6 +1089,9 @@ const WarmupWebhookListSchema = z.union([
 	z.object({ webhooks: z.array(WarmupWebhookSchema) }).loose(),
 ]);
 
+/** Events ZeroBounce sends on a timer, which need `interval_minutes`. */
+const PACED_EVENTS = new Set(['seeds.updated']);
+
 const eventTypes = z
 	.array(z.string().min(1))
 	.min(1)
@@ -1081,18 +1107,29 @@ const intervalMinutes = z
 		'Minutes between deliveries of a paced event such as `seeds.updated`.',
 	);
 
-const CreateWarmupWebhookInputSchema = z.object({
-	url: z
-		.url()
-		.describe(
-			'HTTPS URL on port 443 with a hostname (not an IP or localhost).',
-		),
-	event_types: eventTypes,
-	interval_minutes: intervalMinutes
-		.optional()
-		.describe('Required for paced events such as `seeds.updated`.'),
-	description: z.string().max(500).optional(),
-});
+const CreateWarmupWebhookInputSchema = z
+	.object({
+		url: z
+			.url()
+			.describe(
+				'HTTPS URL on port 443 with a hostname (not an IP or localhost).',
+			),
+		event_types: eventTypes,
+		interval_minutes: intervalMinutes
+			.optional()
+			.describe('Required for paced events such as `seeds.updated`.'),
+		description: z.string().max(500).optional(),
+	})
+	.superRefine((input, ctx) => {
+		const paced = input.event_types.filter((type) => PACED_EVENTS.has(type));
+		if (paced.length > 0 && input.interval_minutes === undefined) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['interval_minutes'],
+				message: `interval_minutes is required for ${paced.join(', ')}`,
+			});
+		}
+	});
 
 const WarmupWebhookCreatedSchema = WarmupWebhookSchema.extend({
 	secret: z
@@ -1124,7 +1161,30 @@ const RotateSecretInputSchema = z.object({
 		),
 });
 
-// unknown: the test, rotate and deliveries answers are documented without fields.
+const WarmupWebhookTestSchema = z
+	.object({
+		event_id: z.string().describe('The `id` the test message arrives with.'),
+		delivery_id: z.union([z.string(), z.number()]).nullish(),
+		status: z.string().nullish().describe('`pending` when queued.'),
+	})
+	.loose();
+
+const WarmupWebhookRotatedSchema = z
+	.object({
+		secret: z
+			.string()
+			.min(1)
+			.describe(
+				'The new signing secret (`whsec_…`), shown once. Save it as webhook_signature.',
+			),
+		previous_secret_expires_at: z
+			.string()
+			.nullish()
+			.describe('When the old secret stops verifying.'),
+	})
+	.loose();
+
+// unknown: the deliveries answer is documented without a fixed shape.
 const WarmupWebhookResultSchema = z
 	.union([WarmupRecordSchema, z.array(z.unknown())])
 	.nullish();
@@ -1301,8 +1361,8 @@ export const ZeroBounceEndpointOutputSchemas = {
 	createWarmupWebhook: WarmupWebhookCreatedSchema,
 	updateWarmupWebhook: WarmupWebhookSchema,
 	deleteWarmupWebhook: WarmupChangedSchema,
-	testWarmupWebhook: WarmupWebhookResultSchema,
-	rotateWarmupWebhookSecret: WarmupWebhookResultSchema,
+	testWarmupWebhook: WarmupWebhookTestSchema,
+	rotateWarmupWebhookSecret: WarmupWebhookRotatedSchema,
 	endWarmupWebhookPreviousSecret: WarmupChangedSchema,
 	listWarmupWebhookDeliveries: WarmupWebhookResultSchema,
 } as const;

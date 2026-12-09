@@ -84,7 +84,13 @@ async function caught(promise: Promise<unknown>): Promise<unknown> {
 }
 
 beforeEach(() => {
-	fetchMock = jest.spyOn(globalThis, 'fetch');
+	// Every expected call queues its own answer; anything else fails here
+	// instead of reaching ZeroBounce.
+	fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(() =>
+			Promise.reject(new Error('unexpected fetch in a unit test')),
+		);
 	mockLog.mockClear();
 });
 
@@ -105,6 +111,19 @@ describe('inbox test webhook', () => {
 			path: '/api/ipt/webhook',
 		});
 		expect(req.headers.get('authorization')).toBe(`Bearer ${API_KEY}`);
+	});
+
+	it('fails a non-empty answer that is not JSON instead of reporting it saved', async () => {
+		fetchMock.mockResolvedValueOnce(
+			new Response('{"webhookUrl": "https://exa', {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		);
+		await expect(
+			invoke(InboxTests.setWebhook, { webhookUrl: 'https://example.com/ipt' }),
+		).rejects.toThrow(/not valid JSON/);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
 
 	it('sets the URL and accepts the undocumented empty 200', async () => {
@@ -681,15 +700,101 @@ describe('Warmup API', () => {
 		});
 	});
 
-	it('sends a webhook test and accepts an empty answer', async () => {
-		respondEmpty(200);
+	it('sends a webhook test and returns the delivery receipt', async () => {
+		respond({ event_id: 'evt_9', delivery_id: 'd_9', status: 'pending' });
 		await expect(
 			invoke(WarmupWebhooks.sendTest, { id: 'wh_1' }),
-		).resolves.toBeUndefined();
+		).resolves.toEqual({
+			event_id: 'evt_9',
+			delivery_id: 'd_9',
+			status: 'pending',
+		});
 		expect(lastRequest()).toMatchObject({
 			method: 'POST',
 			path: '/api/v1/warmup/webhooks/wh_1/test',
 		});
+	});
+
+	it('fails a rotation whose answer has no new secret, without replaying it', async () => {
+		respond({ previous_secret_expires_at: '2026-12-10T00:00:00Z' });
+		const error = await caught(
+			invoke(WarmupWebhooks.rotateSecret, { id: 'wh_1' }),
+		);
+		expect((error as Error).message).toMatch(/no new secret/);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	it('takes a numeric webhook id from get or list', async () => {
+		respond({ id: 42, status: 'active' });
+		await invoke(WarmupWebhooks.get, { id: 42 });
+		expect(lastRequest().path).toBe('/api/v1/warmup/webhooks/42');
+	});
+
+	it('refuses inputs ZeroBounce documents as errors, before calling', async () => {
+		await expect(
+			invoke(Warmup.addAccount, {
+				from_address: ADDR,
+				onboarding_model: 'self_managed',
+			}),
+		).rejects.toThrow(/engagement_rule_id/);
+		await expect(
+			invoke(Warmup.createCustom, {
+				c_from: ADDR,
+				reply_pct: 20,
+				important_pct: 5,
+				click_pct: 10,
+			}),
+		).rejects.toThrow(/1\.75/);
+		await expect(
+			invoke(WarmupWebhooks.create, {
+				url: 'https://example.com/h',
+				event_types: ['seeds.updated'],
+			}),
+		).rejects.toThrow(/interval_minutes/);
+		expect(fetchMock).not.toHaveBeenCalled();
+
+		// Rule 0 is a real rule, and zb_managed needs none.
+		respond({ from_address: ADDR });
+		await invoke(Warmup.addAccount, {
+			from_address: ADDR,
+			onboarding_model: 'self_managed',
+			engagement_rule_id: 0,
+		});
+		respond({ from_address: ADDR });
+		await invoke(Warmup.addAccount, {
+			from_address: ADDR,
+			onboarding_model: 'zb_managed',
+		});
+	});
+
+	it('keeps the address out of a 404 on a path that carries it', async () => {
+		respond({ detail: 'Not Found' }, 404);
+		const error = (await caught(
+			invoke(Warmup.getCustom, { c_from: ADDR }),
+		)) as ApiError;
+		expect(error).toBeInstanceOf(ApiError);
+		const shown = JSON.stringify({
+			message: error.message,
+			url: error.url,
+			request: error.request,
+			body: error.body,
+		});
+		expect(shown).not.toMatch(/sales(@|%40)/);
+		expect(error.request.url).toContain('/custom-engagement/[address]');
+	});
+
+	it('keeps an echoed address out of a 422 message', async () => {
+		respond(
+			{
+				detail: [{ loc: ['query', 'from_address'], msg: `bad value ${ADDR}` }],
+			},
+			422,
+		);
+		const error = (await caught(
+			invoke(Warmup.getStats, { from_address: ADDR }),
+		)) as ApiError;
+		expect(error.message).toContain('query.from_address: bad value [address]');
+		expect(error.message).not.toContain('sales@');
 	});
 
 	it('rotates with an empty body when no expiry is given', async () => {
@@ -858,8 +963,12 @@ describe('Warmup webhooks', () => {
 
 	it('verifies a Standard Webhooks signature, including during a rotation', () => {
 		expect(verifyZeroBounceSignature(delivery(seedsBody), SECRET)).toBe(true);
+		// One timestamp for the header and both signatures; the wrong secret's
+		// signature comes first, so a later match must still be found.
+		const now = Math.floor(Date.now() / 1000);
 		const rotated = delivery(seedsBody, {
-			signature: `v1,${sign(OTHER, 'msg_1', String(Math.floor(Date.now() / 1000)), seedsBody)} v1,${sign(SECRET, 'msg_1', String(Math.floor(Date.now() / 1000)), seedsBody)}`,
+			ts: now,
+			signature: `v1,${sign(OTHER, 'msg_1', String(now), seedsBody)} v1,${sign(SECRET, 'msg_1', String(now), seedsBody)}`,
 		});
 		expect(verifyZeroBounceSignature(rotated, SECRET)).toBe(true);
 	});
@@ -872,9 +981,10 @@ describe('Warmup webhooks', () => {
 			ts: Math.floor(Date.now() / 1000) - 301,
 		});
 		expect(verifyZeroBounceSignature(stale, SECRET)).toBe(false);
-		const ts = String(Math.floor(Date.now() / 1000));
+		const now = Math.floor(Date.now() / 1000);
 		const v2 = delivery(seedsBody, {
-			signature: `v2,${sign(SECRET, 'msg_1', ts, seedsBody)}`,
+			ts: now,
+			signature: `v2,${sign(SECRET, 'msg_1', String(now), seedsBody)}`,
 		});
 		expect(verifyZeroBounceSignature(v2, SECRET)).toBe(false);
 		expect(verifyZeroBounceSignature(delivery(seedsBody), '')).toBe(false);

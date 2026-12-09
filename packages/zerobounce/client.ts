@@ -387,6 +387,14 @@ export function httpErrorText(body: unknown): string | undefined {
  * of `{loc, msg}` objects. Only the field path and message are kept.
  */
 // unknown: the detail list is untyped.
+// Anything shaped like an address, plain or URL-encoded.
+const ADDRESS = /[^\s/@"'<>]+(?:@|%40)[^\s/@"'<>]+/gi;
+
+/** Replaces addresses in provider text, so an echoed input never reaches an error. */
+function redactAddresses(value: string): string {
+	return value.replace(ADDRESS, '[address]');
+}
+
 function validationDetail(detail: unknown): string | undefined {
 	if (!Array.isArray(detail)) return undefined;
 	const parts = detail
@@ -397,7 +405,8 @@ function validationDetail(detail: unknown): string | undefined {
 			const loc = Array.isArray(item?.loc)
 				? item.loc.filter((part) => part !== 'body').join('.')
 				: '';
-			return loc ? `${loc}: ${msg}` : msg;
+			const safe = redactAddresses(msg);
+			return loc ? `${loc}: ${safe}` : safe;
 		})
 		.filter((part): part is string => Boolean(part));
 	return parts.length > 0 ? parts.join('; ') : undefined;
@@ -412,14 +421,15 @@ function validationDetail(detail: unknown): string | undefined {
  * ZeroBounce's API Shield) becomes a one-line message.
  */
 function sanitizeApiError(error: ApiError): ApiError {
-	const path = error.request.url.split('?')[0] ?? '';
+	// A path segment can hold an address (`/custom-engagement/{c_from}`).
+	const path = redactAddresses(error.request.url.split('?')[0] ?? '');
 	const reason = httpErrorText(error.body);
 	const body = reason ? { error: reason } : {};
 	const fallback =
 		error.status === 403
 			? 'refused by ZeroBounce’s firewall (API Shield); check the path, method and required parameters'
 			: error.statusText || 'request failed';
-	const url = error.url.split('?')[0] ?? error.url;
+	const url = redactAddresses(error.url.split('?')[0] ?? error.url);
 	return new ApiError(
 		{ method: error.request.method, url: path },
 		{
@@ -577,9 +587,9 @@ function toRequestOptions(
 					method: req.method,
 					url: req.path,
 					// The tester answers JSON or 204, so a truncated 200 fails
-					// instead of reading as an empty success. The webhook PUT
-					// documents no body, so it is the one exception.
-					requireJsonResponse: !req.emptyOk,
+					// instead of reading as an empty success. Routes that may
+					// answer an empty 200 are read as bytes (see readEmptyOk).
+					...(binary ? responseType : { requireJsonResponse: true }),
 					...(req.query ? { query: defined(req.query) } : {}),
 					...(req.body
 						? { body: req.body, mediaType: 'application/json' }
@@ -594,7 +604,7 @@ function toRequestOptions(
 					headers: { 'API-Key': apiKey },
 					// A truncated 200 fails instead of reading as an empty
 					// success; a 204 (a delete) still comes back as undefined.
-					...(binary ? responseType : { requireJsonResponse: !req.emptyOk }),
+					...(binary ? responseType : { requireJsonResponse: true }),
 					...(req.query ? { query: defined(req.query) } : {}),
 					...(req.body
 						? { body: req.body, mediaType: 'application/json' }
@@ -680,6 +690,9 @@ export async function makeZeroBounceRequest(
 	apiKey: string,
 	req: ZeroBounceRequest,
 ): Promise<unknown> {
+	if ((req.kind === 'bearer' || req.kind === 'warmup') && req.emptyOk) {
+		return readEmptyOk(apiKey, req);
+	}
 	// unknown: the endpoint's zod output schema parses the body.
 	const body = await send<unknown>(apiKey, req, false);
 	// The Warmup API reports every failure with an HTTP status, and a success
@@ -698,6 +711,30 @@ export async function makeZeroBounceRequest(
 }
 
 const decoder = new TextDecoder();
+
+/**
+ * A route that may answer an empty 200 is read as bytes: no bytes is an empty
+ * answer (undefined), and anything else must be JSON. Core reads both an empty
+ * and a cut-off body as undefined, which would turn a truncated answer into a
+ * success. These are writes, so the error is not replayable.
+ */
+// unknown: the endpoint's zod output schema parses the body.
+async function readEmptyOk(
+	apiKey: string,
+	req: Extract<ZeroBounceRequest, { kind: 'bearer' | 'warmup' }>,
+): Promise<unknown> {
+	const file = await send<BinaryResponse>(apiKey, req, true);
+	const text = decoder.decode(file.bytes).trim();
+	if (!text) return undefined;
+	try {
+		return JSON.parse(text);
+	} catch {
+		throw new ZeroBounceAPIError(
+			'ZeroBounce: the response was not valid JSON; the change may or may not have been saved',
+			{ status: 200, code: 'REQUEST_FAILED', method: methodOf(req) },
+		);
+	}
+}
 
 /**
  * Downloads a results file. ZeroBounce sends the file as

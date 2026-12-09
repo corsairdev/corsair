@@ -2094,7 +2094,7 @@ string | {
 
 Register an address for warmup. self_managed needs an engagement rule (0-4); zb_managed has ZeroBounce write and pace the mail from email_content and managed_sending. Warmup mail then goes out from the address. 409 if it is already registered (unless ignore_conflict).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.zerobounce.api.warmupAccounts.add({ from_address: 'sales@example.com', onboarding_model: 'self_managed', engagement_rule_id: 1 });
@@ -2338,7 +2338,7 @@ await corsair.zerobounce.api.warmupAccounts.listFromAddresses({ search_from: 'ex
 
 Send one test email through an SMTP server (host, port, user name, password) to check the settings before warmup. The password goes to ZeroBounce only and is never logged.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.zerobounce.api.warmupAccounts.testSmtp({
@@ -2985,7 +2985,7 @@ await corsair.zerobounce.api.warmupWebhooks.delete({ id: 'wh_123' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | The webhook endpoint `id`. |
+| `id` | `string \| number` | Yes | The webhook endpoint `id`. |
 
 
 
@@ -3015,7 +3015,7 @@ await corsair.zerobounce.api.warmupWebhooks.endPreviousSecret({ id: 'wh_123' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | The webhook endpoint `id`. |
+| `id` | `string \| number` | Yes | The webhook endpoint `id`. |
 
 
 
@@ -3045,7 +3045,7 @@ await corsair.zerobounce.api.warmupWebhooks.get({ id: 'wh_123' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | The webhook endpoint `id`. |
+| `id` | `string \| number` | Yes | The webhook endpoint `id`. |
 
 
 
@@ -3134,7 +3134,7 @@ await corsair.zerobounce.api.warmupWebhooks.listDeliveries({ id: 'wh_123' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | The webhook endpoint `id`. |
+| `id` | `string \| number` | Yes | The webhook endpoint `id`. |
 
 
 
@@ -3179,12 +3179,18 @@ await corsair.zerobounce.api.warmupWebhooks.rotateSecret({ id: 'wh_123', expire_
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | The webhook endpoint `id`. |
+| `id` | `string \| number` | Yes | The webhook endpoint `id`. |
 | `expire_previous_in_hours` | `number` | No | Hours the old secret keeps working. ZeroBounce defaults to 24; 0 ends it now. |
 
 
 
-**Output:** `Record<string, any> \| any[] \| null`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secret` | `string` | Yes | The new signing secret (`whsec_…`), shown once. Save it as webhook_signature. |
+| `previous_secret_expires_at` | `string \| null` | No | When the old secret stops verifying. |
+
 
 
 ---
@@ -3205,11 +3211,18 @@ await corsair.zerobounce.api.warmupWebhooks.sendTest({ id: 'wh_123' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | The webhook endpoint `id`. |
+| `id` | `string \| number` | Yes | The webhook endpoint `id`. |
 
 
 
-**Output:** `Record<string, any> \| any[] \| null`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | The `id` the test message arrives with. |
+| `delivery_id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | `pending` when queued. |
+
 
 
 ---
@@ -3230,7 +3243,7 @@ await corsair.zerobounce.api.warmupWebhooks.update({ id: 'wh_123', status: 'paus
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | Yes | The webhook endpoint `id`. |
+| `id` | `string \| number` | Yes | The webhook endpoint `id`. |
 | `url` | `string` | No | — |
 | `event_types` | `string[]` | No | Events to send, such as `seeds.updated`. `webhook.test` is always sent. |
 | `interval_minutes` | `number` | No | Minutes between deliveries of a paced event such as `seeds.updated`. |

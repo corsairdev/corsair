@@ -1,4 +1,6 @@
+import { asRecord } from 'corsair/core';
 import type { ZeroBounceEndpoints } from '..';
+import { ZeroBounceAPIError } from '../client';
 import { call } from './call';
 import {
 	ZeroBounceEndpointInputSchemas as Inputs,
@@ -119,16 +121,14 @@ export const sendTest: ZeroBounceEndpoints['warmupWebhooksSendTest'] = (
 			output: Outputs.testWarmupWebhook,
 		},
 		input,
-		({ id }) =>
-			warmup(ctx, {
-				method: 'POST',
-				path: hook(id, '/test'),
-				emptyOk: true,
-			}),
-		({ id }) => ({ id }),
+		({ id }) => warmup(ctx, { method: 'POST', path: hook(id, '/test') }),
+		({ id }, result) => ({ id, event_id: result.event_id }),
 	);
 
-// The answer can carry the new secret, so it is never logged.
+// ZeroBounce shows the new secret once. An answer without it means the
+// rotation may have happened with the secret lost, so it fails with that
+// message instead of reading as a success; it is never replayed. The secret
+// is never logged.
 export const rotateSecret: ZeroBounceEndpoints['warmupWebhooksRotateSecret'] = (
 	ctx,
 	input,
@@ -141,16 +141,24 @@ export const rotateSecret: ZeroBounceEndpoints['warmupWebhooksRotateSecret'] = (
 			output: Outputs.rotateWarmupWebhookSecret,
 		},
 		input,
-		({ id, expire_previous_in_hours }) =>
-			warmup(ctx, {
+		async ({ id, expire_previous_in_hours }) => {
+			const body = await warmup(ctx, {
 				method: 'POST',
 				path: hook(id, '/rotate-secret'),
 				body:
 					expire_previous_in_hours === undefined
 						? {}
 						: { expire_previous_in_hours },
-				emptyOk: true,
-			}),
+			});
+			const secret = asRecord(body)?.secret;
+			if (typeof secret !== 'string' || !secret) {
+				throw new ZeroBounceAPIError(
+					'ZeroBounce: the rotation answer had no new secret. The secret may have been rotated anyway: check warmupWebhooks.get and rotate again if deliveries stop verifying.',
+					{ status: 200, code: 'REQUEST_FAILED', method: 'POST' },
+				);
+			}
+			return body;
+		},
 		({ id, expire_previous_in_hours }) => ({ id, expire_previous_in_hours }),
 	);
 
