@@ -1,0 +1,425 @@
+---
+title: "Mem API reference"
+sidebarTitle: "API"
+description: "API reference for the Mem plugin in Corsair: every `mem.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Collections
+
+### create
+
+`collections.create`
+
+Create a collection
+
+**Risk:** `write`
+
+```ts
+await corsair.mem.api.collections.create({ title: 'Acme', description: 'Customer notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+
+
+
+---
+
+### delete
+
+`collections.delete`
+
+Delete a collection
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mem.api.collections.delete({ collection_id: '01961d40-7a67-7049-a8a6-d5638cbaaeb8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### get
+
+`collections.get`
+
+Read a collection
+
+**Risk:** `read`
+
+```ts
+await corsair.mem.api.collections.get({ collection_id: '01961d40-7a67-7049-a8a6-d5638cbaaeb8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+
+
+
+---
+
+### list
+
+`collections.list`
+
+List collections
+
+**Risk:** `read`
+
+```ts
+await corsair.mem.api.collections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page` | `string` | No | — |
+| `order_by` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collections` | `object[]` | Yes | — |
+| `next_page` | `string` | No | — |
+| `snapshot_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="collections full type">
+
+```ts
+{
+  id?: string,
+  title?: string,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`collections.search`
+
+Search collections
+
+**Risk:** `read`
+
+```ts
+await corsair.mem.api.collections.search({ query: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `snapshot_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collections` | `object[]` | Yes | — |
+| `next_page` | `string` | No | — |
+| `snapshot_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="collections full type">
+
+```ts
+{
+  id?: string,
+  title?: string,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Content
+
+### save
+
+`content.save`
+
+Ask Mem to remember a piece of content
+
+**Risk:** `write`
+
+```ts
+await corsair.mem.api.content.save({ input: 'Remember the Friday summary.', instructions: 'File under research' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `string` | Yes | — |
+| `instructions` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | No | — |
+
+
+
+---
+
+## Notes
+
+### create
+
+`notes.create`
+
+Create a note
+
+**Risk:** `write`
+
+```ts
+await corsair.mem.api.notes.create({ content: '# Launch\n\nDecisions from the meeting.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string` | Yes | — |
+| `collection_ids` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `title` | `string` | No | — |
+
+
+
+---
+
+### delete
+
+`notes.delete`
+
+Delete a note
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mem.api.notes.delete({ note_id: '01961d40-7a67-7049-a8a6-d5638cbaaeb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### get
+
+`notes.get`
+
+Read one note
+
+**Risk:** `read`
+
+```ts
+await corsair.mem.api.notes.get({ note_id: '01961d40-7a67-7049-a8a6-d5638cbaaeb9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `title` | `string` | No | — |
+| `content` | `string` | No | — |
+
+
+
+---
+
+### list
+
+`notes.list`
+
+List note titles
+
+**Risk:** `read`
+
+```ts
+await corsair.mem.api.notes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page` | `string` | No | — |
+| `order_by` | `string` | No | — |
+| `collection_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notes` | `object[]` | Yes | — |
+| `next_page` | `string` | No | — |
+| `snapshot_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```ts
+{
+  id?: string,
+  title?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`notes.search`
+
+Search note titles
+
+**Risk:** `read`
+
+```ts
+await corsair.mem.api.notes.search({ query: 'launch' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `snapshot_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notes` | `object[]` | Yes | — |
+| `next_page` | `string` | No | — |
+| `snapshot_id` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```ts
+{
+  id?: string,
+  title?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
