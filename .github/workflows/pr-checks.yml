@@ -63,11 +63,8 @@ jobs:
         with:
           fetch-depth: 2
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24.x'
-
-      # Turbo works out which packages a change affects (affected.ts).
+      # Turbo works out which packages a change affects (affected.ts). Also
+      # sets up node and the root's dependencies (yaml, below).
       - uses: ./.github/actions/turbo-bin
 
       - name: Classify PR scope
@@ -82,14 +79,11 @@ jobs:
         run: node -e "JSON.parse(require('node:fs').readFileSync('docs/docs.json', 'utf8'))"
 
       # Docs-only PRs (one plugin's plugin-docs.yaml and its pages) also skip
-      # validate:plugins, so run its plugin-docs.yaml rule here. Only the yaml
-      # parser is installed, outside the workspace.
+      # validate:plugins, so run its plugin-docs.yaml rule here. Its yaml
+      # parser is a root dependency, installed above from the lockfile.
       - name: Check plugin-docs.yaml (docs-only lane)
         if: steps.scope.outputs.skip_heavy == 'true'
-        run: |
-          npm install --no-save --no-package-lock --ignore-scripts --prefix "$RUNNER_TEMP/plugin-docs-check" yaml@2.8.1
-          ln -s "$RUNNER_TEMP/plugin-docs-check/node_modules" node_modules
-          node --experimental-strip-types scripts/check-plugin-docs-yaml.ts
+        run: node --experimental-strip-types scripts/check-plugin-docs-yaml.ts
 
   checks:
     name: Static checks
@@ -320,10 +314,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24.x'
 
       - uses: ./.github/actions/turbo-bin
 

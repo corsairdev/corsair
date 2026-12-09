@@ -33,10 +33,12 @@ export function affectedPackageNames(
 	turboBin: string,
 	cwd = process.cwd(),
 ): Set<string> {
+	// The scope job has a GitHub token in its environment; turbo needs none.
+	const { GH_TOKEN, GITHUB_TOKEN, ...env } = process.env;
 	const out = execFileSync(
 		turboBin,
 		['ls', `--filter=...[${base}]`, '--output=json'],
-		{ cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
+		{ cwd, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
 	);
 	return parseTurboLs(out);
 }
