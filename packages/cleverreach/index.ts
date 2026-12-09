@@ -125,7 +125,8 @@ export type ExternalCleverReachPlugin<T extends CleverReachPluginOptions> =
 
 /**
  * The auth type a `key` option picks: `api_key` for a non-empty key, the
- * default for an empty one, and either for a key typed only as `string`.
+ * default for an empty one, and either for a key typed only as `string` or
+ * one that may be left out.
  */
 type CleverReachKeyAuthType<T> = T extends { key: infer Key }
 	? Key extends ''
@@ -135,13 +136,15 @@ type CleverReachKeyAuthType<T> = T extends { key: infer Key }
 			: Key extends string
 				? 'api_key'
 				: typeof defaultAuthType
-	: typeof defaultAuthType;
+	: 'key' extends keyof T
+		? 'api_key' | typeof defaultAuthType
+		: typeof defaultAuthType;
 
 /**
  * The auth type the factory picks: the one passed, `api_key` when a non-empty
  * `key` is passed, otherwise {@link defaultAuthType}. An `authType` that may be
- * left out keeps both of its outcomes; one no narrower than the options type
- * (nothing passed, or an explicit `undefined`) counts as unset.
+ * left out keeps every outcome (options typed as the plugin's options type
+ * keep them all); an explicit `undefined` counts as unset.
  */
 export type CleverReachAuthTypeFor<T extends CleverReachPluginOptions> =
 	T extends {
@@ -150,14 +153,16 @@ export type CleverReachAuthTypeFor<T extends CleverReachPluginOptions> =
 		>;
 	}
 		? Chosen
-		: CleverReachPluginOptions['authType'] extends T['authType']
-			? CleverReachKeyAuthType<T>
-			: NonNullable<T['authType']> | CleverReachKeyAuthType<T>;
+		: 'authType' extends keyof T
+			? NonNullable<T['authType']> | CleverReachKeyAuthType<T>
+			: CleverReachKeyAuthType<T>;
 
-export function cleverreach<const T extends CleverReachPluginOptions>(
+export function cleverreach<
+	// No options passed: nothing to infer, so nothing is picked but the default.
+	const T extends CleverReachPluginOptions = Record<never, never>,
+>(
 	// Safe: every CleverReachPluginOptions field is optional, so an empty object satisfies it.
-	incomingOptions: CleverReachPluginOptions &
-		T = {} as CleverReachPluginOptions & T,
+	incomingOptions: T = {} as T,
 ): ExternalCleverReachPlugin<
 	Omit<T, 'authType'> & { authType: CleverReachAuthTypeFor<T> }
 > {

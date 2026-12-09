@@ -1,4 +1,7 @@
 import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { cleverReachRetryWaitMs } from './client';
+import { errorHandlers } from './error-handlers';
 import { cleverreach } from './index';
 
 // Literal requests from CleverReach's REST explorer examples
@@ -199,6 +202,66 @@ describe('CleverReach errors', () => {
 		expect(error?.message).toContain('Not Found: invalid id');
 		expect(error?.message).not.toContain(key);
 	});
+});
+
+describe('CleverReach rate limits', () => {
+	const limited = (retryAfter: string) =>
+		Response.json(
+			{ error: { code: 429, message: 'Too Many Requests' } },
+			{ status: 429, headers: { 'Retry-After': retryAfter } },
+		);
+
+	it('returns a 429 at once when CleverReach asks to wait past a minute', async () => {
+		const calls = record(() => limited('3600'));
+		const error = await failure(
+			api().receivers.get({ id: 'bruce@gotham.com', group_id: '1939' }),
+		);
+		expect(calls).toHaveLength(1);
+		if (!(error instanceof ApiError)) throw new Error('Expected an ApiError');
+		expect(error.status).toBe(429);
+		expect(error.retryAfter).toBe(3_600_000);
+		expect(errorHandlers.RATE_LIMIT_ERROR.match(error)).toBe(true);
+		await expect(errorHandlers.RATE_LIMIT_ERROR.handler()).resolves.toEqual({
+			maxRetries: 0,
+		});
+	});
+
+	it('retries a 429 whose wait is short', async () => {
+		let sent = 0;
+		const calls = record(() =>
+			sent++ === 0 ? limited('0') : Response.json(receiver),
+		);
+		await expect(
+			api().receivers.get({ id: 'bruce@gotham.com', group_id: '1939' }),
+		).resolves.toMatchObject({ id: 42 });
+		expect(calls).toHaveLength(2);
+	});
+
+	it.each([
+		[429, undefined, 1, 1000],
+		[429, undefined, 3, 4000],
+		[429, 60_000, 2, 60_000],
+		[429, 61_000, 1, undefined],
+		[429, 1000, 4, undefined],
+		[503, undefined, 1, undefined],
+	] as const)(
+		'waits for a %s with Retry-After %s ms on attempt %s: %s ms',
+		(status, retryAfter, attempt, wait) => {
+			const error = new ApiError(
+				{ method: 'GET', url: '/v3/groups.json' },
+				{
+					url: 'https://rest.cleverreach.com/v3/groups.json',
+					ok: false,
+					status,
+					statusText: '',
+					body: {},
+				},
+				`CleverReach ${status}`,
+				{ retryAfter },
+			);
+			expect(cleverReachRetryWaitMs(error, attempt)).toBe(wait);
+		},
+	);
 });
 
 describe('CleverReach OAuth', () => {
