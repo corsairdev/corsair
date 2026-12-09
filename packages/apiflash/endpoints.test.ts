@@ -86,12 +86,14 @@ it('downloads extracted text using the vendor cache URL', async () => {
 	);
 });
 
-it('keeps documented error type and message while removing echoed request data', async () => {
+it('keeps the error reason, target status and request ID while removing echoed data', async () => {
 	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		Response.json(
 			{
-				error_type: 'name_not_resolved',
-				error_message: `Cannot resolve https://example.com for key ${key}`,
+				error_type: 'invalid_status_code',
+				status_code: 404,
+				request_id: 'mock-request-for-support',
+				error_message: `Target https://example.com returned HTTP 404 for key ${key}`,
 			},
 			{ status: 400 },
 		),
@@ -102,8 +104,10 @@ it('keeps documented error type and message while removing echoed request data',
 	expect(error).toMatchObject({
 		status: 400,
 		body: {
-			error_type: 'name_not_resolved',
-			error_message: 'Cannot resolve [REDACTED] for key [REDACTED]',
+			error_type: 'invalid_status_code',
+			status_code: 404,
+			request_id: 'mock-request-for-support',
+			error_message: 'Target [REDACTED] returned HTTP 404 for key [REDACTED]',
 		},
 	});
 	expect(fetch).toHaveBeenCalledTimes(1);
@@ -123,5 +127,32 @@ it('does not retry a throttled capture', async () => {
 		message: 'Too many requests for this screenshot',
 	});
 	expect(errorHandlers.RATE_LIMIT_ERROR.match(error as Error)).toBe(true);
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('only uses the effective viewport for the full-page WebP size check', async () => {
+	const url = 'https://example.com';
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(new Uint8Array([1]), {
+				headers: { 'content-type': 'image/webp' },
+			}),
+		);
+	const input = {
+		url,
+		format: 'webp' as const,
+		height: 10_000,
+		scale_factor: 2,
+	};
+	await expect(
+		api().screenshots.capture({ ...input, full_page: true }),
+	).resolves.toMatchObject({ contentType: 'image/webp' });
+	await expect(api().screenshots.capture(input)).rejects.toThrow(
+		'The scaled WebP viewport cannot exceed',
+	);
+	await expect(
+		api().screenshots.capture({ ...input, full_page: true, width: 9_000 }),
+	).rejects.toThrow('The scaled WebP viewport cannot exceed');
 	expect(fetch).toHaveBeenCalledTimes(1);
 });

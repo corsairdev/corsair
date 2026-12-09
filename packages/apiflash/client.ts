@@ -92,11 +92,19 @@ export async function apiFlashRequest<T>(
 		if (!(error instanceof ApiError)) throw error;
 		const secrets = [key, ...values];
 		const reason = redact(providerReason(error.body, error.message), secrets);
-		const code =
+		const fields =
 			error.body && typeof error.body === 'object'
-				? (error.body as Record<string, unknown>).error_type
+				? (error.body as Record<string, unknown>)
+				: {};
+		const type =
+			typeof fields.error_type === 'string'
+				? redact(fields.error_type, secrets)
 				: undefined;
-		const type = typeof code === 'string' ? redact(code, secrets) : undefined;
+		const requestId =
+			typeof fields.request_id === 'string'
+				? redact(fields.request_id, secrets)
+				: undefined;
+
 		throw new ApiError(
 			{ method: options.method, url: options.url },
 			{
@@ -104,7 +112,14 @@ export async function apiFlashRequest<T>(
 				ok: false,
 				status: error.status,
 				statusText: redact(error.statusText, secrets),
-				body: { ...(type ? { error_type: type } : {}), error_message: reason },
+				body: {
+					...(type ? { error_type: type } : {}),
+					error_message: reason,
+					...(requestId ? { request_id: requestId } : {}),
+					...(typeof fields.status_code === 'number'
+						? { status_code: fields.status_code }
+						: {}),
+				},
 			},
 			reason,
 			{

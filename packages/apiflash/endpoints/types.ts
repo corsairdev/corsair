@@ -46,7 +46,7 @@ export const screenshotInput = z
 	})
 	.superRefine((input, ctx) => {
 		const width = input.width ?? 1920;
-		const height = input.height ?? 1080;
+		const height = input.full_page ? 0 : (input.height ?? 1080);
 		const scale = input.scale_factor ?? 1;
 		if (!input.full_page && width * height > 33_177_600) {
 			ctx.addIssue({
