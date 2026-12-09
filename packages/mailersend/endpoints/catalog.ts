@@ -487,7 +487,7 @@ export const mailersendEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Update an existing blocklist monitor. Takes `name`, `notify`, `notify_email`, `notify_address` in the body; answers 200 with no body.',
+			'Update an existing blocklist monitor. Takes `name`, `notify`, `notify_email`, `notify_address` in the body; returns the record: `id`, `name`, `address`, `type`, `in_progress`, `notify` and more.',
 	},
 	'bulkEmails.getStatus': {
 		riskLevel: 'read',
@@ -503,7 +503,7 @@ export const mailersendEndpointMeta = {
 	'dmarcMonitors.addFavoriteIp': {
 		riskLevel: 'write',
 		description:
-			'Mark an IP address as a favorite for a monitor. Answers 200 with no body.',
+			'Mark an IP address as a favorite for a monitor. Returns a JSON array.',
 	},
 	'dmarcMonitors.create': {
 		riskLevel: 'write',
@@ -788,7 +788,7 @@ export const mailersendEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Add a new SMS inbound route to a domain. Requires `sms_number_id`, `name`, `forward_url` in the body; returns the record: `id`, `name`, `filter`, `forward_url`, `enabled`, `secret` and more.',
+			'Add a new SMS inbound route to a domain. Requires `sms_number_id`, `name`, `forward_url` in the body; returns the record: `id`, `name`, `filter`, `forward_url`, `enabled`, `created_at`.',
 	},
 	'smsInboundRoutes.delete': {
 		riskLevel: 'destructive',
@@ -798,7 +798,7 @@ export const mailersendEndpointMeta = {
 	'smsInboundRoutes.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieve a single SMS inbound route. Returns the record: `id`, `name`, `filter`, `forward_url`, `enabled`, `secret` and more.',
+			'Retrieve a single SMS inbound route. Returns the record: `id`, `name`, `filter`, `forward_url`, `enabled`, `created_at` and more.',
 	},
 	'smsInboundRoutes.list': {
 		riskLevel: 'read',
@@ -808,7 +808,7 @@ export const mailersendEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Update the information of an existing inbound route. Takes `sms_number_id`, `name`, `forward_url`, `filter`, `enabled` in the body; returns the record: `id`, `name`, `filter`, `forward_url`, `enabled`, `secret` and more.',
+			'Update the information of an existing inbound route. Takes `sms_number_id`, `name`, `forward_url`, `filter`, `enabled` in the body; returns the record: `id`, `name`, `filter`, `forward_url`, `enabled`, `created_at`.',
 	},
 	'smsMessages.get': {
 		riskLevel: 'read',

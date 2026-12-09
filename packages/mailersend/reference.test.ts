@@ -2,7 +2,11 @@ import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { mailersendErrorMessage, mailersendRetryWaitMs } from './client';
 import { errorHandlers } from './error-handlers';
-import { createMailerSendOperation, mailersend } from './index';
+import {
+	createMailerSendOperation,
+	mailersend,
+	mailersendEndpointSchemas,
+} from './index';
 
 // Literal requests and responses from MailerSend's API reference
 // (developers.mailersend.com/llms-full.txt: "Send an email", "Send bulk
@@ -612,5 +616,61 @@ describe('MailerSend risk levels', () => {
 			{ riskLevel: string }
 		>;
 		expect(meta[path]?.riskLevel).toBe(risk);
+	});
+});
+
+describe('MailerSend sends, retries and WhatsApp headers', () => {
+	it('counts a send only on the documented 202', async () => {
+		record(() => new Response(null, { status: 200 }));
+		await expect(api().emails.send(email)).rejects.toThrow('not the 202');
+		record(() => new Response(null, { status: 204 }));
+		await expect(
+			api().sms.send({
+				from: '+18335550100',
+				to: ['+12025550123'],
+				text: 'corsair-plugin-test',
+			}),
+		).rejects.toThrow('not the 202');
+	});
+
+	it('retries getList after a 503 but not the paid verifyList GET', async () => {
+		const failed = (url: string) =>
+			new ApiError(
+				{ method: 'GET', url },
+				{
+					url: `https://api.mailersend.com/v1${url}`,
+					ok: false,
+					status: 503,
+					statusText: 'Service Unavailable',
+					body: '',
+				},
+				'Service Unavailable',
+			);
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(
+				failed('/email-verification/{email_verification_id}/verify'),
+			),
+		).resolves.toEqual({ maxRetries: 0 });
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(
+				failed('/email-verification/{email_verification_id}'),
+			),
+		).resolves.toMatchObject({ maxRetries: 2 });
+	});
+
+	it("checks a WhatsApp media header's fields, and keeps text headers as lists", () => {
+		const input = mailersendEndpointSchemas['whatsapp.send'].input;
+		const send = (header: unknown) =>
+			input.safeParse({
+				from: '+18335550100',
+				to: ['+12025550123'],
+				template_id: 'x8emy5o5world01w',
+				personalization: [{ to: '+12025550123', data: { header } }],
+			}).success;
+		expect(send({ link: 123 })).toBe(false);
+		expect(
+			send({ link: 'https://example.com/menu.pdf', filename: 'menu.pdf' }),
+		).toBe(true);
+		expect(send(['Dana', 'Friday'])).toBe(true);
 	});
 });

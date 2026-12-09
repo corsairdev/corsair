@@ -14,5 +14,6 @@ if (!key) {
 			.api;
 		const result = await api.apiQuota.get({});
 		expect(result).toBeDefined();
-	});
+		// The request's own timeout is 60 s, past Jest's 30 s default.
+	}, 90_000);
 });

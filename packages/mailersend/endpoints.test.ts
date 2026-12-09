@@ -120,7 +120,10 @@ describe('every operation', () => {
 				? members[0]?.type
 				: undefined;
 			const output = shared ? { ...resolved, type: shared } : resolved;
-			if (operation.response === 'empty') {
+			if (id === 'emails.send' || id === 'sms.send') {
+				// MailerSend's documented answer; anything else is refused.
+				reply(202, undefined);
+			} else if (operation.response === 'empty') {
 				reply(204, undefined);
 			} else {
 				reply(

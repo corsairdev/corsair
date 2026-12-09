@@ -26,10 +26,27 @@ const READ_ROUTES = new Set(
 		.map((operation) => `${operation.method} ${operation.path}`),
 );
 
+/**
+ * GET routes not rated read: emailVerification.verifyList starts a paid
+ * verification, so a 5xx doesn't show that nothing started.
+ */
+const UNSAFE_GET_ROUTES = new Set(
+	mailersendOperations
+		.filter(
+			(operation) =>
+				operation.method === 'GET' &&
+				mailersendEndpointMeta[
+					operation.id as keyof typeof mailersendEndpointMeta
+				]?.riskLevel !== 'read',
+		)
+		.map((operation) => `GET ${operation.path}`),
+);
+
 function isRead(error: Error): boolean {
 	if (!(error instanceof ApiError)) return false;
 	const method = error.request?.method;
-	if (method === 'GET') return true;
+	if (method === 'GET')
+		return !UNSAFE_GET_ROUTES.has(`GET ${error.request?.url}`);
 	return READ_ROUTES.has(`${method} ${error.request?.url}`);
 }
 

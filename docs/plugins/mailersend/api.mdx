@@ -185,7 +185,7 @@ With this endpoint, you can retrieve every single data point of the activity tha
 **Risk:** `read`
 
 ```ts
-await corsair.mailersend.api.activity.list({ domain_id: '7nxe3yjmeq28vp0k', date_from: 'northwind-datefrom', date_to: 'northwind-dateto' });
+await corsair.mailersend.api.activity.list({ domain_id: '7nxe3yjmeq28vp0k', date_from: 1796083200, date_to: 1796688000 });
 ```
 
 **Input**
@@ -288,7 +288,11 @@ Retrieve data grouped by date, based on activity.
 **Risk:** `read`
 
 ```ts
-await corsair.mailersend.api.analytics.byDate({ date_from: 'northwind-datefrom', date_to: 'northwind-dateto' });
+await corsair.mailersend.api.analytics.byDate({
+	date_from: 1796083200,
+	date_to: 1796688000,
+	event: ['sent', 'delivered'],
+});
 ```
 
 **Input**
@@ -353,7 +357,7 @@ Retrieve data grouped by country, based on activity.
 **Risk:** `read`
 
 ```ts
-await corsair.mailersend.api.analytics.opensByCountry({ date_from: 'northwind-datefrom', date_to: 'northwind-dateto' });
+await corsair.mailersend.api.analytics.opensByCountry({ date_from: 1796083200, date_to: 1796688000 });
 ```
 
 **Input**
@@ -403,7 +407,7 @@ Retrieve data grouped by the reading environment (webmail, mobile, desktop), bas
 **Risk:** `read`
 
 ```ts
-await corsair.mailersend.api.analytics.opensByReadingEnvironment({ date_from: 'northwind-datefrom', date_to: 'northwind-dateto' });
+await corsair.mailersend.api.analytics.opensByReadingEnvironment({ date_from: 1796083200, date_to: 1796688000 });
 ```
 
 **Input**
@@ -453,7 +457,7 @@ Retrieve data grouped by user-agent name (browser and operating system), based o
 **Risk:** `read`
 
 ```ts
-await corsair.mailersend.api.analytics.opensByUserAgent({ date_from: 'northwind-datefrom', date_to: 'northwind-dateto' });
+await corsair.mailersend.api.analytics.opensByUserAgent({ date_from: 1796083200, date_to: 1796688000 });
 ```
 
 **Input**
@@ -534,7 +538,7 @@ Create a new blocklist monitor. Requires `address` in the body; returns the reco
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mailersend.api.blocklistMonitors.create({ address: 'northwind-address' });
+await corsair.mailersend.api.blocklistMonitors.create({ address: '192.0.2.10', name: 'corsair-plugin-test' });
 ```
 
 **Input**
@@ -776,7 +780,7 @@ await corsair.mailersend.api.blocklistMonitors.list({});
 
 `blocklistMonitors.update`
 
-Update an existing blocklist monitor. Takes `name`, `notify`, `notify_email`, `notify_address` in the body; answers 200 with no body.
+Update an existing blocklist monitor. Takes `name`, `notify`, `notify_email`, `notify_address` in the body; returns the record: `id`, `name`, `address`, `type`, `in_progress`, `notify` and more.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -897,7 +901,15 @@ This endpoint allows you to send multiple asynchronous emails. It returns the st
 ```ts
 await corsair.mailersend.api.bulkEmails.send({
 	emails: [{
-		to: [{ email: 'corsair-tests@inkboxmail.com' }],
+		from: { email: 'hello@example.com', name: 'Corsair' },
+		to: [{ email: 'corsair-tests@inkboxmail.com', name: 'Corsair Test' }],
+		subject: 'corsair-plugin-test',
+		text: 'corsair-plugin-test',
+	}, {
+		from: { email: 'hello@example.com', name: 'Corsair' },
+		to: [{ email: 'corsair-tests@inkboxmail.com', name: 'Corsair Test' }],
+		subject: 'corsair-plugin-test 2',
+		text: 'corsair-plugin-test',
 	}],
 });
 ```
@@ -984,7 +996,7 @@ await corsair.mailersend.api.bulkEmails.send({
 
 `dmarcMonitors.addFavoriteIp`
 
-Mark an IP address as a favorite for a monitor. Answers 200 with no body.
+Mark an IP address as a favorite for a monitor. Returns a JSON array.
 
 **Risk:** `write`
 
@@ -1394,7 +1406,7 @@ Retrieve a list of report sources for a monitor. Returns a list of items (`repor
 **Risk:** `read`
 
 ```ts
-await corsair.mailersend.api.dmarcMonitors.listReportSources({ monitor_id: '9dnxr7qvdqg6pm0e', date_from: 'northwind-datefrom', date_to: 'northwind-dateto' });
+await corsair.mailersend.api.dmarcMonitors.listReportSources({ monitor_id: '9dnxr7qvdqg6pm0e', date_from: '2026-12-01T00:00:00Z', date_to: '2026-12-08T00:00:00Z' });
 ```
 
 **Input**
@@ -1470,7 +1482,7 @@ Update a DMARC monitor. Requires `wanted_dmarc_record` in the body; returns the 
 **Risk:** `write`
 
 ```ts
-await corsair.mailersend.api.dmarcMonitors.update({ monitor_id: '9dnxr7qvdqg6pm0e', wanted_dmarc_record: 'northwind-wanteddmarcrecord' });
+await corsair.mailersend.api.dmarcMonitors.update({ monitor_id: '9dnxr7qvdqg6pm0e', wanted_dmarc_record: 'v=DMARC1; p=quarantine; rua=mailto:dmarc@example.com' });
 ```
 
 **Input**
@@ -1528,7 +1540,7 @@ Add a new domain. Requires `name` in the body; returns the record: `id`, `name`,
 **Risk:** `write`
 
 ```ts
-await corsair.mailersend.api.domains.create({ name: 'Summer collection' });
+await corsair.mailersend.api.domains.create({ name: 'mail.example.com' });
 ```
 
 **Input**
@@ -2193,7 +2205,7 @@ Retrieve the emails sent from one of your domains. `domain_id`, `date_from` and 
 **Risk:** `read`
 
 ```ts
-await corsair.mailersend.api.emails.list({ domain_id: '7nxe3yjmeq28vp0k', date_from: 'northwind-datefrom', date_to: 'northwind-dateto' });
+await corsair.mailersend.api.emails.list({ domain_id: '7nxe3yjmeq28vp0k', date_from: 1796083200, date_to: 1796688000 });
 ```
 
 **Input**
@@ -2292,7 +2304,10 @@ This endpoint allows you to send an asynchronous email. It returns the status of
 
 ```ts
 await corsair.mailersend.api.emails.send({
-	to: [{ email: 'corsair-tests@inkboxmail.com' }],
+	from: { email: 'hello@example.com', name: 'Corsair' },
+	to: [{ email: 'corsair-tests@inkboxmail.com', name: 'Corsair Test' }],
+	subject: 'corsair-plugin-test',
+	text: 'corsair-plugin-test',
 });
 ```
 
@@ -2927,10 +2942,10 @@ Add a new inbound route to a domain. Requires `domain_id`, `name`, `domain_enabl
 ```ts
 await corsair.mailersend.api.inboundRoutes.create({
 	domain_id: '7nxe3yjmeq28vp0k',
-	name: 'Summer collection',
-	domain_enabled: true,
+	name: 'corsair-plugin-test',
+	domain_enabled: false,
 	match_filter: { type: 'match_all' },
-	forwards: [{ type: 'northwind-type', value: 'organic cotton' }],
+	forwards: [{ type: 'email', value: 'corsair-tests@inkboxmail.com' }],
 });
 ```
 
@@ -3242,10 +3257,10 @@ Update the information of an existing inbound route. Requires `name`, `domain_en
 ```ts
 await corsair.mailersend.api.inboundRoutes.update({
 	inbound_id: 'pq3enl6rjqw2vwrz',
-	name: 'Summer collection',
-	domain_enabled: true,
+	name: 'corsair-plugin-test',
+	domain_enabled: false,
 	match_filter: { type: 'match_all' },
-	forwards: [{ type: 'northwind-type', value: 'organic cotton' }],
+	forwards: [{ type: 'webhook', value: 'https://example.com/webhooks/mailersend' }],
 });
 ```
 
@@ -4597,9 +4612,9 @@ This endpoint allows you to send an asynchronous SMS. It returns the status of t
 
 ```ts
 await corsair.mailersend.api.sms.send({
-	from: 'northwind-from',
-	to: ['northwind-to'],
-	text: 'Spring products are available now.',
+	from: '+18335550100',
+	to: ['+12025550123'],
+	text: 'corsair-plugin-test',
 });
 ```
 
@@ -4723,12 +4738,12 @@ await corsair.mailersend.api.smsActivity.list({});
 
 `smsInboundRoutes.create`
 
-Add a new SMS inbound route to a domain. Requires `sms_number_id`, `name`, `forward_url` in the body; returns the record: `id`, `name`, `filter`, `forward_url`, `enabled`, `secret` and more.
+Add a new SMS inbound route to a domain. Requires `sms_number_id`, `name`, `forward_url` in the body; returns the record: `id`, `name`, `filter`, `forward_url`, `enabled`, `created_at`.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mailersend.api.smsInboundRoutes.create({ sms_number_id: '7z3m5jgrogdpyo6n', name: 'Summer collection', forward_url: 'https://www.northwind-outfitters.com/products/canvas-tote' });
+await corsair.mailersend.api.smsInboundRoutes.create({ sms_number_id: '7z3m5jgrogdpyo6n', name: 'corsair-plugin-test', forward_url: 'https://example.com/webhooks/mailersend-sms' });
 ```
 
 **Input**
@@ -4818,7 +4833,7 @@ await corsair.mailersend.api.smsInboundRoutes.delete({ sms_inbound_id: '7z3m5jgr
 
 `smsInboundRoutes.get`
 
-Retrieve a single SMS inbound route. Returns the record: `id`, `name`, `filter`, `forward_url`, `enabled`, `secret` and more.
+Retrieve a single SMS inbound route. Returns the record: `id`, `name`, `filter`, `forward_url`, `enabled`, `created_at` and more.
 
 **Risk:** `read`
 
@@ -4954,7 +4969,7 @@ await corsair.mailersend.api.smsInboundRoutes.list({});
 
 `smsInboundRoutes.update`
 
-Update the information of an existing inbound route. Takes `sms_number_id`, `name`, `forward_url`, `filter`, `enabled` in the body; returns the record: `id`, `name`, `filter`, `forward_url`, `enabled`, `secret` and more.
+Update the information of an existing inbound route. Takes `sms_number_id`, `name`, `forward_url`, `filter`, `enabled` in the body; returns the record: `id`, `name`, `filter`, `forward_url`, `enabled`, `created_at`.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -5556,9 +5571,9 @@ Create a SMS webhook. Requires `url`, `name`, `events`, `sms_number_id` in the b
 
 ```ts
 await corsair.mailersend.api.smsWebhooks.create({
-	url: 'https://www.northwind-outfitters.com/products/canvas-tote',
-	name: 'Summer collection',
-	events: ['northwind-events'],
+	url: 'https://example.com/webhooks/mailersend-sms',
+	name: 'corsair-plugin-test',
+	events: ['sms.sent', 'sms.delivered', 'sms.failed'],
 	sms_number_id: '7z3m5jgrogdpyo6n',
 });
 ```
@@ -5851,7 +5866,7 @@ Add a SMTP user to your domain. Requires `name` in the body; returns the record:
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mailersend.api.smtpUsers.create({ domain_id: '7nxe3yjmeq28vp0k', name: 'Summer collection' });
+await corsair.mailersend.api.smtpUsers.create({ domain_id: '7nxe3yjmeq28vp0k', name: 'corsair-plugin-test' });
 ```
 
 **Input**
@@ -6117,7 +6132,10 @@ Add a recipient to a blocklist. Takes `domain_id`, `recipients`, `patterns` in t
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mailersend.api.suppressions.addBlocklist({});
+await corsair.mailersend.api.suppressions.addBlocklist({
+	domain_id: '7nxe3yjmeq28vp0k',
+	recipients: ['corsair-tests@inkboxmail.com'],
+});
 ```
 
 **Input**
@@ -6166,7 +6184,7 @@ Add a hard bounce for one or more recipients.
 ```ts
 await corsair.mailersend.api.suppressions.addHardBounces({
 	domain_id: '7nxe3yjmeq28vp0k',
-	recipients: ['northwind-recipients'],
+	recipients: ['corsair-tests@inkboxmail.com'],
 });
 ```
 
@@ -6226,7 +6244,7 @@ Add a spam complaint for one or more recipients.
 ```ts
 await corsair.mailersend.api.suppressions.addSpamComplaints({
 	domain_id: '7nxe3yjmeq28vp0k',
-	recipients: ['northwind-recipients'],
+	recipients: ['corsair-tests@inkboxmail.com'],
 });
 ```
 
@@ -6285,7 +6303,7 @@ Set one or more recipients as unsubscribed.
 ```ts
 await corsair.mailersend.api.suppressions.addUnsubscribes({
 	domain_id: '7nxe3yjmeq28vp0k',
-	recipients: ['northwind-recipients'],
+	recipients: ['corsair-tests@inkboxmail.com'],
 });
 ```
 
@@ -6344,7 +6362,10 @@ Delete one or more blocklist entries.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mailersend.api.suppressions.deleteBlocklist({});
+await corsair.mailersend.api.suppressions.deleteBlocklist({
+	domain_id: '7nxe3yjmeq28vp0k',
+	ids: ['5ee0b166b251345e407c9201'],
+});
 ```
 
 **Input**
@@ -6371,7 +6392,10 @@ Delete one or more hard bounces from recipients by passing the hard bounces IDs.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mailersend.api.suppressions.deleteHardBounces({});
+await corsair.mailersend.api.suppressions.deleteHardBounces({
+	domain_id: '7nxe3yjmeq28vp0k',
+	ids: ['5ee0b166b251345e407c9201'],
+});
 ```
 
 **Input**
@@ -6398,7 +6422,9 @@ Delete one or more recipient entries from on hold list by passing the on hold li
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mailersend.api.suppressions.deleteOnHoldList({});
+await corsair.mailersend.api.suppressions.deleteOnHoldList({
+	ids: ['5ee0b166b251345e407c9201'],
+});
 ```
 
 **Input**
@@ -6425,7 +6451,10 @@ Delete one or more spam complaints from recipients by providing the spam complai
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mailersend.api.suppressions.deleteSpamComplaints({});
+await corsair.mailersend.api.suppressions.deleteSpamComplaints({
+	domain_id: '7nxe3yjmeq28vp0k',
+	ids: ['5ee0b166b251345e407c9201'],
+});
 ```
 
 **Input**
@@ -6452,7 +6481,10 @@ Delete one or more unsubscribe entries from recipients by passing the unsubscrib
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mailersend.api.suppressions.deleteUnsubscribes({});
+await corsair.mailersend.api.suppressions.deleteUnsubscribes({
+	domain_id: '7nxe3yjmeq28vp0k',
+	ids: ['5ee0b166b251345e407c9201'],
+});
 ```
 
 **Input**
@@ -6907,7 +6939,12 @@ Create a new template. Requires `html`, `text` in the body; returns the record: 
 **Risk:** `write`
 
 ```ts
-await corsair.mailersend.api.templates.create({ html: 'northwind-html', text: 'Spring products are available now.' });
+await corsair.mailersend.api.templates.create({
+	name: 'corsair-plugin-test',
+	domain_id: '7nxe3yjmeq28vp0k',
+	html: '<p>Hello {{ name }}</p>',
+	text: 'Hello {{ name }}',
+});
 ```
 
 **Input**
@@ -7376,8 +7413,9 @@ Create an API token. Requires `name`, `scopes` in the body; returns the record: 
 
 ```ts
 await corsair.mailersend.api.tokens.create({
-	name: 'Summer collection',
-	scopes: ['northwind-scopes'],
+	name: 'corsair-plugin-test',
+	domain_id: '7nxe3yjmeq28vp0k',
+	scopes: ['email_full', 'analytics_read'],
 });
 ```
 
@@ -7744,7 +7782,7 @@ Add a new user to your account.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mailersend.api.users.create({ email: 'corsair-tests@inkboxmail.com', role: 'northwind-role' });
+await corsair.mailersend.api.users.create({ email: 'corsair-tests@inkboxmail.com', role: 'Designer' });
 ```
 
 **Input**
@@ -7990,7 +8028,7 @@ Update the information of an existing account user. Requires `role` in the body;
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.mailersend.api.users.update({ user_id: '1jrx7xm4v24pd6m0', role: 'northwind-role' });
+await corsair.mailersend.api.users.update({ user_id: '1jrx7xm4v24pd6m0', role: 'Accountant' });
 ```
 
 **Input**
@@ -8066,9 +8104,9 @@ Create a webhook. Requires `url`, `name`, `events`, `domain_id` in the body; ret
 
 ```ts
 await corsair.mailersend.api.webhooks.create({
-	url: 'https://www.northwind-outfitters.com/products/canvas-tote',
-	name: 'Summer collection',
-	events: ['northwind-events'],
+	url: 'https://example.com/webhooks/mailersend',
+	name: 'corsair-plugin-test',
+	events: ['activity.sent', 'activity.delivered'],
 	domain_id: '7nxe3yjmeq28vp0k',
 });
 ```
@@ -9304,8 +9342,8 @@ This endpoint sends an asynchronous WhatsApp message to up to 10 recipients. It 
 
 ```ts
 await corsair.mailersend.api.whatsapp.send({
-	from: 'northwind-from',
-	to: ['northwind-to'],
+	from: '+18335550100',
+	to: ['+12025550123'],
 	template_id: 'x8emy5o5world01w',
 });
 ```
@@ -9327,6 +9365,8 @@ await corsair.mailersend.api.whatsapp.send({
   to: string,
   data: {
     header?: string[] | {
+      link?: string,
+      filename?: string
     },
     body?: string[] | {
     },

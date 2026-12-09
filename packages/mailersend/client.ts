@@ -350,6 +350,11 @@ export async function makeMailerSendSendRequest(
 				`MailerSend answered POST ${options.path} with a body that is not JSON`,
 			);
 		}
+		if (response.status !== 202) {
+			throw new Error(
+				`MailerSend answered POST ${options.path} with HTTP ${response.status}, not the 202 that confirms a send; nothing confirms it was queued`,
+			);
+		}
 		return {
 			body,
 			messageId: response.headers.get(route.id),

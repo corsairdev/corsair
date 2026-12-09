@@ -1472,7 +1472,14 @@ export type MailerSendOperationInputs = {
 			/** Object containing the `header`, `body` and `buttons` sections. */
 			data: {
 				/** Values for the variables in the template header, in order. For a template with an image, video or document header, an object with the file to send. See Media headers. Limits: Max `60` characters per value */
-				header?: Array<string> | Record<string, MailerSendJsonValue>;
+				header?:
+					| Array<string>
+					| {
+							/** The public URL of the image, video or document to show in the header. Limits: `https` URL, max `2048` characters */
+							link?: string;
+							/** The file name shown for a document header. Ignored for images and videos. Limits: Max `240` characters */
+							filename?: string;
+					  };
 				/** Values for the variables in the template body, in order. An object keyed by variable name for templates with named variables. Limits: Max `1024` characters per value */
 				body?: Array<string> | Record<string, MailerSendJsonValue>;
 				/** Values for the variables in the template's URL buttons, in order. An object keyed by variable name for templates with named variables. Limits: Max `2000` characters per value */
