@@ -500,7 +500,30 @@ export const corsair = createCorsair({
 });
 ```
 
-With it on, every call stores or logs encrypted data, so every call needs the `kek`. A call made without one throws `CorsairKekMissingError` before anything goes out: no provider request, no approval, nothing billed. The trade-off: the stored document becomes a single encrypted field, so JSON field filters and the Postgres full-text index in your database can't see its contents.
+With it on, every call stores or logs encrypted data, so every call needs the `kek`. A call made without one throws `CorsairKekMissingError` before anything goes out: no provider request, no approval, nothing billed. The trade-off: the stored document becomes a single encrypted field, so raw SQL JSON filters and the Postgres full-text index in your database can't see its contents.
+
+`*.db.*.search` still takes `data` filters. Corsair opens candidate rows and checks the filters in memory, with the same rules as unencrypted search: string matching is case-sensitive and a missing or null field matches nothing. `limit` and `offset` count matches. Filters on entity columns such as `entity_id` still run in SQL.
+
+Without help, search reads the newest rows first, 500 at a time, up to `maxScanRows` (5000 by default, `Infinity` for no cap). Past the cap it throws instead of answering from part of the table. Pass `encryptedSearch` to change the cap, or to give search a `prefilter` that returns candidate row ids (`corsair_entities.id`) from an index you keep beside the ciphertext:
+
+```ts corsair.ts
+import type { EncryptedSearchPrefilter } from 'corsair';
+
+const prefilter: EncryptedSearchPrefilter = async ({ plugin, entityType, accountIds, data }) => {
+    // Return every row id that could match, or null to fall back to the scan.
+    return null;
+};
+
+export const corsair = createCorsair({
+    plugins: [slack()],
+    database: db,
+    kek: process.env.CORSAIR_KEK!,
+    encryptDataAtRest: true,
+    encryptedSearch: { prefilter, maxScanRows: 20_000 },
+});
+```
+
+Search opens only the candidates and checks each one exactly, so extra ids cost time but never change the results.
 
 ## How to use it
 
