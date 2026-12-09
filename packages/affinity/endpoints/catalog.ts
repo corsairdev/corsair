@@ -612,14 +612,14 @@ export const affinityEndpointMeta = {
 			'Retrieve field value changes across all entities and fields in your Affinity workspace that you have access to view. Changes on the fields of a List that you cannot view are not returned. For an overview of field value changes, including which fields support change tracking and how the action types behave, see Field Value Changes. This endpoint is built for delta-sync. Within a single sync, follow `pagination.nextUrl` to page through results until it becomes `null`, which means you have reached the most recent change.',
 	},
 	'files.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			"(Beta) | This endpoint is currently in BETA | |--| Returns a single file's metadata and a temporary signed download URL.",
+			"(Beta) Returns a single file's metadata and a temporary signed download URL. Its downloadUrl opens the file for anyone who has it, for 60 seconds, so the call needs approval.",
 	},
 	'files.list': {
 		riskLevel: 'read',
 		description:
-			'(Beta) | This endpoint is currently in BETA | |--| Returns a page of Files visible to the caller. You can filter files using the `filter` query parameter. The filter parameter is a string that you can specify conditions based on the following properties.',
+			'(Beta) Returns a page of Files visible to the caller. You can filter files using the `filter` query parameter. The filter parameter is a string that you can specify conditions based on the following properties.',
 	},
 	'files.search': {
 		riskLevel: 'read',
@@ -629,7 +629,7 @@ export const affinityEndpointMeta = {
 	'files.upload': {
 		riskLevel: 'write',
 		description:
-			"(Beta) | This endpoint is currently in BETA | |--| Uploads one file and attaches it to exactly one Person, Company, or Opportunity. Send the request as `multipart/form-data`, with the file in the `fileBinary` field and the entity in one of the `person[id]`, `company[id]`, or `opportunity[id]` fields. The calling user is recorded as the file's `creator`. The file must be 100 MB or smaller. Its extension and content type must be in the list of accepted file types. The file is visible to everyone in the organization, the same as a file uploaded through v1.",
+			"(Beta) Uploads one file and attaches it to exactly one Person, Company, or Opportunity. Send the request as `multipart/form-data`, with the file in the `fileBinary` field and the entity in one of the `person[id]`, `company[id]`, or `opportunity[id]` fields. The calling user is recorded as the file's `creator`. The file must be 100 MB or smaller. Its extension and content type must be in the list of accepted file types. The file is visible to everyone in the organization, the same as a file uploaded through v1.",
 	},
 	'inferredConnections.listCoworkers': {
 		riskLevel: 'read',
@@ -743,18 +743,17 @@ export const affinityEndpointMeta = {
 	'lists.fields.create': {
 		riskLevel: 'write',
 		description:
-			'(Beta) | This endpoint is currently in BETA | |--| Creates a list-specific Field on a List. Values for the new Field can be set on each List Entry via `POST /v2/lists/{listId}/list-entries/{listEntryId}/fields/{fieldId}`. Requires the Standard role or higher on the List. Creating a field with `isRequired` set to `true` requires the Admin role on the List. Fields of value type `dropdown`, `dropdown-multi`, and `ranked-dropdown` are created without any dropdown options.',
+			'(Beta) Creates a list-specific Field on a List. Values for the new Field can be set on each List Entry via `POST /v2/lists/{listId}/list-entries/{listEntryId}/fields/{fieldId}`. Requires the Standard role or higher on the List. Creating a field with `isRequired` set to `true` requires the Admin role on the List. Fields of value type `dropdown`, `dropdown-multi`, and `ranked-dropdown` are created without any dropdown options.',
 	},
 	'lists.fields.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'(Beta) | This endpoint is currently in BETA | |--| Deletes a list-specific Field from a List. **Warning:** This permanently removes the field and clears every field value set on it across all List Entries in the List. The cleared values cannot be recovered. Only list-specific (custom) fields can be removed via this endpoint. Native list-managed fields cannot be deleted. Requires the Admin role on the List. A user with the Standard role on the List can delete a field only when no values are set on it.',
+			'(Beta) Deletes a list-specific Field from a List. **Warning:** This permanently removes the field and clears every field value set on it across all List Entries in the List. The cleared values cannot be recovered. Only list-specific (custom) fields can be removed via this endpoint. Native list-managed fields cannot be deleted. Requires the Admin role on the List. A user with the Standard role on the List can delete a field only when no values are set on it.',
 	},
 	'lists.fields.get': {
 		riskLevel: 'read',
-		description:
-			'(Beta) | This endpoint is currently in BETA | |--| Returns metadata on a single Field on a List.',
+		description: '(Beta) Returns metadata on a single Field on a List.',
 	},
 	'lists.fields.list': {
 		riskLevel: 'read',
@@ -764,7 +763,7 @@ export const affinityEndpointMeta = {
 	'lists.fields.update': {
 		riskLevel: 'write',
 		description:
-			"(Beta) | This endpoint is currently in BETA | |--| Updates a list-specific Field on a List. Only the provided properties are updated. Requires the Standard role or higher on the List. Updating the List's Status or Owners field, or changing `isRequired`, requires the Admin role on the List.",
+			"(Beta) Updates a list-specific Field on a List. Only the provided properties are updated. Requires the Standard role or higher on the List. Updating the List's Status or Owners field, or changing `isRequired`, requires the Admin role on the List.",
 	},
 	'lists.get': {
 		riskLevel: 'read',
@@ -856,7 +855,7 @@ export const affinityEndpointMeta = {
 	'notes.listShares': {
 		riskLevel: 'read',
 		description:
-			'(Beta) | This endpoint is currently in BETA | |--| Returns the persons and teams that a Note is shared with, one entry for each person or team. For a reply, this returns the persons and teams of the note that it replies to. A reply is shared in the same way as its root note. Entries are returned only when the `permissions.sharingType` of the note is `shared`. A `public` note is shared with everyone in your organization, and a `private` note is shared with no one, so neither has entries here. This list is the sharing that was set on the note.',
+			'(Beta) Returns the persons and teams that a Note is shared with, one entry for each person or team. For a reply, this returns the persons and teams of the note that it replies to. A reply is shared in the same way as its root note. Entries are returned only when the `permissions.sharingType` of the note is `shared`. A `public` note is shared with everyone in your organization, and a `private` note is shared with no one, so neither has entries here. This list is the sharing that was set on the note. It does not show every person who can read the note, and it differs in both directions.',
 	},
 	'notes.search': {
 		riskLevel: 'read',
@@ -871,13 +870,13 @@ export const affinityEndpointMeta = {
 	'opportunities.create': {
 		riskLevel: 'write',
 		description:
-			"(Beta) | This endpoint is currently in BETA | |--| Creates an Opportunity on an opportunity List. The Opportunity is added to the List as a List Entry. When `listId` is not an opportunity List, the request fails. The new List Entry gets the default values of the List. When the List has a Status Field, the Status is the first open status. When the List has an Owners Field, the requester is added as an Owner. The name must be unique on the List. Use `fields` to set values on the new List Entry, such as the List's required Fields.",
+			"(Beta) Creates an Opportunity on an opportunity List. The Opportunity is added to the List as a List Entry. When `listId` is not an opportunity List, the request fails. The new List Entry gets the default values of the List. When the List has a Status Field, the Status is the first open status. When the List has an Owners Field, the requester is added as an Owner. The name must be unique on the List. Use `fields` to set values on the new List Entry, such as the List's required Fields. To get the required Fields, use GET `/v2/lists/{listId}/fields?filter=isRequired=true`.",
 	},
 	'opportunities.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'(Beta) | This endpoint is currently in BETA | |--| Deletes an Opportunity. Requires manage access to the opportunity.',
+			'(Beta) Deletes an Opportunity. Requires manage access to the opportunity.',
 	},
 	'opportunities.get': {
 		riskLevel: 'read',
@@ -897,7 +896,7 @@ export const affinityEndpointMeta = {
 	'opportunities.update': {
 		riskLevel: 'write',
 		description:
-			'(Beta) | This endpoint is currently in BETA | |--| Updates an Opportunity. Only provided properties are updated; properties omitted from the request keep their current value. When `isRestricted` is `true`, the Opportunity becomes restricted, and the requester is added to its allow list. When a Field of the List sets the allow list, the requester is added to that Field only if it is a Person Field. Enterprise Admins are not added to that Field. When your organization does not allow restricted Opportunities, or does not have the Restricted Opportunities feature, the request fails with `403`.',
+			'(Beta) Updates an Opportunity. Only provided properties are updated; properties omitted from the request keep their current value. When `isRestricted` is `true`, the Opportunity becomes restricted, and the requester is added to its allow list. When a Field of the List sets the allow list, the requester is added to that Field only if it is a Person Field. Enterprise Admins are not added to that Field. When your organization does not allow restricted Opportunities, or does not have the Restricted Opportunities feature, the request fails with `403`.',
 	},
 	'personMerges.create': {
 		riskLevel: 'destructive',
@@ -928,13 +927,13 @@ export const affinityEndpointMeta = {
 	'persons.create': {
 		riskLevel: 'write',
 		description:
-			'(Beta) This endpoint is currently in BETA. Creates a new Person. Setting `fields` values requires the "Edit Global Field Values" permission and returns a 403 error if the caller lacks it. When your organization has required Person Fields, send a value in `fields` for each required Field that you can set. If one is missing, the request fails with a 400 that lists the missing Field IDs, and no Person is created. The check skips the required Fields that the API cannot set, for example read-only Fields.',
+			'(Beta) Creates a new Person. Setting `fields` values requires the "Edit Global Field Values" permission and returns a 403 error if the caller lacks it. When your organization has required Person Fields, send a value in `fields` for each required Field that you can set. If one is missing, the request fails with a 400 that lists the missing Field IDs, and no Person is created. The check skips the required Fields that the API cannot set, for example read-only Fields. Send the name and the email address in `firstName`, `lastName` and `primaryEmailAddress`, not in `fields`.',
 	},
 	'persons.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'(Beta) This endpoint is currently in BETA. Deletes a Person. Returns a 403 error if the Person is internal or inferred internal, since those Persons cannot be deleted.',
+			'(Beta) Deletes a Person. Returns a 403 error if the Person is internal or inferred internal, since those Persons cannot be deleted.',
 	},
 	'persons.fieldValues.batchUpdate': {
 		riskLevel: 'write',

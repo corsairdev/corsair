@@ -287,6 +287,12 @@ export function statusDescription(status: number): string {
 	);
 }
 
+/** A part of a validation entry's location: a field name or a list index. */
+// `unknown` because the location list is untrusted provider JSON.
+function isPathPart(part: unknown): part is string | number {
+	return typeof part === 'string' || typeof part === 'number';
+}
+
 // `unknown` because error bodies are untrusted provider JSON, narrowed below.
 function textOf(value: unknown): string | undefined {
 	if (typeof value === 'string' && value.trim().length > 0) return value.trim();
@@ -304,11 +310,14 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? entry.loc
+							.filter(isPathPart)
+							.filter((part) => part !== 'body')
+							.join('.')
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? entry.path.filter(isPathPart).join('.')
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
@@ -528,11 +537,18 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is scrubbed by its own type.
 		const result: Record<string, unknown> = {};
+		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
-			// A key can be caller data too (a field error keyed by an email).
+			// A key can be caller data too (a field error keyed by an email). A
+			// changed key becomes `[REDACTED]#n`, counted per object; a key that
+			// already looks like one is renamed too, so none overwrites another.
 			const name = scrubSent(key, sent, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
-				scrubSent(inner, sent, depth + 1);
+			const kept = name === key && !key.startsWith(`${REDACTED}#`);
+			result[kept ? key : `${REDACTED}#${renamed++}`] = scrubSent(
+				inner,
+				sent,
+				depth + 1,
+			);
 		}
 		return result;
 	}

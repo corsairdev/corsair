@@ -3,6 +3,7 @@
 import { ApiError } from 'corsair/http';
 import { AFFINITY_UPLOAD_MAX_BYTES } from './client';
 import { createAffinityOperation } from './endpoints';
+import { affinityEndpointMeta } from './endpoints/catalog';
 import type { AffinityContext } from './index';
 
 const KEY = 'aff-test-key-7f3c2a';
@@ -425,5 +426,19 @@ describe('Affinity API v2, literal docs examples', () => {
 		expect((error as ApiError).message).toContain(
 			'You have exceeded the rate limit.',
 		);
+	});
+
+	it('asks approval for files.get: its downloadUrl opens the file for anyone (X68)', () => {
+		expect(affinityEndpointMeta['files.get'].riskLevel).toBe('destructive');
+		expect(affinityEndpointMeta['files.get'].description).toContain(
+			'so the call needs approval',
+		);
+	});
+
+	it('keeps the Beta notice table out of every description', () => {
+		const mangled = Object.entries(affinityEndpointMeta)
+			.filter(([, meta]) => /currently in BETA|\|--\|/.test(meta.description))
+			.map(([id]) => id);
+		expect(mangled).toEqual([]);
 	});
 });

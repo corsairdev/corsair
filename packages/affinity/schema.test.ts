@@ -153,7 +153,7 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
+	it('marks every GET read except files.get (X68)', () => {
 		const gets = affinityOperations.filter((o) => o.method === 'GET');
 		expect(gets.length).toBeGreaterThan(0);
 		const wrong = gets
@@ -163,7 +163,7 @@ describe('risk levels (R8)', () => {
 						.riskLevel !== 'read',
 			)
 			.map((o) => o.id);
-		expect(wrong).toEqual([]);
+		expect(wrong).toEqual(['files.get']);
 	});
 
 	it('rates every non-GET operation above read, except the listed POST reads', () => {
