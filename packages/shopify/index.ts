@@ -520,7 +520,7 @@ export function shopify<const T extends ShopifyPluginOptions>(
 
 			// An instance-level token wins, as before.
 			if (options.key?.trim()) {
-				await resolveShopDomain(ctx, options);
+				await resolveShopDomain(ctx, options, ctx.authType);
 				return options.key.trim();
 			}
 

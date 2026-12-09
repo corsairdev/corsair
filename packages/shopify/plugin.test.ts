@@ -274,6 +274,16 @@ describe('keyBuilder: managed (Corsair Shopify app through Hub)', () => {
 		).rejects.toThrow(/managed/);
 	});
 
+	it('names managed on the inline-token path too when the store is missing', async () => {
+		const inline = shopify({ authType: 'managed', key: 'inline-token' });
+		await expect(
+			(inline.keyBuilder as unknown as KeyBuilderFn)(
+				managedContext({ get_shop_domain: async () => null }),
+				'endpoint',
+			),
+		).rejects.toThrow(/managed/);
+	});
+
 	it('asks for hub when it is missing', async () => {
 		await expect(
 			buildManaged(managedContext({}, null), 'endpoint'),
