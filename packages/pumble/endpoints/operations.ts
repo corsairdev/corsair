@@ -62,37 +62,12 @@ export function describeIssues(
 									}`
 								: ''
 						}`
-					: (issue.code ?? 'invalid value').replaceAll('_', ' ');
+					: issue.code === 'custom'
+						? issue.message
+						: (issue.code ?? 'invalid value').replaceAll('_', ' ');
 			return `${where}: ${message}`;
 		})
 		.join('; ');
-}
-
-/**
- * Routes that take one of several fields (a channel by id or by name, a user
- * by id or by email). A call with none is refused before it is sent: Pumble
- * never answers a search with no filter.
- */
-const ONE_OF: Partial<Record<string, readonly string[]>> = {
-	'messages.send': ['channelId', 'channel'],
-	'messages.reply': ['channelId', 'channel'],
-	'messages.get': ['channelId', 'channel'],
-	'messages.listReplies': ['channelId', 'channel'],
-	'messages.delete': ['channelId', 'channel'],
-	'messages.list': ['channelId', 'channel'],
-	'channels.get': ['channelId', 'channel'],
-	'messages.sendDirect': ['userId', 'email'],
-	'messages.sendGroupDirect': ['userIds', 'emails'],
-	'messages.search': ['text', 'from', 'in'],
-};
-
-function isAbsent(value: unknown): boolean {
-	return (
-		value === undefined ||
-		value === null ||
-		value === '' ||
-		(Array.isArray(value) && value.length === 0)
-	);
 }
 
 /** Marks a 2xx that came back without a body. */
@@ -164,12 +139,6 @@ export function createPumbleOperation<Id extends PumbleOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
-		const oneOf = ONE_OF[id];
-		if (oneOf?.every((name) => isAbsent(valid[name]))) {
-			throw new Error(
-				`Invalid input for pumble ${id}: send one of ${oneOf.join(', ')}`,
-			);
-		}
 		const fields = pumbleInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;

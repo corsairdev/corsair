@@ -85,9 +85,9 @@ export const pumbleEndpointMeta = {
 			'Adds users to a channel. Pumble refuses to add its own Pumblebot (403). They are notified and see the channel and its history.',
 	},
 	'channels.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Creates a public or private channel. The API has no route to delete or archive a channel.',
+			'Creates a public or private channel. Workspace members can see a public channel, and the API has no route to delete or archive it.',
 	},
 	'channels.get': {
 		riskLevel: 'read',
@@ -186,7 +186,7 @@ export const pumbleEndpointMeta = {
 	'scheduledMessages.list': {
 		riskLevel: 'read',
 		description:
-			"Lists the caller's pending scheduled messages, in one channel or all of them. Paging: pass the cursor Pumble returns while hasMore is true.",
+			"Lists the caller's pending scheduled messages, in one channel or all of them. Leave out limit to get every pending scheduled message in one answer. Pumble also takes limit with cursor (the id of a scheduled message), but those pages were unreliable when tested: hasMore came back false while messages remained.",
 	},
 	'scheduledMessages.update': {
 		riskLevel: 'destructive',

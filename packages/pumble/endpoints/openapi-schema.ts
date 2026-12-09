@@ -519,16 +519,65 @@ function buildInputSchema(operation: PumbleOperationDefinition): z.ZodType {
 		: schema;
 }
 
+/**
+ * Routes that take one of several fields (a channel by id or by name, a user
+ * by id or by email). A call with none is refused before it is sent: Pumble
+ * never answers a search with no filter.
+ */
+const ONE_OF: Partial<Record<string, readonly string[]>> = {
+	'messages.send': ['channelId', 'channel'],
+	'messages.reply': ['channelId', 'channel'],
+	'messages.get': ['channelId', 'channel'],
+	'messages.listReplies': ['channelId', 'channel'],
+	'messages.delete': ['channelId', 'channel'],
+	'messages.list': ['channelId', 'channel'],
+	'channels.get': ['channelId', 'channel'],
+	'messages.sendDirect': ['userId', 'email'],
+	'messages.sendGroupDirect': ['userIds', 'emails'],
+	'messages.search': ['text', 'from', 'in'],
+};
+
+// `unknown` because the field may hold any validated value.
+function isAbsent(value: unknown): boolean {
+	return (
+		value === undefined ||
+		value === null ||
+		value === '' ||
+		(Array.isArray(value) && value.length === 0)
+	);
+}
+
+/** An operation's input schema with its `ONE_OF` rule, if it has one. */
+function withOneOf(
+	id: string,
+	// `unknown` because each operation's input has its own fields.
+	schema: z.ZodType<Record<string, unknown>>,
+): z.ZodType<Record<string, unknown>> {
+	const names = ONE_OF[id];
+	if (!names) return schema;
+	return schema.superRefine((input, ctx) => {
+		if (names.every((name) => isAbsent(input[name]))) {
+			ctx.addIssue({
+				code: 'custom',
+				message: `send one of ${names.join(', ')}`,
+			});
+		}
+	});
+}
+
 // `unknown` is necessary because each operation's input has its own fields.
 export function getPumbleInputSchema(
 	id: string,
 ): z.ZodType<Record<string, unknown>> {
 	let schema = inputSchemaCache.get(id);
 	if (!schema) {
-		schema = buildInputSchema(pumbleOperationFor(id)) as z.ZodType<
-			// `unknown` because each cached request schema has its own fields.
-			Record<string, unknown>
-		>;
+		schema = withOneOf(
+			id,
+			buildInputSchema(pumbleOperationFor(id)) as z.ZodType<
+				// `unknown` because each cached request schema has its own fields.
+				Record<string, unknown>
+			>,
+		);
 		inputSchemaCache.set(id, schema);
 	}
 	return schema;

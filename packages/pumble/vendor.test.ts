@@ -2,6 +2,8 @@ import { ApiError } from 'corsair/http';
 import { pumbleErrorMessage, pumbleStatusOf } from './client';
 import { createPumbleOperation } from './endpoints';
 import { pumbleEndpointMeta } from './endpoints/catalog';
+import { PumbleManifestSchema, pumbleManifest } from './endpoints/manifest';
+import { getPumbleInputSchema } from './endpoints/openapi-schema';
 import { errorHandlers } from './error-handlers';
 import type { PumbleContext } from './index';
 
@@ -32,6 +34,7 @@ function replies(
 		// `unknown` because each case answers its own body.
 		body?: unknown;
 		contentType?: string;
+		headers?: Record<string, string>;
 	}>
 ) {
 	let index = 0;
@@ -56,7 +59,10 @@ function replies(
 					: JSON.stringify(answer.body),
 			{
 				status: answer?.status ?? 200,
-				headers: answer?.body === undefined ? {} : { 'content-type': type },
+				headers: {
+					...(answer?.body === undefined ? {} : { 'content-type': type }),
+					...answer?.headers,
+				},
 			},
 		);
 	});
@@ -214,6 +220,43 @@ describe('Pumble status in the error code', () => {
 		}
 	});
 
+	it('waits the Retry-After sent with code 429000', async () => {
+		jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+		try {
+			replies(
+				{
+					status: 403,
+					body: { message: 'Too many requests', code: 429000 },
+					headers: { 'retry-after': '3' },
+				},
+				{ status: 200, body: [] },
+			);
+			const pending = createPumbleOperation('channels.list')(ctx(), {});
+			await jest.advanceTimersByTimeAsync(2_999);
+			expect(calls).toHaveLength(1);
+			await jest.advanceTimersByTimeAsync(1);
+			await expect(pending).resolves.toEqual([]);
+			expect(calls).toHaveLength(2);
+		} finally {
+			jest.useRealTimers();
+		}
+	});
+
+	it('fails at once when code 429000 asks to wait past a minute', async () => {
+		replies({
+			status: 403,
+			body: { message: 'Too many requests', code: 429000 },
+			headers: { 'retry-after': '120' },
+		});
+		const error = await failure(() =>
+			createPumbleOperation('channels.list')(ctx(), {}),
+		);
+		expect(error.status).toBe(429);
+		expect(error.retryAfter).toBe(120_000);
+		expect(calls).toHaveLength(1);
+		expect(handlerFor(error)).toBe('RATE_LIMIT_ERROR');
+	});
+
 	it('names the code next to the reason', () => {
 		expect(
 			pumbleErrorMessage(404, 'Not Found', {
@@ -242,11 +285,20 @@ describe('Pumble one-of inputs', () => {
 		async (id, input, names) => {
 			replies({ status: 200, body: {} });
 			await expect(createPumbleOperation(id)(ctx(), input)).rejects.toThrow(
-				`Invalid input for pumble ${id}: send one of ${names}`,
+				`Invalid input for pumble ${id}: input: send one of ${names}`,
 			);
 			expect(calls).toHaveLength(0);
 		},
 	);
+
+	it('puts the rule in the published input schema', () => {
+		const search = getPumbleInputSchema('messages.search');
+		expect(search.safeParse({}).success).toBe(false);
+		expect(search.safeParse({ in: [CHANNEL] }).success).toBe(true);
+		const direct = getPumbleInputSchema('messages.sendDirect');
+		expect(direct.safeParse({ text: 'hi' }).success).toBe(false);
+		expect(direct.safeParse({ text: 'hi', userId: USER }).success).toBe(true);
+	});
 
 	it('takes a channel by name', async () => {
 		replies({ status: 200, body: { id: MESSAGE, channelId: CHANNEL } });
@@ -440,6 +492,16 @@ describe('Pumble risk levels', () => {
 		}
 	});
 
+	it('rates a channel creation destructive but not irreversible', () => {
+		expect(pumbleEndpointMeta['channels.create']).toMatchObject({
+			riskLevel: 'destructive',
+		});
+		expect(pumbleEndpointMeta['channels.create']).not.toHaveProperty(
+			'irreversible',
+			true,
+		);
+	});
+
 	it('rates the POST search a read and a reaction removal undoable', () => {
 		expect(pumbleEndpointMeta['messages.search'].riskLevel).toBe('read');
 		expect(pumbleEndpointMeta['reactions.remove']).toMatchObject({
@@ -448,6 +510,25 @@ describe('Pumble risk levels', () => {
 		expect(pumbleEndpointMeta['reactions.remove']).not.toHaveProperty(
 			'irreversible',
 			true,
+		);
+	});
+});
+
+describe('Pumble manifest', () => {
+	it('requires an output schema on every JSON route', () => {
+		expect(PumbleManifestSchema.safeParse(pumbleManifest).success).toBe(true);
+		const withoutOutput = {
+			...pumbleManifest,
+			operations: pumbleManifest.operations.map((operation) =>
+				operation.id === 'users.me'
+					? { ...operation, output: undefined }
+					: operation,
+			),
+		};
+		const parsed = PumbleManifestSchema.safeParse(withoutOutput);
+		expect(parsed.success).toBe(false);
+		expect(parsed.error?.issues[0]?.message).toBe(
+			'a JSON response needs an output schema',
 		);
 	});
 });

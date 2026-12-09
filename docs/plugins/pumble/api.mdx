@@ -55,9 +55,9 @@ await corsair.pumble.api.channels.addUsers({
 
 `channels.create`
 
-Creates a public or private channel. The API has no route to delete or archive a channel.
+Creates a public or private channel. Workspace members can see a public channel, and the API has no route to delete or archive it.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.pumble.api.channels.create({ name: 'release-train', type: 'PUBLIC', description: 'Release announcements' });
@@ -1132,12 +1132,12 @@ await corsair.pumble.api.scheduledMessages.get({ scheduledMessageId: '69270c8575
 
 `scheduledMessages.list`
 
-Lists the caller's pending scheduled messages, in one channel or all of them. Paging: pass the cursor Pumble returns while hasMore is true.
+Lists the caller's pending scheduled messages, in one channel or all of them. Leave out limit to get every pending scheduled message in one answer. Pumble also takes limit with cursor (the id of a scheduled message), but those pages were unreliable when tested: hasMore came back false while messages remained.
 
 **Risk:** `read`
 
 ```ts
-await corsair.pumble.api.scheduledMessages.list({ channelId: '68c90291898b4634d41a852c', limit: 20 });
+await corsair.pumble.api.scheduledMessages.list({ channelId: '68c90291898b4634d41a852c' });
 ```
 
 **Input**
@@ -1145,7 +1145,7 @@ await corsair.pumble.api.scheduledMessages.list({ channelId: '68c90291898b4634d4
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `channelId` | `string` | No | Optional. The ID of the channel to fetch scheduled messages from. |
-| `cursor` | `string` | No | Optional pagination cursor for fetching results. |
+| `cursor` | `string` | No | The id of a scheduled message to page from. Paging was unreliable when tested; leave out limit to get the whole list. |
 | `limit` | `number` | No | Optional number of scheduled messages to fetch (limit). |
 
 

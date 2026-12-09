@@ -42,7 +42,16 @@ const OperationSchema = z
 		input: OpenApiSchemaDocument,
 		output: OpenApiSchemaDocument.optional(),
 	})
-	.strict();
+	.strict()
+	// Without an output schema a JSON answer would reach callers unchecked.
+	.refine(
+		(operation) =>
+			operation.response !== 'json' || operation.output !== undefined,
+		{
+			message: 'a JSON response needs an output schema',
+			path: ['output'],
+		},
+	);
 
 export const PumbleManifestSchema = z
 	.object({

@@ -13,7 +13,7 @@ pnpm add @corsair-dev/pumble
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `channels.addUsers` | `pumble.api.channels.addUsers` | `destructive` | Adds users to a channel. Pumble refuses to add its own Pumblebot (403). They are notified and see the channel and its history. |
-| `channels.create` | `pumble.api.channels.create` | `write` | Creates a public or private channel. The API has no route to delete or archive a channel. |
+| `channels.create` | `pumble.api.channels.create` | `destructive` | Creates a public or private channel. Workspace members can see a public channel, and the API has no route to delete or archive it. |
 | `channels.get` | `pumble.api.channels.get` | `read` | Returns one channel, by id or name, with its member ids and pinned messages. |
 | `channels.list` | `pumble.api.channels.list` | `read` | Lists the channels the key's user can see (public, private, direct and self), each with its member ids and pinned messages. |
 | `channels.removeUser` | `pumble.api.channels.removeUser` | `destructive` | Removes a user from a channel. The user stops seeing the channel; channels.addUsers brings them back. |
@@ -32,7 +32,7 @@ pnpm add @corsair-dev/pumble
 | `scheduledMessages.create` | `pumble.api.scheduledMessages.create` | `destructive` | Schedules a message in a channel for a time in epoch milliseconds. Pumble posts it in the channel at sendAt, where everyone sees it, unless it is deleted first. |
 | `scheduledMessages.delete` | `pumble.api.scheduledMessages.delete` | `destructive` | Deletes a scheduled message before Pumble posts it. Pumble will not post it. |
 | `scheduledMessages.get` | `pumble.api.scheduledMessages.get` | `read` | Returns one scheduled message: its channel, text and sendAt. |
-| `scheduledMessages.list` | `pumble.api.scheduledMessages.list` | `read` | Lists the caller's pending scheduled messages, in one channel or all of them. Paging: pass the cursor Pumble returns while hasMore is true. |
+| `scheduledMessages.list` | `pumble.api.scheduledMessages.list` | `read` | Lists the caller's pending scheduled messages, in one channel or all of them. Leave out limit to get every pending scheduled message in one answer. Pumble also takes limit with cursor (the id of a scheduled message), but those pages were unreliable when tested: hasMore came back false while messages remained. |
 | `scheduledMessages.update` | `pumble.api.scheduledMessages.update` | `destructive` | Changes a scheduled message's text, channel or time; send all three again. Changes what Pumble posts at sendAt; the old text is not kept. |
 | `userGroups.list` | `pumble.api.userGroups.list` | `read` | Lists the user groups of the workspace (their handle, members and description), in one answer. |
 | `users.list` | `pumble.api.users.list` | `read` | Lists every user of the workspace (bots included), in one answer with no paging. |

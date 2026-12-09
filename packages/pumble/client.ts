@@ -110,6 +110,8 @@ export const PUMBLE_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	headerNames: {
 		retryAfter: 'retry-after',
 	},
+	// The addon sends a rate limit as 403 with code 429000.
+	isRateLimitError: (status, body) => pumbleStatusOf(status, body) === 429,
 };
 
 /** How many times a 429 is retried. */

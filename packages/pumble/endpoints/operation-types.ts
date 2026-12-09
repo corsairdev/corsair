@@ -397,7 +397,7 @@ export type PumbleOperationInputs = {
 	'scheduledMessages.list': {
 		/** Optional. The ID of the channel to fetch scheduled messages from. */
 		channelId?: string;
-		/** Optional pagination cursor for fetching results. */
+		/** The id of a scheduled message to page from. Paging was unreliable when tested; leave out limit to get the whole list. */
 		cursor?: string;
 		/** Optional number of scheduled messages to fetch (limit). */
 		limit?: number;
