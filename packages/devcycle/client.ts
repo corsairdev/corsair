@@ -176,21 +176,45 @@ const EMAIL =
 const PHONE =
 	/\+\d[\d ().-]{5,18}\d|(?<!\w)\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?!\w)|(?<![\w.])\d{10,15}(?![\w.])/g;
 /**
- * National numbers with a trunk 0 (`020 7946 0958`, `(020) 7946 0958`,
- * `06 12 34 56 78`). A match is kept when it has too few or too many digits to
- * be a phone number, so short codes and long ids stay readable.
+ * Runs of digit groups that start with a trunk 0 (`020 7946 0958`,
+ * `(020) 7946 0958`, `06 12 34 56 78`); one run can hold several numbers.
  */
 const NATIONAL_PHONE =
-	/(?<![\w.+-])(?:\(0\d{1,4}\)|0\d{1,4})(?:[ -]\d{2,8}){1,4}(?![\w-]|\.\d)/g;
+	/(?<![\w.+-])(?:\(0\d{1,4}\)|0\d{1,4})(?:[ -]\d{2,8}){1,12}(?![\w-]|\.\d)/g;
+
+/**
+ * Splits a run into numbers (a new trunk 0 after 9 digits starts the next one,
+ * as does going past 13) and drops each that has 9 to 13 digits, so short
+ * codes stay readable and `020 7946 0958 020 7946 0959` loses both numbers.
+ */
+function scrubNational(run: string): string {
+	const parts = run.match(/[ -]?[^ -]+/g) ?? [run];
+	let out = '';
+	let current = '';
+	let count = 0;
+	const flush = () => {
+		if (!current) return;
+		const lead = /^[ -]/.test(current) ? current[0] : '';
+		const trunk = /^[ -]?\(?0/.test(current);
+		out += trunk && count >= 9 && count <= 13 ? `${lead}${REDACTED}` : current;
+		current = '';
+		count = 0;
+	};
+	for (const part of parts) {
+		const digits = part.replace(/\D/g, '').length;
+		if (count >= 9 && (/^[ -]?\(?0/.test(part) || count + digits > 13)) flush();
+		current += part;
+		count += digits;
+	}
+	flush();
+	return out;
+}
 
 function scrubText(text: string): string {
 	return text
 		.replace(EMAIL, REDACTED)
 		.replace(PHONE, REDACTED)
-		.replace(NATIONAL_PHONE, (match) => {
-			const digits = match.replace(/\D/g, '').length;
-			return digits >= 9 && digits <= 13 ? REDACTED : match;
-		});
+		.replace(NATIONAL_PHONE, scrubNational);
 }
 
 /**
@@ -198,6 +222,9 @@ function scrubText(text: string): string {
  * call did not send them (a member the error names, an owner's phone).
  */
 // `unknown` because the error body is untrusted provider JSON.
+/** A field named for a contact detail (`phone`, `owner_email`, `mobile`) holds one whatever its type. */
+const CONTACT_KEY = /e-?mail|phone|mobile|msisdn|fax|telephone/i;
+
 function scrubContacts(value: unknown, depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
@@ -209,10 +236,15 @@ function scrubContacts(value: unknown, depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is scrubbed by its own type.
 		const result: Record<string, unknown> = {};
+		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
 			const name = scrubContacts(key, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
-				scrubContacts(inner, depth + 1);
+			const contact =
+				CONTACT_KEY.test(key) &&
+				(typeof inner === 'string' || typeof inner === 'number');
+			result[name === key ? key : `${REDACTED}#${renamed++}`] = contact
+				? REDACTED
+				: scrubContacts(inner, depth + 1);
 		}
 		return result;
 	}
@@ -373,6 +405,15 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			if (value.length >= (secret ? 1 : 2) && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
+			// A provider can quote the request URL, where the value is percent-encoded.
+			const encoded = encodeURIComponent(value);
+			if (
+				encoded !== value &&
+				value.length >= (secret ? 1 : 2) &&
+				!found.has(encoded)
+			) {
+				found.set(encoded, encoded.length < WHOLE_WORD_BELOW);
+			}
 			return;
 		}
 		if (typeof value === 'number' && secret) {
@@ -429,11 +470,15 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is scrubbed by its own type.
 		const result: Record<string, unknown> = {};
+		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
 			const name = scrubSent(key, sent, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
-				scrubSent(inner, sent, depth + 1);
+			result[name === key ? key : `${REDACTED}#${renamed++}`] = scrubSent(
+				inner,
+				sent,
+				depth + 1,
+			);
 		}
 		return result;
 	}
