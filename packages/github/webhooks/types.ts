@@ -52,6 +52,12 @@ export const RepositorySchema = z.object({
 });
 export type Repository = z.infer<typeof RepositorySchema>;
 
+// Matches the stored schema: GitHub can send a branch without its ref.
+const PullRequestRefSchema = z.object({
+	ref: z.string().optional(),
+	sha: z.string().optional(),
+});
+
 export const PullRequestSchema = z.object({
 	url: z.string(),
 	id: z.number(),
@@ -84,8 +90,8 @@ export const PullRequestSchema = z.object({
 	changed_files: z.number(),
 	active_lock_reason: z.string().nullable().optional(),
 	merged_by: UserSchema.nullable().optional(),
-	head: z.object({ ref: z.string(), sha: z.string().optional() }).optional(),
-	base: z.object({ ref: z.string(), sha: z.string().optional() }).optional(),
+	head: PullRequestRefSchema.optional(),
+	base: PullRequestRefSchema.optional(),
 });
 export type PullRequest = z.infer<typeof PullRequestSchema>;
 

@@ -6,6 +6,7 @@ import {
 } from './persistence';
 import { GithubPullRequest } from './schema/database';
 import type { Comment, Issue, PullRequest } from './webhooks/types';
+import { PullRequestSchema } from './webhooks/types';
 
 describe('github persistence', () => {
 	it('commentRecordFromApi keeps user login', () => {
@@ -210,5 +211,20 @@ describe('github persistence', () => {
 
 		expect(stored.head?.ref).toBe('feat/slack-webhook-events');
 		expect(stored.base?.ref).toBe('main');
+	});
+
+	it('a head or base without a ref does not fail the webhook schema', () => {
+		expect(PullRequestSchema.shape.head.parse({ sha: 'abc123' })).toEqual({
+			sha: 'abc123',
+		});
+		expect(PullRequestSchema.shape.base.parse({ sha: 'def456' })).toEqual({
+			sha: 'def456',
+		});
+		const record = pullRequestRecordFromWebhook({
+			id: 1,
+			number: 1,
+			head: { sha: 'abc123' },
+		} as unknown as PullRequest);
+		expect(record.head).toEqual({ ref: undefined, sha: 'abc123' });
 	});
 });
