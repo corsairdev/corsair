@@ -10,18 +10,30 @@
 
 export type DataFieldType = 'string' | 'number' | 'boolean' | 'date';
 
-// unknown: a filter value is whatever the caller passed for a field of a
-// plugin schema this module never sees; each branch narrows it by typeof.
-type FilterObject = Record<string, unknown>;
+/**
+ * A field read from an opened plugin document. unknown: the plugin's zod schema
+ * is not in scope here, and the stored JSON may predate it, so every reader
+ * below narrows the value with typeof instead of trusting a declared type.
+ */
+type StoredValue = unknown;
 
-const isFilterObject = (v: unknown): v is FilterObject =>
+/**
+ * A filter as the caller passed it for one field. unknown: it is typed against
+ * a plugin schema this module never sees (DataSearchFilter in db/orm.ts), so
+ * each matcher narrows it with typeof, as the SQL builders do.
+ */
+type FilterInput = unknown;
+
+type FilterObject = Record<string, FilterInput>;
+
+const isFilterObject = (v: FilterInput): v is FilterObject =>
 	typeof v === 'object' &&
 	v !== null &&
 	!Array.isArray(v) &&
 	!(v instanceof Date);
 
 /** The field as Postgres `->>` reads it: text, or null for a missing or null field. */
-function asText(value: unknown): string | null {
+function asText(value: StoredValue): string | null {
 	if (value === undefined || value === null) return null;
 	if (typeof value === 'string') return value;
 	if (typeof value === 'number' || typeof value === 'boolean')
@@ -29,7 +41,7 @@ function asText(value: unknown): string | null {
 	return JSON.stringify(value);
 }
 
-function asNumber(value: unknown): number | null {
+function asNumber(value: StoredValue): number | null {
 	if (typeof value === 'number') return Number.isFinite(value) ? value : null;
 	if (typeof value === 'string' && value.trim() !== '') {
 		const n = Number(value);
@@ -38,7 +50,7 @@ function asNumber(value: unknown): number | null {
 	return null;
 }
 
-function asBoolean(value: unknown): boolean | null {
+function asBoolean(value: StoredValue): boolean | null {
 	if (typeof value === 'boolean') return value;
 	if (value === 'true') return true;
 	if (value === 'false') return false;
@@ -46,14 +58,14 @@ function asBoolean(value: unknown): boolean | null {
 }
 
 /** A stored date is the ISO string zod's Date became in JSON. */
-function asTime(value: unknown): number | null {
+function asTime(value: StoredValue): number | null {
 	if (value instanceof Date) return value.getTime();
 	if (typeof value !== 'string' && typeof value !== 'number') return null;
 	const ms = new Date(value).getTime();
 	return Number.isNaN(ms) ? null : ms;
 }
 
-function matchesString(value: unknown, filter: unknown): boolean {
+function matchesString(value: StoredValue, filter: FilterInput): boolean {
 	const text = asText(value);
 	if (typeof filter === 'string') return text === filter;
 	if (!isFilterObject(filter)) return true;
@@ -81,11 +93,11 @@ function matchesString(value: unknown, filter: unknown): boolean {
 	return true;
 }
 
-function matchesNumber(value: unknown, filter: unknown): boolean {
+function matchesNumber(value: StoredValue, filter: FilterInput): boolean {
 	const n = asNumber(value);
 	if (typeof filter === 'number') return n === filter;
 	if (!isFilterObject(filter)) return true;
-	const checks: Array<[unknown, (x: number, f: number) => boolean]> = [
+	const checks: Array<[FilterInput, (x: number, f: number) => boolean]> = [
 		[filter.equals, (x, f) => x === f],
 		[filter.gt, (x, f) => x > f],
 		[filter.gte, (x, f) => x >= f],
@@ -101,7 +113,7 @@ function matchesNumber(value: unknown, filter: unknown): boolean {
 	return true;
 }
 
-function matchesBoolean(value: unknown, filter: unknown): boolean {
+function matchesBoolean(value: StoredValue, filter: FilterInput): boolean {
 	const b = asBoolean(value);
 	if (typeof filter === 'boolean') return b === filter;
 	if (isFilterObject(filter) && typeof filter.equals === 'boolean')
@@ -109,11 +121,11 @@ function matchesBoolean(value: unknown, filter: unknown): boolean {
 	return true;
 }
 
-function matchesDate(value: unknown, filter: unknown): boolean {
+function matchesDate(value: StoredValue, filter: FilterInput): boolean {
 	const t = asTime(value);
 	if (filter instanceof Date) return t === filter.getTime();
 	if (!isFilterObject(filter)) return true;
-	const at = (d: unknown) => (d instanceof Date ? d.getTime() : null);
+	const at = (d: FilterInput) => (d instanceof Date ? d.getTime() : null);
 	const equals = at(filter.equals);
 	const before = at(filter.before);
 	const after = at(filter.after);
@@ -137,8 +149,8 @@ function matchesDate(value: unknown, filter: unknown): boolean {
  * with no known type filters as a string, as it does in SQL.
  */
 export function matchesDataFilter(
-	data: unknown,
-	filters: Record<string, unknown>,
+	data: StoredValue,
+	filters: Record<string, FilterInput>,
 	fieldTypes: Record<string, DataFieldType>,
 ): boolean {
 	const doc = isFilterObject(data) ? data : {};

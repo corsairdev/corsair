@@ -82,6 +82,8 @@ const PULLS: Array<[string, z.input<typeof pullSchema>]> = [
 
 // Filters run both through SQL (plaintext) and in memory (sealed); they must agree.
 // SQLite's LIKE ignores ASCII case, so these patterns keep to one case; case is tested on its own below.
+// unknown: each entry is a different field's filter (string, number, boolean or date
+// operators), which no single DataSearchFilter key type covers; search narrows them.
 const FILTERS: Array<Record<string, unknown>> = [
 	{ state: 'open' },
 	{ state: { equals: 'closed' } },

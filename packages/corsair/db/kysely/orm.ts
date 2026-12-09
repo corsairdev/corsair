@@ -500,6 +500,8 @@ export function createKyselyEntityClient<DataSchema extends ZodTypeAny>(
 	async function searchSealed(
 		q: EntityQueryBuilder,
 		ids: string | string[],
+		// unknown: the caller's filters, typed against the plugin schema by search's
+		// signature; matchesDataFilter narrows each value against the field's type.
 		dataFilters: Record<string, unknown>,
 		options: { limit?: number; offset?: number },
 		labels?: Map<string, string>,
