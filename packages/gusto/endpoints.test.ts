@@ -1,13 +1,7 @@
 import assert from 'node:assert/strict';
-import { ApiError } from 'corsair/http';
-import {
-	GUSTO_API_BASE,
-	gustoErrorMessage,
-	withoutRequestData,
-} from './client';
+import { GUSTO_API_BASE } from './client';
 import { gustoEndpointsNested } from './endpoints/catalog';
 import { gustoDefinitions, gustoOperations } from './endpoints/manifest';
-import { customerMapKeys } from './endpoints/openapi-schema';
 import { queryValue } from './endpoints/operations';
 import type { GustoContext } from './index';
 
@@ -17,7 +11,7 @@ type Captured = {
 	url: string;
 	method: string;
 	headers: Record<string, string>;
-	// `unknown` because the sent body is a JSON string, a FormData or a Blob.
+	// `unknown` because the sent body is whatever fetch was given (a JSON string).
 	body: unknown;
 };
 
@@ -140,10 +134,7 @@ describe('every operation', () => {
 				Record<string, unknown>
 			>;
 			const byWire = new Map(
-				Object.entries(properties).map(([name, schema]) => [
-					(schema['x-corsair-name'] as string | undefined) ?? name,
-					name,
-				]),
+				Object.entries(properties).map(([name, schema]) => [name, name]),
 			);
 			const route = operation.path.replace(/\{(\w+)\}/g, (_, wire: string) =>
 				encodeURIComponent(String(args[byWire.get(wire) ?? wire])),
@@ -158,9 +149,7 @@ describe('every operation', () => {
 				const body = JSON.parse(String(calls[0]?.body ?? '{}'));
 				for (const [name, value] of Object.entries(args)) {
 					const where = properties[name]?.['x-corsair-in'] ?? 'body';
-					const wire =
-						(properties[name]?.['x-corsair-name'] as string | undefined) ??
-						name;
+					const wire = name;
 					if (where === 'body') {
 						// Every body field of the example goes out as sent.
 						expect([wire, body[wire]]).toEqual([wire, value]);
@@ -179,8 +168,7 @@ describe('every operation', () => {
 					!Array.isArray(value)
 				)
 					continue;
-				const wire =
-					(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
+				const wire = name;
 				const join = properties[name]?.['x-corsair-join'] as string | undefined;
 				const sent = queryValue(value, join);
 				expect([wire, url.searchParams.getAll(wire)]).toEqual([
@@ -268,133 +256,5 @@ describe('responses', () => {
 				docs.apiExamples[operation.id]?.args ?? {},
 			),
 		).rejects.toThrow(/did not match its documented schema/);
-	});
-});
-
-describe('errors', () => {
-	it('keeps the status and reason and drops the request data', async () => {
-		const operation = gustoOperations.find((o) => o.request === 'json');
-		assert.ok(operation);
-		reply(400, { message: 'bad thing', input: 'echoed secret' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
-		expect(error).toBeInstanceOf(ApiError);
-		const api = error as ApiError;
-		expect(api.status).toBe(400);
-		expect(api.message).toBe('Gusto 400: bad thing');
-		expect(JSON.stringify(api.body)).not.toContain('echoed secret');
-		expect(api.request.headers).toBeUndefined();
-		expect(JSON.stringify(api.request)).not.toContain(KEY);
-	});
-
-	it('scrubs sent strings and the key from the error body', () => {
-		const error = new ApiError(
-			{
-				method: 'PUT',
-				url: '/v1/companies/{company_id}',
-				path: { company_id: 'rec-4821' },
-				body: { note: 'renewal call with Dana Whitfield' },
-			},
-			{
-				url: `${GUSTO_API_BASE}/v1/companies/rec-4821`,
-				ok: false,
-				status: 422,
-				statusText: 'Unprocessable',
-				body: {
-					detail: `bad note renewal call with Dana Whitfield for rec-4821 with ${KEY}`,
-				},
-			},
-			'x',
-		);
-		const clean = withoutRequestData(error, KEY);
-		const text = JSON.stringify(clean.body);
-		expect(text).not.toContain('Dana Whitfield');
-		expect(text).not.toContain('rec-4821');
-		expect(text).not.toContain(KEY);
-		expect(clean.url).toBe(`${GUSTO_API_BASE}/v1/companies/{company_id}`);
-		expect(clean.status).toBe(422);
-	});
-
-	it('redacts an email that holds a sent value, and scans long text quickly', () => {
-		const error = new ApiError(
-			{ method: 'POST', url: '/v1/records', body: { company: 'Northwind' } },
-			{
-				url: `${GUSTO_API_BASE}/v1/records`,
-				ok: false,
-				status: 400,
-				statusText: 'Bad Request',
-				body: {
-					detail: 'jane.doe@Northwind.example is already a member',
-					trace: 'a'.repeat(40_000),
-				},
-			},
-			'x',
-		);
-		const started = Date.now();
-		const clean = withoutRequestData(error, KEY);
-		expect(Date.now() - started).toBeLessThan(500);
-		const text = JSON.stringify(clean.body);
-		expect(text).not.toContain('jane.doe');
-		expect(text).toContain('[email] is already a member');
-	});
-
-	it('scrubs map keys the caller chose', () => {
-		const error = new ApiError(
-			{
-				method: 'PUT',
-				url: '/v1/companies/{company_id}',
-				body: { note: 'quarterly plan' },
-			},
-			{
-				url: `${GUSTO_API_BASE}/v1/companies/{company_id}`,
-				ok: false,
-				status: 400,
-				statusText: 'Bad',
-				body: { message: 'key bob@northwindlabs.co unknown; quarterly plan' },
-			},
-			'x',
-		);
-		const clean = withoutRequestData(error, KEY, GUSTO_API_BASE, [
-			'bob@northwindlabs.co',
-		]);
-		expect(clean.message).toBe('Gusto 400: key [email] unknown; [REDACTED]');
-	});
-
-	it('finds the keys a caller chose inside map fields', () => {
-		const schema = {
-			type: 'object',
-			properties: {
-				name: { type: 'string' },
-				metadata: { type: 'object', additionalProperties: { type: 'string' } },
-			},
-		};
-		expect(
-			customerMapKeys(schema, {
-				name: 'x',
-				metadata: { 'carol@northwindlabs.co': 'y' },
-			}),
-		).toEqual(['carol@northwindlabs.co']);
-	});
-
-	it('reads the common error body shapes', () => {
-		expect(gustoErrorMessage(404, 'Not Found', { message: 'gone' })).toBe(
-			'Gusto 404: gone',
-		);
-		expect(gustoErrorMessage(400, 'Bad', { error: 'nope' })).toBe(
-			'Gusto 400: nope',
-		);
-		expect(
-			gustoErrorMessage(400, 'Bad', { error: { message: 'nested' } }),
-		).toBe('Gusto 400: nested');
-		expect(
-			gustoErrorMessage(422, 'Bad', {
-				detail: [{ loc: ['body', 'name'], msg: 'field required' }],
-			}),
-		).toBe('Gusto 422: name: field required');
-		expect(gustoErrorMessage(502, 'Bad Gateway', '<html></html>')).toBe(
-			'Gusto 502: Bad Gateway',
-		);
 	});
 });

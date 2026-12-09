@@ -704,7 +704,7 @@ export const gustoEndpointMeta = {
 	'payPeriods.list': {
 		riskLevel: 'read',
 		description:
-			'Pay periods are the foundation of payroll. Compensation, time & attendance, taxes, and expense reports all rely on when they happened. To begin submitting information for a given payroll, we need to agree on the time period. By default, this endpoint returns pay periods starting from 6 months ago to the date today. Use the `start_date` and `end_date` parameters to change the scope of the response. End dates can be up to 3 months in the future and there is no limit on start dates. Starting in version 2023-04-01, the `eligible_employees` attribute was removed from the response. Gusto scope: payrolls:read.',
+			'Pay periods are the foundation of payroll. Compensation, time & attendance, taxes, and expense reports all rely on when they happened. By default, this endpoint returns pay periods starting from 6 months ago to the date today. Use the `start_date` and `end_date` parameters to change the scope of the response. End dates can be up to 3 months in the future and there is no limit on start dates. Starting in version 2023-04-01, the `eligible_employees` attribute was removed from the response. The eligible employees for a payroll are determined by the employee_compensations returned from the PUT /v1/companies/{company_id}/payrolls/{payroll_id}/prepare endpoint. Gusto scope: payrolls:read.',
 	},
 	'payPeriods.listUnprocessedTermination': {
 		riskLevel: 'read',
@@ -817,9 +817,9 @@ export const gustoEndpointMeta = {
 			'Create a general ledger report for a payroll. The report can be aggregated by different dimensions such as job or department. Use the `request_uuid` in the response with the report GET endpoint to poll for the status and report URL upon completion. The retrieved report will be generated in a JSON format. Gusto scope: company_reports:write.',
 	},
 	'reports.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			"Get a company's report given the `request_uuid`. The response will include the report request's status and, if complete, the report URL. Reports containing PHI are inaccessible with `company_reports:read:tier_2_only` data scope. Gusto scope: company_reports:read.",
+			"Get a company's report given the `request_uuid`. The response will include the report request's status and, if complete, the report URL. Reports containing PHI are inaccessible with `company_reports:read:tier_2_only` data scope. `report_urls` are download links to the finished report (payroll and pay data); Gusto doesn't document whether a link needs a sign-in or expires, so this read needs approval. Gusto scope: company_reports:read.",
 	},
 	'salaryEstimates.accept': {
 		riskLevel: 'destructive',

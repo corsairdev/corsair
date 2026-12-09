@@ -17,7 +17,12 @@ Returns a list of accruing time off for each time off policy associated with the
 **Risk:** `read`
 
 ```ts
-await corsair.gusto.api.payrolls.calculateAccruingTimeOff({ payroll_id: 'b50e611d-8f3d-4f24-b001-46675f7b5777', employee_id: '9779767c-6044-48e0-bf68-aeb370b9a2e7' });
+await corsair.gusto.api.payrolls.calculateAccruingTimeOff({
+	payroll_id: '4428f108-e46e-4ab6-ba20-03cea031cfc0',
+	employee_id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d',
+	regular_hours_worked: '80.000',
+	overtime_hours_worked: '5.000',
+});
 ```
 
 **Input**
@@ -65,7 +70,7 @@ Returns a payroll. If payroll is calculated or processed, will return employee_c
 **Risk:** `read`
 
 ```ts
-await corsair.gusto.api.payrolls.get({ company_id: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2', payroll_id: 'b50e611d-8f3d-4f24-b001-46675f7b5777' });
+await corsair.gusto.api.payrolls.get({ company_id: '42b5333b-ee39-493a-bf7e-f41f2bd67848', payroll_id: '4428f108-e46e-4ab6-ba20-03cea031cfc0' });
 ```
 
 **Input**
@@ -110,8 +115,8 @@ await corsair.gusto.api.payrolls.get({ company_id: 'c44d66dc-c41b-4a60-9e25-5e93
 | `created_at` | `string \| null` | No | Datetime for when the resource was created. |
 | `submission_blockers` | `object[] \| null` | No | Only included for processed or calculated payrolls |
 | `credit_blockers` | `object[] \| null` | No | Only included for processed payrolls |
-| `processing_request` | `object \| null` | No | — |
-| `partner_owned_disbursement` | `boolean \| null \| null` | No | Will money movement for the payroll be performed by the partner rather than by Gusto? |
+| `processing_request` | `object \| string \| null` | No | — |
+| `partner_owned_disbursement` | `boolean \| string \| null \| null` | No | Will money movement for the payroll be performed by the partner rather than by Gusto? |
 | `selected_funding_method_uuid` | `string \| null` | No | UUID of the funding method that will fund this payroll. Corresponds to the `funding_method_uuid` returned by `GET /v1/companies/{company_id}/bank_accounts`. Omitted entirely when the payroll has no selection to report. Never returned as `null`. |
 | `employee_compensations` | `object[] \| null` | No | — |
 
@@ -299,7 +304,7 @@ await corsair.gusto.api.payrolls.get({ company_id: 'c44d66dc-c41b-4a60-9e25-5e93
       } | null
     }[] | null
   }[] | null
-} | null | null
+} | string | null | null
 ```
 </Accordion>
 
@@ -357,7 +362,7 @@ await corsair.gusto.api.payrolls.get({ company_id: 'c44d66dc-c41b-4a60-9e25-5e93
       override_type?: string | null,
       amount?: string | null,
       amount_type?: string | null
-    } | null | null,
+    } | string | null | null,
     state?: {
       employee_state_field_uuid?: string | null,
       override_type?: string | null,
@@ -412,7 +417,7 @@ Returns a list of payrolls for a company. You can change the payrolls returned b
 **Risk:** `read`
 
 ```ts
-await corsair.gusto.api.payrolls.list({ company_id: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2' });
+await corsair.gusto.api.payrolls.list({ company_id: '42b5333b-ee39-493a-bf7e-f41f2bd67848' });
 ```
 
 **Input**
@@ -590,8 +595,8 @@ await corsair.gusto.api.payrolls.list({ company_id: 'c44d66dc-c41b-4a60-9e25-5e9
         } | null
       }[] | null
     }[] | null
-  } | null | null,
-  partner_owned_disbursement?: boolean | null | null
+  } | string | null | null,
+  partner_owned_disbursement?: boolean | string | null | null
 }[]
 ```
 </Accordion>
@@ -609,7 +614,7 @@ Returns a list of reasons that prevent the company from running payrolls. See th
 **Risk:** `read`
 
 ```ts
-await corsair.gusto.api.payrolls.listBlockers({ company_uuid: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2' });
+await corsair.gusto.api.payrolls.listBlockers({ company_uuid: '42b5333b-ee39-493a-bf7e-f41f2bd67848' });
 ```
 
 **Input**
@@ -646,7 +651,7 @@ Prepares an unprocessed payroll for update, including: adding eligible employees
 **Risk:** `write`
 
 ```ts
-await corsair.gusto.api.payrolls.prepare({ company_id: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2', payroll_id: 'b50e611d-8f3d-4f24-b001-46675f7b5777' });
+await corsair.gusto.api.payrolls.prepare({ company_id: '42b5333b-ee39-493a-bf7e-f41f2bd67848', payroll_id: '4428f108-e46e-4ab6-ba20-03cea031cfc0', sort_by: 'first_name:asc' });
 ```
 
 **Input**
@@ -689,8 +694,8 @@ await corsair.gusto.api.payrolls.prepare({ company_id: 'c44d66dc-c41b-4a60-9e25-
 | `payment_speed_changed` | `object \| null` | No | Only applicable when a payroll is moved to four day processing instead of fast ach. |
 | `created_at` | `string \| null` | No | Datetime for when the resource was created. |
 | `fixed_compensation_types` | `object[] \| null` | No | — |
-| `processing_request` | `object \| null` | No | — |
-| `partner_owned_disbursement` | `boolean \| null \| null` | No | Will money movement for the payroll be performed by the partner rather than by Gusto? |
+| `processing_request` | `object \| string \| null` | No | — |
+| `partner_owned_disbursement` | `boolean \| string \| null \| null` | No | Will money movement for the payroll be performed by the partner rather than by Gusto? |
 | `selected_funding_method_uuid` | `string \| null` | No | UUID of the funding method that will fund this payroll. Corresponds to the `funding_method_uuid` returned by `GET /v1/companies/{company_id}/bank_accounts`. Omitted entirely when the payroll has no selection to report. Never returned as `null`. |
 | `eligible_funding_methods` | `object[] \| null` | No | The list of funding methods eligible to fund this payroll. |
 
@@ -784,7 +789,7 @@ await corsair.gusto.api.payrolls.prepare({ company_id: 'c44d66dc-c41b-4a60-9e25-
       override_type?: string | null,
       amount?: string | null,
       amount_type?: string | null
-    } | null | null,
+    } | string | null | null,
     state?: {
       employee_state_field_uuid?: string | null,
       override_type?: string | null,
@@ -860,7 +865,7 @@ await corsair.gusto.api.payrolls.prepare({ company_id: 'c44d66dc-c41b-4a60-9e25-
       } | null
     }[] | null
   }[] | null
-} | null | null
+} | string | null | null
 ```
 </Accordion>
 
@@ -892,9 +897,15 @@ This endpoint allows you to update information for one or more employees for a s
 
 ```ts
 await corsair.gusto.api.payrolls.update({
-	company_id: 'c44d66dc-c41b-4a60-9e25-5e93ff8583f2',
-	payroll_id: 'b50e611d-8f3d-4f24-b001-46675f7b5777',
-	employee_compensations: [{}],
+	company_id: '42b5333b-ee39-493a-bf7e-f41f2bd67848',
+	payroll_id: '4428f108-e46e-4ab6-ba20-03cea031cfc0',
+	employee_compensations: [{
+		employee_uuid: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d',
+		version: '3f9a1c7e5b2d4086a1e3c5b7d9f02468',
+		payment_method: 'Direct Deposit',
+		hourly_compensations: [{ name: 'Regular Hours', hours: '80.000', job_uuid: '6f1e2d3c-4b5a-4968-8776-655443322110' }],
+		fixed_compensations: [{ name: 'Bonus', amount: '500.00', job_uuid: '6f1e2d3c-4b5a-4968-8776-655443322110' }],
+	}],
 });
 ```
 
@@ -1004,8 +1015,8 @@ await corsair.gusto.api.payrolls.update({
 | `payment_speed_changed` | `object \| null` | No | Only applicable when a payroll is moved to four day processing instead of fast ach. |
 | `created_at` | `string \| null` | No | Datetime for when the resource was created. |
 | `fixed_compensation_types` | `object[] \| null` | No | — |
-| `processing_request` | `object \| null` | No | — |
-| `partner_owned_disbursement` | `boolean \| null \| null` | No | Will money movement for the payroll be performed by the partner rather than by Gusto? |
+| `processing_request` | `object \| string \| null` | No | — |
+| `partner_owned_disbursement` | `boolean \| string \| null \| null` | No | Will money movement for the payroll be performed by the partner rather than by Gusto? |
 | `selected_funding_method_uuid` | `string \| null` | No | UUID of the funding method that will fund this payroll. Corresponds to the `funding_method_uuid` returned by `GET /v1/companies/{company_id}/bank_accounts`. Omitted entirely when the payroll has no selection to report. Never returned as `null`. |
 | `eligible_funding_methods` | `object[] \| null` | No | The list of funding methods eligible to fund this payroll. |
 
@@ -1099,7 +1110,7 @@ await corsair.gusto.api.payrolls.update({
       override_type?: string | null,
       amount?: string | null,
       amount_type?: string | null
-    } | null | null,
+    } | string | null | null,
     state?: {
       employee_state_field_uuid?: string | null,
       override_type?: string | null,
@@ -1175,7 +1186,7 @@ await corsair.gusto.api.payrolls.update({
       } | null
     }[] | null
   }[] | null
-} | null | null
+} | string | null | null
 ```
 </Accordion>
 

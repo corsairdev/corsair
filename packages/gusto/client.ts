@@ -72,20 +72,11 @@ export type GustoRequest = {
 	pathParameters?: Record<string, string>;
 	// `unknown` because query values are validated scalars or lists.
 	query?: Record<string, unknown>;
-	headers?: Record<string, string>;
 	/** A JSON value. */
 	// `unknown` because a JSON body is any validated value (an object or a list).
 	body?: unknown;
-	/** The content type of a raw body. */
-	mediaType?: string;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
-	/**
-	 * Caller strings that aren't values the transport can see: map keys
-	 * (metadata keys). Scrubbed from error bodies like the
-	 * values sent.
-	 */
-	sensitive?: string[];
 };
 
 /**
@@ -156,7 +147,6 @@ export function gustoRetryWaitMs(
 }
 
 function mediaTypeFor(options: GustoRequest): string | undefined {
-	if (options.mediaType) return options.mediaType;
 	const body = options.body;
 	if (body === undefined) return undefined;
 	return 'application/json';
@@ -180,7 +170,6 @@ export async function makeGustoRequest(
 		url: options.path,
 		path: options.pathParameters,
 		query: options.query,
-		headers: options.headers,
 		body: options.body,
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
@@ -200,7 +189,7 @@ export async function makeGustoRequest(
 				continue;
 			}
 			if (error instanceof ApiError) {
-				throw withoutRequestData(error, ctx.key, base, options.sensitive);
+				throw withoutRequestData(error, ctx.key, base);
 			}
 			throw error;
 		}
@@ -226,13 +215,9 @@ export function withoutRequestData(
 	error: ApiError,
 	key?: string,
 	base: string = GUSTO_API_BASE,
-	sensitive: readonly string[] = [],
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
-		...sensitive
-			.filter((text) => text.length >= 1)
-			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
@@ -316,7 +301,14 @@ function textOf(value: unknown): string | undefined {
 				if (typeof item !== 'object' || item === null) return undefined;
 				// `unknown` because a validation entry's fields are narrowed one by one.
 				const entry = item as Record<string, unknown>;
-				const text = textOf(entry.msg) ?? textOf(entry.message);
+				// A `nested_errors` entry keeps its reasons in its own `errors` list
+				// (docs.gusto.com/app-integrations/docs/error-categories#nested_errors).
+				const nested =
+					entry.category === 'nested_errors' && Array.isArray(entry.errors);
+				const text =
+					textOf(entry.msg) ??
+					textOf(entry.message) ??
+					(nested ? textOf(entry.errors) : undefined);
 				// Gusto names the field in `error_key` (`base` and `request` mean the
 				// whole request) and the kind of error in `category`.
 				const key =
@@ -330,7 +322,8 @@ function textOf(value: unknown): string | undefined {
 					/^[a-z_]{1,64}$/.test(entry.category)
 						? entry.category
 						: undefined;
-				const described = text && category ? `${text} (${category})` : text;
+				const described =
+					text && category && !nested ? `${text} (${category})` : text;
 				const where = key
 					? key
 					: Array.isArray(entry.loc)
@@ -428,18 +421,6 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			if (!found.has(text)) found.set(text, true);
 			return;
 		}
-		// A multipart upload: every field and each file's name was sent.
-		if (typeof FormData !== 'undefined' && value instanceof FormData) {
-			for (const [name, part] of value.entries()) {
-				visit(
-					typeof part === 'string' ? part : part.name,
-					depth + 1,
-					secret || SECRET_KEY.test(name),
-					sentBody,
-				);
-			}
-			return;
-		}
 		if (Array.isArray(value)) {
 			for (const item of value) visit(item, depth + 1, secret, sentBody);
 			return;
@@ -451,7 +432,6 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 	};
 	visit(request.body, 0, false, true);
-	visit(request.formData, 0, false, true);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
 	return [...found]
@@ -613,8 +593,18 @@ export function withoutQuery(url: string): string {
 	return mark === -1 ? url : `${url.slice(0, mark)}?${REDACTED}`;
 }
 
-/** Fields an error body may use to echo back what was sent. */
-const ECHO_KEYS = new Set(['value', 'values', 'input', 'received', 'params']);
+/**
+ * Fields an error body may use to echo back what was sent (a FastAPI validation
+ * entry's `input` and `ctx`); `loc`, `msg` and `type` stay.
+ */
+const ECHO_KEYS = new Set([
+	'value',
+	'values',
+	'input',
+	'ctx',
+	'received',
+	'params',
+]);
 
 /** Drops fields a validation error may use to echo back what was sent. */
 // `unknown` because the error body is untrusted provider JSON.
