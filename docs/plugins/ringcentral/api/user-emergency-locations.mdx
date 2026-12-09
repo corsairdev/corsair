@@ -1,0 +1,676 @@
+---
+title: "RingCentral API: User Emergency Locations"
+sidebarTitle: "User Emergency Locations"
+description: "RingCentral API reference for User Emergency Locations: 5 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`userEmergencyLocations.create`
+
+Create User Emergency Location. Creates a personal emergency response location for the current user. Emergency addresses decide where 911 dispatches help. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditAccounts. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.userEmergencyLocations.create({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `name` | `string` | No | Name of a new personal emergency response location |
+| `addressFormatId` | `string` | No | Address format ID |
+| `trusted` | `boolean` | No | If 'true' address validation for non-us addresses is skipped |
+| `address` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  country?: string,
+  countryId?: string,
+  countryIsoCode?: string,
+  countryName?: string,
+  state?: string,
+  stateId?: string,
+  stateIsoCode?: string,
+  stateName?: string,
+  city?: string,
+  street?: string,
+  street2?: string,
+  zip?: string,
+  customerName?: string
+} | {
+  country?: string,
+  countryId?: string,
+  countryIsoCode?: string,
+  countryName?: string,
+  state?: string,
+  stateId?: string,
+  stateIsoCode?: string,
+  stateName?: string,
+  city?: string,
+  street?: string,
+  companyName?: string,
+  buildingName?: string,
+  streetType?: string,
+  buildingNumber?: string,
+  street2?: string,
+  zip?: string,
+  customerName?: string
+} | {
+  country?: string,
+  countryId?: string,
+  countryIsoCode?: string,
+  countryName?: string,
+  state?: string,
+  stateId?: string,
+  stateIsoCode?: string,
+  stateName?: string,
+  city?: string,
+  street?: string,
+  companyName?: string,
+  buildingName?: string,
+  buildingNumber?: string,
+  street2?: string,
+  zip?: string,
+  customerName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of an emergency response location |
+| `address` | `object \| null` | No | — |
+| `name` | `string \| null` | No | Emergency response location name |
+| `site` | `object \| null` | No | — |
+| `addressStatus` | `string \| null` | No | Emergency address status |
+| `usageStatus` | `string \| null` | No | Status of emergency response location usage. |
+| `syncStatus` | `string \| null` | No | Resulting status of emergency address synchronization. Returned if `syncEmergencyAddress` parameter is set to `true` |
+| `addressType` | `string \| null` | No | — |
+| `visibility` | `string \| null` | No | Visibility of an emergency response location. If `Private` is set, then location is visible only for the restricted number of users, specified in `owners` array |
+| `owners` | `object[] \| null` | No | List of private location owners |
+| `addressFormatId` | `string \| null` | No | Address format ID |
+| `trusted` | `boolean \| null` | No | If 'true' address validation for non-us addresses is skipped |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  country?: string | null,
+  countryId?: string | null,
+  countryIsoCode?: string | null,
+  countryName?: string | null,
+  state?: string | null,
+  stateId?: string | null,
+  stateIsoCode?: string | null,
+  stateName?: string | null,
+  city?: string | null,
+  street?: string | null,
+  street2?: string | null,
+  zip?: string | null,
+  customerName?: string | null
+} | {
+  country?: string | null,
+  countryId?: string | null,
+  countryIsoCode?: string | null,
+  countryName?: string | null,
+  state?: string | null,
+  stateId?: string | null,
+  stateIsoCode?: string | null,
+  stateName?: string | null,
+  city?: string | null,
+  street?: string | null,
+  companyName?: string | null,
+  buildingName?: string | null,
+  streetType?: string | null,
+  buildingNumber?: string | null,
+  street2?: string | null,
+  zip?: string | null,
+  customerName?: string | null
+} | {
+  country?: string | null,
+  countryId?: string | null,
+  countryIsoCode?: string | null,
+  countryName?: string | null,
+  state?: string | null,
+  stateId?: string | null,
+  stateIsoCode?: string | null,
+  stateName?: string | null,
+  city?: string | null,
+  street?: string | null,
+  companyName?: string | null,
+  buildingName?: string | null,
+  buildingNumber?: string | null,
+  street2?: string | null,
+  zip?: string | null,
+  customerName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="site full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+  id?: string | null,
+  extensionNumber?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`userEmergencyLocations.delete`
+
+Delete User Emergency Location. Deletes a personal emergency response location by ID by the current user or admin. Multiple personal emergency response locations can be deleted by single API call. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditAccounts. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.userEmergencyLocations.delete({ accountId: '~', extensionId: '~', locationId: '7a3d5b8e-1c2f-4e6a-9b0d-2c4e6a8b0d1f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `locationId` | `string` | Yes | Internal identifier of an emergency response location |
+| `validateOnly` | `boolean` | No | Flag indicating that only validation of Emergency Response Locations to be deleted is required |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`userEmergencyLocations.get`
+
+Get User Emergency Location. Returns a personal emergency response location for the current user. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.userEmergencyLocations.get({ accountId: '~', extensionId: '~', locationId: '7a3d5b8e-1c2f-4e6a-9b0d-2c4e6a8b0d1f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `locationId` | `string` | Yes | Internal identifier of an emergency response location |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of an emergency response location |
+| `address` | `object \| null` | No | — |
+| `name` | `string \| null` | No | Emergency response location name |
+| `site` | `object \| null` | No | — |
+| `addressStatus` | `string \| null` | No | Emergency address status |
+| `usageStatus` | `string \| null` | No | Status of emergency response location usage. |
+| `syncStatus` | `string \| null` | No | Resulting status of emergency address synchronization. Returned if `syncEmergencyAddress` parameter is set to `true` |
+| `addressType` | `string \| null` | No | — |
+| `visibility` | `string \| null` | No | Visibility of an emergency response location. If `Private` is set, then location is visible only for the restricted number of users, specified in `owners` array |
+| `owners` | `object[] \| null` | No | List of private location owners |
+| `addressFormatId` | `string \| null` | No | Address format ID |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  country?: string | null,
+  countryId?: string | null,
+  countryIsoCode?: string | null,
+  countryName?: string | null,
+  state?: string | null,
+  stateId?: string | null,
+  stateIsoCode?: string | null,
+  stateName?: string | null,
+  city?: string | null,
+  street?: string | null,
+  street2?: string | null,
+  zip?: string | null,
+  customerName?: string | null
+} | {
+  country?: string | null,
+  countryId?: string | null,
+  countryIsoCode?: string | null,
+  countryName?: string | null,
+  state?: string | null,
+  stateId?: string | null,
+  stateIsoCode?: string | null,
+  stateName?: string | null,
+  city?: string | null,
+  street?: string | null,
+  companyName?: string | null,
+  buildingName?: string | null,
+  streetType?: string | null,
+  buildingNumber?: string | null,
+  street2?: string | null,
+  zip?: string | null,
+  customerName?: string | null
+} | {
+  country?: string | null,
+  countryId?: string | null,
+  countryIsoCode?: string | null,
+  countryName?: string | null,
+  state?: string | null,
+  stateId?: string | null,
+  stateIsoCode?: string | null,
+  stateName?: string | null,
+  city?: string | null,
+  street?: string | null,
+  companyName?: string | null,
+  buildingName?: string | null,
+  buildingNumber?: string | null,
+  street2?: string | null,
+  zip?: string | null,
+  customerName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="site full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+  id?: string | null,
+  extensionNumber?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`userEmergencyLocations.list`
+
+List User Emergency Locations. Returns a list of emergency response locations available for the particular extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.userEmergencyLocations.list({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `siteId` | `string[]` | No | Internal identifier of a site for filtering. To indicate company main site `main-site` value should be specified. Supported only if multi-site feature is enabled for the account. Multiple values are supported. |
+| `searchString` | `string` | No | Filters entries by the specified substring (search by chassis ID, switch name or address) The characters range is 0-64 (if empty the filter is ignored) |
+| `domesticCountryId` | `string` | No | — |
+| `orderBy` | `+name \| +siteName \| +address \| +addressStatus \| +usageStatus \| +visibility \| -name \| -siteName \| -address \| -addressStatus \| -usageStatus \| -visibility` | No | Comma-separated list of fields to order results prefixed by '+' sign (ascending order) or '-' sign (descending order). The default sorting is by `name` |
+| `perPage` | `number` | No | Indicates a page size (number of items). The values supported: `Max` or numeric value. If not specified, 100 records are returned per one page |
+| `page` | `number` | No | Indicates a page number to retrieve. Only positive number values are supported |
+| `visibility` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  address?: {
+    country?: string | null,
+    countryId?: string | null,
+    countryIsoCode?: string | null,
+    countryName?: string | null,
+    state?: string | null,
+    stateId?: string | null,
+    stateIsoCode?: string | null,
+    stateName?: string | null,
+    city?: string | null,
+    street?: string | null,
+    street2?: string | null,
+    zip?: string | null,
+    customerName?: string | null
+  } | {
+    country?: string | null,
+    countryId?: string | null,
+    countryIsoCode?: string | null,
+    countryName?: string | null,
+    state?: string | null,
+    stateId?: string | null,
+    stateIsoCode?: string | null,
+    stateName?: string | null,
+    city?: string | null,
+    street?: string | null,
+    companyName?: string | null,
+    buildingName?: string | null,
+    streetType?: string | null,
+    buildingNumber?: string | null,
+    street2?: string | null,
+    zip?: string | null,
+    customerName?: string | null
+  } | {
+    country?: string | null,
+    countryId?: string | null,
+    countryIsoCode?: string | null,
+    countryName?: string | null,
+    state?: string | null,
+    stateId?: string | null,
+    stateIsoCode?: string | null,
+    stateName?: string | null,
+    city?: string | null,
+    street?: string | null,
+    companyName?: string | null,
+    buildingName?: string | null,
+    buildingNumber?: string | null,
+    street2?: string | null,
+    zip?: string | null,
+    customerName?: string | null
+  } | null,
+  name?: string | null,
+  site?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  addressStatus?: string | null,
+  usageStatus?: string | null,
+  syncStatus?: string | null,
+  addressType?: string | null,
+  visibility?: string | null,
+  owners?: {
+    id?: string | null,
+    extensionNumber?: string | null,
+    name?: string | null
+  }[] | null,
+  addressFormatId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  page?: number | null,
+  totalPages?: number | null,
+  perPage?: number | null,
+  totalElements?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`userEmergencyLocations.update`
+
+Update User Emergency Location. Updates a personal emergency response location by the current user or admin. Emergency addresses decide where 911 dispatches help. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditAccounts. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.userEmergencyLocations.update({ accountId: '~', extensionId: '~', locationId: '7a3d5b8e-1c2f-4e6a-9b0d-2c4e6a8b0d1f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `locationId` | `string` | Yes | Internal identifier of an emergency response location |
+| `id` | `string` | No | Internal identifier of an emergency response location |
+| `address` | `object` | No | — |
+| `name` | `string` | No | Emergency response location name |
+| `site` | `object` | No | — |
+| `addressStatus` | `Valid \| Invalid` | No | Emergency address status |
+| `usageStatus` | `Active \| Inactive` | No | Status of an emergency response location usage. |
+| `addressFormatId` | `string` | No | Address format ID |
+| `visibility` | `Public` | No | Visibility of an emergency response location. If `Private` is set, then a location is visible only for restricted number of users, specified in `owners` array |
+| `trusted` | `boolean` | No | If 'true' address validation for non-us addresses is skipped |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  country?: string,
+  countryId?: string,
+  countryIsoCode?: string,
+  countryName?: string,
+  state?: string,
+  stateId?: string,
+  stateIsoCode?: string,
+  stateName?: string,
+  city?: string,
+  street?: string,
+  street2?: string,
+  zip?: string,
+  customerName?: string
+} | {
+  country?: string,
+  countryId?: string,
+  countryIsoCode?: string,
+  countryName?: string,
+  state?: string,
+  stateId?: string,
+  stateIsoCode?: string,
+  stateName?: string,
+  city?: string,
+  street?: string,
+  companyName?: string,
+  buildingName?: string,
+  streetType?: string,
+  buildingNumber?: string,
+  street2?: string,
+  zip?: string,
+  customerName?: string
+} | {
+  country?: string,
+  countryId?: string,
+  countryIsoCode?: string,
+  countryName?: string,
+  state?: string,
+  stateId?: string,
+  stateIsoCode?: string,
+  stateName?: string,
+  city?: string,
+  street?: string,
+  companyName?: string,
+  buildingName?: string,
+  buildingNumber?: string,
+  street2?: string,
+  zip?: string,
+  customerName?: string
+}
+```
+</Accordion>
+
+<Accordion title="site full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of an emergency response location |
+| `address` | `object \| null` | No | — |
+| `name` | `string \| null` | No | Emergency response location name |
+| `site` | `object \| null` | No | — |
+| `addressStatus` | `string \| null` | No | Emergency address status |
+| `usageStatus` | `string \| null` | No | Status of emergency response location usage. |
+| `syncStatus` | `string \| null` | No | Resulting status of emergency address synchronization. Returned if `syncEmergencyAddress` parameter is set to `true` |
+| `addressType` | `string \| null` | No | — |
+| `visibility` | `string \| null` | No | Visibility of an emergency response location. If `Private` is set, then location is visible only for the restricted number of users, specified in `owners` array |
+| `owners` | `object[] \| null` | No | List of private location owners |
+| `addressFormatId` | `string \| null` | No | Address format ID |
+| `trusted` | `boolean \| null` | No | If 'true' address validation for non-us addresses is skipped |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  country?: string | null,
+  countryId?: string | null,
+  countryIsoCode?: string | null,
+  countryName?: string | null,
+  state?: string | null,
+  stateId?: string | null,
+  stateIsoCode?: string | null,
+  stateName?: string | null,
+  city?: string | null,
+  street?: string | null,
+  street2?: string | null,
+  zip?: string | null,
+  customerName?: string | null
+} | {
+  country?: string | null,
+  countryId?: string | null,
+  countryIsoCode?: string | null,
+  countryName?: string | null,
+  state?: string | null,
+  stateId?: string | null,
+  stateIsoCode?: string | null,
+  stateName?: string | null,
+  city?: string | null,
+  street?: string | null,
+  companyName?: string | null,
+  buildingName?: string | null,
+  streetType?: string | null,
+  buildingNumber?: string | null,
+  street2?: string | null,
+  zip?: string | null,
+  customerName?: string | null
+} | {
+  country?: string | null,
+  countryId?: string | null,
+  countryIsoCode?: string | null,
+  countryName?: string | null,
+  state?: string | null,
+  stateId?: string | null,
+  stateIsoCode?: string | null,
+  stateName?: string | null,
+  city?: string | null,
+  street?: string | null,
+  companyName?: string | null,
+  buildingName?: string | null,
+  buildingNumber?: string | null,
+  street2?: string | null,
+  zip?: string | null,
+  customerName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="site full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+  id?: string | null,
+  extensionNumber?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

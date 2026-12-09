@@ -1,0 +1,780 @@
+---
+title: "RingCentral API: Analytics"
+sidebarTitle: "Analytics"
+description: "RingCentral API reference for Analytics: 2 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## aggregateCalls
+
+`analytics.aggregateCalls`
+
+Calls Aggregation Data. Returns call aggregations filtered by parameters specified. App permission: Analytics. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.analytics.aggregateCalls({
+	accountId: '~',
+	grouping: { groupBy: 'Company' },
+	timeSettings: {
+		timeZone: 'America/Los_Angeles',
+		timeRange: { timeFrom: '2026-04-09T10:00:00Z', timeTo: '2026-04-09T10:00:00Z' },
+	},
+	responseOptions: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `page` | `number` | No | The current page number (positive numbers only) |
+| `perPage` | `number` | No | Number of records displayed on a page (positive numbers only, max value of 200) |
+| `grouping` | `object` | Yes | This field specifies the dimensions by which the response should be grouped and specific keys to narrow the response. See also [Call Aggregate reports](https://developers.ringcentral.com/guide/analytics/aggregate) or [Call Timeline reports](https://developers.ringcentral.com/guide/analytics/timeline) pages in the developer guide for more information |
+| `timeSettings` | `object` | Yes | Date-time range for the calls. The call is considered to be within time range if it started within time range. Both borders are inclusive |
+| `callFilters` | `object` | No | Optional filters that limit the scope of calls (joined via AND) |
+| `responseOptions` | `object` | Yes | This field provides mapping of possible breakdown options for call aggregation and aggregation formula |
+
+<AccordionGroup>
+<Accordion title="grouping full type">
+
+```text
+{
+  groupBy: Company | CompanyNumbers | Users | Queues | IVRs | SharedLines | UserGroups | Sites | Departments,
+  keys?: string[]
+} | {
+  groupByMembers: Department | UserGroup | Queue | Site,
+  keys?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="timeSettings full type">
+
+```text
+{
+  timeZone: string,
+  timeRange: {
+    timeFrom: string,
+    timeTo: string
+  },
+  advancedTimeSettings?: {
+    includeDays?: (Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday)[],
+    includeHours?: {
+      from: string,
+      to: string
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="callFilters full type">
+
+```text
+{
+  extensionFilters?: {
+    fromIds?: string[],
+    toIds?: string[]
+  },
+  queues?: string[],
+  calledNumbers?: string[],
+  directions?: (Inbound | Outbound)[],
+  origins?: (Internal | External)[],
+  callResponses?: (Answered | NotAnswered | Connected | NotConnected)[],
+  callResults?: (Completed | Abandoned | Voicemail | Unknown | Missed | Accepted)[],
+  callSegments?: {
+    segment: Ringing | LiveTalk | Hold | Park | Transfer | IvrPrompt | Voicemail | VmGreeting | Setup,
+    length?: {
+      minSeconds?: number,
+      maxSeconds?: number
+    }
+  }[],
+  callActions?: (HoldOff | HoldOn | ParkOn | ParkOff | BlindTransfer | WarmTransfer | DTMFTransfer)[],
+  companyHours?: (BusinessHours | AfterHours)[],
+  callDuration?: {
+    minSeconds?: number,
+    maxSeconds?: number
+  },
+  timeSpent?: {
+    minSeconds?: number,
+    maxSeconds?: number
+  },
+  queueSla?: (InSla | OutSla)[],
+  callTypes?: (Direct | FromQueue | ParkRetrieval | Transferred | Outbound | Overflow)[]
+}
+```
+</Accordion>
+
+<Accordion title="responseOptions full type">
+
+```text
+{
+  counters?: {
+    allCalls?: {
+      aggregationType: Sum | Average | Max | Min | Percent,
+      aggregationInterval?: Hour | Day | Week | Month
+    },
+    callsByDirection?: {
+      aggregationType: Sum | Average | Max | Min | Percent,
+      aggregationInterval?: Hour | Day | Week | Month
+    },
+    callsByOrigin?: {
+      aggregationType: Sum | Average | Max | Min | Percent,
+      aggregationInterval?: Hour | Day | Week | Month
+    },
+    callsByResponse?: {
+      aggregationType: Sum | Average | Max | Min | Percent,
+      aggregationInterval?: Hour | Day | Week | Month
+    },
+    callsSegments?: {
+      aggregationType: Sum | Average | Max | Min | Percent,
+      aggregationInterval?: Hour | Day | Week | Month
+    },
+    callsByResult?: {
+      aggregationType: Sum | Average | Max | Min | Percent,
+      aggregationInterval?: Hour | Day | Week | Month
+    },
+    callsByCompanyHours?: {
+      aggregationType: Sum | Average | Max | Min | Percent,
+      aggregationInterval?: Hour | Day | Week | Month
+    },
+    callsByQueueSla?: {
+      aggregationType: Sum | Average | Max | Min | Percent,
+      aggregationInterval?: Hour | Day | Week | Month
+    },
+    callsByActions?: {
+      aggregationType: Sum | Average | Max | Min | Percent,
+      aggregationInterval?: Hour | Day | Week | Month
+    },
+    callsByType?: {
+      aggregationType: Sum | Average | Max | Min | Percent,
+      aggregationInterval?: Hour | Day | Week | Month
+    },
+    queueOpportunities?: {
+      aggregationType: Sum
+    }
+  },
+  timers?: {
+    allCallsDuration?: {
+      aggregationType: Sum | Average | Max | Min | Percent,
+      aggregationInterval?: Hour | Day | Week | Month
+    },
+    callsDurationByDirection?: {
+      aggregationType: Sum | Average | Max | Min | Percent,
+      aggregationInterval?: Hour | Day | Week | Month
+    },
+    callsDurationByOrigin?: {
+      aggregationType: Sum | Average | Max | Min | Percent,
+      aggregationInterval?: Hour | Day | Week | Month
+    },
+    callsDurationByResponse?: {
+      aggregationType: Sum | Average | Max | Min | Percent,
+      aggregationInterval?: Hour | Day | Week | Month
+    },
+    callsSegmentsDuration?: {
+      aggregationType: Sum | Average | Max | Min | Percent,
+      aggregationInterval?: Hour | Day | Week | Month
+    },
+    callsDurationByResult?: {
+      aggregationType: Sum | Average | Max | Min | Percent,
+      aggregationInterval?: Hour | Day | Week | Month
+    },
+    callsDurationByCompanyHours?: {
+      aggregationType: Sum | Average | Max | Min | Percent,
+      aggregationInterval?: Hour | Day | Week | Month
+    },
+    callsDurationByQueueSla?: {
+      aggregationType: Sum | Average | Max | Min | Percent,
+      aggregationInterval?: Hour | Day | Week | Month
+    },
+    callsDurationByType?: {
+      aggregationType: Sum | Average | Max | Min | Percent,
+      aggregationInterval?: Hour | Day | Week | Month
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | Paging information |
+| `data` | `object \| null` | No | Aggregation result |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  page?: number | null,
+  perPage?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  groupedBy?: string | null,
+  records?: {
+    key?: string | null,
+    info?: {
+      extensionNumber?: string | null,
+      name?: string | null
+    } | null,
+    timers?: {
+      allCalls?: {
+        valueType?: string | null,
+        values?: number | null
+      } | null,
+      callsByDirection?: {
+        valueType?: string | null,
+        values?: {
+          inbound?: number | null,
+          outbound?: number | null
+        } | null
+      } | null,
+      callsByOrigin?: {
+        valueType?: string | null,
+        values?: {
+          internal?: number | null,
+          external?: number | null
+        } | null
+      } | null,
+      callsByResponse?: {
+        valueType?: string | null,
+        values?: {
+          answered?: number | null,
+          notAnswered?: number | null,
+          connected?: number | null,
+          notConnected?: number | null
+        } | null
+      } | null,
+      callsSegments?: {
+        valueType?: string | null,
+        values?: {
+          ringing?: number | null,
+          liveTalk?: number | null,
+          hold?: number | null,
+          park?: number | null,
+          transfer?: number | null,
+          ivrPrompt?: number | null,
+          voicemail?: number | null,
+          vmGreeting?: number | null,
+          setup?: number | null
+        } | null
+      } | null,
+      callsByResult?: {
+        valueType?: string | null,
+        values?: {
+          completed?: number | null,
+          abandoned?: number | null,
+          voicemail?: number | null,
+          missed?: number | null,
+          accepted?: number | null,
+          unknown?: number | null
+        } | null
+      } | null,
+      callsByCompanyHours?: {
+        valueType?: string | null,
+        values?: {
+          businessHours?: number | null,
+          afterHours?: number | null
+        } | null
+      } | null,
+      callsByQueueSla?: {
+        valueType?: string | null,
+        values?: {
+          inSla?: number | null,
+          outOfSla?: number | null
+        } | null
+      } | null,
+      callsByType?: {
+        valueType?: string | null,
+        values?: {
+          direct?: number | null,
+          fromQueue?: number | null,
+          parkRetrieval?: number | null,
+          transferred?: number | null,
+          outbound?: number | null,
+          overflow?: number | null
+        } | null
+      } | null
+    } | null,
+    counters?: {
+      allCalls?: {
+        valueType?: string | null,
+        values?: number | null
+      } | null,
+      callsByDirection?: {
+        valueType?: string | null,
+        values?: {
+          inbound?: number | null,
+          outbound?: number | null
+        } | null
+      } | null,
+      callsByOrigin?: {
+        valueType?: string | null,
+        values?: {
+          internal?: number | null,
+          external?: number | null
+        } | null
+      } | null,
+      callsByResponse?: {
+        valueType?: string | null,
+        values?: {
+          answered?: number | null,
+          notAnswered?: number | null,
+          connected?: number | null,
+          notConnected?: number | null
+        } | null
+      } | null,
+      callsSegments?: {
+        valueType?: string | null,
+        values?: {
+          ringing?: number | null,
+          liveTalk?: number | null,
+          hold?: number | null,
+          park?: number | null,
+          transfer?: number | null,
+          ivrPrompt?: number | null,
+          voicemail?: number | null,
+          vmGreeting?: number | null,
+          setup?: number | null
+        } | null
+      } | null,
+      callsByResult?: {
+        valueType?: string | null,
+        values?: {
+          completed?: number | null,
+          abandoned?: number | null,
+          voicemail?: number | null,
+          missed?: number | null,
+          accepted?: number | null,
+          unknown?: number | null
+        } | null
+      } | null,
+      callsActions?: {
+        valueType?: string | null,
+        values?: {
+          parkOn?: number | null,
+          parkOff?: number | null,
+          holdOn?: number | null,
+          holdOff?: number | null,
+          blindTransfer?: number | null,
+          warmTransfer?: number | null,
+          dtmfTransfer?: number | null
+        } | null
+      } | null,
+      callsByCompanyHours?: {
+        valueType?: string | null,
+        values?: {
+          businessHours?: number | null,
+          afterHours?: number | null
+        } | null
+      } | null,
+      callsByQueueSla?: {
+        valueType?: string | null,
+        values?: {
+          inSla?: number | null,
+          outOfSla?: number | null
+        } | null
+      } | null,
+      callsByType?: {
+        valueType?: string | null,
+        values?: {
+          direct?: number | null,
+          fromQueue?: number | null,
+          parkRetrieval?: number | null,
+          transferred?: number | null,
+          outbound?: number | null,
+          overflow?: number | null
+        } | null
+      } | null,
+      queueOpportunities?: {
+        valueType?: string | null,
+        values?: number | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## callsTimeline
+
+`analytics.callsTimeline`
+
+Calls Timeline Data. Returns time-value data aggregations filtered by parameters specified. App permission: Analytics. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.analytics.callsTimeline({
+	accountId: '~',
+	interval: 'Hour',
+	grouping: { groupBy: 'Company' },
+	timeSettings: {
+		timeZone: 'America/Los_Angeles',
+		timeRange: { timeFrom: '2026-04-09T10:00:00Z', timeTo: '2026-04-09T10:00:00Z' },
+	},
+	responseOptions: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `interval` | `Hour \| Day \| Week \| Month` | Yes | — |
+| `page` | `number` | No | The current page number (positive numbers only) |
+| `perPage` | `number` | No | Number of records displayed on a page (positive numbers only, max value of 20) |
+| `grouping` | `object` | Yes | This field specifies the dimensions by which the response should be grouped and specific keys to narrow the response. See also [Call Aggregate reports](https://developers.ringcentral.com/guide/analytics/aggregate) or [Call Timeline reports](https://developers.ringcentral.com/guide/analytics/timeline) pages in the developer guide for more information |
+| `timeSettings` | `object` | Yes | Date-time range for the calls. The call is considered to be within time range if it started within time range. Both borders are inclusive |
+| `callFilters` | `object` | No | Optional filters that limit the scope of calls (joined via AND) |
+| `responseOptions` | `object` | Yes | Counters and timers options for calls breakdown |
+
+<AccordionGroup>
+<Accordion title="grouping full type">
+
+```text
+{
+  groupBy: Company | CompanyNumbers | Users | Queues | IVRs | SharedLines | UserGroups | Sites | Departments,
+  keys?: string[]
+} | {
+  groupByMembers: Department | UserGroup | Queue | Site,
+  keys?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="timeSettings full type">
+
+```text
+{
+  timeZone: string,
+  timeRange: {
+    timeFrom: string,
+    timeTo: string
+  },
+  advancedTimeSettings?: {
+    includeDays?: (Sunday | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday)[],
+    includeHours?: {
+      from: string,
+      to: string
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="callFilters full type">
+
+```text
+{
+  extensionFilters?: {
+    fromIds?: string[],
+    toIds?: string[]
+  },
+  queues?: string[],
+  calledNumbers?: string[],
+  directions?: (Inbound | Outbound)[],
+  origins?: (Internal | External)[],
+  callResponses?: (Answered | NotAnswered | Connected | NotConnected)[],
+  callResults?: (Completed | Abandoned | Voicemail | Unknown | Missed | Accepted)[],
+  callSegments?: {
+    segment: Ringing | LiveTalk | Hold | Park | Transfer | IvrPrompt | Voicemail | VmGreeting | Setup,
+    length?: {
+      minSeconds?: number,
+      maxSeconds?: number
+    }
+  }[],
+  callActions?: (HoldOff | HoldOn | ParkOn | ParkOff | BlindTransfer | WarmTransfer | DTMFTransfer)[],
+  companyHours?: (BusinessHours | AfterHours)[],
+  callDuration?: {
+    minSeconds?: number,
+    maxSeconds?: number
+  },
+  timeSpent?: {
+    minSeconds?: number,
+    maxSeconds?: number
+  },
+  queueSla?: (InSla | OutSla)[],
+  callTypes?: (Direct | FromQueue | ParkRetrieval | Transferred | Outbound | Overflow)[]
+}
+```
+</Accordion>
+
+<Accordion title="responseOptions full type">
+
+```text
+{
+  counters?: {
+    allCalls?: boolean,
+    callsByDirection?: boolean,
+    callsByOrigin?: boolean,
+    callsByResponse?: boolean,
+    callsSegments?: boolean,
+    callsByResult?: boolean,
+    callsByCompanyHours?: boolean,
+    callsByQueueSla?: boolean,
+    callsByActions?: boolean,
+    callsByType?: boolean,
+    queueOpportunities?: boolean
+  },
+  timers?: {
+    allCallsDuration?: boolean,
+    callsDurationByDirection?: boolean,
+    callsDurationByOrigin?: boolean,
+    callsDurationByResponse?: boolean,
+    callsSegmentsDuration?: boolean,
+    callsDurationByResult?: boolean,
+    callsDurationByCompanyHours?: boolean,
+    callsDurationByQueueSla?: boolean,
+    callsDurationByType?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | Paging information |
+| `data` | `object \| null` | No | A list of time-value points of call data as per the grouping and filtering options specified in the request |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  page?: number | null,
+  perPage?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  groupedBy?: string | null,
+  records?: {
+    key?: string | null,
+    info?: {
+      extensionNumber?: string | null,
+      name?: string | null
+    } | null,
+    points?: {
+      time?: string | null,
+      timers?: {
+        allCalls?: {
+          valueType?: string | null,
+          values?: number | null
+        } | null,
+        callsByDirection?: {
+          valueType?: string | null,
+          values?: {
+            inbound?: number | null,
+            outbound?: number | null
+          } | null
+        } | null,
+        callsByOrigin?: {
+          valueType?: string | null,
+          values?: {
+            internal?: number | null,
+            external?: number | null
+          } | null
+        } | null,
+        callsByResponse?: {
+          valueType?: string | null,
+          values?: {
+            answered?: number | null,
+            notAnswered?: number | null,
+            connected?: number | null,
+            notConnected?: number | null
+          } | null
+        } | null,
+        callsSegments?: {
+          valueType?: string | null,
+          values?: {
+            ringing?: number | null,
+            liveTalk?: number | null,
+            hold?: number | null,
+            park?: number | null,
+            transfer?: number | null,
+            ivrPrompt?: number | null,
+            voicemail?: number | null,
+            vmGreeting?: number | null,
+            setup?: number | null
+          } | null
+        } | null,
+        callsByResult?: {
+          valueType?: string | null,
+          values?: {
+            completed?: number | null,
+            abandoned?: number | null,
+            voicemail?: number | null,
+            missed?: number | null,
+            accepted?: number | null,
+            unknown?: number | null
+          } | null
+        } | null,
+        callsByCompanyHours?: {
+          valueType?: string | null,
+          values?: {
+            businessHours?: number | null,
+            afterHours?: number | null
+          } | null
+        } | null,
+        callsByQueueSla?: {
+          valueType?: string | null,
+          values?: {
+            inSla?: number | null,
+            outOfSla?: number | null
+          } | null
+        } | null,
+        callsByType?: {
+          valueType?: string | null,
+          values?: {
+            direct?: number | null,
+            fromQueue?: number | null,
+            parkRetrieval?: number | null,
+            transferred?: number | null,
+            outbound?: number | null,
+            overflow?: number | null
+          } | null
+        } | null
+      } | null,
+      counters?: {
+        allCalls?: {
+          valueType?: string | null,
+          values?: number | null
+        } | null,
+        callsByDirection?: {
+          valueType?: string | null,
+          values?: {
+            inbound?: number | null,
+            outbound?: number | null
+          } | null
+        } | null,
+        callsByOrigin?: {
+          valueType?: string | null,
+          values?: {
+            internal?: number | null,
+            external?: number | null
+          } | null
+        } | null,
+        callsByResponse?: {
+          valueType?: string | null,
+          values?: {
+            answered?: number | null,
+            notAnswered?: number | null,
+            connected?: number | null,
+            notConnected?: number | null
+          } | null
+        } | null,
+        callsSegments?: {
+          valueType?: string | null,
+          values?: {
+            ringing?: number | null,
+            liveTalk?: number | null,
+            hold?: number | null,
+            park?: number | null,
+            transfer?: number | null,
+            ivrPrompt?: number | null,
+            voicemail?: number | null,
+            vmGreeting?: number | null,
+            setup?: number | null
+          } | null
+        } | null,
+        callsByResult?: {
+          valueType?: string | null,
+          values?: {
+            completed?: number | null,
+            abandoned?: number | null,
+            voicemail?: number | null,
+            missed?: number | null,
+            accepted?: number | null,
+            unknown?: number | null
+          } | null
+        } | null,
+        callsActions?: {
+          valueType?: string | null,
+          values?: {
+            parkOn?: number | null,
+            parkOff?: number | null,
+            holdOn?: number | null,
+            holdOff?: number | null,
+            blindTransfer?: number | null,
+            warmTransfer?: number | null,
+            dtmfTransfer?: number | null
+          } | null
+        } | null,
+        callsByCompanyHours?: {
+          valueType?: string | null,
+          values?: {
+            businessHours?: number | null,
+            afterHours?: number | null
+          } | null
+        } | null,
+        callsByQueueSla?: {
+          valueType?: string | null,
+          values?: {
+            inSla?: number | null,
+            outOfSla?: number | null
+          } | null
+        } | null,
+        callsByType?: {
+          valueType?: string | null,
+          values?: {
+            direct?: number | null,
+            fromQueue?: number | null,
+            parkRetrieval?: number | null,
+            transferred?: number | null,
+            outbound?: number | null,
+            overflow?: number | null
+          } | null
+        } | null,
+        queueOpportunities?: {
+          valueType?: string | null,
+          values?: number | null
+        } | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

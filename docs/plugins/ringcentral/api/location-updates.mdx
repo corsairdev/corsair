@@ -1,0 +1,338 @@
+---
+title: "RingCentral API: Location Updates"
+sidebarTitle: "Location Updates"
+description: "RingCentral API reference for Location Updates: 5 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignDevices
+
+`locationUpdates.assignDevices`
+
+Enable Automatic Location Updates Feature. Enables or disables Automatic Location Updates feature for the specified common phones. Automatic location updates decide the emergency address 911 receives. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.locationUpdates.assignDevices({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `enabledDeviceIds` | `string[]` | No | — |
+| `disabledDeviceIds` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## assignUsers
+
+`locationUpdates.assignUsers`
+
+Enable Automatic Location Updates for Users. Enables or disables Automatic Location Updates feature for multiple account users. Automatic location updates decide the emergency address 911 receives. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.locationUpdates.assignUsers({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `enabledUserIds` | `string[]` | No | — |
+| `disabledUserIds` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## getTask
+
+`locationUpdates.getTask`
+
+Get Emergency Map Configuration Task. Returns results of the task created within the frame of Automatic Location Updates feature. Currently four task types are supported: 'Wireless Points Bulk Create', 'Wireless Points Bulk Update', 'Switches Bulk Create', 'Switches Bulk Update'. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.locationUpdates.getTask({ accountId: '~', taskId: '1474118103' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `taskId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a task |
+| `status` | `string \| null` | No | Status of a task |
+| `creationTime` | `string \| null` | No | Task creation time |
+| `lastModifiedTime` | `string \| null` | No | Time of the task latest modification |
+| `type` | `string \| null` | No | Type of task |
+| `result` | `object \| null` | No | Task detailed result. Returned for failed and completed tasks |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  records?: {
+    id?: string | null,
+    bssid?: string | null,
+    chassisId?: string | null,
+    port?: string | null,
+    status?: string | null,
+    errors?: {
+      errorCode?: string | null,
+      message?: string | null,
+      parameterName?: string | null,
+      description?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDevices
+
+`locationUpdates.listDevices`
+
+List Devices. Returns a list of common devices with their status of Automatic Location Updates feature. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.locationUpdates.listDevices({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `siteId` | `string[]` | No | Internal identifier of a site for filtering. To indicate company main site `main-site` value should be specified. Supported only if multi-site feature is enabled for the account. Multiple values are supported. |
+| `featureEnabled` | `boolean` | No | Filters entries by their status of Automatic Location Updates feature |
+| `modelId` | `string` | No | Internal identifier of a device model for filtering. Multiple values are supported |
+| `compatibleOnly` | `boolean` | No | Filters devices which support HELD protocol |
+| `searchString` | `string` | No | Filters entries which have device name or model name containing the mentioned substring. The value should be split by spaces; the range is 0 - 64 characters, not case-sensitive. If empty the filter is ignored |
+| `orderBy` | `string` | No | Comma-separated list of fields to order results prefixed by plus sign '+' (ascending order) or minus sign '-' (descending order). Supported values: 'name', 'modelName', 'siteName', 'featureEnabled'. The default sorting is by `name` |
+| `perPage` | `number` | No | Indicates a page size (number of items). The values supported: `Max` or numeric value. If not specified, 100 records are returned per one page |
+| `page` | `number` | No | Indicates a page number to retrieve. Only positive number values are supported |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a devices resource |
+| `records` | `object[] \| null` | No | List of the user(s) devices with the current status of Emergency Address Auto Update Feature |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  serial?: string | null,
+  featureEnabled?: boolean | null,
+  name?: string | null,
+  model?: {
+    id?: string | null,
+    name?: string | null,
+    features?: string[] | null
+  } | null,
+  site?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    code?: string | null
+  } | null,
+  phoneLines?: {
+    lineType?: string | null,
+    phoneInfo?: {
+      id?: number | null,
+      phoneNumber?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`locationUpdates.listUsers`
+
+List Users. Returns a list of users with their status of Automatic Location Updates feature. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.locationUpdates.listUsers({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `type` | `(User \| Limited)[]` | No | Extension type. Multiple values are supported |
+| `searchString` | `string` | No | Filters entries containing the specified substring in user name, extension or department. The characters range is 0-64; not case-sensitive. If empty then the filter is ignored |
+| `department` | `string[]` | No | Department name to filter the users. The value range is 0-64; not case-sensitive. If not specified then the parameter is ignored. Multiple values are supported |
+| `siteId` | `string[]` | No | Internal identifier of a site for filtering. To indicate company main site `main-site` value should be specified. Supported only if multi-site feature is enabled for the account. Multiple values are supported. |
+| `featureEnabled` | `boolean` | No | Filters entries by their status of Automatic Location Updates feature |
+| `orderBy` | `string` | No | Comma-separated list of fields to order results prefixed by plus sign '+' (ascending order) or minus sign '-' (descending order). Supported values: 'name', 'modelName', 'siteName', 'featureEnabled'. The default sorting is by `name` |
+| `perPage` | `number` | No | Indicates a page size (number of items). The values supported: `Max` or numeric value. If not specified, 100 records are returned per one page |
+| `page` | `number` | No | Indicates a page number to retrieve. Only positive number values are supported |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to the users list resource |
+| `records` | `object[] \| null` | No | — |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  fullName?: string | null,
+  extensionNumber?: string | null,
+  featureEnabled?: boolean | null,
+  type?: string | null,
+  site?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    code?: string | null
+  } | null,
+  department?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,218 @@
+---
+title: "RingCentral API: Fax"
+sidebarTitle: "Fax"
+description: "RingCentral API reference for Fax: 2 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listCoverPages
+
+`fax.listCoverPages`
+
+List Fax Cover Pages. Returns fax cover pages available for the current extension. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.fax.listCoverPages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Indicates a page number to retrieve. Only positive number values are accepted |
+| `perPage` | `number` | No | Indicates a page size (number of items) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`fax.send`
+
+Create Fax Message. Creates and sends/re-sends a fax message. Re-send can be implemented if sending has failed. Fax attachment size (both single and total) is limited to 50Mb. RingCentral dials the recipients and sends the fax, billed to the account. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: Faxes. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.fax.send({
+	accountId: '~',
+	extensionId: '~',
+	attachment: { base64: 'JVBERi0xLjQKJcfsj6IK', filename: 'invoice-1042.pdf', contentType: 'application/pdf' },
+	to: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `attachment` | `string \| object \| custom` | Yes | File to upload |
+| `faxResolution` | `High \| Low` | No | Fax only. Resolution of a fax message. 'High' for black and white image scanned at 200 dpi, 'Low' for black and white image scanned at 100 dpi |
+| `to` | `object[]` | Yes | Recipient's phone number(s) |
+| `sendTime` | `string` | No | Timestamp to send a fax at. If not specified, current or the past a fax message is sent immediately |
+| `isoCode` | `string` | No | Alpha-2 ISO Code of a country |
+| `coverIndex` | `number` | No | Cover page identifier. If `coverIndex` is set to '0' (zero) a cover page is not attached. For a list of available cover page identifiers (1-13) please call the Fax Cover Pages method. If not specified, the default cover page is attached (which is configured in 'Outbound Fax Settings') |
+| `coverPageText` | `string` | No | Cover page text, entered by a fax sender and printed on a cover page. Maximum length is limited to 1024 symbols |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  phoneNumber?: string,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Internal identifier of a message |
+| `uri` | `string \| null` | No | Canonical URI of a message |
+| `type` | `string \| null` | No | Message type - 'Fax' |
+| `from` | `object \| null` | No | Sender information |
+| `to` | `object[] \| null` | No | Recipient information |
+| `creationTime` | `string \| null` | No | Message creation date/time in ISO 8601 format including timezone, for example 2016-03-10T18:07:52.534Z |
+| `readStatus` | `string \| null` | No | Message read status |
+| `priority` | `string \| null` | No | Message priority |
+| `attachments` | `object[] \| null` | No | List of message attachments |
+| `direction` | `string \| null` | No | Text message direction. Note that for some message types not all directions are allowed. For example voicemail messages can be only inbound |
+| `availability` | `string \| null` | No | Message availability status. Message in 'Deleted' state is still preserved with all its attachments and can be restored. 'Purged' means that all attachments are already deleted and the message itself is about to be physically deleted shortly |
+| `messageStatus` | `string \| null` | No | Message status. Different message types may have different allowed status values. For outbound faxes the aggregated message status is returned. If, for outbound message, a status for at least one recipient is 'Queued', then the 'Queued' value is returned. If a status for at least one recipient is 'SendingFailed', then the 'SendingFailed' value is returned. In other cases the 'Sent' status is returned |
+| `faxResolution` | `string \| null` | No | Fax only. Resolution of a fax message. 'High' for black and white image scanned at 200 dpi, 'Low' for black and white image scanned at 100 dpi |
+| `faxPageCount` | `number \| null` | No | Page count in a fax message |
+| `lastModifiedTime` | `string \| null` | No | Date/time when the message was modified on server in ISO 8601 format including timezone, for example 2016-03-10T18:07:52.534Z |
+| `coverIndex` | `number \| null` | No | Cover page identifier. If `coverIndex` is set to '0' (zero), a cover page is not attached. For a list of available cover page identifiers (1-13) please call the Fax Cover Pages method. If not specified, the default cover page is attached (which is configured in 'Outbound Fax Settings') |
+| `coverPageText` | `string \| null` | No | Cover page text, entered by a fax sender and printed on a cover page. Maximum length is limited to 1024 symbols |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  extensionNumber?: string | null,
+  extensionId?: string | null,
+  location?: string | null,
+  name?: string | null,
+  phoneNumber?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  recipientId?: string | null,
+  phoneNumber?: string | null,
+  name?: string | null,
+  messageStatus?: string | null,
+  location?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | null,
+  uri?: string | null,
+  type?: string | null,
+  contentType?: string | null,
+  filename?: string | null,
+  size?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

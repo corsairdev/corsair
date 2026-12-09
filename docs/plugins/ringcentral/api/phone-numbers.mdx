@@ -1,0 +1,453 @@
+---
+title: "RingCentral API: Phone Numbers"
+sidebarTitle: "Phone Numbers"
+description: "RingCentral API reference for Phone Numbers: 7 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMany
+
+`phoneNumbers.addMany`
+
+Add Numbers to Inventory. Adds phone numbers to the account Inventory as unassigned. Currently, we support the following values: `Inventory`, `InventoryPartnerBusinessMobileNumber` and `PartnerBusinessMobileNumber`. Later we may support some other values like `ForwardedNumber`, etc. It adds numbers to the account inventory, which RingCentral bills. App permission: EditAccounts. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.phoneNumbers.addMany({
+	accountId: '~',
+	records: [{ phoneNumber: '+16505550100', usageType: 'Inventory' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `records` | `object[]` | Yes | List of account phone numbers |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  phoneNumber: string,
+  usageType: Inventory | InventoryPartnerBusinessMobileNumber | PartnerBusinessMobileNumber
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  records?: {
+    bulkItemSuccessful?: boolean | null,
+    bulkItemErrors?: {
+      errorCode?: string | null,
+      message?: string | null
+    }[] | null,
+    id?: string | null,
+    phoneNumber?: string | null
+  }[] | null
+} | {
+  id?: string | null,
+  creationTime?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## assign
+
+`phoneNumbers.assign`
+
+Assign Phone Number. Assigns or reassigns a phone number as a company or extension number. Assign scenarios supported: from Inventory to a company number; from Inventory to an extension number. Reassign scenarios supported: from an extension to another extension; from an extension to a company number; from a company number to an extension. It decides which extension a phone number rings. App permission: EditAccounts. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.phoneNumbers.assign({ accountId: '~', phoneNumberId: '1162820004', usageType: 'MainCompanyNumber' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `phoneNumberId` | `string` | Yes | Internal unique identifier of a phone number |
+| `type` | `VoiceFax \| VoiceOnly \| FaxOnly \| null` | No | Type of phone number |
+| `usageType` | `MainCompanyNumber \| CompanyNumber \| DirectNumber \| PhoneLine` | Yes | Target usage type of phone number (only listed values are supported) |
+| `extension` | `object` | No | — |
+| `costCenterId` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="extension full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal unique identifier of a phone number |
+| `phoneNumber` | `string \| null` | No | Phone number in e.164 format (with '+' prefix) |
+| `type` | `string \| null \| null` | No | Type of phone number |
+| `tollType` | `string \| null` | No | Indicates if a number is toll or toll-free |
+| `usageType` | `string \| null` | No | Usage type of phone number |
+| `byocNumber` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | Status of a phone number. If the value is 'Normal', the phone number is ready to be used. Otherwise, it is an external number not yet ported to RingCentral |
+| `extension` | `object \| null` | No | Reference to the extension this number is assigned to. Omitted for company numbers |
+
+<AccordionGroup>
+<Accordion title="extension full type">
+
+```text
+{
+  id?: string | null,
+  extensionNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`phoneNumbers.deleteMany`
+
+Delete Numbers from Inventory. This method can only delete numbers that meet one of the following requirements: numbers that have `"usageType": "Inventory"` `"Forwarded"` numbers `"Forwarded Company"` numbers In other words, this method will not delete numbers which are in use on the account - extension direct numbers, main number, etc. It is possible to indicate phone numbers to be deleted using their IDs or exact string values in e.164 format. However, the same lookup method (by ID or by value) must be used for all numbers within the same API call. App permission: EditAccounts. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.phoneNumbers.deleteMany({
+	accountId: '~',
+	records: [{ phoneNumber: '+16505550100' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `records` | `object[]` | Yes | List of phone numbers or phone IDs to be deleted |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string,
+  phoneNumber?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  bulkItemSuccessful?: boolean | null,
+  bulkItemErrors?: {
+    errorCode?: string | null,
+    message?: string | null
+  }[] | null,
+  id?: string | null,
+  phoneNumber?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAddTask
+
+`phoneNumbers.getAddTask`
+
+Get Add Numbers Task Results. Returns the result of asynchronous operation which adds phone numbers to the account Inventory. App permission: EditAccounts. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.phoneNumbers.getAddTask({ accountId: '~', taskId: '1474118103' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `taskId` | `string` | Yes | Identifier of a task returned by asynchronous bulk add operation |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  records?: {
+    bulkItemSuccessful?: boolean | null,
+    bulkItemErrors?: {
+      errorCode?: string | null,
+      message?: string | null
+    }[] | null,
+    id?: string | null,
+    phoneNumber?: string | null
+  }[] | null
+} | {
+  id?: string | null,
+  creationTime?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`phoneNumbers.list`
+
+List Account Phone Numbers. Returns the list of phone numbers assigned to RingCentral customer account. Both company-level and extension-level numbers are returned. Conferencing numbers, hot desk and ELIN numbers are not returned. App permission: ReadAccounts. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.phoneNumbers.list({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `page` | `number` | No | The result set page number (1-indexed) to return |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+| `type` | `(VoiceFax \| VoiceOnly \| FaxOnly \| null)[]` | No | Types of phone numbers to be returned |
+| `usageType` | `(MainCompanyNumber \| DirectNumber \| Inventory \| InventoryPartnerBusinessMobileNumber \| PartnerBusinessMobileNumber \| AdditionalCompanyNumber \| CompanyNumber \| PhoneLine \| CompanyFaxNumber \| ForwardedNumber \| ForwardedCompanyNumber \| ContactCenterNumber \| ConferencingNumber \| MeetingsNumber \| BusinessMobileNumber \| ELIN)[]` | No | Usage type(s) of phone numbers to be returned |
+| `status` | `Normal \| Pending \| PortedIn \| Temporary \| Unknown` | No | Status of a phone number. If the value is 'Normal', the phone number is ready to be used. Otherwise, it is an external number not yet ported to RingCentral |
+| `tollType` | `Toll \| TollFree` | No | Indicates if a number is toll or toll-free |
+| `extensionStatus` | `Enabled \| Disabled \| Frozen \| NotActivated \| Unassigned` | No | Extension status |
+| `byocNumber` | `boolean` | No | The parameter reflects whether this number is BYOC or not |
+| `phoneNumber` | `string` | No | Phone number in e.164 format to be searched for. Parameter value can include wildcards (e.g. "+165012345**") or be an exact number "+16501234500" - single number is searched in that case. Make sure you escape the "+" in the URL as "%2B" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | List of account phone numbers |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  phoneNumber?: string | null,
+  type?: string | null | null,
+  tollType?: string | null,
+  usageType?: string | null,
+  byocNumber?: boolean | null,
+  status?: string | null,
+  extension?: {
+    id?: string | null,
+    extensionNumber?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## parse
+
+`phoneNumbers.parse`
+
+Parse Phone Number(s). Returns one or more parsed and/or formatted phone numbers that are passed as strings. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.phoneNumbers.parse({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `homeCountry` | `string` | No | ISO 3166 alpha2 code of the home country to be used if it is impossible to determine country from the number itself. By default, this parameter is preset to the current user's home country or brand country if the user is undefined |
+| `nationalAsPriority` | `boolean` | No | The default value is `false`. If `true`, the numbers that are closer to the home country are given higher priority |
+| `originalStrings` | `string[]` | No | The list of phone numbers passed as an array of strings (not more than 64 items). The maximum size of each string is 64 characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of a resource |
+| `homeCountry` | `object \| null` | No | — |
+| `phoneNumbers` | `object[] \| null` | No | Parsed phone numbers information |
+
+<AccordionGroup>
+<Accordion title="homeCountry full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  callingCode?: string | null,
+  isoCode?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  originalString?: string | null,
+  country?: {
+    id?: string | null,
+    uri?: string | null,
+    callingCode?: string | null,
+    isoCode?: string | null,
+    name?: string | null
+  } | null,
+  areaCode?: string | null,
+  dialable?: string | null,
+  e164?: string | null,
+  formattedInternational?: string | null,
+  formattedNational?: string | null,
+  special?: boolean | null,
+  normalized?: string | null,
+  tollFree?: boolean | null,
+  subAddress?: string | null,
+  subscriberNumber?: string | null,
+  dtmfPostfix?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`phoneNumbers.replace`
+
+Replace Phone Number. Replaces (swaps) phone numbers from Inventory with the main, company, direct or company fax numbers. This method is used to replace temporary numbers when the porting process is complete. It moves the number's calls and texts to a different number. App permission: EditAccounts. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.phoneNumbers.replace({ accountId: '~', phoneNumberId: '1162820004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `phoneNumberId` | `string` | Yes | Internal unique identifier of a phone number |
+| `targetPhoneNumberId` | `string` | No | Internal unique identifier of a phone number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal unique identifier of a phone number |
+| `phoneNumber` | `string \| null` | No | Phone number in e.164 format (with '+' prefix) |
+| `type` | `string \| null \| null` | No | Type of phone number |
+| `tollType` | `string \| null` | No | Indicates if a number is toll or toll-free |
+| `usageType` | `string \| null` | No | Usage type of phone number |
+| `byocNumber` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | Status of a phone number. If the value is 'Normal', the phone number is ready to be used. Otherwise, it is an external number not yet ported to RingCentral |
+| `extension` | `object \| null` | No | Reference to the extension this number is assigned to. Omitted for company numbers |
+
+<AccordionGroup>
+<Accordion title="extension full type">
+
+```text
+{
+  id?: string | null,
+  extensionNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

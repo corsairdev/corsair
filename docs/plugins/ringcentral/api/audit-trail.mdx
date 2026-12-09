@@ -1,0 +1,100 @@
+---
+title: "RingCentral API: Audit Trail"
+sidebarTitle: "Audit Trail"
+description: "RingCentral API reference for Audit Trail: 1 `ringcentral.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`auditTrail.search`
+
+Search Audit Trail Data. Returns the audit trail data with specific filters applied. Audit trail searching is limited to the last 10,000 records or last 180 days, whichever comes first. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAuditTrail. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.auditTrail.search({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `eventTimeFrom` | `string` | No | The beginning of the time range to return records in ISO 8601 format in UTC timezone, default is "eventTimeFrom"-24 hours |
+| `eventTimeTo` | `string` | No | The end of the time range to return records in ISO 8601 format in UTC timezone, default is the current time |
+| `initiatorIds` | `string[]` | No | List of extension IDs of change initiators. |
+| `page` | `number` | No | Page number in the result set |
+| `perPage` | `number` | No | Number of records to be returned per page. |
+| `targetIds` | `string[]` | No | List of extension (user) IDs affected by this action. |
+| `siteId` | `string` | No | Site ID to apply as a filter |
+| `actionIds` | `(CHANGE_SECRET_INFO \| CHANGE_USER_INFO)[]` | No | List of action IDs (exact keys) to search for (alternatively "excludeActionIds" option can be used). |
+| `searchString` | `string` | No | The (sub)string to search, applied to the following fields: - initiator.name - initiator.role - initiator.extensionNumber - target.name - target.extensionNumber - details.parameters.value |
+| `excludeActionIds` | `(CHANGE_SECRET_INFO \| CHANGE_USER_INFO)[]` | No | List of action IDs (exact keys) to exclude from your search (alternatively "actionIds" option can be used). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | List of records |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  eventTime?: string | null,
+  initiator?: {
+    extensionId?: string | null,
+    extensionNumber?: string | null,
+    name?: string | null,
+    role?: string | null
+  } | null,
+  actionId?: string | null,
+  eventType?: string | null,
+  accountId?: string | null,
+  accountName?: string | null,
+  target?: {
+    objectId?: string | null,
+    objectType?: string | null,
+    name?: string | null,
+    extensionNumber?: string | null,
+    siteId?: string | null
+  } | null,
+  clientIp?: string | null,
+  comment?: string | null,
+  details?: {
+    parameters?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  page?: number | null,
+  perPage?: number | null,
+  total?: number | null,
+  totalFound?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

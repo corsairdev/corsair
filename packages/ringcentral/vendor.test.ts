@@ -1,0 +1,515 @@
+// Literal requests and responses for RingCentral's REST API: routes, bodies and fields from
+// RingCentral's API reference (developers.ringcentral.com/api-reference, the rc-platform.yml
+// spec it is built from) and its guides: "JWT authentication flow", "Authorization code
+// flow", "Rate limits", "Errors" and "Working with media content". No RingCentral account
+// was used (build-only batch), so the payloads are the documented shapes, trimmed to the
+// fields each test reads.
+import { AuthMissingError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { RINGCENTRAL_JWT_GRANT, RINGCENTRAL_TOKEN_URL } from './auth';
+import { createRingCentralOperation } from './endpoints';
+import { ringcentralEndpointMeta } from './endpoints/catalog';
+import type { RingCentralContext } from './index';
+import { ringcentral } from './index';
+
+// Not real credentials: shaped like the values the Developer Console shows.
+const JWT =
+	'eyJraWQiOiI4NzYyZjU5OGQwNTk0NGRiODZiZjVjYTk3ODA0NzYwOCIsInR5cCI6IkpXVCIsImFsZyI6IlJTMjU2In0.eyJhdWQiOiJodHRwczovL3BsYXRmb3JtLnJpbmdjZW50cmFsLmNvbSJ9.c2lnbmF0dXJl';
+const OTHER_JWT =
+	'eyJraWQiOiI4NzYyZjU5OGQwNTk0NGRiODZiZjVjYTk3ODA0NzYwOCIsInR5cCI6IkpXVCIsImFsZyI6IlJTMjU2In0.eyJhdWQiOiJvdGhlciJ9.b3RoZXI';
+const CLIENT_ID = 'aBcDeFgHiJkLmNoPqRsTuV';
+const CLIENT_SECRET = 'zYxWvUtSrQpOnMlKjIhGfEdCbA0123456789zYxWvUtS';
+const ACCESS_TOKEN = 'U1BCMDFUMDRKV1MwMXxzLFSvXdw5PHMsVLEn_MrtcyxUsw';
+const OTHER_ACCESS_TOKEN = 'U1BCMDFUMDRKV1MwMXxzLFL4ec6A0XMsUv9wLriecyxS_w';
+
+type Sent = { url: string; method: string; headers: Headers; body: unknown };
+let sent: Sent[] = [];
+
+/** Answers every call with the next reply ([status, body, headers]). */
+function respond(replies: Array<[number, unknown, Record<string, string>?]>) {
+	let call = 0;
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		const request = input instanceof Request ? input : undefined;
+		sent.push({
+			url: String(request?.url ?? input),
+			method: String(init?.method ?? request?.method ?? 'GET'),
+			headers: new Headers(init?.headers ?? request?.headers),
+			body: init?.body,
+		});
+		const [status, body, headers] = replies[
+			Math.min(call++, replies.length - 1)
+		] ?? [200, undefined];
+		if (body === undefined) return new Response(null, { status, headers });
+		if (body instanceof Uint8Array) {
+			return new Response(body, { status, headers });
+		}
+		return new Response(JSON.stringify(body), {
+			status,
+			headers: { 'content-type': 'application/json', ...headers },
+		});
+	});
+}
+
+beforeEach(() => {
+	sent = [];
+});
+afterEach(() => {
+	jest.restoreAllMocks();
+	jest.useRealTimers();
+});
+
+// `unknown` because the key builder is read off the plugin object without its generics.
+type KeyBuilder = (ctx: unknown, source: string) => Promise<string>;
+
+type Stored = Partial<
+	Record<
+		'api_key' | 'client_id' | 'client_secret' | 'webhook_signature',
+		string
+	>
+>;
+
+/** A key-builder context whose stored values are `stored`. */
+function keysOf(stored: Stored, tenantId?: string, authType = 'api_key') {
+	const get = (name: keyof Stored) => async () => stored[name] ?? null;
+	return {
+		authType,
+		...(tenantId ? { tenantId } : {}),
+		keys: {
+			get_api_key: get('api_key'),
+			get_client_id: get('client_id'),
+			get_client_secret: get('client_secret'),
+			get_webhook_signature: get('webhook_signature'),
+		},
+	};
+}
+
+function keyBuilderOf(plugin: ReturnType<typeof ringcentral>): KeyBuilder {
+	return plugin.keyBuilder as unknown as KeyBuilder;
+}
+
+function context(key: string): RingCentralContext {
+	return {
+		key,
+		options: {},
+		db: {},
+		$getAccountId: async () => '',
+	} as unknown as RingCentralContext;
+}
+
+/** The token answer from the JWT guide's sample response. */
+function tokenAnswer(accessToken = ACCESS_TOKEN) {
+	return {
+		access_token: accessToken,
+		token_type: 'bearer',
+		expires_in: 3600,
+		refresh_token: 'U1BCMDFUMDRKV1MwMXxzLFL4ec6A0XMsUv9wLriecyxS_w',
+		refresh_token_expires_in: 604800,
+		scope: 'ReadMessages SMS ReadCallLog',
+		owner_id: '256440016',
+	};
+}
+
+describe('RingCentral sign-in', () => {
+	it('exchanges the JWT credential at the token URL with HTTP Basic, then sends the token', async () => {
+		respond([
+			[200, tokenAnswer()],
+			[
+				200,
+				{
+					uri: 'https://platform.ringcentral.com/restapi/v1.0/account/37439510/extension/256440016',
+					id: 256440016,
+					extensionNumber: '101',
+					name: 'Maria Lopez',
+					type: 'User',
+					status: 'Enabled',
+				},
+			],
+		]);
+		const key = await keyBuilderOf(ringcentral())(
+			keysOf({
+				api_key: JWT,
+				client_id: CLIENT_ID,
+				client_secret: CLIENT_SECRET,
+			}),
+			'endpoint',
+		);
+		expect(key).toBe(ACCESS_TOKEN);
+		expect(sent[0]?.url).toBe(RINGCENTRAL_TOKEN_URL);
+		expect(sent[0]?.method).toBe('POST');
+		expect(sent[0]?.headers.get('authorization')).toBe(
+			`Basic ${Buffer.from(`${CLIENT_ID}:${CLIENT_SECRET}`).toString('base64')}`,
+		);
+		expect(sent[0]?.headers.get('content-type')).toBe(
+			'application/x-www-form-urlencoded',
+		);
+		const form = new URLSearchParams(String(sent[0]?.body));
+		expect(Object.fromEntries(form)).toEqual({
+			grant_type: RINGCENTRAL_JWT_GRANT,
+			assertion: JWT,
+		});
+		expect(RINGCENTRAL_JWT_GRANT).toBe(
+			'urn:ietf:params:oauth:grant-type:jwt-bearer',
+		);
+
+		const me = await createRingCentralOperation('extensions.get')(
+			context(key),
+			{
+				accountId: '~',
+				extensionId: '~',
+			},
+		);
+		expect(sent[1]?.url).toBe(
+			'https://platform.ringcentral.com/restapi/v1.0/account/~/extension/~',
+		);
+		expect(sent[1]?.headers.get('authorization')).toBe(
+			`Bearer ${ACCESS_TOKEN}`,
+		);
+		expect(me).toMatchObject({ id: 256440016, name: 'Maria Lopez' });
+	});
+
+	it('keeps the token for the tenant and mints a new one a minute before it expires', async () => {
+		jest.useFakeTimers({ now: new Date('2026-12-09T10:00:00Z') });
+		respond([
+			[200, tokenAnswer()],
+			[200, tokenAnswer(OTHER_ACCESS_TOKEN)],
+		]);
+		const build = keyBuilderOf(ringcentral());
+		const stored = keysOf({
+			api_key: JWT,
+			client_id: CLIENT_ID,
+			client_secret: CLIENT_SECRET,
+		});
+		const [first, second] = await Promise.all([
+			build(stored, 'endpoint'),
+			build(stored, 'endpoint'),
+		]);
+		expect([first, second]).toEqual([ACCESS_TOKEN, ACCESS_TOKEN]);
+		expect(sent).toHaveLength(1);
+
+		jest.setSystemTime(new Date('2026-12-09T10:58:30Z'));
+		await expect(build(stored, 'endpoint')).resolves.toBe(ACCESS_TOKEN);
+		expect(sent).toHaveLength(1);
+
+		jest.setSystemTime(new Date('2026-12-09T10:59:30Z'));
+		await expect(build(stored, 'endpoint')).resolves.toBe(OTHER_ACCESS_TOKEN);
+		expect(sent).toHaveLength(2);
+	});
+
+	it('asks the account to connect again when RingCentral refuses the JWT (400 invalid_grant)', async () => {
+		respond([
+			[
+				400,
+				{
+					error: 'invalid_grant',
+					errors: [{ errorCode: 'OAU-213', message: 'Token not found' }],
+					error_description: 'Token not found',
+				},
+			],
+		]);
+		await expect(
+			keyBuilderOf(ringcentral())(
+				keysOf({
+					api_key: JWT,
+					client_id: CLIENT_ID,
+					client_secret: CLIENT_SECRET,
+				}),
+				'endpoint',
+			),
+		).rejects.toBeInstanceOf(AuthMissingError);
+	});
+
+	it('applies options to the default tenant only (X19)', async () => {
+		respond([
+			[200, tokenAnswer()],
+			[200, tokenAnswer(OTHER_ACCESS_TOKEN)],
+		]);
+		const build = keyBuilderOf(
+			ringcentral({
+				jwt: JWT,
+				clientId: CLIENT_ID,
+				clientSecret: CLIENT_SECRET,
+			}),
+		);
+		await expect(build(keysOf({}), 'endpoint')).resolves.toBe(ACCESS_TOKEN);
+		expect(
+			Object.fromEntries(new URLSearchParams(String(sent[0]?.body))),
+		).toEqual({ grant_type: RINGCENTRAL_JWT_GRANT, assertion: JWT });
+
+		// Another tenant gets its own stored credential, never the options.
+		await expect(
+			build(
+				keysOf(
+					{
+						api_key: OTHER_JWT,
+						client_id: CLIENT_ID,
+						client_secret: CLIENT_SECRET,
+					},
+					'tenant-b',
+				),
+				'endpoint',
+			),
+		).resolves.toBe(OTHER_ACCESS_TOKEN);
+		expect(new URLSearchParams(String(sent[1]?.body)).get('assertion')).toBe(
+			OTHER_JWT,
+		);
+		await expect(
+			build(keysOf({}, 'tenant-c'), 'endpoint'),
+		).rejects.toBeInstanceOf(AuthMissingError);
+
+		// The webhook secret option is the default tenant's too.
+		const withSecret = keyBuilderOf(
+			ringcentral({ webhookSecret: 'opt-token' }),
+		);
+		await expect(withSecret(keysOf({}), 'webhook')).resolves.toBe('opt-token');
+		await expect(
+			withSecret(
+				keysOf({ webhook_signature: 'tenant-token' }, 'tenant-b'),
+				'webhook',
+			),
+		).resolves.toBe('tenant-token');
+	});
+
+	it('sends a stored access token as is when no client id and secret are stored', async () => {
+		await expect(
+			keyBuilderOf(ringcentral())(
+				keysOf({ api_key: ACCESS_TOKEN }),
+				'endpoint',
+			),
+		).resolves.toBe(ACCESS_TOKEN);
+	});
+
+	it('signs in with OAuth at the authorize and token URLs, client id and secret as HTTP Basic', () => {
+		const plugin = ringcentral({ authType: 'oauth_2' });
+		expect(plugin.oauthConfig).toEqual({
+			providerName: 'RingCentral',
+			authUrl: 'https://platform.ringcentral.com/restapi/oauth/authorize',
+			tokenUrl: 'https://platform.ringcentral.com/restapi/oauth/token',
+			scopes: [],
+			tokenAuthMethod: 'basic',
+		});
+		expect(plugin.oauthWebhookTenantLinkResolver?.(tokenAnswer())).toEqual({
+			linkType: 'owner_id',
+			externalId: '256440016',
+		});
+	});
+});
+
+describe('RingCentral requests', () => {
+	it('lists SMS messages a page at a time and returns the next page link', async () => {
+		const base =
+			'https://platform.ringcentral.com/restapi/v1.0/account/37439510/extension/256440016/message-store';
+		respond([
+			[
+				200,
+				{
+					uri: `${base}?messageType=SMS&page=2&perPage=2`,
+					records: [
+						{
+							uri: `${base}/1724099032020`,
+							id: 1724099032020,
+							to: [{ phoneNumber: '+16505550100' }],
+							from: { phoneNumber: '+14155550123' },
+							type: 'SMS',
+							creationTime: '2026-12-01T16:00:00.000Z',
+							readStatus: 'Read',
+							direction: 'Inbound',
+							availability: 'Alive',
+							subject: 'Is the 3 PM slot still free?',
+							messageStatus: 'Received',
+						},
+					],
+					paging: {
+						page: 2,
+						totalPages: 4,
+						perPage: 2,
+						totalElements: 8,
+						pageStart: 2,
+						pageEnd: 3,
+					},
+					navigation: {
+						firstPage: { uri: `${base}?messageType=SMS&page=1&perPage=2` },
+						previousPage: { uri: `${base}?messageType=SMS&page=1&perPage=2` },
+						nextPage: { uri: `${base}?messageType=SMS&page=3&perPage=2` },
+						lastPage: { uri: `${base}?messageType=SMS&page=4&perPage=2` },
+					},
+				},
+			],
+		]);
+		const page = await createRingCentralOperation('messages.list')(
+			context(ACCESS_TOKEN),
+			{
+				accountId: '~',
+				extensionId: '~',
+				messageType: ['SMS'],
+				page: 2,
+				perPage: 2,
+			},
+		);
+		const url = new URL(String(sent[0]?.url));
+		expect(url.origin + url.pathname).toBe(
+			'https://platform.ringcentral.com/restapi/v1.0/account/~/extension/~/message-store',
+		);
+		expect(url.searchParams.getAll('messageType')).toEqual(['SMS']);
+		expect(url.searchParams.get('page')).toBe('2');
+		expect(url.searchParams.get('perPage')).toBe('2');
+		expect(page?.records?.[0]?.subject).toBe('Is the 3 PM slot still free?');
+		expect(page?.paging?.totalPages).toBe(4);
+		expect(page?.navigation?.nextPage?.uri).toBe(
+			`${base}?messageType=SMS&page=3&perPage=2`,
+		);
+	});
+
+	it('sends an SMS with the documented JSON body', async () => {
+		respond([
+			[
+				200,
+				{
+					id: 1724099032021,
+					uri: 'https://platform.ringcentral.com/restapi/v1.0/account/37439510/extension/256440016/message-store/1724099032021',
+					type: 'SMS',
+					direction: 'Outbound',
+					messageStatus: 'Queued',
+					from: { phoneNumber: '+16505550100' },
+					to: [{ phoneNumber: '+14155550123' }],
+					subject: 'Your appointment is confirmed for 3 PM.',
+				},
+			],
+		]);
+		const result = await createRingCentralOperation('sms.send')(
+			context(ACCESS_TOKEN),
+			{
+				accountId: '~',
+				extensionId: '~',
+				from: { phoneNumber: '+16505550100' },
+				to: [{ phoneNumber: '+14155550123' }],
+				text: 'Your appointment is confirmed for 3 PM.',
+			},
+		);
+		expect(sent[0]?.method).toBe('POST');
+		expect(sent[0]?.url).toBe(
+			'https://platform.ringcentral.com/restapi/v1.0/account/~/extension/~/sms',
+		);
+		expect(sent[0]?.headers.get('content-type')).toBe('application/json');
+		expect(JSON.parse(String(sent[0]?.body))).toEqual({
+			from: { phoneNumber: '+16505550100' },
+			to: [{ phoneNumber: '+14155550123' }],
+			text: 'Your appointment is confirmed for 3 PM.',
+		});
+		expect(result?.messageStatus).toBe('Queued');
+		expect(ringcentralEndpointMeta['sms.send'].riskLevel).toBe('destructive');
+	});
+
+	it('deletes a message for good with purge and reads the 204', async () => {
+		respond([[204, undefined]]);
+		const result = await createRingCentralOperation('messages.delete')(
+			context(ACCESS_TOKEN),
+			{
+				accountId: '~',
+				extensionId: '~',
+				messageId: '1724099032020',
+				purge: true,
+			},
+		);
+		expect(sent[0]?.method).toBe('DELETE');
+		expect(sent[0]?.url).toBe(
+			'https://platform.ringcentral.com/restapi/v1.0/account/~/extension/~/message-store/1724099032020?purge=true',
+		);
+		expect(sent[0]?.body).toBeUndefined();
+		expect(result).toEqual({ success: true });
+		expect(ringcentralEndpointMeta['messages.delete'].riskLevel).toBe(
+			'destructive',
+		);
+	});
+
+	it('downloads a call recording from the media host', async () => {
+		respond([
+			[
+				200,
+				new Uint8Array([0x49, 0x44, 0x33, 0x04, 0x00]),
+				{ 'content-type': 'audio/mpeg' },
+			],
+		]);
+		const file = await createRingCentralOperation('callRecordings.download')(
+			context(ACCESS_TOKEN),
+			{ accountId: '~', recordingId: '1724280101' },
+		);
+		expect(sent[0]?.url).toBe(
+			'https://media.ringcentral.com/restapi/v1.0/account/~/recording/1724280101/content',
+		);
+		expect(sent[0]?.headers.get('authorization')).toBe(
+			`Bearer ${ACCESS_TOKEN}`,
+		);
+		expect(file).toMatchObject({ contentType: 'audio/mpeg' });
+	});
+
+	it('encodes path values so an id cannot reach another route', async () => {
+		respond([[200, { id: 1 }]]);
+		await createRingCentralOperation('extensions.get')(context(ACCESS_TOKEN), {
+			accountId: '~',
+			extensionId: '../../account/~/extension',
+		});
+		expect(sent[0]?.url).toBe(
+			'https://platform.ringcentral.com/restapi/v1.0/account/~/extension/..%2F..%2Faccount%2F~%2Fextension',
+		);
+	});
+});
+
+describe('RingCentral errors', () => {
+	it('keeps the error code and reason of a 404 (CMN-102) and drops the id sent', async () => {
+		respond([
+			[
+				404,
+				{
+					errorCode: 'CMN-102',
+					message: 'Resource for parameter [messageId] is not found',
+					errors: [
+						{
+							errorCode: 'CMN-102',
+							message: 'Resource for parameter [messageId] is not found',
+							parameterName: 'messageId',
+							parameterValue: '1724099039999',
+						},
+					],
+				},
+			],
+		]);
+		const error = await createRingCentralOperation('messages.get')(
+			context(ACCESS_TOKEN),
+			{ accountId: '~', extensionId: '~', messageId: '1724099039999' },
+		).catch((caught: unknown) => caught);
+		expect(error).toBeInstanceOf(ApiError);
+		const apiError = error as ApiError;
+		expect(apiError.status).toBe(404);
+		expect(apiError.message).toBe(
+			'RingCentral 404: CMN-102 Resource for parameter [messageId] is not found',
+		);
+		expect(JSON.stringify(apiError.body)).not.toContain('1724099039999');
+		expect(JSON.stringify(apiError)).not.toContain(ACCESS_TOKEN);
+	});
+
+	it('retries a 429 (CMN-301) after Retry-After, then succeeds', async () => {
+		jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+		respond([
+			[
+				429,
+				{
+					errorCode: 'CMN-301',
+					message: 'Request rate exceeded',
+					errors: [{ errorCode: 'CMN-301', message: 'Request rate exceeded' }],
+				},
+				{ 'retry-after': '60', 'x-rate-limit-group': 'heavy' },
+			],
+			[200, { uri: 'x', records: [], paging: { page: 1 }, navigation: {} }],
+		]);
+		const call = createRingCentralOperation('callLog.list')(
+			context(ACCESS_TOKEN),
+			{ accountId: '~', extensionId: '~' },
+		);
+		await jest.advanceTimersByTimeAsync(59_000);
+		expect(sent).toHaveLength(1);
+		await jest.advanceTimersByTimeAsync(1_000);
+		const result = await call;
+		expect(sent).toHaveLength(2);
+		expect(result?.records).toEqual([]);
+	});
+});

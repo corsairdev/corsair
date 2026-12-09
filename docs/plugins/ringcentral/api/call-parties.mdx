@@ -1,0 +1,1618 @@
+---
+title: "RingCentral API: Call Parties"
+sidebarTitle: "Call Parties"
+description: "RingCentral API reference for Call Parties: 18 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## answer
+
+`callParties.answer`
+
+Answer Call Party. Answers a call on a certain device by passing the corresponding device ID in request body. Supported for call forwarding, call transfer, call flip and call queues. It answers the incoming call on the device. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.callParties.answer({ accountId: '~', telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9', partyId: 'p-a0d7f8e1c2b3d4e5f6a7b8c9-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `telephonySessionId` | `string` | Yes | Internal identifier of a call session |
+| `partyId` | `string` | Yes | Internal identifier of a call party |
+| `deviceId` | `string` | No | Device ID that is used to answer to incoming call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a party |
+| `status` | `object \| null` | No | Status data of a call session |
+| `muted` | `boolean \| null` | No | Specifies if a call participant is muted or not. **Note:** If a call is also controlled via Hard phone or RingCentral App (not only through the API by calling call control methods) then it cannot be fully muted/unmuted via API only, in this case the action should be duplicated via Hard phone/RC App interfaces |
+| `standAlone` | `boolean \| null` | No | If `true` then the party is not connected to a session voice conference, `false` means the party is connected to other parties in a session |
+| `park` | `object \| null` | No | Call park information |
+| `from` | `object \| null` | No | — |
+| `to` | `object \| null` | No | — |
+| `owner` | `object \| null` | No | Deprecated. Information on a call owner |
+| `direction` | `string \| null` | No | Direction of a call |
+| `conferenceRole` | `string \| null` | No | A party's role in the conference scenarios. For calls of 'Conference' type only |
+| `ringOutRole` | `string \| null` | No | A party's role in 'Ring Me'/'RingOut' scenarios. For calls of 'Ringout' type only |
+| `ringMeRole` | `string \| null` | No | A party's role in 'Ring Me'/'RingOut' scenarios. For calls of 'Ringme' type only |
+| `recordings` | `object[] \| null` | No | Active recordings list |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  peerId?: {
+    sessionId?: string | null,
+    telephonySessionId?: string | null,
+    partyId?: string | null
+  } | null,
+  reason?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="park full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  accountId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recordings full type">
+
+```text
+{
+  id?: string | null,
+  active?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bridge
+
+`callParties.bridge`
+
+Bridge Call Party. Allows the user to connect multiple call session participants over a conference call bridge. The current active call session ID and party ID of the user within this session should be specified in path; the bridged call session ID and party ID of the user within that session should be specified in request body. Thus, the user connects participants of two sessions into the one conference call using his/her own party IDs from both sessions.". It joins two live calls together. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.callParties.bridge({ accountId: '~', telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9', partyId: 'p-a0d7f8e1c2b3d4e5f6a7b8c9-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `telephonySessionId` | `string` | Yes | Internal identifier of a call session |
+| `partyId` | `string` | Yes | Internal identifier of a call party |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a party |
+| `status` | `object \| null` | No | Status data of a call session |
+| `muted` | `boolean \| null` | No | Specifies if a call participant is muted or not. **Note:** If a call is also controlled via Hard phone or RingCentral App (not only through the API by calling call control methods) then it cannot be fully muted/unmuted via API only, in this case the action should be duplicated via Hard phone/RC App interfaces |
+| `standAlone` | `boolean \| null` | No | If `true` then the party is not connected to a session voice conference, `false` means the party is connected to other parties in a session |
+| `park` | `object \| null` | No | Call park information |
+| `from` | `object \| null` | No | — |
+| `to` | `object \| null` | No | — |
+| `owner` | `object \| null` | No | Deprecated. Information on a call owner |
+| `direction` | `string \| null` | No | Direction of a call |
+| `conferenceRole` | `string \| null` | No | A party's role in the conference scenarios. For calls of 'Conference' type only |
+| `ringOutRole` | `string \| null` | No | A party's role in 'Ring Me'/'RingOut' scenarios. For calls of 'Ringout' type only |
+| `ringMeRole` | `string \| null` | No | A party's role in 'Ring Me'/'RingOut' scenarios. For calls of 'Ringme' type only |
+| `recordings` | `object[] \| null` | No | Active recordings list |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  peerId?: {
+    sessionId?: string | null,
+    telephonySessionId?: string | null,
+    partyId?: string | null
+  } | null,
+  reason?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="park full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  accountId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recordings full type">
+
+```text
+{
+  id?: string | null,
+  active?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`callParties.delete`
+
+Delete Call Party. Deletes a party from a call session by ID. A party can be deleted only if supervised or parked. It is possible to delete only one conference participant per request. It drops the party from the live call. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.callParties.delete({ accountId: '~', telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9', partyId: 'p-a0d7f8e1c2b3d4e5f6a7b8c9-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `telephonySessionId` | `string` | Yes | Internal identifier of a call session |
+| `partyId` | `string` | Yes | Internal identifier of a call party |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## flip
+
+`callParties.flip`
+
+Call Flip on Party. Performs call flip procedure by holding opposite party and calling to the specified target. It moves the live call to another of the user's numbers. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.callParties.flip({ accountId: '~', telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9', partyId: 'p-a0d7f8e1c2b3d4e5f6a7b8c9-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `telephonySessionId` | `string` | Yes | Internal identifier of a call session |
+| `partyId` | `string` | Yes | Internal identifier of a call party |
+| `callFlipId` | `string` | No | Call flip id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## forward
+
+`callParties.forward`
+
+Forward Call Party. Forwards a non-answered incoming call to the specified call party. Applicable for a call session in "Setup" or "Proceeding" state. It forwards the ringing call to another number, extension or voicemail. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.callParties.forward({ accountId: '~', telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9', partyId: 'p-a0d7f8e1c2b3d4e5f6a7b8c9-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `telephonySessionId` | `string` | Yes | Internal identifier of a call session |
+| `partyId` | `string` | Yes | Internal identifier of a call party |
+| `phoneNumber` | `string` | No | Phone number |
+| `voicemail` | `string` | No | Voicemail owner extension identifier |
+| `extensionNumber` | `string` | No | Extension short number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a party |
+| `status` | `object \| null` | No | Status data of a call session |
+| `muted` | `boolean \| null` | No | Specifies if a call participant is muted or not. **Note:** If a call is also controlled via Hard phone or RingCentral App (not only through the API by calling call control methods) then it cannot be fully muted/unmuted via API only, in this case the action should be duplicated via Hard phone/RC App interfaces |
+| `standAlone` | `boolean \| null` | No | If `true` then the party is not connected to a session voice conference, `false` means the party is connected to other parties in a session |
+| `park` | `object \| null` | No | Call park information |
+| `from` | `object \| null` | No | — |
+| `to` | `object \| null` | No | — |
+| `owner` | `object \| null` | No | Deprecated. Information on a call owner |
+| `direction` | `string \| null` | No | Direction of a call |
+| `conferenceRole` | `string \| null` | No | A party's role in the conference scenarios. For calls of 'Conference' type only |
+| `ringOutRole` | `string \| null` | No | A party's role in 'Ring Me'/'RingOut' scenarios. For calls of 'Ringout' type only |
+| `ringMeRole` | `string \| null` | No | A party's role in 'Ring Me'/'RingOut' scenarios. For calls of 'Ringme' type only |
+| `recordings` | `object[] \| null` | No | Active recordings list |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  peerId?: {
+    sessionId?: string | null,
+    telephonySessionId?: string | null,
+    partyId?: string | null
+  } | null,
+  reason?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="park full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  accountId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recordings full type">
+
+```text
+{
+  id?: string | null,
+  active?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`callParties.get`
+
+Get Call Party Status. Returns a call party status by ID. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.callParties.get({ accountId: '~', telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9', partyId: 'p-a0d7f8e1c2b3d4e5f6a7b8c9-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `telephonySessionId` | `string` | Yes | Internal identifier of a call session |
+| `partyId` | `string` | Yes | Internal identifier of a call party |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a party |
+| `status` | `object \| null` | No | Status data of a call session |
+| `muted` | `boolean \| null` | No | Specifies if a call participant is muted or not. **Note:** If a call is also controlled via Hard phone or RingCentral App (not only through the API by calling call control methods) then it cannot be fully muted/unmuted via API only, in this case the action should be duplicated via Hard phone/RC App interfaces |
+| `standAlone` | `boolean \| null` | No | If `true` then the party is not connected to a session voice conference, `false` means the party is connected to other parties in a session |
+| `park` | `object \| null` | No | Call park information |
+| `from` | `object \| null` | No | — |
+| `to` | `object \| null` | No | — |
+| `owner` | `object \| null` | No | Deprecated. Information on a call owner |
+| `direction` | `string \| null` | No | Direction of a call |
+| `conferenceRole` | `string \| null` | No | A party's role in the conference scenarios. For calls of 'Conference' type only |
+| `ringOutRole` | `string \| null` | No | A party's role in 'Ring Me'/'RingOut' scenarios. For calls of 'Ringout' type only |
+| `ringMeRole` | `string \| null` | No | A party's role in 'Ring Me'/'RingOut' scenarios. For calls of 'Ringme' type only |
+| `recordings` | `object[] \| null` | No | Active recordings list |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  peerId?: {
+    sessionId?: string | null,
+    telephonySessionId?: string | null,
+    partyId?: string | null
+  } | null,
+  reason?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="park full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  accountId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recordings full type">
+
+```text
+{
+  id?: string | null,
+  active?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hold
+
+`callParties.hold`
+
+Hold Call Party. Puts the party to stand-alone mode and starts to play Hold Music according to configuration & state to peers. There is a known limitation for Hold API - hold via REST API doesn't work with hold placed via RingCentral apps or HardPhone. It means that if you muted participant via Call Control API and RingCentral Desktop app, then you need to un-hold both endpoints to remove Hold Music and bring media back. It acts on a live phone call with real people on the line. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.callParties.hold({ accountId: '~', telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9', partyId: 'p-a0d7f8e1c2b3d4e5f6a7b8c9-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `telephonySessionId` | `string` | Yes | Internal identifier of a call session |
+| `partyId` | `string` | Yes | Internal identifier of a call party |
+| `proto` | `Auto \| RC \| BroadWorks \| DisconnectHolder` | No | Protocol for hold mode initiation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a party |
+| `status` | `object \| null` | No | Status data of a call session |
+| `muted` | `boolean \| null` | No | Specifies if a call participant is muted or not. **Note:** If a call is also controlled via Hard phone or RingCentral App (not only through the API by calling call control methods) then it cannot be fully muted/unmuted via API only, in this case the action should be duplicated via Hard phone/RC App interfaces |
+| `standAlone` | `boolean \| null` | No | If `true` then the party is not connected to a session voice conference, `false` means the party is connected to other parties in a session |
+| `park` | `object \| null` | No | Call park information |
+| `from` | `object \| null` | No | — |
+| `to` | `object \| null` | No | — |
+| `owner` | `object \| null` | No | Deprecated. Information on a call owner |
+| `direction` | `string \| null` | No | Direction of a call |
+| `conferenceRole` | `string \| null` | No | A party's role in the conference scenarios. For calls of 'Conference' type only |
+| `ringOutRole` | `string \| null` | No | A party's role in 'Ring Me'/'RingOut' scenarios. For calls of 'Ringout' type only |
+| `ringMeRole` | `string \| null` | No | A party's role in 'Ring Me'/'RingOut' scenarios. For calls of 'Ringme' type only |
+| `recordings` | `object[] \| null` | No | Active recordings list |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  peerId?: {
+    sessionId?: string | null,
+    telephonySessionId?: string | null,
+    partyId?: string | null
+  } | null,
+  reason?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="park full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  accountId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recordings full type">
+
+```text
+{
+  id?: string | null,
+  active?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ignore
+
+`callParties.ignore`
+
+Ignore Call in Queue. Ignores a call to a call queue agent in `Setup` or `Proceeding` state. It passes the queue call on to the next agent. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.callParties.ignore({
+	accountId: '~',
+	telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9',
+	partyId: 'p-a0d7f8e1c2b3d4e5f6a7b8c9-1',
+	deviceId: '802636826016',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `telephonySessionId` | `string` | Yes | Internal identifier of a call session |
+| `partyId` | `string` | Yes | Internal identifier of a call party |
+| `deviceId` | `string` | Yes | Internal device identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## park
+
+`callParties.park`
+
+Call Park. Parks a call to a virtual location from where it can further be retrieved by any user from any phone of the system. The call session and call party identifiers should be specified in path. Currently, the users can park only their own incoming calls. Up to 50 calls can be parked simultaneously. Park location starts with asterisk (*) and ranges 801-899. It parks the live call on a park location anyone in the company can pick up. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.callParties.park({ accountId: '~', telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9', partyId: 'p-a0d7f8e1c2b3d4e5f6a7b8c9-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `telephonySessionId` | `string` | Yes | Internal identifier of a call session |
+| `partyId` | `string` | Yes | Internal identifier of a call party |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a party |
+| `status` | `object \| null` | No | Status data of a call session |
+| `muted` | `boolean \| null` | No | Specifies if a call participant is muted or not. **Note:** If a call is also controlled via Hard phone or RingCentral App (not only through the API by calling call control methods) then it cannot be fully muted/unmuted via API only, in this case the action should be duplicated via Hard phone/RC App interfaces |
+| `standAlone` | `boolean \| null` | No | If `true` then the party is not connected to a session voice conference, `false` means the party is connected to other parties in a session |
+| `park` | `object \| null` | No | Call park information |
+| `from` | `object \| null` | No | — |
+| `to` | `object \| null` | No | — |
+| `owner` | `object \| null` | No | Deprecated. Information on a call owner |
+| `direction` | `string \| null` | No | Direction of a call |
+| `conferenceRole` | `string \| null` | No | A party's role in the conference scenarios. For calls of 'Conference' type only |
+| `ringOutRole` | `string \| null` | No | A party's role in 'Ring Me'/'RingOut' scenarios. For calls of 'Ringout' type only |
+| `ringMeRole` | `string \| null` | No | A party's role in 'Ring Me'/'RingOut' scenarios. For calls of 'Ringme' type only |
+| `recordings` | `object[] \| null` | No | Active recordings list |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  peerId?: {
+    sessionId?: string | null,
+    telephonySessionId?: string | null,
+    partyId?: string | null
+  } | null,
+  reason?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="park full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  accountId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recordings full type">
+
+```text
+{
+  id?: string | null,
+  active?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pickup
+
+`callParties.pickup`
+
+Pickup Call. Picks up a call parked to the specified park location. It picks up a call ringing on another extension. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.callParties.pickup({
+	accountId: '~',
+	telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9',
+	partyId: 'p-a0d7f8e1c2b3d4e5f6a7b8c9-1',
+	deviceId: '802636826016',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `telephonySessionId` | `string` | Yes | Internal identifier of a call session |
+| `partyId` | `string` | Yes | Internal identifier of a call party |
+| `deviceId` | `string` | Yes | Device identifier that is used to pick up the parked call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a party |
+| `status` | `object \| null` | No | Status data of a call session |
+| `muted` | `boolean \| null` | No | Specifies if a call participant is muted or not. **Note:** If a call is also controlled via Hard phone or RingCentral App (not only through the API by calling call control methods) then it cannot be fully muted/unmuted via API only, in this case the action should be duplicated via Hard phone/RC App interfaces |
+| `standAlone` | `boolean \| null` | No | If `true` then the party is not connected to a session voice conference, `false` means the party is connected to other parties in a session |
+| `park` | `object \| null` | No | Call park information |
+| `from` | `object \| null` | No | — |
+| `to` | `object \| null` | No | — |
+| `owner` | `object \| null` | No | Deprecated. Information on a call owner |
+| `direction` | `string \| null` | No | Direction of a call |
+| `conferenceRole` | `string \| null` | No | A party's role in the conference scenarios. For calls of 'Conference' type only |
+| `ringOutRole` | `string \| null` | No | A party's role in 'Ring Me'/'RingOut' scenarios. For calls of 'Ringout' type only |
+| `ringMeRole` | `string \| null` | No | A party's role in 'Ring Me'/'RingOut' scenarios. For calls of 'Ringme' type only |
+| `recordings` | `object[] \| null` | No | Active recordings list |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  peerId?: {
+    sessionId?: string | null,
+    telephonySessionId?: string | null,
+    partyId?: string | null
+  } | null,
+  reason?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="park full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  accountId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recordings full type">
+
+```text
+{
+  id?: string | null,
+  active?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reject
+
+`callParties.reject`
+
+Reject Call Party. Rejects an inbound call in a "Setup" or "Proceeding" state. It rejects the incoming call (it goes to voicemail). Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.callParties.reject({ accountId: '~', telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9', partyId: 'p-a0d7f8e1c2b3d4e5f6a7b8c9-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `telephonySessionId` | `string` | Yes | Internal identifier of a call session |
+| `partyId` | `string` | Yes | Internal identifier of a call party |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## reply
+
+`callParties.reply`
+
+Reply with Text. Replies with text/pattern without picking up a call. It answers the caller with a text message. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.callParties.reply({ accountId: '~', telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9', partyId: 'p-a0d7f8e1c2b3d4e5f6a7b8c9-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `telephonySessionId` | `string` | Yes | Internal identifier of a call session |
+| `partyId` | `string` | Yes | Internal identifier of a call party |
+| `replyWithText` | `string` | No | Text to reply |
+| `replyWithPattern` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="replyWithPattern full type">
+
+```text
+{
+  pattern?: WillCallYouBack | CallMeBack | OnMyWay | OnTheOtherLine | WillCallYouBackLater | CallMeBackLater | InAMeeting | OnTheOtherLineNoCall,
+  time?: number,
+  timeUnit?: Minute | Hour | Day
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a party |
+| `status` | `object \| null` | No | Status data of a call session |
+| `muted` | `boolean \| null` | No | Specifies if a call participant is muted or not. **Note:** If a call is also controlled via Hard phone or RingCentral App (not only through the API by calling call control methods) then it cannot be fully muted/unmuted via API only, in this case the action should be duplicated via Hard phone/RC App interfaces |
+| `standAlone` | `boolean \| null` | No | If `true` then the party is not connected to a session voice conference, `false` means the party is connected to other parties in a session |
+| `park` | `object \| null` | No | Call park information |
+| `from` | `object \| null` | No | — |
+| `to` | `object \| null` | No | — |
+| `owner` | `object \| null` | No | Deprecated. Information on a call owner |
+| `direction` | `string \| null` | No | Direction of a call |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  peerId?: {
+    sessionId?: string | null,
+    telephonySessionId?: string | null,
+    partyId?: string | null
+  } | null,
+  reason?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="park full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  accountId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startRecording
+
+`callParties.startRecording`
+
+Create Recording. Starts a new call recording for the party. It starts recording the live call. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.callParties.startRecording({ accountId: '~', telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9', partyId: 'p-a0d7f8e1c2b3d4e5f6a7b8c9-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `telephonySessionId` | `string` | Yes | Internal identifier of a call session |
+| `partyId` | `string` | Yes | Internal identifier of a call party |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## supervise
+
+`callParties.supervise`
+
+Supervise Call Party. Allows to monitor a call party in 'Listen' mode. Input parameters are extension number of a monitored user and internal identifier of a supervisor's device. Call session and party identifiers should be specified in path. Please note that for this method dual channel audio flow is supported, which means that you need to make one more request for monitoring the second participant of a call. And as a result of each monitoring request the client receives SIP invite with the following header `p-rc-api-monitoring-ids` containing IDs of the monitored party and session. The flow is supported for calls with no more than 2 participants. A supervisor device starts listening to (or joining) the live call. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.callParties.supervise({
+	accountId: '~',
+	telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9',
+	partyId: 'p-a0d7f8e1c2b3d4e5f6a7b8c9-1',
+	agentExtensionId: '400378008008',
+	mode: 'Listen',
+	supervisorDeviceId: '191888004',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `telephonySessionId` | `string` | Yes | Internal identifier of a call session |
+| `partyId` | `string` | Yes | Internal identifier of a call party |
+| `mode` | `Listen` | Yes | Supervising mode |
+| `supervisorDeviceId` | `string` | Yes | Internal identifier of a supervisor's device |
+| `agentExtensionId` | `string` | Yes | Mailbox ID of a user that will be monitored |
+| `autoAnswer` | `boolean` | No | Specifies if auto-answer SIP header should be sent. If auto-answer is set to `true`, the call is automatically answered by the supervising party, if set to `false` - then the supervising party has to accept or decline the monitored call |
+| `mediaSDP` | `sendOnly \| sendRecv` | No | Specifies session description protocol (SDP) setting. The possible values are 'sendOnly' (only sending) meaning one-way audio streaming; and 'sendRecv' (sending/receiving) meaning two-way audio streaming |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `object \| null` | No | — |
+| `to` | `object \| null` | No | — |
+| `direction` | `string \| null` | No | Direction of a call |
+| `id` | `string \| null` | No | Internal identifier of a party that monitors a call |
+| `accountId` | `string \| null` | No | Internal identifier of an account that monitors a call |
+| `extensionId` | `string \| null` | No | Internal identifier of an extension that monitors a call |
+| `muted` | `boolean \| null` | No | Specifies if a call party is muted |
+| `owner` | `object \| null` | No | Deprecated. Information on a call owner |
+| `standAlone` | `boolean \| null` | No | Specifies if a device is stand-alone |
+| `status` | `object \| null` | No | Status data of a call session |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  accountId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  peerId?: {
+    sessionId?: string | null,
+    telephonySessionId?: string | null,
+    partyId?: string | null
+  } | null,
+  reason?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transfer
+
+`callParties.transfer`
+
+Transfer Call Party. Transfers an answered call to the specified call party. Applicable for a call session in "Answered" or "Hold" state. It transfers the live call to another number, extension or voicemail. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.callParties.transfer({ accountId: '~', telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9', partyId: 'p-a0d7f8e1c2b3d4e5f6a7b8c9-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `telephonySessionId` | `string` | Yes | Internal identifier of a call session |
+| `partyId` | `string` | Yes | Internal identifier of a call party |
+| `phoneNumber` | `string` | No | Phone number |
+| `voicemail` | `string` | No | Voicemail owner extension identifier |
+| `parkOrbit` | `string` | No | Park orbit identifier |
+| `extensionNumber` | `string` | No | Extension short number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a party |
+| `status` | `object \| null` | No | Status data of a call session |
+| `muted` | `boolean \| null` | No | Specifies if a call participant is muted or not. **Note:** If a call is also controlled via Hard phone or RingCentral App (not only through the API by calling call control methods) then it cannot be fully muted/unmuted via API only, in this case the action should be duplicated via Hard phone/RC App interfaces |
+| `standAlone` | `boolean \| null` | No | If `true` then the party is not connected to a session voice conference, `false` means the party is connected to other parties in a session |
+| `park` | `object \| null` | No | Call park information |
+| `from` | `object \| null` | No | — |
+| `to` | `object \| null` | No | — |
+| `owner` | `object \| null` | No | Deprecated. Information on a call owner |
+| `direction` | `string \| null` | No | Direction of a call |
+| `conferenceRole` | `string \| null` | No | A party's role in the conference scenarios. For calls of 'Conference' type only |
+| `ringOutRole` | `string \| null` | No | A party's role in 'Ring Me'/'RingOut' scenarios. For calls of 'Ringout' type only |
+| `ringMeRole` | `string \| null` | No | A party's role in 'Ring Me'/'RingOut' scenarios. For calls of 'Ringme' type only |
+| `recordings` | `object[] \| null` | No | Active recordings list |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  peerId?: {
+    sessionId?: string | null,
+    telephonySessionId?: string | null,
+    partyId?: string | null
+  } | null,
+  reason?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="park full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  accountId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recordings full type">
+
+```text
+{
+  id?: string | null,
+  active?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unhold
+
+`callParties.unhold`
+
+Un-hold Call Party. Brings a party back into a call and stops to play Hold Music. There is a known limitation for Hold API - hold via REST API doesn't work with hold placed via RingCentral apps or HardPhone. It means that if you muted participant via Call Control API and RingCentral Desktop app, then you need to un-hold both endpoints to remove Hold Music and bring media back. It acts on a live phone call with real people on the line. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.callParties.unhold({ accountId: '~', telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9', partyId: 'p-a0d7f8e1c2b3d4e5f6a7b8c9-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `telephonySessionId` | `string` | Yes | Internal identifier of a call session |
+| `partyId` | `string` | Yes | Internal identifier of a call party |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a party |
+| `status` | `object \| null` | No | Status data of a call session |
+| `muted` | `boolean \| null` | No | Specifies if a call participant is muted or not. **Note:** If a call is also controlled via Hard phone or RingCentral App (not only through the API by calling call control methods) then it cannot be fully muted/unmuted via API only, in this case the action should be duplicated via Hard phone/RC App interfaces |
+| `standAlone` | `boolean \| null` | No | If `true` then the party is not connected to a session voice conference, `false` means the party is connected to other parties in a session |
+| `park` | `object \| null` | No | Call park information |
+| `from` | `object \| null` | No | — |
+| `to` | `object \| null` | No | — |
+| `owner` | `object \| null` | No | Deprecated. Information on a call owner |
+| `direction` | `string \| null` | No | Direction of a call |
+| `conferenceRole` | `string \| null` | No | A party's role in the conference scenarios. For calls of 'Conference' type only |
+| `ringOutRole` | `string \| null` | No | A party's role in 'Ring Me'/'RingOut' scenarios. For calls of 'Ringout' type only |
+| `ringMeRole` | `string \| null` | No | A party's role in 'Ring Me'/'RingOut' scenarios. For calls of 'Ringme' type only |
+| `recordings` | `object[] \| null` | No | Active recordings list |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  peerId?: {
+    sessionId?: string | null,
+    telephonySessionId?: string | null,
+    partyId?: string | null
+  } | null,
+  reason?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="park full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  accountId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recordings full type">
+
+```text
+{
+  id?: string | null,
+  active?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`callParties.update`
+
+Update Call Party. Modifies a call party by ID. There is a known limitation for Mute scenario - mute via REST API doesn't work with mute placed via RingCentral apps or HardPhone. It means that if you muted participant via Call Control API and RingCentral Desktop app you need to unmute both endpoints to bring the media back. It mutes or unmutes the party on the live call. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.callParties.update({ accountId: '~', telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9', partyId: 'p-a0d7f8e1c2b3d4e5f6a7b8c9-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `telephonySessionId` | `string` | Yes | Internal identifier of a call session |
+| `partyId` | `string` | Yes | Internal identifier of a call party |
+| `party` | `object` | No | Party update data |
+
+<AccordionGroup>
+<Accordion title="party full type">
+
+```text
+{
+  muted?: boolean,
+  standAlone?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a party |
+| `status` | `object \| null` | No | Status data of a call session |
+| `muted` | `boolean \| null` | No | Specifies if a call participant is muted or not. **Note:** If a call is also controlled via Hard phone or RingCentral App (not only through the API by calling call control methods) then it cannot be fully muted/unmuted via API only, in this case the action should be duplicated via Hard phone/RC App interfaces |
+| `standAlone` | `boolean \| null` | No | If `true` then the party is not connected to a session voice conference, `false` means the party is connected to other parties in a session |
+| `park` | `object \| null` | No | Call park information |
+| `from` | `object \| null` | No | — |
+| `to` | `object \| null` | No | — |
+| `owner` | `object \| null` | No | Deprecated. Information on a call owner |
+| `direction` | `string \| null` | No | Direction of a call |
+| `conferenceRole` | `string \| null` | No | A party's role in the conference scenarios. For calls of 'Conference' type only |
+| `ringOutRole` | `string \| null` | No | A party's role in 'Ring Me'/'RingOut' scenarios. For calls of 'Ringout' type only |
+| `ringMeRole` | `string \| null` | No | A party's role in 'Ring Me'/'RingOut' scenarios. For calls of 'Ringme' type only |
+| `recordings` | `object[] \| null` | No | Active recordings list |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  peerId?: {
+    sessionId?: string | null,
+    telephonySessionId?: string | null,
+    partyId?: string | null
+  } | null,
+  reason?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="park full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  name?: string | null,
+  deviceId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  accountId?: string | null,
+  extensionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recordings full type">
+
+```text
+{
+  id?: string | null,
+  active?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRecording
+
+`callParties.updateRecording`
+
+Pause/Resume Recording. It pauses or resumes recording the live call. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.callParties.updateRecording({
+	brandId: '1210',
+	accountId: '~',
+	telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9',
+	partyId: 'p-a0d7f8e1c2b3d4e5f6a7b8c9-1',
+	recordingId: '1724280101',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brandId` | `string` | Yes | Identifies a brand of a logged-in user or a brand of a sign-up session |
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `telephonySessionId` | `string` | Yes | Internal identifier of a call session |
+| `partyId` | `string` | Yes | Internal identifier of a call party |
+| `recordingId` | `string` | Yes | Internal identifier of a recording |
+| `active` | `boolean` | No | Recording status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a call recording |
+| `active` | `boolean \| null` | No | Call recording status |
+
+
+
+---
+

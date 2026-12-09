@@ -1,0 +1,388 @@
+---
+title: "RingCentral API: Webinar Invitees"
+sidebarTitle: "Webinar Invitees"
+description: "RingCentral API reference for Webinar Invitees: 5 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`webinarInvitees.delete`
+
+Delete Session Invitee. Deletes a Session Invitee. Implicit record created for a Webinar 'Host' cannot be deleted. Deleting an invitee for a Session in 'Active' or 'Finished' status is prohibited (HTTP 403). App permission: EditWebinars. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.webinarInvitees.delete({ webinarId: '98989898', sessionId: '6r5bq2y4wf4k', inviteeId: '77777777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Identifier of the Webinar. |
+| `sessionId` | `string` | Yes | Identifier of the Session. |
+| `inviteeId` | `string` | Yes | Identifier of the Session Invitee. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webinarInvitees.get`
+
+Get Session Invitee. Returns a Session Invitee information by ID. App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarInvitees.get({ webinarId: '98989898', sessionId: '6r5bq2y4wf4k', inviteeId: '77777777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Identifier of the Webinar. |
+| `sessionId` | `string` | Yes | Identifier of the Session. |
+| `inviteeId` | `string` | Yes | Identifier of the Session Invitee. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal object ID |
+| `creationTime` | `string \| null` | No | Object creation time |
+| `lastModifiedTime` | `string \| null` | No | Object last modification time |
+| `firstName` | `string \| null` | No | First (given) name |
+| `lastName` | `string \| null` | No | Last (family) name |
+| `email` | `string \| null` | No | User's contact email |
+| `jobTitle` | `string \| null` | No | Job title |
+| `linkedUser` | `object \| null` | No | — |
+| `role` | `string \| null` | No | The role of the webinar session participant/invitee. See also: [Understanding Webinar Roles](https://support.ringcentral.com/webinar/getting-started/understanding-ringcentral-webinar-roles.html) |
+| `type` | `string \| null` | No | The type of the webinar invitee |
+| `sendInvite` | `boolean \| null` | No | Indicates if invite/cancellation emails have to be sent to this invitee. For "Host" it cannot be set to false. If it is true it can't be changed back to false. |
+| `joinUri` | `string \| null` | No | Personalized join link for the Invitee |
+| `phoneParticipantCode` | `string \| null` | No | Phone (PSTN) participant code |
+
+<AccordionGroup>
+<Accordion title="linkedUser full type">
+
+```text
+{
+  userId?: string | null,
+  accountId?: string | null,
+  domain?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webinarInvitees.list`
+
+List Session Invitees. Returns the list of Invitees (co-hosts and panelists in phase 1 and also invited attendees in subsequent phases) of a given Webinar Session. An implicit record created for a Webinar 'Host' is always returned. App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinarInvitees.list({ webinarId: '98989898', sessionId: '6r5bq2y4wf4k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Identifier of the Webinar. |
+| `sessionId` | `string` | Yes | Identifier of the Session. |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+| `pageToken` | `string` | No | The token indicating the particular page of the result set to be retrieved. If omitted the first page will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  jobTitle?: string | null,
+  linkedUser?: {
+    userId?: string | null,
+    accountId?: string | null,
+    domain?: string | null
+  } | null,
+  role?: string | null,
+  type?: string | null,
+  sendInvite?: boolean | null,
+  joinUri?: string | null,
+  phoneParticipantCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  pageToken?: string | null,
+  nextPageToken?: string | null,
+  previousPageToken?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webinarInvitees.update`
+
+Update Session Invitee. Updates a Session Invitee. 'role' is required (it can be changed from 'Panelist' to 'CoHost' or vise versa). It is disallowed to update 'linkedUser': it should be done by deleting then adding an invitee. For non-authenticated users 'firstName'/'lastName'/'email' can be specified, but not both. Implicit record created for a Webinar 'Host' cannot be modified. Also it is disallowed to change any other role to 'Host'. With `sendInvite` RingCentral emails the invitee. App permission: EditWebinars. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.webinarInvitees.update({
+	webinarId: '98989898',
+	sessionId: '6r5bq2y4wf4k',
+	inviteeId: '77777777',
+	role: 'Panelist',
+	firstName: 'Maria',
+	lastName: 'Lopez',
+	email: 'maria.lopez@acme.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Identifier of the Webinar. |
+| `sessionId` | `string` | Yes | Identifier of the Session. |
+| `inviteeId` | `string` | Yes | Identifier of the Session Invitee. |
+| `firstName` | `string` | No | First (given) name |
+| `lastName` | `string` | No | Last (family) name |
+| `email` | `string` | No | User's contact email |
+| `jobTitle` | `string` | No | Job title |
+| `role` | `Panelist \| CoHost \| Host \| Attendee` | Yes | The role of the webinar session participant/invitee. See also: [Understanding Webinar Roles](https://support.ringcentral.com/webinar/getting-started/understanding-ringcentral-webinar-roles.html) |
+| `type` | `User \| Room` | No | The type of the webinar invitee |
+| `sendInvite` | `boolean` | No | Indicates if invite/cancellation emails have to be sent to this invitee. For "Host" it cannot be set to false. If it is true it can't be changed back to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal object ID |
+| `creationTime` | `string \| null` | No | Object creation time |
+| `lastModifiedTime` | `string \| null` | No | Object last modification time |
+| `firstName` | `string \| null` | No | First (given) name |
+| `lastName` | `string \| null` | No | Last (family) name |
+| `email` | `string \| null` | No | User's contact email |
+| `jobTitle` | `string \| null` | No | Job title |
+| `linkedUser` | `object \| null` | No | — |
+| `role` | `string \| null` | No | The role of the webinar session participant/invitee. See also: [Understanding Webinar Roles](https://support.ringcentral.com/webinar/getting-started/understanding-ringcentral-webinar-roles.html) |
+| `type` | `string \| null` | No | The type of the webinar invitee |
+| `sendInvite` | `boolean \| null` | No | Indicates if invite/cancellation emails have to be sent to this invitee. For "Host" it cannot be set to false. If it is true it can't be changed back to false. |
+| `joinUri` | `string \| null` | No | Personalized join link for the Invitee |
+| `phoneParticipantCode` | `string \| null` | No | Phone (PSTN) participant code |
+
+<AccordionGroup>
+<Accordion title="linkedUser full type">
+
+```text
+{
+  userId?: string | null,
+  accountId?: string | null,
+  domain?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`webinarInvitees.updateMany`
+
+Bulk Add/Delete Session Invitees. Adds, updates and deletes Webinar Session invitees in bulk (co-hosts and panelists in phase 1 and also invited attendees in subsequent phases). The payload may contain multiple added, updated or deleted invitees. For each added record 'role' and either 'firstName'/'lastName'/'email' (for non-authenticated users) or 'linkedUser.*' (for authenticated users) must be specified, but not both. For updated invitees 'id' and 'role' must be specified, 'linkedUser' change is not supported. For deleted invitees only there ids should be specified. The response contains added/updated records (full) and deleted records (ids only). With `sendInvite` RingCentral emails the invitees; added panelists get access. App permission: EditWebinars. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.webinarInvitees.updateMany({ webinarId: '98989898', sessionId: '6r5bq2y4wf4k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Identifier of the Webinar. |
+| `sessionId` | `string` | Yes | Identifier of the Session. |
+| `addedInvitees` | `object[]` | No | — |
+| `updatedInvitees` | `object[]` | No | — |
+| `deletedInvitees` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="addedInvitees full type">
+
+```text
+{
+  firstName?: string,
+  lastName?: string,
+  email?: string,
+  jobTitle?: string,
+  linkedUser?: {
+    userId: string,
+    accountId: string,
+    domain: pbx | ilm
+  },
+  role: Panelist | CoHost | Host | Attendee,
+  type?: User | Room,
+  sendInvite?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="updatedInvitees full type">
+
+```text
+{
+  id?: string,
+  firstName?: string,
+  lastName?: string,
+  email?: string,
+  jobTitle?: string,
+  role: Panelist | CoHost | Host | Attendee,
+  type?: User | Room,
+  sendInvite?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="deletedInvitees full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addedInvitees` | `object[] \| null` | No | — |
+| `updatedInvitees` | `object[] \| null` | No | — |
+| `deletedInvitees` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="addedInvitees full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  jobTitle?: string | null,
+  linkedUser?: {
+    userId?: string | null,
+    accountId?: string | null,
+    domain?: string | null
+  } | null,
+  role?: string | null,
+  type?: string | null,
+  sendInvite?: boolean | null,
+  joinUri?: string | null,
+  phoneParticipantCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="updatedInvitees full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  jobTitle?: string | null,
+  linkedUser?: {
+    userId?: string | null,
+    accountId?: string | null,
+    domain?: string | null
+  } | null,
+  role?: string | null,
+  type?: string | null,
+  sendInvite?: boolean | null,
+  joinUri?: string | null,
+  phoneParticipantCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deletedInvitees full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

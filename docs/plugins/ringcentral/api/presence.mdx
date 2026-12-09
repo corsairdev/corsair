@@ -1,0 +1,613 @@
+---
+title: "RingCentral API: Presence"
+sidebarTitle: "Presence"
+description: "RingCentral API reference for Presence: 7 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`presence.get`
+
+Get User Presence Status. Returns the presence status of an extension or several extensions by their ID(s). The `presenceStatus` is returned as Offline (the parameters `telephonyStatus`, `message`, `userStatus` and `dndStatus` are not returned at all) for the following extension types: Department/Announcement Only/Take Messages Only (Voicemail)/Fax User/Paging Only Group/Shared Lines Group/IVR Menu/Application Extension/Park Location. If the user requests his/her own presence status, the response contains actual presence status even if the status publication is turned off. Batch request syntax is supported. For batch requests the number of extensions in one request is limited to 30. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadPresence. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.presence.get({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `detailedTelephonyState` | `boolean` | No | Specifies whether to return a detailed telephony state or not |
+| `sipData` | `boolean` | No | Specifies whether to return SIP data or not |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of a presence info resource |
+| `allowSeeMyPresence` | `boolean \| null` | No | If set to `true` - enables other extensions to see the extension presence status |
+| `callerIdVisibility` | `string \| null` | No | Configures the user presence visibility. When the `allowSeeMyPresence` parameter is set to `true`, the following visibility options are supported via this parameter - All, None, PermittedUsers |
+| `dndStatus` | `string \| null` | No | Extended DnD (Do not Disturb) status. Cannot be set for Department/Announcement/Voicemail (Take Messages Only)/Fax User/Shared Lines Group/Paging Only Group/IVR Menu/Application Extension/Park Location extensions. The 'DoNotAcceptDepartmentCalls' and 'TakeDepartmentCallsOnly' values are applicable only for extensions - members of a Department; if these values are set for department outsiders, the 400 Bad Request error code is returned. The 'TakeDepartmentCallsOnly' status can be set through the old RingCentral user interface and is available for some migrated accounts only. |
+| `extension` | `object \| null` | No | Information on extension, for which this presence data is returned |
+| `message` | `string \| null` | No | Custom status message (as previously published by user) |
+| `pickUpCallsOnHold` | `boolean \| null` | No | If `true` enables the extension user to pick up a monitored line on hold |
+| `presenceStatus` | `string \| null` | No | Aggregated presence status, calculated from a number of sources |
+| `ringOnMonitoredCall` | `boolean \| null` | No | If `true` enables to ring extension phone, if any user monitored by this extension is ringing |
+| `telephonyStatus` | `string \| null` | No | Telephony presence status |
+| `userStatus` | `string \| null` | No | User-defined presence status (as previously published by the user) |
+| `meetingStatus` | `string \| null` | No | RingCentral Meetings presence |
+| `activeCalls` | `object[] \| null` | No | Information on active calls |
+
+<AccordionGroup>
+<Accordion title="extension full type">
+
+```text
+{
+  id?: number | null,
+  uri?: string | null,
+  extensionNumber?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="activeCalls full type">
+
+```text
+{
+  id?: string | null,
+  direction?: string | null,
+  queueCall?: boolean | null,
+  from?: string | null,
+  fromName?: string | null,
+  to?: string | null,
+  toName?: string | null,
+  startTime?: string | null,
+  telephonyStatus?: string | null,
+  sipData?: {
+    callId?: string | null,
+    toTag?: string | null,
+    fromTag?: string | null,
+    remoteUri?: string | null,
+    localUri?: string | null,
+    rcSessionId?: string | null
+  } | null,
+  sessionId?: string | null,
+  telephonySessionId?: string | null,
+  onBehalfOf?: string | null,
+  partyId?: string | null,
+  terminationType?: string | null,
+  callInfo?: {
+    primary?: {
+      type?: string | null,
+      value?: string | null
+    } | null,
+    additional?: {
+      type?: string | null,
+      value?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUnified
+
+`presence.getUnified`
+
+Get Unified Presence. Returns the unified presence status of the requested user(s). The set of parameters returned by this method differs whether you return the requester's presence or any other user presence. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadPresence. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.presence.getUnified({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of a RingCentral account or tilde (~) to indicate the account logged-in within the current session |
+| `extensionId` | `string` | Yes | Internal identifier of an extension or tilde (~) to indicate the extension assigned to the account logged-in within the current session |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  glip?: {
+    status?: string | null,
+    visibility?: string | null,
+    availability?: string | null
+  } | null,
+  telephony?: {
+    status?: string | null,
+    visibility?: string | null,
+    availability?: string | null
+  } | null,
+  meeting?: {
+    status?: string | null
+  } | null
+} | {
+  resourceId?: string | null,
+  status?: number | null,
+  body?: {
+    status?: string | null,
+    glip?: {
+      status?: string | null,
+      visibility?: string | null,
+      availability?: string | null
+    } | null,
+    telephony?: {
+      status?: string | null,
+      visibility?: string | null,
+      availability?: string | null
+    } | null,
+    meeting?: {
+      status?: string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCallQueues
+
+`presence.listCallQueues`
+
+Get Agent’s Call Queue Presence. Returns a list of agent's call queues with the agent presence status (per queue). Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadPresence. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.presence.listCallQueues({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `editableMemberStatus` | `boolean` | No | Filtering by the flag 'Allow members to change their Queue Status'. If 'true' only queues where user can change his availability status are returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  callQueue?: {
+    id?: string | null,
+    name?: string | null,
+    extensionNumber?: string | null,
+    editableMemberStatus?: boolean | null
+  } | null,
+  acceptCalls?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompany
+
+`presence.listCompany`
+
+Get User Presence Status List. Returns presence status of all extensions of an account. Please note: The presenceStatus is returned as Offline (the parameters telephonyStatus, message, userStatus and dndStatus are not returned at all) for the following extension types: Department, Announcement Only, Voicemail (Take Messages Only), Fax User, Paging Only Group, Shared Lines Group, IVR Menu, Application Extension. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadPresence. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.presence.listCompany({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `detailedTelephonyState` | `boolean` | No | Whether to return detailed telephony state |
+| `sipData` | `boolean` | No | Whether to return SIP data |
+| `page` | `number` | No | Page number for account presence information |
+| `perPage` | `number` | No | Number for account presence information items per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of account presence resource |
+| `records` | `object[] \| null` | No | List of Prompts |
+| `navigation` | `object \| null` | No | Information on navigation |
+| `paging` | `object \| null` | No | Information on paging |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  uri?: string | null,
+  allowSeeMyPresence?: boolean | null,
+  callerIdVisibility?: string | null,
+  dndStatus?: string | null,
+  extension?: {
+    id?: number | null,
+    uri?: string | null,
+    extensionNumber?: string | null
+  } | null,
+  message?: string | null,
+  pickUpCallsOnHold?: boolean | null,
+  presenceStatus?: string | null,
+  ringOnMonitoredCall?: boolean | null,
+  telephonyStatus?: string | null,
+  userStatus?: string | null,
+  meetingStatus?: string | null,
+  activeCalls?: {
+    id?: string | null,
+    direction?: string | null,
+    queueCall?: boolean | null,
+    from?: string | null,
+    fromName?: string | null,
+    to?: string | null,
+    toName?: string | null,
+    startTime?: string | null,
+    telephonyStatus?: string | null,
+    sipData?: {
+      callId?: string | null,
+      toTag?: string | null,
+      fromTag?: string | null,
+      remoteUri?: string | null,
+      localUri?: string | null,
+      rcSessionId?: string | null
+    } | null,
+    sessionId?: string | null,
+    telephonySessionId?: string | null,
+    onBehalfOf?: string | null,
+    partyId?: string | null,
+    terminationType?: string | null,
+    callInfo?: {
+      primary?: {
+        type?: string | null,
+        value?: string | null
+      } | null,
+      additional?: {
+        type?: string | null,
+        value?: string | null
+      } | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  page?: number | null,
+  perPage?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`presence.update`
+
+Update User Presence Status. Updates user-defined extension presence status, status message and DnD status by extension ID. Supported for regular User extensions only. The extension types listed do not support presence status: Department, Announcement Only, Take Messages Only (Voicemail), Fax User, Paging Only Group, Shared Lines Group, IVR Menu, Application Extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditPresence. Rate limit group: Medium.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.presence.update({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `userStatus` | `Offline \| Busy \| Available` | No | — |
+| `dndStatus` | `TakeAllCalls \| DoNotAcceptDepartmentCalls \| TakeDepartmentCallsOnly \| DoNotAcceptAnyCalls \| Unknown` | No | — |
+| `message` | `string` | No | — |
+| `allowSeeMyPresence` | `boolean` | No | — |
+| `ringOnMonitoredCall` | `boolean` | No | — |
+| `pickUpCallsOnHold` | `boolean` | No | — |
+| `callerIdVisibility` | `All \| None \| PermittedUsers` | No | Configures the user presence visibility. When the `allowSeeMyPresence` parameter is set to `true`, the following visibility options are supported via this parameter - All, None, PermittedUsers |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to the presence resource |
+| `userStatus` | `string \| null` | No | — |
+| `dndStatus` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `allowSeeMyPresence` | `boolean \| null` | No | — |
+| `callerIdVisibility` | `string \| null` | No | Configures the user presence visibility. When the `allowSeeMyPresence` parameter is set to `true`, the following visibility options are supported via this parameter - All, None, PermittedUsers |
+| `ringOnMonitoredCall` | `boolean \| null` | No | — |
+| `pickUpCallsOnHold` | `boolean \| null` | No | — |
+| `activeCalls` | `object[] \| null` | No | — |
+| `extension` | `object \| null` | No | Information on extension, for which this presence data is returned |
+| `meetingStatus` | `string \| null` | No | Meetings presence status |
+| `telephonyStatus` | `string \| null` | No | Telephony presence status. Returned if telephony status is changed |
+| `presenceStatus` | `string \| null` | No | Aggregated presence status, calculated from a number of sources |
+
+<AccordionGroup>
+<Accordion title="activeCalls full type">
+
+```text
+{
+  id?: string | null,
+  direction?: string | null,
+  queueCall?: boolean | null,
+  from?: string | null,
+  fromName?: string | null,
+  to?: string | null,
+  toName?: string | null,
+  startTime?: string | null,
+  telephonyStatus?: string | null,
+  sipData?: {
+    callId?: string | null,
+    toTag?: string | null,
+    fromTag?: string | null,
+    remoteUri?: string | null,
+    localUri?: string | null,
+    rcSessionId?: string | null
+  } | null,
+  sessionId?: string | null,
+  telephonySessionId?: string | null,
+  onBehalfOf?: string | null,
+  partyId?: string | null,
+  terminationType?: string | null,
+  callInfo?: {
+    primary?: {
+      type?: string | null,
+      value?: string | null
+    } | null,
+    additional?: {
+      type?: string | null,
+      value?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extension full type">
+
+```text
+{
+  id?: number | null,
+  uri?: string | null,
+  extensionNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCallQueues
+
+`presence.updateCallQueues`
+
+Update Call Queue Presence. Updates availability of the agent for the call queues. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditPresence. Rate limit group: Medium.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.presence.updateCallQueues({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `records` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  callQueue?: {
+    id?: string
+  },
+  acceptCalls?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  callQueue?: {
+    id?: string | null,
+    name?: string | null,
+    extensionNumber?: string | null,
+    editableMemberStatus?: boolean | null
+  } | null,
+  acceptCalls?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateUnified
+
+`presence.updateUnified`
+
+Update Unified Presence. Updates the unified presence for the current user specified in path. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditPresence. Rate limit group: Medium.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.presence.updateUnified({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of a RingCentral account or tilde (~) to indicate the account logged-in within the current session |
+| `extensionId` | `string` | Yes | Internal identifier of an extension or tilde (~) to indicate the extension assigned to the account logged-in within the current session |
+| `glip` | `object` | No | — |
+| `telephony` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="glip full type">
+
+```text
+{
+  visibility?: Visible | Invisible,
+  availability?: Available | DND
+}
+```
+</Accordion>
+
+<Accordion title="telephony full type">
+
+```text
+{
+  availability?: TakeAllCalls | DoNotAcceptAnyCalls | DoNotAcceptQueueCalls
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Aggregated presence status of the user |
+| `glip` | `object \| null` | No | Returned if *Glip* feature is switched on |
+| `telephony` | `object \| null` | No | Returned if *BLF* feature is switched on |
+| `meeting` | `object \| null` | No | Returned if *Meetings* feature is switched on |
+
+<AccordionGroup>
+<Accordion title="glip full type">
+
+```text
+{
+  status?: string | null,
+  visibility?: string | null,
+  availability?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="telephony full type">
+
+```text
+{
+  status?: string | null,
+  visibility?: string | null,
+  availability?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meeting full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

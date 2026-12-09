@@ -1,0 +1,727 @@
+---
+title: "RingCentral API: Company Answering Rules"
+sidebarTitle: "Company Answering Rules"
+description: "RingCentral API reference for Company Answering Rules: 5 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`companyAnsweringRules.create`
+
+Create Company Call Handling Rule. Creates call handling rule on account level. Company call handling rules can send every company call elsewhere. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.companyAnsweringRules.create({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `name` | `string` | No | Name of an answering rule specified by user. Max number of symbols is 30. The default value is 'My Rule N' where 'N' is the first free number |
+| `enabled` | `boolean` | No | Specifies if the rule is active or inactive. The default value is `true` |
+| `type` | `BusinessHours \| AfterHours \| Custom` | No | Type of an answering rule, the default value is 'Custom' = ['BusinessHours', 'AfterHours', 'Custom'] |
+| `callers` | `object[]` | No | Answering rule will be applied when calls are received from the specified caller(s) |
+| `calledNumbers` | `object[]` | No | Answering rule will be applied when calling the specified number(s) |
+| `schedule` | `object` | No | Schedule when an answering rule should be applied |
+| `callHandlingAction` | `Operator \| Disconnect \| Bypass` | No | Specifies how incoming calls are forwarded. The default value is 'Operator' 'Operator' - play company greeting and forward to operator extension 'Disconnect' - play company greeting and disconnect 'Bypass' - bypass greeting to go to selected extension = ['Operator', 'Disconnect', 'Bypass'] |
+| `extension` | `object` | No | Extension to which the call is forwarded in 'Bypass' mode |
+| `greetings` | `object[]` | No | Greetings applied for an answering rule; only predefined greetings can be applied, see Dictionary Greeting List |
+
+<AccordionGroup>
+<Accordion title="callers full type">
+
+```text
+{
+  callerId?: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="calledNumbers full type">
+
+```text
+{
+  id?: string,
+  phoneNumber?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  weeklyRanges?: {
+    monday?: {
+      from?: string,
+      to?: string
+    }[],
+    tuesday?: {
+      from?: string,
+      to?: string
+    }[],
+    wednesday?: {
+      from?: string,
+      to?: string
+    }[],
+    thursday?: {
+      from?: string,
+      to?: string
+    }[],
+    friday?: {
+      from?: string,
+      to?: string
+    }[],
+    saturday?: {
+      from?: string,
+      to?: string
+    }[],
+    sunday?: {
+      from?: string,
+      to?: string
+    }[]
+  },
+  ranges?: {
+    from?: string,
+    to?: string
+  }[],
+  ref?: BusinessHours | AfterHours
+}
+```
+</Accordion>
+
+<Accordion title="extension full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="greetings full type">
+
+```text
+{
+  type?: Introductory | Announcement | AutomaticRecording | BlockedCallersAll | BlockedCallersSpecific | BlockedNoCallerId | BlockedPayPhones | ConnectingMessage | ConnectingAudio | StartRecording | StopRecording | Voicemail | Unavailable | InterruptPrompt | HoldMusic | Company,
+  preset?: {
+    uri?: string,
+    id?: string,
+    name?: string
+  },
+  custom?: {
+    id?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of an answering rule |
+| `uri` | `string \| null` | No | Canonical URI of an answering rule |
+| `enabled` | `boolean \| null` | No | Specifies if the rule is active or inactive |
+| `type` | `string \| null` | No | Type of an answering rule |
+| `name` | `string \| null` | No | Name of an answering rule specified by user. Max number of symbols is 30. The default value is 'My Rule N' where 'N' is the first free number |
+| `callers` | `object[] \| null` | No | Answering rule will be applied when calls are received from the specified caller(s) |
+| `calledNumbers` | `object[] \| null` | No | Answering rule will be applied when calling the specified number(s) |
+| `schedule` | `object \| null` | No | Schedule when an answering rule should be applied |
+| `callHandlingAction` | `string \| null` | No | Specifies how incoming calls are forwarded. The default value is 'Operator' 'Operator' - play company greeting and forward to operator extension 'Disconnect' - play company greeting and disconnect 'Bypass' - bypass greeting to go to selected extension = ['Operator', 'Disconnect', 'Bypass'] |
+| `extension` | `object \| null` | No | Extension to which the call is forwarded in 'Bypass' mode |
+| `greetings` | `object[] \| null` | No | Greetings applied for an answering rule; only predefined greetings can be applied, see Dictionary Greeting List |
+
+<AccordionGroup>
+<Accordion title="callers full type">
+
+```text
+{
+  callerId?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="calledNumbers full type">
+
+```text
+{
+  id?: string | null,
+  phoneNumber?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  weeklyRanges?: {
+    monday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    tuesday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    wednesday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    thursday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    friday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    saturday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    sunday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null
+  } | null,
+  ranges?: {
+    from?: string | null,
+    to?: string | null
+  }[] | null,
+  ref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extension full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="greetings full type">
+
+```text
+{
+  type?: string | null,
+  preset?: {
+    uri?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  custom?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`companyAnsweringRules.delete`
+
+Delete Company Call Handling Rule. Deletes a company custom call handling rule by a particular ID. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.companyAnsweringRules.delete({ accountId: '~', ruleId: 'business-hours-rule' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `ruleId` | `string` | Yes | Internal identifier of a call handling rule |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`companyAnsweringRules.get`
+
+Get Company Call Handling Rule. Returns a company call handling rule by ID. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.companyAnsweringRules.get({ accountId: '~', ruleId: 'business-hours-rule' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `ruleId` | `string` | Yes | Internal identifier of a call handling rule |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of an answering rule |
+| `uri` | `string \| null` | No | Canonical URI of an answering rule |
+| `enabled` | `boolean \| null` | No | Specifies if the rule is active or inactive |
+| `type` | `string \| null` | No | Type of an answering rule |
+| `name` | `string \| null` | No | Name of an answering rule specified by user. Max number of symbols is 30. The default value is 'My Rule N' where 'N' is the first free number |
+| `callers` | `object[] \| null` | No | Answering rule will be applied when calls are received from the specified caller(s) |
+| `calledNumbers` | `object[] \| null` | No | Answering rule will be applied when calling the specified number(s) |
+| `schedule` | `object \| null` | No | Schedule when an answering rule should be applied |
+| `callHandlingAction` | `string \| null` | No | Specifies how incoming calls are forwarded. The default value is 'Operator' 'Operator' - play company greeting and forward to operator extension 'Disconnect' - play company greeting and disconnect 'Bypass' - bypass greeting to go to selected extension = ['Operator', 'Disconnect', 'Bypass'] |
+| `extension` | `object \| null` | No | Extension to which the call is forwarded in 'Bypass' mode |
+| `greetings` | `object[] \| null` | No | Greetings applied for an answering rule; only predefined greetings can be applied, see Dictionary Greeting List |
+
+<AccordionGroup>
+<Accordion title="callers full type">
+
+```text
+{
+  callerId?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="calledNumbers full type">
+
+```text
+{
+  id?: string | null,
+  phoneNumber?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  weeklyRanges?: {
+    monday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    tuesday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    wednesday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    thursday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    friday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    saturday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    sunday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null
+  } | null,
+  ranges?: {
+    from?: string | null,
+    to?: string | null
+  }[] | null,
+  ref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extension full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="greetings full type">
+
+```text
+{
+  type?: string | null,
+  preset?: {
+    uri?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  custom?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`companyAnsweringRules.list`
+
+List Company Call Handling Rules. Returns a list of company call handling rules. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.companyAnsweringRules.list({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `page` | `number` | No | The result set page number (1-indexed) to return |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to an answering rule resource |
+| `records` | `object[] \| null` | No | List of company answering rules |
+| `paging` | `object \| null` | No | — |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  enabled?: boolean | null,
+  type?: string | null,
+  name?: string | null,
+  calledNumbers?: {
+    phoneNumber?: string | null
+  }[] | null,
+  extension?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`companyAnsweringRules.update`
+
+Update Company Call Handling Rule. Updates a company call handling rule. Company call handling rules can send every company call elsewhere. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.companyAnsweringRules.update({ accountId: '~', ruleId: 'business-hours-rule' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `ruleId` | `string` | Yes | Internal identifier of a call handling rule |
+| `enabled` | `boolean` | No | Specifies if a rule is active or inactive. The default value is `true` |
+| `name` | `string` | No | Name of an answering rule specified by user. Max number of symbols is 30. The default value is 'My Rule N' where 'N' is the first free number |
+| `callers` | `object[]` | No | Answering rule will be applied when calls are received from the specified caller(s) |
+| `calledNumbers` | `object[]` | No | Answering rule will be applied when calling the specified number(s) |
+| `schedule` | `object` | No | Schedule when an answering rule should be applied |
+| `callHandlingAction` | `Operator \| Disconnect \| Bypass` | No | Specifies how incoming calls are forwarded. The default value is 'Operator' 'Operator' - play company greeting and forward to operator extension 'Disconnect' - play company greeting and disconnect 'Bypass' - bypass greeting to go to selected extension = ['Operator', 'Disconnect','Bypass'] |
+| `type` | `BusinessHours \| AfterHours \| Custom` | No | Type of an answering rule |
+| `extension` | `object` | No | — |
+| `greetings` | `object[]` | No | Greetings applied for an answering rule; only predefined greetings can be applied, see Dictionary Greeting List |
+
+<AccordionGroup>
+<Accordion title="callers full type">
+
+```text
+{
+  callerId?: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="calledNumbers full type">
+
+```text
+{
+  id?: string,
+  phoneNumber?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  weeklyRanges?: {
+    monday?: {
+      from?: string,
+      to?: string
+    }[],
+    tuesday?: {
+      from?: string,
+      to?: string
+    }[],
+    wednesday?: {
+      from?: string,
+      to?: string
+    }[],
+    thursday?: {
+      from?: string,
+      to?: string
+    }[],
+    friday?: {
+      from?: string,
+      to?: string
+    }[],
+    saturday?: {
+      from?: string,
+      to?: string
+    }[],
+    sunday?: {
+      from?: string,
+      to?: string
+    }[]
+  },
+  ranges?: {
+    from?: string,
+    to?: string
+  }[],
+  ref?: BusinessHours | AfterHours
+}
+```
+</Accordion>
+
+<Accordion title="extension full type">
+
+```text
+{
+  callerId?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="greetings full type">
+
+```text
+{
+  type?: Introductory | Announcement | AutomaticRecording | BlockedCallersAll | BlockedCallersSpecific | BlockedNoCallerId | BlockedPayPhones | ConnectingMessage | ConnectingAudio | StartRecording | StopRecording | Voicemail | Unavailable | InterruptPrompt | HoldMusic | Company,
+  preset?: {
+    uri?: string,
+    id?: string,
+    name?: string
+  },
+  custom?: {
+    id?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of an answering rule |
+| `uri` | `string \| null` | No | Canonical URI of an answering rule |
+| `enabled` | `boolean \| null` | No | Specifies if the rule is active or inactive |
+| `type` | `string \| null` | No | Type of an answering rule |
+| `name` | `string \| null` | No | Name of an answering rule specified by user. Max number of symbols is 30. The default value is 'My Rule N' where 'N' is the first free number |
+| `callers` | `object[] \| null` | No | Answering rule will be applied when calls are received from the specified caller(s) |
+| `calledNumbers` | `object[] \| null` | No | Answering rule will be applied when calling the specified number(s) |
+| `schedule` | `object \| null` | No | Schedule when an answering rule should be applied |
+| `callHandlingAction` | `string \| null` | No | Specifies how incoming calls are forwarded. The default value is 'Operator' 'Operator' - play company greeting and forward to operator extension 'Disconnect' - play company greeting and disconnect 'Bypass' - bypass greeting to go to selected extension = ['Operator', 'Disconnect', 'Bypass'] |
+| `extension` | `object \| null` | No | Extension to which the call is forwarded in 'Bypass' mode |
+| `greetings` | `object[] \| null` | No | Greetings applied for an answering rule; only predefined greetings can be applied, see Dictionary Greeting List |
+
+<AccordionGroup>
+<Accordion title="callers full type">
+
+```text
+{
+  callerId?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="calledNumbers full type">
+
+```text
+{
+  id?: string | null,
+  phoneNumber?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  weeklyRanges?: {
+    monday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    tuesday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    wednesday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    thursday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    friday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    saturday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    sunday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null
+  } | null,
+  ranges?: {
+    from?: string | null,
+    to?: string | null
+  }[] | null,
+  ref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extension full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="greetings full type">
+
+```text
+{
+  type?: string | null,
+  preset?: {
+    uri?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  custom?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

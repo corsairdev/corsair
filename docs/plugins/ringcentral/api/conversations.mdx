@@ -1,0 +1,173 @@
+---
+title: "RingCentral API: Conversations"
+sidebarTitle: "Conversations"
+description: "RingCentral API reference for Conversations: 3 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`conversations.create`
+
+Create/Open Conversation. Creates a new conversation or opens the existing one. If the conversation already exists, then its ID will be returned in response. A conversation is an adhoc discussion between a particular set of users, not featuring any specific name or description; it is a chat of 'Group' type. If you add a person to the existing conversation (group), it creates a whole new conversation. It opens a conversation with the members, which they see in their chat list. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.conversations.create({
+	members: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[]` | Yes | Identifier(s) of chat member(s). The maximum supported number of IDs is 15. User's own ID is optional. If `members` section is omitted then "Personal" chat will be returned |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string,
+  email?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a conversation |
+| `type` | `string \| null` | No | Type of conversation |
+| `creationTime` | `string \| null` | No | Conversation creation datetime in ISO 8601 format |
+| `lastModifiedTime` | `string \| null` | No | Conversation last change datetime in ISO 8601 format |
+| `members` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`conversations.get`
+
+Get Conversation. Returns information about the specified conversation, including the list of conversation participants. A conversation is an adhoc discussion between a particular set of users, not featuring any specific name or description; it is a chat of 'Group' type. If you add a person to the existing conversation, it creates a whole new conversation. App permission: TeamMessaging. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.conversations.get({ chatId: '1474117638' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a conversation to be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a conversation |
+| `type` | `string \| null` | No | Type of conversation |
+| `creationTime` | `string \| null` | No | Conversation creation datetime in ISO 8601 format |
+| `lastModifiedTime` | `string \| null` | No | Conversation last change datetime in ISO 8601 format |
+| `members` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`conversations.list`
+
+List Conversations. Returns the list of conversations where the user is a member. All records in response are sorted by creation time of a conversation in ascending order. Conversation is a chat of the *Group* type. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.conversations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordCount` | `number` | No | Number of conversations to be fetched by one request. The maximum value is 250, by default - 30 |
+| `pageToken` | `string` | No | Pagination token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | List of conversations |
+| `navigation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  members?: {
+    id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  prevPageToken?: string | null,
+  nextPageToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

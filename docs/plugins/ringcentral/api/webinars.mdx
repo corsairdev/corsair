@@ -1,0 +1,455 @@
+---
+title: "RingCentral API: Webinars"
+sidebarTitle: "Webinars"
+description: "RingCentral API reference for Webinars: 5 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webinars.create`
+
+Create Webinar. Creates a new webinar. If "host" parameter is NOT passed then the current authorized user will become a Host. If "host" parameter is passed then the caller must be a company administrator and have "WebinarSettings" permission. "host.linkedUser.accountId" must be the same as authorized user's account ID. The webinar settings which are not mandated at account level or are unlocked can be specified. All other settings are defaulted according to account policy. App permission: EditWebinars. Rate limit group: Heavy.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.webinars.create({ title: 'Quarterly product update', description: 'Roadmap and Q&A with the product team.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Webinar title |
+| `description` | `string` | No | User-friendly description of the Webinar |
+| `settings` | `object` | No | Various settings which define behavior of this Webinar's Sessions |
+| `host` | `object` | No | The internal IDs of RC-authenticated users. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  autoRecord?: boolean,
+  panelistWaitingRoom?: boolean,
+  panelistVideoEnabled?: boolean,
+  panelistScreenSharingEnabled?: boolean,
+  panelistMuteControlEnabled?: boolean,
+  panelistAuthentication?: Guest | AuthenticatedUser | AuthenticatedCoworker,
+  attendeeAuthentication?: Guest | AuthenticatedUser | AuthenticatedCoworker,
+  artifactsAccessAuthentication?: Guest | AuthenticatedUser | AuthenticatedCoworker,
+  pstnEnabled?: boolean,
+  password?: string,
+  qnaEnabled?: boolean,
+  qnaAnonymousEnabled?: boolean,
+  registrationEnabled?: boolean,
+  postWebinarRedirectUri?: string,
+  moderatedQnaEnabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="host full type">
+
+```text
+{
+  linkedUser?: {
+    userId: string,
+    accountId: string,
+    domain: pbx | ilm
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal object ID |
+| `creationTime` | `string \| null` | No | Object creation time |
+| `lastModifiedTime` | `string \| null` | No | Object last modification time |
+| `title` | `string \| null` | No | Webinar title |
+| `description` | `string \| null` | No | User-friendly description of the Webinar |
+| `settings` | `object \| null` | No | Various settings which define behavior of this Webinar's Sessions |
+| `host` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  recordingEnabled?: boolean | null,
+  autoRecord?: boolean | null,
+  recordingSharingEnabled?: boolean | null,
+  recordingDownloadEnabled?: boolean | null,
+  recordingDeletionEnabled?: boolean | null,
+  pastSessionDeletionEnabled?: boolean | null,
+  panelistWaitingRoom?: boolean | null,
+  panelistVideoEnabled?: boolean | null,
+  panelistScreenSharingEnabled?: boolean | null,
+  panelistMuteControlEnabled?: boolean | null,
+  panelistAuthentication?: string | null,
+  attendeeAuthentication?: string | null,
+  artifactsAccessAuthentication?: string | null,
+  pstnEnabled?: boolean | null,
+  qnaEnabled?: boolean | null,
+  qnaAnonymousEnabled?: boolean | null,
+  pollsEnabled?: boolean | null,
+  pollsAnonymousEnabled?: boolean | null,
+  registrationEnabled?: boolean | null,
+  postWebinarRedirectUri?: string | null,
+  externalLivestreamEnabled?: boolean | null,
+  moderatedQnaEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="host full type">
+
+```text
+{
+  userId?: string | null,
+  accountId?: string | null,
+  linkedUser?: {
+    userId?: string | null,
+    accountId?: string | null,
+    domain?: string | null
+  } | null,
+  entitled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webinars.delete`
+
+Delete Webinar. Deletes a Webinar by ID. All child objects (Sessions, Invitees) will be also deleted. It is disallowed to delete a Webinar which has at least one Session in 'Active' or 'Finished' state. App permission: EditWebinars. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.webinars.delete({ webinarId: '98989898' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Identifier of the Webinar. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webinars.get`
+
+Get Webinar. Returns a Webinar information by ID. Some webinar settings are returned basing on webinar-level overrides, other - from default settings defined at account level. App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinars.get({ webinarId: '98989898' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Identifier of the Webinar. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal object ID |
+| `creationTime` | `string \| null` | No | Object creation time |
+| `lastModifiedTime` | `string \| null` | No | Object last modification time |
+| `title` | `string \| null` | No | Webinar title |
+| `description` | `string \| null` | No | User-friendly description of the Webinar |
+| `settings` | `object \| null` | No | Various settings which define behavior of this Webinar's Sessions |
+| `host` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  recordingEnabled?: boolean | null,
+  autoRecord?: boolean | null,
+  recordingSharingEnabled?: boolean | null,
+  recordingDownloadEnabled?: boolean | null,
+  recordingDeletionEnabled?: boolean | null,
+  pastSessionDeletionEnabled?: boolean | null,
+  panelistWaitingRoom?: boolean | null,
+  panelistVideoEnabled?: boolean | null,
+  panelistScreenSharingEnabled?: boolean | null,
+  panelistMuteControlEnabled?: boolean | null,
+  panelistAuthentication?: string | null,
+  attendeeAuthentication?: string | null,
+  artifactsAccessAuthentication?: string | null,
+  pstnEnabled?: boolean | null,
+  qnaEnabled?: boolean | null,
+  qnaAnonymousEnabled?: boolean | null,
+  pollsEnabled?: boolean | null,
+  pollsAnonymousEnabled?: boolean | null,
+  registrationEnabled?: boolean | null,
+  postWebinarRedirectUri?: string | null,
+  externalLivestreamEnabled?: boolean | null,
+  moderatedQnaEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="host full type">
+
+```text
+{
+  userId?: string | null,
+  accountId?: string | null,
+  linkedUser?: {
+    userId?: string | null,
+    accountId?: string | null,
+    domain?: string | null
+  } | null,
+  entitled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webinars.list`
+
+List User's Webinars. Returns the list of Webinars hosted by a current authorized user sorted by 'scheduledStartTime' or 'creationTime' in the ascending order. App permission: ReadWebinars. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.webinars.list({ creationTimeFrom: '2026-04-09T10:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creationTimeFrom` | `string` | Yes | The beginning of the time window by 'creationTime' . |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+| `pageToken` | `string` | No | The token indicating the particular page of the result set to be retrieved. If omitted the first page will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  title?: string | null,
+  description?: string | null,
+  settings?: {
+    recordingEnabled?: boolean | null,
+    autoRecord?: boolean | null,
+    recordingSharingEnabled?: boolean | null,
+    recordingDownloadEnabled?: boolean | null,
+    recordingDeletionEnabled?: boolean | null,
+    pastSessionDeletionEnabled?: boolean | null,
+    panelistWaitingRoom?: boolean | null,
+    panelistVideoEnabled?: boolean | null,
+    panelistScreenSharingEnabled?: boolean | null,
+    panelistMuteControlEnabled?: boolean | null,
+    panelistAuthentication?: string | null,
+    attendeeAuthentication?: string | null,
+    artifactsAccessAuthentication?: string | null,
+    pstnEnabled?: boolean | null,
+    qnaEnabled?: boolean | null,
+    qnaAnonymousEnabled?: boolean | null,
+    pollsEnabled?: boolean | null,
+    pollsAnonymousEnabled?: boolean | null,
+    registrationEnabled?: boolean | null,
+    postWebinarRedirectUri?: string | null,
+    externalLivestreamEnabled?: boolean | null,
+    moderatedQnaEnabled?: boolean | null
+  } | null,
+  host?: {
+    userId?: string | null,
+    accountId?: string | null,
+    linkedUser?: {
+      userId?: string | null,
+      accountId?: string | null,
+      domain?: string | null
+    } | null,
+    entitled?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  pageToken?: string | null,
+  nextPageToken?: string | null,
+  previousPageToken?: string & string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webinars.update`
+
+Update Webinar. Updates a Webinar. The payload may contain just changed fields of a Webinar resource (it is a partial update): host cannot be changed, and host user information cannot be updated; only the settings which are not mandated at account level or are unlocked can be changed; in order to reset a webinar password it should be passed as an empty string; "registrationStatus" cannot be changed. App permission: EditWebinars. Rate limit group: Heavy.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.webinars.update({ webinarId: '98989898' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string` | Yes | Identifier of the Webinar. |
+| `title` | `string` | No | Webinar title |
+| `description` | `string` | No | User-friendly description of the Webinar |
+| `settings` | `object` | No | Various settings which define behavior of this Webinar's Sessions |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  autoRecord?: boolean,
+  panelistWaitingRoom?: boolean,
+  panelistVideoEnabled?: boolean,
+  panelistScreenSharingEnabled?: boolean,
+  panelistMuteControlEnabled?: boolean,
+  panelistAuthentication?: Guest | AuthenticatedUser | AuthenticatedCoworker,
+  attendeeAuthentication?: Guest | AuthenticatedUser | AuthenticatedCoworker,
+  artifactsAccessAuthentication?: Guest | AuthenticatedUser | AuthenticatedCoworker,
+  pstnEnabled?: boolean,
+  password?: string,
+  qnaEnabled?: boolean,
+  qnaAnonymousEnabled?: boolean,
+  registrationEnabled?: boolean,
+  postWebinarRedirectUri?: string,
+  moderatedQnaEnabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal object ID |
+| `creationTime` | `string \| null` | No | Object creation time |
+| `lastModifiedTime` | `string \| null` | No | Object last modification time |
+| `title` | `string \| null` | No | Webinar title |
+| `description` | `string \| null` | No | User-friendly description of the Webinar |
+| `settings` | `object \| null` | No | Various settings which define behavior of this Webinar's Sessions |
+| `host` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  recordingEnabled?: boolean | null,
+  autoRecord?: boolean | null,
+  recordingSharingEnabled?: boolean | null,
+  recordingDownloadEnabled?: boolean | null,
+  recordingDeletionEnabled?: boolean | null,
+  pastSessionDeletionEnabled?: boolean | null,
+  panelistWaitingRoom?: boolean | null,
+  panelistVideoEnabled?: boolean | null,
+  panelistScreenSharingEnabled?: boolean | null,
+  panelistMuteControlEnabled?: boolean | null,
+  panelistAuthentication?: string | null,
+  attendeeAuthentication?: string | null,
+  artifactsAccessAuthentication?: string | null,
+  pstnEnabled?: boolean | null,
+  qnaEnabled?: boolean | null,
+  qnaAnonymousEnabled?: boolean | null,
+  pollsEnabled?: boolean | null,
+  pollsAnonymousEnabled?: boolean | null,
+  registrationEnabled?: boolean | null,
+  postWebinarRedirectUri?: string | null,
+  externalLivestreamEnabled?: boolean | null,
+  moderatedQnaEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="host full type">
+
+```text
+{
+  userId?: string | null,
+  accountId?: string | null,
+  linkedUser?: {
+    userId?: string | null,
+    accountId?: string | null,
+    domain?: string | null
+  } | null,
+  entitled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,279 @@
+---
+title: "RingCentral API: Compliance Exports"
+sidebarTitle: "Compliance Exports"
+description: "RingCentral API reference for Compliance Exports: 3 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`complianceExports.create`
+
+Create Data Export Task. Creates a task for Glip data export and returns a link at which the exported data will be available in future once the task is implemented. The exported data can be downloaded by calling Get Data Export Task method with the specified task ID. Simultaneously no more than 2 tasks per company can be created. It exports every team messaging post, file and member list in the range. App permission: TeamMessaging. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.complianceExports.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeFrom` | `string` | No | Starting time for data collection. The default value is `timeTo` minus 24 hours. Max allowed time frame between `timeFrom` and `timeTo` is 6 months |
+| `timeTo` | `string` | No | Ending time for data collection. The default value is current time. Max allowed time frame between `timeFrom` and `timeTo` is 6 months |
+| `contacts` | `object[]` | No | List of contacts which data is collected. The following data will be exported: posts, tasks, events, etc. posted by the user(s); posts addressing the user(s) via direct and @Mentions; tasks assigned to the listed user(s). The list of 30 users per request is supported. |
+| `chatIds` | `string[]` | No | List of chats from which the data (posts, files, tasks, events, notes, etc.) will be collected. Maximum number of chats supported is 10 |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: string,
+  email?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of a task |
+| `id` | `string \| null` | No | Internal identifier of a task |
+| `creationTime` | `string \| null` | No | Task creation timestamp |
+| `lastModifiedTime` | `string \| null` | No | Task last modification timestamp |
+| `status` | `string \| null` | No | Task status |
+| `creator` | `object \| null` | No | Task creator information |
+| `specific` | `object \| null` | No | Information specified in request |
+| `datasets` | `object[] \| null` | No | Data collection archives. Returned by task ID |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="specific full type">
+
+```text
+{
+  timeFrom?: string | null,
+  timeTo?: string | null,
+  contacts?: {
+    id?: string | null,
+    email?: string | null
+  }[] | null,
+  chatIds?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="datasets full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  size?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`complianceExports.get`
+
+Get Data Export Task. Returns the links for downloading Glip data exported within the specified task. If the export task is still in progress, then only the task status will be returned. If the data is ready for downloading, then the list of URLs will be returned. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.complianceExports.get({ taskId: '1474118103' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Internal identifier of a task to be retrieved |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of a task |
+| `id` | `string \| null` | No | Internal identifier of a task |
+| `creationTime` | `string \| null` | No | Task creation timestamp |
+| `lastModifiedTime` | `string \| null` | No | Task last modification timestamp |
+| `status` | `string \| null` | No | Task status |
+| `creator` | `object \| null` | No | Task creator information |
+| `specific` | `object \| null` | No | Information specified in request |
+| `datasets` | `object[] \| null` | No | Data collection archives. Returned by task ID |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="specific full type">
+
+```text
+{
+  timeFrom?: string | null,
+  timeTo?: string | null,
+  contacts?: {
+    id?: string | null,
+    email?: string | null
+  }[] | null,
+  chatIds?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="datasets full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  size?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`complianceExports.list`
+
+List Data Export Tasks. Returns the list of Glip data export tasks. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.complianceExports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `Accepted \| InProgress \| Completed \| Failed \| Expired` | No | Status of the task(s) to be returned. Multiple values are supported |
+| `page` | `number` | No | Page number to be retrieved; value range is &gt; 0 |
+| `perPage` | `number` | No | Number of records to be returned per page; value range is 1 - 250 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks` | `object[] \| null` | No | — |
+| `navigation` | `object \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  status?: string | null,
+  creator?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null
+  } | null,
+  specific?: {
+    timeFrom?: string | null,
+    timeTo?: string | null,
+    contacts?: {
+      id?: string | null,
+      email?: string | null
+    }[] | null,
+    chatIds?: string[] | null
+  } | null,
+  datasets?: {
+    id?: string | null,
+    uri?: string | null,
+    size?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  page?: number | null,
+  perPage?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

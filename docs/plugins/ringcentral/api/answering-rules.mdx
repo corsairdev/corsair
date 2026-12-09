@@ -1,0 +1,1452 @@
+---
+title: "RingCentral API: Answering Rules"
+sidebarTitle: "Answering Rules"
+description: "RingCentral API reference for Answering Rules: 5 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`answeringRules.create`
+
+Create Call Handling Rule. Creates a custom call handling rule for a particular caller ID. Call handling rules can forward the user's calls to any number. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.answeringRules.create({
+	accountId: '~',
+	extensionId: '~',
+	type: 'Custom',
+	name: 'Holiday hours',
+	enabled: true,
+	callHandlingAction: 'TakeMessagesOnly',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `enabled` | `boolean` | No | Specifies if the rule is active or inactive. The default value is `true` |
+| `type` | `string` | Yes | Type of an answering rule. The 'Custom' value should be specified |
+| `name` | `string` | Yes | Name of an answering rule specified by user |
+| `callers` | `object[]` | No | Answering rule will be applied when calls are received from the specified caller(s) |
+| `calledNumbers` | `object[]` | No | Answering rules are applied when calling to selected number(s) |
+| `schedule` | `object` | No | Schedule when an answering rule should be applied |
+| `callHandlingAction` | `ForwardCalls \| UnconditionalForwarding \| AgentQueue \| TransferToExtension \| TakeMessagesOnly \| PlayAnnouncementOnly \| SharedLines` | No | Specifies how incoming calls are forwarded |
+| `forwarding` | `object` | No | Forwarding parameters. Returned if 'ForwardCalls' is specified in 'callHandlingAction'. These settings determine the forwarding numbers to which the call will be forwarded |
+| `unconditionalForwarding` | `object` | No | Unconditional forwarding parameters. Returned if 'UnconditionalForwarding' value is specified for the `callHandlingAction` parameter |
+| `queue` | `object` | No | Queue settings applied for department (call queue) extension type, with the 'AgentQueue' value specified as a call handling action |
+| `transfer` | `object` | No | — |
+| `voicemail` | `object` | No | Specifies whether to take a voicemail and who should do it |
+| `missedCall` | `object` | No | Specifies behavior for the missed call scenario. Returned only if `enabled` parameter of a voicemail is set to 'false' |
+| `greetings` | `object[]` | No | Greetings applied for an answering rule; only predefined greetings can be applied, see Dictionary Greeting List |
+| `screening` | `Off \| NoCallerId \| UnknownCallerId \| Always` | No | Call screening status. 'Off' - no call screening; 'NoCallerId' - if caller ID is missing, then callers are asked to say their name before connecting; 'UnknownCallerId' - if caller ID is not in contact list, then callers are asked to say their name before connecting; 'Always' - the callers are always asked to say their name before connecting. The default value is 'Off' |
+
+<AccordionGroup>
+<Accordion title="callers full type">
+
+```text
+{
+  callerId?: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="calledNumbers full type">
+
+```text
+{
+  phoneNumber?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  weeklyRanges?: {
+    monday?: {
+      from?: string,
+      to?: string
+    }[],
+    tuesday?: {
+      from?: string,
+      to?: string
+    }[],
+    wednesday?: {
+      from?: string,
+      to?: string
+    }[],
+    thursday?: {
+      from?: string,
+      to?: string
+    }[],
+    friday?: {
+      from?: string,
+      to?: string
+    }[],
+    saturday?: {
+      from?: string,
+      to?: string
+    }[],
+    sunday?: {
+      from?: string,
+      to?: string
+    }[]
+  },
+  ranges?: {
+    from?: string,
+    to?: string
+  }[],
+  ref?: BusinessHours | AfterHours
+}
+```
+</Accordion>
+
+<Accordion title="forwarding full type">
+
+```text
+{
+  notifyMySoftPhones?: boolean,
+  notifyAdminSoftPhones?: boolean,
+  softPhonesRingCount?: number,
+  softPhonesAlwaysRing?: boolean,
+  ringingMode?: Sequentially | Simultaneously,
+  rules?: {
+    index?: number,
+    ringCount?: number,
+    enabled?: boolean,
+    forwardingNumbers?: {
+      id?: string,
+      uri?: string,
+      phoneNumber?: string,
+      label?: string,
+      type?: Home | Mobile | Work | PhoneLine | Outage | Other | BusinessMobilePhone | ExternalCarrier | ExtensionApps
+    }[]
+  }[],
+  softPhonesPositionTop?: boolean,
+  mobileTimeout?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="unconditionalForwarding full type">
+
+```text
+{
+  phoneNumber?: string,
+  action?: HoldTimeExpiration | MaxCallers | NoAnswer
+}
+```
+</Accordion>
+
+<Accordion title="queue full type">
+
+```text
+{
+  transferMode?: Rotating | Simultaneous | FixedOrder,
+  transfer?: {
+    extension?: {
+      id?: string,
+      name?: string,
+      extensionNumber?: string
+    },
+    action?: HoldTimeExpiration | MaxCallers | NoAnswer
+  }[],
+  noAnswerAction?: WaitPrimaryMembers | WaitPrimaryAndOverflowMembers | Voicemail | TransferToExtension | UnconditionalForwarding,
+  fixedOrderAgents?: {
+    extension?: {
+      id?: string,
+      uri?: string,
+      extensionNumber?: string,
+      name?: string
+    },
+    index?: number
+  }[],
+  holdAudioInterruptionMode?: Never | WhenMusicEnds | Periodically,
+  holdAudioInterruptionPeriod?: number,
+  holdTimeExpirationAction?: TransferToExtension | UnconditionalForwarding | Voicemail,
+  agentTimeout?: number,
+  wrapUpTime?: number,
+  holdTime?: number,
+  maxCallers?: number,
+  maxCallersAction?: Voicemail | Announcement | TransferToExtension | UnconditionalForwarding,
+  unconditionalForwarding?: {
+    phoneNumber?: string,
+    action?: HoldTimeExpiration | MaxCallers | NoAnswer
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="transfer full type">
+
+```text
+{
+  extension?: {
+    id?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="voicemail full type">
+
+```text
+{
+  enabled?: boolean,
+  recipient?: {
+    uri?: string,
+    id?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="missedCall full type">
+
+```text
+{
+  actionType?: PlayGreetingAndDisconnect | ConnectToExtension | ConnectToExternalNumber,
+  extension?: {
+    id?: string,
+    externalNumber?: {
+      phoneNumber?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="greetings full type">
+
+```text
+{
+  type?: Introductory | Announcement | AutomaticRecording | BlockedCallersAll | BlockedCallersSpecific | BlockedNoCallerId | BlockedPayPhones | ConnectingMessage | ConnectingAudio | StartRecording | StopRecording | Voicemail | Unavailable | InterruptPrompt | HoldMusic | Company,
+  preset?: {
+    uri?: string,
+    id?: string,
+    name?: string
+  },
+  custom?: {
+    id?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI to an answering rule resource |
+| `id` | `string \| null` | No | Internal identifier of an answering rule |
+| `type` | `string \| null` | No | Type of an answering rule |
+| `name` | `string \| null` | No | Name of an answering rule specified by user |
+| `enabled` | `boolean \| null` | No | Specifies if an answering rule is active or inactive |
+| `schedule` | `object \| null` | No | Schedule when an answering rule should be applied |
+| `calledNumbers` | `object[] \| null` | No | Answering rules are applied when calling to selected number(s) |
+| `callers` | `object[] \| null` | No | Answering rules are applied when calls are received from specified caller(s) |
+| `callHandlingAction` | `string \| null` | No | Specifies how incoming calls are forwarded |
+| `forwarding` | `object \| null` | No | Forwarding parameters. Returned if 'ForwardCalls' is specified in 'callHandlingAction'. These settings determine the forwarding numbers to which the call will be forwarded |
+| `unconditionalForwarding` | `object \| null` | No | Unconditional forwarding parameters. Returned if 'UnconditionalForwarding' value is specified for the `callHandlingAction` parameter |
+| `queue` | `object \| null` | No | Queue settings applied for department (call queue) extension type, with the 'AgentQueue' value specified as a call handling action |
+| `transfer` | `object \| null` | No | — |
+| `voicemail` | `object \| null` | No | Specifies whether to take a voicemail and who should do it |
+| `greetings` | `object[] \| null` | No | Greetings applied for an answering rule; only predefined greetings can be applied, see Dictionary Greeting List |
+| `screening` | `string \| null` | No | Call screening status. 'Off' - no call screening; 'NoCallerId' - if caller ID is missing, then callers are asked to say their name before connecting; 'UnknownCallerId' - if caller ID is not in contact list, then callers are asked to say their name before connecting; 'Always' - the callers are always asked to say their name before connecting. The default value is 'Off' |
+| `sharedLines` | `object \| null` | No | SharedLines call handling action settings |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  weeklyRanges?: {
+    monday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    tuesday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    wednesday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    thursday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    friday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    saturday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    sunday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null
+  } | null,
+  ranges?: {
+    from?: string | null,
+    to?: string | null
+  }[] | null,
+  ref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="calledNumbers full type">
+
+```text
+{
+  phoneNumber?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="callers full type">
+
+```text
+{
+  callerId?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="forwarding full type">
+
+```text
+{
+  notifyMySoftPhones?: boolean | null,
+  notifyAdminSoftPhones?: boolean | null,
+  softPhonesRingCount?: number | null,
+  softPhonesAlwaysRing?: boolean | null,
+  ringingMode?: string | null,
+  rules?: {
+    index?: number | null,
+    ringCount?: number | null,
+    enabled?: boolean | null,
+    forwardingNumbers?: {
+      id?: string | null,
+      uri?: string | null,
+      phoneNumber?: string | null,
+      label?: string | null,
+      type?: string | null
+    }[] | null
+  }[] | null,
+  softPhonesPositionTop?: boolean | null,
+  mobileTimeout?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unconditionalForwarding full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  action?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="queue full type">
+
+```text
+{
+  transferMode?: string | null,
+  transfer?: {
+    extension?: {
+      id?: string | null,
+      uri?: string | null,
+      name?: string | null,
+      extensionNumber?: string | null
+    } | null,
+    action?: string | null
+  }[] | null,
+  noAnswerAction?: string | null,
+  fixedOrderAgents?: {
+    extension?: {
+      id?: string | null,
+      uri?: string | null,
+      extensionNumber?: string | null,
+      name?: string | null
+    } | null,
+    index?: number | null
+  }[] | null,
+  holdAudioInterruptionMode?: string | null,
+  holdAudioInterruptionPeriod?: number | null,
+  holdTimeExpirationAction?: string | null,
+  agentTimeout?: number | null,
+  wrapUpTime?: number | null,
+  holdTime?: number | null,
+  maxCallers?: number | null,
+  maxCallersAction?: string | null,
+  unconditionalForwarding?: {
+    phoneNumber?: string | null,
+    action?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transfer full type">
+
+```text
+{
+  extension?: {
+    id?: string | null,
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="voicemail full type">
+
+```text
+{
+  enabled?: boolean | null,
+  recipient?: {
+    uri?: string | null,
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="greetings full type">
+
+```text
+{
+  type?: string | null,
+  preset?: {
+    uri?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  custom?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sharedLines full type">
+
+```text
+{
+  timeout?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`answeringRules.delete`
+
+Delete Call Handling Rule. Deletes a custom call handling rule by a particular ID. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.answeringRules.delete({ accountId: '~', extensionId: '~', ruleId: 'business-hours-rule' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `ruleId` | `string` | Yes | Internal identifier of a call handling rule |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`answeringRules.get`
+
+Get Call Handling Rule. Returns a call handling rule by ID. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.answeringRules.get({ accountId: '~', extensionId: '~', ruleId: 'business-hours-rule' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `ruleId` | `string` | Yes | Internal identifier of a call handling rule |
+| `showInactiveNumbers` | `boolean` | No | Indicates whether inactive numbers should be returned or not |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI to an answering rule resource |
+| `id` | `string \| null` | No | Internal identifier of an answering rule |
+| `type` | `string \| null` | No | Type of an answering rule |
+| `name` | `string \| null` | No | Name of an answering rule specified by user |
+| `enabled` | `boolean \| null` | No | Specifies if an answering rule is active or inactive |
+| `schedule` | `object \| null` | No | Schedule when an answering rule should be applied |
+| `calledNumbers` | `object[] \| null` | No | Answering rules are applied when calling to selected number(s) |
+| `callers` | `object[] \| null` | No | Answering rules are applied when calls are received from specified caller(s) |
+| `callHandlingAction` | `string \| null` | No | Specifies how incoming calls are forwarded |
+| `forwarding` | `object \| null` | No | Forwarding parameters. Returned if 'ForwardCalls' is specified in 'callHandlingAction'. These settings determine the forwarding numbers to which the call will be forwarded |
+| `unconditionalForwarding` | `object \| null` | No | Unconditional forwarding parameters. Returned if 'UnconditionalForwarding' value is specified for the `callHandlingAction` parameter |
+| `queue` | `object \| null` | No | Queue settings applied for department (call queue) extension type, with the 'AgentQueue' value specified as a call handling action |
+| `transfer` | `object \| null` | No | — |
+| `voicemail` | `object \| null` | No | Specifies whether to take a voicemail and who should do it |
+| `greetings` | `object[] \| null` | No | Greetings applied for an answering rule; only predefined greetings can be applied, see Dictionary Greeting List |
+| `screening` | `string \| null` | No | Call screening status. 'Off' - no call screening; 'NoCallerId' - if caller ID is missing, then callers are asked to say their name before connecting; 'UnknownCallerId' - if caller ID is not in contact list, then callers are asked to say their name before connecting; 'Always' - the callers are always asked to say their name before connecting. The default value is 'Off' |
+| `sharedLines` | `object \| null` | No | SharedLines call handling action settings |
+| `missedCall` | `object \| null` | No | Specifies behavior for the missed call scenario. Returned only if `enabled` parameter of a voicemail is set to 'false' |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  weeklyRanges?: {
+    monday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    tuesday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    wednesday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    thursday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    friday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    saturday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    sunday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null
+  } | null,
+  ranges?: {
+    from?: string | null,
+    to?: string | null
+  }[] | null,
+  ref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="calledNumbers full type">
+
+```text
+{
+  phoneNumber?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="callers full type">
+
+```text
+{
+  callerId?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="forwarding full type">
+
+```text
+{
+  notifyMySoftPhones?: boolean | null,
+  notifyAdminSoftPhones?: boolean | null,
+  softPhonesRingCount?: number | null,
+  softPhonesAlwaysRing?: boolean | null,
+  ringingMode?: string | null,
+  rules?: {
+    index?: number | null,
+    ringCount?: number | null,
+    enabled?: boolean | null,
+    forwardingNumbers?: {
+      id?: string | null,
+      uri?: string | null,
+      phoneNumber?: string | null,
+      label?: string | null,
+      type?: string | null
+    }[] | null
+  }[] | null,
+  softPhonesPositionTop?: boolean | null,
+  mobileTimeout?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unconditionalForwarding full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  action?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="queue full type">
+
+```text
+{
+  transferMode?: string | null,
+  transfer?: {
+    extension?: {
+      id?: string | null,
+      uri?: string | null,
+      name?: string | null,
+      extensionNumber?: string | null
+    } | null,
+    action?: string | null
+  }[] | null,
+  noAnswerAction?: string | null,
+  fixedOrderAgents?: {
+    extension?: {
+      id?: string | null,
+      uri?: string | null,
+      extensionNumber?: string | null,
+      name?: string | null
+    } | null,
+    index?: number | null
+  }[] | null,
+  holdAudioInterruptionMode?: string | null,
+  holdAudioInterruptionPeriod?: number | null,
+  holdTimeExpirationAction?: string | null,
+  agentTimeout?: number | null,
+  wrapUpTime?: number | null,
+  holdTime?: number | null,
+  maxCallers?: number | null,
+  maxCallersAction?: string | null,
+  unconditionalForwarding?: {
+    phoneNumber?: string | null,
+    action?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transfer full type">
+
+```text
+{
+  extension?: {
+    id?: string | null,
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="voicemail full type">
+
+```text
+{
+  enabled?: boolean | null,
+  recipient?: {
+    uri?: string | null,
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="greetings full type">
+
+```text
+{
+  type?: string | null,
+  preset?: {
+    uri?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  custom?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sharedLines full type">
+
+```text
+{
+  timeout?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="missedCall full type">
+
+```text
+{
+  actionType?: string | null,
+  extension?: {
+    id?: string | null,
+    externalNumber?: {
+      phoneNumber?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`answeringRules.list`
+
+List Call Handling Rules. Returns call handling rules of an extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.answeringRules.list({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `type` | `Custom` | No | Filters custom call handling rules of the extension |
+| `view` | `Detailed \| Simple` | No | — |
+| `enabledOnly` | `boolean` | No | If true, then only active call handling rules are returned |
+| `page` | `number` | No | The result set page number (1-indexed) to return |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of an answering rule list resource |
+| `records` | `object[] \| null` | No | List of answering rules |
+| `paging` | `object \| null` | No | — |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  schedule?: {
+    weeklyRanges?: {
+      monday?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      tuesday?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      wednesday?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      thursday?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      friday?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      saturday?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null,
+      sunday?: {
+        from?: string | null,
+        to?: string | null
+      }[] | null
+    } | null,
+    ranges?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    ref?: string | null
+  } | null,
+  calledNumbers?: {
+    phoneNumber?: string | null
+  }[] | null,
+  callers?: {
+    callerId?: string | null,
+    name?: string | null
+  }[] | null,
+  callHandlingAction?: string | null,
+  forwarding?: {
+    notifyMySoftPhones?: boolean | null,
+    notifyAdminSoftPhones?: boolean | null,
+    softPhonesRingCount?: number | null,
+    softPhonesAlwaysRing?: boolean | null,
+    ringingMode?: string | null,
+    rules?: {
+      index?: number | null,
+      ringCount?: number | null,
+      enabled?: boolean | null,
+      forwardingNumbers?: {
+        id?: string | null,
+        uri?: string | null,
+        phoneNumber?: string | null,
+        label?: string | null,
+        type?: string | null
+      }[] | null
+    }[] | null,
+    softPhonesPositionTop?: boolean | null,
+    mobileTimeout?: boolean | null
+  } | null,
+  unconditionalForwarding?: {
+    phoneNumber?: string | null,
+    action?: string | null
+  } | null,
+  queue?: {
+    transferMode?: string | null,
+    transfer?: {
+      extension?: {
+        id?: string | null,
+        uri?: string | null,
+        name?: string | null,
+        extensionNumber?: string | null
+      } | null,
+      action?: string | null
+    }[] | null,
+    noAnswerAction?: string | null,
+    fixedOrderAgents?: {
+      extension?: {
+        id?: string | null,
+        uri?: string | null,
+        extensionNumber?: string | null,
+        name?: string | null
+      } | null,
+      index?: number | null
+    }[] | null,
+    holdAudioInterruptionMode?: string | null,
+    holdAudioInterruptionPeriod?: number | null,
+    holdTimeExpirationAction?: string | null,
+    agentTimeout?: number | null,
+    wrapUpTime?: number | null,
+    holdTime?: number | null,
+    maxCallers?: number | null,
+    maxCallersAction?: string | null,
+    unconditionalForwarding?: {
+      phoneNumber?: string | null,
+      action?: string | null
+    }[] | null
+  } | null,
+  transfer?: {
+    extension?: {
+      id?: string | null,
+      uri?: string | null
+    } | null
+  } | null,
+  voicemail?: {
+    enabled?: boolean | null,
+    recipient?: {
+      uri?: string | null,
+      id?: string | null
+    } | null
+  } | null,
+  greetings?: {
+    type?: string | null,
+    preset?: {
+      uri?: string | null,
+      id?: string | null,
+      name?: string | null
+    } | null,
+    custom?: {
+      id?: string | null
+    } | null
+  }[] | null,
+  screening?: string | null,
+  sharedLines?: {
+    timeout?: number | null
+  } | null,
+  missedCall?: {
+    actionType?: string | null,
+    extension?: {
+      id?: string | null,
+      externalNumber?: {
+        phoneNumber?: string | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`answeringRules.update`
+
+Update Call Handling Rule. Updates a custom call handling rule for a particular caller ID. Call handling rules can forward the user's calls to any number. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.answeringRules.update({ accountId: '~', extensionId: '~', ruleId: 'business-hours-rule' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `ruleId` | `string` | Yes | Internal identifier of a call handling rule |
+| `id` | `string` | No | Identifier of an answering rule |
+| `forwarding` | `object` | No | Forwarding parameters. Returned if 'ForwardCalls' is specified in 'callHandlingAction'. These settings determine the forwarding numbers to which the call will be forwarded |
+| `enabled` | `boolean` | No | Specifies if the rule is active or inactive. The default value is `true` |
+| `name` | `string` | No | Name of an answering rule specified by user |
+| `callers` | `object[]` | No | Answering rule will be applied when calls are received from the specified caller(s) |
+| `calledNumbers` | `object[]` | No | Answering rules are applied when calling to selected number(s) |
+| `schedule` | `object` | No | Schedule when an answering rule should be applied |
+| `callHandlingAction` | `ForwardCalls \| UnconditionalForwarding \| AgentQueue \| TransferToExtension \| TakeMessagesOnly \| PlayAnnouncementOnly \| SharedLines` | No | Specifies how incoming calls are forwarded |
+| `type` | `BusinessHours \| AfterHours \| Custom` | No | Type of an answering rule |
+| `unconditionalForwarding` | `object` | No | Unconditional forwarding parameters. Returned if 'UnconditionalForwarding' value is specified for the `callHandlingAction` parameter |
+| `queue` | `object` | No | Queue settings applied for department (call queue) extension type, with the 'AgentQueue' value specified as a call handling action |
+| `voicemail` | `object` | No | Specifies whether to take a voicemail and who should do it |
+| `missedCall` | `object` | No | Specifies behavior for the missed call scenario. Returned only if `enabled` parameter of a voicemail is set to 'false' |
+| `greetings` | `object[]` | No | Greetings applied for an answering rule; only predefined greetings can be applied, see Dictionary Greeting List |
+| `screening` | `Off \| NoCallerId \| UnknownCallerId \| Always` | No | Call screening status. 'Off' - no call screening; 'NoCallerId' - if caller ID is missing, then callers are asked to say their name before connecting; 'UnknownCallerId' - if caller ID is not in contact list, then callers are asked to say their name before connecting; 'Always' - the callers are always asked to say their name before connecting. The default value is 'Off' |
+| `showInactiveNumbers` | `boolean` | No | Indicates whether inactive numbers should be returned or not |
+| `transfer` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="forwarding full type">
+
+```text
+{
+  notifyMySoftPhones?: boolean,
+  notifyAdminSoftPhones?: boolean,
+  softPhonesRingCount?: number,
+  softPhonesAlwaysRing?: boolean,
+  ringingMode?: Sequentially | Simultaneously,
+  rules?: {
+    index?: number,
+    ringCount?: number,
+    enabled?: boolean,
+    forwardingNumbers?: {
+      id?: string,
+      type?: Home | Mobile | Work | PhoneLine | Outage | Other | BusinessMobilePhone | ExternalCarrier | ExtensionApps,
+      phoneNumber?: string,
+      label?: string
+    }[]
+  }[],
+  mobileTimeout?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="callers full type">
+
+```text
+{
+  callerId?: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="calledNumbers full type">
+
+```text
+{
+  phoneNumber?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  weeklyRanges?: {
+    monday?: {
+      from?: string,
+      to?: string
+    }[],
+    tuesday?: {
+      from?: string,
+      to?: string
+    }[],
+    wednesday?: {
+      from?: string,
+      to?: string
+    }[],
+    thursday?: {
+      from?: string,
+      to?: string
+    }[],
+    friday?: {
+      from?: string,
+      to?: string
+    }[],
+    saturday?: {
+      from?: string,
+      to?: string
+    }[],
+    sunday?: {
+      from?: string,
+      to?: string
+    }[]
+  },
+  ranges?: {
+    from?: string,
+    to?: string
+  }[],
+  ref?: BusinessHours | AfterHours
+}
+```
+</Accordion>
+
+<Accordion title="unconditionalForwarding full type">
+
+```text
+{
+  phoneNumber?: string,
+  action?: HoldTimeExpiration | MaxCallers | NoAnswer
+}
+```
+</Accordion>
+
+<Accordion title="queue full type">
+
+```text
+{
+  transferMode?: Rotating | Simultaneous | FixedOrder,
+  transfer?: {
+    extension?: {
+      id?: string,
+      name?: string,
+      extensionNumber?: string
+    },
+    action?: HoldTimeExpiration | MaxCallers | NoAnswer
+  }[],
+  noAnswerAction?: WaitPrimaryMembers | WaitPrimaryAndOverflowMembers | Voicemail | TransferToExtension | UnconditionalForwarding,
+  fixedOrderAgents?: {
+    extension?: {
+      id?: string,
+      uri?: string,
+      extensionNumber?: string,
+      name?: string
+    },
+    index?: number
+  }[],
+  holdAudioInterruptionMode?: Never | WhenMusicEnds | Periodically,
+  holdAudioInterruptionPeriod?: number,
+  holdTimeExpirationAction?: TransferToExtension | UnconditionalForwarding | Voicemail,
+  agentTimeout?: number,
+  wrapUpTime?: number,
+  holdTime?: number,
+  maxCallers?: number,
+  maxCallersAction?: Voicemail | Announcement | TransferToExtension | UnconditionalForwarding,
+  unconditionalForwarding?: {
+    phoneNumber?: string,
+    action?: HoldTimeExpiration | MaxCallers | NoAnswer
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="voicemail full type">
+
+```text
+{
+  enabled?: boolean,
+  recipient?: {
+    uri?: string,
+    id?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="missedCall full type">
+
+```text
+{
+  actionType?: PlayGreetingAndDisconnect | ConnectToExtension | ConnectToExternalNumber,
+  extension?: {
+    id?: string,
+    externalNumber?: {
+      phoneNumber?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="greetings full type">
+
+```text
+{
+  type?: Introductory | Announcement | AutomaticRecording | BlockedCallersAll | BlockedCallersSpecific | BlockedNoCallerId | BlockedPayPhones | ConnectingMessage | ConnectingAudio | StartRecording | StopRecording | Voicemail | Unavailable | InterruptPrompt | HoldMusic | Company,
+  preset?: {
+    uri?: string,
+    id?: string,
+    name?: string
+  },
+  custom?: {
+    id?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="transfer full type">
+
+```text
+{
+  extension?: {
+    id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI to an answering rule resource |
+| `id` | `string \| null` | No | Internal identifier of an answering rule |
+| `type` | `string \| null` | No | Type of an answering rule |
+| `name` | `string \| null` | No | Name of an answering rule specified by user |
+| `enabled` | `boolean \| null` | No | Specifies if an answering rule is active or inactive |
+| `schedule` | `object \| null` | No | Schedule when an answering rule should be applied |
+| `calledNumbers` | `object[] \| null` | No | Answering rules are applied when calling to selected number(s) |
+| `callers` | `object[] \| null` | No | Answering rules are applied when calls are received from specified caller(s) |
+| `callHandlingAction` | `string \| null` | No | Specifies how incoming calls are forwarded |
+| `forwarding` | `object \| null` | No | Forwarding parameters. Returned if 'ForwardCalls' is specified in 'callHandlingAction'. These settings determine the forwarding numbers to which the call will be forwarded |
+| `unconditionalForwarding` | `object \| null` | No | Unconditional forwarding parameters. Returned if 'UnconditionalForwarding' value is specified for the `callHandlingAction` parameter |
+| `queue` | `object \| null` | No | Queue settings applied for department (call queue) extension type, with the 'AgentQueue' value specified as a call handling action |
+| `transfer` | `object \| null` | No | — |
+| `voicemail` | `object \| null` | No | Specifies whether to take a voicemail and who should do it |
+| `greetings` | `object[] \| null` | No | Greetings applied for an answering rule; only predefined greetings can be applied, see Dictionary Greeting List |
+| `screening` | `string \| null` | No | Call screening status. 'Off' - no call screening; 'NoCallerId' - if caller ID is missing, then callers are asked to say their name before connecting; 'UnknownCallerId' - if caller ID is not in contact list, then callers are asked to say their name before connecting; 'Always' - the callers are always asked to say their name before connecting. The default value is 'Off' |
+| `sharedLines` | `object \| null` | No | SharedLines call handling action settings |
+| `missedCall` | `object \| null` | No | Specifies behavior for the missed call scenario. Returned only if `enabled` parameter of a voicemail is set to 'false' |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  weeklyRanges?: {
+    monday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    tuesday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    wednesday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    thursday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    friday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    saturday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    sunday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null
+  } | null,
+  ranges?: {
+    from?: string | null,
+    to?: string | null
+  }[] | null,
+  ref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="calledNumbers full type">
+
+```text
+{
+  phoneNumber?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="callers full type">
+
+```text
+{
+  callerId?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="forwarding full type">
+
+```text
+{
+  notifyMySoftPhones?: boolean | null,
+  notifyAdminSoftPhones?: boolean | null,
+  softPhonesRingCount?: number | null,
+  softPhonesAlwaysRing?: boolean | null,
+  ringingMode?: string | null,
+  rules?: {
+    index?: number | null,
+    ringCount?: number | null,
+    enabled?: boolean | null,
+    forwardingNumbers?: {
+      id?: string | null,
+      uri?: string | null,
+      phoneNumber?: string | null,
+      label?: string | null,
+      type?: string | null
+    }[] | null
+  }[] | null,
+  softPhonesPositionTop?: boolean | null,
+  mobileTimeout?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unconditionalForwarding full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  action?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="queue full type">
+
+```text
+{
+  transferMode?: string | null,
+  transfer?: {
+    extension?: {
+      id?: string | null,
+      uri?: string | null,
+      name?: string | null,
+      extensionNumber?: string | null
+    } | null,
+    action?: string | null
+  }[] | null,
+  noAnswerAction?: string | null,
+  fixedOrderAgents?: {
+    extension?: {
+      id?: string | null,
+      uri?: string | null,
+      extensionNumber?: string | null,
+      name?: string | null
+    } | null,
+    index?: number | null
+  }[] | null,
+  holdAudioInterruptionMode?: string | null,
+  holdAudioInterruptionPeriod?: number | null,
+  holdTimeExpirationAction?: string | null,
+  agentTimeout?: number | null,
+  wrapUpTime?: number | null,
+  holdTime?: number | null,
+  maxCallers?: number | null,
+  maxCallersAction?: string | null,
+  unconditionalForwarding?: {
+    phoneNumber?: string | null,
+    action?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transfer full type">
+
+```text
+{
+  extension?: {
+    id?: string | null,
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="voicemail full type">
+
+```text
+{
+  enabled?: boolean | null,
+  recipient?: {
+    uri?: string | null,
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="greetings full type">
+
+```text
+{
+  type?: string | null,
+  preset?: {
+    uri?: string | null,
+    id?: string | null,
+    name?: string | null
+  } | null,
+  custom?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sharedLines full type">
+
+```text
+{
+  timeout?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="missedCall full type">
+
+```text
+{
+  actionType?: string | null,
+  extension?: {
+    id?: string | null,
+    externalNumber?: {
+      phoneNumber?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,117 @@
+---
+title: "RingCentral API: Call Recordings"
+sidebarTitle: "Call Recordings"
+description: "RingCentral API reference for Call Recordings: 3 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteMany
+
+`callRecordings.deleteMany`
+
+Delete Company Call Recordings. Deletes company call recordings by their IDs. *Please note:* This method deletes the recording file itself, not the record of it in the call log. Pass `~` as `accountId` for the account the token belongs to. App permission: EditCallLog. Rate limit group: Heavy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ringcentral.api.callRecordings.deleteMany({
+	accountId: '~',
+	records: ['1724280101', '1724280102'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `records` | `string[]` | Yes | Call recordings ID(s) to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## download
+
+`callRecordings.download`
+
+Get Call Recording Content. Returns media content of a call recording (`audio/mpeg` or `audio/wav`) This API must be called via media API entry point, e.g. https://media.ringcentral.com. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadCallRecording. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.callRecordings.download({ accountId: '~', recordingId: '1724280101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `recordingId` | `string` | Yes | Internal identifier of a call recording (returned in Call Log) |
+| `contentDisposition` | `Inline \| Attachment` | No | Whether the content is expected to be displayed in the browser, or downloaded and saved locally |
+| `contentDispositionFilename` | `string` | No | The default filename of the file to be downloaded |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`callRecordings.get`
+
+Get Call Recording. Returns call recordings by ID(s). Pass `~` as `accountId` for the account the token belongs to. App permission: ReadCallRecording. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.callRecordings.get({ accountId: '~', recordingId: '1724280101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `recordingId` | `string` | Yes | Internal identifier of a call recording (returned in Call Log) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a call recording |
+| `contentUri` | `string \| null` | No | Link to a call recording binary content. Has to be retrieved with proper authorization (access token must be passed via `Authorization` header or query parameter) |
+| `contentType` | `string \| null` | No | Call recording file MIME format. Supported format is `audio/wav` and `audio/mpeg` |
+| `duration` | `number \| null` | No | Recorded call duration |
+
+
+
+---
+

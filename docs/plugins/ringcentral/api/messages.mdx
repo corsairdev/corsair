@@ -1,0 +1,677 @@
+---
+title: "RingCentral API: Messages"
+sidebarTitle: "Messages"
+description: "RingCentral API reference for Messages: 8 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`messages.delete`
+
+Delete Message. Deletes message(s) by the given message ID(s). The first call of this method transfers the message to the 'Delete' status. The second call transfers the deleted message to the 'Purged' status. If it is required to make the message 'Purged' immediately (from the first call), then set the query parameter purge to `true`. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditMessages. Rate limit group: Medium.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ringcentral.api.messages.delete({ accountId: '~', extensionId: '~', messageId: '1724279550' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `messageId` | `string` | Yes | Internal identifier of a message (or multiple messages in case of bulk operation) |
+| `purge` | `boolean` | No | If the value is `true`, then the message is purged immediately with all the attachments |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMany
+
+`messages.deleteMany`
+
+Delete Conversation. Deletes conversation(s) by conversation ID(s). Batch request is supported, max number of IDs passed as query/path parameters is 50. Alternative syntax is supported - user conversations can be deleted by passing multiple IDs in request body as an array of string, max number of conversation IDs passed in request body is 100. In this case asterisk is used in the path instead of IDs. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditMessages. Rate limit group: Medium.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ringcentral.api.messages.deleteMany({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `conversationId` | `string[]` | No | — |
+| `dateTo` | `string` | No | Messages received earlier then the date specified will be deleted. The default value is current date/time |
+| `type` | `Fax \| SMS \| VoiceMail \| Pager \| Text \| All` | No | Type of messages to be deleted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## downloadAttachment
+
+`messages.downloadAttachment`
+
+Get Message Attachment Content. Returns media content of a message attachment. The content is typically an audio file (`audio/mpeg` or `audio/wav`) for voicemails, TIFF or PDF for faxes and image/audio/video for MMS. This API must be called via media API entry point, e.g. https://media.ringcentral.com. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadMessages. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.messages.downloadAttachment({
+	accountId: '~',
+	extensionId: '~',
+	messageId: '1724279550',
+	attachmentId: '1724279005',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `messageId` | `string` | Yes | — |
+| `attachmentId` | `string` | Yes | — |
+| `contentDisposition` | `Inline \| Attachment` | No | Whether the content is expected to be displayed in the browser, or downloaded and saved locally |
+| `contentDispositionFilename` | `string` | No | The default filename of the file to be downloaded |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`messages.get`
+
+Get Message(s). Returns an individual message record or multiple records by the given message ID(s). The length of inbound messages is unlimited. Bulk syntax is supported. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadMessages. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.messages.get({ accountId: '~', extensionId: '~', messageId: '1724279550' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `messageId` | `string` | Yes | Internal identifier of a message (or multiple messages in case of bulk operation) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  uri?: string | null,
+  extensionId?: string | null,
+  attachments?: {
+    id?: number | null,
+    uri?: string | null,
+    type?: string | null,
+    contentType?: string | null,
+    vmDuration?: number | null,
+    fileName?: string | null,
+    size?: number | null,
+    height?: number | null,
+    width?: number | null
+  }[] | null,
+  availability?: string | null,
+  conversationId?: number | null,
+  conversation?: {
+    id?: string | null,
+    uri?: string | null
+  } | null,
+  creationTime?: string | null,
+  deliveryErrorCode?: string | null,
+  direction?: string | null,
+  faxPageCount?: number | null,
+  faxResolution?: string | null,
+  from?: {
+    extensionNumber?: string | null,
+    extensionId?: string | null,
+    location?: string | null,
+    name?: string | null,
+    phoneNumber?: string | null
+  } | null,
+  lastModifiedTime?: string | null,
+  messageStatus?: string | null,
+  pgToDepartment?: boolean | null,
+  priority?: string | null,
+  readStatus?: string | null,
+  smsDeliveryTime?: string | null,
+  smsSendingAttemptsCount?: number | null,
+  subject?: string | null,
+  to?: {
+    extensionNumber?: string | null,
+    extensionId?: string | null,
+    location?: string | null,
+    target?: boolean | null,
+    messageStatus?: string | null,
+    faxErrorCode?: string | null,
+    name?: string | null,
+    phoneNumber?: string | null,
+    recipientId?: string | null
+  }[] | null,
+  type?: string | null,
+  vmTranscriptionStatus?: string | null,
+  coverIndex?: number | null,
+  coverPageText?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`messages.list`
+
+List Messages. Returns a list of messages from an extension mailbox. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadMessages. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.messages.list({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `availability` | `(Alive \| Deleted \| Purged)[]` | No | Specifies the availability status for resulting messages. Multiple values are accepted |
+| `conversationId` | `string` | No | Specifies a conversation identifier for the resulting messages |
+| `dateFrom` | `string` | No | Start date/time for resulting messages in ISO 8601 format including timezone, for example 2016-03-10T18:07:52.534Z. The default value is dateTo minus 24 hours |
+| `dateTo` | `string` | No | End date/time for resulting messages in ISO 8601 format including timezone, for example 2016-03-10T18:07:52.534Z. The default value is current time |
+| `direction` | `(Inbound \| Outbound)[]` | No | Direction for resulting messages. If not specified, both inbound and outbound messages are returned. Multiple values are accepted |
+| `distinctConversations` | `boolean` | No | If `true`, then the latest messages per every conversation ID are returned |
+| `messageType` | `(Fax \| SMS \| VoiceMail \| Pager)[]` | No | Type of resulting messages. If not specified, all messages without message type filtering are returned. Multiple values are accepted |
+| `readStatus` | `(Read \| Unread)[]` | No | Read status for resulting messages. Multiple values are accepted |
+| `page` | `number` | No | Indicates a page number to retrieve. Only positive number values are accepted |
+| `perPage` | `number` | No | Indicates a page size (number of items) |
+| `phoneNumber` | `string` | No | Phone number. If specified, messages are returned for this particular phone number only |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a list of user messages |
+| `records` | `object[] \| null` | No | List of records with message information |
+| `navigation` | `object \| null` | No | Information on navigation |
+| `paging` | `object \| null` | No | Information on paging |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  uri?: string | null,
+  extensionId?: string | null,
+  attachments?: {
+    id?: number | null,
+    uri?: string | null,
+    type?: string | null,
+    contentType?: string | null,
+    vmDuration?: number | null,
+    fileName?: string | null,
+    size?: number | null,
+    height?: number | null,
+    width?: number | null
+  }[] | null,
+  availability?: string | null,
+  conversationId?: number | null,
+  conversation?: {
+    id?: string | null,
+    uri?: string | null
+  } | null,
+  creationTime?: string | null,
+  deliveryErrorCode?: string | null,
+  direction?: string | null,
+  faxPageCount?: number | null,
+  faxResolution?: string | null,
+  from?: {
+    extensionNumber?: string | null,
+    extensionId?: string | null,
+    location?: string | null,
+    name?: string | null,
+    phoneNumber?: string | null
+  } | null,
+  lastModifiedTime?: string | null,
+  messageStatus?: string | null,
+  pgToDepartment?: boolean | null,
+  priority?: string | null,
+  readStatus?: string | null,
+  smsDeliveryTime?: string | null,
+  smsSendingAttemptsCount?: number | null,
+  subject?: string | null,
+  to?: {
+    extensionNumber?: string | null,
+    extensionId?: string | null,
+    location?: string | null,
+    target?: boolean | null,
+    messageStatus?: string | null,
+    faxErrorCode?: string | null,
+    name?: string | null,
+    phoneNumber?: string | null,
+    recipientId?: string | null
+  }[] | null,
+  type?: string | null,
+  vmTranscriptionStatus?: string | null,
+  coverIndex?: number | null,
+  coverPageText?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  page?: number | null,
+  perPage?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## patch
+
+`messages.patch`
+
+Patch Message(s). Patches message(s) by ID(s). Currently, only updating the `readStatus` and restoring deleted messages are supported through this method. For changing status of a message send `readStatus` set to either 'Read' or 'Unread' in request. It is possible to restore a message and its attachments (if message status is 'Deleted') by sending `availability` attribute set to 'Alive' in request body. If a message is already in 'Purged' state then its attachments cannot be restored and the message itself is about to be physically deleted. Bulk syntax (both traditional and alternative one) is supported. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditMessages. Rate limit group: Medium.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.messages.patch({ accountId: '~', extensionId: '~', messageId: '1724279550' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `messageId` | `string` | Yes | Internal identifier of a message (or multiple messages in case of bulk operation) |
+| `readStatus` | `Read \| Unread` | No | Message read status |
+| `availability` | `Alive \| Deleted \| Purged` | No | Message availability status. Message in 'Deleted' state is still preserved with all its attachments and can be restored. 'Purged' means that all attachments are already deleted and the message itself is about to be physically deleted shortly |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  uri?: string | null,
+  extensionId?: string | null,
+  attachments?: {
+    id?: number | null,
+    uri?: string | null,
+    type?: string | null,
+    contentType?: string | null,
+    vmDuration?: number | null,
+    fileName?: string | null,
+    size?: number | null,
+    height?: number | null,
+    width?: number | null
+  }[] | null,
+  availability?: string | null,
+  conversationId?: number | null,
+  conversation?: {
+    id?: string | null,
+    uri?: string | null
+  } | null,
+  creationTime?: string | null,
+  deliveryErrorCode?: string | null,
+  direction?: string | null,
+  faxPageCount?: number | null,
+  faxResolution?: string | null,
+  from?: {
+    extensionNumber?: string | null,
+    extensionId?: string | null,
+    location?: string | null,
+    name?: string | null,
+    phoneNumber?: string | null
+  } | null,
+  lastModifiedTime?: string | null,
+  messageStatus?: string | null,
+  pgToDepartment?: boolean | null,
+  priority?: string | null,
+  readStatus?: string | null,
+  smsDeliveryTime?: string | null,
+  smsSendingAttemptsCount?: number | null,
+  subject?: string | null,
+  to?: {
+    extensionNumber?: string | null,
+    extensionId?: string | null,
+    location?: string | null,
+    target?: boolean | null,
+    messageStatus?: string | null,
+    faxErrorCode?: string | null,
+    name?: string | null,
+    phoneNumber?: string | null,
+    recipientId?: string | null
+  }[] | null,
+  type?: string | null,
+  vmTranscriptionStatus?: string | null,
+  coverIndex?: number | null,
+  coverPageText?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sync
+
+`messages.sync`
+
+Sync Messages. Synchronizes messages. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadMessages. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.messages.sync({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `conversationId` | `number` | No | Conversation identifier for the resulting messages. Meaningful for SMS and Pager messages only. |
+| `dateFrom` | `string` | No | The start date/time for resulting messages in ISO 8601 format including timezone, for example 2016-03-10T18:07:52.534Z. The default value is dateTo minus 24 hours |
+| `dateTo` | `string` | No | The end date/time for resulting messages in ISO 8601 format including timezone, for example 2016-03-10T18:07:52.534Z. The default value is current time |
+| `direction` | `(Inbound \| Outbound)[]` | No | Direction for the resulting messages. If not specified, both inbound and outbound messages are returned. Multiple values are accepted |
+| `distinctConversations` | `boolean` | No | If `true`, then the latest messages per every conversation ID are returned |
+| `messageType` | `(Fax \| SMS \| VoiceMail \| Pager)[]` | No | Type for the resulting messages. If not specified, all types of messages are returned. Multiple values are accepted |
+| `recordCount` | `number` | No | Limits the number of records to be returned (works in combination with dateFrom and dateTo if specified) |
+| `syncToken` | `string` | No | A `syncToken` value from the previous sync response (for `ISync` mode only, mandatory) |
+| `syncType` | `FSync \| ISync` | No | Type of message synchronization request: - FSync -- full sync - ISync -- incremental sync |
+| `voicemailOwner` | `string[]` | No | This query parameter will filter voicemail messages based on its owner. This parameter should be controlled by the 'SharedVoicemail' feature. If the feature is disabled this filter shouldn't be applied. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to the message sync resource |
+| `records` | `object[] \| null` | No | List of message records with synchronization information |
+| `syncInfo` | `object \| null` | No | Sync type, token and time |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  uri?: string | null,
+  extensionId?: string | null,
+  attachments?: {
+    id?: number | null,
+    uri?: string | null,
+    type?: string | null,
+    contentType?: string | null,
+    vmDuration?: number | null,
+    fileName?: string | null,
+    size?: number | null,
+    height?: number | null,
+    width?: number | null
+  }[] | null,
+  availability?: string | null,
+  conversationId?: number | null,
+  conversation?: {
+    id?: string | null,
+    uri?: string | null
+  } | null,
+  creationTime?: string | null,
+  deliveryErrorCode?: string | null,
+  direction?: string | null,
+  faxPageCount?: number | null,
+  faxResolution?: string | null,
+  from?: {
+    extensionNumber?: string | null,
+    extensionId?: string | null,
+    location?: string | null,
+    name?: string | null,
+    phoneNumber?: string | null
+  } | null,
+  lastModifiedTime?: string | null,
+  messageStatus?: string | null,
+  pgToDepartment?: boolean | null,
+  priority?: string | null,
+  readStatus?: string | null,
+  smsDeliveryTime?: string | null,
+  smsSendingAttemptsCount?: number | null,
+  subject?: string | null,
+  to?: {
+    extensionNumber?: string | null,
+    extensionId?: string | null,
+    location?: string | null,
+    target?: boolean | null,
+    messageStatus?: string | null,
+    faxErrorCode?: string | null,
+    name?: string | null,
+    phoneNumber?: string | null,
+    recipientId?: string | null
+  }[] | null,
+  type?: string | null,
+  vmTranscriptionStatus?: string | null,
+  coverIndex?: number | null,
+  coverPageText?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="syncInfo full type">
+
+```text
+{
+  syncType?: string | null,
+  syncToken?: string | null,
+  syncTime?: string | null,
+  olderRecordsExist?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`messages.update`
+
+Update Message(s). Updates message(s) by their ID(s). Currently, only the `readStatus` can be updated using this method. Bulk syntax is supported, max number of IDs passed as query/path parameters is 50. Alternative bulk syntax is also supported - user messages can be updated by passing multiple IDs in request body as an array of string, max number of IDs passed in the body is 1000. In this case asterisk is used in the path instead of IDs. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditMessages. Rate limit group: Medium.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.messages.update({
+	accountId: '~',
+	extensionId: '~',
+	messageId: '1724279550',
+	readStatus: 'Read',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `messageId` | `string` | Yes | Internal identifier of a message (or multiple messages in case of bulk operation) |
+| `readStatus` | `Read \| Unread` | Yes | Message read status |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  uri?: string | null,
+  extensionId?: string | null,
+  attachments?: {
+    id?: number | null,
+    uri?: string | null,
+    type?: string | null,
+    contentType?: string | null,
+    vmDuration?: number | null,
+    fileName?: string | null,
+    size?: number | null,
+    height?: number | null,
+    width?: number | null
+  }[] | null,
+  availability?: string | null,
+  conversationId?: number | null,
+  conversation?: {
+    id?: string | null,
+    uri?: string | null
+  } | null,
+  creationTime?: string | null,
+  deliveryErrorCode?: string | null,
+  direction?: string | null,
+  faxPageCount?: number | null,
+  faxResolution?: string | null,
+  from?: {
+    extensionNumber?: string | null,
+    extensionId?: string | null,
+    location?: string | null,
+    name?: string | null,
+    phoneNumber?: string | null
+  } | null,
+  lastModifiedTime?: string | null,
+  messageStatus?: string | null,
+  pgToDepartment?: boolean | null,
+  priority?: string | null,
+  readStatus?: string | null,
+  smsDeliveryTime?: string | null,
+  smsSendingAttemptsCount?: number | null,
+  subject?: string | null,
+  to?: {
+    extensionNumber?: string | null,
+    extensionId?: string | null,
+    location?: string | null,
+    target?: boolean | null,
+    messageStatus?: string | null,
+    faxErrorCode?: string | null,
+    name?: string | null,
+    phoneNumber?: string | null,
+    recipientId?: string | null
+  }[] | null,
+  type?: string | null,
+  vmTranscriptionStatus?: string | null,
+  coverIndex?: number | null,
+  coverPageText?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

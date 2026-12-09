@@ -1,0 +1,2847 @@
+---
+title: "RingCentral API: Extensions"
+sidebarTitle: "Extensions"
+description: "RingCentral API reference for Extensions: 20 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`extensions.create`
+
+Create Extension. Creates an extension. It creates a user; `password`/`ivrPin` set credentials and the welcome email can go out. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.extensions.create({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `contact` | `object` | No | Contact Information |
+| `extensionNumber` | `string` | No | Extension short number |
+| `costCenter` | `object` | No | Cost center information. Applicable if Cost Center feature is enabled. The default is `root` cost center value |
+| `customFields` | `object[]` | No | — |
+| `password` | `string` | No | Password for extension. If not specified, the password is auto-generated |
+| `references` | `object[]` | No | List of non-RC internal identifiers assigned to an extension |
+| `regionalSettings` | `object` | No | Regional data (timezone, home country, language) of an extension/account. The default is Company (Auto-Receptionist) settings |
+| `partnerId` | `string` | No | Additional extension identifier, created by partner application and applied on client side |
+| `ivrPin` | `string` | No | IVR PIN |
+| `setupWizardState` | `NotStarted \| Incomplete \| Completed` | No | Initial configuration wizard state |
+| `site` | `object` | No | — |
+| `status` | `Enabled \| Disabled \| NotActivated \| Unassigned \| Frozen` | No | Extension current state |
+| `statusInfo` | `object` | No | Status information (reason, comment). Returned for 'Disabled' status only |
+| `type` | `User \| VirtualUser \| DigitalUser \| FlexibleUser \| Department \| Announcement \| Voicemail \| SharedLinesGroup \| PagingOnly \| ParkLocation \| Limited` | No | Extension type. Please note that legacy 'Department' extension type corresponds to 'Call Queue' extensions in modern RingCentral product terminology |
+| `hidden` | `boolean` | No | Hides extension from showing in company directory. Supported for extensions of 'User' type only. For unassigned extensions the value is set to `true` by default. For assigned extensions the value is set to `false` by default |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  firstName?: string,
+  lastName?: string,
+  company?: string,
+  jobTitle?: string,
+  email?: string,
+  businessPhone?: string,
+  mobilePhone?: string,
+  businessAddress?: {
+    country?: string,
+    state?: string,
+    city?: string,
+    street?: string,
+    zip?: string
+  },
+  emailAsLoginName?: boolean,
+  pronouncedName?: {
+    type?: Default | TextToSpeech | Recorded,
+    text?: string,
+    prompt?: {
+      id?: string,
+      contentUri?: string,
+      contentType?: audio/mpeg | audio/wav
+    }
+  },
+  department?: string
+}
+```
+</Accordion>
+
+<Accordion title="costCenter full type">
+
+```text
+{
+  id?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string,
+  value?: string,
+  displayName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```text
+{
+  ref?: string,
+  type?: PartnerId | CustomerDirectoryId,
+  refAccId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="regionalSettings full type">
+
+```text
+{
+  homeCountry?: {
+    id?: string,
+    uri?: string,
+    name?: string,
+    isoCode?: string,
+    callingCode?: string
+  },
+  timezone?: {
+    id?: string,
+    uri?: string,
+    name?: string,
+    description?: string,
+    bias?: string
+  },
+  language?: {
+    id?: string,
+    localeCode?: string,
+    name?: string
+  },
+  greetingLanguage?: {
+    id?: string,
+    localeCode?: string,
+    name?: string
+  },
+  formattingLocale?: {
+    id?: string,
+    localeCode?: string,
+    name?: string
+  },
+  timeFormat?: 12h | 24h
+}
+```
+</Accordion>
+
+<Accordion title="site full type">
+
+```text
+{
+  id?: string,
+  uri?: string,
+  name?: string,
+  extensionNumber?: string,
+  callerIdName?: string,
+  email?: string,
+  businessAddress?: {
+    country?: string,
+    state?: string,
+    city?: string,
+    street?: string,
+    zip?: string
+  },
+  regionalSettings?: {
+    homeCountry?: {
+      id?: string,
+      uri?: string,
+      name?: string,
+      isoCode?: string,
+      callingCode?: string
+    },
+    timezone?: {
+      id?: string,
+      uri?: string,
+      name?: string,
+      description?: string,
+      bias?: string
+    },
+    language?: {
+      id?: string,
+      localeCode?: string,
+      name?: string
+    },
+    greetingLanguage?: {
+      id?: string,
+      localeCode?: string,
+      name?: string
+    },
+    formattingLocale?: {
+      id?: string,
+      localeCode?: string,
+      name?: string
+    },
+    timeFormat?: 12h | 24h
+  },
+  operator?: {
+    id?: string,
+    uri?: string,
+    extensionNumber?: string,
+    name?: string
+  },
+  code?: string
+}
+```
+</Accordion>
+
+<Accordion title="statusInfo full type">
+
+```text
+{
+  comment?: string,
+  reason?: SuspendedVoluntarily | SuspendedInvoluntarily | CancelledVoluntarily | CancelledInvoluntarily,
+  till?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Internal identifier of an extension |
+| `uri` | `string \| null` | No | Canonical URI of an extension |
+| `contact` | `object \| null` | No | Detailed contact information |
+| `costCenter` | `object \| null` | No | Cost center information. Applicable if Cost Center feature is enabled. The default is `root` cost center value |
+| `customFields` | `object[] \| null` | No | — |
+| `extensionNumber` | `string \| null` | No | Extension number |
+| `name` | `string \| null` | No | Extension name. For user extension types the value is a combination of the specified first name and last name |
+| `partnerId` | `string \| null` | No | For Partner Applications Internal identifier of an extension created by partner. The RingCentral supports the mapping of accounts and stores the corresponding account ID/extension ID for each partner ID of a client application. In request URIs partner IDs are accepted instead of regular RingCentral native IDs as path parameters using `pid=XXX` clause. Though in response URIs contain the corresponding account IDs and extension IDs. In all request and response bodies these values are reflected via partnerId attributes of account and extension |
+| `permissions` | `object \| null` | No | Extension permissions, corresponding to the Service Web permissions 'Admin' and 'InternationalCalling' |
+| `profileImage` | `object \| null` | No | Information on profile image |
+| `references` | `object[] \| null` | No | List of non-RC internal identifiers assigned to an extension |
+| `regionalSettings` | `object \| null` | No | Regional data (timezone, home country, language) of an extension/account. The default is Company (Auto-Receptionist) settings |
+| `serviceFeatures` | `object[] \| null` | No | Extension service features returned in response only when the logged-in user requests his/her own extension info, see also Extension Service Features |
+| `setupWizardState` | `string \| null` | No | Initial configuration wizard state |
+| `site` | `object \| null` | No | Site data. If multi-site feature is turned on for an account, then ID of a site must be specified. In order to assign a wireless point to the main site (company) the site ID should be set to `main-site` |
+| `status` | `string \| null` | No | Extension current state. If 'Unassigned' is specified, then extensions without `extensionNumber` are returned. If not specified, then all extensions are returned |
+| `statusInfo` | `object \| null` | No | Status information (reason, comment). Returned for 'Disabled' status only |
+| `type` | `string \| null` | No | Extension type. Please note that legacy 'Department' extension type corresponds to 'Call Queue' extensions in modern RingCentral product terminology |
+| `hidden` | `boolean \| null` | No | Hides an extension from showing in company directory. Supported for extensions of 'User' type only |
+| `assignedCountry` | `object \| null` | No | Information on a country assigned to an extension user. Returned for the User extension type only |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null,
+  name?: string | null,
+  company?: string | null,
+  jobTitle?: string | null,
+  email?: string | null,
+  businessPhone?: string | null,
+  mobilePhone?: string | null,
+  businessAddress?: {
+    country?: string | null,
+    state?: string | null,
+    city?: string | null,
+    street?: string | null,
+    zip?: string | null
+  } | null,
+  emailAsLoginName?: boolean | null,
+  pronouncedName?: {
+    type?: string | null,
+    text?: string | null,
+    prompt?: {
+      id?: string | null,
+      contentUri?: string | null,
+      contentType?: string | null
+    } | null
+  } | null,
+  department?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="costCenter full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | null,
+  value?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  admin?: {
+    enabled?: boolean | null
+  } | null,
+  internationalCalling?: {
+    enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profileImage full type">
+
+```text
+{
+  uri?: string | null,
+  etag?: string | null,
+  lastModified?: string | null,
+  contentType?: string | null,
+  scales?: {
+    uri?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```text
+{
+  ref?: string | null,
+  type?: string | null,
+  refAccId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="regionalSettings full type">
+
+```text
+{
+  homeCountry?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    isoCode?: string | null,
+    callingCode?: string | null
+  } | null,
+  timezone?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    description?: string | null,
+    bias?: string | null
+  } | null,
+  language?: {
+    id?: string | null,
+    localeCode?: string | null,
+    name?: string | null
+  } | null,
+  greetingLanguage?: {
+    id?: string | null,
+    localeCode?: string | null,
+    name?: string | null
+  } | null,
+  formattingLocale?: {
+    id?: string | null,
+    localeCode?: string | null,
+    name?: string | null
+  } | null,
+  timeFormat?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="serviceFeatures full type">
+
+```text
+{
+  enabled?: boolean | null,
+  featureName?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="site full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statusInfo full type">
+
+```text
+{
+  comment?: string | null,
+  reason?: string | null,
+  till?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignedCountry full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  isoCode?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`extensions.deleteMany`
+
+Delete User Extensions. Deletes user extension(s) and either keeps or destroys the assets - numbers and devices. Multiple extensions can be deleted with a single API call. Please note: This API cannot be tested on Sandbox. App permission: EditAccounts. Rate limit group: Heavy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ringcentral.api.extensions.deleteMany({
+	accountId: '~',
+	records: [{ id: '1724279001' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `keepAssetsInInventory` | `boolean` | No | Indicates that the freed users' assets (phone numbers and devices) should be moved to account inventory rather than deleted. If set to `true`, the phone numbers and devices assigned to deleted extensions will be kept in the account's inventory. If set to `false`, these assets will be deleted from the account and returned to either the partner's phone numbers or RingCentral's phone number pool |
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  bulkItemSuccessful?: boolean | null,
+  bulkItemErrors?: {
+    errorCode?: string | null,
+    message?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`extensions.get`
+
+Get Extension. Returns basic information about a particular extension of an account. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.extensions.get({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Internal identifier of an extension |
+| `uri` | `string \| null` | No | Canonical URI of an extension |
+| `account` | `object \| null` | No | Account information |
+| `contact` | `object \| null` | No | Detailed contact information |
+| `costCenter` | `object \| null` | No | Cost center information. Applicable if Cost Center feature is enabled. The default is `root` cost center value |
+| `customFields` | `object[] \| null` | No | — |
+| `departments` | `object[] \| null` | No | Information on department extension(s), to which the requested extension belongs. Returned only for user extensions, members of department, requested by single extensionId. Please note that legacy 'Department' extension type corresponds to 'Call Queue' extensions in modern RingCentral product terminology |
+| `extensionNumber` | `string \| null` | No | Extension short number |
+| `extensionNumbers` | `string[] \| null` | No | — |
+| `name` | `string \| null` | No | Extension name. For user extension types the value is a combination of the specified first name and last name |
+| `partnerId` | `string \| null` | No | For Partner Applications Internal identifier of an extension created by partner. The RingCentral supports mapping of accounts and stores the corresponding account ID/extension ID for each partner ID of a client application. In request URIs partner IDs are accepted instead of regular RingCentral native IDs as path parameters using `pid=XXX` clause. Though in response URIs contain the corresponding account IDs and extension IDs. In all request and response bodies these values are reflected via partnerId attributes of account and extension |
+| `permissions` | `object \| null` | No | Extension permissions, corresponding to the Service Web permissions 'Admin' and 'InternationalCalling' |
+| `profileImage` | `object \| null` | No | Information on profile image |
+| `references` | `object[] \| null` | No | List of non-RC internal identifiers assigned to an extension |
+| `roles` | `object[] \| null` | No | — |
+| `regionalSettings` | `object \| null` | No | Regional data (timezone, home country, language) of an extension/account. The default is Company (Auto-Receptionist) settings |
+| `serviceFeatures` | `object[] \| null` | No | Extension service features is returned in response only when the logged-in user requests their own extension info, see also Extension Service Features |
+| `setupWizardState` | `string \| null` | No | Initial configuration wizard state |
+| `status` | `string \| null` | No | Extension current state. If 'Unassigned' is specified, then extensions without `extensionNumber` are returned. If not specified, then all extensions are returned |
+| `statusInfo` | `object \| null` | No | Status information (reason, comment). Returned for 'Disabled' status only |
+| `type` | `string \| null` | No | Extension type. Please note that legacy 'Department' extension type corresponds to 'Call Queue' extensions in modern RingCentral product terminology |
+| `subType` | `string \| null` | No | Extension subtype, if applicable. For any unsupported subtypes the `Unknown` value will be returned |
+| `callQueueInfo` | `object \| null` | No | For Call Queue extension type only. Please note that legacy 'Department' extension type corresponds to 'Call Queue' extensions in modern RingCentral product terminology |
+| `hidden` | `boolean \| null` | No | Hides extension from showing in company directory. Supported for extensions of User type only |
+| `site` | `object \| null` | No | Site data. If multi-site feature is turned on for an account, then ID of a site must be specified. In order to assign a wireless point to the main site (company) the site ID should be set to `main-site` |
+| `assignedCountry` | `object \| null` | No | Information on a country assigned to an extension user. Returned for the User extension type only |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null,
+  name?: string | null,
+  company?: string | null,
+  jobTitle?: string | null,
+  email?: string | null,
+  businessPhone?: string | null,
+  mobilePhone?: string | null,
+  businessAddress?: {
+    country?: string | null,
+    state?: string | null,
+    city?: string | null,
+    street?: string | null,
+    zip?: string | null
+  } | null,
+  emailAsLoginName?: boolean | null,
+  pronouncedName?: {
+    type?: string | null,
+    text?: string | null,
+    prompt?: {
+      id?: string | null,
+      contentUri?: string | null,
+      contentType?: string | null
+    } | null
+  } | null,
+  department?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="costCenter full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | null,
+  value?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="departments full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  extensionNumber?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  admin?: {
+    enabled?: boolean | null
+  } | null,
+  internationalCalling?: {
+    enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profileImage full type">
+
+```text
+{
+  uri?: string | null,
+  etag?: string | null,
+  lastModified?: string | null,
+  contentType?: string | null,
+  scales?: {
+    uri?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```text
+{
+  ref?: string | null,
+  type?: string | null,
+  refAccId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  autoAssigned?: boolean | null,
+  displayName?: string | null,
+  siteCompatible?: boolean | null,
+  siteRestricted?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="regionalSettings full type">
+
+```text
+{
+  homeCountry?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    isoCode?: string | null,
+    callingCode?: string | null
+  } | null,
+  timezone?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    description?: string | null,
+    bias?: string | null
+  } | null,
+  language?: {
+    id?: string | null,
+    localeCode?: string | null,
+    name?: string | null
+  } | null,
+  greetingLanguage?: {
+    id?: string | null,
+    localeCode?: string | null,
+    name?: string | null
+  } | null,
+  formattingLocale?: {
+    id?: string | null,
+    localeCode?: string | null,
+    name?: string | null
+  } | null,
+  timeFormat?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="serviceFeatures full type">
+
+```text
+{
+  enabled?: boolean | null,
+  featureName?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statusInfo full type">
+
+```text
+{
+  comment?: string | null,
+  reason?: string | null,
+  till?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="callQueueInfo full type">
+
+```text
+{
+  slaGoal?: number | null,
+  slaThresholdSeconds?: number | null,
+  includeAbandonedCalls?: boolean | null,
+  abandonedThresholdSeconds?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="site full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignedCountry full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  isoCode?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBusinessHours
+
+`extensions.getBusinessHours`
+
+Get User Business Hours. Returns the user business hours schedule. Business hours (and After hours - all the remaining time) schedules are commonly used for setting call handling rules - `business-hours-rule` and `after-hours-rule` correspondingly. Please note: If the user business hours are set to 'Custom hours' then a particular schedule is returned; however if set to '24 hours/7 days a week' the schedule will be empty. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.extensions.getBusinessHours({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of a business-hours resource |
+| `schedule` | `object \| null` | No | Schedule when an answering rule is applied |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  weeklyRanges?: {
+    monday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    tuesday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    wednesday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    thursday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    friday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    saturday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    sunday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCallerId
+
+`extensions.getCallerId`
+
+Get Extension Caller ID. Returns information on an outbound caller ID of an extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.extensions.getCallerId({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URL of a caller ID resource |
+| `byDevice` | `object[] \| null` | No | — |
+| `byFeature` | `object[] \| null` | No | — |
+| `extensionNameForOutboundCalls` | `boolean \| null` | No | If `true`, then user first name and last name will be used as caller ID when making outbound calls from extension |
+| `extensionNumberForInternalCalls` | `boolean \| null` | No | If `true`, then extension number will be used as caller ID when making internal calls |
+
+<AccordionGroup>
+<Accordion title="byDevice full type">
+
+```text
+{
+  device?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null
+  } | null,
+  callerId?: {
+    type?: string | null,
+    phoneInfo?: {
+      id?: string | null,
+      uri?: string | null,
+      phoneNumber?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="byFeature full type">
+
+```text
+{
+  feature?: string | null,
+  callerId?: {
+    type?: string | null,
+    phoneInfo?: {
+      id?: string | null,
+      uri?: string | null,
+      phoneNumber?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConferencing
+
+`extensions.getConferencing`
+
+Get User Conferencing Settings. Returns information on Free Conference Calling (FCC) feature for a given extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.extensions.getConferencing({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `countryId` | `string` | No | Internal identifier of a country. If not specified, the response is returned for the brand country |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of a conferencing |
+| `allowJoinBeforeHost` | `boolean \| null` | No | Determines if host user allows conference participants to join before the host |
+| `hostCode` | `string \| null` | No | Access code for a host user |
+| `mode` | `string \| null` | No | Internal parameter specifying a conferencing engine |
+| `participantCode` | `string \| null` | No | Access code for any participant |
+| `phoneNumber` | `string \| null` | No | Primary conference phone number for user's home country returned in [E.164](https://www.itu.int/rec/T-REC-E.164-201011-I) format |
+| `supportUri` | `string \| null` | No | Link to a branded support page |
+| `tapToJoinUri` | `string \| null` | No | Short URL leading to the service web page Tap to Join for audio conference bridge |
+| `phoneNumbers` | `object[] \| null` | No | List of multiple dial-in phone numbers to connect to audio conference service, relevant for the user's brand. Each number is given with the country and location information, in order to let the user choose less expensive way to connect to a conference. The first number in the list is a primary conference number, that is default and domestic |
+
+<AccordionGroup>
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  country?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    isoCode?: string | null,
+    callingCode?: string | null
+  } | null,
+  default?: boolean | null,
+  hasGreeting?: boolean | null,
+  location?: string | null,
+  phoneNumber?: string | null,
+  premium?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNotificationSettings
+
+`extensions.getNotificationSettings`
+
+Get Notification Settings. Returns notification settings for the current extension. Knowledge Article: User Settings - Set Up Message Notifications. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.extensions.getNotificationSettings({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of notifications settings resource |
+| `emailRecipients` | `object[] \| null` | No | List of extensions specified as email notification recipients. Returned only for call queues where queue managers are assigned as user extensions. |
+| `emailAddresses` | `string[] \| null` | No | List of notification recipient email addresses |
+| `includeManagers` | `boolean \| null` | No | Specifies if managers' emails are included in the list of emails to which notifications are sent |
+| `smsEmailAddresses` | `string[] \| null` | No | List of notification recipient email addresses |
+| `advancedMode` | `boolean \| null` | No | Specifies notifications settings mode. If `true` then advanced mode is on, it allows using different emails and/or phone numbers for each notification type. If `false` then basic mode is on. Advanced mode settings are returned in both modes, if specified once, but if basic mode is switched on, they are not applied |
+| `voicemails` | `object \| null` | No | — |
+| `inboundFaxes` | `object \| null` | No | — |
+| `outboundFaxes` | `object \| null` | No | — |
+| `inboundTexts` | `object \| null` | No | — |
+| `missedCalls` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emailRecipients full type">
+
+```text
+{
+  extensionId?: string | null,
+  fullName?: string | null,
+  extensionNumber?: string | null,
+  status?: string | null,
+  emailAddresses?: string[] | null,
+  permission?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="voicemails full type">
+
+```text
+{
+  notifyByEmail?: boolean | null,
+  notifyBySms?: boolean | null,
+  advancedEmailAddresses?: string[] | null,
+  advancedSmsEmailAddresses?: string[] | null,
+  includeAttachment?: boolean | null,
+  includeTranscription?: boolean | null,
+  markAsRead?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inboundFaxes full type">
+
+```text
+{
+  notifyByEmail?: boolean | null,
+  notifyBySms?: boolean | null,
+  advancedEmailAddresses?: string[] | null,
+  advancedSmsEmailAddresses?: string[] | null,
+  includeAttachment?: boolean | null,
+  markAsRead?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="outboundFaxes full type">
+
+```text
+{
+  notifyByEmail?: boolean | null,
+  notifyBySms?: boolean | null,
+  advancedEmailAddresses?: string[] | null,
+  advancedSmsEmailAddresses?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inboundTexts full type">
+
+```text
+{
+  notifyByEmail?: boolean | null,
+  notifyBySms?: boolean | null,
+  advancedEmailAddresses?: string[] | null,
+  advancedSmsEmailAddresses?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="missedCalls full type">
+
+```text
+{
+  notifyByEmail?: boolean | null,
+  notifyBySms?: boolean | null,
+  advancedEmailAddresses?: string[] | null,
+  advancedSmsEmailAddresses?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUpdateTask
+
+`extensions.getUpdateTask`
+
+Get Extension Update Task Status. Returns a status of a task to update multiple extensions. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.extensions.getUpdateTask({ accountId: '~', taskId: '1474118103' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `taskId` | `string` | Yes | Internal identifier of a task |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a task resource |
+| `id` | `string \| null` | No | Internal identifier of a task |
+| `status` | `string \| null` | No | Task status |
+| `creationTime` | `string \| null` | No | Task creation date/time |
+| `lastModifiedTime` | `string \| null` | No | Task latest update date/time |
+| `result` | `object \| null` | No | Result record on multiple extension update task |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  affectedItems?: {
+    extensionId?: string | null,
+    status?: string | null,
+    errors?: {
+      errorCode?: string | null,
+      message?: string | null,
+      parameterName?: string | null,
+      parameterValue?: string | null
+    }[] | null
+  }[] | null,
+  errors?: {
+    errorCode?: string | null,
+    message?: string | null,
+    parameterName?: string | null,
+    parameterValue?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVideoConfiguration
+
+`extensions.getVideoConfiguration`
+
+Get User Video Configuration. Returns information about video configuration settings of the current user. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.extensions.getVideoConfiguration({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string \| null` | No | Video provider of the user |
+| `userLicenseType` | `string \| null` | No | Specifies if the user is 'paid' (has meeting license) or 'free' (w/o meeting license) |
+
+
+
+---
+
+## list
+
+`extensions.list`
+
+List Extensions. Returns the list of extensions created for a particular account. All types of extensions are included in this list. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.extensions.list({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionNumber` | `string` | No | Extension short number to filter records |
+| `email` | `string` | No | Extension email address. Multiple values are accepted |
+| `page` | `number` | No | Indicates a page number to retrieve. Only positive number values are allowed |
+| `perPage` | `number` | No | Indicates a page size (number of items) |
+| `status` | `(Enabled \| Disabled \| NotActivated \| Unassigned)[]` | No | Extension current state. Multiple values are supported. If 'Unassigned' is specified, then extensions without `extensionNumber` attribute are returned. If not specified, then all extensions are returned |
+| `type` | `(User \| FaxUser \| FlexibleUser \| VirtualUser \| DigitalUser \| Department \| Announcement \| Voicemail \| SharedLinesGroup \| PagingOnly \| IvrMenu \| ApplicationExtension \| ParkLocation \| Limited \| Bot \| ProxyAdmin \| DelegatedLinesGroup \| Site)[]` | No | Extension type. Multiple values are supported. Please note that legacy 'Department' extension type corresponds to 'Call Queue' extensions in modern RingCentral product terminology |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to an extension list resource |
+| `records` | `object[] \| null` | No | List of extensions with extension information |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  uri?: string | null,
+  contact?: {
+    firstName?: string | null,
+    lastName?: string | null,
+    name?: string | null,
+    company?: string | null,
+    jobTitle?: string | null,
+    email?: string | null,
+    businessPhone?: string | null,
+    mobilePhone?: string | null,
+    businessAddress?: {
+      country?: string | null,
+      state?: string | null,
+      city?: string | null,
+      street?: string | null,
+      zip?: string | null
+    } | null,
+    emailAsLoginName?: boolean | null,
+    pronouncedName?: {
+      type?: string | null,
+      text?: string | null,
+      prompt?: {
+        id?: string | null,
+        contentUri?: string | null,
+        contentType?: string | null
+      } | null
+    } | null,
+    department?: string | null
+  } | null,
+  extensionNumber?: string | null,
+  name?: string | null,
+  permissions?: {
+    admin?: {
+      enabled?: boolean | null
+    } | null,
+    internationalCalling?: {
+      enabled?: boolean | null
+    } | null
+  } | null,
+  profileImage?: {
+    uri?: string | null,
+    etag?: string | null,
+    lastModified?: string | null,
+    contentType?: string | null,
+    scales?: {
+      uri?: string | null
+    }[] | null
+  } | null,
+  status?: string | null,
+  type?: string | null,
+  subType?: string | null,
+  callQueueInfo?: {
+    slaGoal?: number | null,
+    slaThresholdSeconds?: number | null,
+    includeAbandonedCalls?: boolean | null,
+    abandonedThresholdSeconds?: number | null
+  } | null,
+  hidden?: boolean | null,
+  site?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    code?: string | null
+  } | null,
+  assignedCountry?: {
+    id?: string | null,
+    uri?: string | null,
+    isoCode?: string | null,
+    name?: string | null
+  } | null,
+  costCenter?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFeatures
+
+`extensions.listFeatures`
+
+Get User Features. Returns a list of supported features and the information on their availability for the current extension. Particular feature(s) can be checked by providing `featureId` query parameter. Multiple values are supported in the format: `?featureId=Feature1&featureId=Feature2`. To get only available features in order to decrease response size, `availableOnly=true` query param can be specified. If a feature is available for the current user, `"available": true` is returned in response for the record with the corresponding feature ID. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.extensions.listFeatures({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `availableOnly` | `boolean` | No | Allows to filter features by availability for an extension |
+| `featureId` | `string[]` | No | Internal identifier(s) of the feature(s) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  available?: boolean | null,
+  params?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  reason?: {
+    code?: string | null,
+    message?: string | null,
+    permission?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGrants
+
+`extensions.listGrants`
+
+List Extension Grants. Returns the list of extensions with information on grants given to the current extension regarding them. Currently the list of grants include: picking up a call, monitoring, calling or receiving a call on behalf of somebody, call delegation and calling paging groups. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.extensions.listGrants({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `extensionType` | `User \| FaxUser \| VirtualUser \| DigitalUser \| Department \| Announcement \| Voicemail \| SharedLinesGroup \| PagingOnly \| IvrMenu \| ApplicationExtension \| ParkLocation \| Limited \| Bot \| Room \| DelegatedLinesGroup` | No | Type of extension to be returned. Multiple values are supported. Please note that legacy 'Department' extension type corresponds to 'Call Queue' extensions in modern RingCentral product terminology |
+| `page` | `number` | No | Indicates a page number to retrieve. Only positive number values are allowed |
+| `perPage` | `number` | No | Indicates a page size (number of items) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to the list of extension grants |
+| `records` | `object[] \| null` | No | List of extension grants with details |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  uri?: string | null,
+  extension?: {
+    id?: string | null,
+    uri?: string | null,
+    extensionNumber?: string | null,
+    name?: string | null,
+    type?: string | null
+  } | null,
+  callPickup?: boolean | null,
+  callMonitoring?: boolean | null,
+  callOnBehalfOf?: boolean | null,
+  callDelegation?: boolean | null,
+  groupPaging?: boolean | null,
+  callQueueSetup?: boolean | null,
+  callQueueMembersSetup?: boolean | null,
+  callQueueMessages?: boolean | null,
+  callQueueFacSetup?: boolean | null,
+  sharedVoicemails?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPhoneNumbers
+
+`extensions.listPhoneNumbers`
+
+Get Extension Phone Number List. Returns the list of phone numbers that are used by a particular extension, can be filtered by the phone number type. The returned list contains all numbers which are directly mapped to the given extension. Plus the features and company-level numbers that may be used when performing different operations on behalf of this extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.extensions.listPhoneNumbers({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `status` | `Normal \| Pending \| PortedIn \| Temporary` | No | Status of a phone number |
+| `usageType` | `(MainCompanyNumber \| AdditionalCompanyNumber \| CompanyNumber \| DirectNumber \| CompanyFaxNumber \| ForwardedNumber \| ForwardedCompanyNumber \| BusinessMobileNumber \| PartnerBusinessMobileNumber \| IntegrationNumber)[]` | No | Usage type of phone number |
+| `page` | `number` | No | Indicates a page number to retrieve. Only positive number values are allowed. Default value is '1' |
+| `perPage` | `number` | No | Indicates a page size (number of items). If not specified, the value is '100' by default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to the user phone number list resource |
+| `records` | `object[] \| null` | No | List of phone numbers |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  uri?: string | null,
+  id?: number | null,
+  country?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null
+  } | null,
+  contactCenterProvider?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  extension?: {
+    id?: number | null,
+    uri?: string | null,
+    extensionNumber?: string | null,
+    partnerId?: string | null,
+    type?: string | null,
+    contactCenterProvider?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    name?: string | null
+  } | null,
+  label?: string | null,
+  location?: string | null,
+  paymentType?: string | null,
+  phoneNumber?: string | null,
+  primary?: boolean | null,
+  status?: string | null,
+  type?: string | null,
+  subType?: string | null,
+  usageType?: string | null,
+  features?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## provisionUsers
+
+`extensions.provisionUsers`
+
+Create Multiple User Extensions. Creates multiple user extensions with BYOD (customer provided) devices. If "extensionNumber" is not specified, the next available extension number will be assigned. It creates users (licensed, billed) and, with `sendWelcomeEmail`, emails them. App permission: EditAccounts. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.extensions.provisionUsers({
+	accountId: '~',
+	records: [{
+		status: 'Enabled',
+		contact: { firstName: 'Maria', lastName: 'Lopez', email: 'maria.lopez@acme.com' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  extensionNumber?: string,
+  status: Enabled,
+  contact: {
+    firstName?: string,
+    lastName?: string,
+    email?: string,
+    mobileNumber?: string,
+    emailAsLoginName?: boolean
+  },
+  costCenter?: {
+    id: string
+  },
+  roles?: {
+    id: string
+  }[],
+  devices?: {
+    deviceInfo: {
+      type: OtherPhone | WebRTC,
+      emergency: {
+        address: {
+          street: string,
+          street2?: string,
+          city: string,
+          state?: string,
+          zip: string,
+          country: string
+        }
+      } | {
+        location: {
+          id: string
+        }
+      },
+      phoneInfo: {
+        tollType: Toll | TollFree
+      } | {
+        preferredAreaCode: string
+      } | {
+        phoneNumber: string,
+        reservationId?: string
+      } | {
+        phoneNumberId: string
+      }
+    }
+  }[],
+  sendWelcomeEmail?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    successful?: boolean | null,
+    extension?: {
+      id?: string | null,
+      devices?: {
+        id?: string | null,
+        phoneNumber?: string | null
+      }[] | null
+    } | null
+  } | {
+    successful?: boolean | null,
+    errors?: {
+      errorCode?: string | null,
+      message?: string | null,
+      parameterName?: string | null,
+      parameterValue?: string | null
+    }[] | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`extensions.update`
+
+Update Extension. Updates the user settings. `status`, `password`, `ivrPin` and `transition.sendWelcomeEmail` change access and send email. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.extensions.update({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `status` | `Disabled \| Enabled \| NotActivated \| Frozen` | No | — |
+| `statusInfo` | `object` | No | Status information (reason, comment). Returned for 'Disabled' status only |
+| `extensionNumber` | `string` | No | Extension number available |
+| `contact` | `object` | No | — |
+| `regionalSettings` | `object` | No | — |
+| `setupWizardState` | `NotStarted \| Incomplete \| Completed` | No | Initial configuration wizard state |
+| `partnerId` | `string` | No | Additional extension identifier, created by partner application and applied on client side |
+| `ivrPin` | `string` | No | IVR PIN |
+| `password` | `string` | No | Password for extension |
+| `callQueueInfo` | `object` | No | For Call Queue extension type only. Please note that legacy 'Department' extension type corresponds to 'Call Queue' extensions in modern RingCentral product terminology |
+| `transition` | `object` | No | For NotActivated extensions only. Welcome email settings |
+| `customFields` | `object[]` | No | — |
+| `site` | `object` | No | — |
+| `type` | `User \| FaxUser \| FlexibleUser \| VirtualUser \| DigitalUser \| Department \| Announcement \| Voicemail \| SharedLinesGroup \| PagingOnly \| IvrMenu \| ApplicationExtension \| ParkLocation \| DelegatedLinesGroup \| GroupCallPickup` | No | Extension type. Please note that legacy 'Department' extension type corresponds to 'Call Queue' extensions in modern RingCentral product terminology |
+| `subType` | `VideoPro \| VideoProPlus \| DigitalSignageOnlyRooms \| Unknown \| Emergency` | No | Extension subtype, if applicable. For any unsupported subtypes the 'Unknown' value will be returned |
+| `references` | `object[]` | No | List of non-RC internal identifiers assigned to an extension |
+
+<AccordionGroup>
+<Accordion title="statusInfo full type">
+
+```text
+{
+  comment?: string,
+  reason?: SuspendedVoluntarily | SuspendedInvoluntarily | CancelledVoluntarily | CancelledInvoluntarily,
+  till?: string
+}
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  firstName?: string,
+  lastName?: string,
+  company?: string,
+  jobTitle?: string,
+  email?: string,
+  businessPhone?: string,
+  mobilePhone?: string,
+  businessAddress?: {
+    country?: string,
+    state?: string,
+    city?: string,
+    street?: string,
+    zip?: string
+  },
+  emailAsLoginName?: boolean,
+  pronouncedName?: {
+    type?: Default | TextToSpeech | Recorded,
+    text?: string,
+    prompt?: {
+      id?: string,
+      contentUri?: string,
+      contentType?: audio/mpeg | audio/wav
+    }
+  },
+  department?: string
+}
+```
+</Accordion>
+
+<Accordion title="regionalSettings full type">
+
+```text
+{
+  homeCountry?: {
+    id?: string
+  },
+  timezone?: {
+    id?: string
+  },
+  language?: {
+    id?: string
+  },
+  greetingLanguage?: {
+    id?: string
+  },
+  formattingLocale?: {
+    id?: string
+  },
+  currency?: {
+    id?: string
+  },
+  timeFormat?: 12h | 24h
+}
+```
+</Accordion>
+
+<Accordion title="callQueueInfo full type">
+
+```text
+{
+  slaGoal?: number,
+  slaThresholdSeconds?: number,
+  includeAbandonedCalls?: boolean,
+  abandonedThresholdSeconds?: number
+}
+```
+</Accordion>
+
+<Accordion title="transition full type">
+
+```text
+{
+  sendWelcomeEmailsToUsers?: boolean,
+  sendWelcomeEmail?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string,
+  value?: string,
+  displayName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="site full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```text
+{
+  ref?: string,
+  type?: PartnerId | CustomerDirectoryId,
+  refAccId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Internal identifier of an extension |
+| `uri` | `string \| null` | No | Canonical URI of an extension |
+| `account` | `object \| null` | No | Account information |
+| `contact` | `object \| null` | No | Detailed contact information |
+| `costCenter` | `object \| null` | No | Cost center information. Applicable if Cost Center feature is enabled. The default is `root` cost center value |
+| `customFields` | `object[] \| null` | No | — |
+| `departments` | `object[] \| null` | No | Information on department extension(s), to which the requested extension belongs. Returned only for user extensions, members of department, requested by single extensionId. Please note that legacy 'Department' extension type corresponds to 'Call Queue' extensions in modern RingCentral product terminology |
+| `extensionNumber` | `string \| null` | No | Extension short number |
+| `extensionNumbers` | `string[] \| null` | No | — |
+| `name` | `string \| null` | No | Extension name. For user extension types the value is a combination of the specified first name and last name |
+| `partnerId` | `string \| null` | No | For Partner Applications Internal identifier of an extension created by partner. The RingCentral supports mapping of accounts and stores the corresponding account ID/extension ID for each partner ID of a client application. In request URIs partner IDs are accepted instead of regular RingCentral native IDs as path parameters using `pid=XXX` clause. Though in response URIs contain the corresponding account IDs and extension IDs. In all request and response bodies these values are reflected via partnerId attributes of account and extension |
+| `permissions` | `object \| null` | No | Extension permissions, corresponding to the Service Web permissions 'Admin' and 'InternationalCalling' |
+| `profileImage` | `object \| null` | No | Information on profile image |
+| `references` | `object[] \| null` | No | List of non-RC internal identifiers assigned to an extension |
+| `roles` | `object[] \| null` | No | — |
+| `regionalSettings` | `object \| null` | No | Regional data (timezone, home country, language) of an extension/account. The default is Company (Auto-Receptionist) settings |
+| `serviceFeatures` | `object[] \| null` | No | Extension service features is returned in response only when the logged-in user requests their own extension info, see also Extension Service Features |
+| `setupWizardState` | `string \| null` | No | Initial configuration wizard state |
+| `status` | `string \| null` | No | Extension current state. If 'Unassigned' is specified, then extensions without `extensionNumber` are returned. If not specified, then all extensions are returned |
+| `statusInfo` | `object \| null` | No | Status information (reason, comment). Returned for 'Disabled' status only |
+| `type` | `string \| null` | No | Extension type. Please note that legacy 'Department' extension type corresponds to 'Call Queue' extensions in modern RingCentral product terminology |
+| `subType` | `string \| null` | No | Extension subtype, if applicable. For any unsupported subtypes the `Unknown` value will be returned |
+| `callQueueInfo` | `object \| null` | No | For Call Queue extension type only. Please note that legacy 'Department' extension type corresponds to 'Call Queue' extensions in modern RingCentral product terminology |
+| `hidden` | `boolean \| null` | No | Hides extension from showing in company directory. Supported for extensions of User type only |
+| `site` | `object \| null` | No | Site data. If multi-site feature is turned on for an account, then ID of a site must be specified. In order to assign a wireless point to the main site (company) the site ID should be set to `main-site` |
+| `assignedCountry` | `object \| null` | No | Information on a country assigned to an extension user. Returned for the User extension type only |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null,
+  name?: string | null,
+  company?: string | null,
+  jobTitle?: string | null,
+  email?: string | null,
+  businessPhone?: string | null,
+  mobilePhone?: string | null,
+  businessAddress?: {
+    country?: string | null,
+    state?: string | null,
+    city?: string | null,
+    street?: string | null,
+    zip?: string | null
+  } | null,
+  emailAsLoginName?: boolean | null,
+  pronouncedName?: {
+    type?: string | null,
+    text?: string | null,
+    prompt?: {
+      id?: string | null,
+      contentUri?: string | null,
+      contentType?: string | null
+    } | null
+  } | null,
+  department?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="costCenter full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | null,
+  value?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="departments full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  extensionNumber?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  admin?: {
+    enabled?: boolean | null
+  } | null,
+  internationalCalling?: {
+    enabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="profileImage full type">
+
+```text
+{
+  uri?: string | null,
+  etag?: string | null,
+  lastModified?: string | null,
+  contentType?: string | null,
+  scales?: {
+    uri?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```text
+{
+  ref?: string | null,
+  type?: string | null,
+  refAccId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  autoAssigned?: boolean | null,
+  displayName?: string | null,
+  siteCompatible?: boolean | null,
+  siteRestricted?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="regionalSettings full type">
+
+```text
+{
+  homeCountry?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    isoCode?: string | null,
+    callingCode?: string | null
+  } | null,
+  timezone?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    description?: string | null,
+    bias?: string | null
+  } | null,
+  language?: {
+    id?: string | null,
+    localeCode?: string | null,
+    name?: string | null
+  } | null,
+  greetingLanguage?: {
+    id?: string | null,
+    localeCode?: string | null,
+    name?: string | null
+  } | null,
+  formattingLocale?: {
+    id?: string | null,
+    localeCode?: string | null,
+    name?: string | null
+  } | null,
+  timeFormat?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="serviceFeatures full type">
+
+```text
+{
+  enabled?: boolean | null,
+  featureName?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statusInfo full type">
+
+```text
+{
+  comment?: string | null,
+  reason?: string | null,
+  till?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="callQueueInfo full type">
+
+```text
+{
+  slaGoal?: number | null,
+  slaThresholdSeconds?: number | null,
+  includeAbandonedCalls?: boolean | null,
+  abandonedThresholdSeconds?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="site full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignedCountry full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  isoCode?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBusinessHours
+
+`extensions.updateBusinessHours`
+
+Update User Business Hours. Updates the user business hours schedule. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.extensions.updateBusinessHours({
+	accountId: '~',
+	extensionId: '~',
+	schedule: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `schedule` | `object` | Yes | Schedule when an answering rule is applied |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  weeklyRanges?: {
+    monday?: {
+      from?: string,
+      to?: string
+    }[],
+    tuesday?: {
+      from?: string,
+      to?: string
+    }[],
+    wednesday?: {
+      from?: string,
+      to?: string
+    }[],
+    thursday?: {
+      from?: string,
+      to?: string
+    }[],
+    friday?: {
+      from?: string,
+      to?: string
+    }[],
+    saturday?: {
+      from?: string,
+      to?: string
+    }[],
+    sunday?: {
+      from?: string,
+      to?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of a business-hours resource |
+| `schedule` | `object \| null` | No | Schedule when an answering rule is applied |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  weeklyRanges?: {
+    monday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    tuesday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    wednesday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    thursday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    friday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    saturday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null,
+    sunday?: {
+      from?: string | null,
+      to?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCallerId
+
+`extensions.updateCallerId`
+
+Update Extension Caller ID. Updates outbound caller ID information of an extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.extensions.updateCallerId({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `uri` | `string` | No | Canonical URL of a caller ID resource |
+| `byDevice` | `object[]` | No | — |
+| `byFeature` | `object[]` | No | — |
+| `extensionNameForOutboundCalls` | `boolean` | No | If `true`, then the user first name and last name will be used as caller ID when making outbound calls from extension |
+| `extensionNumberForInternalCalls` | `boolean` | No | If `true`, then extension number will be used as caller ID when making internal calls |
+
+<AccordionGroup>
+<Accordion title="byDevice full type">
+
+```text
+{
+  device?: {
+    id?: string
+  },
+  callerId?: {
+    type?: string,
+    phoneInfo?: {
+      id?: string
+    }
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="byFeature full type">
+
+```text
+{
+  feature?: RingOut | RingMe | CallFlip | FaxNumber | AdditionalSoftphone | Alternate | CommonPhone | MobileApp | Delegated,
+  callerId?: {
+    type?: string,
+    phoneInfo?: {
+      id?: string
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URL of a caller ID resource |
+| `byDevice` | `object[] \| null` | No | — |
+| `byFeature` | `object[] \| null` | No | — |
+| `extensionNameForOutboundCalls` | `boolean \| null` | No | If `true`, then user first name and last name will be used as caller ID when making outbound calls from extension |
+| `extensionNumberForInternalCalls` | `boolean \| null` | No | If `true`, then extension number will be used as caller ID when making internal calls |
+
+<AccordionGroup>
+<Accordion title="byDevice full type">
+
+```text
+{
+  device?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null
+  } | null,
+  callerId?: {
+    type?: string | null,
+    phoneInfo?: {
+      id?: string | null,
+      uri?: string | null,
+      phoneNumber?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="byFeature full type">
+
+```text
+{
+  feature?: string | null,
+  callerId?: {
+    type?: string | null,
+    phoneInfo?: {
+      id?: string | null,
+      uri?: string | null,
+      phoneNumber?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateConferencing
+
+`extensions.updateConferencing`
+
+Update User Conferencing Settings. Updates the default conferencing number for the current extension. The number can be selected from conferencing numbers of the current extension. Updates the setting, allowing participants join the conference before host. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.extensions.updateConferencing({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `phoneNumbers` | `object[]` | No | Multiple dial-in phone numbers to connect to audio conference service, relevant for user's brand. Each number is given with the country and location information, in order to let the user choose the less expensive way to connect to a conference. The first number in the list is the primary conference number, that is default and domestic |
+| `allowJoinBeforeHost` | `boolean` | No | Determines if host user allows conference participants to join before the host |
+
+<AccordionGroup>
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  phoneNumber?: string,
+  default?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of a conferencing |
+| `allowJoinBeforeHost` | `boolean \| null` | No | Determines if host user allows conference participants to join before the host |
+| `hostCode` | `string \| null` | No | Access code for a host user |
+| `mode` | `string \| null` | No | Internal parameter specifying a conferencing engine |
+| `participantCode` | `string \| null` | No | Access code for any participant |
+| `phoneNumber` | `string \| null` | No | Primary conference phone number for user's home country returned in [E.164](https://www.itu.int/rec/T-REC-E.164-201011-I) format |
+| `supportUri` | `string \| null` | No | Link to a branded support page |
+| `tapToJoinUri` | `string \| null` | No | Short URL leading to the service web page Tap to Join for audio conference bridge |
+| `phoneNumbers` | `object[] \| null` | No | List of multiple dial-in phone numbers to connect to audio conference service, relevant for the user's brand. Each number is given with the country and location information, in order to let the user choose less expensive way to connect to a conference. The first number in the list is a primary conference number, that is default and domestic |
+
+<AccordionGroup>
+<Accordion title="phoneNumbers full type">
+
+```text
+{
+  country?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    isoCode?: string | null,
+    callingCode?: string | null
+  } | null,
+  default?: boolean | null,
+  hasGreeting?: boolean | null,
+  location?: string | null,
+  phoneNumber?: string | null,
+  premium?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`extensions.updateMany`
+
+Update Multiple Extensions. Updates multiple extensions at once. Maximum 500 extensions can be updated per request. It changes status, credentials and contact data of many users at once. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.extensions.updateMany({
+	accountId: '~',
+	records: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string,
+  status?: Disabled | Enabled | NotActivated | Frozen,
+  statusInfo?: {
+    comment?: string,
+    reason?: SuspendedVoluntarily | SuspendedInvoluntarily | CancelledVoluntarily | CancelledInvoluntarily,
+    till?: string
+  },
+  reason?: string,
+  comment?: string,
+  extensionNumber?: string,
+  contact?: {
+    firstName?: string,
+    lastName?: string,
+    company?: string,
+    jobTitle?: string,
+    email?: string,
+    businessPhone?: string,
+    mobilePhone?: string,
+    businessAddress?: {
+      country?: string,
+      state?: string,
+      city?: string,
+      street?: string,
+      zip?: string
+    },
+    emailAsLoginName?: boolean,
+    pronouncedName?: {
+      type?: Default | TextToSpeech | Recorded,
+      text?: string,
+      prompt?: {
+        id?: string,
+        contentUri?: string,
+        contentType?: audio/mpeg | audio/wav
+      }
+    },
+    department?: string
+  },
+  regionalSettings?: {
+    homeCountry?: {
+      id?: string
+    },
+    timezone?: {
+      id?: string
+    },
+    language?: {
+      id?: string
+    },
+    greetingLanguage?: {
+      id?: string
+    },
+    formattingLocale?: {
+      id?: string
+    },
+    currency?: {
+      id?: string
+    },
+    timeFormat?: 12h | 24h
+  },
+  setupWizardState?: NotStarted | Incomplete | Completed,
+  partnerId?: string,
+  ivrPin?: string,
+  password?: string,
+  callQueueInfo?: {
+    slaGoal?: number,
+    slaThresholdSeconds?: number,
+    includeAbandonedCalls?: boolean,
+    abandonedThresholdSeconds?: number
+  },
+  transition?: {
+    sendWelcomeEmailsToUsers?: boolean,
+    sendWelcomeEmail?: boolean
+  },
+  costCenter?: {
+    id?: string,
+    name?: string
+  },
+  customFields?: {
+    id?: string,
+    value?: string,
+    displayName?: string
+  }[],
+  hidden?: boolean,
+  site?: {
+    id?: string,
+    uri?: string,
+    name?: string,
+    code?: string
+  },
+  type?: User | FaxUser | VirtualUser | DigitalUser | Department | Announcement | Voicemail | SharedLinesGroup | PagingOnly | IvrMenu | ApplicationExtension | ParkLocation | DelegatedLinesGroup,
+  references?: {
+    ref?: string,
+    type?: PartnerId | CustomerDirectoryId,
+    refAccId?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a task resource |
+| `id` | `string \| null` | No | Internal identifier of a task |
+| `status` | `string \| null` | No | Task status |
+| `creationTime` | `string \| null` | No | Task creation date/time |
+| `lastModifiedTime` | `string \| null` | No | Task latest update date/time |
+| `result` | `object \| null` | No | Result record on multiple extension update task |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  affectedItems?: {
+    extensionId?: string | null,
+    status?: string | null,
+    errors?: {
+      errorCode?: string | null,
+      message?: string | null,
+      parameterName?: string | null,
+      parameterValue?: string | null
+    }[] | null
+  }[] | null,
+  errors?: {
+    errorCode?: string | null,
+    message?: string | null,
+    parameterName?: string | null,
+    parameterValue?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNotificationSettings
+
+`extensions.updateNotificationSettings`
+
+Update Notification Settings. Updates notification settings for the current extension. Knowledge Article: User Settings - Set Up Message Notifications. It sets the email addresses and phones that get voicemails, faxes and texts. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.extensions.updateNotificationSettings({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `emailAddresses` | `string[]` | No | List of notification recipient email addresses. Should not be empty if 'includeManagers' parameter is set to false |
+| `smsEmailAddresses` | `string[]` | No | List of notification recipient email addresses |
+| `advancedMode` | `boolean` | No | Specifies notifications settings mode. If `true` then advanced mode is on, it allows using different emails and/or phone numbers for each notification type. If `false` then basic mode is on. Advanced mode settings are returned in both modes, if specified once, but if basic mode is switched on, they are not applied |
+| `voicemails` | `object` | No | — |
+| `inboundFaxes` | `object` | No | — |
+| `outboundFaxes` | `object` | No | — |
+| `inboundTexts` | `object` | No | — |
+| `missedCalls` | `object` | No | — |
+| `includeManagers` | `boolean` | No | Specifies if managers' emails are included in the list of emails to which notifications are sent. If not specified, then the value is `true` |
+
+<AccordionGroup>
+<Accordion title="voicemails full type">
+
+```text
+{
+  notifyByEmail?: boolean,
+  notifyBySms?: boolean,
+  advancedEmailAddresses?: string[],
+  advancedSmsEmailAddresses?: string[],
+  includeAttachment?: boolean,
+  includeTranscription?: boolean,
+  markAsRead?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="inboundFaxes full type">
+
+```text
+{
+  notifyByEmail?: boolean,
+  notifyBySms?: boolean,
+  advancedEmailAddresses?: string[],
+  advancedSmsEmailAddresses?: string[],
+  includeAttachment?: boolean,
+  markAsRead?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="outboundFaxes full type">
+
+```text
+{
+  notifyByEmail?: boolean,
+  notifyBySms?: boolean,
+  advancedEmailAddresses?: string[],
+  advancedSmsEmailAddresses?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="inboundTexts full type">
+
+```text
+{
+  notifyByEmail?: boolean,
+  notifyBySms?: boolean,
+  advancedEmailAddresses?: string[],
+  advancedSmsEmailAddresses?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="missedCalls full type">
+
+```text
+{
+  notifyByEmail?: boolean,
+  notifyBySms?: boolean,
+  advancedEmailAddresses?: string[],
+  advancedSmsEmailAddresses?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of notifications settings resource |
+| `emailRecipients` | `object[] \| null` | No | List of extensions specified as email notification recipients. Returned only for call queues where queue managers are assigned as user extensions. |
+| `emailAddresses` | `string[] \| null` | No | List of notification recipient email addresses |
+| `includeManagers` | `boolean \| null` | No | Specifies if managers' emails are included in the list of emails to which notifications are sent |
+| `smsEmailAddresses` | `string[] \| null` | No | List of notification recipient email addresses |
+| `advancedMode` | `boolean \| null` | No | Specifies notifications settings mode. If `true` then advanced mode is on, it allows using different emails and/or phone numbers for each notification type. If `false` then basic mode is on. Advanced mode settings are returned in both modes, if specified once, but if basic mode is switched on, they are not applied |
+| `voicemails` | `object \| null` | No | — |
+| `inboundFaxes` | `object \| null` | No | — |
+| `outboundFaxes` | `object \| null` | No | — |
+| `inboundTexts` | `object \| null` | No | — |
+| `missedCalls` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emailRecipients full type">
+
+```text
+{
+  extensionId?: string | null,
+  fullName?: string | null,
+  extensionNumber?: string | null,
+  status?: string | null,
+  emailAddresses?: string[] | null,
+  permission?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="voicemails full type">
+
+```text
+{
+  notifyByEmail?: boolean | null,
+  notifyBySms?: boolean | null,
+  advancedEmailAddresses?: string[] | null,
+  advancedSmsEmailAddresses?: string[] | null,
+  includeAttachment?: boolean | null,
+  includeTranscription?: boolean | null,
+  markAsRead?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inboundFaxes full type">
+
+```text
+{
+  notifyByEmail?: boolean | null,
+  notifyBySms?: boolean | null,
+  advancedEmailAddresses?: string[] | null,
+  advancedSmsEmailAddresses?: string[] | null,
+  includeAttachment?: boolean | null,
+  markAsRead?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="outboundFaxes full type">
+
+```text
+{
+  notifyByEmail?: boolean | null,
+  notifyBySms?: boolean | null,
+  advancedEmailAddresses?: string[] | null,
+  advancedSmsEmailAddresses?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inboundTexts full type">
+
+```text
+{
+  notifyByEmail?: boolean | null,
+  notifyBySms?: boolean | null,
+  advancedEmailAddresses?: string[] | null,
+  advancedSmsEmailAddresses?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="missedCalls full type">
+
+```text
+{
+  notifyByEmail?: boolean | null,
+  notifyBySms?: boolean | null,
+  advancedEmailAddresses?: string[] | null,
+  advancedSmsEmailAddresses?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

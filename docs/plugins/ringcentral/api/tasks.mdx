@@ -1,0 +1,535 @@
+---
+title: "RingCentral API: Tasks"
+sidebarTitle: "Tasks"
+description: "RingCentral API reference for Tasks: 6 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## complete
+
+`tasks.complete`
+
+Complete Task. Completes a task in the specified chat. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.tasks.complete({ taskId: '1474118103' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Internal identifier of a task |
+| `status` | `Incomplete \| Complete` | No | Completeness status |
+| `assignees` | `object[]` | No | — |
+| `completenessPercentage` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`tasks.create`
+
+Create Task. Creates a task in the specified chat. The task is posted to the chat and its assignees are notified. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.tasks.create({
+	chatId: '1474117638',
+	assignees: [{}],
+	subject: 'Quarterly planning',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a chat |
+| `subject` | `string` | Yes | Task name/subject. Max allowed length is 250 characters |
+| `assignees` | `object[]` | Yes | — |
+| `completenessCondition` | `Simple \| AllAssignees \| Percentage` | No | — |
+| `startDate` | `string` | No | Task start date in UTC time zone. |
+| `dueDate` | `string` | No | Task due date/time in UTC time zone. |
+| `color` | `Black \| Red \| Orange \| Yellow \| Green \| Blue \| Purple \| Magenta` | No | — |
+| `section` | `string` | No | Task section to group / search by. Max allowed length is 100 characters. |
+| `description` | `string` | No | Task details. Max allowed length is 102400 characters (100kB). |
+| `recurrence` | `object` | No | Task information |
+| `attachments` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```text
+{
+  schedule?: None | Daily | Weekdays | Weekly | Monthly | Yearly,
+  endingCondition?: None | Count | Date,
+  endingAfter?: number,
+  endingOn?: string
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string,
+  type?: File | Note | Event | Card
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a task |
+| `creationTime` | `string \| null` | No | Task creation date/time in UTC time zone |
+| `lastModifiedTime` | `string \| null` | No | Task the last modified time in UTC time zone |
+| `type` | `string \| null` | No | Task type |
+| `creator` | `object \| null` | No | — |
+| `chatIds` | `string[] \| null` | No | Internal identifiers of the chats where the task is posted or shared |
+| `status` | `string \| null` | No | Task execution status |
+| `subject` | `string \| null` | No | Task name/subject |
+| `assignees` | `object[] \| null` | No | Task name/subject |
+| `completenessCondition` | `string \| null` | No | How the task completeness should be determined |
+| `completenessPercentage` | `number \| null` | No | Current completeness percentage of the task with the specified percentage completeness condition |
+| `startDate` | `string \| null` | No | Task start date |
+| `dueDate` | `string \| null` | No | Task due date/time |
+| `color` | `string \| null` | No | Font color of a post with the current task |
+| `section` | `string \| null` | No | Task section to group / search by |
+| `description` | `string \| null` | No | Task details |
+| `recurrence` | `object \| null` | No | Task information |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```text
+{
+  schedule?: string | null,
+  endingCondition?: string | null,
+  endingAfter?: number | null,
+  endingOn?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  contentUri?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Delete Task. Deletes the specified task. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ringcentral.api.tasks.delete({ taskId: '1474118103' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Internal identifier of a task |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Get Task. Returns information about the specified task(s) by ID(s). App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.tasks.get({ taskId: '1474118103' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Task identifier or comma separated list of task IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a task |
+| `creationTime` | `string \| null` | No | Task creation date/time in UTC time zone |
+| `lastModifiedTime` | `string \| null` | No | Task the last modified time in UTC time zone |
+| `type` | `string \| null` | No | Task type |
+| `creator` | `object \| null` | No | — |
+| `chatIds` | `string[] \| null` | No | Internal identifiers of the chats where the task is posted or shared |
+| `status` | `string \| null` | No | Task execution status |
+| `subject` | `string \| null` | No | Task name/subject |
+| `assignees` | `object[] \| null` | No | Task name/subject |
+| `completenessCondition` | `string \| null` | No | How the task completeness should be determined |
+| `completenessPercentage` | `number \| null` | No | Current completeness percentage of the task with the specified percentage completeness condition |
+| `startDate` | `string \| null` | No | Task start date |
+| `dueDate` | `string \| null` | No | Task due date/time |
+| `color` | `string \| null` | No | Font color of a post with the current task |
+| `section` | `string \| null` | No | Task section to group / search by |
+| `description` | `string \| null` | No | Task details |
+| `recurrence` | `object \| null` | No | Task information |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```text
+{
+  schedule?: string | null,
+  endingCondition?: string | null,
+  endingAfter?: number | null,
+  endingOn?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  contentUri?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+List Chat Tasks. Returns the list of tasks of the specified chat. App permission: TeamMessaging. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.tasks.list({ chatId: '1474117638' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chatId` | `string` | Yes | Internal identifier of a chat |
+| `creationTimeTo` | `string` | No | The end datetime for resulting records in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, e.g. 2019-03-10T18:23:45Z |
+| `creationTimeFrom` | `string` | No | The start datetime for resulting records in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, e.g. 2016-02-23T00:00:00 |
+| `creatorId` | `string[]` | No | Internal identifier of a task creator |
+| `status` | `(Pending \| InProgress \| Completed)[]` | No | Task execution status |
+| `assignmentStatus` | `Unassigned \| Assigned` | No | Task assignment status |
+| `assigneeId` | `string[]` | No | Internal identifier of a task assignee |
+| `assigneeStatus` | `Pending \| Completed` | No | Task execution status by assignee(-s) specified in assigneeId |
+| `pageToken` | `string` | No | Token of the current page. If token is omitted then the first page should be returned |
+| `recordCount` | `number` | No | Number of records to be returned per screen |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+| `navigation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  type?: string | null,
+  creator?: {
+    id?: string | null
+  } | null,
+  chatIds?: string[] | null,
+  status?: string | null,
+  subject?: string | null,
+  assignees?: {
+    id?: string | null,
+    status?: string | null
+  }[] | null,
+  completenessCondition?: string | null,
+  completenessPercentage?: number | null,
+  startDate?: string | null,
+  dueDate?: string | null,
+  color?: string | null,
+  section?: string | null,
+  description?: string | null,
+  recurrence?: {
+    schedule?: string | null,
+    endingCondition?: string | null,
+    endingAfter?: number | null,
+    endingOn?: string | null
+  } | null,
+  attachments?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    contentUri?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  prevPageToken?: string | null,
+  nextPageToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Update Task. Updates the specified task by ID. App permission: TeamMessaging. Rate limit group: Medium.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.tasks.update({ taskId: '1474118103' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Internal identifier of a task |
+| `subject` | `string` | No | Task name/subject. Max allowed length is 250 characters. |
+| `assignees` | `object[]` | No | — |
+| `completenessCondition` | `Simple \| AllAssignees \| Percentage` | No | — |
+| `startDate` | `string` | No | Task start date in UTC time zone |
+| `dueDate` | `string` | No | Task due date/time in UTC time zone |
+| `color` | `Black \| Red \| Orange \| Yellow \| Green \| Blue \| Purple \| Magenta` | No | — |
+| `section` | `string` | No | Task section to group / search by. Max allowed length is 100 characters. |
+| `description` | `string` | No | Task details. Max allowed length is 102400 characters (100kB) |
+| `recurrence` | `object` | No | Task information |
+| `attachments` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```text
+{
+  schedule?: None | Daily | Weekdays | Weekly | Monthly | Yearly,
+  endingCondition?: None | Count | Date,
+  endingAfter?: number,
+  endingOn?: string
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string,
+  type?: File | Note | Event | Card
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+| `navigation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  type?: string | null,
+  creator?: {
+    id?: string | null
+  } | null,
+  chatIds?: string[] | null,
+  status?: string | null,
+  subject?: string | null,
+  assignees?: {
+    id?: string | null,
+    status?: string | null
+  }[] | null,
+  completenessCondition?: string | null,
+  completenessPercentage?: number | null,
+  startDate?: string | null,
+  dueDate?: string | null,
+  color?: string | null,
+  section?: string | null,
+  description?: string | null,
+  recurrence?: {
+    schedule?: string | null,
+    endingCondition?: string | null,
+    endingAfter?: number | null,
+    endingOn?: string | null
+  } | null,
+  attachments?: {
+    id?: string | null,
+    type?: string | null,
+    name?: string | null,
+    contentUri?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  prevPageToken?: string | null,
+  nextPageToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,976 @@
+---
+title: "RingCentral API: Call Log"
+sidebarTitle: "Call Log"
+description: "RingCentral API reference for Call Log: 5 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteMany
+
+`callLog.deleteMany`
+
+Delete User Call Records. Deletes filtered call log records. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditCallLog. Rate limit group: Heavy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ringcentral.api.callLog.deleteMany({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `dateTo` | `string` | No | The time boundary to delete all older records in ISO 8601 format including timezone, for example *2016-03-10T18:07:52.534Z*. The default value is current time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`callLog.get`
+
+Get User Call Record(s). Returns call log records by ID. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadCallLog. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.callLog.get({ accountId: '~', extensionId: '~', callRecordId: 'Y3s-4FJbDWxaUA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `callRecordId` | `string` | Yes | Internal identifier of a call log record. Multiple values are supported |
+| `view` | `Simple \| Detailed` | No | Defines the level of details for returned call records |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `extension` | `object \| null` | No | Information about extension on whose behalf a call is initiated. For Secretary call log the Boss extension info is returned |
+| `telephonySessionId` | `string \| null` | No | Telephony identifier of a call session |
+| `sipUuidInfo` | `string \| null` | No | Call session identifier, required for Telephony REST API |
+| `transferTarget` | `object \| null` | No | — |
+| `transferee` | `object \| null` | No | — |
+| `partyId` | `string \| null` | No | Internal Identifier of Participant |
+| `transport` | `string \| null` | No | The type of call transport. 'PSTN' indicates that a call leg was initiated from the PSTN network provider; 'VoIP' - from an RC phone. |
+| `from` | `object \| null` | No | — |
+| `to` | `object \| null` | No | — |
+| `type` | `string \| null` | No | The type of call |
+| `direction` | `string \| null` | No | The direction of a call |
+| `message` | `object \| null` | No | Linked message (Fax/Voicemail) |
+| `delegate` | `object \| null` | No | Information on a delegate extension that actually implemented a call action. For Secretary call log the field is returned if the current extension implemented a call. For Boss call log the field contains information on a Secretary extension which actually implemented a call on behalf of the current extension |
+| `delegationType` | `string \| null` | No | Call delegation type |
+| `action` | `string \| null` | No | The internal action corresponding to the call operation |
+| `result` | `string \| null` | No | The result of the call operation |
+| `reason` | `string \| null` | No | The reason of the call result: * `Accepted` - The call was connected to and accepted by this number * `Connected` - The call was answered, but there was no response on how to handle the call (for example, a voice mail system answered the call and did not push "1" to accept) * `Line Busy` - The phone number you dialed was busy * `Not Answered` - The phone number you dialed was not answered * `No Answer` - You did not answer the call * `Hang Up` - The caller hung up before the call was answered * `Stopped` - This attempt was stopped because the call was answered by another phone * `Internal Error` - An internal error occurred when making the call. Please try again * `No Credit` - There was not enough Calling Credit on your account to make this call * `Restricted Number` - The number you dialed is restricted by RingCentral * `Wrong Number` - The number you dialed has either been disconnected or is not a valid phone number. Please check the number and try again * `International Disabled` - International calling is not enabled on your account. Contact customer service to activate International Calling * `International Restricted` - The country and/or area you attempted to call has been prohibited by your administrator * `Bad Number` - An error occurred when making the call. Please check the number before trying again * `Info 411 Restricted` - Calling to 411 Information Services is restricted * `Customer 611 Restricted` - 611 customer service is not supported. Please contact customer service at &lt;(888) 555-1212&gt; * `No Digital Line` - This DigitalLine was either not plugged in or did not have an internet connection * `Failed Try Again` - Call failed. Please try again * `Max Call Limit` - The number of simultaneous calls to your account has reached its limit * `Too Many Calls` - The number of simultaneous calls for per DigitalLine associated with Other Phone has reached its limit. Please contact customer service * `Calls Not Accepted` - Your account was not accepting calls at this time * `Number Not Allowed` - The number that was dialed to access your account is not allowed * `Number Blocked` - This number is in your Blocked Numbers list * `Number Disabled` - The phone number and/or area you attempted to call has been prohibited by your administrator * `Resource Error` - An error occurred when making the call. Please try again * `Call Loop` - A call loop occurred due to an incorrect call forwarding configuration. Please check that you are not forwarding calls back to your own account * `Fax Not Received` - An incoming fax could not be received because a proper connection with the sender's fax machine could not be established * `Fax Partially Sent` - The fax was only partially sent. Possible explanations include phone line quality to poor to maintain the connection or the call was dropped * `Fax Not Sent` - An attempt to send the fax was made, but could not connect with the receiving fax machine * `Fax Poor Line` - An attempt to send the fax was made, but the phone line quality was too poor to send the fax * `Fax Prepare Error` - An internal error occurred when preparing the fax. Please try again * `Fax Save Error` - An internal error occurred when saving the fax. Please try again * `Fax Send Error` - An error occurred when sending the fax. Please try again * `Emergency Address not defined` - The call was rejected due to no E911 address * `Carrier is not active` - The call was rejected due to carrier inactivity * `EDGE trunk misconfigured` - The call was rejected due to error in EDGE trunk configuration * `Internal Call Error` - An internal error occurred when making the call. Please try again * `Receive Error` - Fax receive error |
+| `reasonDescription` | `string \| null` | No | The detailed reason description of the call result |
+| `startTime` | `string \| null` | No | The call start datetime in ISO 8601 format including timezone, for example 2016-03-10T18:07:52.534Z |
+| `duration` | `number \| null` | No | Call duration in seconds |
+| `durationMs` | `number \| null` | No | Call duration in milliseconds |
+| `recording` | `object \| null` | No | Call recording data. Returned if the call was recorded |
+| `shortRecording` | `boolean \| null` | No | Indicates that the recording is too short and therefore wouldn't be returned. The flag is not returned if the value is false |
+| `billing` | `object \| null` | No | Billing information related to the call. Returned for 'Detailed' view only |
+| `internalType` | `string \| null` | No | The internal type of the call |
+| `id` | `string \| null` | No | Internal identifier of a call log record |
+| `uri` | `string \| null` | No | Canonical URI of a call log record |
+| `sessionId` | `string \| null` | No | Internal identifier of a call session |
+| `deleted` | `boolean \| null` | No | Indicates whether the record is deleted. Returned for deleted records, for ISync requests |
+| `legs` | `object[] \| null` | No | For 'Detailed' view only. Leg description |
+| `lastModifiedTime` | `string \| null` | No | For 'Detailed' view only. The datetime when the call log record was modified in (ISO 8601)[https://en.wikipedia.org/wiki/ISO_8601] format including timezone, for example *2016-03-10T18:07:52.534Z* |
+
+<AccordionGroup>
+<Accordion title="extension full type">
+
+```text
+{
+  id?: number | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transferTarget full type">
+
+```text
+{
+  telephonySessionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transferee full type">
+
+```text
+{
+  telephonySessionId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  extensionNumber?: string | null,
+  extensionId?: string | null,
+  name?: string | null,
+  location?: string | null,
+  device?: {
+    id?: string | null,
+    uri?: string | null
+  } | null,
+  dialerPhoneNumber?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  extensionNumber?: string | null,
+  extensionId?: string | null,
+  name?: string | null,
+  location?: string | null,
+  device?: {
+    id?: string | null,
+    uri?: string | null
+  } | null,
+  dialedPhoneNumber?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="delegate full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recording full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  type?: string | null,
+  contentUri?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  costIncluded?: number | null,
+  costPurchased?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="legs full type">
+
+```text
+{
+  extension?: {
+    id?: number | null,
+    uri?: string | null
+  } | null,
+  telephonySessionId?: string | null,
+  sipUuidInfo?: string | null,
+  transferTarget?: {
+    telephonySessionId?: string | null
+  } | null,
+  transferee?: {
+    telephonySessionId?: string | null
+  } | null,
+  partyId?: string | null,
+  transport?: string | null,
+  from?: {
+    phoneNumber?: string | null,
+    extensionNumber?: string | null,
+    extensionId?: string | null,
+    name?: string | null,
+    location?: string | null,
+    device?: {
+      id?: string | null,
+      uri?: string | null
+    } | null,
+    dialerPhoneNumber?: string | null
+  } | null,
+  to?: {
+    phoneNumber?: string | null,
+    extensionNumber?: string | null,
+    extensionId?: string | null,
+    name?: string | null,
+    location?: string | null,
+    device?: {
+      id?: string | null,
+      uri?: string | null
+    } | null,
+    dialedPhoneNumber?: string | null
+  } | null,
+  type?: string | null,
+  direction?: string | null,
+  message?: {
+    id?: string | null,
+    type?: string | null,
+    uri?: string | null
+  } | null,
+  delegate?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  delegationType?: string | null,
+  action?: string | null,
+  result?: string | null,
+  reason?: string | null,
+  reasonDescription?: string | null,
+  startTime?: string | null,
+  duration?: number | null,
+  durationMs?: number | null,
+  recording?: {
+    id?: string | null,
+    uri?: string | null,
+    type?: string | null,
+    contentUri?: string | null
+  } | null,
+  shortRecording?: boolean | null,
+  billing?: {
+    costIncluded?: number | null,
+    costPurchased?: number | null
+  } | null,
+  internalType?: string | null,
+  legType?: string | null,
+  master?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`callLog.list`
+
+List User Call Records. Returns call log records filtered by parameters specified. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadCallLog. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.callLog.list({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `extensionNumber` | `string` | No | Short extension number of a user. If specified, returns call log for this particular extension only. Cannot be combined with `phoneNumber` filter |
+| `phoneNumber` | `string` | No | Phone number of a caller/callee in e.164 format without a '+' sign. If specified, all incoming/outgoing calls from/to this phone number are returned. |
+| `showBlocked` | `boolean` | No | Indicates then calls from/to blocked numbers are returned |
+| `direction` | `(Inbound \| Outbound)[]` | No | The direction of call records to be included in the result. If omitted, both inbound and outbound calls are returned. Multiple values are supported |
+| `sessionId` | `string` | No | Internal identifier of a call session |
+| `type` | `(Voice \| Fax)[]` | No | The type of call records to be included in the result. If omitted, all call types are returned. Multiple values are supported |
+| `transport` | `(PSTN \| VoIP)[]` | No | The type of call transport. Multiple values are supported. By default, this filter is disabled |
+| `view` | `Simple \| Detailed` | No | Defines the level of details for returned call records |
+| `withRecording` | `boolean` | No | Deprecated, replaced with `recordingType` filter, still supported for compatibility reasons. Indicates if only recorded calls should be returned. If both `withRecording` and `recordingType` parameters are specified, then `withRecording` is ignored |
+| `recordingType` | `Automatic \| OnDemand \| All` | No | Indicates that call records with recordings of particular type should be returned. If omitted, then calls with and without recordings are returned |
+| `dateTo` | `string` | No | The end of the time range to return call records in ISO 8601 format including timezone, for example 2016-03-10T18:07:52.534Z. The default value is current time |
+| `dateFrom` | `string` | No | The beginning of the time range to return call records in ISO 8601 format including timezone, for example 2016-03-10T18:07:52.534Z. The default value is `dateTo` minus 24 hours |
+| `telephonySessionId` | `string` | No | Internal identifier of a telephony session |
+| `page` | `number` | No | Indicates the page number to retrieve. Only positive number values are allowed |
+| `perPage` | `number` | No | Indicates the page size (number of items). The default value is 100. The maximum value for `Simple` view is 1000, for `Detailed` view - 250 |
+| `showDeleted` | `boolean` | No | Indicates that deleted calls records should be returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to the list of company/user call log records |
+| `records` | `object[] \| null` | No | List of call log records |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  extension?: {
+    id?: number | null,
+    uri?: string | null
+  } | null,
+  telephonySessionId?: string | null,
+  sipUuidInfo?: string | null,
+  transferTarget?: {
+    telephonySessionId?: string | null
+  } | null,
+  transferee?: {
+    telephonySessionId?: string | null
+  } | null,
+  partyId?: string | null,
+  transport?: string | null,
+  from?: {
+    phoneNumber?: string | null,
+    extensionNumber?: string | null,
+    extensionId?: string | null,
+    name?: string | null,
+    location?: string | null,
+    device?: {
+      id?: string | null,
+      uri?: string | null
+    } | null,
+    dialerPhoneNumber?: string | null
+  } | null,
+  to?: {
+    phoneNumber?: string | null,
+    extensionNumber?: string | null,
+    extensionId?: string | null,
+    name?: string | null,
+    location?: string | null,
+    device?: {
+      id?: string | null,
+      uri?: string | null
+    } | null,
+    dialedPhoneNumber?: string | null
+  } | null,
+  type?: string | null,
+  direction?: string | null,
+  message?: {
+    id?: string | null,
+    type?: string | null,
+    uri?: string | null
+  } | null,
+  delegate?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  delegationType?: string | null,
+  action?: string | null,
+  result?: string | null,
+  reason?: string | null,
+  reasonDescription?: string | null,
+  startTime?: string | null,
+  duration?: number | null,
+  durationMs?: number | null,
+  recording?: {
+    id?: string | null,
+    uri?: string | null,
+    type?: string | null,
+    contentUri?: string | null
+  } | null,
+  shortRecording?: boolean | null,
+  billing?: {
+    costIncluded?: number | null,
+    costPurchased?: number | null
+  } | null,
+  internalType?: string | null,
+  id?: string | null,
+  uri?: string | null,
+  sessionId?: string | null,
+  deleted?: boolean | null,
+  legs?: {
+    extension?: {
+      id?: number | null,
+      uri?: string | null
+    } | null,
+    telephonySessionId?: string | null,
+    sipUuidInfo?: string | null,
+    transferTarget?: {
+      telephonySessionId?: string | null
+    } | null,
+    transferee?: {
+      telephonySessionId?: string | null
+    } | null,
+    partyId?: string | null,
+    transport?: string | null,
+    from?: {
+      phoneNumber?: string | null,
+      extensionNumber?: string | null,
+      extensionId?: string | null,
+      name?: string | null,
+      location?: string | null,
+      device?: {
+        id?: string | null,
+        uri?: string | null
+      } | null,
+      dialerPhoneNumber?: string | null
+    } | null,
+    to?: {
+      phoneNumber?: string | null,
+      extensionNumber?: string | null,
+      extensionId?: string | null,
+      name?: string | null,
+      location?: string | null,
+      device?: {
+        id?: string | null,
+        uri?: string | null
+      } | null,
+      dialedPhoneNumber?: string | null
+    } | null,
+    type?: string | null,
+    direction?: string | null,
+    message?: {
+      id?: string | null,
+      type?: string | null,
+      uri?: string | null
+    } | null,
+    delegate?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    delegationType?: string | null,
+    action?: string | null,
+    result?: string | null,
+    reason?: string | null,
+    reasonDescription?: string | null,
+    startTime?: string | null,
+    duration?: number | null,
+    durationMs?: number | null,
+    recording?: {
+      id?: string | null,
+      uri?: string | null,
+      type?: string | null,
+      contentUri?: string | null
+    } | null,
+    shortRecording?: boolean | null,
+    billing?: {
+      costIncluded?: number | null,
+      costPurchased?: number | null
+    } | null,
+    internalType?: string | null,
+    legType?: string | null,
+    master?: boolean | null
+  }[] | null,
+  lastModifiedTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActive
+
+`callLog.listActive`
+
+List User Active Calls. Returns records of all extension calls that are in progress, ordered by start time in descending order. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadCallLog. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.callLog.listActive({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `direction` | `(Inbound \| Outbound)[]` | No | The direction of call records to be included in the result. If omitted, both inbound and outbound calls are returned. Multiple values are supported |
+| `view` | `Simple \| Detailed` | No | Defines the level of details for returned call records |
+| `type` | `(Voice \| Fax)[]` | No | The type of call records to be included in the result. If omitted, all call types are returned. Multiple values are supported |
+| `transport` | `(PSTN \| VoIP)[]` | No | The type of call transport. Multiple values are supported. By default, this filter is disabled |
+| `conferenceType` | `(AudioConferencing \| Meetings)[]` | No | Conference call type: RCC or RC Meetings. If not specified, no conference call filter applied |
+| `page` | `number` | No | Indicates the page number to retrieve. Only positive number values are allowed |
+| `perPage` | `number` | No | Indicates the page size (number of items) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to the list of company/user call log records |
+| `records` | `object[] \| null` | No | List of call log records |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  extension?: {
+    id?: number | null,
+    uri?: string | null
+  } | null,
+  telephonySessionId?: string | null,
+  sipUuidInfo?: string | null,
+  transferTarget?: {
+    telephonySessionId?: string | null
+  } | null,
+  transferee?: {
+    telephonySessionId?: string | null
+  } | null,
+  partyId?: string | null,
+  transport?: string | null,
+  from?: {
+    phoneNumber?: string | null,
+    extensionNumber?: string | null,
+    extensionId?: string | null,
+    name?: string | null,
+    location?: string | null,
+    device?: {
+      id?: string | null,
+      uri?: string | null
+    } | null,
+    dialerPhoneNumber?: string | null
+  } | null,
+  to?: {
+    phoneNumber?: string | null,
+    extensionNumber?: string | null,
+    extensionId?: string | null,
+    name?: string | null,
+    location?: string | null,
+    device?: {
+      id?: string | null,
+      uri?: string | null
+    } | null,
+    dialedPhoneNumber?: string | null
+  } | null,
+  type?: string | null,
+  direction?: string | null,
+  message?: {
+    id?: string | null,
+    type?: string | null,
+    uri?: string | null
+  } | null,
+  delegate?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  delegationType?: string | null,
+  action?: string | null,
+  result?: string | null,
+  reason?: string | null,
+  reasonDescription?: string | null,
+  startTime?: string | null,
+  duration?: number | null,
+  durationMs?: number | null,
+  recording?: {
+    id?: string | null,
+    uri?: string | null,
+    type?: string | null,
+    contentUri?: string | null
+  } | null,
+  shortRecording?: boolean | null,
+  billing?: {
+    costIncluded?: number | null,
+    costPurchased?: number | null
+  } | null,
+  internalType?: string | null,
+  id?: string | null,
+  uri?: string | null,
+  sessionId?: string | null,
+  deleted?: boolean | null,
+  legs?: {
+    extension?: {
+      id?: number | null,
+      uri?: string | null
+    } | null,
+    telephonySessionId?: string | null,
+    sipUuidInfo?: string | null,
+    transferTarget?: {
+      telephonySessionId?: string | null
+    } | null,
+    transferee?: {
+      telephonySessionId?: string | null
+    } | null,
+    partyId?: string | null,
+    transport?: string | null,
+    from?: {
+      phoneNumber?: string | null,
+      extensionNumber?: string | null,
+      extensionId?: string | null,
+      name?: string | null,
+      location?: string | null,
+      device?: {
+        id?: string | null,
+        uri?: string | null
+      } | null,
+      dialerPhoneNumber?: string | null
+    } | null,
+    to?: {
+      phoneNumber?: string | null,
+      extensionNumber?: string | null,
+      extensionId?: string | null,
+      name?: string | null,
+      location?: string | null,
+      device?: {
+        id?: string | null,
+        uri?: string | null
+      } | null,
+      dialedPhoneNumber?: string | null
+    } | null,
+    type?: string | null,
+    direction?: string | null,
+    message?: {
+      id?: string | null,
+      type?: string | null,
+      uri?: string | null
+    } | null,
+    delegate?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    delegationType?: string | null,
+    action?: string | null,
+    result?: string | null,
+    reason?: string | null,
+    reasonDescription?: string | null,
+    startTime?: string | null,
+    duration?: number | null,
+    durationMs?: number | null,
+    recording?: {
+      id?: string | null,
+      uri?: string | null,
+      type?: string | null,
+      contentUri?: string | null
+    } | null,
+    shortRecording?: boolean | null,
+    billing?: {
+      costIncluded?: number | null,
+      costPurchased?: number | null
+    } | null,
+    internalType?: string | null,
+    legType?: string | null,
+    master?: boolean | null
+  }[] | null,
+  lastModifiedTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sync
+
+`callLog.sync`
+
+Sync User Call Log. Synchronizes the user call log records. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadCallLog. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.callLog.sync({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `syncType` | `(FSync \| ISync) & any` | No | Type of call log synchronization request |
+| `syncToken` | `string` | No | A `syncToken` value from the previous sync response (for `ISync` mode only, mandatory) |
+| `dateFrom` | `string` | No | The start datetime for resulting records in ISO 8601 format including timezone, for example 2016-03-10T18:07:52.534Z. The default value is the current moment |
+| `recordCount` | `number` | No | For `FSync` mode this parameter is mandatory, it limits the number of records to be returned in response. For `ISync` mode this parameter specifies the number of records to extend the sync frame with to the past (the maximum number of records is 250) |
+| `statusGroup` | `(Missed \| All)[]` | No | Type of calls to be returned |
+| `view` | `Simple \| Detailed` | No | Defines the level of details for returned call records |
+| `showDeleted` | `boolean` | No | Supported for `ISync` mode. Indicates that deleted call records should be returned |
+| `withRecording` | `boolean` | No | Deprecated, replaced with `recordingType` filter, still supported for compatibility reasons. Indicates if only recorded calls should be returned. If both `withRecording` and `recordingType` parameters are specified, then `withRecording` is ignored |
+| `recordingType` | `Automatic \| OnDemand \| All` | No | Indicates that call records with recordings of particular type should be returned. If omitted, then calls with and without recordings are returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to the list of call log records with sync information |
+| `records` | `object[] \| null` | No | List of call log records with synchronization information. For `ISync` the total number of returned records is limited to 250; this includes both new records and the old ones, specified by the recordCount parameter |
+| `syncInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  extension?: {
+    id?: number | null,
+    uri?: string | null
+  } | null,
+  telephonySessionId?: string | null,
+  sipUuidInfo?: string | null,
+  transferTarget?: {
+    telephonySessionId?: string | null
+  } | null,
+  transferee?: {
+    telephonySessionId?: string | null
+  } | null,
+  partyId?: string | null,
+  transport?: string | null,
+  from?: {
+    phoneNumber?: string | null,
+    extensionNumber?: string | null,
+    extensionId?: string | null,
+    name?: string | null,
+    location?: string | null,
+    device?: {
+      id?: string | null,
+      uri?: string | null
+    } | null,
+    dialerPhoneNumber?: string | null
+  } | null,
+  to?: {
+    phoneNumber?: string | null,
+    extensionNumber?: string | null,
+    extensionId?: string | null,
+    name?: string | null,
+    location?: string | null,
+    device?: {
+      id?: string | null,
+      uri?: string | null
+    } | null,
+    dialedPhoneNumber?: string | null
+  } | null,
+  type?: string | null,
+  direction?: string | null,
+  message?: {
+    id?: string | null,
+    type?: string | null,
+    uri?: string | null
+  } | null,
+  delegate?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  delegationType?: string | null,
+  action?: string | null,
+  result?: string | null,
+  reason?: string | null,
+  reasonDescription?: string | null,
+  startTime?: string | null,
+  duration?: number | null,
+  durationMs?: number | null,
+  recording?: {
+    id?: string | null,
+    uri?: string | null,
+    type?: string | null,
+    contentUri?: string | null
+  } | null,
+  shortRecording?: boolean | null,
+  billing?: {
+    costIncluded?: number | null,
+    costPurchased?: number | null
+  } | null,
+  internalType?: string | null,
+  id?: string | null,
+  uri?: string | null,
+  sessionId?: string | null,
+  deleted?: boolean | null,
+  legs?: {
+    extension?: {
+      id?: number | null,
+      uri?: string | null
+    } | null,
+    telephonySessionId?: string | null,
+    sipUuidInfo?: string | null,
+    transferTarget?: {
+      telephonySessionId?: string | null
+    } | null,
+    transferee?: {
+      telephonySessionId?: string | null
+    } | null,
+    partyId?: string | null,
+    transport?: string | null,
+    from?: {
+      phoneNumber?: string | null,
+      extensionNumber?: string | null,
+      extensionId?: string | null,
+      name?: string | null,
+      location?: string | null,
+      device?: {
+        id?: string | null,
+        uri?: string | null
+      } | null,
+      dialerPhoneNumber?: string | null
+    } | null,
+    to?: {
+      phoneNumber?: string | null,
+      extensionNumber?: string | null,
+      extensionId?: string | null,
+      name?: string | null,
+      location?: string | null,
+      device?: {
+        id?: string | null,
+        uri?: string | null
+      } | null,
+      dialedPhoneNumber?: string | null
+    } | null,
+    type?: string | null,
+    direction?: string | null,
+    message?: {
+      id?: string | null,
+      type?: string | null,
+      uri?: string | null
+    } | null,
+    delegate?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    delegationType?: string | null,
+    action?: string | null,
+    result?: string | null,
+    reason?: string | null,
+    reasonDescription?: string | null,
+    startTime?: string | null,
+    duration?: number | null,
+    durationMs?: number | null,
+    recording?: {
+      id?: string | null,
+      uri?: string | null,
+      type?: string | null,
+      contentUri?: string | null
+    } | null,
+    shortRecording?: boolean | null,
+    billing?: {
+      costIncluded?: number | null,
+      costPurchased?: number | null
+    } | null,
+    internalType?: string | null,
+    legType?: string | null,
+    master?: boolean | null
+  }[] | null,
+  lastModifiedTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="syncInfo full type">
+
+```text
+{
+  syncType?: string | null,
+  syncToken?: string | null,
+  syncTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

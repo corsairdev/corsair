@@ -1,0 +1,174 @@
+---
+title: "RingCentral API: User Greetings"
+sidebarTitle: "User Greetings"
+description: "RingCentral API reference for User Greetings: 3 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`userGreetings.download`
+
+Get Extension Greeting Media Content. Returns extension-level greeting media contents. This API must be called via media API entry point, e.g. https://media.ringcentral.com. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.userGreetings.download({ accountId: '~', extensionId: '~', greetingId: '1724279330' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `greetingId` | `string` | Yes | Internal identifier of a greeting |
+| `contentDisposition` | `Inline \| Attachment` | No | Whether the content is expected to be displayed in the browser, or downloaded and saved locally |
+| `contentDispositionFilename` | `string` | No | The default filename of the file to be downloaded |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`userGreetings.get`
+
+Get Custom Greeting. Returns a custom user greeting by ID. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.userGreetings.get({ accountId: '~', extensionId: '~', greetingId: '1724279330' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `greetingId` | `string` | Yes | Internal identifier of a greeting |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a custom user greeting |
+| `id` | `string \| null` | No | Internal identifier of a custom user greeting |
+| `type` | `string \| null` | No | Type of custom user greeting |
+| `contentType` | `string \| null` | No | Content media type |
+| `contentUri` | `string \| null` | No | Link to a greeting content (audio file) |
+| `answeringRule` | `object \| null` | No | Information on an answering rule that the greeting is applied to |
+
+<AccordionGroup>
+<Accordion title="answeringRule full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`userGreetings.upload`
+
+Create Custom User Greeting. Creates custom greeting for an extension user. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Heavy.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.userGreetings.upload({
+	accountId: '~',
+	extensionId: '~',
+	type: 'Voicemail',
+	answeringRuleId: 'business-hours-rule',
+	binary: { base64: 'UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=', filename: 'after-hours.wav', contentType: 'audio/wav' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `apply` | `boolean` | No | Specifies whether to apply an answering rule or not. If set to true then `answeringRule` parameter is mandatory. If set to false, then the answering rule is not applied even if specified |
+| `type` | `Introductory \| Announcement \| ConnectingMessage \| ConnectingAudio \| Voicemail \| Unavailable \| HoldMusic \| TemplateGreeting` | Yes | Type of greeting, specifying the case when the greeting is played. |
+| `answeringRuleId` | `string` | Yes | Internal identifier of an answering rule |
+| `binary` | `string \| object \| custom` | Yes | Media file to upload |
+
+<AccordionGroup>
+<Accordion title="binary full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a custom user greeting |
+| `id` | `string \| null` | No | Internal identifier of a custom user greeting |
+| `type` | `string \| null` | No | Type of custom user greeting |
+| `contentType` | `string \| null` | No | Content media type |
+| `contentUri` | `string \| null` | No | Link to a greeting content (audio file) |
+| `answeringRule` | `object \| null` | No | Information on an answering rule that the greeting is applied to |
+
+<AccordionGroup>
+<Accordion title="answeringRule full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

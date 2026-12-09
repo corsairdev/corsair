@@ -1,0 +1,207 @@
+---
+title: "RingCentral API: Speaker Enrollments"
+sidebarTitle: "Speaker Enrollments"
+description: "RingCentral API reference for Speaker Enrollments: 5 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`speakerEnrollments.create`
+
+Create Speaker Enrollment. Creates Enrollment for the provided Speaker. It stores a person's voice print (biometric data). App permission: AI. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.speakerEnrollments.create({ content: 'base64EncodedAudioInput', encoding: 'Wav' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `encoding` | `Mpeg \| Mp4 \| Wav \| Webm \| Webp \| Aac \| Avi \| Ogg` | Yes | The encoding of the original audio |
+| `languageCode` | `string` | No | Language spoken in the audio file. |
+| `content` | `string` | Yes | Base64-encoded audio file data. |
+| `speakerId` | `string` | No | The enrollment ID to be registered. Acceptable format [a-zA-Z0-9_]+ |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrollmentQuality` | `string \| null` | No | Quality of the enrollment. |
+| `enrollmentComplete` | `boolean \| null` | No | Status of the enrollment. |
+| `speakerId` | `string \| null` | No | — |
+| `totalEnrollDuration` | `number \| null` | No | Total speech duration of the enrollment in seconds. |
+| `totalSpeechDuration` | `number \| null` | No | Total duration of the enrollment in seconds. |
+
+
+
+---
+
+## delete
+
+`speakerEnrollments.delete`
+
+Delete Speaker Enrollment. Delete The Enrollment for the provided Speaker. App permission: AI. Rate limit group: Heavy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ringcentral.api.speakerEnrollments.delete({ speakerId: 'JohnDoe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `speakerId` | `string` | Yes | Speaker identifier of enrolled speaker |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`speakerEnrollments.get`
+
+Get Speaker Enrollment Status. Get The Status of Enrollment for the provided Speaker. App permission: AI. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.speakerEnrollments.get({ speakerId: 'JohnDoe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `speakerId` | `string` | Yes | Speaker identifier of enrolled speaker |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrollmentQuality` | `string \| null` | No | Quality of the enrollment. |
+| `enrollmentComplete` | `boolean \| null` | No | Status of the enrollment. |
+| `speakerId` | `string \| null` | No | — |
+| `totalEnrollDuration` | `number \| null` | No | Total speech duration of the enrollment in seconds. |
+| `totalSpeechDuration` | `number \| null` | No | Total duration of the enrollment in seconds. |
+
+
+
+---
+
+## list
+
+`speakerEnrollments.list`
+
+List Enrolled Speakers. Returns the List of Enrolled Speakers. App permission: AI. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.speakerEnrollments.list({ partial: true, perPage: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `partial` | `boolean` | Yes | Indicates if partially enrolled speakers should be returned |
+| `perPage` | `number` | Yes | Number of enrollments to be returned per page |
+| `page` | `number` | Yes | Page number to be returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  page?: number | null,
+  totalPages?: number | null,
+  perPage?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="records full type">
+
+```text
+{
+  enrollmentQuality?: string | null,
+  enrollmentComplete?: boolean | null,
+  speakerId?: string | null,
+  totalEnrollDuration?: number | null,
+  totalSpeechDuration?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`speakerEnrollments.update`
+
+Update Speaker Enrollment. Add newer audio data to improve an existing speaker enrollment. It changes a person's stored voice print (biometric data). App permission: AI. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.speakerEnrollments.update({ speakerId: 'JohnDoe', content: 'base64EncodedAudioInput', encoding: 'Wav' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `speakerId` | `string` | Yes | Speaker identifier of enrolled speaker |
+| `encoding` | `Mpeg \| Mp4 \| Wav \| Webm \| Webp \| Aac \| Avi \| Ogg` | Yes | The encoding of the original audio |
+| `languageCode` | `string` | No | Language spoken in the audio file. |
+| `content` | `string` | Yes | Base64-encoded audio file data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrollmentQuality` | `string \| null` | No | Quality of the enrollment. |
+| `enrollmentComplete` | `boolean \| null` | No | Status of the enrollment. |
+| `speakerId` | `string \| null` | No | — |
+| `totalEnrollDuration` | `number \| null` | No | Total speech duration of the enrollment in seconds. |
+| `totalSpeechDuration` | `number \| null` | No | Total duration of the enrollment in seconds. |
+
+
+
+---
+

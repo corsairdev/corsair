@@ -1,0 +1,134 @@
+---
+title: "RingCentral API: Company Greetings"
+sidebarTitle: "Company Greetings"
+description: "RingCentral API reference for Company Greetings: 2 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`companyGreetings.download`
+
+Get Account Greeting Media Content. Returns account-level greeting media contents. This API must be called via media API entry point, e.g. https://media.ringcentral.com. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.companyGreetings.download({ accountId: '~', greetingId: '1724279330' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `greetingId` | `string` | Yes | Internal identifier of a greeting |
+| `contentDisposition` | `Inline \| Attachment` | No | Whether the content is expected to be displayed in the browser, or downloaded and saved locally |
+| `contentDispositionFilename` | `string` | No | The default filename of the file to be downloaded |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## upload
+
+`companyGreetings.upload`
+
+Create Company Greeting. Creates a custom company greeting. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.companyGreetings.upload({
+	accountId: '~',
+	type: 'Company',
+	binary: { base64: 'UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=', filename: 'after-hours.wav', contentType: 'audio/wav' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `type` | `Company \| StartRecording \| StopRecording \| AutomaticRecording \| TemplateGreeting` | Yes | Type of greeting, specifying the case when the greeting is played. |
+| `answeringRuleId` | `string` | No | Internal identifier of an answering rule |
+| `languageId` | `string` | No | Internal identifier of a language. See Get Language List |
+| `binary` | `string \| object \| custom` | Yes | Media file to upload |
+
+<AccordionGroup>
+<Accordion title="binary full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to an extension custom greeting |
+| `id` | `string \| null` | No | Internal identifier of an answering rule |
+| `type` | `string \| null` | No | Type of company greeting |
+| `contentType` | `string \| null` | No | Content media type |
+| `contentUri` | `string \| null` | No | Link to a greeting content (audio file) |
+| `answeringRule` | `object \| null` | No | Information on an answering rule that the greeting is applied to |
+| `language` | `object \| null` | No | Information on a greeting language. Supported for types 'StopRecording', 'StartRecording', 'AutomaticRecording' |
+
+<AccordionGroup>
+<Accordion title="answeringRule full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="language full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  name?: string | null,
+  localeCode?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,731 @@
+---
+title: "RingCentral API: Networks"
+sidebarTitle: "Networks"
+description: "RingCentral API reference for Networks: 5 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`networks.create`
+
+Create Network. Creates a new network in a corporate ethernet map for assignment of emergency addresses to network access points. Network maps decide the emergency address 911 receives for calls from it. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.networks.create({
+	accountId: '~',
+	name: 'Front Desk',
+	publicIpRanges: [{}],
+	privateIpRanges: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `name` | `string` | Yes | — |
+| `site` | `object` | No | Site data. If multi-site feature is turned on for the account, then ID of a site must be specified. In order to assign a wireless point to the main site (company) site ID should be set to `main-site` |
+| `publicIpRanges` | `object[]` | Yes | — |
+| `privateIpRanges` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="site full type">
+
+```text
+{
+  id?: string,
+  uri?: string,
+  name?: string,
+  code?: string
+}
+```
+</Accordion>
+
+<Accordion title="publicIpRanges full type">
+
+```text
+{
+  id?: string,
+  startIp?: string,
+  endIp?: string,
+  matched?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="privateIpRanges full type">
+
+```text
+{
+  id?: string,
+  startIp?: string,
+  endIp?: string,
+  name?: string,
+  emergencyAddress?: {
+    country?: string,
+    countryId?: string,
+    countryIsoCode?: string,
+    countryName?: string,
+    customerName?: string,
+    state?: string,
+    stateId?: string,
+    stateIsoCode?: string,
+    stateName?: string,
+    city?: string,
+    street?: string,
+    street2?: string,
+    zip?: string
+  },
+  emergencyLocationId?: string,
+  emergencyLocation?: {
+    id?: string,
+    name?: string,
+    addressFormatId?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a network |
+| `uri` | `string \| null` | No | Link to a network resource |
+| `name` | `string \| null` | No | — |
+| `site` | `object \| null` | No | Site data. If multi-site feature is turned on for the account, then ID of a site must be specified. In order to assign a wireless point to the main site (company) site ID should be set to `main-site` |
+| `publicIpRanges` | `object[] \| null` | No | — |
+| `privateIpRanges` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="site full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publicIpRanges full type">
+
+```text
+{
+  id?: string | null,
+  startIp?: string | null,
+  endIp?: string | null,
+  matched?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="privateIpRanges full type">
+
+```text
+{
+  id?: string | null,
+  startIp?: string | null,
+  endIp?: string | null,
+  name?: string | null,
+  emergencyAddress?: {
+    country?: string | null,
+    countryId?: string | null,
+    countryIsoCode?: string | null,
+    countryName?: string | null,
+    state?: string | null,
+    stateId?: string | null,
+    stateIsoCode?: string | null,
+    stateName?: string | null,
+    city?: string | null,
+    street?: string | null,
+    street2?: string | null,
+    zip?: string | null,
+    customerName?: string | null
+  } | {
+    country?: string | null,
+    countryId?: string | null,
+    countryIsoCode?: string | null,
+    countryName?: string | null,
+    state?: string | null,
+    stateId?: string | null,
+    stateIsoCode?: string | null,
+    stateName?: string | null,
+    city?: string | null,
+    street?: string | null,
+    companyName?: string | null,
+    buildingName?: string | null,
+    streetType?: string | null,
+    buildingNumber?: string | null,
+    street2?: string | null,
+    zip?: string | null,
+    customerName?: string | null
+  } | {
+    country?: string | null,
+    countryId?: string | null,
+    countryIsoCode?: string | null,
+    countryName?: string | null,
+    state?: string | null,
+    stateId?: string | null,
+    stateIsoCode?: string | null,
+    stateName?: string | null,
+    city?: string | null,
+    street?: string | null,
+    companyName?: string | null,
+    buildingName?: string | null,
+    buildingNumber?: string | null,
+    street2?: string | null,
+    zip?: string | null,
+    customerName?: string | null
+  } | null,
+  emergencyLocationId?: string | null,
+  matched?: boolean | null,
+  emergencyLocation?: {
+    id?: string | null,
+    name?: string | null,
+    addressFormatId?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`networks.delete`
+
+Delete Network. Deletes network(s) in a corporate ethernet map for Automatic Location Updates feature. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.networks.delete({ accountId: '~', networkId: '1724279660' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `networkId` | `string` | Yes | Internal identifier of a network |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`networks.get`
+
+Get Network. Returns the specified network with emergency addresses assigned to the current account. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.networks.get({ accountId: '~', networkId: '1724279660' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `networkId` | `string` | Yes | Internal identifier of a network |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a network |
+| `uri` | `string \| null` | No | Link to a network resource |
+| `name` | `string \| null` | No | — |
+| `site` | `object \| null` | No | Site data. If multi-site feature is turned on for the account, then ID of a site must be specified. In order to assign a wireless point to the main site (company) site ID should be set to `main-site` |
+| `publicIpRanges` | `object[] \| null` | No | — |
+| `privateIpRanges` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="site full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publicIpRanges full type">
+
+```text
+{
+  id?: string | null,
+  startIp?: string | null,
+  endIp?: string | null,
+  matched?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="privateIpRanges full type">
+
+```text
+{
+  id?: string | null,
+  startIp?: string | null,
+  endIp?: string | null,
+  name?: string | null,
+  emergencyAddress?: {
+    country?: string | null,
+    countryId?: string | null,
+    countryIsoCode?: string | null,
+    countryName?: string | null,
+    state?: string | null,
+    stateId?: string | null,
+    stateIsoCode?: string | null,
+    stateName?: string | null,
+    city?: string | null,
+    street?: string | null,
+    street2?: string | null,
+    zip?: string | null,
+    customerName?: string | null
+  } | {
+    country?: string | null,
+    countryId?: string | null,
+    countryIsoCode?: string | null,
+    countryName?: string | null,
+    state?: string | null,
+    stateId?: string | null,
+    stateIsoCode?: string | null,
+    stateName?: string | null,
+    city?: string | null,
+    street?: string | null,
+    companyName?: string | null,
+    buildingName?: string | null,
+    streetType?: string | null,
+    buildingNumber?: string | null,
+    street2?: string | null,
+    zip?: string | null,
+    customerName?: string | null
+  } | {
+    country?: string | null,
+    countryId?: string | null,
+    countryIsoCode?: string | null,
+    countryName?: string | null,
+    state?: string | null,
+    stateId?: string | null,
+    stateIsoCode?: string | null,
+    stateName?: string | null,
+    city?: string | null,
+    street?: string | null,
+    companyName?: string | null,
+    buildingName?: string | null,
+    buildingNumber?: string | null,
+    street2?: string | null,
+    zip?: string | null,
+    customerName?: string | null
+  } | null,
+  emergencyLocationId?: string | null,
+  matched?: boolean | null,
+  emergencyLocation?: {
+    id?: string | null,
+    name?: string | null,
+    addressFormatId?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`networks.list`
+
+Get Network Map. Returns a corporate network map with emergency addresses assigned to the current account. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.networks.list({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `siteId` | `string[]` | No | Internal identifier of a site for filtering. To indicate company main site `main-site` value should be specified. Supported only if multi-site feature is enabled for the account. Multiple values are supported. |
+| `searchString` | `string` | No | Filters entries by the specified substring (search by chassis ID, switch name or address) The characters range is 0-64 (if empty the filter is ignored) |
+| `orderBy` | `string` | No | Comma-separated list of fields to order results prefixed by '+' sign (ascending order) or '-' sign (descending order). The default sorting is by `name` |
+| `perPage` | `number` | No | Indicates a page size (number of items). The values supported: `Max` or numeric value. If not specified, 100 records are returned per one page' |
+| `page` | `number` | No | Indicates a page number to retrieve. Only positive number values are supported |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a networks resource |
+| `records` | `object[] \| null` | No | — |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  name?: string | null,
+  site?: {
+    id?: string | null,
+    uri?: string | null,
+    name?: string | null,
+    code?: string | null
+  } | null,
+  publicIpRanges?: {
+    id?: string | null,
+    startIp?: string | null,
+    endIp?: string | null,
+    matched?: boolean | null
+  }[] | null,
+  privateIpRanges?: {
+    id?: string | null,
+    startIp?: string | null,
+    endIp?: string | null,
+    name?: string | null,
+    emergencyAddress?: {
+      country?: string | null,
+      countryId?: string | null,
+      countryIsoCode?: string | null,
+      countryName?: string | null,
+      state?: string | null,
+      stateId?: string | null,
+      stateIsoCode?: string | null,
+      stateName?: string | null,
+      city?: string | null,
+      street?: string | null,
+      street2?: string | null,
+      zip?: string | null,
+      customerName?: string | null
+    } | {
+      country?: string | null,
+      countryId?: string | null,
+      countryIsoCode?: string | null,
+      countryName?: string | null,
+      state?: string | null,
+      stateId?: string | null,
+      stateIsoCode?: string | null,
+      stateName?: string | null,
+      city?: string | null,
+      street?: string | null,
+      companyName?: string | null,
+      buildingName?: string | null,
+      streetType?: string | null,
+      buildingNumber?: string | null,
+      street2?: string | null,
+      zip?: string | null,
+      customerName?: string | null
+    } | {
+      country?: string | null,
+      countryId?: string | null,
+      countryIsoCode?: string | null,
+      countryName?: string | null,
+      state?: string | null,
+      stateId?: string | null,
+      stateIsoCode?: string | null,
+      stateName?: string | null,
+      city?: string | null,
+      street?: string | null,
+      companyName?: string | null,
+      buildingName?: string | null,
+      buildingNumber?: string | null,
+      street2?: string | null,
+      zip?: string | null,
+      customerName?: string | null
+    } | null,
+    emergencyLocationId?: string | null,
+    matched?: boolean | null,
+    emergencyLocation?: {
+      id?: string | null,
+      name?: string | null,
+      addressFormatId?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`networks.update`
+
+Update Network. Updates a network in a corporate ethernet map for assignment of emergency addresses to network access points. Network maps decide the emergency address 911 receives for calls from it. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.networks.update({
+	accountId: '~',
+	networkId: '1724279660',
+	name: 'Front Desk',
+	publicIpRanges: [{}],
+	privateIpRanges: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `networkId` | `string` | Yes | Internal identifier of a network |
+| `id` | `string` | No | Internal identifier of a network |
+| `name` | `string` | Yes | — |
+| `site` | `object` | No | Site data. If multi-site feature is turned on for the account, then ID of a site must be specified. In order to assign a wireless point to the main site (company) site ID should be set to `main-site` |
+| `publicIpRanges` | `object[]` | Yes | — |
+| `privateIpRanges` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="site full type">
+
+```text
+{
+  id?: string,
+  uri?: string,
+  name?: string,
+  code?: string
+}
+```
+</Accordion>
+
+<Accordion title="publicIpRanges full type">
+
+```text
+{
+  id?: string,
+  startIp?: string,
+  endIp?: string,
+  matched?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="privateIpRanges full type">
+
+```text
+{
+  id?: string,
+  startIp?: string,
+  endIp?: string,
+  name?: string,
+  emergencyAddress?: {
+    country?: string,
+    countryId?: string,
+    countryIsoCode?: string,
+    countryName?: string,
+    customerName?: string,
+    state?: string,
+    stateId?: string,
+    stateIsoCode?: string,
+    stateName?: string,
+    city?: string,
+    street?: string,
+    street2?: string,
+    zip?: string
+  },
+  emergencyLocationId?: string,
+  emergencyLocation?: {
+    id?: string,
+    name?: string,
+    addressFormatId?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a network |
+| `uri` | `string \| null` | No | Link to a network resource |
+| `name` | `string \| null` | No | — |
+| `site` | `object \| null` | No | Site data. If multi-site feature is turned on for the account, then ID of a site must be specified. In order to assign a wireless point to the main site (company) site ID should be set to `main-site` |
+| `publicIpRanges` | `object[] \| null` | No | — |
+| `privateIpRanges` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="site full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  name?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="publicIpRanges full type">
+
+```text
+{
+  id?: string | null,
+  startIp?: string | null,
+  endIp?: string | null,
+  matched?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="privateIpRanges full type">
+
+```text
+{
+  id?: string | null,
+  startIp?: string | null,
+  endIp?: string | null,
+  name?: string | null,
+  emergencyAddress?: {
+    country?: string | null,
+    countryId?: string | null,
+    countryIsoCode?: string | null,
+    countryName?: string | null,
+    state?: string | null,
+    stateId?: string | null,
+    stateIsoCode?: string | null,
+    stateName?: string | null,
+    city?: string | null,
+    street?: string | null,
+    street2?: string | null,
+    zip?: string | null,
+    customerName?: string | null
+  } | {
+    country?: string | null,
+    countryId?: string | null,
+    countryIsoCode?: string | null,
+    countryName?: string | null,
+    state?: string | null,
+    stateId?: string | null,
+    stateIsoCode?: string | null,
+    stateName?: string | null,
+    city?: string | null,
+    street?: string | null,
+    companyName?: string | null,
+    buildingName?: string | null,
+    streetType?: string | null,
+    buildingNumber?: string | null,
+    street2?: string | null,
+    zip?: string | null,
+    customerName?: string | null
+  } | {
+    country?: string | null,
+    countryId?: string | null,
+    countryIsoCode?: string | null,
+    countryName?: string | null,
+    state?: string | null,
+    stateId?: string | null,
+    stateIsoCode?: string | null,
+    stateName?: string | null,
+    city?: string | null,
+    street?: string | null,
+    companyName?: string | null,
+    buildingName?: string | null,
+    buildingNumber?: string | null,
+    street2?: string | null,
+    zip?: string | null,
+    customerName?: string | null
+  } | null,
+  emergencyLocationId?: string | null,
+  matched?: boolean | null,
+  emergencyLocation?: {
+    id?: string | null,
+    name?: string | null,
+    addressFormatId?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

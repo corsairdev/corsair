@@ -1,0 +1,361 @@
+---
+title: "RingCentral API: Forwarding Numbers"
+sidebarTitle: "Forwarding Numbers"
+description: "RingCentral API reference for Forwarding Numbers: 6 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`forwardingNumbers.create`
+
+Create Forwarding Number. Adds a new forwarding number to the forwarding number list. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.forwardingNumbers.create({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `flipNumber` | `number` | No | Number assigned to the call flip phone number, corresponds to the shortcut dial number |
+| `phoneNumber` | `string` | No | Forwarding/Call flip phone number |
+| `label` | `string` | No | Forwarding/Call flip number title |
+| `type` | `PhoneLine \| Home \| Mobile \| Work \| Other` | No | Forwarding/Call flip phone type. If specified, 'label' attribute value is ignored. The default value is 'Other' |
+| `device` | `object` | No | Forwarding device information. Applicable for 'PhoneLine' type only. Cannot be specified together with 'phoneNumber' parameter |
+
+<AccordionGroup>
+<Accordion title="device full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a forwarding/call flip phone number |
+| `uri` | `string \| null` | No | Canonical URI of a forwarding/call flip phone number |
+| `phoneNumber` | `string \| null` | No | Forwarding/Call flip phone number |
+| `label` | `string \| null` | No | Forwarding/Call flip number title |
+| `features` | `string[] \| null` | No | Type of option this phone number is used for. Multiple values are accepted |
+| `flipNumber` | `string \| null` | No | Number assigned to the call flip phone number, corresponds to the shortcut dial number |
+| `device` | `object \| null` | No | Forwarding device information. Applicable for 'PhoneLine' type only. Cannot be specified together with 'phoneNumber' parameter |
+| `type` | `string \| null` | No | Forwarding phone number type |
+| `extension` | `object \| null` | No | Extension information. Returned only if extension type is 'ExtensionApps' |
+
+<AccordionGroup>
+<Accordion title="device full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extension full type">
+
+```text
+{
+  id?: string | null,
+  extensionNumber?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`forwardingNumbers.delete`
+
+Delete Forwarding Number. Deletes a forwarding number from the forwarding number list by its ID. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.forwardingNumbers.delete({ accountId: '~', extensionId: '~', forwardingNumberId: '1724279220' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `forwardingNumberId` | `string` | Yes | Internal identifier of a forwarding number (returned in response in the 'id' field) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMany
+
+`forwardingNumbers.deleteMany`
+
+Delete Forwarding Numbers. Deletes multiple forwarding numbers from the forwarding number list by IDs. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.forwardingNumbers.deleteMany({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `records` | `object[]` | No | List of forwarding number IDs |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  forwardingNumberId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`forwardingNumbers.get`
+
+Get Forwarding Number. Returns a specific forwarding number. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.forwardingNumbers.get({ accountId: '~', extensionId: '~', forwardingNumberId: '1724279220' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `forwardingNumberId` | `string` | Yes | Internal identifier of a forwarding number (returned in response in the 'id' field) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `phoneNumber` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `features` | `string[] \| null` | No | — |
+| `flipNumber` | `string \| null` | No | — |
+| `type` | `string \| null` | No | Forwarding phone number type |
+
+
+
+---
+
+## list
+
+`forwardingNumbers.list`
+
+List Forwarding Numbers. Returns the list of extension phone numbers used for call forwarding and call flip. The returned list contains all the extension phone numbers used for call forwarding and call flip. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.forwardingNumbers.list({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `page` | `number` | No | The result set page number (1-indexed) to return |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to the forwarding number list resource |
+| `records` | `object[] \| null` | No | List of forwarding phone numbers |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  phoneNumber?: string | null,
+  label?: string | null,
+  features?: string[] | null,
+  flipNumber?: string | null,
+  device?: {
+    id?: string | null
+  } | null,
+  type?: string | null,
+  extension?: {
+    id?: string | null,
+    extensionNumber?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`forwardingNumbers.update`
+
+Update Forwarding Number. Updates the existing forwarding number from the forwarding number list. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.
+
+**Risk:** `write`
+
+```ts
+await corsair.ringcentral.api.forwardingNumbers.update({ accountId: '~', extensionId: '~', forwardingNumberId: '1724279220' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `forwardingNumberId` | `string` | Yes | Internal identifier of a forwarding number (returned in response in the 'id' field) |
+| `phoneNumber` | `string` | No | Forwarding/Call flip phone number |
+| `label` | `string` | No | Forwarding/Call flip number title |
+| `flipNumber` | `string` | No | Number assigned to the call flip phone number, corresponds to the shortcut dial number |
+| `type` | `Home \| Mobile \| Work \| PhoneLine \| Outage \| Other \| BusinessMobilePhone \| ExternalCarrier` | No | Forwarding phone number type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a forwarding/call flip phone number |
+| `uri` | `string \| null` | No | Canonical URI of a forwarding/call flip phone number |
+| `phoneNumber` | `string \| null` | No | Forwarding/Call flip phone number |
+| `label` | `string \| null` | No | Forwarding/Call flip number title |
+| `features` | `string[] \| null` | No | Type of option this phone number is used for. Multiple values are accepted |
+| `flipNumber` | `string \| null` | No | Number assigned to the call flip phone number, corresponds to the shortcut dial number |
+| `device` | `object \| null` | No | Forwarding device information. Applicable for 'PhoneLine' type only. Cannot be specified together with 'phoneNumber' parameter |
+| `type` | `string \| null` | No | Forwarding phone number type |
+| `extension` | `object \| null` | No | Extension information. Returned only if extension type is 'ExtensionApps' |
+
+<AccordionGroup>
+<Accordion title="device full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extension full type">
+
+```text
+{
+  id?: string | null,
+  extensionNumber?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

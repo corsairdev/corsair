@@ -1,0 +1,957 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from RingCentral's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: RingCentral
+domain: ringcentral.com
+category: chat
+description: "Send SMS and fax, place and control calls, read call logs, voicemail and recordings, post in RingCentral team chats, and manage video meetings, webinars, users and phone system settings (462 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  RingCentral apps are created in the RingCentral Developer Console (developers.ringcentral.com). The plugin supports both of its server-side sign-ins:
+
+  - **JWT credential** (`api_key`, the default): create a private app with the "JWT auth flow", generate a JWT credential for the user under **Credentials**, and store the JWT as `api_key` with the app's `client_id` and `client_secret`. The plugin exchanges the JWT for an access token at `https://platform.ringcentral.com/restapi/oauth/token` (HTTP Basic with the client id and secret) and keeps it until a minute before it expires (`expires_in`, about an hour). An `api_key` stored without `client_id` and `client_secret` is taken as an access token and sent as is.
+  - **OAuth 2.0** (`oauth_2`): an app with the "3-legged OAuth flow"; users sign in on RingCentral's page and the plugin refreshes the token (an hour) with the refresh token (a week, renewed on every refresh).
+
+  Either way the token can do what the app's **App permissions** allow and what the user's role permits. Each operation's description names the app permission it needs (`App permission: ReadMessages`) and its rate limit group.
+
+  Most routes take `accountId` and `extensionId` in the path: pass `~` for the account and user the token belongs to. RingCentral retired its developer sandbox on January 1, 2025, so every call goes to production (`https://platform.ringcentral.com`; recordings and attachments download from `https://media.ringcentral.com`).
+
+  Rate limits are per user and app, in groups (Light 50, Medium 40, Heavy 10 and Auth 5 requests per 60 seconds). Above the limit RingCentral answers 429 with `Retry-After` and blocks the group for 60 seconds; the plugin waits it out and retries three times.
+
+  Calls that reach people need approval: SMS, MMS, fax, RingOut and call control, team messaging posts, invitations, emails, and changes to call routing, emergency addresses, roles and recording settings. Deletes of messages, call logs and recordings can't be undone.
+
+  Webhooks: create a subscription with `subscriptions.create` (`deliveryMode.transportType: "WebHook"`, the Corsair webhook URL as `address`, and a `verificationToken`). RingCentral first sends a `Validation-Token` header, which the plugin echoes back as a response header; after that every notification carries the token as `Verification-Token`. Store the same token as `webhook_signature` (or pass `webhookSecret`); with several subscriptions, store their tokens separated by spaces. Notifications go to the account whose `owner_id` (the extension that owns the subscription, returned with every token) matches the notification's `ownerId`. Subscriptions expire (`expiresIn`, at most 10 years for webhooks); renew them with `subscriptions.renew`. This works with `processWebhook` (self-hosted); delivery through Corsair Hub needs Hub to echo `Validation-Token` and verify `Verification-Token`, which Hub doesn't do yet.
+examples:
+  read:
+    path: messages.list
+    title: List the newest SMS messages
+    args: {"accountId": "~", "extensionId": "~", "messageType": ["SMS"], "perPage": 20}
+  write:
+    path: sms.send
+    title: Send an SMS
+    args: {"accountId": "~", "extensionId": "~", "from": {"phoneNumber": "+16505550100"}, "to": [{"phoneNumber": "+14155550123"}], "text": "Your appointment is confirmed for 3 PM."}
+apiExamples:
+  account.get:
+    args: {"accountId": "~"}
+  account.getBusinessAddress:
+    args: {"accountId": "~"}
+  account.getBusinessHours:
+    args: {"accountId": "~"}
+  account.getForwardAllCalls:
+    args: {"accountId": "~"}
+  account.getPhoneNumber:
+    args: {"accountId": "~", "phoneNumberId": 1}
+  account.getProvisioningInfo:
+    args: {"accountId": "~"}
+  account.getServiceInfo:
+    args: {"accountId": "~"}
+  account.listPhoneNumbers:
+    args: {"accountId": "~"}
+  account.sendActivationEmail:
+    args: {"accountId": "~"}
+  account.sendWelcomeEmail:
+    args: {"accountId": "~"}
+  account.updateBusinessAddress:
+    args: {"accountId": "~"}
+  account.updateBusinessHours:
+    args: {"accountId": "~", "schedule": {"weeklyRanges": {"tuesday": [{"from": "09:00", "to": "18:00"}], "friday": [{"from": "09:00", "to": "18:00"}], "thursday": [{"from": "09:00", "to": "18:00"}], "wednesday": [{"from": "09:00", "to": "18:00"}], "monday": [{"from": "09:00", "to": "18:00"}]}}}
+  account.updateForwardAllCalls:
+    args: {"accountId": "~", "enabled": true}
+  adaptiveCards.create:
+    args: {"chatId": "1474117638", "type": "AdaptiveCard", "version": "1.3", "body": [{"type": "Container", "items": [{"type": "TextBlock", "text": "Deploy finished: all checks passed."}]}]}
+  adaptiveCards.delete:
+    args: {"cardId": "6dc7e8c2-4f1a-4b6e-9c0d-3f8a1b2c3d4e"}
+  adaptiveCards.get:
+    args: {"cardId": "6dc7e8c2-4f1a-4b6e-9c0d-3f8a1b2c3d4e"}
+  adaptiveCards.update:
+    args: {"cardId": "6dc7e8c2-4f1a-4b6e-9c0d-3f8a1b2c3d4e", "type": "AdaptiveCard", "version": "1.3", "body": [{"type": "Container", "items": [{"type": "TextBlock", "text": "Deploy rolled back."}]}]}
+  ai.analyzeInteraction:
+    args: {"webhook": "https://hooks.corsair.dev/events"}
+  ai.diarize:
+    args: {"webhook": "https://hooks.corsair.dev/events"}
+  ai.getJob:
+    args: {"jobId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  ai.identifySpeakers:
+    args: {"webhook": "https://hooks.corsair.dev/events"}
+  ai.punctuate:
+    args: {"webhook": "https://hooks.corsair.dev/events", "texts": ["Thanks for calling. We will call you back shortly."]}
+  ai.summarize:
+    args: {"webhook": "https://hooks.corsair.dev/events", "summaryType": "AbstractiveShort", "utterances": [{"text": "Your appointment is confirmed for 3 PM.", "speakerId": "JohnDoe", "start": 0.3, "end": 5.1}]}
+  ai.transcribe:
+    args: {"webhook": "https://hooks.corsair.dev/events"}
+  analytics.aggregateCalls:
+    args: {"accountId": "~", "grouping": {"groupBy": "Company"}, "timeSettings": {"timeZone": "America/Los_Angeles", "timeRange": {"timeFrom": "2026-04-09T10:00:00Z", "timeTo": "2026-04-09T10:00:00Z"}}, "responseOptions": {}}
+  analytics.callsTimeline:
+    args: {"accountId": "~", "interval": "Hour", "grouping": {"groupBy": "Company"}, "timeSettings": {"timeZone": "America/Los_Angeles", "timeRange": {"timeFrom": "2026-04-09T10:00:00Z", "timeTo": "2026-04-09T10:00:00Z"}}, "responseOptions": {}}
+  answeringRules.create:
+    args: {"accountId": "~", "extensionId": "~", "type": "Custom", "name": "Holiday hours", "enabled": true, "callHandlingAction": "TakeMessagesOnly"}
+  answeringRules.delete:
+    args: {"accountId": "~", "extensionId": "~", "ruleId": "business-hours-rule"}
+  answeringRules.get:
+    args: {"accountId": "~", "extensionId": "~", "ruleId": "business-hours-rule"}
+  answeringRules.list:
+    args: {"accountId": "~", "extensionId": "~"}
+  answeringRules.update:
+    args: {"accountId": "~", "extensionId": "~", "ruleId": "business-hours-rule"}
+  apiInfo.getVersion:
+    args: {"apiVersion": "v1.0"}
+  apiInfo.listVersions:
+    args: {}
+  auditTrail.search:
+    args: {"accountId": "~"}
+  callLog.deleteMany:
+    args: {"accountId": "~", "extensionId": "~"}
+  callLog.get:
+    args: {"accountId": "~", "extensionId": "~", "callRecordId": "Y3s-4FJbDWxaUA"}
+  callLog.list:
+    args: {"accountId": "~", "extensionId": "~"}
+  callLog.listActive:
+    args: {"accountId": "~", "extensionId": "~"}
+  callLog.sync:
+    args: {"accountId": "~", "extensionId": "~"}
+  callMonitoringGroups.assignMembers:
+    args: {"accountId": "~", "groupId": "1724279101"}
+  callMonitoringGroups.create:
+    args: {"accountId": "~", "name": "Front Desk"}
+  callMonitoringGroups.delete:
+    args: {"accountId": "~", "groupId": "1724279101"}
+  callMonitoringGroups.list:
+    args: {"accountId": "~"}
+  callMonitoringGroups.listMembers:
+    args: {"accountId": "~", "groupId": "1724279101"}
+  callMonitoringGroups.update:
+    args: {"accountId": "~", "groupId": "1724279101", "name": "Front Desk"}
+  callParties.answer:
+    args: {"accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9", "partyId": "p-a0d7f8e1c2b3d4e5f6a7b8c9-1"}
+  callParties.bridge:
+    args: {"accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9", "partyId": "p-a0d7f8e1c2b3d4e5f6a7b8c9-1"}
+  callParties.delete:
+    args: {"accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9", "partyId": "p-a0d7f8e1c2b3d4e5f6a7b8c9-1"}
+  callParties.flip:
+    args: {"accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9", "partyId": "p-a0d7f8e1c2b3d4e5f6a7b8c9-1"}
+  callParties.forward:
+    args: {"accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9", "partyId": "p-a0d7f8e1c2b3d4e5f6a7b8c9-1"}
+  callParties.get:
+    args: {"accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9", "partyId": "p-a0d7f8e1c2b3d4e5f6a7b8c9-1"}
+  callParties.hold:
+    args: {"accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9", "partyId": "p-a0d7f8e1c2b3d4e5f6a7b8c9-1"}
+  callParties.ignore:
+    args: {"accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9", "partyId": "p-a0d7f8e1c2b3d4e5f6a7b8c9-1", "deviceId": "802636826016"}
+  callParties.park:
+    args: {"accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9", "partyId": "p-a0d7f8e1c2b3d4e5f6a7b8c9-1"}
+  callParties.pickup:
+    args: {"accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9", "partyId": "p-a0d7f8e1c2b3d4e5f6a7b8c9-1", "deviceId": "802636826016"}
+  callParties.reject:
+    args: {"accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9", "partyId": "p-a0d7f8e1c2b3d4e5f6a7b8c9-1"}
+  callParties.reply:
+    args: {"accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9", "partyId": "p-a0d7f8e1c2b3d4e5f6a7b8c9-1"}
+  callParties.startRecording:
+    args: {"accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9", "partyId": "p-a0d7f8e1c2b3d4e5f6a7b8c9-1"}
+  callParties.supervise:
+    args: {"accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9", "partyId": "p-a0d7f8e1c2b3d4e5f6a7b8c9-1", "agentExtensionId": "400378008008", "mode": "Listen", "supervisorDeviceId": "191888004"}
+  callParties.transfer:
+    args: {"accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9", "partyId": "p-a0d7f8e1c2b3d4e5f6a7b8c9-1"}
+  callParties.unhold:
+    args: {"accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9", "partyId": "p-a0d7f8e1c2b3d4e5f6a7b8c9-1"}
+  callParties.update:
+    args: {"accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9", "partyId": "p-a0d7f8e1c2b3d4e5f6a7b8c9-1"}
+  callParties.updateRecording:
+    args: {"brandId": "1210", "accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9", "partyId": "p-a0d7f8e1c2b3d4e5f6a7b8c9-1", "recordingId": "1724280101"}
+  callQueues.assignMembers:
+    args: {"accountId": "~", "groupId": "1724279101"}
+  callQueues.get:
+    args: {"accountId": "~", "groupId": "1724279101"}
+  callQueues.getOverflowSettings:
+    args: {"accountId": "~", "callQueueId": "1724279101"}
+  callQueues.getPresence:
+    args: {"accountId": "~", "groupId": "1724279101"}
+  callQueues.list:
+    args: {"accountId": "~"}
+  callQueues.listMembers:
+    args: {"accountId": "~", "groupId": "1724279101"}
+  callQueues.update:
+    args: {"accountId": "~", "groupId": "1724279101"}
+  callQueues.updateForUser:
+    args: {"accountId": "~", "extensionId": "~"}
+  callQueues.updateOverflowSettings:
+    args: {"accountId": "~", "callQueueId": "1724279101"}
+  callQueues.updatePresence:
+    args: {"accountId": "~", "groupId": "1724279101"}
+  callRecordingSettings.deleteAllCustomGreetings:
+    args: {"accountId": "~"}
+  callRecordingSettings.deleteCustomGreeting:
+    args: {"accountId": "~", "greetingId": "1724279330"}
+  callRecordingSettings.get:
+    args: {"accountId": "~"}
+  callRecordingSettings.listCustomGreetings:
+    args: {"accountId": "~"}
+  callRecordingSettings.listExtensions:
+    args: {"accountId": "~"}
+  callRecordingSettings.update:
+    args: {"accountId": "~"}
+  callRecordingSettings.updateExtensions:
+    args: {"accountId": "~"}
+  callRecordings.deleteMany:
+    args: {"accountId": "~", "records": ["1724280101", "1724280102"]}
+  callRecordings.download:
+    args: {"accountId": "~", "recordingId": "1724280101"}
+  callRecordings.get:
+    args: {"accountId": "~", "recordingId": "1724280101"}
+  callerBlocking.addNumber:
+    args: {"accountId": "~", "extensionId": "~"}
+  callerBlocking.deleteNumber:
+    args: {"accountId": "~", "extensionId": "~", "blockedNumberId": "1724280012"}
+  callerBlocking.get:
+    args: {"accountId": "~", "extensionId": "~"}
+  callerBlocking.getNumber:
+    args: {"accountId": "~", "extensionId": "~", "blockedNumberId": "1724280012"}
+  callerBlocking.listNumbers:
+    args: {"accountId": "~", "extensionId": "~"}
+  callerBlocking.update:
+    args: {"accountId": "~", "extensionId": "~"}
+  callerBlocking.updateNumber:
+    args: {"accountId": "~", "extensionId": "~", "blockedNumberId": "1724280012"}
+  calls.bringIn:
+    args: {"accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9", "partyId": "p-a0d7f8e1c2b3d4e5f6a7b8c9-1", "sessionId": "6r5bq2y4wf4k"}
+  calls.callOut:
+    args: {"accountId": "~", "from": {}, "to": {}}
+  calls.drop:
+    args: {"accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9"}
+  calls.get:
+    args: {"accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9"}
+  calls.startConference:
+    args: {"accountId": "~"}
+  calls.supervise:
+    args: {"accountId": "~", "telephonySessionId": "s-a0d7f8e1c2b3d4e5f6a7b8c9", "mode": "Listen", "supervisorDeviceId": "191888004"}
+  chats.favorite:
+    args: {"chatId": "1474117638"}
+  chats.get:
+    args: {"chatId": "1474117638"}
+  chats.list:
+    args: {}
+  chats.listFavorites:
+    args: {}
+  chats.listRecent:
+    args: {}
+  chats.unfavorite:
+    args: {"chatId": "1474117638"}
+  companyAnsweringRules.create:
+    args: {"accountId": "~"}
+  companyAnsweringRules.delete:
+    args: {"accountId": "~", "ruleId": "business-hours-rule"}
+  companyAnsweringRules.get:
+    args: {"accountId": "~", "ruleId": "business-hours-rule"}
+  companyAnsweringRules.list:
+    args: {"accountId": "~"}
+  companyAnsweringRules.update:
+    args: {"accountId": "~", "ruleId": "business-hours-rule"}
+  companyCallLog.get:
+    args: {"accountId": "~", "callRecordId": "Y3s-4FJbDWxaUA"}
+  companyCallLog.list:
+    args: {"accountId": "~"}
+  companyCallLog.listActive:
+    args: {"accountId": "~"}
+  companyCallLog.sync:
+    args: {"accountId": "~"}
+  companyGreetings.download:
+    args: {"accountId": "~", "greetingId": "1724279330"}
+  companyGreetings.upload:
+    args: {"accountId": "~", "type": "Company", "binary": {"base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=", "filename": "after-hours.wav", "contentType": "audio/wav"}}
+  companySmsTemplates.create:
+    args: {"accountId": "~", "displayName": "Front Desk"}
+  companySmsTemplates.delete:
+    args: {"accountId": "~", "templateId": "1724280444"}
+  companySmsTemplates.get:
+    args: {"accountId": "~", "templateId": "1724280444"}
+  companySmsTemplates.list:
+    args: {"accountId": "~"}
+  companySmsTemplates.update:
+    args: {"accountId": "~", "templateId": "1724280444", "displayName": "Front Desk"}
+  complianceExports.create:
+    args: {}
+  complianceExports.get:
+    args: {"taskId": "1474118103"}
+  complianceExports.list:
+    args: {}
+  contacts.create:
+    args: {"accountId": "~", "extensionId": "~"}
+  contacts.delete:
+    args: {"accountId": "~", "extensionId": "~", "contactId": 1}
+  contacts.get:
+    args: {"accountId": "~", "extensionId": "~", "contactId": 1}
+  contacts.getUploadTask:
+    args: {"accountId": "~", "taskId": "1474118103"}
+  contacts.list:
+    args: {"accountId": "~", "extensionId": "~"}
+  contacts.patch:
+    args: {"accountId": "~", "extensionId": "~", "contactId": 1}
+  contacts.sync:
+    args: {"accountId": "~", "extensionId": "~"}
+  contacts.update:
+    args: {"accountId": "~", "extensionId": "~", "contactId": 1}
+  contacts.uploadMany:
+    args: {"accountId": "~", "records": [{"extensionId": "1724279001", "contacts": [{"firstName": "Dana", "lastName": "Kim", "businessPhone": "+14155550123", "company": "Acme Corp"}]}]}
+  conversations.create:
+    args: {"members": [{}]}
+  conversations.get:
+    args: {"chatId": "1474117638"}
+  conversations.list:
+    args: {}
+  customFields.create:
+    args: {"accountId": "~"}
+  customFields.delete:
+    args: {"accountId": "~", "fieldId": "customfield_1"}
+  customFields.list:
+    args: {"accountId": "~"}
+  customFields.update:
+    args: {"accountId": "~", "fieldId": "customfield_1"}
+  deviceInventory.add:
+    args: {"accountId": "~", "type": "OtherPhone", "quantity": 1, "site": {"id": "main-site"}}
+  deviceInventory.deleteMany:
+    args: {"accountId": "~", "records": [{"deviceId": "802636826016"}]}
+  devices.addMany:
+    args: {"accountId": "~", "records": [{"extension": {"id": "1724279001"}, "type": "OtherPhone", "emergency": {"address": {"street": "20 Davis Dr", "city": "Belmont", "state": "CA", "zip": "94002", "country": "US"}}, "phoneInfo": {"tollType": "Toll"}}]}
+  devices.delete:
+    args: {"accountId": "~", "deviceId": "802636826016", "keepAssetsInInventory": true}
+  devices.get:
+    args: {"accountId": "~", "deviceId": "802636826016"}
+  devices.getSipInfo:
+    args: {"accountId": "~", "deviceId": "802636826016"}
+  devices.listForExtension:
+    args: {"accountId": "~", "extensionId": "~"}
+  devices.registerSip:
+    args: {}
+  devices.replace:
+    args: {"accountId": "~", "extensionId": "~", "deviceId": "802636826016"}
+  devices.update:
+    args: {"accountId": "~", "deviceId": "802636826016"}
+  devices.updateEmergency:
+    args: {"accountId": "~", "deviceId": "802636826016"}
+  dictionary.getCountry:
+    args: {"countryId": 1}
+  dictionary.getLanguage:
+    args: {"languageId": 1}
+  dictionary.getState:
+    args: {"stateId": 1}
+  dictionary.getTimezone:
+    args: {"timezoneId": 1}
+  dictionary.listContractedCountries:
+    args: {"brandId": "1210"}
+  dictionary.listCountries:
+    args: {}
+  dictionary.listDomesticCountries:
+    args: {"brandId": "1210", "contractedCountryId": "1"}
+  dictionary.listLanguages:
+    args: {}
+  dictionary.listLocations:
+    args: {}
+  dictionary.listStates:
+    args: {}
+  dictionary.listTimezones:
+    args: {}
+  directory.get:
+    args: {"accountId": "~", "entryId": "1724279003"}
+  directory.getFederation:
+    args: {"accountId": "~"}
+  directory.list:
+    args: {"accountId": "~"}
+  directory.search:
+    args: {"accountId": "~", "searchString": "John Doe", "searchFields": ["lastName", "email"], "showFederated": true, "siteIds": ["872781797006", "872781820006"], "extensionStatuses": ["Enabled"], "department": "R&D department", "page": 1, "perPage": 30}
+  emergencyLocations.create:
+    args: {"accountId": "~"}
+  emergencyLocations.delete:
+    args: {"accountId": "~", "locationId": "7a3d5b8e-1c2f-4e6a-9b0d-2c4e6a8b0d1f"}
+  emergencyLocations.get:
+    args: {"accountId": "~", "locationId": "7a3d5b8e-1c2f-4e6a-9b0d-2c4e6a8b0d1f"}
+  emergencyLocations.list:
+    args: {"accountId": "~"}
+  emergencyLocations.update:
+    args: {"accountId": "~", "locationId": "7a3d5b8e-1c2f-4e6a-9b0d-2c4e6a8b0d1f"}
+  events.create:
+    args: {"endTime": "2026-04-09T10:00:00Z", "startTime": "2026-04-09T10:00:00Z", "title": "Quarterly planning"}
+  events.createForGroup:
+    args: {"groupId": "1724279101", "endTime": "2026-04-09T10:00:00Z", "startTime": "2026-04-09T10:00:00Z", "title": "Quarterly planning"}
+  events.delete:
+    args: {"eventId": "X0dMR0ExMjM0NTY3ODk"}
+  events.get:
+    args: {"eventId": "X0dMR0ExMjM0NTY3ODk"}
+  events.list:
+    args: {}
+  events.listForGroup:
+    args: {"groupId": "1724279101"}
+  events.update:
+    args: {"eventId": "X0dMR0ExMjM0NTY3ODk", "endTime": "2026-04-09T10:00:00Z", "startTime": "2026-04-09T10:00:00Z", "title": "Quarterly planning"}
+  extensions.create:
+    args: {"accountId": "~"}
+  extensions.deleteMany:
+    args: {"accountId": "~", "records": [{"id": "1724279001"}]}
+  extensions.get:
+    args: {"accountId": "~", "extensionId": "~"}
+  extensions.getBusinessHours:
+    args: {"accountId": "~", "extensionId": "~"}
+  extensions.getCallerId:
+    args: {"accountId": "~", "extensionId": "~"}
+  extensions.getConferencing:
+    args: {"accountId": "~", "extensionId": "~"}
+  extensions.getNotificationSettings:
+    args: {"accountId": "~", "extensionId": "~"}
+  extensions.getUpdateTask:
+    args: {"accountId": "~", "taskId": "1474118103"}
+  extensions.getVideoConfiguration:
+    args: {"accountId": "~", "extensionId": "~"}
+  extensions.list:
+    args: {"accountId": "~"}
+  extensions.listFeatures:
+    args: {"accountId": "~", "extensionId": "~"}
+  extensions.listGrants:
+    args: {"accountId": "~", "extensionId": "~"}
+  extensions.listPhoneNumbers:
+    args: {"accountId": "~", "extensionId": "~"}
+  extensions.provisionUsers:
+    args: {"accountId": "~", "records": [{"status": "Enabled", "contact": {"firstName": "Maria", "lastName": "Lopez", "email": "maria.lopez@acme.com"}}]}
+  extensions.update:
+    args: {"accountId": "~", "extensionId": "~"}
+  extensions.updateBusinessHours:
+    args: {"accountId": "~", "extensionId": "~", "schedule": {}}
+  extensions.updateCallerId:
+    args: {"accountId": "~", "extensionId": "~"}
+  extensions.updateConferencing:
+    args: {"accountId": "~", "extensionId": "~"}
+  extensions.updateMany:
+    args: {"accountId": "~", "records": [{}]}
+  extensions.updateNotificationSettings:
+    args: {"accountId": "~", "extensionId": "~"}
+  favoriteContacts.list:
+    args: {"accountId": "~", "extensionId": "~"}
+  favoriteContacts.replace:
+    args: {"accountId": "~", "extensionId": "~"}
+  fax.listCoverPages:
+    args: {}
+  fax.send:
+    args: {"accountId": "~", "extensionId": "~", "attachment": {"base64": "JVBERi0xLjQKJcfsj6IK", "filename": "invoice-1042.pdf", "contentType": "application/pdf"}, "to": [{}]}
+  files.upload:
+    args: {"groupId": 1474117638, "body": {"base64": "JVBERi0xLjQKJcfsj6IK", "filename": "invoice-1042.pdf", "contentType": "application/pdf"}}
+  forwardingNumbers.create:
+    args: {"accountId": "~", "extensionId": "~"}
+  forwardingNumbers.delete:
+    args: {"accountId": "~", "extensionId": "~", "forwardingNumberId": "1724279220"}
+  forwardingNumbers.deleteMany:
+    args: {"accountId": "~", "extensionId": "~"}
+  forwardingNumbers.get:
+    args: {"accountId": "~", "extensionId": "~", "forwardingNumberId": "1724279220"}
+  forwardingNumbers.list:
+    args: {"accountId": "~", "extensionId": "~"}
+  forwardingNumbers.update:
+    args: {"accountId": "~", "extensionId": "~", "forwardingNumberId": "1724279220"}
+  highVolumeSms.getBatch:
+    args: {"accountId": "~", "batchId": "55577"}
+  highVolumeSms.getMessage:
+    args: {"accountId": "~", "messageId": "1724279550"}
+  highVolumeSms.getStatuses:
+    args: {"accountId": "~"}
+  highVolumeSms.listBatches:
+    args: {"accountId": "~"}
+  highVolumeSms.listMessages:
+    args: {"accountId": "~"}
+  highVolumeSms.listOptOuts:
+    args: {"accountId": "~"}
+  highVolumeSms.sendBatch:
+    args: {"accountId": "~", "from": "+15551234567", "messages": [{"to": ["15551234477"]}]}
+  highVolumeSms.updateOptOuts:
+    args: {"accountId": "~", "from": "+15551234455"}
+  incomingWebhooks.activate:
+    args: {"webhookId": "c2b5a1e0-8f7d-4b3c-9e2a-1d0f9e8d7c6b"}
+  incomingWebhooks.create:
+    args: {"groupId": "1724279101"}
+  incomingWebhooks.delete:
+    args: {"webhookId": "c2b5a1e0-8f7d-4b3c-9e2a-1d0f9e8d7c6b"}
+  incomingWebhooks.get:
+    args: {"webhookId": "c2b5a1e0-8f7d-4b3c-9e2a-1d0f9e8d7c6b"}
+  incomingWebhooks.list:
+    args: {}
+  incomingWebhooks.listForGroup:
+    args: {"groupId": "1724279101"}
+  incomingWebhooks.suspend:
+    args: {"webhookId": "c2b5a1e0-8f7d-4b3c-9e2a-1d0f9e8d7c6b"}
+  ivrMenus.create:
+    args: {"accountId": "~"}
+  ivrMenus.get:
+    args: {"accountId": "~", "ivrMenuId": "1724279440"}
+  ivrMenus.list:
+    args: {"accountId": "~"}
+  ivrMenus.update:
+    args: {"accountId": "~", "ivrMenuId": "1724279440"}
+  ivrPrompts.delete:
+    args: {"accountId": "~", "promptId": "1724279990"}
+  ivrPrompts.download:
+    args: {"accountId": "~", "promptId": "1724279990"}
+  ivrPrompts.get:
+    args: {"accountId": "~", "promptId": "1724279990"}
+  ivrPrompts.list:
+    args: {"accountId": "~"}
+  ivrPrompts.update:
+    args: {"accountId": "~", "promptId": "1724279990"}
+  ivrPrompts.upload:
+    args: {"accountId": "~", "attachment": {"base64": "JVBERi0xLjQKJcfsj6IK", "filename": "invoice-1042.pdf", "contentType": "application/pdf"}}
+  locationUpdates.assignDevices:
+    args: {"accountId": "~"}
+  locationUpdates.assignUsers:
+    args: {"accountId": "~"}
+  locationUpdates.getTask:
+    args: {"accountId": "~", "taskId": "1474118103"}
+  locationUpdates.listDevices:
+    args: {"accountId": "~"}
+  locationUpdates.listUsers:
+    args: {"accountId": "~"}
+  messageExports.create:
+    args: {"accountId": "~"}
+  messageExports.get:
+    args: {"accountId": "~", "taskId": "1474118103"}
+  messageExports.getArchive:
+    args: {"accountId": "~", "taskId": "1474118103"}
+  messageStoreSettings.get:
+    args: {"accountId": "~"}
+  messageStoreSettings.update:
+    args: {"accountId": "~"}
+  messages.delete:
+    args: {"accountId": "~", "extensionId": "~", "messageId": "1724279550"}
+  messages.deleteMany:
+    args: {"accountId": "~", "extensionId": "~"}
+  messages.downloadAttachment:
+    args: {"accountId": "~", "extensionId": "~", "messageId": "1724279550", "attachmentId": "1724279005"}
+  messages.get:
+    args: {"accountId": "~", "extensionId": "~", "messageId": "1724279550"}
+  messages.list:
+    args: {"accountId": "~", "extensionId": "~"}
+  messages.patch:
+    args: {"accountId": "~", "extensionId": "~", "messageId": "1724279550"}
+  messages.sync:
+    args: {"accountId": "~", "extensionId": "~"}
+  messages.update:
+    args: {"accountId": "~", "extensionId": "~", "messageId": "1724279550", "readStatus": "Read"}
+  networks.create:
+    args: {"accountId": "~", "name": "Front Desk", "publicIpRanges": [{}], "privateIpRanges": [{}]}
+  networks.delete:
+    args: {"accountId": "~", "networkId": "1724279660"}
+  networks.get:
+    args: {"accountId": "~", "networkId": "1724279660"}
+  networks.list:
+    args: {"accountId": "~"}
+  networks.update:
+    args: {"accountId": "~", "networkId": "1724279660", "name": "Front Desk", "publicIpRanges": [{}], "privateIpRanges": [{}]}
+  notes.create:
+    args: {"chatId": "1474117638", "title": "Quarterly planning"}
+  notes.delete:
+    args: {"noteId": "1474117901"}
+  notes.get:
+    args: {"noteId": "1474117901"}
+  notes.list:
+    args: {"chatId": "1474117638"}
+  notes.lock:
+    args: {"noteId": "1474117901"}
+  notes.publish:
+    args: {"noteId": "1474117901"}
+  notes.unlock:
+    args: {"noteId": "1474117901"}
+  notes.update:
+    args: {"noteId": "1474117901", "title": "Quarterly planning"}
+  pagerMessages.send:
+    args: {"accountId": "~", "extensionId": "~", "text": "Your appointment is confirmed for 3 PM."}
+  pagingGroups.assignMembers:
+    args: {"accountId": "~", "pagingOnlyGroupId": "1724279770"}
+  pagingGroups.listDevices:
+    args: {"accountId": "~", "pagingOnlyGroupId": "1724279770"}
+  pagingGroups.listUsers:
+    args: {"accountId": "~", "pagingOnlyGroupId": "1724279770"}
+  permissions.check:
+    args: {"accountId": "~", "extensionId": "~"}
+  permissions.get:
+    args: {"permissionId": "ReadMessages"}
+  permissions.getCategory:
+    args: {"permissionCategoryId": "Messages"}
+  permissions.getProfile:
+    args: {"accountId": "~", "extensionId": "~"}
+  permissions.list:
+    args: {}
+  permissions.listCategories:
+    args: {}
+  phoneNumbers.addMany:
+    args: {"accountId": "~", "records": [{"phoneNumber": "+16505550100", "usageType": "Inventory"}]}
+  phoneNumbers.assign:
+    args: {"accountId": "~", "phoneNumberId": "1162820004", "usageType": "MainCompanyNumber"}
+  phoneNumbers.deleteMany:
+    args: {"accountId": "~", "records": [{"phoneNumber": "+16505550100"}]}
+  phoneNumbers.getAddTask:
+    args: {"accountId": "~", "taskId": "1474118103"}
+  phoneNumbers.list:
+    args: {"accountId": "~"}
+  phoneNumbers.parse:
+    args: {}
+  phoneNumbers.replace:
+    args: {"accountId": "~", "phoneNumberId": "1162820004"}
+  posts.create:
+    args: {"chatId": "1474117638"}
+  posts.delete:
+    args: {"chatId": "1474117638", "postId": "1474118002"}
+  posts.get:
+    args: {"chatId": "1474117638", "postId": "1474118002"}
+  posts.list:
+    args: {"chatId": "1474117638"}
+  posts.update:
+    args: {"chatId": "1474117638", "postId": "1474118002"}
+  presence.get:
+    args: {"accountId": "~", "extensionId": "~"}
+  presence.getUnified:
+    args: {"accountId": "~", "extensionId": "~"}
+  presence.listCallQueues:
+    args: {"accountId": "~", "extensionId": "~"}
+  presence.listCompany:
+    args: {"accountId": "~"}
+  presence.update:
+    args: {"accountId": "~", "extensionId": "~"}
+  presence.updateCallQueues:
+    args: {"accountId": "~", "extensionId": "~"}
+  presence.updateUnified:
+    args: {"accountId": "~", "extensionId": "~"}
+  profileImage.delete:
+    args: {"accountId": "~", "extensionId": "~"}
+  profileImage.download:
+    args: {"accountId": "~", "extensionId": "~"}
+  profileImage.downloadScaled:
+    args: {"accountId": "~", "extensionId": "~", "scaleSize": "original"}
+  profileImage.update:
+    args: {"accountId": "~", "extensionId": "~"}
+  profileImage.upload:
+    args: {"accountId": "~", "extensionId": "~", "image": {"base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "filename": "avatar.png", "contentType": "image/png"}}
+  ringOut.call:
+    args: {"accountId": "~", "extensionId": "~", "from": {}, "to": {}}
+  ringOut.cancel:
+    args: {"accountId": "~", "extensionId": "~", "ringoutId": "Y3s-4FJbDWxaUA-7"}
+  ringOut.get:
+    args: {"accountId": "~", "extensionId": "~", "ringoutId": "Y3s-4FJbDWxaUA-7"}
+  roles.assignDefaultToUser:
+    args: {"accountId": "~", "extensionId": "~"}
+  roles.assignMany:
+    args: {"accountId": "~", "roleId": "1"}
+  roles.create:
+    args: {"accountId": "~"}
+  roles.delete:
+    args: {"roleId": "1", "accountId": "~"}
+  roles.get:
+    args: {"roleId": "1", "accountId": "~"}
+  roles.getDefault:
+    args: {"accountId": "~"}
+  roles.getStandard:
+    args: {"roleId": "1"}
+  roles.list:
+    args: {"accountId": "~"}
+  roles.listAssignable:
+    args: {"accountId": "~", "extensionId": "~"}
+  roles.listAssigned:
+    args: {"accountId": "~"}
+  roles.listForUser:
+    args: {"accountId": "~", "extensionId": "~"}
+  roles.listStandard:
+    args: {}
+  roles.setDefault:
+    args: {"accountId": "~"}
+  roles.update:
+    args: {"roleId": "1", "accountId": "~"}
+  roles.updateForUser:
+    args: {"accountId": "~", "extensionId": "~"}
+  scim.getProviderConfig:
+    args: {}
+  scim.getResourceType:
+    args: {"type": "User"}
+  scim.getSchema:
+    args: {"uri": "https://hooks.corsair.dev/events"}
+  scim.listResourceTypes:
+    args: {}
+  scim.listSchemas:
+    args: {}
+  scimUsers.create:
+    args: {"schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "userName": "maria.lopez@acme.com", "name": {"givenName": "Maria", "familyName": "Lopez"}, "emails": [{"type": "work", "value": "maria.lopez@acme.com"}], "active": true}
+  scimUsers.delete:
+    args: {"scimUserId": "1724279001"}
+  scimUsers.get:
+    args: {"scimUserId": "1724279001"}
+  scimUsers.list:
+    args: {}
+  scimUsers.patch:
+    args: {"scimUserId": "1724279001", "Operations": [{"op": "add"}], "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"]}
+  scimUsers.replace:
+    args: {"scimUserId": "1724279001", "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "userName": "maria.lopez@acme.com", "name": {"givenName": "Maria", "familyName": "Lopez"}, "emails": [{"type": "work", "value": "maria.lopez@acme.com"}], "active": true}
+  scimUsers.search:
+    args: {}
+  sites.assignMembers:
+    args: {"accountId": "~", "siteId": "1724280222"}
+  sites.create:
+    args: {"accountId": "~"}
+  sites.delete:
+    args: {"accountId": "~", "siteId": "1724280222"}
+  sites.get:
+    args: {"accountId": "~", "siteId": "1724280222"}
+  sites.getIvrSettings:
+    args: {"accountId": "~", "siteId": "1724280222"}
+  sites.list:
+    args: {"accountId": "~"}
+  sites.listAdministered:
+    args: {"accountId": "~", "extensionId": "~"}
+  sites.listMembers:
+    args: {"accountId": "~", "siteId": "1724280222"}
+  sites.update:
+    args: {"accountId": "~", "siteId": "1724280222", "name": "Front Desk"}
+  sites.updateAdministered:
+    args: {"accountId": "~", "extensionId": "~"}
+  sites.updateIvrSettings:
+    args: {"accountId": "~", "siteId": "1724280222"}
+  sms.send:
+    args: {"accountId": "~", "extensionId": "~", "from": {"phoneNumber": "+16505550100"}, "text": "Your appointment is confirmed for 3 PM.", "to": [{"phoneNumber": "+16505550100"}]}
+  sms.sendMms:
+    args: {"accountId": "~", "extensionId": "~", "attachments": [{"base64": "JVBERi0xLjQKJcfsj6IK", "filename": "invoice-1042.pdf", "contentType": "application/pdf"}], "from": {"phoneNumber": "+16505550100"}, "to": [{"phoneNumber": "+16505550100"}]}
+  smsTemplates.create:
+    args: {"accountId": "~", "extensionId": "~", "displayName": "Front Desk"}
+  smsTemplates.delete:
+    args: {"accountId": "~", "extensionId": "~", "templateId": "1724280444"}
+  smsTemplates.get:
+    args: {"accountId": "~", "extensionId": "~", "templateId": "1724280444"}
+  smsTemplates.list:
+    args: {"accountId": "~", "extensionId": "~"}
+  smsTemplates.update:
+    args: {"accountId": "~", "extensionId": "~", "templateId": "1724280444", "displayName": "Front Desk"}
+  socialContents.create:
+    args: {}
+  socialContents.get:
+    args: {"contentId": "63f8c5f2e4b0a1d2c3e4f5a6"}
+  socialContents.list:
+    args: {}
+  socialIdentities.get:
+    args: {"identityId": "506d9e817aa58d1259000f12"}
+  socialIdentities.list:
+    args: {}
+  speakerEnrollments.create:
+    args: {"content": "base64EncodedAudioInput", "encoding": "Wav"}
+  speakerEnrollments.delete:
+    args: {"speakerId": "JohnDoe"}
+  speakerEnrollments.get:
+    args: {"speakerId": "JohnDoe"}
+  speakerEnrollments.list:
+    args: {"partial": true, "perPage": 1, "page": 1}
+  speakerEnrollments.update:
+    args: {"speakerId": "JohnDoe", "content": "base64EncodedAudioInput", "encoding": "Wav"}
+  standardGreetings.get:
+    args: {"greetingId": "1724279330"}
+  standardGreetings.list:
+    args: {}
+  subscriptions.create:
+    args: {"eventFilters": ["/restapi/v1.0/account/~/extension/~/message-store/instant?type=SMS"], "deliveryMode": {"transportType": "WebHook", "address": "https://acme.com/myservice/webhook"}}
+  subscriptions.delete:
+    args: {"subscriptionId": "12345678"}
+  subscriptions.get:
+    args: {"subscriptionId": "12345678"}
+  subscriptions.list:
+    args: {}
+  subscriptions.renew:
+    args: {"subscriptionId": "12345678"}
+  subscriptions.update:
+    args: {"subscriptionId": "12345678", "eventFilters": ["/restapi/v1.0/account/~/extension/~/message-store/instant?type=SMS"]}
+  switches.create:
+    args: {"accountId": "~", "chassisId": "00:1a:2b:3c:4d:5e"}
+  switches.createMany:
+    args: {"accountId": "~"}
+  switches.delete:
+    args: {"accountId": "~", "switchId": "1724280333"}
+  switches.get:
+    args: {"accountId": "~", "switchId": "1724280333"}
+  switches.list:
+    args: {"accountId": "~"}
+  switches.update:
+    args: {"accountId": "~", "switchId": "1724280333"}
+  switches.updateMany:
+    args: {"accountId": "~"}
+  switches.validateMany:
+    args: {"accountId": "~"}
+  tasks.complete:
+    args: {"taskId": "1474118103"}
+  tasks.create:
+    args: {"chatId": "1474117638", "assignees": [{}], "subject": "Quarterly planning"}
+  tasks.delete:
+    args: {"taskId": "1474118103"}
+  tasks.get:
+    args: {"taskId": "1474118103"}
+  tasks.list:
+    args: {"chatId": "1474117638"}
+  tasks.update:
+    args: {"taskId": "1474118103"}
+  teamMessaging.getCompany:
+    args: {"companyId": "37439510"}
+  teamMessaging.getPerson:
+    args: {"personId": "1724279001"}
+  teams.addMembers:
+    args: {"chatId": "1474117638", "members": [{}]}
+  teams.archive:
+    args: {"chatId": "1474117638"}
+  teams.create:
+    args: {"name": "Front Desk"}
+  teams.delete:
+    args: {"chatId": "1474117638"}
+  teams.get:
+    args: {"chatId": "1474117638"}
+  teams.getEveryone:
+    args: {}
+  teams.join:
+    args: {"chatId": "1474117638"}
+  teams.leave:
+    args: {"chatId": "1474117638"}
+  teams.list:
+    args: {}
+  teams.removeMembers:
+    args: {"chatId": "1474117638", "members": [{}]}
+  teams.unarchive:
+    args: {"chatId": "1474117638"}
+  teams.update:
+    args: {"chatId": "1474117638"}
+  teams.updateEveryone:
+    args: {}
+  userEmergencyLocations.create:
+    args: {"accountId": "~", "extensionId": "~"}
+  userEmergencyLocations.delete:
+    args: {"accountId": "~", "extensionId": "~", "locationId": "7a3d5b8e-1c2f-4e6a-9b0d-2c4e6a8b0d1f"}
+  userEmergencyLocations.get:
+    args: {"accountId": "~", "extensionId": "~", "locationId": "7a3d5b8e-1c2f-4e6a-9b0d-2c4e6a8b0d1f"}
+  userEmergencyLocations.list:
+    args: {"accountId": "~", "extensionId": "~"}
+  userEmergencyLocations.update:
+    args: {"accountId": "~", "extensionId": "~", "locationId": "7a3d5b8e-1c2f-4e6a-9b0d-2c4e6a8b0d1f"}
+  userGreetings.download:
+    args: {"accountId": "~", "extensionId": "~", "greetingId": "1724279330"}
+  userGreetings.get:
+    args: {"accountId": "~", "extensionId": "~", "greetingId": "1724279330"}
+  userGreetings.upload:
+    args: {"accountId": "~", "extensionId": "~", "type": "Voicemail", "answeringRuleId": "business-hours-rule", "binary": {"base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=", "filename": "after-hours.wav", "contentType": "audio/wav"}}
+  userTemplates.get:
+    args: {"accountId": "~", "templateId": "1724280444"}
+  userTemplates.list:
+    args: {"accountId": "~"}
+  videoBridges.create:
+    args: {"accountId": "~", "extensionId": "~"}
+  videoBridges.delete:
+    args: {"bridgeId": "8u4bdy9dyv"}
+  videoBridges.get:
+    args: {"bridgeId": "8u4bdy9dyv"}
+  videoBridges.getByPstnPin:
+    args: {"pin": "123456789"}
+  videoBridges.getByWebPin:
+    args: {"pin": "123456789"}
+  videoBridges.getDefault:
+    args: {"accountId": "~", "extensionId": "~"}
+  videoBridges.update:
+    args: {"bridgeId": "8u4bdy9dyv"}
+  videoDelegators.list:
+    args: {"accountId": "~", "extensionId": "~"}
+  videoMeetings.get:
+    args: {"meetingId": "3f4e5d6c-7b8a-4c9d-8e1f-2a3b4c5d6e7f"}
+  videoMeetings.list:
+    args: {}
+  videoRecordings.list:
+    args: {"accountId": "~", "extensionId": "~"}
+  videoRecordings.listCompany:
+    args: {"accountId": "~"}
+  webinarHistory.getInvitee:
+    args: {"webinarId": "98989898", "sessionId": "6r5bq2y4wf4k", "inviteeId": "77777777"}
+  webinarHistory.getOwnParticipation:
+    args: {"webinarId": "98989898", "sessionId": "6r5bq2y4wf4k"}
+  webinarHistory.getSession:
+    args: {"webinarId": "98989898", "sessionId": "6r5bq2y4wf4k"}
+  webinarHistory.getWebinar:
+    args: {"webinarId": "98989898"}
+  webinarHistory.listCompanySessions:
+    args: {"endTimeFrom": "2026-04-09T10:00:00Z", "endTimeTo": "2026-04-09T10:00:00Z"}
+  webinarHistory.listInvitees:
+    args: {"webinarId": "98989898", "sessionId": "6r5bq2y4wf4k"}
+  webinarHistory.listParticipants:
+    args: {"webinarId": "98989898", "sessionId": "6r5bq2y4wf4k"}
+  webinarHistory.listSessions:
+    args: {"endTimeFrom": "2026-04-09T10:00:00Z", "endTimeTo": "2026-04-09T10:00:00Z"}
+  webinarInvitees.delete:
+    args: {"webinarId": "98989898", "sessionId": "6r5bq2y4wf4k", "inviteeId": "77777777"}
+  webinarInvitees.get:
+    args: {"webinarId": "98989898", "sessionId": "6r5bq2y4wf4k", "inviteeId": "77777777"}
+  webinarInvitees.list:
+    args: {"webinarId": "98989898", "sessionId": "6r5bq2y4wf4k"}
+  webinarInvitees.update:
+    args: {"webinarId": "98989898", "sessionId": "6r5bq2y4wf4k", "inviteeId": "77777777", "role": "Panelist", "firstName": "Maria", "lastName": "Lopez", "email": "maria.lopez@acme.com"}
+  webinarInvitees.updateMany:
+    args: {"webinarId": "98989898", "sessionId": "6r5bq2y4wf4k"}
+  webinarRecordings.get:
+    args: {"recordingId": "1724280101"}
+  webinarRecordings.getCompany:
+    args: {"recordingId": "1724280101"}
+  webinarRecordings.getDownloadLink:
+    args: {"recordingId": "1724280101"}
+  webinarRecordings.list:
+    args: {"creationTimeFrom": "2026-04-09T10:00:00Z", "creationTimeTo": "2026-04-09T10:00:00Z"}
+  webinarRecordings.listCompany:
+    args: {"creationTimeFrom": "2026-04-09T10:00:00Z", "creationTimeTo": "2026-04-09T10:00:00Z"}
+  webinarRegistrants.create:
+    args: {"sessionId": "6r5bq2y4wf4k", "firstName": "Maria", "lastName": "Lopez", "email": "john.doe@acme.com"}
+  webinarRegistrants.delete:
+    args: {"sessionId": "6r5bq2y4wf4k", "registrantId": "77777777"}
+  webinarRegistrants.get:
+    args: {"sessionId": "6r5bq2y4wf4k", "registrantId": "77777777"}
+  webinarRegistrants.list:
+    args: {"sessionId": "6r5bq2y4wf4k"}
+  webinarRegistration.getSession:
+    args: {"sessionId": "6r5bq2y4wf4k"}
+  webinarRegistration.updateSession:
+    args: {"sessionId": "6r5bq2y4wf4k", "registrationStatus": "Open"}
+  webinarSessions.create:
+    args: {"webinarId": "98989898", "scheduledStartTime": "2026-04-09T10:00:00Z", "scheduledDuration": 1800, "timeZone": "America/Los_Angeles"}
+  webinarSessions.delete:
+    args: {"webinarId": "98989898", "sessionId": "6r5bq2y4wf4k"}
+  webinarSessions.get:
+    args: {"webinarId": "98989898", "sessionId": "6r5bq2y4wf4k"}
+  webinarSessions.list:
+    args: {"endTimeFrom": "2026-04-09T10:00:00Z"}
+  webinarSessions.listCompany:
+    args: {"endTimeFrom": "2026-04-09T10:00:00Z"}
+  webinarSessions.update:
+    args: {"webinarId": "98989898", "sessionId": "6r5bq2y4wf4k", "scheduledStartTime": "2026-04-09T10:00:00Z", "scheduledDuration": 1800, "timeZone": "America/Los_Angeles"}
+  webinarSubscriptions.create:
+    args: {"eventFilters": ["/restapi/v1.0/account/~/extension/~/message-store/instant?type=SMS"], "deliveryMode": {"transportType": "WebHook", "address": "https://acme.com/myservice/webhook"}}
+  webinarSubscriptions.delete:
+    args: {"subscriptionId": "12345678"}
+  webinarSubscriptions.get:
+    args: {"subscriptionId": "12345678"}
+  webinarSubscriptions.list:
+    args: {}
+  webinarSubscriptions.renew:
+    args: {"subscriptionId": "12345678"}
+  webinarSubscriptions.update:
+    args: {"subscriptionId": "12345678", "eventFilters": ["/restapi/v1.0/account/~/extension/~/message-store/instant?type=SMS"]}
+  webinars.create:
+    args: {"title": "Quarterly product update", "description": "Roadmap and Q&A with the product team."}
+  webinars.delete:
+    args: {"webinarId": "98989898"}
+  webinars.get:
+    args: {"webinarId": "98989898"}
+  webinars.list:
+    args: {"creationTimeFrom": "2026-04-09T10:00:00Z"}
+  webinars.update:
+    args: {"webinarId": "98989898"}
+  wirelessPoints.create:
+    args: {"accountId": "~", "bssid": "b0:4e:26:2f:0c:41", "name": "Front Desk"}
+  wirelessPoints.createMany:
+    args: {"accountId": "~"}
+  wirelessPoints.delete:
+    args: {"accountId": "~", "pointId": "1724279880"}
+  wirelessPoints.get:
+    args: {"accountId": "~", "pointId": "1724279880"}
+  wirelessPoints.list:
+    args: {"accountId": "~"}
+  wirelessPoints.update:
+    args: {"accountId": "~", "pointId": "1724279880"}
+  wirelessPoints.updateMany:
+    args: {"accountId": "~"}
+  wirelessPoints.validateMany:
+    args: {"accountId": "~"}

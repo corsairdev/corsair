@@ -1,0 +1,479 @@
+---
+title: "RingCentral API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "RingCentral API reference for Subscriptions: 6 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`subscriptions.create`
+
+Create Subscription. This API allows client applications to register a new subscription so that it can be notified of events when they occur on the platform. A subscription relates to a set of events that a client application would like to be informed of and the delivery channel by which they will be notified of those events. How subscriptions are established depends upon the notification channel the client application would like to use to receive the event notification. RingCentral sends the account's events (messages, calls, presence) to the address. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.subscriptions.create({
+	eventFilters: ['/restapi/v1.0/account/~/extension/~/message-store/instant?type=SMS'],
+	deliveryMode: { transportType: 'WebHook', address: 'https://acme.com/myservice/webhook' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventFilters` | `string[]` | Yes | The list of event filters corresponding to events the user is subscribed to |
+| `expiresIn` | `number` | No | Subscription lifetime in seconds. The maximum subscription lifetime depends upon the specified `transportType`: \| Transport type \| Maximum permitted lifetime \| \| ------------------- \| ------------------------------ \| \| `WebHook` \| 315360000 seconds (10 years) \| \| `RC/APNS`, `RC/GSM` \| 7776000 seconds (90 days) \| \| `PubNub` \| 900 seconds (15 minutes) \| \| `WebSocket` \| n/a (the parameter is ignored) \| |
+| `deliveryMode` | `object` | Yes | Notification delivery transport information |
+
+<AccordionGroup>
+<Accordion title="deliveryMode full type">
+
+```text
+{
+  transportType: WebHook,
+  address: string,
+  verificationToken?: string
+} | {
+  transportType: RC/APNS | RC/GCM,
+  certificateName: string,
+  registrationId: string
+} | {
+  transportType: PubNub,
+  encryption?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of a subscription resource |
+| `id` | `string \| null` | No | Internal identifier of a subscription |
+| `eventFilters` | `string[] \| null` | No | The list of event filter names corresponding to events the user is subscribed to |
+| `disabledFilters` | `object[] \| null` | No | The list of event filter names corresponding to events the user is not subscribed to due to certain limitations |
+| `expirationTime` | `string \| null` | No | Subscription expiration time in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, for example *2016-03-10T18:07:52.534Z* |
+| `expiresIn` | `number \| null` | No | Subscription lifetime in seconds |
+| `status` | `string \| null` | No | Subscription status |
+| `creationTime` | `string \| null` | No | Subscription creation time in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, for example *2016-03-10T18:07:52.534* |
+| `deliveryMode` | `object \| null` | No | Notification delivery transport information |
+| `blacklistedData` | `object \| null` | No | Returned if a WebHook subscription is blacklisted |
+
+<AccordionGroup>
+<Accordion title="disabledFilters full type">
+
+```text
+{
+  filter?: string | null,
+  reason?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deliveryMode full type">
+
+```text
+{
+  transportType?: string | null,
+  address?: string | null,
+  encryption?: boolean | null
+} | {
+  transportType?: string | null,
+  certificateName?: string | null,
+  registrationId?: string | null,
+  encryption?: boolean | null
+} | {
+  transportType?: string | null,
+  encryption?: boolean | null,
+  address?: string | null,
+  encryptionAlgorithm?: string | null
+} | {
+  transportType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blacklistedData full type">
+
+```text
+{
+  blacklistedAt?: string | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`subscriptions.delete`
+
+Cancel Subscription. Cancels the existing subscription. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.subscriptions.delete({ subscriptionId: '12345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | Internal identifier of a subscription |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Get Subscription. Returns the existing subscription by ID. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.subscriptions.get({ subscriptionId: '12345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | Internal identifier of a subscription |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of a subscription resource |
+| `id` | `string \| null` | No | Internal identifier of a subscription |
+| `eventFilters` | `string[] \| null` | No | The list of event filter names corresponding to events the user is subscribed to |
+| `disabledFilters` | `object[] \| null` | No | The list of event filter names corresponding to events the user is not subscribed to due to certain limitations |
+| `expirationTime` | `string \| null` | No | Subscription expiration time in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, for example *2016-03-10T18:07:52.534Z* |
+| `expiresIn` | `number \| null` | No | Subscription lifetime in seconds |
+| `status` | `string \| null` | No | Subscription status |
+| `creationTime` | `string \| null` | No | Subscription creation time in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, for example *2016-03-10T18:07:52.534* |
+| `deliveryMode` | `object \| null` | No | Notification delivery transport information |
+| `blacklistedData` | `object \| null` | No | Returned if a WebHook subscription is blacklisted |
+
+<AccordionGroup>
+<Accordion title="disabledFilters full type">
+
+```text
+{
+  filter?: string | null,
+  reason?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deliveryMode full type">
+
+```text
+{
+  transportType?: string | null,
+  address?: string | null,
+  encryption?: boolean | null
+} | {
+  transportType?: string | null,
+  certificateName?: string | null,
+  registrationId?: string | null,
+  encryption?: boolean | null
+} | {
+  transportType?: string | null,
+  encryption?: boolean | null,
+  address?: string | null,
+  encryptionAlgorithm?: string | null
+} | {
+  transportType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blacklistedData full type">
+
+```text
+{
+  blacklistedAt?: string | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List Subscriptions. Returns a list of subscriptions created by the user for the current authorized client application. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.subscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of a resource |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  eventFilters?: string[] | null,
+  disabledFilters?: {
+    filter?: string | null,
+    reason?: string | null,
+    message?: string | null
+  }[] | null,
+  expirationTime?: string | null,
+  expiresIn?: number | null,
+  status?: string | null,
+  creationTime?: string | null,
+  deliveryMode?: {
+    transportType?: string | null,
+    address?: string | null,
+    encryption?: boolean | null
+  } | {
+    transportType?: string | null,
+    certificateName?: string | null,
+    registrationId?: string | null,
+    encryption?: boolean | null
+  } | {
+    transportType?: string | null,
+    encryption?: boolean | null,
+    address?: string | null,
+    encryptionAlgorithm?: string | null
+  } | {
+    transportType?: string | null
+  } | null,
+  blacklistedData?: {
+    blacklistedAt?: string | null,
+    reason?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## renew
+
+`subscriptions.renew`
+
+Renew Subscription. Renews the existing subscription (this request comes with empty body). Please note that `WebSocket` subscriptions are renewed automatically while websocket session is alive. It keeps the account's events going to the subscription's address. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.subscriptions.renew({ subscriptionId: '12345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | Internal identifier of a subscription |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of a subscription resource |
+| `id` | `string \| null` | No | Internal identifier of a subscription |
+| `eventFilters` | `string[] \| null` | No | The list of event filter names corresponding to events the user is subscribed to |
+| `disabledFilters` | `object[] \| null` | No | The list of event filter names corresponding to events the user is not subscribed to due to certain limitations |
+| `expirationTime` | `string \| null` | No | Subscription expiration time in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, for example *2016-03-10T18:07:52.534Z* |
+| `expiresIn` | `number \| null` | No | Subscription lifetime in seconds |
+| `status` | `string \| null` | No | Subscription status |
+| `creationTime` | `string \| null` | No | Subscription creation time in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, for example *2016-03-10T18:07:52.534* |
+| `deliveryMode` | `object \| null` | No | Notification delivery transport information |
+| `blacklistedData` | `object \| null` | No | Returned if a WebHook subscription is blacklisted |
+
+<AccordionGroup>
+<Accordion title="disabledFilters full type">
+
+```text
+{
+  filter?: string | null,
+  reason?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deliveryMode full type">
+
+```text
+{
+  transportType?: string | null,
+  address?: string | null,
+  encryption?: boolean | null
+} | {
+  transportType?: string | null,
+  certificateName?: string | null,
+  registrationId?: string | null,
+  encryption?: boolean | null
+} | {
+  transportType?: string | null,
+  encryption?: boolean | null,
+  address?: string | null,
+  encryptionAlgorithm?: string | null
+} | {
+  transportType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blacklistedData full type">
+
+```text
+{
+  blacklistedAt?: string | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Update Subscription. Updates the existing subscription. The client application can extend or narrow the list of events for which it receives notifications within the current subscription. If event filters are specified, calling this method modifies them for the existing subscription. The method also allows one to set an expiration time for the subscription itself. If parameters other than `events` and `expiresIn` are specified in the request they will be ignored. If the request body is empty then the specified subscription will be renewed without any event filter modifications and using the default expiration time. RingCentral sends the account's events (messages, calls, presence) to the address. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.subscriptions.update({
+	subscriptionId: '12345678',
+	eventFilters: ['/restapi/v1.0/account/~/extension/~/message-store/instant?type=SMS'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | Internal identifier of a subscription |
+| `eventFilters` | `string[]` | Yes | The list of event filters corresponding to events the user is subscribed to |
+| `expiresIn` | `number` | No | Subscription lifetime in seconds. The maximum subscription lifetime depends upon the specified `transportType`: \| Transport type \| Maximum permitted lifetime \| \| ------------------- \| ------------------------------ \| \| `WebHook` \| 315360000 seconds (10 years) \| \| `RC/APNS`, `RC/GSM` \| 7776000 seconds (90 days) \| \| `PubNub` \| 900 seconds (15 minutes) \| \| `WebSocket` \| n/a (the parameter is ignored) \| |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Canonical URI of a subscription resource |
+| `id` | `string \| null` | No | Internal identifier of a subscription |
+| `eventFilters` | `string[] \| null` | No | The list of event filter names corresponding to events the user is subscribed to |
+| `disabledFilters` | `object[] \| null` | No | The list of event filter names corresponding to events the user is not subscribed to due to certain limitations |
+| `expirationTime` | `string \| null` | No | Subscription expiration time in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, for example *2016-03-10T18:07:52.534Z* |
+| `expiresIn` | `number \| null` | No | Subscription lifetime in seconds |
+| `status` | `string \| null` | No | Subscription status |
+| `creationTime` | `string \| null` | No | Subscription creation time in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, for example *2016-03-10T18:07:52.534* |
+| `deliveryMode` | `object \| null` | No | Notification delivery transport information |
+| `blacklistedData` | `object \| null` | No | Returned if a WebHook subscription is blacklisted |
+
+<AccordionGroup>
+<Accordion title="disabledFilters full type">
+
+```text
+{
+  filter?: string | null,
+  reason?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="deliveryMode full type">
+
+```text
+{
+  transportType?: string | null,
+  address?: string | null,
+  encryption?: boolean | null
+} | {
+  transportType?: string | null,
+  certificateName?: string | null,
+  registrationId?: string | null,
+  encryption?: boolean | null
+} | {
+  transportType?: string | null,
+  encryption?: boolean | null,
+  address?: string | null,
+  encryptionAlgorithm?: string | null
+} | {
+  transportType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="blacklistedData full type">
+
+```text
+{
+  blacklistedAt?: string | null,
+  reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
