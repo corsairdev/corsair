@@ -1,0 +1,3084 @@
+{
+  "id": "valyu",
+  "displayName": "Valyu",
+  "description": "Search and research with Valyu: search the web, SEC filings, papers, clinical trials, patents and market data with citations, extract clean text, summaries or JSON from URLs, run DeepResearch tasks that return cited reports and files (with follow-up instructions, sharing, edits, versions, human review checkpoints and batches), browse data sources and manage research workflows, through the Valyu API.",
+  "npmPackageName": "@corsair-dev/valyu",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 35,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "valyu.api.batches.addTasks",
+      "shortPath": "batches.addTasks",
+      "description": "Add up to 100 research tasks to an existing batch. The batch must be in `open` or `processing` status. Billing. The mode price for every task in the request is held against your balance in one all-or-nothing step. If the balance (minus amounts held for your other tasks) can't cover all of them, or the monthly usage limit would be exceeded, the request returns 402 and no tasks are added. If billing can't be checked, it returns 503 and nothing is added. A task that waits in the queue for more than 48 hours needs balance again when it starts; if the balance no longer covers it, the task ends as `failed` and is not charged.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Batch ID."
+          },
+          {
+            "key": "tasks",
+            "optional": false,
+            "type": "{ query: string, input?: string, id?: string, strategy?: string, research_strategy?: string, report_format?: string, urls?: string[], metadata?: Record<string, string | number | boolean> }[]",
+            "description": "Tasks to add. Max 100 per request."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the batch."
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of tasks added."
+          },
+          {
+            "key": "tasks",
+            "optional": true,
+            "type": "{ task_id?: string | null, deepresearch_id?: string | null, status?: string | null }[] | null",
+            "description": "Created tasks with their assigned IDs."
+          },
+          {
+            "key": "counts",
+            "optional": true,
+            "type": "{ total?: number | null, queued?: number | null, running?: number | null, completed?: number | null, failed?: number | null, cancelled?: number | null } | null",
+            "description": "Task count breakdown for a batch."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.batches.cancel",
+      "shortPath": "batches.cancel",
+      "description": "Cancel all queued and running tasks in a batch. The batch must be in `open` or `processing` status.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Batch ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the cancelled batch."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Batch status after cancellation."
+          },
+          {
+            "key": "cancelled_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of tasks cancelled."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the batch."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "string | null",
+            "description": "Research mode of the batch."
+          },
+          {
+            "key": "counts",
+            "optional": true,
+            "type": "{ total?: number | null, queued?: number | null, running?: number | null, completed?: number | null, failed?: number | null, cancelled?: number | null } | null",
+            "description": "Task count breakdown for a batch."
+          },
+          {
+            "key": "cost",
+            "optional": true,
+            "type": "number | null",
+            "description": "Cost across the tasks of the batch."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "ISO 8601 timestamp of batch creation."
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "ISO 8601 timestamp. Present when the batch has finished."
+          },
+          {
+            "key": "output_formats",
+            "optional": true,
+            "type": "(string | {})[] | null",
+            "description": "Output formats of the batch."
+          },
+          {
+            "key": "results_ready",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the results of the batch are ready."
+          },
+          {
+            "key": "task_defaults",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Shared settings that the tasks of the batch use."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.batches.create",
+      "shortPath": "batches.create",
+      "description": "Create a batch for running multiple DeepResearch tasks with shared configuration. After creation, add tasks with batches.addTasks. The batch transitions from `open` to `processing` when tasks are added. Creating the batch costs nothing; batches.addTasks starts and charges its tasks. Marked destructive (X63): `webhook_url` makes Valyu POST the batch to that URL once, when it ends (`completed`, `completed_with_errors` or `cancelled`). The `webhook_secret` Valyu returns for it is left out of the result.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Optional name for the batch."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "fast | standard | heavy | max",
+            "description": "Research mode applied to all tasks in the batch."
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "fast | standard | heavy | max",
+            "description": "**Deprecated.** Use `mode` instead."
+          },
+          {
+            "key": "output_formats",
+            "optional": true,
+            "type": "(markdown | pdf | {})[]",
+            "description": "Output formats applied to all tasks."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "{ search_type?: all | web | proprietary, included_sources?: string[], excluded_sources?: string[], source_biases?: Record<string, number>, country_code?: ALL | AR | AU | AT | BE | BR | CA | CL | DK | FI | FR | DE | HK | IN | ID | IT | JP | KR | MY | MX | NL | NZ | NO | CN | PL | PT | PH | RU | SA | ZA | ES | SE | CH | TW | TR | GB | US, start_date?: string, end_date?: string, historical_cache?: boolean, historical_cache_strict?: off | prefer | only, reference_date?: string }",
+            "description": "Search configuration for DeepResearch tasks."
+          },
+          {
+            "key": "webhook_url",
+            "optional": true,
+            "type": "string",
+            "description": "HTTPS URL to receive a webhook when all tasks complete."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string | number | boolean>",
+            "description": "Arbitrary key-value metadata."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique batch identifier."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Batch lifecycle status. - `open` - Batch created, accepting tasks - `processing` - Tasks are running - `completed` - All tasks finished successfully - `completed_with_errors` - All tasks finished, some failed - `cancelled` - Batch was cancelled"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "string | null",
+            "description": "Research mode for all tasks in this batch."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "ISO 8601 timestamp of batch creation."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Human-readable name for the batch."
+          },
+          {
+            "key": "output_formats",
+            "optional": true,
+            "type": "(string | {})[] | null",
+            "description": "Output formats configured for all tasks."
+          },
+          {
+            "key": "search_params",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Shared search configuration."
+          },
+          {
+            "key": "counts",
+            "optional": true,
+            "type": "{ total?: number | null, queued?: number | null, running?: number | null, completed?: number | null, failed?: number | null, cancelled?: number | null } | null",
+            "description": "Task count breakdown for a batch."
+          },
+          {
+            "key": "cost",
+            "optional": true,
+            "type": "number | null",
+            "description": "Aggregated cost across all tasks."
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "ISO 8601 timestamp. Present when batch is completed."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.batches.get",
+      "shortPath": "batches.get",
+      "description": "Retrieve the current status, task counts, and aggregated cost of a batch.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Batch ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique batch identifier."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Batch lifecycle status. - `open` - Batch created, accepting tasks - `processing` - Tasks are running - `completed` - All tasks finished successfully - `completed_with_errors` - All tasks finished, some failed - `cancelled` - Batch was cancelled"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "string | null",
+            "description": "Research mode for all tasks in this batch."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "ISO 8601 timestamp of batch creation."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Human-readable name for the batch."
+          },
+          {
+            "key": "output_formats",
+            "optional": true,
+            "type": "(string | {})[] | null",
+            "description": "Output formats configured for all tasks."
+          },
+          {
+            "key": "search_params",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Shared search configuration."
+          },
+          {
+            "key": "counts",
+            "optional": true,
+            "type": "{ total?: number | null, queued?: number | null, running?: number | null, completed?: number | null, failed?: number | null, cancelled?: number | null } | null",
+            "description": "Task count breakdown for a batch."
+          },
+          {
+            "key": "cost",
+            "optional": true,
+            "type": "number | null",
+            "description": "Aggregated cost across all tasks."
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "ISO 8601 timestamp. Present when batch is completed."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.batches.list",
+      "shortPath": "batches.list",
+      "description": "Retrieve all batches for the authenticated API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of batches to return, from 1 to 100. Send `limit` in every request. Without it, the API returns every batch. This default is deprecated. A later version will return 20 batches."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ batch_id?: string | null, status?: string | null, mode?: string | null, created_at?: string | null, name?: string | null, output_formats?: (string | {})[] | null, search_params?: {} | null, counts?: { total?: number | null, queued?: number | null, running?: number | null, completed?: number | null, failed?: number | null, cancelled?: number | null } | null, cost?: number | null, completed_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "valyu.api.batches.listTasks",
+      "shortPath": "batches.listTasks",
+      "description": "Retrieve tasks within a batch with optional status filtering and cursor-based pagination. Use `include_output=true` to get full output, sources, images, and cost for each task. When `include_output` is false (default), returns a lightweight listing with status only. With `include_output`, each deliverable's token-signed download `url` is left out. Pass the response's `pagination.last_key` as `last_key` for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Batch ID."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "queued | running | completed | failed | cancelled",
+            "description": "Filter tasks by status."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of tasks to return."
+          },
+          {
+            "key": "last_key",
+            "optional": true,
+            "type": "string | null",
+            "description": "Pagination cursor. Omit on first request. Pass the `last_key` value from a previous response to fetch the next page."
+          },
+          {
+            "key": "include_output",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include full output, sources, images, and cost for each task. When false (default), returns lightweight task listing with status only."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the batch these tasks belong to."
+          },
+          {
+            "key": "tasks",
+            "optional": true,
+            "type": "{ task_id?: string | null, deepresearch_id?: string | null, status?: string | null, query?: string | null, created_at?: string | null, completed_at?: string | null, output_type?: string | null, output?: any | null, sources?: {}[] | null, images?: {}[] | null, pdf_url?: string | null, deliverables?: {}[] | null, error?: string | null | null, cost?: number | null }[] | null",
+            "description": "Array of tasks in the batch."
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ count?: number | null, last_key?: string | null | null, has_more?: boolean | null } | null",
+            "description": "Pagination metadata."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.contents.extract",
+      "shortPath": "contents.extract",
+      "description": "Extract content from URLs, with optional summaries, structured extraction and screenshots. Access or extraction can fail for individual URLs. - Synchronous: Submit up to 10 URLs and receive results directly. - Asynchronous: Set `async: true` for up to 50 URLs, save the returned `job_id` and poll contents.getJob. Requests with more than 10 URLs must use `async: true`. - Partial success: Inspect the result for each URL rather than treating the request as all-or-nothing. Pricing: 0.2 credits per successfully extracted URL. When `summary` is enabled (text summary or structured extraction), the price is 0.6 credits per URL in total. This applies to synchronous and async requests. Failed URLs are free. `total_cost_dollars` is the amount charged. Marked destructive because `summary` (a text summary or structured extraction) adds an AI step billed at 0.4 credits per URL, like the other AI calls in this plugin. The `webhook_secret` Valyu returns for `webhook_url` is left out of the result.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "urls",
+            "optional": false,
+            "type": "string[]",
+            "description": "URLs to extract content from. Must be valid HTTP/HTTPS URLs. Duplicates are silently removed."
+          },
+          {
+            "key": "response_length",
+            "optional": true,
+            "type": "short | medium | large | max | number",
+            "description": "Maximum character length of extracted content per URL. - `\"short\"` - 25,000 characters (default) - `\"medium\"` - 50,000 characters - `\"large\"` - 100,000 characters - `\"max\"` - No limit - Any positive integer for a custom character limit"
+          },
+          {
+            "key": "max_price_dollars",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum budget for this request. Defaults to 2x the maximum possible cost. - If the worst-case cost exceeds this value, the request is rejected before processing with 400. - If the actual cost after processing exceeds it, the request returns 402."
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "boolean | string | {}",
+            "description": "Controls AI-powered content processing. Brings the price to 0.6 credits per successfully extracted URL in total (0.2 base plus 0.4 for AI processing) when enabled. A text summary and structured extraction cost the same. If the AI step fails for a URL, only the 0.2 credit base is charged. - `false` - No AI processing, raw extracted content only (default) - `true` - Generate a text summary of each page - `\"string\"` - Generate a summary guided by custom instructions (max 500 characters) - `{json_schema}` - Extract structured data matching the provided JSON schema"
+          },
+          {
+            "key": "extract_effort",
+            "optional": true,
+            "type": "auto | normal | high",
+            "description": "Controls how pages are rendered for extraction. - `\"auto\"` - Automatically selects the best method per URL (default) - `\"normal\"` - HTTP-only extraction, fastest - `\"high\"` - Full Chrome rendering, best for JavaScript-heavy pages"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the date window for point-in-time extraction. Accepts `YYYY`, `YYYY-MM-DD` or an ISO-8601 datetime. Use with `historical_cache`."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "End of the date window (the cutoff) for point-in-time extraction. Accepts `YYYY`, `YYYY-MM-DD` or an ISO-8601 datetime. A year alone means the last day of that year. `start_date` must be on or before `end_date`."
+          },
+          {
+            "key": "historical_cache",
+            "optional": true,
+            "type": "boolean",
+            "description": "Serve a snapshot captured inside the date window instead of a live crawl. On Contents this always applies `historical_cache_strict: \"only\"`: a URL with no qualifying snapshot fails rather than falling back to a live crawl."
+          },
+          {
+            "key": "historical_cache_strict",
+            "optional": true,
+            "type": "off | prefer | only",
+            "description": "Snapshot policy. Accepted for parity with Search, but on Contents any request with `historical_cache: true` uses `only`, whatever value is passed."
+          },
+          {
+            "key": "screenshot",
+            "optional": true,
+            "type": "boolean",
+            "description": "Capture a screenshot of each page. The screenshot URL is returned in each result's `screenshot_url` field."
+          },
+          {
+            "key": "include_image_links",
+            "optional": true,
+            "type": "boolean",
+            "description": "Keep image URLs in the content. When `true` (default), images stay as markdown, for example `![Product photo](https://example.com/p.jpg)`. When `false`, each image becomes `[Image: Product photo]`. The API removes the image URL and keeps the alt text. The API removes an image with no alt text. A linked image `[![alt](src)](href)` becomes `[[Image: alt]](href)`. Other links do not change. Set `false` to use fewer tokens."
+          },
+          {
+            "key": "max_age",
+            "optional": true,
+            "type": "number",
+            "description": "The oldest cached copy of a page, in seconds, that you accept. `0` forces a live crawl. Omit it for the default cache policy: a copy up to 7 days old, with a background refresh when it is older than 5 minutes. A value from 1 to 2592000 (30 days) accepts a copy at most that old and starts no background refresh. Cannot be used with `historical_cache`. Works with `async` too. Billing does not change."
+          },
+          {
+            "key": "async",
+            "optional": true,
+            "type": "boolean",
+            "description": "Process URLs asynchronously in the background. Returns a `job_id` to poll with contents.getJob. Required when submitting more than 10 URLs (maximum 50). Also useful for slow, JavaScript-heavy pages."
+          },
+          {
+            "key": "webhook_url",
+            "optional": true,
+            "type": "string",
+            "description": "HTTPS URL to receive a webhook POST when async processing completes. Only used when `async` is `true`. The webhook payload is signed with HMAC-SHA256."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | null, error?: string | null | null, tx_id?: string | null, urls_requested?: number | null, urls_processed?: number | null, urls_failed?: number | null, results?: { url?: string | null, status?: string | null, title?: string | null, content?: string | {} | null, description?: string | null, source?: string | null, price?: number | null, length?: number | null, data_type?: string | null, source_type?: string | null, publication_date?: string | null, cache_state?: string | null, crawled_at?: string | null | null, final_url?: string | null, http_status?: number | null, id?: string | null, image_url?: Record<string, string> | null, screenshot_url?: string | null, summary?: string | {} | null, summary_success?: boolean | null, structured_metadata?: {} | null, error?: string | null, doi?: string | null, authors?: string[] | null, citation_count?: number | null }[] | null, total_cost_dollars?: number | null, total_characters?: number | null } | { success?: boolean | null, job_id?: string | null, status?: string | null, urls_total?: number | null, poll_url?: string | null, tx_id?: string | null }"
+      }
+    },
+    {
+      "path": "valyu.api.contents.getJob",
+      "shortPath": "contents.getJob",
+      "description": "Check the status and retrieve results of an async content extraction job.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string",
+            "description": "The job ID returned by the async contents request."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the request succeeded."
+          },
+          {
+            "key": "job_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier for the async job."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Current job status. - `pending` - Job created, not yet started - `processing` - URLs are being processed - `completed` - All URLs processed successfully - `partial` - Processing finished with some failures - `failed` - All URLs failed. The response still lists every URL in `results`, each with its `status` and `error`."
+          },
+          {
+            "key": "urls_total",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of URLs to process."
+          },
+          {
+            "key": "urls_processed",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of URLs successfully processed so far."
+          },
+          {
+            "key": "urls_failed",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of URLs that failed processing."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | null",
+            "description": "Job creation time as Unix timestamp in milliseconds."
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | null",
+            "description": "Last update time as Unix timestamp in milliseconds."
+          },
+          {
+            "key": "current_batch",
+            "optional": true,
+            "type": "number | null",
+            "description": "Current batch being processed. Only present when `status` is `\"processing\"`."
+          },
+          {
+            "key": "total_batches",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of batches. Only present when `status` is `\"processing\"`."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ url?: string | null, status?: string | null, title?: string | null, content?: string | {} | null, description?: string | null, source?: string | null, price?: number | null, length?: number | null, data_type?: string | null, source_type?: string | null, publication_date?: string | null, cache_state?: string | null, crawled_at?: string | null | null, final_url?: string | null, http_status?: number | null, id?: string | null, image_url?: Record<string, string> | null, screenshot_url?: string | null, summary?: string | {} | null, summary_success?: boolean | null, structured_metadata?: {} | null, error?: string | null, doi?: string | null, authors?: string[] | null, citation_count?: number | null }[] | null",
+            "description": "One result for each URL, each with its own `status` and, if the URL did not succeed, an `error`. Present when `status` is `\"completed\"`, `\"partial\"` or `\"failed\"`. A not-found page (a 404 with no real content) is a row with `status` `\"not_found\"`, not a missing row."
+          },
+          {
+            "key": "actual_cost_dollars",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total cost. Present when the job is finished (`completed`, `partial` or `failed`). It is 0 when no URL succeeded."
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null",
+            "description": "Job-level error message. Can be absent on a `failed` or `partial` job when every failure is per-URL. Read the `error` of each result for the reason."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.datasources.list",
+      "shortPath": "datasources.list",
+      "description": "Discover all data sources available through Valyu's search API. Each datasource includes metadata, example queries (optimized for few-shot prompting), pricing information, and response schemas. Use this operation to build dynamic tool manifests for AI agents instead of hardcoding knowledge of available datasets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string",
+            "description": "Filter datasources by category. Use datasources.listCategories to discover available categories."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the request succeeded."
+          },
+          {
+            "key": "datasources",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, description?: string | null, category?: string | null, type?: string | null, topics?: string[] | null, languages?: string[] | null, source?: string | null, modality?: string[] | null, example_queries?: string[] | null, pricing?: { cpm?: number | null } | null, required_plan?: { id?: string | null, name?: string | null, price?: string | null } | null | null, access_modes?: string[] | null, response_schema?: {} | null, update_frequency?: string | null, size?: number | null, coverage?: { start_date?: string | null, end_date?: string | null | null } | null, geography?: {} | null, capabilities?: {} | null, data_source?: { provider?: string | null, license?: string | null } | null }[] | null",
+            "description": "List of available datasources."
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of datasources returned."
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "Record<string, { name?: string | null, count?: number | null }> | null",
+            "description": "Summary of categories with counts."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.datasources.listCategories",
+      "shortPath": "datasources.listCategories",
+      "description": "Retrieve all available datasource categories. Use these to filter datasources.list. Categories include: `research`, `healthcare`, `markets`, `company`, `economic`, `predictions`, `transportation`, `legal`, `politics`, `patents`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the request succeeded."
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, description?: string | null, dataset_count?: number | null }[] | null",
+            "description": "Array of available datasource categories."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.datasources.search",
+      "shortPath": "datasources.search",
+      "description": "Find datasets by describing what you need in natural language, e.g. `Wiley medical literature`, `FDA drug labels`, `insider transactions`, `CPI inflation`. Ranking is semantic (embedding similarity) blended with exact-term matching, so both descriptive phrases and terse acronyms work. Use the returned `id` values as `included_sources` on the Search API. Results are ranked best-first with a `relevance_score` in the range 0-1; a query matching nothing in the catalog returns an empty list rather than a weak guess. Only datasets your key can search are returned (the same visibility rules as datasources.list).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string",
+            "description": "Natural-language description of the data you want. Valyu also accepts `query`; this plugin takes `q`."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of datasets to return. This plugin accepts 1 to 100 (Valyu caps higher values at 100)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null",
+            "description": "The query as interpreted."
+          },
+          {
+            "key": "search_mode",
+            "optional": true,
+            "type": "string | null",
+            "description": "`semantic` when embedding-based ranking was used; `lexical` when the full-text fallback served the request."
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, description?: string | null, category?: string | null, type?: string | null, topics?: string[] | null, languages?: string[] | null, source?: string | null, modality?: string[] | null, example_queries?: string[] | null, pricing?: { cpm?: number | null } | null, required_plan?: { id?: string | null, name?: string | null, price?: string | null } | null | null, access_modes?: string[] | null, response_schema?: {} | null, update_frequency?: string | null, size?: number | null, coverage?: { start_date?: string | null, end_date?: string | null | null } | null, geography?: {} | null, capabilities?: {} | null, data_source?: { provider?: string | null, license?: string | null } | null, relevance_score?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.deepResearch.addInstruction",
+      "shortPath": "deepResearch.addInstruction",
+      "description": "Send a follow-up instruction to a running DeepResearch task. The instruction can only be added before the writing phase begins. Use this to steer the research in a specific direction based on intermediate findings. Marked destructive: it changes what a paid research task does.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "DeepResearch task ID."
+          },
+          {
+            "key": "instruction",
+            "optional": false,
+            "type": "string",
+            "description": "Follow-up instruction for the research agent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the operation succeeded."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Human-readable status message."
+          },
+          {
+            "key": "deepresearch_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the affected task."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.deepResearch.cancel",
+      "shortPath": "deepResearch.cancel",
+      "description": "Cancel a DeepResearch task that is `running`, `queued`, `awaiting_input` or `paused`. Completed, failed or already cancelled tasks cannot be cancelled. Billing: cancelling a `running` or `awaiting_input` task charges the full mode price. Cancelling a `queued` or `paused` task is free. Marked destructive: it stops the task for good, and cancelling a `running` or `awaiting_input` task still charges the full mode price.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "DeepResearch task ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the operation succeeded."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Human-readable status message."
+          },
+          {
+            "key": "deepresearch_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the affected task."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.deepResearch.create",
+      "shortPath": "deepResearch.create",
+      "description": "Start an asynchronous investigation that retrieves information and produces a cited report, with optional generated files. Provide the research question, source controls and output requirements. Save the returned task ID and poll deepResearch.get, or set `webhook_url` for a completion webhook. Execution time depends on the mode and task; handle queued, running and terminal states rather than relying on a fixed duration. Billing. When the task is created, its mode's base price is held against your balance. The hold is released when the task is charged, or when it ends without a charge. If your balance, minus amounts held for your other queued and running tasks, is below the price, or the charge would exceed your monthly usage limit, the request returns 402 and no task is created. If billing can't be checked, it returns 503 with no task created; retry with backoff. Completed tasks are charged the mode price plus tool add-ons. Failed tasks are free. Cancelling a `running` or `awaiting_input` task charges the full mode price; cancelling a `queued` or `paused` task is free. The `webhook_secret` Valyu returns for `webhook_url` is left out of the result.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "The research query or question. Use `query` (preferred) or `input` (deprecated). Maximum 25,000 characters. Mutually exclusive with `workflow_id`."
+          },
+          {
+            "key": "input",
+            "optional": true,
+            "type": "string",
+            "description": "**Deprecated.** Use `query` instead."
+          },
+          {
+            "key": "workflow_id",
+            "optional": true,
+            "type": "string",
+            "description": "**Beta.** Slug of a workflow to run instead of a freeform query. When set, the task is resolved from the workflow's prompt template using `workflow_params`. Mutually exclusive with freeform fields (`query`, `input`, `research_strategy`, `report_format`); supplying both returns `400 workflow_and_freeform_mutually_exclusive`. See the workflows operations."
+          },
+          {
+            "key": "workflow_params",
+            "optional": true,
+            "type": "Record<string, string | number | boolean>",
+            "description": "**Beta.** Values for the workflow's template variables, keyed by variable `key`. Required when `workflow_id` is set. Values must satisfy the workflow's declared variable types and validation rules."
+          },
+          {
+            "key": "workflow_version",
+            "optional": true,
+            "type": "number",
+            "description": "**Beta.** Pin the run to a specific immutable version of the workflow. Defaults to the workflow's current version when omitted. Only valid with `workflow_id`."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "instant | fast | standard | heavy | max",
+            "description": "Research mode controlling depth and cost. Prices are credits per task; tool add-ons are extra. See [pricing](https://docs.valyu.ai/pricing). | Mode | Credits | Best For | Max Steps | | --- | --- | --- | --- | | `instant` | 8 | Short, cited answers in under 30 seconds | 1 | | `fast` | 25 | Quick queries, batch processing | 12 | | `standard` | 100 | Balanced research | 25 | | `heavy` | 500 | Complex topics requiring deep analysis | 45 | | `max` | 2,500 | Larger research budget for complex tasks | 75 |"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "fast | standard | heavy | max",
+            "description": "**Deprecated.** Use `mode` instead."
+          },
+          {
+            "key": "strategy",
+            "optional": true,
+            "type": "string",
+            "description": "**Deprecated.** Use `research_strategy` instead. Natural language strategy to guide the research agent's approach."
+          },
+          {
+            "key": "research_strategy",
+            "optional": true,
+            "type": "string",
+            "description": "Natural language strategy to guide the research phase. Controls how the agent searches, what sources to prioritize, and research methodology. Combined length of `research_strategy` and `report_format` must not exceed 15,000 characters."
+          },
+          {
+            "key": "report_format",
+            "optional": true,
+            "type": "string",
+            "description": "Natural language instructions for the output format. Has highest priority and overrides default formatting. Controls structure, style, length, and presentation of the final report. Combined length of `research_strategy` and `report_format` must not exceed 15,000 characters."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "{ search_type?: all | web | proprietary, included_sources?: string[], excluded_sources?: string[], source_biases?: Record<string, number>, country_code?: ALL | AR | AU | AT | BE | BR | CA | CL | DK | FI | FR | DE | HK | IN | ID | IT | JP | KR | MY | MX | NL | NZ | NO | CN | PL | PT | PH | RU | SA | ZA | ES | SE | CH | TW | TR | GB | US, start_date?: string, end_date?: string, historical_cache?: boolean, historical_cache_strict?: off | prefer | only, reference_date?: string }",
+            "description": "Search configuration for DeepResearch tasks."
+          },
+          {
+            "key": "urls",
+            "optional": true,
+            "type": "string[]",
+            "description": "URLs to include in the research context. Max 50. The first 10 are free. Each extra URL costs 8 credits. Scanned pages (OCR) in URL files cost 2.4 credits per page, for tasks created from 2026-11-13."
+          },
+          {
+            "key": "files",
+            "optional": true,
+            "type": "{ data: string, filename: string, mediaType: string, context?: string }[]",
+            "description": "Files to analyze as part of the research. Max 10. Scanned pages (OCR) cost 2.4 credits per page, for tasks created from 2026-11-13."
+          },
+          {
+            "key": "output_formats",
+            "optional": true,
+            "type": "(markdown | pdf | toon | {})[]",
+            "description": "Desired output formats. Defaults to `[\"markdown\"]`. - `\"markdown\"` - Markdown report (default) - `\"pdf\"` - PDF document (can combine with `\"markdown\"`) - `\"toon\"` - Token-efficient structured output; requires a JSON Schema object to also be supplied - JSON Schema object - Structured JSON output A JSON Schema object cannot be combined with `\"markdown\"` or `\"pdf\"`. `\"toon\"` requires a JSON Schema object."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, string | number | boolean>",
+            "description": "Arbitrary key-value metadata to attach to the task."
+          },
+          {
+            "key": "mcp_servers",
+            "optional": true,
+            "type": "{ url: string, name?: string, tool_prefix?: string, auth?: { type?: bearer | header | none, token?: string, headers?: Record<string, string> }, allowed_tools?: string[] }[]",
+            "description": "MCP servers to provide additional tools during research. Max 5."
+          },
+          {
+            "key": "code_execution",
+            "optional": true,
+            "type": "boolean",
+            "description": "Deprecated: use tools.code_execution instead. Enable code execution capability."
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "{ x_search?: boolean, code_execution?: boolean | { enabled?: boolean, max_calls?: number }, screenshots?: boolean | { enabled?: boolean, max_calls?: number }, browser_use?: boolean | { enabled?: boolean, max_calls?: number }, charts?: boolean | { enabled?: boolean, max_calls?: number } }",
+            "description": "Controls which optional tools the research agent can use. Each tool accepts an object with `enabled` (boolean, default true) and optional `max_calls` (integer, capped at system default)."
+          },
+          {
+            "key": "previous_reports",
+            "optional": true,
+            "type": "string[]",
+            "description": "DeepResearch task IDs to use as context for this task. Max 3."
+          },
+          {
+            "key": "webhook_url",
+            "optional": true,
+            "type": "string",
+            "description": "HTTPS URL to receive a webhook POST when the task completes. Signed with HMAC-SHA256."
+          },
+          {
+            "key": "alert_email",
+            "optional": true,
+            "type": "string | { email: string, custom_url?: string }",
+            "description": "Email notification on completion. Pass a string (email address) or an object with email and optional custom_url. The custom_url must contain {id} which gets replaced with the task ID. Email must belong to your organization."
+          },
+          {
+            "key": "brand_collection_id",
+            "optional": true,
+            "type": "string",
+            "description": "Brand kit to apply to the PDF report and the deliverables. Send a kit ID from the Valyu platform, or `\"none\"` for no branding. If you don't send it, the organisation's default kit applies to the report and any deliverables, if the default kit is ready. Brand kits need the Comfortably Pro, Serious Business or Enterprise plan. See [Brand kits](https://docs.valyu.ai/guides/deepresearch-brand-kits)."
+          },
+          {
+            "key": "cover_art",
+            "optional": true,
+            "type": "{ kind?: image | pattern, data?: string, url?: string, filename?: string, mediaType?: string }",
+            "description": "Cover art for this one report. It replaces the brand kit's cover art on the PDF report cover, the PDF deliverable and the title slide of a PPTX deck, and works without a kit. Send exactly one of `data` or `url`. The picture must be a PNG or JPEG, at most 2 MB after base64 decoding, and at least 800 px on the short side. Cropping it to the A4 page must keep at least 25% of it. For a large picture, send `url`. A malformed field returns `400`. A picture that cannot be used, including a private or unreachable `url`, never fails the task: the kit's cover art or the standard cover applies, and `warnings` carries `cover_art_not_used`. See [Brand kits](https://docs.valyu.ai/guides/deepresearch-brand-kits)."
+          },
+          {
+            "key": "deliverables",
+            "optional": true,
+            "type": "(string | { type: csv | xlsx | pptx | docx | pdf | json | html, description: string, columns?: string[], schema?: {} })[]",
+            "description": "Deliverable files to generate from the research (e.g. Excel reports, presentations). Max 10."
+          },
+          {
+            "key": "hitl",
+            "optional": true,
+            "type": "{ planning_questions?: boolean, plan_review?: boolean, source_review?: boolean, outline_review?: boolean }",
+            "description": "Human-in-the-loop configuration. Enable checkpoints that pause execution at key decision points. Not available for batch requests."
+          },
+          {
+            "key": "share_with",
+            "optional": true,
+            "type": "string[]",
+            "description": "People or company domains who can open the report. Each entry is an email address (`name@company.com`) or a whole company domain (`@company.com`). The report stays private: only these people and members of your organization can open it. Viewers open the share link and sign in to Valyu with that email address, which must be verified. A domain covers anyone with a verified email at exactly that domain, not its subdomains. Public email providers such as gmail.com and outlook.com can't be shared as a domain; add those people individually. An invalid entry returns `400` and no task is created. Max 100. See [Share a report](https://docs.valyu.ai/guides/deepresearch-sharing)."
+          },
+          {
+            "key": "share_notify",
+            "optional": true,
+            "type": "boolean",
+            "description": "Email each person in `share_with` a link to the report. Domains are never emailed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deepresearch_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier for the research task."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Initial task status. `\"running\"` if started immediately, `\"queued\"` if waiting for capacity."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "string | null",
+            "description": "Research mode used for this task."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "ISO 8601 timestamp of task creation."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Metadata attached to the task."
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the task is publicly accessible."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Status message. Present when task is queued."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "{ type?: string | null, message?: string | null, detail?: {} | null | null }[] | null",
+            "description": "Problems with the request, for example named datasets outside your plan, a tool the mode doesn't have, a `cover_art` that cannot be used, or `share_with_not_applied` when sharing could not be applied after the task was created. The task still runs. Each entry is an object with `type`, `message` and an optional `detail`, not a string. New warning types may be added at any time. See [Warnings](https://docs.valyu.ai/api-reference/warnings)."
+          },
+          {
+            "key": "sharing",
+            "optional": true,
+            "type": "{ share_url?: string | null, shared_with?: { email?: string | null, domain?: string | null, added_at?: string | null, notified_at?: string | null, last_viewed_at?: string | null }[] | null, notified?: string[] | null } | null",
+            "description": "Who the report is shared with. Present when `share_with` was applied."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.deepResearch.delete",
+      "shortPath": "deepResearch.delete",
+      "description": "Permanently delete a DeepResearch task and its associated data (output, sources, PDF, images). Running or queued tasks must be cancelled first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "DeepResearch task ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the operation succeeded."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Human-readable status message."
+          },
+          {
+            "key": "deepresearch_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the affected task."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.deepResearch.edits.create",
+      "shortPath": "deepResearch.edits.create",
+      "description": "Submit a small, targeted natural-language edit to a completed DeepResearch markdown report or one of its generated deliverable files. Edits apply exact replacements so untouched text stays byte-for-byte identical, and new citations only point to sources the task already gathered. Set `wait_seconds` (0 to 20) to wait inline: the result is the edit record, and while its `status` is `running` you poll deepResearch.edits.get with its `edit_id` until `status` is `applied`, `declined` or `failed`. Send `idempotency_key` (Valyu's `Idempotency-Key` header) so retries return the same edit. Only the task owner can submit edits. The task must be completed and must be a markdown report (not a structured JSON-schema output). Only one edit or restore runs at a time per task. Marked destructive: an edit runs a model on the report and changes its current version (deepResearch.versions.restore brings an earlier one back).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "DeepResearch task ID."
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string",
+            "description": "Optional idempotency key. Replaying the request with the same key returns the same edit instead of starting a duplicate."
+          },
+          {
+            "key": "instruction",
+            "optional": false,
+            "type": "string",
+            "description": "Plain-English description of the change to make."
+          },
+          {
+            "key": "target",
+            "optional": true,
+            "type": "{ kind: report } | { kind: deliverable, deliverable_id: string }",
+            "description": "What to edit: the written report (`{\"kind\": \"report\"}`, default) or a specific deliverable file (`{\"kind\": \"deliverable\", \"deliverable_id\": \"f_01\"}`)."
+          },
+          {
+            "key": "focus",
+            "optional": true,
+            "type": "{ start_char?: number, end_char?: number, text?: string, prefix?: string, suffix?: string, section?: string, scope?: prefer | strict }",
+            "description": "Optional pointer to a passage or section in the report."
+          },
+          {
+            "key": "base_version",
+            "optional": true,
+            "type": "number",
+            "description": "Version number you are editing. If the task head has moved on, the operation returns `409` `edit.revision_conflict`."
+          },
+          {
+            "key": "citations",
+            "optional": true,
+            "type": "stable | compact",
+            "description": "`stable` (default) keeps existing citation numbers, appends new citations after the highest used, and retires dropped ones. `compact` renumbers citations by first use."
+          },
+          {
+            "key": "wait_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds to wait inline for the edit to finish (0 to 20). Returns `200` with the full edit record if finished in time, otherwise `202`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ edit_id?: string | null, deepresearch_id?: string | null, status?: string | null, target?: { kind?: string | null } | { kind?: string | null, deliverable_id?: string | null } | null, base_version?: number | null, version?: number | null | null, focus?: { start_char?: number | null, end_char?: number | null, text?: string | null, prefix?: string | null, suffix?: string | null, section?: string | null, scope?: string | null } | null | null, created_at?: string | null, retry_after_seconds?: number | null | null, summary?: string | null | null, changes?: { line?: number | null, removed?: string[] | null, added?: string[] | null }[] | null, unapplied?: (string | {})[] | null, stats?: {} | null | null, warnings?: { type?: string | null, message?: string | null, detail?: {} | null | null }[] | null, decline?: { code?: string | null, message?: string | null, suggestion?: string | null | null } | null | null, error?: { code?: string | null, message?: string | null, retryable?: boolean | null } | null | null, pdf_url?: string | null | null } | { edit_id?: string | null, deepresearch_id?: string | null, status?: string | null, target?: { kind?: string | null } | { kind?: string | null, deliverable_id?: string | null } | null, base_version?: number | null, focus?: { start_char?: number | null, end_char?: number | null, text?: string | null, prefix?: string | null, suffix?: string | null, section?: string | null, scope?: string | null } | null | null, created_at?: string | null, retry_after_seconds?: number | null }"
+      }
+    },
+    {
+      "path": "valyu.api.deepResearch.edits.get",
+      "shortPath": "deepResearch.edits.get",
+      "description": "Retrieve the status and full record of a single DeepResearch edit. Poll this operation while deepResearch.edits.create's result has `status` `running`, until `status` is `applied`, `declined`, or `failed`. Only the task owner can read edit records.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "DeepResearch task ID."
+          },
+          {
+            "key": "edit_id",
+            "optional": false,
+            "type": "string",
+            "description": "Edit ID returned by deepResearch.edits.create."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "edit_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier for this edit."
+          },
+          {
+            "key": "deepresearch_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "DeepResearch task ID."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Lifecycle status of the edit."
+          },
+          {
+            "key": "target",
+            "optional": true,
+            "type": "{ kind?: string | null } | { kind?: string | null, deliverable_id?: string | null } | null",
+            "description": "What to edit: the written report (`{\"kind\": \"report\"}`, default) or a specific deliverable file (`{\"kind\": \"deliverable\", \"deliverable_id\": \"f_01\"}`)."
+          },
+          {
+            "key": "base_version",
+            "optional": true,
+            "type": "number | null",
+            "description": "Version number the edit was applied against."
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "New version number created when `status` is `applied`."
+          },
+          {
+            "key": "focus",
+            "optional": true,
+            "type": "{ start_char?: number | null, end_char?: number | null, text?: string | null, prefix?: string | null, suffix?: string | null, section?: string | null, scope?: string | null } | null | null",
+            "description": "Focus supplied in the edit request, if any."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "ISO 8601 timestamp when the edit was created."
+          },
+          {
+            "key": "retry_after_seconds",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Suggested polling delay in seconds while `status` is `running`."
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Short summary of the result."
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "{ line?: number | null, removed?: string[] | null, added?: string[] | null }[] | null",
+            "description": "The changed blocks of lines, in order, at most 50. Each block gives the 1-based line in the base version's output (the version the edit started from) where it begins, and the whole lines removed and added, at most 40 of each. `stats` counts the full edit even when this list is cut short."
+          },
+          {
+            "key": "unapplied",
+            "optional": true,
+            "type": "(string | {})[] | null",
+            "description": "Parts of the instruction that could not be applied."
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "{} | null | null",
+            "description": "Metrics for the edit (such as replacement count and characters changed)."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "{ type?: string | null, message?: string | null, detail?: {} | null | null }[] | null",
+            "description": "Warnings produced by the edit, such as `deliverables_stale` when a report edit runs on a task with deliverable files."
+          },
+          {
+            "key": "decline",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, suggestion?: string | null | null } | null | null",
+            "description": "Present when `status` is `declined`."
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, retryable?: boolean | null } | null | null",
+            "description": "Present when `status` is `failed`."
+          },
+          {
+            "key": "pdf_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to the re-rendered PDF for the new version when the task has a PDF."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.deepResearch.edits.list",
+      "shortPath": "deepResearch.edits.list",
+      "description": "List edit records submitted for a DeepResearch task. Only the task owner can list edits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "DeepResearch task ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deepresearch_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "DeepResearch task ID."
+          },
+          {
+            "key": "edits",
+            "optional": true,
+            "type": "{ edit_id?: string | null, deepresearch_id?: string | null, status?: string | null, target?: { kind?: string | null } | { kind?: string | null, deliverable_id?: string | null } | null, base_version?: number | null, version?: number | null | null, focus?: { start_char?: number | null, end_char?: number | null, text?: string | null, prefix?: string | null, suffix?: string | null, section?: string | null, scope?: string | null } | null | null, created_at?: string | null, retry_after_seconds?: number | null | null, summary?: string | null | null, changes?: { line?: number | null, removed?: string[] | null, added?: string[] | null }[] | null, unapplied?: (string | {})[] | null, stats?: {} | null | null, warnings?: { type?: string | null, message?: string | null, detail?: {} | null | null }[] | null, decline?: { code?: string | null, message?: string | null, suggestion?: string | null | null } | null | null, error?: { code?: string | null, message?: string | null, retryable?: boolean | null } | null | null, pdf_url?: string | null | null }[] | null",
+            "description": "Edit records for the task."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.deepResearch.get",
+      "shortPath": "deepResearch.get",
+      "description": "Retrieve the current status, progress, and results of a DeepResearch task. Poll this operation to track research progress and retrieve the final output. Each deliverable's token-signed download `url` is left out of the result (it opens the file without a key); download deliverables from the Valyu platform.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "DeepResearch task ID."
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number",
+            "description": "Optional version number to retrieve. Returns that version's `output`, `sources`, `pdf_url`, and `deliverables`, plus `is_latest`. Only the task owner can read a non-head version."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deepresearch_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier for the research task."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Short title for the task, when available."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Current task status. - `queued` - Waiting for capacity - `running` - Research in progress - `awaiting_input` - HITL checkpoint active, waiting for user response - `paused` - HITL checkpoint timed out, state saved, respond anytime to resume (your balance must cover the task when it resumes) - `completed` - Research finished successfully - `failed` - Research failed - `cancelled` - Task was cancelled"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null",
+            "description": "The original research query."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "string | null",
+            "description": "Research mode used for this task. Deprecated for reading the true mode: it keeps only the older values. Use `research_mode`."
+          },
+          {
+            "key": "output_formats",
+            "optional": true,
+            "type": "(string | {})[] | null",
+            "description": "Output formats requested for this task. Deprecated for reading the true formats: it keeps only the older values. Use `research_output_formats`."
+          },
+          {
+            "key": "research_mode",
+            "optional": true,
+            "type": "string | null",
+            "description": "The research mode, present only when it is not one of the older values (for example `instant`). The response then leaves out `mode`. Read this field, and use `mode` when it is not present."
+          },
+          {
+            "key": "research_output_formats",
+            "optional": true,
+            "type": "(string | {})[] | null",
+            "description": "The output formats, present only when a format is not one of the older values (for example `structured_report`). The response then leaves out `output_formats`. Read this field, and use `output_formats` when it is not present."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "ISO 8601 timestamp of task creation."
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the task results are publicly accessible."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Metadata you attached when creating the task (or the batch task)."
+          },
+          {
+            "key": "batch_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Batch ID if this task belongs to a batch."
+          },
+          {
+            "key": "batch_task_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "User-provided task ID within a batch."
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "{ current_step?: number | null, total_steps?: number | null } | null",
+            "description": "Research progress. Present when `status` is `\"running\"`."
+          },
+          {
+            "key": "output_type",
+            "optional": true,
+            "type": "string | null",
+            "description": "Format of the output. Present when `status` is `\"completed\"`."
+          },
+          {
+            "key": "output",
+            "optional": true,
+            "type": "string | {} | null",
+            "description": "Research output. Markdown string or JSON object depending on `output_type`. Present when `status` is `\"completed\"` (may be partial on `\"failed\"` or `\"cancelled\"`)."
+          },
+          {
+            "key": "total_word_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Word count of the report, when available."
+          },
+          {
+            "key": "sources",
+            "optional": true,
+            "type": "{ title?: string | null, url?: string | null, snippet?: string | null, description?: string | null, source?: string | null, price?: number | null, doi?: string | null, word_count?: number | null, fragment?: string | null, locations?: { excerpt?: string | null, page?: number | null, piece?: number | null }[] | null }[] | null",
+            "description": "Sources used during research. Present when `status` is `\"completed\"`, `\"failed\"`, or `\"cancelled\"`."
+          },
+          {
+            "key": "cost",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total cost billed for this task (base mode price + any tool surcharges). Failed tasks are not billed, even if this field is non-zero."
+          },
+          {
+            "key": "cost_breakdown",
+            "optional": true,
+            "type": "{ task?: number | null, screenshots?: number | null, code_execution?: number | null, browse?: number | null, deliverables?: number | null } | null",
+            "description": "Itemized cost breakdown. Only present when the task has completed."
+          },
+          {
+            "key": "cost_detail",
+            "optional": true,
+            "type": "{ base_usd?: number | null, tools?: { item?: string | null, label?: string | null, pricing?: string | null, unit?: string | null, units?: number | null, free_units?: number | null, billed_units?: number | null, unit_price_usd?: number | null, usd?: number | null, credits?: number | null }[] | null, datasets?: {}[] | null, total_usd?: number | null, base_credits?: number | null, total_credits?: number | null } | null",
+            "description": "Line-by-line cost of the task. Use this field as the source of cost detail. Only present when the task has completed."
+          },
+          {
+            "key": "cost_credits",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total cost of the task in credits."
+          },
+          {
+            "key": "cost_breakdown_credits",
+            "optional": true,
+            "type": "Record<string, number> | null",
+            "description": "The same keys as `cost_breakdown`, with each value in credits."
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "{ code_execution?: { enabled?: boolean | null, max_calls?: number | null } | null, screenshots?: { enabled?: boolean | null, max_calls?: number | null } | null, browser_use?: { enabled?: boolean | null, max_calls?: number | null } | null, charts?: { enabled?: boolean | null, max_calls?: number | null } | null } | null",
+            "description": "Resolved tools configuration for this task."
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "ISO 8601 timestamp of task completion. Present when `status` is `\"completed\"`."
+          },
+          {
+            "key": "pdf_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "URL to the generated PDF report. Present when `\"pdf\"` was in `output_formats`."
+          },
+          {
+            "key": "images",
+            "optional": true,
+            "type": "{ image_id?: string | null, image_type?: string | null, title?: string | null, description?: string | null, image_url?: string | null, created_at?: number | null, source_url?: string | null, captured_at?: number | null, chart_kind?: string | null, chart_type?: string | null, x_axis_label?: string | null, y_axis_label?: string | null, data_series?: { name?: string | null, data?: { x?: string | number | null, y?: number | null, y2?: number | null, z?: number | null, values?: number[] | null }[] | null, line_style?: string | null }[] | null }[] | null",
+            "description": "Images generated during research (charts, AI-generated, screenshots). Present when `status` is `\"completed\"`."
+          },
+          {
+            "key": "pending_deliverables",
+            "optional": true,
+            "type": "{}[] | null",
+            "description": "Deliverables that you requested and the task has not produced yet. `deliverables` lists only completed and failed files."
+          },
+          {
+            "key": "deliverables",
+            "optional": true,
+            "type": "{ id?: string | null, request?: string | null, type?: string | null, status?: string | null, title?: string | null, description?: string | null, s3_key?: string | null, row_count?: number | null, column_count?: number | null, error?: string | null, created_at?: number | null }[] | null",
+            "description": "Generated deliverable files (CSV, Excel, PowerPoint, Word, PDF). Lists only completed and failed files. Present when deliverables were requested."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ role?: string | null, content?: string | { type?: string | null, text?: string | null, toolCallId?: string | null, toolName?: string | null, input?: any | null, output?: any | null }[] | null }[] | null",
+            "description": "Conversation trace of the research agent. Present when `status` is `\"running\"` or `\"completed\"`."
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null",
+            "description": "Error message. Present when `status` is `\"failed\"`. Do not use it as your only error signal. Branch on `error_code`."
+          },
+          {
+            "key": "error_code",
+            "optional": true,
+            "type": "string | null",
+            "description": "Stable code for the failure. Present when `status` is `\"failed\"`, next to `error`."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "({ type?: string | null, message?: string | null, detail?: {} | null | null } | string)[] | null",
+            "description": "Problems with the request, and brand kit or cover art files that could not be used. Always present, `[]` when there are none. Each entry is an object with `type`, `message` and an optional `detail`, not a string. New warning types may be added at any time. Older tasks may hold plain strings; treat a string as the message. See [Warnings](https://docs.valyu.ai/api-reference/warnings)."
+          },
+          {
+            "key": "hitl_config",
+            "optional": true,
+            "type": "{ planning_questions?: boolean | null, plan_review?: boolean | null, source_review?: boolean | null, outline_review?: boolean | null } | null",
+            "description": "HITL configuration. Present when HITL was enabled on task creation."
+          },
+          {
+            "key": "interaction",
+            "optional": true,
+            "type": "{ interaction_id?: string | null, type?: string | null, data?: { questions?: { question?: string | null, context?: string | null }[] | null } | { plan?: string | null, estimated_steps?: number | null, research_areas?: string[] | null } | { domains?: { domain?: string | null, source_count?: number | null, avg_relevance_score?: number | null, sources?: { source_id?: number | null, title?: string | null, url?: string | null, relevance_score?: number | null }[] | null, ai_recommendation?: string | null }[] | null, total_sources?: number | null } | { outline?: string | null, sections?: { title?: string | null, description?: string | null, estimated_length?: string | null, weight?: number | null, depth?: string | null, nodes?: number | null }[] | null, write_plan?: { sections?: { title?: string | null, nodes?: string[] | null, weight?: number | null, depth?: string | null, description?: string | null, estimated_length?: string | null, must_cite?: string[] | null }[] | null, exclude?: { id?: string | null, reason?: string | null }[] | null, open_questions?: string[] | null } | null } | null, created_at?: number | null, timeout_ms?: number | null, expected_response?: {} | null } | null",
+            "description": "Current HITL checkpoint. Present when status is `awaiting_input` or `paused`."
+          },
+          {
+            "key": "hitl_history",
+            "optional": true,
+            "type": "{ interaction_id?: string | null, type?: string | null, created_at?: number | null, responded_at?: number | null, auto_continued?: boolean | null, response?: {} | null }[] | null",
+            "description": "History of completed HITL checkpoints. Present after any checkpoint completes."
+          },
+          {
+            "key": "editable",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether this completed task supports report editing (completed markdown reports)."
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | null",
+            "description": "Current head version number, or the requested version when `?version=N` is passed."
+          },
+          {
+            "key": "version_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of versions created for this task."
+          },
+          {
+            "key": "revised_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "ISO 8601 timestamp of the latest applied edit or restore, when revised."
+          },
+          {
+            "key": "active_edit",
+            "optional": true,
+            "type": "{ edit_id?: string | null, deepresearch_id?: string | null, status?: string | null, target?: { kind?: string | null } | { kind?: string | null, deliverable_id?: string | null } | null, base_version?: number | null, focus?: { start_char?: number | null, end_char?: number | null, text?: string | null, prefix?: string | null, suffix?: string | null, section?: string | null, scope?: string | null } | null | null, created_at?: string | null, retry_after_seconds?: number | null } | null | null",
+            "description": "The edit currently running on this task, if any."
+          },
+          {
+            "key": "is_latest",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the returned snapshot is the current head version. Returned when reading a version via `?version=N`."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.deepResearch.getSharing",
+      "shortPath": "deepResearch.getSharing",
+      "description": "List the people and company domains a DeepResearch report is shared with, with the share link and whether the report is public. Only the API key that created the task can call this operation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "DeepResearch task ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deepresearch_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the task."
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether anyone with the link can open the report. Set with deepResearch.setPublic. Independent of `shared_with`."
+          },
+          {
+            "key": "share_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Link to the report."
+          },
+          {
+            "key": "shared_with",
+            "optional": true,
+            "type": "{ email?: string | null, domain?: string | null, added_at?: string | null, notified_at?: string | null, last_viewed_at?: string | null }[] | null",
+            "description": "People and domains the report is shared with."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.deepResearch.list",
+      "shortPath": "deepResearch.list",
+      "description": "Retrieve a list of all DeepResearch tasks for the authenticated API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of tasks to return."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ deepresearch_id?: string | null, query?: string | null, status?: string | null, created_at?: string | null, public?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "valyu.api.deepResearch.respond",
+      "shortPath": "deepResearch.respond",
+      "description": "Respond to a human-in-the-loop checkpoint. The task must be in `awaiting_input` or `paused` status. Pass the `interaction_id` from the task's `interaction` field along with the response data matching the checkpoint type. A `paused` task needs enough balance to cover its mode price when it resumes. If the balance no longer covers it, the task ends as `failed` and is not charged. Marked destructive: an answer lets a paused task resume, which charges its mode price.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "DeepResearch task ID."
+          },
+          {
+            "key": "interaction_id",
+            "optional": false,
+            "type": "string",
+            "description": "The interaction_id from the task's interaction field."
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "{ answers: { question: string, answer: string }[] } | { approved: boolean, modifications?: string } | { included_domains: string[], excluded_domains: string[] } | { approved?: boolean, modifications?: string, write_plan?: { sections: { title: string, nodes: string[], weight: number, depth: brief | standard | deep, description?: string, estimated_length?: short | medium | long, must_cite?: string[] }[], exclude: { id: string, reason: string }[], open_questions: string[] } }",
+            "description": "Response data - shape depends on the checkpoint type (`interaction.type`)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "`running` if container was still alive, `queued` if task was re-enqueued from paused state."
+          },
+          {
+            "key": "deepresearch_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.deepResearch.setPublic",
+      "shortPath": "deepResearch.setPublic",
+      "description": "Toggle the public visibility of a DeepResearch task. When set to `true`, the task results become accessible via a public share link without authentication. Only the task owner can modify the public flag.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "DeepResearch task ID."
+          },
+          {
+            "key": "public",
+            "optional": false,
+            "type": "boolean",
+            "description": "Set to `true` to make the task publicly accessible, or `false` to make it private."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the operation succeeded."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Human-readable status message."
+          },
+          {
+            "key": "deepresearch_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the affected task."
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "The updated public visibility status."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.deepResearch.share",
+      "shortPath": "deepResearch.share",
+      "description": "Add or remove people and company domains who can open a DeepResearch report. A private report (the default) stays private: only the people and domains it is shared with, and members of your organization, can open it after signing in to Valyu with a verified email address. Additions and removals apply together or not at all. Each person you add is emailed a link unless `notify` is `false`; domains are never emailed. A report can be shared with up to 100 people and domains. Only the API key that created the task can call this operation. Sharing is independent of the `public` flag set with deepResearch.setPublic. A public report stays readable by anyone with its link, so set `public: false` first to limit access to the share list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "DeepResearch task ID."
+          },
+          {
+            "key": "add",
+            "optional": true,
+            "type": "string[]",
+            "description": "Email addresses (`name@company.com`) or company domains (`@company.com`) to share the report with. Public email providers can't be added as a domain."
+          },
+          {
+            "key": "remove",
+            "optional": true,
+            "type": "string[]",
+            "description": "Email addresses or company domains to stop sharing the report with, in the same format as `add`."
+          },
+          {
+            "key": "notify",
+            "optional": true,
+            "type": "boolean",
+            "description": "Email each person in `add` a link to the report. Domains are never emailed."
+          },
+          {
+            "key": "shared_by",
+            "optional": true,
+            "type": "string",
+            "description": "How the email names the sender. Defaults to your organization's name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deepresearch_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the task."
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether anyone with the link can open the report. Set with deepResearch.setPublic. Independent of `shared_with`."
+          },
+          {
+            "key": "share_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Link to the report."
+          },
+          {
+            "key": "shared_with",
+            "optional": true,
+            "type": "{ email?: string | null, domain?: string | null, added_at?: string | null, notified_at?: string | null, last_viewed_at?: string | null }[] | null",
+            "description": "People and domains the report is shared with."
+          },
+          {
+            "key": "notified",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Email addresses that were sent a link in this request."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.deepResearch.versions.list",
+      "shortPath": "deepResearch.versions.list",
+      "description": "List all versions of a DeepResearch task (`original`, `edit`, and `restore`) along with the current `head` version number. Read a specific version's full output, sources, PDF, and files with deepResearch.get and `version` N. Only the task owner can list versions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "DeepResearch task ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deepresearch_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "DeepResearch task ID."
+          },
+          {
+            "key": "head",
+            "optional": true,
+            "type": "number | null",
+            "description": "Current head version number."
+          },
+          {
+            "key": "versions",
+            "optional": true,
+            "type": "{ version?: number | null, kind?: string | null, target?: { kind?: string | null } | { kind?: string | null, deliverable_id?: string | null } | null | null, created_at?: string | null, edit_id?: string | null | null, instruction?: string | null | null, summary?: string | null | null, stats?: {} | null | null, is_head?: boolean | null, pdf_url?: string | null | null }[] | null",
+            "description": "All versions of the task."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.deepResearch.versions.restore",
+      "shortPath": "deepResearch.versions.restore",
+      "description": "Synchronously restore a completed DeepResearch task to a previous version `n` with no model call. Creates a new head version equal to version `n`; version history is never deleted. Only the task owner can restore versions, and only one edit or restore can run at a time per task.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "DeepResearch task ID."
+          },
+          {
+            "key": "n",
+            "optional": false,
+            "type": "number",
+            "description": "Version number to restore."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | null",
+            "description": "The newly created head version number."
+          },
+          {
+            "key": "restored_from",
+            "optional": true,
+            "type": "number | null",
+            "description": "The historical version number that was restored."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.search.run",
+      "shortPath": "search.run",
+      "description": "Search web pages and available academic, financial and specialist datasets. Returns ranked results with source URLs and extracted content for your application. Use source controls to choose the retrieval scope and inspect the catalog for source availability. Use Search when you control downstream reasoning. Use DeepResearch (https://docs.valyu.ai/guides/deepresearch) when you want to delegate an investigation and receive a report. Worst-case spend: one call returns at most 20 results (`max_num_results`, default 5). Web and news results cost 0.1 credits each, so a web search costs at most 2 credits; arXiv, PubMed, bioRxiv and medRxiv results 0.05 each; other datasets charge their own price per 1,000 results (`pricing.cpm` in datasources.list). `max_price` caps the whole request.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "The search query to execute. Supports natural language queries."
+          },
+          {
+            "key": "max_num_results",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of results to return. Higher limits (up to 100) are available on request. A value above your limit is lowered to it, and the response carries a `max_num_results_capped` warning. This plugin accepts 1 to 20; a higher limit Valyu grants on request is refused here before the call."
+          },
+          {
+            "key": "search_type",
+            "optional": true,
+            "type": "all | web | proprietary | news",
+            "description": "Controls which data sources are searched. - `all` - Web and proprietary sources (default). An LLM router selects the best sources for your query. - `web` - Web search only. Best for current events and general topics. - `proprietary` - Academic, financial, and premium sources only. Best for research and technical analysis. - `news` - News articles only. Best for recent news and current events."
+          },
+          {
+            "key": "max_price",
+            "optional": true,
+            "type": "number",
+            "description": "Caps the cost of the whole request. This is not a token limit or a per-result ceiling. When omitted, the default is 1000. See [pricing](https://docs.valyu.ai/pricing). Before searching, the request is checked against its worst-case cost and rejected with 400 (`Insufficient max_price. Search requires max_price >= X for your query`) if the budget is too low. For example, 10 web results need `max_price >= 6.25`."
+          },
+          {
+            "key": "relevance_threshold",
+            "optional": true,
+            "type": "number",
+            "description": "Minimum relevance score (0.0-1.0) for results after reranking. Results below this threshold are filtered out."
+          },
+          {
+            "key": "included_sources",
+            "optional": true,
+            "type": "string[]",
+            "description": "Sources to include in the search. Accepts: - Domain names or URLs for web filtering (e.g. `\"arxiv.org\"`, `\"https://arxiv.org\"`) - Dataset identifiers for proprietary sources (e.g. `\"valyu/valyu-arxiv\"`) - Preset names that expand to curated source groups: `\"academic\"`, `\"finance\"`, `\"patent\"`, `\"transportation\"`, `\"politics\"`, `\"legal\"`, `\"health\"`, `\"genomics\"`, `\"chemistry\"`, `\"physics\"` - `\"web\"` keyword to explicitly include web search alongside proprietary sources - `\"collection:NAME\"` to reference an org-scoped saved source collection With the default `scope_policy: \"advisory\"`, a list of two or more dataset IDs is treated as guidance: Valyu may search only the most relevant of them for the query. Set `scope_policy: \"strict\"` to search every listed dataset. Datasets above your plan are dropped; if none remain, the request returns 403 `tier_insufficient`. DeepResearch-only datasets are dropped when listed alongside other sources, and return 403 when they are the only sources requested. Note: most specialised and proprietary sources require a subscription. All plans include web search and open academic sources (arXiv, PubMed)."
+          },
+          {
+            "key": "excluded_sources",
+            "optional": true,
+            "type": "string[]",
+            "description": "Sources to exclude from the search. Accepts domain names, URLs, dataset identifiers and preset names (e.g. `\"finance\"`, `\"academic\"`). Excluded datasets and presets are never searched. With `scope_policy: \"strict\"`, only dataset identifiers are accepted, and they are removed from the `included_sources` list."
+          },
+          {
+            "key": "scope_policy",
+            "optional": true,
+            "type": "advisory | strict",
+            "description": "How `included_sources` is applied to datasets. - `advisory` (default) - `included_sources` guides source selection. With two or more dataset IDs, Valyu may search only the most relevant of them. - `strict` - search exactly the dataset IDs in `included_sources`, minus any in `excluded_sources`. Requires 1-128 dataset IDs. Presets, domains, URLs, `\"web\"` and `search_type: \"web\"` are rejected, and web search is skipped. The response includes a `source_scope` receipt. Strict errors: 400 `invalid_scope_policy` (unknown value), 400 `invalid_strict_source_scope` (missing, empty or oversized list, a non-dataset entry, or nothing left after exclusions), 400 `unsupported_strict_source` (a dataset Search cannot serve), and 403 `dataset_outside_task_scope` (a dataset outside your plan or grants; no partial fallback). Not yet in the Python or TypeScript SDKs. Send it in the request body over HTTP."
+          },
+          {
+            "key": "source_biases",
+            "optional": true,
+            "type": "Record<string, number> | null",
+            "description": "Bias values for specific sources to influence ranking without hard filtering. Keys are domains (e.g., 'nasa.gov') or URL paths (e.g., 'nih.gov/research'). Values are integers from -5 (strong demotion) to +5 (strong boost). Most specific path match wins."
+          },
+          {
+            "key": "instructions",
+            "optional": true,
+            "type": "string",
+            "description": "Natural language instructions to help rank results by relevance to user intent. Acts as a system prompt for the search. Max 500 characters. Ignored when fast_mode is true."
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string",
+            "description": "**Deprecated.** Use `instructions` instead. Falls back to this value if `instructions` is not set."
+          },
+          {
+            "key": "is_tool_call",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates whether this request originates from an AI tool call. Affects query rewriting behavior."
+          },
+          {
+            "key": "response_length",
+            "optional": true,
+            "type": "short | medium | large | max | number",
+            "description": "Controls the maximum character length of content per result. - `\"short\"` - 25,000 characters (default) - `\"medium\"` - 50,000 characters - `\"large\"` - 100,000 characters - `\"max\"` - No limit - Any positive integer for a custom character limit"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Filter results published on or after this date. Accepts `YYYY`, `YYYY-MM-DD` or an ISO-8601 datetime. Sub-day timestamps require `historical_cache: true`. If set without `end_date`, `end_date` defaults to today."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "Filter results published on or before this date. Accepts `YYYY`, `YYYY-MM-DD` or an ISO-8601 datetime. Sub-day timestamps require `historical_cache: true`. If set without `start_date`, `start_date` defaults to `1900-01-01`. `start_date` must be on or before `end_date`."
+          },
+          {
+            "key": "country_code",
+            "optional": true,
+            "type": "ALL | AR | AU | AT | BE | BR | CA | CL | DK | FI | FR | DE | HK | IN | ID | IT | JP | KR | MY | MX | NL | NZ | NO | CN | PL | PT | PH | RU | SA | ZA | ES | SE | CH | TW | TR | GB | US",
+            "description": "ISO 3166-1 alpha-2 country code for geo-targeted web search results."
+          },
+          {
+            "key": "fast_mode",
+            "optional": true,
+            "type": "boolean",
+            "description": "Skip query rewriting and reranking for lower latency. Searches the web and financial data in parallel. Cannot be used with `search_type: \"proprietary\"`."
+          },
+          {
+            "key": "url_only",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return only URLs without full content extraction. Only available when `search_type` is `\"web\"` or `\"news\"`. Skips reranking."
+          },
+          {
+            "key": "historical_cache",
+            "optional": true,
+            "type": "boolean",
+            "description": "Prefer cached content captured within the requested date window instead of the latest crawl. Requires a date range. With the default historical_cache_strict=\"prefer\", a result can fall back to a live crawl when no suitable snapshot exists. Use \"only\" to drop results without a qualifying snapshot; neither mode guarantees complete historical coverage or reproduces an entire past search index."
+          },
+          {
+            "key": "historical_cache_strict",
+            "optional": true,
+            "type": "off | prefer | only",
+            "description": "Snapshot policy when historical_cache is true. \"prefer\" uses an in-window snapshot when available and otherwise may fall back to a live crawl. \"only\" drops results without a snapshot captured at or before the end-date cutoff. \"off\" disables strict snapshot filtering. Empty results are possible in every mode. For backtests, inspect record dates and snapshot evidence; publication-date filters alone do not establish point-in-time validity."
+          },
+          {
+            "key": "include_abstracts",
+            "optional": true,
+            "type": "boolean",
+            "description": "Expand PubMed search from papers with available full text to the complete abstract corpus. Results include the abstract and, when full text is available, the most relevant full-text chunks. Has no effect on other sources."
+          },
+          {
+            "key": "include_image_links",
+            "optional": true,
+            "type": "boolean",
+            "description": "Keep image URLs in the content. When `true` (default), images stay as markdown, for example `![Product photo](https://example.com/p.jpg)`. When `false`, each image becomes `[Image: Product photo]`. The API removes the image URL and keeps the alt text. The API removes an image with no alt text. A linked image `[![alt](src)](href)` becomes `[[Image: alt]](href)`. Other links do not change. Set `false` to use fewer tokens."
+          },
+          {
+            "key": "hls_coverage",
+            "optional": true,
+            "type": "hls | increased_coverage",
+            "description": "Coverage for Wiley Health & Life Sciences (`wiley/wiley-hls`) searches. `hls` returns licensed Wiley content only. `increased_coverage` blends it with open-access biomedical literature in one ranked result set. See [Wiley HLS](https://docs.valyu.ai/guides/wiley-hls)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the search completed successfully."
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Error or warning message. May be non-empty even on successful responses if some sources had issues."
+          },
+          {
+            "key": "tx_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Transaction ID for tracking and support."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null",
+            "description": "The original query as submitted."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ id?: string | null, title?: string | null, url?: string | null, content?: string | null, description?: string | null | null, source?: string | null, price?: number | null, length?: number | null, image_url?: Record<string, string> | string | null | null, relevance_score?: number | null, data_type?: string | null, source_type?: string | null, publication_date?: string | null, crawl_date?: string | null, abstract?: string | null, doi?: string | null, citation?: string | null, citation_count?: number | null, authors?: string[] | null, references?: string | null, metadata?: {} | null }[] | null",
+            "description": "Search results ordered by relevance."
+          },
+          {
+            "key": "results_by_source",
+            "optional": true,
+            "type": "{ web?: number | null, proprietary?: number | null } | null",
+            "description": "Count of results broken down by source type."
+          },
+          {
+            "key": "total_deduction_dollars",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total cost charged for this search."
+          },
+          {
+            "key": "total_characters",
+            "optional": true,
+            "type": "number | null",
+            "description": "Sum of all result content lengths in characters."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "{ type?: string | null, message?: string | null, detail?: {} | null | null }[] | null",
+            "description": "What the search skipped or adjusted, for example named datasets outside your plan. Present only when there is something to say. New warning types may be added at any time. See [Warnings](https://docs.valyu.ai/api-reference/warnings)."
+          },
+          {
+            "key": "source_scope",
+            "optional": true,
+            "type": "{ policy?: string | null, allowed_dataset_ids?: string[] | null, selected_dataset_ids?: string[] | null, completed_dataset_ids?: string[] | null, returned_dataset_ids?: string[] | null, omitted_dataset_ids?: string[] | null, selection_basis?: string | null, coverage?: string | null, exhaustive?: boolean | null, errors?: { code?: string | null }[] | null } | null",
+            "description": "Receipt for a `scope_policy: \"strict\"` request. Present only for strict requests. It shows which datasets were dispatched and which returned rows. It does not certify full coverage: a dataset with no returned rows was not necessarily searched and found empty."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.workflows.create",
+      "shortPath": "workflows.create",
+      "description": "Beta. Create a private workflow owned by your organization. Subject to your org's workflow quota (default 100). Returns `409 workflow_quota_exceeded` when the quota is reached.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string",
+            "description": "Unique slug within your org."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subtitle",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "vertical",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "{ prompt: string, strategy: string, report_format: string, variables?: { key: string, label: string, type?: text | textarea | number | date | enum, required?: boolean, placeholder?: string, help?: string, examples?: string[], validation?: { min_length?: number, max_length?: number, pattern?: string, enum?: string[] } }[], deliverables?: { type: csv | xlsx | pptx | docx | pdf, description: string }[], tools?: { code_execution?: boolean, screenshots?: boolean, browser_use?: boolean, charts?: boolean }, recommended_mode?: fast | standard | heavy | max, estimated_time?: string, output_formats?: (markdown | pdf | toon | {})[], changelog?: string }",
+            "description": "A workflow version body. Supplied as `version` when creating a workflow or publishing a new version on update."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique slug identifying the workflow within its scope. Used as `workflow_id` when running."
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | null",
+            "description": "The current (floating) published version number."
+          },
+          {
+            "key": "vertical",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Vertical the workflow targets (e.g. `investment-banking`, `private-equity`, `hedge-funds`, `consulting`, `life-sciences`, `legal-regulatory`, `sales-intelligence`, `supply-chain`)."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Tags for discovery. Up to 20."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null",
+            "description": "Display title."
+          },
+          {
+            "key": "subtitle",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Short subtitle."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Longer description of what the workflow does."
+          },
+          {
+            "key": "popular",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the workflow is flagged as popular."
+          },
+          {
+            "key": "recommended_mode",
+            "optional": true,
+            "type": "string | null",
+            "description": "Recommended DeepResearch mode for a workflow. Maps directly to the DeepResearch `mode` parameter."
+          },
+          {
+            "key": "estimated_time",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Human-readable estimate of how long a run takes."
+          },
+          {
+            "key": "is_valyu",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether this is a Valyu-curated workflow (read-only to users)."
+          },
+          {
+            "key": "owner_org_id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Organization that owns the workflow. `null` for Valyu-curated workflows."
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ key?: string | null, label?: string | null, type?: string | null, required?: boolean | null, placeholder?: string | null, help?: string | null, examples?: string[] | null, validation?: { min_length?: number | null, max_length?: number | null, pattern?: string | null, enum?: string[] | null } | null }[] | null",
+            "description": "Typed variables referenced by the prompt template. Up to 50."
+          },
+          {
+            "key": "deliverables",
+            "optional": true,
+            "type": "{ type?: string | null, description?: string | null }[] | null",
+            "description": "Deliverables the workflow produces. Up to 20."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the workflow was created."
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the workflow's current version was last published."
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string | null",
+            "description": "Prompt template with `{key}` placeholders. Included on detail (get/create/update) and on list with `?expand=true`."
+          },
+          {
+            "key": "strategy",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Research strategy. Maps to DeepResearch `research_strategy`. Included on detail and on list with `?expand=true`."
+          },
+          {
+            "key": "report_format",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Report format instructions. Maps to DeepResearch `report_format`. Included on detail and on list with `?expand=true`."
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "{ code_execution?: boolean | null, screenshots?: boolean | null, browser_use?: boolean | null, charts?: boolean | null } | null",
+            "description": "Optional tools the workflow's research agent may use."
+          },
+          {
+            "key": "changelog",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Changelog for the current version. Included on detail and on list with `?expand=true`."
+          },
+          {
+            "key": "output_formats",
+            "optional": true,
+            "type": "(string | {})[] | null",
+            "description": "Output formats the workflow produces. Items are the strings `\"markdown\"`, `\"pdf\"`, or `\"toon\"`, and/or a single JSON Schema object for structured output. Rules: at most one JSON Schema object; a JSON Schema object cannot be combined with `\"markdown\"` or `\"pdf\"`; `\"toon\"` requires a JSON Schema object. An invalid combination returns `400 invalid_output_formats`. At run time, a task created with `workflow_id` inherits the workflow's `output_formats` when the request does not pass its own; a request-level `output_formats` always wins."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.workflows.delete",
+      "shortPath": "workflows.delete",
+      "description": "Beta. Soft-delete an organization workflow. Valyu-curated workflows cannot be deleted and return `403 cannot_delete_valyu_workflow`. Marked destructive: there is no operation to bring a deleted workflow back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string",
+            "description": "The workflow slug."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "deleted_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the workflow was soft-deleted."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.workflows.get",
+      "shortPath": "workflows.get",
+      "description": "Beta. Retrieve a single workflow with its resolved version. By default returns the current version; pass `version` to fetch a specific one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string",
+            "description": "The workflow slug."
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number",
+            "description": "Version to return. Defaults to the current version."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique slug identifying the workflow within its scope. Used as `workflow_id` when running."
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | null",
+            "description": "The current (floating) published version number."
+          },
+          {
+            "key": "vertical",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Vertical the workflow targets (e.g. `investment-banking`, `private-equity`, `hedge-funds`, `consulting`, `life-sciences`, `legal-regulatory`, `sales-intelligence`, `supply-chain`)."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Tags for discovery. Up to 20."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null",
+            "description": "Display title."
+          },
+          {
+            "key": "subtitle",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Short subtitle."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Longer description of what the workflow does."
+          },
+          {
+            "key": "popular",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the workflow is flagged as popular."
+          },
+          {
+            "key": "recommended_mode",
+            "optional": true,
+            "type": "string | null",
+            "description": "Recommended DeepResearch mode for a workflow. Maps directly to the DeepResearch `mode` parameter."
+          },
+          {
+            "key": "estimated_time",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Human-readable estimate of how long a run takes."
+          },
+          {
+            "key": "is_valyu",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether this is a Valyu-curated workflow (read-only to users)."
+          },
+          {
+            "key": "owner_org_id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Organization that owns the workflow. `null` for Valyu-curated workflows."
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ key?: string | null, label?: string | null, type?: string | null, required?: boolean | null, placeholder?: string | null, help?: string | null, examples?: string[] | null, validation?: { min_length?: number | null, max_length?: number | null, pattern?: string | null, enum?: string[] | null } | null }[] | null",
+            "description": "Typed variables referenced by the prompt template. Up to 50."
+          },
+          {
+            "key": "deliverables",
+            "optional": true,
+            "type": "{ type?: string | null, description?: string | null }[] | null",
+            "description": "Deliverables the workflow produces. Up to 20."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the workflow was created."
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the workflow's current version was last published."
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string | null",
+            "description": "Prompt template with `{key}` placeholders. Included on detail (get/create/update) and on list with `?expand=true`."
+          },
+          {
+            "key": "strategy",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Research strategy. Maps to DeepResearch `research_strategy`. Included on detail and on list with `?expand=true`."
+          },
+          {
+            "key": "report_format",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Report format instructions. Maps to DeepResearch `report_format`. Included on detail and on list with `?expand=true`."
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "{ code_execution?: boolean | null, screenshots?: boolean | null, browser_use?: boolean | null, charts?: boolean | null } | null",
+            "description": "Optional tools the workflow's research agent may use."
+          },
+          {
+            "key": "changelog",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Changelog for the current version. Included on detail and on list with `?expand=true`."
+          },
+          {
+            "key": "output_formats",
+            "optional": true,
+            "type": "(string | {})[] | null",
+            "description": "Output formats the workflow produces. Items are the strings `\"markdown\"`, `\"pdf\"`, or `\"toon\"`, and/or a single JSON Schema object for structured output. Rules: at most one JSON Schema object; a JSON Schema object cannot be combined with `\"markdown\"` or `\"pdf\"`; `\"toon\"` requires a JSON Schema object. An invalid combination returns `400 invalid_output_formats`. At run time, a task created with `workflow_id` inherits the workflow's `output_formats` when the request does not pass its own; a request-level `output_formats` always wins."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.workflows.getVersion",
+      "shortPath": "workflows.getVersion",
+      "description": "Beta. Retrieve a workflow resolved at a specific immutable version. Returns the same flat workflow object as workflows.get with `version` n.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string",
+            "description": "The workflow slug."
+          },
+          {
+            "key": "n",
+            "optional": false,
+            "type": "number",
+            "description": "The version number."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique slug identifying the workflow within its scope. Used as `workflow_id` when running."
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | null",
+            "description": "The current (floating) published version number."
+          },
+          {
+            "key": "vertical",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Vertical the workflow targets (e.g. `investment-banking`, `private-equity`, `hedge-funds`, `consulting`, `life-sciences`, `legal-regulatory`, `sales-intelligence`, `supply-chain`)."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Tags for discovery. Up to 20."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null",
+            "description": "Display title."
+          },
+          {
+            "key": "subtitle",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Short subtitle."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Longer description of what the workflow does."
+          },
+          {
+            "key": "popular",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the workflow is flagged as popular."
+          },
+          {
+            "key": "recommended_mode",
+            "optional": true,
+            "type": "string | null",
+            "description": "Recommended DeepResearch mode for a workflow. Maps directly to the DeepResearch `mode` parameter."
+          },
+          {
+            "key": "estimated_time",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Human-readable estimate of how long a run takes."
+          },
+          {
+            "key": "is_valyu",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether this is a Valyu-curated workflow (read-only to users)."
+          },
+          {
+            "key": "owner_org_id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Organization that owns the workflow. `null` for Valyu-curated workflows."
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ key?: string | null, label?: string | null, type?: string | null, required?: boolean | null, placeholder?: string | null, help?: string | null, examples?: string[] | null, validation?: { min_length?: number | null, max_length?: number | null, pattern?: string | null, enum?: string[] | null } | null }[] | null",
+            "description": "Typed variables referenced by the prompt template. Up to 50."
+          },
+          {
+            "key": "deliverables",
+            "optional": true,
+            "type": "{ type?: string | null, description?: string | null }[] | null",
+            "description": "Deliverables the workflow produces. Up to 20."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the workflow was created."
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the workflow's current version was last published."
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string | null",
+            "description": "Prompt template with `{key}` placeholders. Included on detail (get/create/update) and on list with `?expand=true`."
+          },
+          {
+            "key": "strategy",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Research strategy. Maps to DeepResearch `research_strategy`. Included on detail and on list with `?expand=true`."
+          },
+          {
+            "key": "report_format",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Report format instructions. Maps to DeepResearch `report_format`. Included on detail and on list with `?expand=true`."
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "{ code_execution?: boolean | null, screenshots?: boolean | null, browser_use?: boolean | null, charts?: boolean | null } | null",
+            "description": "Optional tools the workflow's research agent may use."
+          },
+          {
+            "key": "changelog",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Changelog for the current version. Included on detail and on list with `?expand=true`."
+          },
+          {
+            "key": "output_formats",
+            "optional": true,
+            "type": "(string | {})[] | null",
+            "description": "Output formats the workflow produces. Items are the strings `\"markdown\"`, `\"pdf\"`, or `\"toon\"`, and/or a single JSON Schema object for structured output. Rules: at most one JSON Schema object; a JSON Schema object cannot be combined with `\"markdown\"` or `\"pdf\"`; `\"toon\"` requires a JSON Schema object. An invalid combination returns `400 invalid_output_formats`. At run time, a task created with `workflow_id` inherits the workflow's `output_formats` when the request does not pass its own; a request-level `output_formats` always wins."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.workflows.list",
+      "shortPath": "workflows.list",
+      "description": "Beta. List workflows visible to your organization. Includes both your org's private workflows and curated Valyu workflows. Run a workflow by passing its `slug` as `workflow_id` to deepResearch.create.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "vertical",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by vertical (e.g. `finance`, `life-sciences`)."
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "valyu | org | all",
+            "description": "Which workflows to return: `valyu` (curated only), `org` (your org only), or `all` (both, default)."
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Free-text search across title, subtitle, and description."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated tags to filter by."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of workflows to return (max 100)."
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of fields to expand. Pass `version` to include the full current version row for each workflow."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflows",
+            "optional": true,
+            "type": "{ slug?: string | null, version?: number | null, vertical?: string | null | null, tags?: string[] | null, title?: string | null, subtitle?: string | null | null, description?: string | null | null, popular?: boolean | null, recommended_mode?: string | null, estimated_time?: string | null | null, is_valyu?: boolean | null, owner_org_id?: string | null | null, variables?: { key?: string | null, label?: string | null, type?: string | null, required?: boolean | null, placeholder?: string | null, help?: string | null, examples?: string[] | null, validation?: { min_length?: number | null, max_length?: number | null, pattern?: string | null, enum?: string[] | null } | null }[] | null, deliverables?: { type?: string | null, description?: string | null }[] | null, created_at?: string | null, updated_at?: string | null, prompt?: string | null, strategy?: string | null | null, report_format?: string | null | null, tools?: { code_execution?: boolean | null, screenshots?: boolean | null, browser_use?: boolean | null, charts?: boolean | null } | null, changelog?: string | null | null, output_formats?: (string | {})[] | null }[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of workflows matching the filter."
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Pagination cursor for the next page, or `null` when there are no more results. Valyu documents no request parameter that takes it back, so workflows.list returns one page; narrow it with `vertical`, `scope`, `q` or `tags`."
+          },
+          {
+            "key": "verticals",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Distinct verticals present across the curated catalog."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.workflows.listVersions",
+      "shortPath": "workflows.listVersions",
+      "description": "Beta. List all immutable versions of a workflow, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string",
+            "description": "The workflow slug."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "versions",
+            "optional": true,
+            "type": "{ version?: number | null, recommended_mode?: string | null, estimated_time?: string | null | null, changelog?: string | null | null, created_at?: string | null, is_current?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.workflows.preview",
+      "shortPath": "workflows.preview",
+      "description": "Beta. Resolve a workflow's prompt template against supplied `workflow_params` without running it. Returns the resolved prompt, research strategy, report format, deliverables, recommended mode, and tools - exactly what a run would use. Useful for validating parameters before incurring a DeepResearch cost. Runs nothing and costs nothing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string",
+            "description": "The workflow slug."
+          },
+          {
+            "key": "workflow_params",
+            "optional": true,
+            "type": "Record<string, string | number | boolean>",
+            "description": "Values for the workflow's template variables, keyed by variable `key`."
+          },
+          {
+            "key": "workflow_version",
+            "optional": true,
+            "type": "number",
+            "description": "Version to preview. Defaults to the current version."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflow",
+            "optional": true,
+            "type": "{ slug?: string | null, version?: number | null } | null",
+            "description": "Which workflow and version were resolved."
+          },
+          {
+            "key": "resolved",
+            "optional": true,
+            "type": "{ input?: string | null, research_strategy?: string | null | null, report_format?: string | null | null, deliverables?: { type?: string | null, description?: string | null }[] | null, mode?: string | null, tools?: { code_execution?: boolean | null, screenshots?: boolean | null, browser_use?: boolean | null, charts?: boolean | null } | null, output_formats?: (string | {})[] | null } | null",
+            "description": "The resolved DeepResearch configuration."
+          },
+          {
+            "key": "estimated_credits",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Estimated credit cost of a run, when available."
+          }
+        ]
+      }
+    },
+    {
+      "path": "valyu.api.workflows.update",
+      "shortPath": "workflows.update",
+      "description": "Beta. Edit an organization workflow, publishing a new immutable version. A new `version` body needs its `changelog` (`changelog_required` otherwise); an edit of the metadata only (title, description, tags) needs none. Valyu-curated workflows are read-only and return `403 cannot_edit_valyu_workflow`. Checked live 2026-12-08: a title-only edit without `changelog` succeeded and still published a new version (1 to 2); an edit with a new `version` body and its `changelog` published the next one. Earlier versions stay readable with workflows.getVersion.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string",
+            "description": "The workflow slug."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subtitle",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "vertical",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "{ prompt: string, strategy: string, report_format: string, variables?: { key: string, label: string, type?: text | textarea | number | date | enum, required?: boolean, placeholder?: string, help?: string, examples?: string[], validation?: { min_length?: number, max_length?: number, pattern?: string, enum?: string[] } }[], deliverables?: { type: csv | xlsx | pptx | docx | pdf, description: string }[], tools?: { code_execution?: boolean, screenshots?: boolean, browser_use?: boolean, charts?: boolean }, recommended_mode?: fast | standard | heavy | max, estimated_time?: string, output_formats?: (markdown | pdf | toon | {})[], changelog?: string }",
+            "description": "A workflow version body. Supplied as `version` when creating a workflow or publishing a new version on update."
+          },
+          {
+            "key": "set_current",
+            "optional": true,
+            "type": "boolean",
+            "description": "When publishing a new version, whether to point the workflow's current (floating) version at it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique slug identifying the workflow within its scope. Used as `workflow_id` when running."
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | null",
+            "description": "The current (floating) published version number."
+          },
+          {
+            "key": "vertical",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Vertical the workflow targets (e.g. `investment-banking`, `private-equity`, `hedge-funds`, `consulting`, `life-sciences`, `legal-regulatory`, `sales-intelligence`, `supply-chain`)."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Tags for discovery. Up to 20."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null",
+            "description": "Display title."
+          },
+          {
+            "key": "subtitle",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Short subtitle."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Longer description of what the workflow does."
+          },
+          {
+            "key": "popular",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the workflow is flagged as popular."
+          },
+          {
+            "key": "recommended_mode",
+            "optional": true,
+            "type": "string | null",
+            "description": "Recommended DeepResearch mode for a workflow. Maps directly to the DeepResearch `mode` parameter."
+          },
+          {
+            "key": "estimated_time",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Human-readable estimate of how long a run takes."
+          },
+          {
+            "key": "is_valyu",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether this is a Valyu-curated workflow (read-only to users)."
+          },
+          {
+            "key": "owner_org_id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Organization that owns the workflow. `null` for Valyu-curated workflows."
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ key?: string | null, label?: string | null, type?: string | null, required?: boolean | null, placeholder?: string | null, help?: string | null, examples?: string[] | null, validation?: { min_length?: number | null, max_length?: number | null, pattern?: string | null, enum?: string[] | null } | null }[] | null",
+            "description": "Typed variables referenced by the prompt template. Up to 50."
+          },
+          {
+            "key": "deliverables",
+            "optional": true,
+            "type": "{ type?: string | null, description?: string | null }[] | null",
+            "description": "Deliverables the workflow produces. Up to 20."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the workflow was created."
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the workflow's current version was last published."
+          },
+          {
+            "key": "prompt",
+            "optional": true,
+            "type": "string | null",
+            "description": "Prompt template with `{key}` placeholders. Included on detail (get/create/update) and on list with `?expand=true`."
+          },
+          {
+            "key": "strategy",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Research strategy. Maps to DeepResearch `research_strategy`. Included on detail and on list with `?expand=true`."
+          },
+          {
+            "key": "report_format",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Report format instructions. Maps to DeepResearch `report_format`. Included on detail and on list with `?expand=true`."
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "{ code_execution?: boolean | null, screenshots?: boolean | null, browser_use?: boolean | null, charts?: boolean | null } | null",
+            "description": "Optional tools the workflow's research agent may use."
+          },
+          {
+            "key": "changelog",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Changelog for the current version. Included on detail and on list with `?expand=true`."
+          },
+          {
+            "key": "output_formats",
+            "optional": true,
+            "type": "(string | {})[] | null",
+            "description": "Output formats the workflow produces. Items are the strings `\"markdown\"`, `\"pdf\"`, or `\"toon\"`, and/or a single JSON Schema object for structured output. Rules: at most one JSON Schema object; a JSON Schema object cannot be combined with `\"markdown\"` or `\"pdf\"`; `\"toon\"` requires a JSON Schema object. An invalid combination returns `400 invalid_output_formats`. At run time, a task created with `workflow_id` inherits the workflow's `output_formats` when the request does not pass its own; a request-level `output_formats` always wins."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
