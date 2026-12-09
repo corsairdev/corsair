@@ -1,0 +1,637 @@
+import { AuthMissingError } from 'corsair/core';
+import type {
+	ApiRequestOptions,
+	OpenAPIConfig,
+	RateLimitConfig,
+} from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
+import type { PingOneAuthOptions, PingOneStoredKeys } from './auth';
+import { forgetPingOneToken, resolvePingOneTarget } from './auth';
+
+/**
+ * PingOne's HTTP API (https://developer.pingidentity.com/pingone-api/). PingOne uses OAuth 2.0 client credentials: the plugin exchanges a worker app's client ID and secret for a one-hour access token at https://auth.pingone.<region>/<environment ID>/as/token (HTTP Basic client authentication, the worker app default) and renews it before it expires. Store the client ID and secret as one key, joined with a colon, and the environment ID of the worker app (and its region outside North America) on the account. The API base and the
+ * credential headers come from `resolvePingOneTarget` (auth.ts).
+ */
+
+export const PINGONE_DEFAULT_TIMEOUT_MS = 60_000;
+
+/** Largest file the upload routes send. */
+export const PINGONE_UPLOAD_MAX_BYTES = 50 * 1024 * 1024;
+
+const NO_DEK_ERROR_PATTERN = /no dek found/i;
+
+/**
+ * Reads a stored value. `ctx.keys.get_*()` throws, rather than returning
+ * null, when the account has no DEK at all: a valid state for an account that
+ * passes the key in plugin options. Anything else thrown is a real failure
+ * and propagates.
+ */
+export async function tryGetStoredKey(
+	getter: () => Promise<string | null | undefined>,
+): Promise<string | undefined> {
+	try {
+		const value = await getter();
+		return value ?? undefined;
+	} catch (error) {
+		if (error instanceof Error && NO_DEK_ERROR_PATTERN.test(error.message)) {
+			return undefined;
+		}
+		throw error;
+	}
+}
+
+/** What a call needs from the endpoint context. */
+export type PingOneCallContext = {
+	tenantId?: string;
+	key: string;
+	options: PingOneAuthOptions;
+	keys?: PingOneStoredKeys;
+};
+
+/**
+ * Path values are ids and names. Core's default encodeURI keeps `/` and `..`,
+ * so a value like `../keys` would reach a different route than the one whose
+ * permission was checked.
+ */
+export function encodePingOnePathValue(value: string): string {
+	if (value === '' || value === '.' || value === '..') {
+		throw new Error('Invalid PingOne path value');
+	}
+	return encodeURIComponent(value);
+}
+
+export type PingOneHttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+export type PingOneRequest = {
+	method: PingOneHttpMethod;
+	/** The route with `{name}` placeholders, filled from `pathParameters`. */
+	path: string;
+	pathParameters?: Record<string, string>;
+	// `unknown` because query values are validated scalars or lists.
+	query?: Record<string, unknown>;
+	headers?: Record<string, string>;
+	/** A JSON value, a multipart or URL-encoded form, or raw bytes. */
+	// `unknown` because a JSON body is any validated value (an object or a list).
+	body?: unknown;
+	/** The content type of a raw body. */
+	mediaType?: string;
+	/** The API host this route lives on, where the vendor splits routes across hosts. */
+	host?: string;
+	/** `binary`: the success comes back as `{ bytes, contentType }`. */
+	responseType?: 'binary';
+	timeoutMs?: number;
+	/**
+	 * Caller strings that aren't values the transport can see: map keys
+	 * (metadata keys) and file names. Scrubbed from error bodies like the
+	 * values sent.
+	 */
+	sensitive?: string[];
+};
+
+function configFor(
+	base: string,
+	authHeaders: Record<string, string>,
+	timeoutMs?: number,
+) {
+	return {
+		BASE: base,
+		VERSION: '1',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		ENCODE_PATH: encodePingOnePathValue,
+		TIMEOUT: Math.ceil(timeoutMs ?? PINGONE_DEFAULT_TIMEOUT_MS),
+		HEADERS: {
+			Accept: 'application/json',
+			...authHeaders,
+		},
+	} satisfies OpenAPIConfig;
+}
+
+/**
+ * Core retries a 429 three times, honouring `Retry-After` (seconds or an
+ * HTTP date), with a backoff of 1, 2 and 4 seconds when the header is missing.
+ */
+export const PINGONE_RATE_LIMIT_CONFIG: RateLimitConfig = {
+	enabled: true,
+	maxRetries: 3,
+	initialRetryDelay: 1000,
+	backoffMultiplier: 2,
+	headerNames: {
+		retryAfter: 'retry-after',
+	},
+};
+
+function mediaTypeFor(options: PingOneRequest): string | undefined {
+	if (options.mediaType) return options.mediaType;
+	const body = options.body;
+	if (body === undefined) return undefined;
+	if (typeof FormData !== 'undefined' && body instanceof FormData) {
+		return undefined;
+	}
+	return 'application/json';
+}
+
+/**
+ * Sends one PingOne call through core's transport, which retries a 429 three
+ * times (honouring Retry-After) and raises `ApiError` with the status.
+ */
+export async function makePingOneRequest(
+	ctx: PingOneCallContext,
+	options: PingOneRequest,
+): Promise<unknown> {
+	if (!ctx.key) {
+		throw new AuthMissingError('pingone', 'api_key');
+	}
+	const target = await resolvePingOneTarget(ctx, options.host);
+	const base = target.base;
+	const config = configFor(base, target.headers, options.timeoutMs);
+	const requestOptions: ApiRequestOptions = {
+		method: options.method,
+		url: options.path,
+		path: options.pathParameters,
+		query: { ...options.query, ...target.query },
+		headers: options.headers,
+		body: options.body,
+		mediaType: mediaTypeFor(options),
+		...(options.responseType ? { responseType: options.responseType } : {}),
+	};
+	try {
+		return await request<unknown>(config, requestOptions, {
+			rateLimitConfig: PINGONE_RATE_LIMIT_CONFIG,
+		});
+	} catch (error) {
+		if (error instanceof ApiError) {
+			// A rejected token (revoked, or expired early) is not reused.
+			if (error.status === 401) forgetPingOneToken(ctx.key);
+			throw withoutRequestData(error, ctx.key, base, [
+				...(options.sensitive ?? []),
+				...target.secrets,
+				// Core masks sensitive query values (`key`, `token`) on the error before
+				// this sees it, so the values come from the outgoing query.
+				...queryStrings(requestOptions.query),
+			]);
+		}
+		throw error;
+	}
+}
+
+const REDACTED = '[REDACTED]';
+
+/**
+ * Starts only where a run of address characters starts, so a long run without
+ * `@` is read once rather than once per character.
+ */
+const EMAIL =
+	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+/**
+ * International (`+1 415 555 0100`), North American (`(415) 555-0100`) and
+ * bare-digit (`14155550100`) phone numbers.
+ */
+const PHONE =
+	/\+\d[\d ().-]{5,18}\d|(?<!\w)\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?!\w)|(?<![\w.])\d{10,15}(?![\w.])/g;
+/**
+ * Runs of digit groups that start with a trunk 0 (`020 7946 0958`,
+ * `(020) 7946 0958`, `06 12 34 56 78`); one run can hold several numbers.
+ */
+const NATIONAL_PHONE =
+	/(?<![\w.+-])(?:\(0\d{1,4}\)|0\d{1,4})(?:[ -]\d{2,8}){1,12}(?![\w-]|\.\d)/g;
+
+/**
+ * Splits a run into numbers (a new trunk 0 after 9 digits starts the next one,
+ * as does going past 13) and drops each that has 9 to 13 digits, so short
+ * codes stay readable and `020 7946 0958 020 7946 0959` loses both numbers.
+ */
+function scrubNational(run: string): string {
+	const parts = run.match(/[ -]?[^ -]+/g) ?? [run];
+	let out = '';
+	let current = '';
+	let count = 0;
+	const flush = () => {
+		if (!current) return;
+		const lead = /^[ -]/.test(current) ? current[0] : '';
+		const trunk = /^[ -]?\(?0/.test(current);
+		out += trunk && count >= 9 && count <= 13 ? `${lead}${REDACTED}` : current;
+		current = '';
+		count = 0;
+	};
+	for (const part of parts) {
+		const digits = part.replace(/\D/g, '').length;
+		if (count >= 9 && (/^[ -]?\(?0/.test(part) || count + digits > 13)) flush();
+		current += part;
+		count += digits;
+	}
+	flush();
+	return out;
+}
+
+function scrubText(text: string): string {
+	return text
+		.replace(EMAIL, REDACTED)
+		.replace(PHONE, REDACTED)
+		.replace(NATIONAL_PHONE, scrubNational);
+}
+
+/**
+ * Emails and phone numbers in an error body are people's data even when this
+ * call did not send them (a member the error names, an owner's phone).
+ */
+// `unknown` because the error body is untrusted provider JSON.
+/** A field named for a contact detail (`phone`, `owner_email`, `mobile`) holds one whatever its type. */
+const CONTACT_KEY = /e-?mail|phone|mobile|msisdn|fax|telephone/i;
+
+function scrubContacts(value: unknown, depth = 0): unknown {
+	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (typeof value === 'string') {
+		return scrubText(value);
+	}
+	if (Array.isArray(value)) {
+		return value.map((item) => scrubContacts(item, depth + 1));
+	}
+	if (typeof value === 'object' && value !== null) {
+		// `unknown` because each field is scrubbed by its own type.
+		const result: Record<string, unknown> = {};
+		let renamed = 0;
+		for (const [key, inner] of Object.entries(value)) {
+			const name = scrubContacts(key, depth + 1) as string;
+			const contact =
+				CONTACT_KEY.test(key) &&
+				(typeof inner === 'string' || typeof inner === 'number');
+			result[name === key ? key : `${REDACTED}#${renamed++}`] = contact
+				? REDACTED
+				: scrubContacts(inner, depth + 1);
+		}
+		return result;
+	}
+	return value;
+}
+
+/** How deep into an error body values are checked; anything deeper is replaced. */
+const MAX_ERROR_DEPTH = 6;
+
+/**
+ * Core keeps the sent body on `ApiError.request`. Provider requests and responses can include account data and secrets, so the error
+ * is rebuilt without it (and without request headers, which carry the API
+ * key), keeping the status and rate-limit fields the error handlers and
+ * core's retries read. Strings the call sent are also scrubbed from the error
+ * body, in case PingOne quotes them back.
+ *
+ * Core also writes a bare status text ("Not Found") for the common statuses,
+ * which hides PingOne's reason. The message is rebuilt from the error body.
+ */
+export function withoutRequestData(
+	error: ApiError,
+	key: string | undefined,
+	base: string,
+	sensitive: readonly string[] = [],
+): ApiError {
+	const sent = [
+		...(key ? [{ text: key, wholeWord: false }] : []),
+		...sensitive
+			.filter((text) => text.length >= 2)
+			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
+		...sentStrings(error.request),
+	].sort((a, b) => b.text.length - a.text.length);
+	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
+	const message = pingoneErrorMessage(
+		error.status,
+		reasonPhrase(error.status),
+		body,
+	);
+	return new ApiError(
+		{
+			...error.request,
+			body: error.request.body === undefined ? undefined : REDACTED,
+			formData: undefined,
+			headers: undefined,
+			path: redactedValues(error.request.path),
+			query: redactedValues(error.request.query),
+		},
+		{
+			url: routeUrl(error.url, error.request.url, base),
+			ok: false,
+			status: error.status,
+			statusText: reasonPhrase(error.status),
+			body,
+		},
+		message,
+		{
+			retryAfter: error.retryAfter,
+			rateLimitReset: error.rateLimitReset,
+			rateLimitRemaining: error.rateLimitRemaining,
+			rateLimitLimit: error.rateLimitLimit,
+		},
+	);
+}
+
+/**
+ * A validation entry's location (`loc` or `path`): a string, or a list of
+ * names and indexes. Other members (objects, null) are left out, so a
+ * malformed body still gives the status error.
+ */
+// `unknown` because the location is untrusted provider JSON.
+function locationOf(value: unknown): string | undefined {
+	if (typeof value === 'string') return value.length > 0 ? value : undefined;
+	if (!Array.isArray(value)) return undefined;
+	const parts = value.filter(
+		(part): part is string | number =>
+			(typeof part === 'string' && part !== 'body') ||
+			(typeof part === 'number' && Number.isFinite(part)),
+	);
+	return parts.length > 0 ? parts.join('.') : undefined;
+}
+
+// `unknown` because error bodies are untrusted provider JSON, narrowed below.
+function textOf(value: unknown): string | undefined {
+	if (typeof value === 'string' && value.trim().length > 0) return value.trim();
+	if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+		// `unknown` because the nested error object's fields are narrowed one by one.
+		const inner = value as Record<string, unknown>;
+		return (
+			textOf(inner.message) ??
+			textOf(inner.Message) ??
+			textOf(inner.msg) ??
+			textOf(inner.detail) ??
+			textOf(inner.reason)
+		);
+	}
+	if (Array.isArray(value)) {
+		const parts = value
+			.map((item) => {
+				if (typeof item === 'string') return item;
+				if (typeof item !== 'object' || item === null) return undefined;
+				// `unknown` because a validation entry's fields are narrowed one by one.
+				const entry = item as Record<string, unknown>;
+				const text = textOf(entry.msg) ?? textOf(entry.message);
+				const where = locationOf(entry.loc) ?? locationOf(entry.path);
+				return text && where ? `${where}: ${text}` : text;
+			})
+			.filter((part): part is string => typeof part === 'string')
+			.slice(0, 5);
+		return parts.length > 0 ? parts.join('; ') : undefined;
+	}
+	return undefined;
+}
+
+/**
+ * The reason in a PingOne error body: `message`, `error` (a string or an object
+ * with a message), `detail` (a string or a list of validation entries) or
+ * `errors`. A bare text body counts unless it is an HTML page.
+ */
+// `unknown` because the body is untrusted provider JSON or text.
+export function pingoneErrorMessage(
+	status: number,
+	statusText: string,
+	body: unknown,
+): string {
+	const fields =
+		typeof body === 'object' && body !== null && !Array.isArray(body)
+			? // `unknown` because an error body's fields are narrowed one by one below.
+				(body as Record<string, unknown>)
+			: {};
+	let reason =
+		textOf(fields.message) ??
+		textOf(fields.error_description) ??
+		textOf(fields.title) ??
+		textOf(fields.error) ??
+		textOf(fields.detail) ??
+		textOf(fields.errors) ??
+		textOf(fields.details) ??
+		textOf(fields.Message);
+	// PingOne puts the field-level reasons in `details` ({ code, target, message }).
+	if (reason && Array.isArray(fields.details)) {
+		const details = fields.details
+			.map((item) => {
+				if (typeof item !== 'object' || item === null) return undefined;
+				// `unknown` because a detail entry's fields are narrowed one by one.
+				const entry = item as Record<string, unknown>;
+				const text = textOf(entry.message);
+				const target = textOf(entry.target);
+				return text && target ? `${target}: ${text}` : text;
+			})
+			.filter((part): part is string => typeof part === 'string')
+			.slice(0, 5);
+		if (details.length > 0) reason = `${reason} ${details.join('; ')}`;
+	}
+	if (!reason && typeof body === 'string') {
+		const text = body.trim();
+		if (text.length > 0 && !text.startsWith('<')) reason = text;
+	}
+	const text = `PingOne ${status}: ${reason || statusText || 'request failed'}`;
+	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
+}
+
+/**
+ * Standard reason phrases. The response's own reason phrase is never kept: a
+ * gateway can put request values in it.
+ */
+const REASON_PHRASES: Record<number, string> = {
+	400: 'Bad Request',
+	401: 'Unauthorized',
+	402: 'Payment Required',
+	403: 'Forbidden',
+	404: 'Not Found',
+	405: 'Method Not Allowed',
+	406: 'Not Acceptable',
+	408: 'Request Timeout',
+	409: 'Conflict',
+	410: 'Gone',
+	412: 'Precondition Failed',
+	413: 'Content Too Large',
+	415: 'Unsupported Media Type',
+	422: 'Unprocessable Entity',
+	423: 'Locked',
+	429: 'Too Many Requests',
+	500: 'Internal Server Error',
+	501: 'Not Implemented',
+	502: 'Bad Gateway',
+	503: 'Service Unavailable',
+	504: 'Gateway Timeout',
+};
+
+function reasonPhrase(status: number): string {
+	return REASON_PHRASES[status] ?? '';
+}
+
+/** Strings shorter than this are matched as whole words only... */
+const WHOLE_WORD_BELOW = 6;
+/**
+ * ...and one-character strings are left alone, unless they sit under a key
+ * like these (a password, a token, a code, a phone number), where every
+ * length counts.
+ */
+const SECRET_KEY =
+	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+
+type SentString = { text: string; wholeWord: boolean };
+
+/**
+ * Every string this call sent (JSON body, query values, path values), longest
+ * first, so a message that quotes one back loses it while keeping its reason.
+ * Any of them can be user data (a name, a note), so length doesn't exempt
+ * one; short ones are matched as whole words, so they can't take out letters
+ * or digits inside other words.
+ */
+function sentStrings(request: ApiError['request']): SentString[] {
+	const found = new Map<string, boolean>();
+	// `unknown` because the sent values are any validated JSON.
+	const visit = (value: unknown, depth: number, secret: boolean) => {
+		// Deep enough for any request body a route takes; still bounded.
+		if (depth > 64 || value === undefined || value === null) return;
+		if (typeof value === 'string') {
+			if (value.length >= (secret ? 1 : 2) && !found.has(value)) {
+				found.set(value, value.length < WHOLE_WORD_BELOW);
+			}
+			// A provider can quote the request URL, where the value is percent-encoded.
+			const encoded = encodeURIComponent(value);
+			if (
+				encoded !== value &&
+				value.length >= (secret ? 1 : 2) &&
+				!found.has(encoded)
+			) {
+				found.set(encoded, encoded.length < WHOLE_WORD_BELOW);
+			}
+			return;
+		}
+		if (typeof value === 'number' && secret) {
+			const text = String(value);
+			if (!found.has(text)) found.set(text, true);
+			return;
+		}
+		if (Array.isArray(value)) {
+			for (const item of value) visit(item, depth + 1, secret);
+			return;
+		}
+		if (typeof FormData !== 'undefined' && value instanceof FormData) {
+			// Text fields and file names; file contents are never read.
+			value.forEach((entry) => {
+				if (typeof entry === 'string') visit(entry, depth + 1, secret);
+				else if (typeof File !== 'undefined' && entry instanceof File) {
+					visit(entry.name, depth + 1, secret);
+				}
+			});
+			return;
+		}
+		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
+		if (typeof value === 'object') {
+			for (const [key, inner] of Object.entries(value)) {
+				visit(inner, depth + 1, secret || SECRET_KEY.test(key));
+			}
+		}
+	};
+	visit(request.body, 0, false);
+	visit(request.query, 0, false);
+	visit(request.path, 0, true);
+	visit(request.headers, 0, true);
+	return [...found]
+		.map(([text, wholeWord]) => ({ text, wholeWord }))
+		.sort((a, b) => b.text.length - a.text.length);
+}
+
+/** String query values the call sent (list items too), read before core masks any of them. */
+function queryStrings(
+	// `unknown` because query values are validated scalars or lists.
+	query: Record<string, unknown> | undefined,
+): string[] {
+	if (!query) return [];
+	return Object.values(query).flatMap((value) =>
+		Array.isArray(value)
+			? value.filter((item): item is string => typeof item === 'string')
+			: typeof value === 'string'
+				? [value]
+				: [],
+	);
+}
+
+function escapeRegExp(text: string): string {
+	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Replaces every sent string inside an error body with [REDACTED]. */
+// `unknown` because the error body is untrusted provider JSON.
+function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
+	if (sent.length === 0) return value;
+	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (typeof value === 'string') {
+		let text = value;
+		for (const item of sent) {
+			text = item.wholeWord
+				? text.replace(
+						new RegExp(
+							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
+							'g',
+						),
+						REDACTED,
+					)
+				: text.split(item.text).join(REDACTED);
+		}
+		return text;
+	}
+	if (Array.isArray(value)) {
+		return value.map((item) => scrubSent(item, sent, depth + 1));
+	}
+	if (typeof value === 'object' && value !== null) {
+		// `unknown` because each field is scrubbed by its own type.
+		const result: Record<string, unknown> = {};
+		let renamed = 0;
+		for (const [key, inner] of Object.entries(value)) {
+			// A key can be caller data too (a field error keyed by an email).
+			const name = scrubSent(key, sent, depth + 1) as string;
+			result[name === key ? key : `${REDACTED}#${renamed++}`] = scrubSent(
+				inner,
+				sent,
+				depth + 1,
+			);
+		}
+		return result;
+	}
+	return value;
+}
+
+function redactedValues(
+	// `unknown` because path and query values are validated scalars or lists.
+	values: Record<string, unknown> | undefined,
+): Record<string, string> | undefined {
+	if (values === undefined) return undefined;
+	return Object.fromEntries(Object.keys(values).map((key) => [key, REDACTED]));
+}
+
+/**
+ * The route the call took, without the caller's values:
+ * `<base>/environments/abfba8f6-49eb-49f5-a5d9-80ad5c98f9f6/groups/6d0bbd1a-9b3f-4d4e-8a52-0c7f3e1b2a9d?…` → `<base>/environments/{environmentID}/groups/{groupID}?[REDACTED]`.
+ */
+export function routeUrl(
+	url: string,
+	route: string | undefined,
+	base: string,
+): string {
+	if (typeof route !== 'string' || !route.startsWith('/')) {
+		return withoutQuery(url);
+	}
+	return `${base}${route}${url.includes('?') ? `?${REDACTED}` : ''}`;
+}
+
+/** `https://api.pingone.com/v1/environments/abfba8f6-49eb-49f5-a5d9-80ad5c98f9f6/groups/6d0bbd1a-9b3f-4d4e-8a52-0c7f3e1b2a9d?…` → `https://api.pingone.com/v1/environments/abfba8f6-49eb-49f5-a5d9-80ad5c98f9f6/groups/6d0bbd1a-9b3f-4d4e-8a52-0c7f3e1b2a9d?[REDACTED]`. */
+export function withoutQuery(url: string): string {
+	const mark = url.indexOf('?');
+	return mark === -1 ? url : `${url.slice(0, mark)}?${REDACTED}`;
+}
+
+/** Fields an error body may use to echo back what was sent. */
+const ECHO_KEYS = new Set(['value', 'values', 'input', 'received', 'params']);
+
+/** Drops fields a validation error may use to echo back what was sent. */
+// `unknown` because the error body is untrusted provider JSON.
+function withoutEchoedValues(body: unknown, depth = 0): unknown {
+	if (typeof body !== 'object' || body === null) return body;
+	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (Array.isArray(body)) {
+		return body.map((item) => withoutEchoedValues(item, depth + 1));
+	}
+	// `unknown` because each field keeps its own type.
+	const result: Record<string, unknown> = {};
+	for (const [key, value] of Object.entries(body)) {
+		if (ECHO_KEYS.has(key)) continue;
+		result[key] = withoutEchoedValues(value, depth + 1);
+	}
+	return result;
+}

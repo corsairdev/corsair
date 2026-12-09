@@ -1,0 +1,134 @@
+---
+title: "PingOne plugin"
+sidebarTitle: "Overview"
+description: "Manage PingOne: users, groups, populations, applications, sign-on policies, identity providers, MFA devices and policies, PingOne Protect risk, Verify, Credentials, Authorize, DaVinci flows, branding, notifications, certificates and keys, audit activities and configuration promotions."
+---
+
+Use **PingOne** through Corsair: one client, typed API calls.
+
+Create a worker app in the PingOne admin console (Applications &gt; + &gt; Worker), give it the roles it needs (for example Environment Admin or Identity Data Admin on the environments it manages), and store its client ID and client secret joined with a colon as the API key. Store the environment ID of the worker app as environment_id and, outside North America, the region (ca, eu, au, sg or asia) as region. Every call still names its environment (`environmentID`), so one worker app with organization-level roles can manage several environments. Lists use `limit` and the `cursor` from the `_links.next` href. Reads that return a credential are rated destructive: application and resource secrets, DaVinci application keys, identity provider app secrets, the reCAPTCHA secret key, propagation store credentials, DaVinci variables (secret values come back in full), webhook subscription headers and MFA report zip passwords. PingOne Verify documents and verified data (ID images, selfies) are rated destructive too. PingOne webhook subscriptions are not signed, so this plugin manages them (subscriptions.*) but does not receive them.
+
+**What you get:**
+
+- 750 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/pingone better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/pingone better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/pingone better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/pingone better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { pingone } from '@corsair-dev/pingone';
+
+export const corsair = createCorsair({
+	plugins: [
+		pingone(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the PingOne API key before the first call: `pnpm corsair setup --plugin=pingone --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+pingone()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'pingone',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find a user by username**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.pingone.api.users.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', filter: 'username eq "wingar_helena"', limit: 25 });
+```
+
+
+**Create a group of managers**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.pingone.api.groups.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	name: 'Managers',
+	description: 'This is a test group',
+	userFilter: 'title eq "Manager"',
+});
+```
+
+
+See the full list on the [API](/plugins/pingone/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/pingone/api">
+    Every `pingone.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,1519 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from PingOne's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: PingOne
+domain: pingidentity.com
+description: "Manage PingOne: users, groups, populations, applications, sign-on policies, identity providers, MFA devices and policies, PingOne Protect risk, Verify, Credentials, Authorize, DaVinci flows, branding, notifications, certificates and keys, audit activities and configuration promotions."
+recommendedAuth: api_key
+overviewNote: |
+  Create a worker app in the PingOne admin console (Applications > + > Worker), give it the roles it needs (for example Environment Admin or Identity Data Admin on the environments it manages), and store its client ID and client secret joined with a colon as the API key. Store the environment ID of the worker app as environment_id and, outside North America, the region (ca, eu, au, sg or asia) as region. Every call still names its environment (`environmentID`), so one worker app with organization-level roles can manage several environments. Lists use `limit` and the `cursor` from the `_links.next` href. Reads that return a credential are rated destructive: application and resource secrets, DaVinci application keys, identity provider app secrets, the reCAPTCHA secret key, propagation store credentials, DaVinci variables (secret values come back in full), webhook subscription headers and MFA report zip passwords. PingOne Verify documents and verified data (ID images, selfies) are rated destructive too. PingOne webhook subscriptions are not signed, so this plugin manages them (subscriptions.*) but does not receive them.
+examples:
+  read:
+    path: users.list
+    title: Find a user by username
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "filter": "username eq \"wingar_helena\"", "limit": 25}
+  write:
+    path: groups.create
+    title: Create a group of managers
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Managers", "description": "This is a test group", "userFilter": "title eq \"Manager\""}
+apiExamples:
+  activities.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "activityID": "f1e2fb00-dff4-54f5-aad4-8901668f7ac0"}
+  activities.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  activities.listResources:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "filter": "resourceType eq \"POPULATION\"", "limit": "200"}
+  activities.restore:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "minTimestamp": "2025-09-01T00:00:00.000Z", "maxTimestamp": "2025-09-17T00:09:59.999Z"}
+  activities.search:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  adminConfig.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  adminConfig.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "authenticationMethod": "PINGONE", "recovery": true, "mfaStatus": "ENFORCE", "allowedMethods": {"TOTP": "{\"enabled\":true}", "FIDO2": "{\"enabled\":true}", "EMAIL": "{\"enabled\":true}"}}
+  agreements.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Agreement_2", "description": "Terms of service agreement", "reconsentPeriodDays": 180, "enabled": false}
+  agreements.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "agreementID": "43198d6f-96aa-5c1b-ba95-262d541a39f8"}
+  agreements.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "agreementID": "43198d6f-96aa-5c1b-ba95-262d541a39f8"}
+  agreements.languages.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "agreementID": "43198d6f-96aa-5c1b-ba95-262d541a39f8", "locale": "en-US", "displayName": "Language_1", "enabled": true}
+  agreements.languages.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "agreementID": "43198d6f-96aa-5c1b-ba95-262d541a39f8", "languageID": "8bedc287-d958-5241-a6c6-b96e23bf555f"}
+  agreements.languages.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "agreementID": "43198d6f-96aa-5c1b-ba95-262d541a39f8", "languageID": "8bedc287-d958-5241-a6c6-b96e23bf555f"}
+  agreements.languages.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "agreementID": "43198d6f-96aa-5c1b-ba95-262d541a39f8"}
+  agreements.languages.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "agreementID": "43198d6f-96aa-5c1b-ba95-262d541a39f8", "languageID": "8bedc287-d958-5241-a6c6-b96e23bf555f", "locale": "en-US", "displayName": "Language_de0fb5e5-7e31-5cdb-8198-d122cd1b8f9c", "enabled": false}
+  agreements.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  agreements.revisions.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "agreementID": "43198d6f-96aa-5c1b-ba95-262d541a39f8", "languageID": "8bedc287-d958-5241-a6c6-b96e23bf555f", "effectiveAt": "2098-08-01T22:45:44.497Z", "requireReconsent": false, "text": "Test, test, test", "contentType": "text/plain"}
+  agreements.revisions.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "agreementID": "43198d6f-96aa-5c1b-ba95-262d541a39f8", "languageID": "8bedc287-d958-5241-a6c6-b96e23bf555f", "revisionID": "3c12a624-bdb0-5c3c-bd27-d49509a23b28"}
+  agreements.revisions.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "agreementID": "43198d6f-96aa-5c1b-ba95-262d541a39f8", "languageID": "8bedc287-d958-5241-a6c6-b96e23bf555f", "revisionID": "3c12a624-bdb0-5c3c-bd27-d49509a23b28"}
+  agreements.revisions.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "agreementID": "43198d6f-96aa-5c1b-ba95-262d541a39f8", "languageID": "8bedc287-d958-5241-a6c6-b96e23bf555f"}
+  agreements.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "agreementID": "43198d6f-96aa-5c1b-ba95-262d541a39f8", "name": "Agreement_1_UPDATED_de0fb5e5-7e31-5cdb-8198-d122cd1b8f9c", "reconsentPeriodDays": 360, "enabled": true}
+  alertChannels.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "channelType": "EMAIL", "alertName": "Cert Expired Alert", "includeSeverities": ["ERROR"], "includeAlertTypes": ["CERTIFICATE_EXPIRED"], "excludeAlertTypes": [], "addresses": ["tom@pingidentity.com"]}
+  alertChannels.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "alertChannelID": "e6477fa4-1f13-5ef2-9d79-9f7db8b98d96"}
+  alertChannels.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  alertChannels.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "alertChannelID": "e6477fa4-1f13-5ef2-9d79-9f7db8b98d96", "channelType": "EMAIL", "alertName": "Cert Expired Alert", "includeSeverities": ["WARNING"], "includeAlertTypes": ["CERTIFICATE_EXPIRED"], "excludeAlertTypes": [], "addresses": ["tom@pingidentity.com"]}
+  apiServers.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Banking API-Advanced", "baseUrls": ["https://api.pingidentity.com/advbanking/v1", "https://example-api.cdn/advbanking/v1"], "authorizationServer": {"resource": {"id": "40d0d49c-c51a-50e9-b836-cf53d56d9fa6"}}}
+  apiServers.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "apiServerID": "1107ea66-e390-5f78-bc03-528b7d7edd91"}
+  apiServers.deploy:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "apiServerID": "1107ea66-e390-5f78-bc03-528b7d7edd91"}
+  apiServers.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "apiServerID": "1107ea66-e390-5f78-bc03-528b7d7edd91"}
+  apiServers.getDeployment:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "apiServerID": "1107ea66-e390-5f78-bc03-528b7d7edd91"}
+  apiServers.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  apiServers.operations.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "apiServerID": "1107ea66-e390-5f78-bc03-528b7d7edd91", "name": "AccountsPayable", "paths": [{"type": "EXACT", "pattern": "/accountsPayable"}], "methods": ["POST", "PUT"]}
+  apiServers.operations.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "apiServerID": "1107ea66-e390-5f78-bc03-528b7d7edd91", "apiServerOperationID": "86ef8e36-0e4a-5248-a7f7-b071140948db"}
+  apiServers.operations.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "apiServerID": "1107ea66-e390-5f78-bc03-528b7d7edd91", "apiServerOperationID": "86ef8e36-0e4a-5248-a7f7-b071140948db", "expand": "groups,scopes"}
+  apiServers.operations.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "apiServerID": "1107ea66-e390-5f78-bc03-528b7d7edd91"}
+  apiServers.operations.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "apiServerID": "1107ea66-e390-5f78-bc03-528b7d7edd91", "apiServerOperationID": "86ef8e36-0e4a-5248-a7f7-b071140948db", "name": "Accounts", "paths": [{"type": "EXACT", "pattern": "/accounts"}], "methods": ["POST", "PUT"], "accessControl": {"group": {"groups": [{"id": "{endUserGroupId}"}]}, "scope": {"matchType": "ANY", "scopes": [{"id": "{scopeID}"}, {"id": "{secondScopeId}"}]}}}
+  apiServers.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "apiServerID": "1107ea66-e390-5f78-bc03-528b7d7edd91", "name": "Updated Banking API", "baseUrls": ["https://api.pingidentity.com/atmbanking/v1", "https://example-api.cdn/atmbanking/v1"], "authorizationServer": {"resource": {"id": "40d0d49c-c51a-50e9-b836-cf53d56d9fa6"}}}
+  applicationResources.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationResourceID": "3f3a529d-55da-587b-aaef-243571d006b6"}
+  applicationResources.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  applicationResources.permissions.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationResourceID": "3f3a529d-55da-587b-aaef-243571d006b6", "action": "write", "description": "Update documents"}
+  applicationResources.permissions.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationResourceID": "3f3a529d-55da-587b-aaef-243571d006b6", "applicationResourcePermissionID": "1413c509-8ee0-5ea6-b4ed-630be1da4957"}
+  applicationResources.permissions.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationResourceID": "3f3a529d-55da-587b-aaef-243571d006b6", "applicationResourcePermissionID": "1413c509-8ee0-5ea6-b4ed-630be1da4957"}
+  applicationResources.permissions.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationResourceID": "3f3a529d-55da-587b-aaef-243571d006b6"}
+  applicationResources.permissions.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationResourceID": "3f3a529d-55da-587b-aaef-243571d006b6", "applicationResourcePermissionID": "1413c509-8ee0-5ea6-b4ed-630be1da4957", "description": "A customer account.", "action": "update"}
+  applicationRoles.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "CEO", "description": "The CEO"}
+  applicationRoles.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationRoleID": "c306c7f6-6920-59ad-9ce0-d35415074292"}
+  applicationRoles.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationRoleID": "c306c7f6-6920-59ad-9ce0-d35415074292"}
+  applicationRoles.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  applicationRoles.listAssignments:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationRoleID": "c306c7f6-6920-59ad-9ce0-d35415074292"}
+  applicationRoles.permissions.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationRoleID": "c306c7f6-6920-59ad-9ce0-d35415074292", "id": "doc_8f2k1x9q"}
+  applicationRoles.permissions.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationRoleID": "c306c7f6-6920-59ad-9ce0-d35415074292", "applicationRolePermissionID": "2397f514-e5e2-5fae-971f-62ca698af975"}
+  applicationRoles.permissions.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationRoleID": "c306c7f6-6920-59ad-9ce0-d35415074292"}
+  applicationRoles.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationRoleID": "c306c7f6-6920-59ad-9ce0-d35415074292", "name": "Senior Manager", "description": "The senior managers"}
+  applicationRoles.users.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationRoleID": "c306c7f6-6920-59ad-9ce0-d35415074292", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  applicationRoles.users.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationRoleID": "c306c7f6-6920-59ad-9ce0-d35415074292", "limit": "2", "expand": "user"}
+  applications.attributes.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "name": "email", "value": "${user.email}", "required": false}
+  applications.attributes.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "attrMappingID": "dd291e36-a24a-51dc-87ca-1a5720fdf08b"}
+  applications.attributes.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "attrMappingID": "dd291e36-a24a-51dc-87ca-1a5720fdf08b"}
+  applications.attributes.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2"}
+  applications.attributes.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "attrMappingID": "dd291e36-a24a-51dc-87ca-1a5720fdf08b", "name": "email", "value": "${user.email}", "required": true}
+  applications.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "enabled": true, "name": "New Policy", "protocol": "OPENID_CONNECT", "type": "WEB_APP"}
+  applications.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2"}
+  applications.deleteDeviceRequirements:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2"}
+  applications.deletePreviousSecret:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2"}
+  applications.flowPolicyAssignments.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "priority": 1, "flowPolicy": {"id": "a33a462d-6dd0-5ee2-8f95-2b18ecb893cf"}}
+  applications.flowPolicyAssignments.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "flowPolicyAssignmentID": "38f3c230-19ef-50c7-b79b-74aa7acdbbd1"}
+  applications.flowPolicyAssignments.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "flowPolicyAssignmentID": "38f3c230-19ef-50c7-b79b-74aa7acdbbd1"}
+  applications.flowPolicyAssignments.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2"}
+  applications.flowPolicyAssignments.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "flowPolicyAssignmentID": "38f3c230-19ef-50c7-b79b-74aa7acdbbd1", "priority": 3, "flowPolicy": {"id": "a33a462d-6dd0-5ee2-8f95-2b18ecb893cf"}}
+  applications.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2"}
+  applications.getDeviceRequirements:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2"}
+  applications.getMetadata:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2"}
+  applications.getSecret:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2"}
+  applications.grants.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "resource": {"id": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d"}, "scopes": [{"id": "ae641f59-7a95-5f4b-96d1-d95b52ceb394"}]}
+  applications.grants.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "grantID": "6e96979f-b296-57f7-93bd-8a5ca2ae2564"}
+  applications.grants.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "grantID": "6e96979f-b296-57f7-93bd-8a5ca2ae2564"}
+  applications.grants.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2"}
+  applications.grants.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "grantID": "6e96979f-b296-57f7-93bd-8a5ca2ae2564", "resource": {"id": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d"}, "scopes": [{"id": "ae641f59-7a95-5f4b-96d1-d95b52ceb394"}, {"id": "baa13c8b-d95a-5385-ab3f-a62b50cc5683"}]}
+  applications.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  applications.listSignons:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "filter": "occurredAt ge \"2026-11-01T00:00:00Z\"", "limit": 1, "samplePeriod": 1, "samplePeriodCount": 100}
+  applications.pushCredentials.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "type": "APNS"}
+  applications.pushCredentials.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "pushCredentialID": "c75f5ce3-2ed7-5844-85ae-e6e2f600e57a"}
+  applications.pushCredentials.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "pushCredentialID": "c75f5ce3-2ed7-5844-85ae-e6e2f600e57a"}
+  applications.pushCredentials.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2"}
+  applications.pushCredentials.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "pushCredentialID": "c75f5ce3-2ed7-5844-85ae-e6e2f600e57a", "type": "APNS"}
+  applications.roleAssignments.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "role": {"id": "e02705ff-90f8-5368-9381-dd423d754188"}, "scope": {"id": "1364f96f-1f11-5fd2-a2d9-69f7e2ccfeb7", "type": "ORGANIZATION"}}
+  applications.roleAssignments.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "roleAssignmentID": "55a0bd8e-64bc-5fbc-86a2-fea7430cb6cd"}
+  applications.roleAssignments.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "roleAssignmentID": "55a0bd8e-64bc-5fbc-86a2-fea7430cb6cd"}
+  applications.roleAssignments.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2"}
+  applications.rotateSecret:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "previous": {"expiresAt": "2024-01-02T13:54:34.487Z"}}
+  applications.setSecret:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "secret": "clientSecret-importedApp"}
+  applications.signOnPolicyAssignments.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "priority": 1, "signOnPolicy": {"id": "5d709ad0-997c-51eb-8439-7e10ec93d499"}}
+  applications.signOnPolicyAssignments.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "SOPAssignmentID": "f5b2fe0b-0f0d-5cae-b11b-d0f8a7d3b562"}
+  applications.signOnPolicyAssignments.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "SOPAssignmentID": "f5b2fe0b-0f0d-5cae-b11b-d0f8a7d3b562"}
+  applications.signOnPolicyAssignments.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2"}
+  applications.signOnPolicyAssignments.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "SOPAssignmentID": "f5b2fe0b-0f0d-5cae-b11b-d0f8a7d3b562", "priority": 2, "signOnPolicy": {"id": "5d709ad0-997c-51eb-8439-7e10ec93d499"}}
+  applications.trustedIssuerAssignments.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "trustedIssuer": {"id": "7613ecc7-e3e9-59db-8c3d-0a03bf260254"}}
+  applications.trustedIssuerAssignments.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "trustedIssuerAssignmentID": "765d1469-94c1-5636-bc88-28589fa7537a"}
+  applications.trustedIssuerAssignments.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "trustedIssuerAssignmentID": "765d1469-94c1-5636-bc88-28589fa7537a"}
+  applications.trustedIssuerAssignments.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2"}
+  applications.trustedIssuerAssignments.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "trustedIssuerAssignmentID": "765d1469-94c1-5636-bc88-28589fa7537a", "trustedIssuer": {"id": "7613ecc7-e3e9-59db-8c3d-0a03bf260254"}}
+  applications.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "enabled": true, "name": "New Policy", "protocol": "OPENID_CONNECT", "type": "WEB_APP"}
+  applications.updateDeviceRequirements:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "deviceLockEnableRequire": {"enabled": false}, "restrictDevicesByBrand": {"enabled": true, "deviceBrandsAllowed": ["APPLE"], "deviceModelsAllowed": ["iPhone 17e"], "deviceBrandsDisAllowed": ["SAMSUNG", "HUAWEI"]}, "minimumOSVersionRequire": {"enabled": true, "ios": "18.4", "android": "15.0"}, "deviceRequireBiometricsCapabilities": {"enabled": false}, "deviceNotAllowedRootedOrJailBroken": {"enabled": false}, "minimumPingIDAppVersionRequire": {"enabled": true, "android": "1.32.0", "ios": "1.33.0"}, "mobileDeviceManagementRequire": {"enabled": true, "effectiveDate": "2025-01-13T11:29:11.943Z"}}
+  applications.updateMetadata:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "applicationID": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "metadata": {"Contact": "Kelly Johnson", "Department": "Accounting", "Meeting": "Last Thursday of the month"}}
+  authorizationModules.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Custom Module", "description": "New Custom Module"}
+  authorizationModules.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "moduleId": "033c5945-7b0b-5b2a-9249-fe26fa01faa7"}
+  authorizationModules.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "moduleId": "033c5945-7b0b-5b2a-9249-fe26fa01faa7"}
+  authorizationModules.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  authorizationModules.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "moduleId": "033c5945-7b0b-5b2a-9249-fe26fa01faa7", "name": "Updated Custom Module", "description": "Changed Custom Module name"}
+  authorizationVersions.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "authorizationVersionID": "167195bb-16c7-5a02-aedb-c71f3e6f66c8"}
+  authorizationVersions.getDeploymentPackage:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "authorizationVersionID": "167195bb-16c7-5a02-aedb-c71f3e6f66c8"}
+  authorizationVersions.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  brandingSettings.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  brandingSettings.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "companyName": "Ping", "logo": {"href": "https://pingidentity.com/corsair-plugin-test", "id": "460f69c7-ae03-581b-a282-315a354573f5"}}
+  certificates.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "usageType": "ENCRYPTION", "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
+  certificates.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "certID": "85f3d177-5887-581e-a872-8776adaad440"}
+  certificates.exportAllPem:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  certificates.exportAllPkcs12:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  certificates.exportPem:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "certID": "85f3d177-5887-581e-a872-8776adaad440"}
+  certificates.exportPkcs7:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "certID": "85f3d177-5887-581e-a872-8776adaad440"}
+  certificates.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "certID": "85f3d177-5887-581e-a872-8776adaad440"}
+  certificates.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  certificates.listApplications:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "certID": "85f3d177-5887-581e-a872-8776adaad440"}
+  certificates.listIdentityProviders:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "certID": "85f3d177-5887-581e-a872-8776adaad440"}
+  connectorInstances.clone:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "connectorInstanceID": "8610f7eb-c646-5ce0-b99a-240445d5a0ca"}
+  connectorInstances.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "API_HTTP_Connection", "connector": {"id": "httpConnector"}}
+  connectorInstances.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "connectorInstanceID": "8610f7eb-c646-5ce0-b99a-240445d5a0ca"}
+  connectorInstances.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "connectorInstanceID": "8610f7eb-c646-5ce0-b99a-240445d5a0ca"}
+  connectorInstances.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  connectorInstances.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "connectorInstanceID": "8610f7eb-c646-5ce0-b99a-240445d5a0ca", "name": "HTTP_Connection", "connector": {"id": "httpConnector"}}
+  connectors.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "connectorID": "5d650c23-73a1-588c-8c3d-ae59acfdf1a7"}
+  connectors.getDetails:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "connectorID": "5d650c23-73a1-588c-8c3d-ae59acfdf1a7"}
+  connectors.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  credentialIssuerProfile.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  credentialIssuerProfile.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Credential Signing Issuer", "siteUrl": "https://pingidentity.com"}
+  credentialSigningKeys.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "enabled": true, "jwk": {"kid": "customer-specified-key-id", "kty": "RSA", "alg": "RS256", "n": "jFfJCBv199-wMuUcW3MKaRH-DItx0xGji7JD2Agrm4JtiAJKD_g2xD4SwnQIkQdidTRnoAQ1UvUc7PlYNL7CaHCyzUw08E6QhbDxzbG2_lhDl7Y6Cljp23pkZ-40rBezqYuqOwgQv21FiiuA5LNSckH8ojdC_nvFUy4x2jKIFDAh_xEgdcTXZELrVbIdrqR2oFZXR_zIXPaoKl-67tQY1ttUopXqewzM31mKfj6JDfkbeGdaRhiBH_jlFTDbIE7metwsBnxucpQbDk1XlPmgsu8yZfbjJN19rhie7BTDS7BA5oYWizy8LBI6kUPkUTgqRRRhtyuVrWV1CXvpARrZvw", "e": "AQAB"}}
+  credentialSigningKeys.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialSigningKeyID": "81cd9475-b38c-5c15-8b64-c8704b7b81c6"}
+  credentialSigningKeys.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialSigningKeyID": "81cd9475-b38c-5c15-8b64-c8704b7b81c6"}
+  credentialSigningKeys.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  credentialSigningKeys.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialSigningKeyID": "81cd9475-b38c-5c15-8b64-c8704b7b81c6", "name": "customer-defined-key-id", "enabled": false, "jwk": {"kid": "customer-specified-key-id", "kty": "RSA", "alg": "RS256", "n": "jFfJCBv199-wMuUcW3MKaRH-DItx0xGji7JD2Agrm4JtiAJKD_g2xD4SwnQIkQdidTRnoAQ1UvUc7PlYNL7CaHCyzUw08E6QhbDxzbG2_lhDl7Y6Cljp23pkZ-40rBezqYuqOwgQv21FiiuA5LNSckH8ojdC_nvFUy4x2jKIFDAh_xEgdcTXZELrVbIdrqR2oFZXR_zIXPaoKl-67tQY1ttUopXqewzM31mKfj6JDfkbeGdaRhiBH_jlFTDbIE7metwsBnxucpQbDk1XlPmgsu8yZfbjJN19rhie7BTDS7BA5oYWizy8LBI6kUPkUTgqRRRhtyuVrWV1CXvpARrZvw", "e": "AQAB"}}
+  credentialTypes.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "title": "Title", "description": "Subtitle", "metadata": {"logoImage": "", "backgroundImage": "", "name": "Alphanumeric Text Example", "description": "Alphanumeric Text Attribute", "cardColor": "#9997bf", "bgOpacityPercent": 20, "fields": [{"id": "Alphanumeric Text -> Account", "title": "Account", "isVisible": true, "required": true, "type": "Alphanumeric Text", "value": "Value"}, {"id": "Alphanumeric Text -> Name", "title": "Name", "isVisible": true, "required": true, "type": "Alphanumeric Text", "value": "Value"}, {"id": "Alphanumeric Text -> Number", "title": "Number", "isVisible": true, "required": true, "type": "Alphanumeric Text", "value": "Value"}], "textColor": "#253746", "version": 4}, "expiration": {"type": "HARD", "after": {"duration": 1826, "timeUnit": "DAYS"}}}
+  credentialTypes.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialTypeID": "7aa1b029-1d54-5f5e-b2c7-e723b525e213"}
+  credentialTypes.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialTypeID": "7aa1b029-1d54-5f5e-b2c7-e723b525e213"}
+  credentialTypes.issuanceRules.applyStagedChanges:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialTypeID": "7aa1b029-1d54-5f5e-b2c7-e723b525e213", "credentialIssuanceRuleID": "a1e35140-d566-5243-9092-15b213731ab4", "revoke": ["bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "4e96684b-a612-5c27-9034-d1c08072581c"]}
+  credentialTypes.issuanceRules.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialTypeID": "7aa1b029-1d54-5f5e-b2c7-e723b525e213", "status": "ACTIVE", "digitalWalletApplication": {"id": "c5f4b40d-21b0-5cb6-979d-32af319769cf"}, "filter": {"populationIds": ["c575f2e6-96eb-50c0-bf3f-0fc812c87ea9"]}, "automation": {"issue": "PERIODIC", "update": "ON_DEMAND", "revoke": "ON_DEMAND"}}
+  credentialTypes.issuanceRules.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialTypeID": "7aa1b029-1d54-5f5e-b2c7-e723b525e213", "credentialIssuanceRuleID": "a1e35140-d566-5243-9092-15b213731ab4"}
+  credentialTypes.issuanceRules.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialTypeID": "7aa1b029-1d54-5f5e-b2c7-e723b525e213", "credentialIssuanceRuleID": "a1e35140-d566-5243-9092-15b213731ab4"}
+  credentialTypes.issuanceRules.getStagedChange:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialTypeID": "7aa1b029-1d54-5f5e-b2c7-e723b525e213", "credentialIssuanceRuleID": "a1e35140-d566-5243-9092-15b213731ab4", "stagedChangesID": "fc3b9c17-f811-5233-bda9-bee9db39260f"}
+  credentialTypes.issuanceRules.getUsageCounts:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialTypeID": "7aa1b029-1d54-5f5e-b2c7-e723b525e213", "credentialIssuanceRuleID": "a1e35140-d566-5243-9092-15b213731ab4"}
+  credentialTypes.issuanceRules.getUsageDetails:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialTypeID": "7aa1b029-1d54-5f5e-b2c7-e723b525e213", "credentialIssuanceRuleID": "a1e35140-d566-5243-9092-15b213731ab4"}
+  credentialTypes.issuanceRules.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialTypeID": "7aa1b029-1d54-5f5e-b2c7-e723b525e213"}
+  credentialTypes.issuanceRules.listStagedChanges:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialTypeID": "7aa1b029-1d54-5f5e-b2c7-e723b525e213", "credentialIssuanceRuleID": "a1e35140-d566-5243-9092-15b213731ab4"}
+  credentialTypes.issuanceRules.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialTypeID": "7aa1b029-1d54-5f5e-b2c7-e723b525e213", "credentialIssuanceRuleID": "a1e35140-d566-5243-9092-15b213731ab4", "status": "ACTIVE", "digitalWalletApplication": {"id": "c5f4b40d-21b0-5cb6-979d-32af319769cf"}, "filter": {"populationIds": ["c575f2e6-96eb-50c0-bf3f-0fc812c87ea9"]}, "automation": {"issue": "ON_DEMAND", "update": "ON_DEMAND", "revoke": "ON_DEMAND"}}
+  credentialTypes.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  credentialTypes.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialTypeID": "7aa1b029-1d54-5f5e-b2c7-e723b525e213", "title": "Title", "description": "Subtitle", "metadata": {"logoImage": "", "backgroundImage": "", "name": "Alphanumeric Text Example", "description": "Alphanumeric Text Attribute", "cardColor": "#9997bf", "bgOpacityPercent": 20, "fields": [{"id": "Alphanumeric Text -> Account", "title": "Account", "isVisible": true, "required": true, "type": "Alphanumeric Text", "value": "Value"}, {"id": "Alphanumeric Text -> Name", "title": "Name", "isVisible": true, "required": true, "type": "Alphanumeric Text", "value": "Value"}, {"id": "Alphanumeric Text -> Number", "title": "Number", "isVisible": true, "required": true, "type": "Alphanumeric Text", "value": "Value"}], "textColor": "#253746", "version": 4}}
+  credentialTypes.versions.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialTypeID": "7aa1b029-1d54-5f5e-b2c7-e723b525e213", "credentialTypeVersionID": "6f54c54f-0340-5d49-84f6-3dff57c5fc14"}
+  credentialTypes.versions.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialTypeID": "7aa1b029-1d54-5f5e-b2c7-e723b525e213"}
+  customDomains.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "domainName": "custom-domain.example.eu"}
+  customDomains.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "customDomainID": "135071dd-216b-5761-b560-b9357f72cc09"}
+  customDomains.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "customDomainID": "135071dd-216b-5761-b560-b9357f72cc09"}
+  customDomains.importCertificate:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "customDomainID": "135071dd-216b-5761-b560-b9357f72cc09"}
+  customDomains.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  customDomains.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "customDomainID": "135071dd-216b-5761-b560-b9357f72cc09", "mtlsEnabled": true}
+  customDomains.verify:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "customDomainID": "135071dd-216b-5761-b560-b9357f72cc09"}
+  customRoles.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Custom_Role_D", "description": "Custom Role for something", "applicableTo": ["ENVIRONMENT"], "canBeAssignedBy": [{"id": "8a66e4b1-7fee-5f7d-90a7-56c431df56f9"}], "permissions": [{"id": "permissions:read:userRoleAssignments"}]}
+  customRoles.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "customRoleID": "e62cc321-6959-53eb-a088-eaf9f3d938c7"}
+  customRoles.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "customRoleID": "e62cc321-6959-53eb-a088-eaf9f3d938c7"}
+  customRoles.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "filter": "(type eq \"CUSTOM\")"}
+  customRoles.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "customRoleID": "e62cc321-6959-53eb-a088-eaf9f3d938c7", "name": "Custom_Role_D", "description": "Custom Role for something ", "applicableTo": ["ENVIRONMENT"], "canBeAssignedBy": [{"id": "8a66e4b1-7fee-5f7d-90a7-56c431df56f9"}], "permissions": [{"id": "permissions:read:userRoleAssignments"}]}
+  dataExplorations.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "dataExplorationTemplate": {"id": "53edc85e-2cf3-5c87-b503-745b92ee91ca"}, "fields": [{"name": "userId"}, {"name": "username"}, {"name": "phone"}, {"name": "deviceStatus"}, {"name": "deviceId"}], "filter": "(mfaEnabled eq \"true\")", "deliverAs": "ASYNC_FILE"}
+  dataExplorations.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "dataExplorationID": "290abb2c-0ea1-53b0-8130-219b1b469992"}
+  dataExplorations.listEntries:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "dataExplorationID": "290abb2c-0ea1-53b0-8130-219b1b469992"}
+  davinciApplications.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "dv_Application"}
+  davinciApplications.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "davinciApplicationID": "d1b205cd-7c8d-5b2e-adf6-200ab2832c39"}
+  davinciApplications.flowPolicies.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "davinciApplicationID": "d1b205cd-7c8d-5b2e-adf6-200ab2832c39", "name": "Sample DaVinci Flow Policy", "flowDistributions": [{"id": "0b998c7f-01d2-58f2-85cf-04244fb33500", "version": 0, "weight": 100}]}
+  davinciApplications.flowPolicies.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "davinciApplicationID": "d1b205cd-7c8d-5b2e-adf6-200ab2832c39", "flowPolicyID": "a33a462d-6dd0-5ee2-8f95-2b18ecb893cf"}
+  davinciApplications.flowPolicies.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "davinciApplicationID": "d1b205cd-7c8d-5b2e-adf6-200ab2832c39", "flowPolicyID": "a33a462d-6dd0-5ee2-8f95-2b18ecb893cf"}
+  davinciApplications.flowPolicies.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "davinciApplicationID": "d1b205cd-7c8d-5b2e-adf6-200ab2832c39"}
+  davinciApplications.flowPolicies.listEvents:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "davinciApplicationID": "d1b205cd-7c8d-5b2e-adf6-200ab2832c39", "flowPolicyID": "a33a462d-6dd0-5ee2-8f95-2b18ecb893cf"}
+  davinciApplications.flowPolicies.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "davinciApplicationID": "d1b205cd-7c8d-5b2e-adf6-200ab2832c39", "flowPolicyID": "a33a462d-6dd0-5ee2-8f95-2b18ecb893cf", "name": "Sample DaVinci Flow Policy Updated", "flowDistributions": [{"id": "0b998c7f-01d2-58f2-85cf-04244fb33500", "version": 0, "weight": 100}]}
+  davinciApplications.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "davinciApplicationID": "d1b205cd-7c8d-5b2e-adf6-200ab2832c39"}
+  davinciApplications.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  davinciApplications.rotateKey:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "davinciApplicationID": "d1b205cd-7c8d-5b2e-adf6-200ab2832c39"}
+  davinciApplications.rotateSecret:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "davinciApplicationID": "d1b205cd-7c8d-5b2e-adf6-200ab2832c39"}
+  davinciApplications.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "davinciApplicationID": "d1b205cd-7c8d-5b2e-adf6-200ab2832c39", "name": "dv_Application2"}
+  decisionEndpoints.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Test Endpoint", "description": "Endpoint for use in tests", "authorizationVersion": {"id": "167195bb-16c7-5a02-aedb-c71f3e6f66c8"}, "recordRecentRequests": true}
+  decisionEndpoints.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "decisionEndpointID": "f26f997a-c2d0-56e4-b302-08595d666482"}
+  decisionEndpoints.evaluate:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "decisionEndpointID": "f26f997a-c2d0-56e4-b302-08595d666482", "parameters": {"Policy Request": "payment", "Request - Payment.creditorName": "Customer2987", "Request - Payment.paymentAmount": "3000", "Request - Payment.consentId": "13aa657f-8b04-5189-ad8d-469c18616ea9"}, "userContext": {"user": {"id": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}}}
+  decisionEndpoints.evaluateBulk:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "decisionEndpointID": "f26f997a-c2d0-56e4-b302-08595d666482", "parameters": {"channel": "web"}, "userContext": {"user": {"id": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}}, "decisionRequests": [{"parameters": {"Prospect name": "B. Vo"}, "userContext": {"user": {"id": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}}}, {"parameters": {"Prospect name": "A. Mann", "channel": "mobile"}}]}
+  decisionEndpoints.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "decisionEndpointID": "f26f997a-c2d0-56e4-b302-08595d666482"}
+  decisionEndpoints.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  decisionEndpoints.recentDecisions.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "decisionEndpointID": "f26f997a-c2d0-56e4-b302-08595d666482", "recentDecisionId": "0b2daee3-ecaf-508a-a2cc-02af32876392"}
+  decisionEndpoints.recentDecisions.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "decisionEndpointID": "f26f997a-c2d0-56e4-b302-08595d666482"}
+  decisionEndpoints.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "decisionEndpointID": "f26f997a-c2d0-56e4-b302-08595d666482", "name": "Prod Endpoint", "description": "Endpoint for use in production", "authorizationVersion": {"id": "167195bb-16c7-5a02-aedb-c71f3e6f66c8"}, "recordRecentRequests": false, "owned": true, "alternateId": "1234567890"}
+  deviceAuthenticationPolicies.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  deviceAuthenticationPolicies.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "deviceAuthenticationPolicyID": "09c49bc7-5aa3-5392-b1c4-4cba4c630d18"}
+  deviceAuthenticationPolicies.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "deviceAuthenticationPolicyID": "09c49bc7-5aa3-5392-b1c4-4cba4c630d18"}
+  deviceAuthenticationPolicies.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  deviceAuthenticationPolicies.migrateFido2:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  deviceAuthenticationPolicies.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "deviceAuthenticationPolicyID": "09c49bc7-5aa3-5392-b1c4-4cba4c630d18", "name": "MFA policy - with specific notification policy", "sms": {"enabled": false, "otp": {"failure": {"count": 3, "coolDown": {"duration": 0, "timeUnit": "MINUTES"}}, "lifeTime": {"duration": 30, "timeUnit": "MINUTES"}}}, "email": {"enabled": true, "pairingDisabled": true, "otp": {"failure": {"count": 3, "coolDown": {"duration": 0, "timeUnit": "MINUTES"}}, "lifeTime": {"duration": 30, "timeUnit": "MINUTES"}}}, "mobile": {"enabled": true, "otp": {"failure": {"count": 3, "coolDown": {"duration": 2, "timeUnit": "MINUTES"}}}, "applications": [{"id": "f5ff5402-f451-519a-b56a-5d02e25bd6d2", "push": {"enabled": true}, "otp": {"enabled": true}, "pushTimeout": {"duration": 48, "timeUnit": "SECONDS"}, "pushLimit": {"count": 4, "timePeriod": {"duration": 10, "timeUnit": "MINUTES"}, "lockDuration": {"duration": 30, "timeUnit": "MINUTES"}}, "pairingKeyLifetime": {"duration": 24, "timeUnit": "HOURS"}, "deviceAuthorization": {"enabled": true, "extraVerification": "permissive"}, "autoEnrollment": {"enabled": true}, "integrityDetection": "permissive"}]}, "totp": {"enabled": true, "otp": {"failure": {"count": 3, "coolDown": {"duration": 2, "timeUnit": "MINUTES"}}}}, "voice": {"enabled": true, "otp": {"failure": {"count": 3, "coolDown": {"duration": 0, "timeUnit": "MINUTES"}}, "lifeTime": {"duration": 30, "timeUnit": "MINUTES"}}}, "notificationsPolicy": {"id": "88b459b4-36c9-5706-af25-3ed0caa51629"}, "fido2": {"enabled": true, "fidoPolicyId": "3588390b-7acd-5339-a379-795dd426b4a8"}, "default": false}
+  digitalWalletApplications.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Customer Wallet App", "application": {"id": "f5ff5402-f451-519a-b56a-5d02e25bd6d2"}, "appOpenUrl": "https://pingidentity.com/corsair-plugin-test"}
+  digitalWalletApplications.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "digitalWalletApplicationID": "c5f4b40d-21b0-5cb6-979d-32af319769cf"}
+  digitalWalletApplications.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "digitalWalletApplicationID": "c5f4b40d-21b0-5cb6-979d-32af319769cf"}
+  digitalWalletApplications.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  digitalWalletApplications.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "digitalWalletApplicationID": "c5f4b40d-21b0-5cb6-979d-32af319769cf", "name": "Fine Wallet App", "application": {"id": "f5ff5402-f451-519a-b56a-5d02e25bd6d2"}, "appOpenUrl": "https://credentials.customer.com"}
+  earlyAccessFeatures.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  earlyAccessFeatures.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "features": [{"name": "Token Fulfillment from Authentication Context", "description": "Token Fulfillment from Authentication Context enables administrators to fulfill access and ID tokens based on the authentication JWT including claims within the authentication JWT by exposing the authentication context in the expression builder of the claims mapping. This feature improves interoperability with OpenID Connect (OIDC) applications by dynamically adapting token claims to match the token issuance requirements of different services.", "segmentKey": "token-fulfillment-from-authentication-context", "value": true}]}
+  emailDeliverySettings.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  emailDeliverySettings.reset:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  emailDeliverySettings.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  emailDomains.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "domainName": "pingidentity.com"}
+  emailDomains.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "emailDomainID": "04f36eb8-49af-5a8e-ac66-ff2e6d9b93a4"}
+  emailDomains.deleteMailFromDomain:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "emailDomainID": "04f36eb8-49af-5a8e-ac66-ff2e6d9b93a4"}
+  emailDomains.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "emailDomainID": "04f36eb8-49af-5a8e-ac66-ff2e6d9b93a4"}
+  emailDomains.getDkimStatus:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "emailDomainID": "04f36eb8-49af-5a8e-ac66-ff2e6d9b93a4"}
+  emailDomains.getMailFromDomain:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "emailDomainID": "04f36eb8-49af-5a8e-ac66-ff2e6d9b93a4"}
+  emailDomains.getOwnershipStatus:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "emailDomainID": "04f36eb8-49af-5a8e-ac66-ff2e6d9b93a4"}
+  emailDomains.getSpfStatus:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "emailDomainID": "04f36eb8-49af-5a8e-ac66-ff2e6d9b93a4"}
+  emailDomains.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  emailDomains.trustedEmails.activate:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "emailDomainID": "04f36eb8-49af-5a8e-ac66-ff2e6d9b93a4", "trustedEmailId": "71dcb659-a435-5ade-aefb-48f12712a7f4", "verificationCode": "avu0w4lt"}
+  emailDomains.trustedEmails.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "emailDomainID": "04f36eb8-49af-5a8e-ac66-ff2e6d9b93a4", "emailAddress": "noreply1@auth.shopco.com"}
+  emailDomains.trustedEmails.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "emailDomainID": "04f36eb8-49af-5a8e-ac66-ff2e6d9b93a4", "trustedEmailId": "71dcb659-a435-5ade-aefb-48f12712a7f4"}
+  emailDomains.trustedEmails.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "emailDomainID": "04f36eb8-49af-5a8e-ac66-ff2e6d9b93a4", "trustedEmailId": "71dcb659-a435-5ade-aefb-48f12712a7f4"}
+  emailDomains.trustedEmails.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "emailDomainID": "04f36eb8-49af-5a8e-ac66-ff2e6d9b93a4"}
+  emailDomains.trustedEmails.resendCode:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "emailDomainID": "04f36eb8-49af-5a8e-ac66-ff2e6d9b93a4", "trustedEmailId": "71dcb659-a435-5ade-aefb-48f12712a7f4"}
+  emailDomains.updateMailFromDomain:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "emailDomainID": "04f36eb8-49af-5a8e-ac66-ff2e6d9b93a4", "mailFrom": {"domain": "mail.pingidentity.com"}}
+  environments.create:
+    args: {"name": "New-Env_de0fb5e5-7e31-5cdb-8198-d122cd1b8f9c", "description": "New environment description", "type": "SANDBOX", "region": "NA", "icon": "https://pingidentity.com/icons/environment.jpg", "billOfMaterials": {"products": [{"type": "PING_ONE_BASE", "description": "New environment product description", "console": {"href": "https://pingidentity.com"}}]}, "license": {"id": "4c049568-0418-5578-85c7-070ea144b70a"}}
+  environments.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  environments.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  environments.getActiveIdentityCounts:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "filter": "startDate ge \"2026-11-01T00:00:00Z\"", "limit": 10, "order": "-startDate"}
+  environments.getBillOfMaterials:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  environments.getCapabilities:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  environments.getTotalIdentities:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "filter": "startDate eq \"2019-05-01T19:00:00Z\" and endDate eq \"2019-05-31T19:00:00Z\""}
+  environments.list:
+    args: {}
+  environments.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Updated-Environment-Name", "region": "NA", "type": "SANDBOX", "description": "Updated Description", "billOfMaterials": {"products": [{"type": "PING_ONE_BASE", "description": "New environment product description", "console": {"href": "https://pingidentity.com"}}]}}
+  environments.updateBillOfMaterials:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "products": [{"type": "PING_DIRECTORY", "description": "PingOne Directory", "bookmarks": [{"name": "PingDirectory admin documentation", "href": "https://docs.pingidentity.com/bundle/pingdirectory-83/page/tyt1564011416169.html"}, {"name": "PingDirectory API reference", "href": "https://apidocs.pingidentity.com/pingdirectory/directory/v1/api/guide/"}]}, {"type": "PING_ONE_MFA", "description": "PingOne MFA", "bookmarks": [{"name": "PingOne MFA admin documentation", "href": "https://docs.pingidentity.com/bundle/pingoneMFA/page/sur1595922082774.html"}, {"name": "PingOne API reference", "href": "https://apidocs.pingidentity.com/pingone/platform/v1/api/"}]}, {"type": "PING_ONE_PROVISIONING", "description": "PingOne Provisioning"}, {"type": "PING_ONE_RISK", "description": "PingOne Risk", "bookmarks": [{"name": "PingOne Risk admin documentation", "href": "https://docs.pingidentity.com/bundle/pingoneRisk/page/ytr1603474916048.html"}, {"name": "PingOne API reference", "href": "https://apidocs.pingidentity.com/pingone/platform/v1/api/"}]}]}
+  environments.updateStatus:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "status": "DELETE_PENDING"}
+  environments.updateType:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "type": "PRODUCTION"}
+  experiences.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "flowType": "USERNAME_AND_PASSWORD", "name": "newUserPasswordFlow", "description": "", "firstFactor": {"passwordless": {"enabled": false, "usernameFirst": false, "passkeyPolicies": []}, "passkeyOrBioMetric": {"enabled": false, "passkeyPolicies": []}, "identityProviders": {"enabled": true, "socialProviders": [{"id": "0c9268fd-492e-4cd5-bdc8-33b1273521e1", "name": "OPENID_CONNECT", "type": "OPENID_CONNECT"}]}, "rememberMe": true, "sessionTimeout": {"enabled": true, "unit": "HH", "value": "128"}}, "mfa": {"enabled": true, "accessPolicies": [{"type": "STANDARD_MFA"}], "sessionTimeout": {"enabled": true, "unit": "HH", "value": "128"}, "enrollment": {"enabled": true, "required": false, "policies": [{"type": "STANDARD_MFA"}]}}, "accountRecovery": {"enabled": false, "accessPolicies": []}, "registration": {"enabled": true, "population": {"id": "c575f2e6-96eb-50c0-bf3f-0fc812c87ea9"}, "enrollment": {"enabled": true, "required": false, "policies": [{"type": "STANDARD_MFA"}]}, "attributeList": [{"name": "email", "required": true}, {"name": "password", "required": true}], "requireAccountVerification": true, "botDetection": {"enabled": false, "accessPolicies": []}, "termsOfService": {"enabled": true, "agreementPolicy": {"id": "43198d6f-96aa-5c1b-ba95-262d541a39f8"}}}, "theme": {"id": "a3ff39a8-10c6-5c07-82a1-dfe820ffe5e6"}}
+  experiences.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "experienceID": "49e2355a-190e-573c-a0a8-cf099ff72971"}
+  experiences.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "experienceID": "49e2355a-190e-573c-a0a8-cf099ff72971"}
+  experiences.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "limit": "100"}
+  experiences.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "experienceID": "49e2355a-190e-573c-a0a8-cf099ff72971", "flowType": "USERNAME_AND_PASSWORD", "name": "userPasswordFlow2", "description": "", "firstFactor": {"passwordless": {"enabled": false, "usernameFirst": false, "passkeyPolicies": []}, "passkeyOrBioMetric": {"enabled": false, "passkeyPolicies": []}, "identityProviders": {"enabled": false, "socialProviders": []}, "rememberMe": true, "sessionTimeout": {"enabled": true, "unit": "HH", "value": "8"}}, "mfa": {"enabled": true, "accessPolicies": [{"type": "STANDARD_MFA"}], "sessionTimeout": {"enabled": true, "unit": "HH", "value": "128"}, "enrollment": {"enabled": false, "required": false, "policies": [{"id": "policy-id", "type": "STANDARD_MFA"}]}}, "accountRecovery": {"enabled": false, "accessPolicies": []}, "registration": {"enabled": true, "population": {"id": "c575f2e6-96eb-50c0-bf3f-0fc812c87ea9"}, "attributeList": [{"name": "email", "required": true}, {"name": "password", "required": true}], "requireAccountVerification": true, "botDetection": {"enabled": false, "accessPolicies": []}, "termsOfService": {"enabled": true, "agreementPolicy": {"id": "43198d6f-96aa-5c1b-ba95-262d541a39f8"}}}, "theme": {"id": "a3ff39a8-10c6-5c07-82a1-dfe820ffe5e6"}}
+  externalOAuthServers.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Example_2", "description": "OAuth server resource example", "type": "EXTERNAL", "issuers": ["https://pingidentity.com/as"], "validation": {"type": "JWKS_URL", "jwksUrl": "https://pingidentity.com/as/jwks", "clockSkewTolerance": 5}}
+  externalOAuthServers.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "externalOAuthServerId": "f71dbe70-ae17-5b29-9023-c29fd5a5bb29"}
+  externalOAuthServers.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "externalOAuthServerId": "f71dbe70-ae17-5b29-9023-c29fd5a5bb29"}
+  externalOAuthServers.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  externalOAuthServers.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "externalOAuthServerId": "f71dbe70-ae17-5b29-9023-c29fd5a5bb29", "name": "Example_2", "description": "OAuth server resource example", "type": "EXTERNAL", "issuers": ["https://pingidentity.com/as"], "validation": {"type": "JWKS_URL", "jwksUrl": "https://pingidentity.com/as/jwks", "clockSkewTolerance": 5}}
+  fido2Policies.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "FIDO Policy - all FIDO-certified authenticators", "description": "FIDO Policy that specifies that only FIDO-certified authenticators can be used", "deviceDisplayName": "Fido2 device", "discoverableCredentials": "REQUIRED", "authenticatorAttachment": "BOTH", "userVerification": {"option": "DISCOURAGED"}, "userPresenceTimeout": {"duration": 4, "timeUnit": "MINUTES"}, "backupEligibility": {"enforceDuringAuthentication": true, "allow": true}, "userDisplayNameAttributes": {"attributes": [{"name": "username"}, {"name": "email"}]}, "attestationRequirements": "DIRECT", "mdsAuthenticatorsRequirements": {"option": "CERTIFIED", "enforceDuringAuthentication": true}, "publicKeyCredentialHints": ["SECURITY_KEY", "CLIENT_DEVICE", "HYBRID"], "relyingPartyId": "relyingpartydomain.pingidentity.com", "default": false}
+  fido2Policies.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "fido2PolicyID": "0a7be781-881e-5279-8fae-a76b8b6620a8"}
+  fido2Policies.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "fido2PolicyID": "0a7be781-881e-5279-8fae-a76b8b6620a8"}
+  fido2Policies.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "expand": "deviceAuthenticationPolicies"}
+  fido2Policies.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "fido2PolicyID": "0a7be781-881e-5279-8fae-a76b8b6620a8", "name": "FIDO Policy - specific authenticators - using updated list of authenticators", "description": "FIDO Policy that specifies two authenticators that can be used", "deviceDisplayName": "Fido2 device B", "discoverableCredentials": "REQUIRED", "authenticatorAttachment": "BOTH", "userVerification": {"enforceDuringAuthentication": true, "option": "REQUIRED"}, "backupEligibility": {"enforceDuringAuthentication": true, "allow": true}, "userDisplayNameAttributes": {"attributes": [{"name": "username"}, {"name": "email"}]}, "attestationRequirements": "DIRECT", "mdsAuthenticatorsRequirements": {"option": "SPECIFIC", "allowedAuthenticators": [{"id": "d8ccfeec-e2ab-53cc-be5a-67ceedce2614"}, {"id": "e5a1bf60-c71a-5b96-a89e-0618a15264dd"}], "enforceDuringAuthentication": true}, "publicKeyCredentialHints": ["SECURITY_KEY", "CLIENT_DEVICE", "HYBRID"], "relyingPartyId": "relyingpartydomain.pingidentity.com", "default": false}
+  fidoDevicesMetadata.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  fidoDevicesMetadata.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "fidoDeviceID": "50d2b33d-c871-5377-be93-f6eb8282f2e9"}
+  fidoDevicesMetadata.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "fidoDeviceID": "50d2b33d-c871-5377-be93-f6eb8282f2e9"}
+  fidoDevicesMetadata.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  flowPolicies.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "flowPolicyID": "a33a462d-6dd0-5ee2-8f95-2b18ecb893cf"}
+  flowPolicies.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  flows.clone:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "flowID": "ea0b7a51-304e-5447-b93d-b177d29f99a8"}
+  flows.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "New Policy"}
+  flows.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "flowID": "ea0b7a51-304e-5447-b93d-b177d29f99a8"}
+  flows.deploy:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "flowID": "ea0b7a51-304e-5447-b93d-b177d29f99a8"}
+  flows.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "flowID": "ea0b7a51-304e-5447-b93d-b177d29f99a8"}
+  flows.import:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "New Policy", "flowInfo": {}, "flowNameMapping": {}}
+  flows.importLegacy:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "New Policy", "flowInfo": {}, "flowNameMapping": {}}
+  flows.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "attributes": "name,id,enabled"}
+  flows.setEnabled:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "flowID": "ea0b7a51-304e-5447-b93d-b177d29f99a8", "enabled": true}
+  flows.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "flowID": "ea0b7a51-304e-5447-b93d-b177d29f99a8", "name": "DV-Flow_1713556322", "description": "Updated Description - modified via PUT Flow request"}
+  flows.validate:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "flowID": "ea0b7a51-304e-5447-b93d-b177d29f99a8"}
+  flows.versions.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "flowID": "ea0b7a51-304e-5447-b93d-b177d29f99a8", "versionID": "b9e7b12c-eac0-5214-9ca5-863a44d57c05"}
+  flows.versions.export:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "flowID": "ea0b7a51-304e-5447-b93d-b177d29f99a8", "versionID": "b9e7b12c-eac0-5214-9ca5-863a44d57c05", "includeSubFlows": true, "includeVariableValues": true}
+  flows.versions.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "flowID": "ea0b7a51-304e-5447-b93d-b177d29f99a8", "versionID": "b9e7b12c-eac0-5214-9ca5-863a44d57c05"}
+  flows.versions.getDetails:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "flowID": "ea0b7a51-304e-5447-b93d-b177d29f99a8", "versionID": "b9e7b12c-eac0-5214-9ca5-863a44d57c05"}
+  flows.versions.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "flowID": "ea0b7a51-304e-5447-b93d-b177d29f99a8"}
+  flows.versions.revert:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "flowID": "ea0b7a51-304e-5447-b93d-b177d29f99a8", "versionID": "b9e7b12c-eac0-5214-9ca5-863a44d57c05"}
+  flows.versions.setAlias:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "flowID": "ea0b7a51-304e-5447-b93d-b177d29f99a8", "versionID": "b9e7b12c-eac0-5214-9ca5-863a44d57c05", "alias": "someUserFriendlyName"}
+  forms.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Custom-Form_de0fb5e5-7e31-5cdb-8198-d122cd1b8f9c", "category": "CUSTOM", "components": {"fields": [{"type": "TEXT", "position": {"row": 0, "col": 0}, "key": "field", "label": "[{\"type\":\"paragraph\",\"children\":[{\"text\":\"\"},{\"type\":\"i18n\",\"key\":\"fields.user.email.label\",\"defaultTranslation\":\"Email Address\",\"inline\":true,\"children\":[{\"text\":\"\"}]},{\"text\":\"\"}]}]", "required": true, "validation": {"type": "NONE", "regex": "", "errorMessage": ""}, "attributeDisabled": false, "visibility": {"type": "SHOW_BY_DEFAULT", "key": "some-key"}}, {"type": "SOCIAL_LOGIN_BUTTON", "position": {"row": 1, "col": 0}, "key": "social-login-button-field", "label": "Sign in with Google", "styles": {"width": 100, "alignment": "CENTER", "enabled": false}, "idpType": "GOOGLE", "idpName": "Google", "idpId": "4abf7bf5-a673-5e61-b792-dbf41b1c0505", "idpEnabled": true}, {"type": "SUBMIT_BUTTON", "position": {"row": 2, "col": 0}, "label": "[{\"type\":\"paragraph\",\"children\":[{\"text\":\"\"},{\"type\":\"i18n\",\"key\":\"button.text\",\"defaultTranslation\":\"Submit\",\"inline\":true,\"children\":[{\"text\":\"\"}]},{\"text\":\"\"}]}]"}]}, "cols": 4, "markOptional": true, "markRequired": false, "translationMethod": "TRANSLATE", "languageBundle": {"fields.user.email.label": "Email Address", "button.text": "Submit"}}
+  forms.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "formID": "c4debaa2-3171-50e4-b84a-b1a278a7b159"}
+  forms.export:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "formID": "c4debaa2-3171-50e4-b84a-b1a278a7b159"}
+  forms.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "formID": "c4debaa2-3171-50e4-b84a-b1a278a7b159"}
+  forms.import:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Custom-Form_Import1", "#description": "Test Description - import Custom Form request", "category": "CUSTOM", "components": {"fields": [{"type": "TEXT", "position": {"row": 0, "col": 0}, "key": "field", "label": "[{\"type\":\"paragraph\",\"children\":[{\"text\":\"\"},{\"type\":\"i18n\",\"key\":\"fields.user.email.label\",\"defaultTranslation\":\"Email Address\",\"inline\":true,\"children\":[{\"text\":\"\"}]},{\"text\":\"\"}]}]", "required": true, "validation": {"type": "NONE", "regex": "", "errorMessage": ""}, "attributeDisabled": false, "visibility": {"type": "SHOW_BY_DEFAULT", "key": "some-key"}}, {"type": "SOCIAL_LOGIN_BUTTON", "position": {"row": 1, "col": 0}, "key": "social-login-button-field", "label": "Sign in with Google", "styles": {"width": 100, "alignment": "CENTER", "enabled": false}, "idpType": "GOOGLE", "idpName": "Google", "idpId": "4abf7bf5-a673-5e61-b792-dbf41b1c0505", "idpEnabled": true}, {"type": "SUBMIT_BUTTON", "position": {"row": 2, "col": 0}, "label": "[{\"type\":\"paragraph\",\"children\":[{\"text\":\"\"},{\"type\":\"i18n\",\"key\":\"button.text\",\"defaultTranslation\":\"Submit\",\"inline\":true,\"children\":[{\"text\":\"\"}]},{\"text\":\"\"}]}]"}]}, "cols": 4, "markOptional": true, "markRequired": false, "translationMethod": "TRANSLATE", "fieldTypes": ["SUBMIT_BUTTON", "TEXT"], "languageBundle": {"fields.user.email.label": "Email Address", "button.text": "Submit"}}
+  forms.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  forms.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "formID": "c4debaa2-3171-50e4-b84a-b1a278a7b159", "name": "Custom-Form_Updated_de0fb5e5-7e31-5cdb-8198-d122cd1b8f9c", "description": "Test Description - updated via UPDATE Custom Form request", "category": "CUSTOM", "components": {"fields": [{"type": "TEXT", "position": {"row": 0, "col": 0}, "key": "field", "label": "[{\"type\":\"paragraph\",\"children\":[{\"text\":\"\"},{\"type\":\"i18n\",\"key\":\"fields.user.email.label\",\"defaultTranslation\":\"Email Address\",\"inline\":true,\"children\":[{\"text\":\"\"}]},{\"text\":\"\"}]}]", "required": true, "validation": {"type": "NONE", "regex": "", "errorMessage": ""}, "attributeDisabled": false}, {"type": "SUBMIT_BUTTON", "position": {"row": 1, "col": 0}, "label": "[{\"type\":\"paragraph\",\"children\":[{\"text\":\"\"},{\"type\":\"i18n\",\"key\":\"button.text\",\"defaultTranslation\":\"Submit\",\"inline\":true,\"children\":[{\"text\":\"\"}]},{\"text\":\"\"}]}]"}]}, "cols": 4, "markOptional": true, "markRequired": false, "translationMethod": "TRANSLATE", "languageBundle": {"fields.user.email.label": "Email Address", "button.text": "Submit"}}
+  gateways.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "New Policy", "type": "LDAP", "enabled": true}
+  gateways.credentials.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "gatewayID": "88f7736b-59dd-50a3-bf13-8b2c213fda14"}
+  gateways.credentials.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "gatewayID": "88f7736b-59dd-50a3-bf13-8b2c213fda14", "credentialID": "1dd862cd-e795-55b4-a701-96f37e354047"}
+  gateways.credentials.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "gatewayID": "88f7736b-59dd-50a3-bf13-8b2c213fda14", "credentialID": "1dd862cd-e795-55b4-a701-96f37e354047"}
+  gateways.credentials.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "gatewayID": "88f7736b-59dd-50a3-bf13-8b2c213fda14"}
+  gateways.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "gatewayID": "88f7736b-59dd-50a3-bf13-8b2c213fda14"}
+  gateways.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "gatewayID": "88f7736b-59dd-50a3-bf13-8b2c213fda14"}
+  gateways.instances.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "gatewayID": "88f7736b-59dd-50a3-bf13-8b2c213fda14", "instanceID": "0a945b87-56d4-5e5a-8b2c-702896eedcdd"}
+  gateways.instances.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "gatewayID": "88f7736b-59dd-50a3-bf13-8b2c213fda14"}
+  gateways.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  gateways.roleAssignments.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "gatewayID": "88f7736b-59dd-50a3-bf13-8b2c213fda14", "role": {"id": "e02705ff-90f8-5368-9381-dd423d754188"}, "scope": {"id": "8fdd890e-313a-5ca5-981e-30a81f324f04", "type": "ENVIRONMENT"}}
+  gateways.roleAssignments.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "gatewayID": "88f7736b-59dd-50a3-bf13-8b2c213fda14", "gatewayRoleAssignmentID": "5d637e11-4732-50f8-812d-9f1bb8c5ef7e"}
+  gateways.roleAssignments.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "gatewayID": "88f7736b-59dd-50a3-bf13-8b2c213fda14", "gatewayRoleAssignmentID": "5d637e11-4732-50f8-812d-9f1bb8c5ef7e"}
+  gateways.roleAssignments.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "gatewayID": "88f7736b-59dd-50a3-bf13-8b2c213fda14"}
+  gateways.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "gatewayID": "88f7736b-59dd-50a3-bf13-8b2c213fda14", "name": "New Policy", "type": "LDAP", "enabled": true}
+  groups.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Managers", "description": "This is a test group", "customData": {"groupOwner": "Tom Jones", "securityGroup": true}, "userFilter": "title eq \"Manager\""}
+  groups.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "groupID": "d2dd4e77-bf0c-5028-aea3-6b31266c6fe9"}
+  groups.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "groupID": "d2dd4e77-bf0c-5028-aea3-6b31266c6fe9", "include": "totalMemberCounts"}
+  groups.getSyncedRule:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "groupID": "d2dd4e77-bf0c-5028-aea3-6b31266c6fe9", "ruleID": "8a6145e4-d306-5931-a200-95b7f2c2c13e"}
+  groups.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  groups.listSyncedRules:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "groupID": "d2dd4e77-bf0c-5028-aea3-6b31266c6fe9"}
+  groups.parentGroups.add:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "groupID": "d2dd4e77-bf0c-5028-aea3-6b31266c6fe9", "id": "doc_8f2k1x9q"}
+  groups.parentGroups.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "groupID": "d2dd4e77-bf0c-5028-aea3-6b31266c6fe9", "nestedGroupID": "00c5193e-9917-5742-9f99-add47c219b64"}
+  groups.parentGroups.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "groupID": "d2dd4e77-bf0c-5028-aea3-6b31266c6fe9"}
+  groups.parentGroups.remove:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "groupID": "d2dd4e77-bf0c-5028-aea3-6b31266c6fe9", "nestedGroupID": "00c5193e-9917-5742-9f99-add47c219b64"}
+  groups.roleAssignments.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "groupID": "d2dd4e77-bf0c-5028-aea3-6b31266c6fe9", "role": {"id": "e02705ff-90f8-5368-9381-dd423d754188"}, "scope": {"id": "8fdd890e-313a-5ca5-981e-30a81f324f04", "type": "ENVIRONMENT"}}
+  groups.roleAssignments.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "groupID": "d2dd4e77-bf0c-5028-aea3-6b31266c6fe9", "roleAssignmentID": "55a0bd8e-64bc-5fbc-86a2-fea7430cb6cd"}
+  groups.roleAssignments.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "groupID": "d2dd4e77-bf0c-5028-aea3-6b31266c6fe9", "roleAssignmentID": "55a0bd8e-64bc-5fbc-86a2-fea7430cb6cd"}
+  groups.roleAssignments.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "groupID": "d2dd4e77-bf0c-5028-aea3-6b31266c6fe9"}
+  groups.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "groupID": "d2dd4e77-bf0c-5028-aea3-6b31266c6fe9", "name": "MyGroupName1", "description": "This is a group for testing.", "externalId": "cn=Some Group,ou=groups,dc=some,dc=active-directory,dc=domain", "customData": {"groupOwnwer": "Bill Sample", "securityGroup": true}, "userFilter": "title eq \"Manager\""}
+  identityProviders.attributes.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "providerID": "4abf7bf5-a673-5e61-b792-dbf41b1c0505", "name": "email", "update": "EMPTY_ONLY", "value": "${providerAttributes.email}"}
+  identityProviders.attributes.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "providerID": "4abf7bf5-a673-5e61-b792-dbf41b1c0505", "providerAttributeID": "e74bb485-c50b-59aa-97cd-fb856bd9927e"}
+  identityProviders.attributes.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "providerID": "4abf7bf5-a673-5e61-b792-dbf41b1c0505", "providerAttributeID": "e74bb485-c50b-59aa-97cd-fb856bd9927e"}
+  identityProviders.attributes.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "providerID": "4abf7bf5-a673-5e61-b792-dbf41b1c0505"}
+  identityProviders.attributes.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "providerID": "4abf7bf5-a673-5e61-b792-dbf41b1c0505", "providerAttributeID": "e74bb485-c50b-59aa-97cd-fb856bd9927e", "name": "name.given", "value": "${providerAttributes.first_name}", "update": "EMPTY_ONLY"}
+  identityProviders.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "enabled": true, "name": "New Policy", "type": "FACEBOOK"}
+  identityProviders.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "providerID": "4abf7bf5-a673-5e61-b792-dbf41b1c0505"}
+  identityProviders.discover:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "url": "https://Identity_Provider_oidc_well_known_endpoint"}
+  identityProviders.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "providerID": "4abf7bf5-a673-5e61-b792-dbf41b1c0505"}
+  identityProviders.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  identityProviders.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "providerID": "4abf7bf5-a673-5e61-b792-dbf41b1c0505", "enabled": true, "name": "New Policy", "type": "FACEBOOK"}
+  images.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "file": {"base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "filename": "corsair-plugin-test.png", "contentType": "image/png"}}
+  images.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "imgID": "803af5a5-4f03-5140-bd16-1c2f8cf25b82"}
+  images.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "imgID": "803af5a5-4f03-5140-bd16-1c2f8cf25b82"}
+  inboundTrafficPolicies.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Shared Secret", "trafficRule": {"type": "ALLOW"}, "verifyRules": [{"type": "SECRET", "sha256Secrets": ["9e33f87fbe1a805f2e1f1d85b208bed4aa6b0de23117377310162ffa686573cf"]}], "clientIpRule": {"type": "HEADER", "name": "secret"}, "headerRules": [], "priority": 3, "enabled": true}
+  inboundTrafficPolicies.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "trafficPolicyID": "cfa83e8e-732f-5787-bd3c-a467f97a0610"}
+  inboundTrafficPolicies.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "trafficPolicyID": "cfa83e8e-732f-5787-bd3c-a467f97a0610"}
+  inboundTrafficPolicies.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  inboundTrafficPolicies.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "trafficPolicyID": "cfa83e8e-732f-5787-bd3c-a467f97a0610", "name": "Updated Test Connection Config", "clientIpRule": {"type": "HEADER_CSV", "name": "X-Custom-Header", "index": 1, "cardinality": 3}, "headerRules": [{"name": "Content-Policy", "required": true}, {"name": "Content-Type", "required": true}], "trafficRule": {"type": "ALLOW"}, "priority": 100, "enabled": true}
+  integrations.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "integrationID": "bbc481d6-058c-5e11-88a3-92cb2823291f"}
+  integrations.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  integrations.versions.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "integrationID": "bbc481d6-058c-5e11-88a3-92cb2823291f", "integrationVersionID": "3eaaac04-6c5c-56c9-80c9-c80e9935ed2d"}
+  integrations.versions.getAsset:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "integrationID": "bbc481d6-058c-5e11-88a3-92cb2823291f", "integrationVersionID": "3eaaac04-6c5c-56c9-80c9-c80e9935ed2d"}
+  integrations.versions.getAttribute:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "integrationID": "bbc481d6-058c-5e11-88a3-92cb2823291f", "integrationVersionID": "3eaaac04-6c5c-56c9-80c9-c80e9935ed2d", "integrationVersionAttributeID": "b51fc503-3eee-56be-ae46-0a7bc17a51a3"}
+  integrations.versions.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "integrationID": "bbc481d6-058c-5e11-88a3-92cb2823291f"}
+  integrations.versions.listAttributes:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "integrationID": "bbc481d6-058c-5e11-88a3-92cb2823291f", "integrationVersionID": "3eaaac04-6c5c-56c9-80c9-c80e9935ed2d"}
+  keyRotationPolicies.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Test Key Rotation Policy", "dn": "CN=Test Key Rotation Policy, OU=Ping Identity, O=Ping Identity, L=, ST=, C=US", "algorithm": "RSA", "keyLength": 2048, "validityPeriod": 365, "signatureAlgorithm": "SHA256withRSA", "usageType": "SIGNING", "rotationPeriod": 120}
+  keyRotationPolicies.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "keyRotationPolicyID": "4c5d1cd2-bbf1-50b7-9006-b160bfae43c8"}
+  keyRotationPolicies.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "keyRotationPolicyID": "4c5d1cd2-bbf1-50b7-9006-b160bfae43c8"}
+  keyRotationPolicies.getJwks:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "keyRotationPolicyID": "4c5d1cd2-bbf1-50b7-9006-b160bfae43c8"}
+  keyRotationPolicies.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  keyRotationPolicies.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "keyRotationPolicyID": "4c5d1cd2-bbf1-50b7-9006-b160bfae43c8", "name": "Test Key Rotation Policy update", "dn": "CN=Test Key Rotation Policy, OU=Ping Identity, O=Ping Identity, L=, ST=, C=US", "algorithm": "RSA", "keyLength": 2048, "validityPeriod": 365, "signatureAlgorithm": "SHA256withRSA", "usageType": "SIGNING", "rotationPeriod": 120}
+  keys.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Doc test cert", "serialNumber": 1575483893597, "subjectDN": "CN=Doc test cert, OU=Ping Identity, O=Ping Identity, L=, ST=, C=US", "algorithm": "RSA", "keyLength": 2048, "validityPeriod": 365, "signatureAlgorithm": "SHA256withRSA", "usageType": "SIGNING", "default": false}
+  keys.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "keyID": "383c479b-cdb6-589f-b524-6756fcabb841"}
+  keys.exportCsr:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "keyID": "383c479b-cdb6-589f-b524-6756fcabb841"}
+  keys.exportJwks:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "keyID": "383c479b-cdb6-589f-b524-6756fcabb841"}
+  keys.exportPem:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "keyID": "383c479b-cdb6-589f-b524-6756fcabb841"}
+  keys.exportPkcs7:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "keyID": "383c479b-cdb6-589f-b524-6756fcabb841"}
+  keys.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "keyID": "383c479b-cdb6-589f-b524-6756fcabb841"}
+  keys.importCsrResponse:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "keyID": "383c479b-cdb6-589f-b524-6756fcabb841", "file": {"base64": "SGVsbG8gZnJvbSBDb3JzYWly", "filename": "notes.txt", "contentType": "text/plain"}}
+  keys.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  keys.listApplications:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "keyID": "383c479b-cdb6-589f-b524-6756fcabb841"}
+  keys.listIdentityProviders:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "keyID": "383c479b-cdb6-589f-b524-6756fcabb841"}
+  keys.listSubscriptions:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "keyID": "383c479b-cdb6-589f-b524-6756fcabb841"}
+  keys.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "keyID": "383c479b-cdb6-589f-b524-6756fcabb841", "default": true, "usageType": "SIGNING"}
+  languages.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "locale": "fi"}
+  languages.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "languageID": "8bedc287-d958-5241-a6c6-b96e23bf555f"}
+  languages.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "languageID": "8bedc287-d958-5241-a6c6-b96e23bf555f"}
+  languages.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  languages.status.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "languageID": "8bedc287-d958-5241-a6c6-b96e23bf555f", "service": "Service_Name2", "localizationComplete": true, "statusDetails": "Status details here"}
+  languages.status.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "languageID": "8bedc287-d958-5241-a6c6-b96e23bf555f", "l10nStatusID": "0a187bb6-b35c-5175-800f-571f74538cea"}
+  languages.status.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "languageID": "8bedc287-d958-5241-a6c6-b96e23bf555f", "l10nStatusID": "0a187bb6-b35c-5175-800f-571f74538cea"}
+  languages.status.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "languageID": "8bedc287-d958-5241-a6c6-b96e23bf555f"}
+  languages.status.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "languageID": "8bedc287-d958-5241-a6c6-b96e23bf555f", "l10nStatusID": "0a187bb6-b35c-5175-800f-571f74538cea", "service": "Service_Name1", "localizationComplete": true, "statusDetails": "Status Details - add updated status details here"}
+  languages.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "languageID": "8bedc287-d958-5241-a6c6-b96e23bf555f", "enabled": true}
+  logoutSettings.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  logoutSettings.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "enableCrossProtocolSLO": true, "postLogoutRedirectUris": ["https://myapp01.com/loggedout", "https://localhost/login"], "enableAltOidcPostLogoutUriValidation": true}
+  metrics.getDavinciCounts:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "entityType": "DAVINCI_CONNECTOR_EXECUTION_COUNTS", "selectFields": ["flowId", "flowVersion", "connectorType", "companyId", "bucketTimestamp", "count"], "aggregations": [{"field": "count", "aggregatorType": "SUM"}, {"field": "count", "aggregatorType": "AVG"}, {"field": "count", "aggregatorType": "MAX"}], "groupBy": ["flowId", "flowVersion", "connectorType", "companyId", "bucketTimestamp", "count"], "orderBy": {"field": "count", "sortDirection": "DESC"}}
+  mfaSettings.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  mfaSettings.reset:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  mfaSettings.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "pairing": {"maxAllowedDevices": 10, "pairingKeyFormat": "ALPHANUMERIC"}, "lockout": {"failureCount": 6, "durationSeconds": 1200}, "phoneExtensions": {"enabled": true}, "users": {"mfaEnabled": true}}
+  notifications.testPush:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "sync": "true", "title": "PingOne test", "body": "Test push successful", "deliveryMethod": "Google", "pushToken": "example-push-token", "application": {"id": "f5ff5402-f451-519a-b56a-5d02e25bd6d2"}, "data": {"type": "DRY"}}
+  notificationsPolicies.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Environment-level notification policy with country limitation and custom provider preference", "quotas": [{"type": "ENVIRONMENT", "deliveryMethods": ["SMS", "Voice"], "total": 1000}, {"type": "ENVIRONMENT", "deliveryMethods": ["Email"], "total": 100}], "countryLimit": {"type": "ALLOWED", "deliveryMethods": ["SMS", "Voice"], "countries": ["CA", "SE", "JP"]}, "providerConfiguration": {"conditions": [{"deliveryMethods": ["VOICE", "SMS"], "countries": ["CA"], "fallbackChain": [{"id": "a8e01484-8791-56c1-b070-43d5d1f55fd4"}, {"id": "{{fallbackChainID-2}}"}, {"id": "{{fallbackChainID-3}}"}]}, {"deliveryMethods": ["VOICE", "SMS"], "countries": ["SE"], "fallbackChain": [{"id": "{{fallbackChainID-3}}"}, {"id": "{{fallbackChainID-2}}"}, {"id": "a8e01484-8791-56c1-b070-43d5d1f55fd4"}]}, {"deliveryMethods": ["VOICE", "SMS"], "countries": ["JP"], "fallbackChain": [{"id": "{{fallbackChainID-2}}"}, {"id": "{{fallbackChainID-3}}"}, {"id": "a8e01484-8791-56c1-b070-43d5d1f55fd4"}]}, {"deliveryMethods": ["SMS"], "fallbackChain": [{"id": "{{fallbackChainID-3}}"}, {"id": "{{fallbackChainID-2}}"}, {"id": "a8e01484-8791-56c1-b070-43d5d1f55fd4"}]}]}, "default": false}
+  notificationsPolicies.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "notificationsPolicyID": "81054e97-e26e-5dfe-9f6f-09d1ca0e7221"}
+  notificationsPolicies.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "notificationsPolicyID": "81054e97-e26e-5dfe-9f6f-09d1ca0e7221"}
+  notificationsPolicies.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  notificationsPolicies.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "notificationsPolicyID": "81054e97-e26e-5dfe-9f6f-09d1ca0e7221", "name": "Environment-level notification policy with country limitation and custom provider preference", "quotas": [{"type": "ENVIRONMENT", "deliveryMethods": ["SMS", "Voice"], "total": 1000}, {"type": "ENVIRONMENT", "deliveryMethods": ["Email"], "total": 100}], "countryLimit": {"type": "ALLOWED", "deliveryMethods": ["SMS", "Voice"], "countries": ["CA", "SE", "JP"]}, "providerConfiguration": {"conditions": [{"deliveryMethods": ["VOICE", "SMS"], "countries": ["CA"], "fallbackChain": [{"id": "a8e01484-8791-56c1-b070-43d5d1f55fd4"}, {"id": "{{fallbackChainID-2}}"}, {"id": "{{fallbackChainID-3}}"}]}, {"deliveryMethods": ["VOICE", "SMS"], "countries": ["SE"], "fallbackChain": [{"id": "{{fallbackChainID-3}}"}, {"id": "a8e01484-8791-56c1-b070-43d5d1f55fd4"}, {"id": "{{fallbackChainID-2}}"}]}, {"deliveryMethods": ["VOICE", "SMS"], "countries": ["JP"], "fallbackChain": [{"id": "{{fallbackChainID-2}}"}, {"id": "a8e01484-8791-56c1-b070-43d5d1f55fd4"}, {"id": "{{fallbackChainID-3}}"}]}, {"deliveryMethods": ["VOICE", "SMS"], "fallbackChain": [{"id": "{{fallbackChainID-3}}"}, {"id": "{{fallbackChainID-2}}"}, {"id": "a8e01484-8791-56c1-b070-43d5d1f55fd4"}]}]}, "default": false}
+  notificationsSettings.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  notificationsSettings.reset:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  notificationsSettings.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "whitelist": [{"user": {"id": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}}], "smsProvidersFallbackChain": ["TwilioPhoneDeliverySettingsId", "PINGONE_TWILIO"], "deliveryMode": "WHITELIST", "from": {"name": "noreply", "address": "noreply@domain.com"}, "replyTo": {"name": "noreply", "address": "noreply@domain.com"}}
+  oathJobs.createTokens:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "type": "CREATE_OATH_TOKENS", "tokens": [{"serialNumber": "2308734700388", "secret": "6EBD59F71A634C48C4619CD33F6C385C9237C9BA", "type": "HOTP", "hotp": {"counter": 456789}, "otpLength": 8}, {"serialNumber": "2399934700388", "secret": "6EBD88F71A634C48C4619CD33F6C385C9237C9BA", "type": "TOTP", "totp": {"timeStep": 30}, "otpLength": 6, "hashAlgorithm": "HmacSHA512"}, {"serialNumber": "2308734700397", "secret": "6EBD59F71A634C48C4619CB44F6C385C9237C9BC", "type": "HOTP", "otpLength": 8}, {"serialNumber": "2308734700412", "secret": "6EBD59F71A634C48C4619CB33F6C356C9237C9BD", "type": "HOTP", "otpLength": 8}, {"serialNumber": "2308734700444", "secret": "6EBD59F71A634C48C4619CB33F6C385C9237C9CA", "type": "HOTP", "hotp": {"counter": 456789}, "otpLength": 8}, {"serialNumber": "2308734700567", "secret": "6EBD59F71A634C48C4619CB33F6C385C9237C9AB", "type": "HOTP", "hotp": {"counter": 456789}, "otpLength": 8}, {"serialNumber": "2300004700388", "secret": "6EBD88F98A634C48C4619CD33F6C385C9237C9BA", "type": "TOTP", "totp": {"timeStep": 30}, "otpLength": 6, "hashAlgorithm": "HmacSHA512"}, {"serialNumber": "2399934700300", "secret": "6EBD88F98A634C48C4619CD33F6C388C9237C9BA", "type": "TOTP", "totp": {"timeStep": 60}, "otpLength": 8, "hashAlgorithm": "HmacSHA256"}]}
+  oathJobs.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "oathTokenRevokeJobID": "6516aec8-7883-5c86-9a13-c27bd764d148"}
+  oathJobs.revokeTokens:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "type": "REVOKE_OATH_TOKENS", "async": true, "forceUnpair": false, "tokenIds": ["05e84ab4-2a23-43ae-947e-e90fdbe1bbdf", "1063f990-a872-43dd-be4d-93ec45b10fcd", "135e68f2-aa20-4ad6-89f0-88d76ecf7c2b", "4acfec0a-2cbd-409e-ae54-6bffd9011a4e", "5b80ea97-2c7f-41d4-9069-504b9bfdec52"]}
+  oathTokens.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "serialNumber": "ab1999ggh98ty754", "secret": "12DE72", "type": "TOTP", "totp": {"timeStep": 30}, "otpLength": 8, "hashAlgorithm": "HmacSHA512"}
+  oathTokens.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "oathTokenID": "053ab349-70bc-5d28-9df5-780db335332d"}
+  oathTokens.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "oathTokenID": "053ab349-70bc-5d28-9df5-780db335332d"}
+  oathTokens.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "expand": "devices"}
+  oathTokens.resync:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "oathTokenID": "053ab349-70bc-5d28-9df5-780db335332d", "otps": ["71053192", "13173503"]}
+  organizations.get:
+    args: {"organizationID": "1364f96f-1f11-5fd2-a2d9-69f7e2ccfeb7"}
+  organizations.getCapabilities:
+    args: {"organizationID": "1364f96f-1f11-5fd2-a2d9-69f7e2ccfeb7"}
+  organizations.licenses.get:
+    args: {"organizationID": "1364f96f-1f11-5fd2-a2d9-69f7e2ccfeb7", "licenseID": "4c049568-0418-5578-85c7-070ea144b70a"}
+  organizations.licenses.getActiveIdentityCounts:
+    args: {"organizationID": "1364f96f-1f11-5fd2-a2d9-69f7e2ccfeb7", "licenseID": "4c049568-0418-5578-85c7-070ea144b70a", "aggregatedBy": "calendarMonth", "limit": 20, "order": "-startDate"}
+  organizations.licenses.getName:
+    args: {"organizationID": "1364f96f-1f11-5fd2-a2d9-69f7e2ccfeb7", "licenseID": "4c049568-0418-5578-85c7-070ea144b70a"}
+  organizations.licenses.list:
+    args: {"organizationID": "1364f96f-1f11-5fd2-a2d9-69f7e2ccfeb7"}
+  organizations.licenses.updateName:
+    args: {"organizationID": "1364f96f-1f11-5fd2-a2d9-69f7e2ccfeb7", "licenseID": "4c049568-0418-5578-85c7-070ea144b70a", "name": "Internal Test License"}
+  organizations.list:
+    args: {}
+  passwordPolicies.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "PassphraseCustom1", "description": "A policy that encourages the use of passphrases", "excludesProfileData": true, "notSimilarToCurrent": true, "excludesCommonlyUsed": true, "minComplexity": 7, "maxAgeDays": 182, "minAgeDays": 1, "history": {"count": 8, "retentionDays": 365}, "lockout": {"failureCount": 3, "durationSeconds": 900}, "default": false}
+  passwordPolicies.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "passwordPolicyID": "e37b80d3-4d15-5831-b844-53bfff5cb9a9"}
+  passwordPolicies.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "passwordPolicyID": "e37b80d3-4d15-5831-b844-53bfff5cb9a9"}
+  passwordPolicies.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  passwordPolicies.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "passwordPolicyID": "e37b80d3-4d15-5831-b844-53bfff5cb9a9", "name": "PassphraseCustom1", "description": "A policy that encourages the use of passphrases", "excludesProfileData": true, "notSimilarToCurrent": true, "excludesCommonlyUsed": true, "minComplexity": 7, "maxAgeDays": 182, "minAgeDays": 1, "history": {"count": 6, "retentionDays": 365}, "lockout": {"failureCount": 4, "durationSeconds": 900}, "default": false}
+  phoneDeliverySettings.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "provider": "CUSTOM_TWILIO"}
+  phoneDeliverySettings.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "phoneDeliverySettingsID": "d6565b65-a612-5d7f-b852-27fb8e6bb45f"}
+  phoneDeliverySettings.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "phoneDeliverySettingsID": "d6565b65-a612-5d7f-b852-27fb8e6bb45f"}
+  phoneDeliverySettings.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  phoneDeliverySettings.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "phoneDeliverySettingsID": "d6565b65-a612-5d7f-b852-27fb8e6bb45f", "provider": "CUSTOM_TWILIO"}
+  populations.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "New Policy"}
+  populations.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "populationID": "33ac316a-fd67-5e7b-96a5-7f0bae2868a8"}
+  populations.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "populationID": "33ac316a-fd67-5e7b-96a5-7f0bae2868a8"}
+  populations.getDefaultIdentityProvider:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "populationID": "33ac316a-fd67-5e7b-96a5-7f0bae2868a8"}
+  populations.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  populations.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "populationID": "33ac316a-fd67-5e7b-96a5-7f0bae2868a8", "name": "New Policy"}
+  populations.updateDefaultIdentityProvider:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "populationID": "33ac316a-fd67-5e7b-96a5-7f0bae2868a8"}
+  presentationSessions.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "protocol": "NATIVE", "message": "Requesting a Verifiable Credential", "applicationInstance": {"id": "fd08c450-22c8-5eef-bfbb-6a864d1b7e47"}, "digitalWalletApplication": {"id": "c5f4b40d-21b0-5cb6-979d-32af319769cf"}, "notification": {"template": {"locale": "en", "variant": "variant_B"}}, "requestedCredentials": [{"type": "Driver License", "keys": ["First Name", "Last Name"]}], "timeoutSeconds": 30}
+  presentationSessions.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialVerificationID": "7501484f-1fe7-5a1d-8a1d-8e0c2248d3ce"}
+  presentationSessions.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialVerificationID": "7501484f-1fe7-5a1d-8a1d-8e0c2248d3ce"}
+  presentationSessions.getCredentialData:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialVerificationID": "7501484f-1fe7-5a1d-8a1d-8e0c2248d3ce"}
+  presentationSessions.getSessionData:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "credentialVerificationID": "7501484f-1fe7-5a1d-8a1d-8e0c2248d3ce"}
+  promotionConfiguration.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  promotionConfiguration.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "targetEnvironmentId": "abfba8f6-49eb-49f5-a5d9-80ad5c98f9f6"}
+  promotionMappings.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "targetEnvID": "00b95c1d-4920-51d2-8534-5d84368ee339"}
+  promotionVariableDeclarations.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resource": {"id": "d8e643d9-105b-4f59-82f0-e549a34ee0c0"}, "variables": {"sloEndpoint": "${promotionVariable: sloEndpointVar}"}}
+  promotionVariableDeclarations.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "configResourceID": "d75e8a7b-96ac-5c2f-a511-5f1ec3d98a0a"}
+  promotionVariableDeclarations.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "configResourceID": "d75e8a7b-96ac-5c2f-a511-5f1ec3d98a0a"}
+  promotionVariableDeclarations.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  promotionVariableDeclarations.replace:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "configResourceID": "d75e8a7b-96ac-5c2f-a511-5f1ec3d98a0a", "variables": {"homePageUrl": "${promotionVariable: homePageUrlVar}"}}
+  promotionVariableDeclarations.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "configResourceID": "d75e8a7b-96ac-5c2f-a511-5f1ec3d98a0a", "variables": {"sloEndpoint": "${promotionVariable: sloEndpointVar}"}}
+  promotionVariableDefinitions.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "appSecret", "value": "mySecretSecret", "isSensitive": true}
+  promotionVariableDefinitions.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "definitionName": "User"}
+  promotionVariableDefinitions.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "definitionName": "User"}
+  promotionVariableDefinitions.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  promotionVariableDefinitions.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "definitionName": "User", "name": "relyingPartyIdVar", "value": "pingone.com"}
+  promotionVariables.listResources:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  promotions.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "targetEnvironment": {"id": "00b95c1d-4920-51d2-8534-5d84368ee339"}, "sourceSnapshot": {"id": "2c36309c-ad3d-5274-9a00-59b21bbff399"}, "selectedResources": ["09facb42-b428-4590-aaba-1f4278f4ed63"], "excludedResources": ["363ef235-f6fe-4bc7-ae3d-63217482f57f"], "description": "Test promotion"}
+  promotions.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "promotionID": "a3d69b04-8f27-5ca6-a69a-271cb43a7c74"}
+  promotions.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "promotionID": "a3d69b04-8f27-5ca6-a69a-271cb43a7c74"}
+  promotions.getStatus:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "promotionID": "a3d69b04-8f27-5ca6-a69a-271cb43a7c74"}
+  promotions.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  promotions.listSteps:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "promotionID": "a3d69b04-8f27-5ca6-a69a-271cb43a7c74", "cursor": "3", "limit": "3"}
+  promotions.rollBack:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "promotionID": "a3d69b04-8f27-5ca6-a69a-271cb43a7c74"}
+  promotions.start:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "promotionID": "a3d69b04-8f27-5ca6-a69a-271cb43a7c74"}
+  promotions.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "promotionID": "a3d69b04-8f27-5ca6-a69a-271cb43a7c74", "excludedResources": ["6b475594-2c28-4627-acf5-e196fdc4d2eb"], "description": "Updated promotion description"}
+  propagation.mappings.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "mappingID": "6a6205cc-3de4-588f-958a-05d67fdd1f66"}
+  propagation.mappings.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "mappingID": "6a6205cc-3de4-588f-958a-05d67fdd1f66"}
+  propagation.mappings.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "mappingID": "6a6205cc-3de4-588f-958a-05d67fdd1f66"}
+  propagation.plans.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Default Plan"}
+  propagation.plans.createRule:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "planID": "d4258230-b11f-56fe-a344-12554618e3de", "plan": {"id": "d4258230-b11f-56fe-a344-12554618e3de"}, "sourceStore": {"id": "4cc78fc5-811b-5485-907c-08c85807b500"}, "targetStore": {"id": "e47fa6ef-8e01-5b6f-bc84-9543125ddf7c"}, "name": "Workday Writeback Rule", "description": "Workday writeback rule description", "parentRule": {"id": "b2773622-2466-533e-949e-72511d420b00"}}
+  propagation.plans.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "planID": "d4258230-b11f-56fe-a344-12554618e3de"}
+  propagation.plans.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "planID": "d4258230-b11f-56fe-a344-12554618e3de"}
+  propagation.plans.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  propagation.plans.listRules:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "planID": "d4258230-b11f-56fe-a344-12554618e3de"}
+  propagation.plans.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "planID": "d4258230-b11f-56fe-a344-12554618e3de", "name": "Test-Propagation-Plan"}
+  propagation.provisioningSyncs.importGroups:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "provisioningSyncID": "9f9e973e-4fae-5093-a3bc-8d98b50f1994", "startToken": "example-start-token", "nextToken": "example-next-token", "groups": [{"operation": "DELETED", "attributes": {"name": "DemoUsers2024\nDEL:6e04f620-1742-4d83-9828-b94433856b9a", "objectguid": ["fa8201a8-10f5-5443-b0ac-544ac92f428e"], "member": [], "active": "true", "dn": "CN=DemoUsers2024,OU=Demo-BLR,DC=prov-ldap-mli2,DC=global"}, "uniqueId": "5f0b4df9-4f31-545e-9a70-912e1d5bf341"}, {"operation": "DELETED", "attributes": {"name": "TestAccounts\nDEL:7ca065e3-cdf6-4ab0-add3-31563799ec27", "objectguid": ["fa8201a8-10f5-5443-b0ac-544ac92f428e"], "member": [], "active": "true", "dn": "CN=TestAccounts,OU=Demo-BLR,DC=prov-ldap-mli2,DC=global"}, "uniqueId": "5f0b4df9-4f31-545e-9a70-912e1d5bf341"}]}
+  propagation.revisions.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  propagation.revisions.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "previousRevisionID": "d248eac5-fa39-5bee-9788-c0c2bf1be738"}
+  propagation.revisions.getLatest:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  propagation.rules.createMapping:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "ruleID": "8a6145e4-d306-5931-a200-95b7f2c2c13e"}
+  propagation.rules.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "ruleID": "8a6145e4-d306-5931-a200-95b7f2c2c13e"}
+  propagation.rules.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "ruleID": "8a6145e4-d306-5931-a200-95b7f2c2c13e"}
+  propagation.rules.getSyncedGroup:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "ruleID": "8a6145e4-d306-5931-a200-95b7f2c2c13e", "groupID": "d2dd4e77-bf0c-5028-aea3-6b31266c6fe9"}
+  propagation.rules.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  propagation.rules.listMappings:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "ruleID": "8a6145e4-d306-5931-a200-95b7f2c2c13e"}
+  propagation.rules.listSyncedGroups:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "ruleID": "8a6145e4-d306-5931-a200-95b7f2c2c13e"}
+  propagation.rules.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "ruleID": "8a6145e4-d306-5931-a200-95b7f2c2c13e"}
+  propagation.storeMetadata.readAquera:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  propagation.storeMetadata.readAzureActiveDirectorySAML2:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "ClientId": "azureADClientId", "TenantDomain": "TenantDomain", "ClientSecret": "azureADClientSecret"}
+  propagation.storeMetadata.readDirectory:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  propagation.storeMetadata.readGitHubEMU:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  propagation.storeMetadata.readGoogleApps:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  propagation.storeMetadata.readLdapGateway:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "LDAP_TYPE": "Microsoft Active Directory"}
+  propagation.storeMetadata.readPingOne:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "ENVIRONMENT_ID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "REGION": "North America"}
+  propagation.storeMetadata.readSalesforce:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  propagation.storeMetadata.readSalesforceContacts:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  propagation.storeMetadata.readScim:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  propagation.storeMetadata.readServiceNow:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  propagation.storeMetadata.readSlack:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  propagation.storeMetadata.readWorkday:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  propagation.storeMetadata.readZoom:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  propagation.stores.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "type": "Aquera", "name": "AqueraTest", "configuration": {"AUTHENTICATION_METHOD": "None", "USER_FILTER": "username Eq \"%s\"", "UNIQUE_USER_IDENTIFIER": "userName", "REMOVE_ACTION": "Disable", "CREATE_USERS": true, "UPDATE_USERS": true, "DISABLE_USERS": true, "USERS_RESOURCE": "/Users", "SCIM_VERSION": "2.0", "SCIM_URL": "https://pingidentity.com", "AUTHORIZATION_TYPE": "Basic"}, "image": {"href": "https://d1oekt4jpdthse.cloudfront.net/branding/market/cb933bfe-8282-405a-a780-0a19b97edc02.png"}}
+  propagation.stores.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "storeID": "8d9bce0d-7a83-5664-9ec0-aeec66332139"}
+  propagation.stores.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "storeID": "8d9bce0d-7a83-5664-9ec0-aeec66332139"}
+  propagation.stores.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  propagation.stores.testConnection:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "type": "scim", "name": "scim", "configuration": {"AUTHENTICATION_METHOD": "None", "USER_FILTER": "username Eq \"%s\"", "UNIQUE_USER_IDENTIFIER": "userName", "REMOVE_ACTION": "Disable", "CREATE_USERS": true, "UPDATE_USERS": true, "DISABLE_USERS": true, "USERS_RESOURCE": "/Users", "SCIM_VERSION": "2.0", "SCIM_URL": "https://pingidentity.com", "AUTHORIZATION_TYPE": "Basic"}, "image": {"href": "https://d1oekt4jpdthse.cloudfront.net/branding/market/cb933bfe-8282-405a-a780-0a19b97edc02.png"}}
+  propagation.stores.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "storeID": "8d9bce0d-7a83-5664-9ec0-aeec66332139", "type": "scim", "name": "scim", "description": "Update a scim connection", "configuration": {"AUTHENTICATION_METHOD": "Basic Authentication", "SCIM_URL": "https://scim.url", "USERS_RESOURCE": "/users", "SCIM_VERSION": "1.1", "AUTHORIZATION_TYPE": "Basic"}, "image": {"href": "https://d1oekt4jpdthse.cloudfront.net/branding/market/cb933bfe-8282-405a-a780-0a19b97edc02.png"}}
+  rateLimitIpConfigs.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "type": "WHITELIST", "value": "206.123.34.12"}
+  rateLimitIpConfigs.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "rateLimitConfigurationID": "9b639ebe-7357-5c78-a789-ba7fd97604ca"}
+  rateLimitIpConfigs.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "rateLimitConfigurationID": "9b639ebe-7357-5c78-a789-ba7fd97604ca"}
+  rateLimitIpConfigs.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  recaptchaV2Config.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  recaptchaV2Config.reset:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  recaptchaV2Config.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "siteKey": "example", "secretKey": "example"}
+  resources.applicationResources.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d", "name": "accounts"}
+  resources.applicationResources.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d", "applicationResourceID": "3f3a529d-55da-587b-aaef-243571d006b6"}
+  resources.applicationResources.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d", "applicationResourceID": "3f3a529d-55da-587b-aaef-243571d006b6"}
+  resources.applicationResources.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d"}
+  resources.applicationResources.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d", "applicationResourceID": "3f3a529d-55da-587b-aaef-243571d006b6", "name": "accounts2"}
+  resources.attributes.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d", "name": "sub", "value": "${user.id}"}
+  resources.attributes.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d", "resourceAttrID": "0f563142-7acc-5ccd-88f2-5eb69f6be180"}
+  resources.attributes.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d", "resourceAttrID": "0f563142-7acc-5ccd-88f2-5eb69f6be180"}
+  resources.attributes.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d"}
+  resources.attributes.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d", "resourceAttrID": "0f563142-7acc-5ccd-88f2-5eb69f6be180", "name": "nickname", "value": "${user.nickname}"}
+  resources.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "CustomResourcede0fb5e5-7e31-5cdb-8198-d122cd1b8f9c", "description": "This is my custom resource", "audience": "https://api.customresourcede0fb5e5-7e31-5cdb-8198-d122cd1b8f9c.com", "accessTokenValiditySeconds": 7200, "applicationPermissionsSettings": {"claimEnabled": true}}
+  resources.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d"}
+  resources.deletePreviousSecret:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d"}
+  resources.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d"}
+  resources.getSecret:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d"}
+  resources.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  resources.listApplicationPermissions:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d"}
+  resources.rotateSecret:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d", "previous": {"expiresAt": "2024-01-02T13:54:34.487Z"}}
+  resources.scopes.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d", "name": "Scope_MappedClaimsde0fb5e5-7e31-5cdb-8198-d122cd1b8f9c", "description": "My scope", "mappedClaims": ["0f563142-7acc-5ccd-88f2-5eb69f6be180", "1db30ce1-de97-5536-aa7a-95fea1c996ff"], "enableMappedClaims": true}
+  resources.scopes.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d", "scopeID": "ae641f59-7a95-5f4b-96d1-d95b52ceb394"}
+  resources.scopes.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d", "scopeID": "ae641f59-7a95-5f4b-96d1-d95b52ceb394"}
+  resources.scopes.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d"}
+  resources.scopes.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d", "scopeID": "ae641f59-7a95-5f4b-96d1-d95b52ceb394", "name": "p1:update:user", "description": "An UPDATED access control scope that includes only the user schema attributes listed in the schemaAttributes property", "schemaAttributes": ["name.family", "name.given", "email", "address.streetAddress", "address.locality", "address.region", "address.postalCode", "address.countryCode", "primaryPhone", "mobilePhone"]}
+  resources.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "resourceID": "49a7fe4b-0798-5645-b5c9-6e65c1f2b88d", "name": "CustomResource1709685712", "audience": "https://api.custom.eu", "applicationPermissionsSettings": {"claimEnabled": true}}
+  riskEvaluations.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "event": {"targetResource": {"id": "2c4fe392-5d58-5e8c-9f1a-32d67f0189b3", "name": "Jira"}, "ip": "156.35.85.124", "flow": {"type": "AUTHENTICATION", "subtype": "ACTIVE_SESSION"}, "session": {"id": "fface113-8d58-58d1-90aa-5f406cbb0786"}, "user": {"id": "john", "name": "John DeMock", "type": "EXTERNAL", "email": "john@pingidentity.com", "phone": "+1.5125551111", "groups": [{"name": "dev"}, {"name": "sre"}]}, "sharingType": "SHARED", "browser": {"userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/80.0.3987.122 Safari/537.36"}}, "riskPolicySet": {"id": "2c5de3b8-fafc-507a-aad9-a686e3222dde", "name": "ExamplePolicy"}}
+  riskEvaluations.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "riskEvaluationID": "2bbde3c5-660c-5e37-8ef1-9584bcf34d79"}
+  riskEvaluations.updateEvent:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "riskEvaluationID": "2bbde3c5-660c-5e37-8ef1-9584bcf34d79", "completionStatus": "SUCCESS"}
+  riskFeedback.send:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "subject": {"type": "TIME_RANGE"}, "occurredFrom": "2026-05-03T08:00:00.000Z", "occurredTo": "2026-05-05T08:00:00.000Z", "verdict": "FRAUD", "trigger": "THIRD_PARTY_SIGNAL", "flowType": "TRANSACTION", "fraudType": "account takeover", "confirmedAt": "2026-05-15T10:30:00.000Z", "reason": "Third-party fraud notifications identified unauthorized transaction activity during this period.", "analyst": "analyst_1234@pingidentity.com", "confidence": "HIGH"}
+  riskFeedback.sendBulk:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "failOnErrors": 1, "items": [{"subject": {"type": "RISK_EVALUATION_ID", "value": "d1b638b4-638e-4c56-8fc6-872691c1bab1"}, "verdict": "FRAUD", "trigger": "CHARGEBACK", "flowType": "TRANSACTION", "fraudType": "account takeover", "occurredFrom": "2026-05-14T10:30:00.000Z", "confirmedAt": "2026-05-15T10:30:00.000Z", "reason": "An end user reported unauthorized pay transaction", "analyst": "analyst_1234@pingidentity.com", "confidence": "HIGH", "attributes": {"userPhoneNumber": "+1.5125551111"}}, {"subject": {"type": "RISK_EVALUATION_ID", "value": "d1b638b4-638e-4c56-8fc6-872691c1bab7"}, "verdict": "LEGITIMATE", "trigger": "CUSTOMER_COMPLAINT", "flowType": "AUTHENTICATION", "confirmedAt": "2026-05-17T10:30:00.000Z", "reason": "Authentication failed for a legitimate user", "analyst": "analyst_1234@pingidentity.com", "confidence": "HIGH", "attributes": {"userPhoneNumber": "+1.5125551111"}}]}
+  riskPolicySets.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Score-based policy", "default": false, "defaultResult": {"level": "LOW"}, "riskPolicies": [{"name": "ANONYMOUS_NETWORK_DETECTION", "result": {"level": "HIGH"}, "condition": {"value": "${details.anonymousNetworkDetected}", "equals": true}}, {"name": "GEOVELOCITY_ANOMALY", "result": {"level": "MEDIUM"}, "condition": {"value": "${details.impossibleTravel}", "equals": true}}, {"name": "Medium scored policy", "result": {"level": "MEDIUM"}, "condition": {"type": "AGGREGATED_SCORES", "aggregatedScores": [{"value": "${details.userLocationAnomaly.level}", "score": 40}, {"value": "${details.anonymousNetwork.level}", "score": 60}, {"value": "${details.ipRisk.level}", "score": 40}], "between": {"minScore": 700, "maxScore": 900}}}, {"name": "High scored policy", "result": {"level": "HIGH"}, "condition": {"type": "AGGREGATED_SCORES", "aggregatedScores": [{"value": "${details.userLocationAnomaly.level}", "score": 40}, {"value": "${details.anonymousNetwork.level}", "score": 60}, {"value": "${details.ipRisk.level}", "score": 40}], "between": {"minScore": 900, "maxScore": 1000}}}]}
+  riskPolicySets.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "riskPolicySetID": "2c5de3b8-fafc-507a-aad9-a686e3222dde"}
+  riskPolicySets.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "riskPolicySetID": "2c5de3b8-fafc-507a-aad9-a686e3222dde"}
+  riskPolicySets.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  riskPolicySets.reorder:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "targetedRiskPolicySetsOrder": [{"id": "6af4ef60-fb41-49a6-a203-93824fbcd5dc"}, {"id": "af9555b4-720e-4ea3-87bb-60469bc5e028"}, {"id": "1388ae06-89b8-48d7-be12-438daa802603"}, {"id": "18c670f7-6566-4609-acf6-d61491943ba3"}, {"id": "41b94c9e-42ca-413f-b8a4-8fe298f4e933"}, {"id": "77211c41-8231-4423-9686-46772405bbfa"}, {"id": "8524d436-329d-4a8c-8422-1486f4bb5ab2"}, {"id": "dbbfd6dc-8c19-4cd9-86b3-dfcd3981ee23"}, {"id": "508045bc-9290-4cc1-ae39-77492dafbfd4"}, {"id": "60bfe930-e8b5-4c44-a157-87989b1b509c"}, {"id": "a5a076d4-4182-4aa5-8fbd-d2ce5502af3d"}, {"id": "eb2769ed-bb27-473b-8134-95f9385a326f"}]}
+  riskPolicySets.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "riskPolicySetID": "2c5de3b8-fafc-507a-aad9-a686e3222dde", "name": "Example Policy", "description": "This is an example policy.", "defaultResult": {"level": "LOW"}, "riskPolicies": [{"name": "GEOVELOCITY_ANOMALY", "result": {"level": "HIGH"}, "condition": {"value": "${details.impossibleTravel}", "equals": true}}, {"name": "MEDIUM_WEIGHTED_POLICY", "result": {"level": "MEDIUM"}, "condition": {"aggregatedWeights": [{"value": "${details.aggregatedWeights.anonymousNetwork}", "weight": 8}, {"value": "${details.aggregatedWeights.geoVelocity}", "weight": 4}, {"value": "${details.aggregatedWeights.ipRisk}", "weight": 8}, {"value": "${details.aggregatedWeights.ipVelocityByUser}", "weight": 5}, {"value": "${details.aggregatedWeights.userRiskBehavior}", "weight": 10}, {"value": "${details.aggregatedWeights.userBasedRiskBehavior}", "weight": 10}, {"value": "${details.aggregatedWeights.userVelocityByIp}", "weight": 5}], "between": {"minScore": 40, "maxScore": 80}}}, {"name": "HIGH_WEIGHTED_POLICY", "result": {"level": "HIGH"}, "condition": {"aggregatedWeights": [{"value": "${details.aggregatedWeights.anonymousNetwork}", "weight": 8}, {"value": "${details.aggregatedWeights.geoVelocity}", "weight": 4}, {"value": "${details.aggregatedWeights.ipRisk}", "weight": 8}, {"value": "${details.aggregatedWeights.ipVelocityByUser}", "weight": 5}, {"value": "${details.aggregatedWeights.userRiskBehavior}", "weight": 10}, {"value": "${details.aggregatedWeights.userBasedRiskBehavior}", "weight": 10}, {"value": "${details.aggregatedWeights.userVelocityByIp}", "weight": 5}], "between": {"minScore": 80, "maxScore": 100}}}]}
+  riskPredictors.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "New Policy", "compactName": "example", "type": "ADVERSARY_IN_THE_MIDDLE"}
+  riskPredictors.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "riskPredictorID": "2734dbd6-50c3-56a1-896e-8c42f66da5ec"}
+  riskPredictors.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "riskPredictorID": "2734dbd6-50c3-56a1-896e-8c42f66da5ec"}
+  riskPredictors.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  riskPredictors.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "riskPredictorID": "2734dbd6-50c3-56a1-896e-8c42f66da5ec", "name": "New Policy", "compactName": "example", "type": "ADVERSARY_IN_THE_MIDDLE"}
+  riskSettings.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  riskSettings.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "dataRetention": {"userLocationAnomalyInDays": 60, "newDeviceInDays": 180, "userBasedRiskBehaviorInDays": 90}}
+  riskUserProfiles.reset:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "user": {"id": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "type": "EXTERNAL"}}
+  roles.get:
+    args: {"roleID": "e02705ff-90f8-5368-9381-dd423d754188"}
+  roles.list:
+    args: {}
+  schemas.attributes.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "schemaID": "8848dcca-85d7-55c9-a90a-5a4349d81dd3", "name": "officeStuffde0fb5e5-7e31-5cdb-8198-d122cd1b8f9c", "displayName": "An optional property that specifies the display name of the attribute.", "description": "An optional property that specifies the description of the new attribute.", "type": "STRING", "unique": false, "enabled": false, "multiValued": false, "regexValidation": {"pattern": "xs|XS|s|S|m|M|l|L|xl|XL|xxl|XXL", "requirements": "Must be a T-shirt size from XS to XXL", "valuesPatternShouldMatch": ["xs", "XXL"], "valuesPatternShouldNotMatch": ["xL", "x"]}, "enumeratedValues": [{"value": "CUPS", "archived": true, "description": "Cups, Class: Clergy, Faculty: Emotions and love"}, {"value": "PENTACLES", "archived": true, "description": "Pentacles, Class: Merchants, Faculty: Material body or possessions"}, {"value": "SWORDS", "archived": true, "description": "Swords, Class: Nobility and military, Faculty: Reason"}, {"value": "WANDS", "archived": true, "description": "Wands, Class: Artisans, Faculty: Creativity and will"}]}
+  schemas.attributes.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "schemaID": "8848dcca-85d7-55c9-a90a-5a4349d81dd3", "attributeID": "09164d74-538f-540f-9446-8eefd7f27e53"}
+  schemas.attributes.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "schemaID": "8848dcca-85d7-55c9-a90a-5a4349d81dd3", "attributeID": "09164d74-538f-540f-9446-8eefd7f27e53"}
+  schemas.attributes.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "schemaID": "8848dcca-85d7-55c9-a90a-5a4349d81dd3"}
+  schemas.attributes.replace:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "schemaID": "8848dcca-85d7-55c9-a90a-5a4349d81dd3", "attributeID": "09164d74-538f-540f-9446-8eefd7f27e53", "name": "officeLocation", "displayName": "An optional property that specifies the display name of the attribute.", "description": "An optional property that specifies the description of the new attribute.", "type": "STRING", "unique": true, "enabled": false, "multiValued": false}
+  schemas.attributes.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "schemaID": "8848dcca-85d7-55c9-a90a-5a4349d81dd3", "attributeID": "09164d74-538f-540f-9446-8eefd7f27e53", "name": "officeLocation", "type": "STRING", "unique": true, "enabled": false}
+  schemas.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "schemaID": "8848dcca-85d7-55c9-a90a-5a4349d81dd3"}
+  schemas.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  sessions.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "sessionID": "fface113-8d58-58d1-90aa-5f406cbb0786"}
+  sessions.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "sessionID": "fface113-8d58-58d1-90aa-5f406cbb0786"}
+  sessions.listSloParticipants:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "sessionID": "fface113-8d58-58d1-90aa-5f406cbb0786"}
+  sessions.logout:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "sessionID": "fface113-8d58-58d1-90aa-5f406cbb0786"}
+  sessions.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "sessionID": "fface113-8d58-58d1-90aa-5f406cbb0786", "activeAt": "2026-12-09T12:00:00.000Z", "idleTimeoutInMinutes": 72000, "lastSignOn": {"authenticators": ["pwd"], "remoteIp": "174.1.62.19", "withAuthenticator": {"pwd": {"at": "2022-08-17T01:21:30.116Z", "policy": {"id": "e37b80d3-4d15-5831-b844-53bfff5cb9a9", "type": "PINGONE"}}}}, "user": {"id": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}, "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:103.0) Gecko/20100101 Firefox/103.0"}
+  signOnPolicies.actions.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "policyID": "5d709ad0-997c-51eb-8439-7e10ec93d499", "priority": 1, "type": "LOGIN"}
+  signOnPolicies.actions.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "policyID": "5d709ad0-997c-51eb-8439-7e10ec93d499", "actionID": "54a64572-b0cc-566f-8d5d-db1ef576a0aa"}
+  signOnPolicies.actions.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "policyID": "5d709ad0-997c-51eb-8439-7e10ec93d499", "actionID": "54a64572-b0cc-566f-8d5d-db1ef576a0aa"}
+  signOnPolicies.actions.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "policyID": "5d709ad0-997c-51eb-8439-7e10ec93d499"}
+  signOnPolicies.actions.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "policyID": "5d709ad0-997c-51eb-8439-7e10ec93d499", "actionID": "54a64572-b0cc-566f-8d5d-db1ef576a0aa", "priority": 1, "type": "LOGIN"}
+  signOnPolicies.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Simple_Login", "default": false, "description": "A new basic sign-on policy."}
+  signOnPolicies.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "policyID": "5d709ad0-997c-51eb-8439-7e10ec93d499"}
+  signOnPolicies.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "policyID": "5d709ad0-997c-51eb-8439-7e10ec93d499"}
+  signOnPolicies.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  signOnPolicies.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "policyID": "5d709ad0-997c-51eb-8439-7e10ec93d499", "name": "Updated_Policy", "description": "a sign-on policy that has been updated", "default": true}
+  snapshots.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "baseResourceURL": "https://api.pingone.com/v1/environments/abfba8f6-49eb-49f5-a5d9-80ad5c98f9f6/applications/b6fcccdf-0bb2-42bc-b0aa-2431d158521a"}
+  snapshots.getLatest:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "snapshotID": "2f991459-b342-5dd8-abff-2107f66fcabf"}
+  snapshots.listEmbedded:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "snapshotID": "2f991459-b342-5dd8-abff-2107f66fcabf"}
+  snapshots.versions.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "snapshotID": "2f991459-b342-5dd8-abff-2107f66fcabf", "versionID": "b9e7b12c-eac0-5214-9ca5-863a44d57c05", "attributes": "example"}
+  snapshots.versions.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "snapshotID": "2f991459-b342-5dd8-abff-2107f66fcabf"}
+  snapshots.versions.listEmbedded:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "snapshotID": "2f991459-b342-5dd8-abff-2107f66fcabf", "versionID": "b9e7b12c-eac0-5214-9ca5-863a44d57c05"}
+  ssoCookieSettings.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  ssoCookieSettings.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "useNonPersistentSessionTokenCookie": false}
+  subscriptions.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "SubscriptionNameNew", "filterOptions": {"includedActionTypes": ["USER.CREATED", "USER.UPDATED"], "includedPopulations": [{"id": "c575f2e6-96eb-50c0-bf3f-0fc812c87ea9"}], "includedApplications": [{"id": "f5ff5402-f451-519a-b56a-5d02e25bd6d2"}]}, "httpEndpoint": {"url": "https://webhook.site/cffc2a18-a950-4cc5-841d-74e90493c11c", "headers": {"some-header": "some-value"}}, "format": "ACTIVITY", "verifyTlsCertificates": true, "tlsClientAuthKeyPair": {"id": "383c479b-cdb6-589f-b524-6756fcabb841"}, "enabled": true}
+  subscriptions.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "subscriptionID": "53131364-31d7-59f5-8ffe-65b991c252bb"}
+  subscriptions.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "subscriptionID": "53131364-31d7-59f5-8ffe-65b991c252bb"}
+  subscriptions.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  subscriptions.test:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "subscriptionID": "53131364-31d7-59f5-8ffe-65b991c252bb"}
+  subscriptions.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "subscriptionID": "53131364-31d7-59f5-8ffe-65b991c252bb", "name": "UpdatedSubscription", "filterOptions": {"includedActionTypes": ["USER.CREATED", "USER.MODIFIED"], "includedPopulations": [{"id": "{popID}"}], "includedApplications": [{"id": "{appID}"}]}, "httpEndpoint": {"url": "https://subscriptionendpoint.com", "headers": {"some-header": "some-value"}}, "format": "ACTIVITY", "enabled": true, "verifyTlsCertificates": true, "tlsClientAuthKeyPair": {"id": "383c479b-cdb6-589f-b524-6756fcabb841"}}
+  templates.contents.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "templateName": "general", "locale": "fr", "deliveryMethod": "Email"}
+  templates.contents.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "templateName": "general", "contentID": "a66bacb2-539b-5e07-abf8-a3bf6a5b61df"}
+  templates.contents.deleteVariants:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "templateName": "general", "filter": "variant eq 24fd102e-bbd9-58e5-9b53-1a78e6204e8b"}
+  templates.contents.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "templateName": "general", "contentID": "a66bacb2-539b-5e07-abf8-a3bf6a5b61df"}
+  templates.contents.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "templateName": "general"}
+  templates.contents.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "templateName": "general", "contentID": "a66bacb2-539b-5e07-abf8-a3bf6a5b61df", "locale": "fr", "deliveryMethod": "Email"}
+  templates.contents.updateVariants:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "templateName": "general", "filter": "variant eq 24fd102e-bbd9-58e5-9b53-1a78e6204e8b"}
+  templates.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "templateName": "general"}
+  templates.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  themes.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "template": "slate", "configuration": {"logoType": "IMAGE", "logo": {"href": "https://d3uinntk0mqu3p.cloudfront.net/branding/market/a3d073bc-3108-49ad-b96c-404bea59a1d0.png", "id": "00000000-0000-0000-0000-000000000000"}, "applicationBackgroundColor": "#f8f8f8", "backgroundType": "DEFAULT", "bodyTextColor": "#4C4C4C", "cardColor": "#FFFFFF", "headingTextColor": "#4A4A4A", "linkTextColor": "#5F5F5F", "buttonColor": "#4A4A4A", "buttonTextColor": "#FFFFFF", "name": "Custom Slate v2", "footer": "<p>Copyright © 2025 My Company</p>", "backgroundOutlineColor": "#4A4A4A", "foregroundMainColor": "#4A4A4A", "foregroundHighlightColor": "#4A4A4A", "buttonBorderColor": "#4A4A4A", "focusRectangleColor": "#D033FF", "buttonHoverStateFillColor": "#4A4A4A", "buttonHoverStateBorderColor": "#4A4A4A", "buttonHoverStateTextColor": "#FFFFFF", "subTitleTextColor": "#4A4A4A", "linkTextHoverColor": "#007CBA", "inputLabelTextColor": "#798087", "inputBoxBorderColor": "#4A4A4A", "cardBorderColor": "#CACED3", "globalFont": "\"Helvetica Neue\", Helvetica, sans-serif", "logoHeight": "56px", "buttonBorderWidth": "1px", "buttonCornerRadius": "2px", "buttonTextSize": "18px", "buttonTextWeight": "400", "titleTextSize": "20px", "titleTextWeight": "600", "subTitleTextSize": "15px", "subTitleTextWeight": "400", "linkTextSize": "15px", "linkTextWeight": "400", "inputLabelTextSize": "15px", "inputLabelTextWeight": "600", "inputValueTextSize": "15px", "inputValueTextWeight": "600", "inputValueTextColor": "#798087", "inputBorderWidth": "1px", "inputCornerRadius": "0px", "inputLabelPosition": "float", "cardBorderWidth": "0px", "cardCornerRadius": "0px", "cardShadow": "0px", "cardHorizontalAlignment": "left", "cardVerticalAlignment": "center", "footerLocalized": {"enabled": true, "defaultLanguage": "en", "contentType": "HTML", "content": {"en": {"inputText": "<p>Copyright © 2025 My Company</p>"}}}}}
+  themes.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "themeID": "a3ff39a8-10c6-5c07-82a1-dfe820ffe5e6"}
+  themes.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "themeID": "a3ff39a8-10c6-5c07-82a1-dfe820ffe5e6"}
+  themes.getDefault:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "themeID": "a3ff39a8-10c6-5c07-82a1-dfe820ffe5e6"}
+  themes.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  themes.migrate:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "themeID": "a3ff39a8-10c6-5c07-82a1-dfe820ffe5e6"}
+  themes.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "themeID": "a3ff39a8-10c6-5c07-82a1-dfe820ffe5e6", "configuration": {"logoType": "IMAGE", "logo": {"href": "https://d3uinntk0mqu3p.cloudfront.net/branding/market/a3d073bc-3108-49ad-b96c-404bea59a1d0.png", "id": "00000000-0000-0000-0000-000000000000"}, "applicationBackgroundColor": "#f8f8f8", "backgroundType": "DEFAULT", "bodyTextColor": "#4C4C4C", "cardColor": "#FFFFFF", "headingTextColor": "#4A4A4A", "linkTextColor": "#5F5F5F", "buttonColor": "#4A4A4A", "buttonTextColor": "#FFFFFF", "name": "Custom Slate", "footer": "<p>Copyright © 2025 My Company</p>", "backgroundOutlineColor": "#4A4A4A", "foregroundMainColor": "#4A4A4A", "foregroundHighlightColor": "#4A4A4A", "buttonBorderColor": "#4A4A4A", "focusRectangleColor": "#D033FF", "buttonHoverStateFillColor": "#4A4A4A", "buttonHoverStateBorderColor": "#4A4A4A", "buttonHoverStateTextColor": "#FFFFFF", "subTitleTextColor": "#4A4A4A", "linkTextHoverColor": "#007CBA", "inputLabelTextColor": "#798087", "inputBoxBorderColor": "#4A4A4A", "cardBorderColor": "#CACED3", "globalFont": "\"Helvetica Neue\", Helvetica, sans-serif", "logoHeight": "56px", "buttonBorderWidth": "1px", "buttonCornerRadius": "2px", "buttonTextSize": "18px", "buttonTextWeight": "400", "titleTextSize": "20px", "titleTextWeight": "600", "subTitleTextSize": "15px", "subTitleTextWeight": "400", "linkTextSize": "15px", "linkTextWeight": "400", "inputLabelTextSize": "15px", "inputLabelTextWeight": "600", "inputValueTextSize": "15px", "inputValueTextWeight": "600", "inputValueTextColor": "#798087", "inputBorderWidth": "1px", "inputCornerRadius": "0px", "inputLabelPosition": "float", "cardBorderWidth": "0px", "cardCornerRadius": "0px", "cardShadow": "0px", "cardHorizontalAlignment": "left", "cardVerticalAlignment": "center", "footerLocalized": {"enabled": true, "defaultLanguage": "en", "contentType": "HTML", "content": {"en": {"inputText": "<p>Copyright © 2025 My Company</p>"}}}}}
+  themes.updateDefault:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "themeID": "a3ff39a8-10c6-5c07-82a1-dfe820ffe5e6", "default": true}
+  translations.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "locale": "fr", "module": "forms", "block": "customMessages", "key": "forms.fields.customkey2", "translatedText": "customkey1"}
+  translations.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "locale": "en", "module": "forms", "block": "customMessages", "body": ["forms.fields.customkey1", "forms.fields.customkey2"]}
+  translations.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "locale": "fr"}
+  translations.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "locale": "fr"}
+  trustedIssuers.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Issuer - e5c5c01c-68a5-595b-90be-edf4e6c5e100", "description": "My PingFederate server", "issuer": "https://issuer.pingidentity.com", "expRequired": true, "iatRequired": false, "nbfRequired": false, "audiences": ["audience-one", "audience-two"], "jwksUrl": "https://issuer.pingidentity.com/jwks"}
+  trustedIssuers.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "trustedIssuerID": "7613ecc7-e3e9-59db-8c3d-0a03bf260254"}
+  trustedIssuers.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "trustedIssuerID": "7613ecc7-e3e9-59db-8c3d-0a03bf260254"}
+  trustedIssuers.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  trustedIssuers.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "trustedIssuerID": "7613ecc7-e3e9-59db-8c3d-0a03bf260254", "name": "Issuer - e5c5c01c-68a5-595b-90be-edf4e6c5e100", "description": "My PingFederate server", "issuer": "https://issuer.accounting.com", "expRequired": true, "iatRequired": false, "nbfRequired": false, "audiences": ["audience-one", "audience-two"], "jwksUrl": "https://issuer.pingidentity.com/jwks"}
+  uiTemplates.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "DaVinci_UITemplate No 3", "description": "A DaVinci UI Template", "inputSchema": "{\n\t\"type\": \"object\",\n\t\"properties\": {\n\t\t\"first\": \"val1\",\n\t\t\"second\": \"val2\"\n\t}\n}", "outputSchema": "{\n\t\"type\": \"object\",\n\t\"properties\": {\n\t\t\"first\": \"val2\",\n\t\t\"second\": \"val1\"\n\t}\n}", "template": "[\n  {\n    \"children\": [\n      {\n        \"text\": \"\"\n      }\n    ]\n  }\n]", "script": "console.log()", "style": "p {}", "validationRules": [{"propertyName": "Hello", "rules": [{"ruleName": "presence", "message": "There"}]}]}
+  uiTemplates.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "davinciTemplateID": "b7ad218f-14ad-5aae-acef-b5ca9a7e7914"}
+  uiTemplates.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "davinciTemplateID": "b7ad218f-14ad-5aae-acef-b5ca9a7e7914"}
+  uiTemplates.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  userActivities.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  users.agreementConsents.accept:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "agreementID": "43198d6f-96aa-5c1b-ba95-262d541a39f8", "language": {"id": "8bedc287-d958-5241-a6c6-b96e23bf555f"}, "revision": {"id": "3c12a624-bdb0-5c3c-bd27-d49509a23b28"}}
+  users.agreementConsents.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "agreementID": "43198d6f-96aa-5c1b-ba95-262d541a39f8"}
+  users.agreementConsents.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.agreementConsents.revoke:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "agreementID": "43198d6f-96aa-5c1b-ba95-262d541a39f8"}
+  users.applicationRoles.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "id": "doc_8f2k1x9q"}
+  users.applicationRoles.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "applicationRoleID": "c306c7f6-6920-59ad-9ce0-d35415074292"}
+  users.applicationRoles.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.checkPassword:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "password": "example"}
+  users.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "email": "bebesample@pingidentity.com", "name": {"given": "Bebe", "family": "Sample"}, "population": {"id": "c575f2e6-96eb-50c0-bf3f-0fc812c87ea9"}, "username": "bebesample", "locale": "en-us"}
+  users.credentialOffers.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "credentials": ["1dd862cd-e795-55b4-a701-96f37e354047"], "grantTypes": ["authorization_code", "urn:ietf:params:oauth:grant-type:pre-authorized_code"]}
+  users.credentialOffers.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "credentialOfferID": "00c26e37-a2db-5d94-b610-620ae4798a23"}
+  users.credentials.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "credentialType": {"id": "7aa1b029-1d54-5f5e-b2c7-e723b525e213"}}
+  users.credentials.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "credentialID": "1dd862cd-e795-55b4-a701-96f37e354047"}
+  users.credentials.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "credentialID": "1dd862cd-e795-55b4-a701-96f37e354047"}
+  users.credentials.getWallet:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "credentialID": "1dd862cd-e795-55b4-a701-96f37e354047", "provisionedCredentialID": "bdcb73a9-f08e-5a46-a0d7-635e20f6de3d"}
+  users.credentials.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.credentials.listWallets:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "credentialID": "1dd862cd-e795-55b4-a701-96f37e354047"}
+  users.credentials.revoke:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "credentialID": "1dd862cd-e795-55b4-a701-96f37e354047"}
+  users.credentials.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "credentialID": "1dd862cd-e795-55b4-a701-96f37e354047", "credentialType": {"id": "7aa1b029-1d54-5f5e-b2c7-e723b525e213"}}
+  users.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.deleteIdentityAssurance:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.devices.activate:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "deviceID": "8dae5f18-31ea-576f-ab38-783b85f6d29b"}
+  users.devices.block:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "deviceID": "8dae5f18-31ea-576f-ab38-783b85f6d29b"}
+  users.devices.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.devices.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "deviceID": "8dae5f18-31ea-576f-ab38-783b85f6d29b"}
+  users.devices.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "deviceID": "8dae5f18-31ea-576f-ab38-783b85f6d29b"}
+  users.devices.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.devices.resendPairingCode:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "deviceID": "8dae5f18-31ea-576f-ab38-783b85f6d29b"}
+  users.devices.resetOrder:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.devices.sendLogs:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "deviceID": "8dae5f18-31ea-576f-ab38-783b85f6d29b"}
+  users.devices.setOrder:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "order": [{"id": "8dae5f18-31ea-576f-ab38-783b85f6d29b"}, {"id": "025a7541-0e17-523b-a4e9-01fe40aca3d6"}, {"id": "6182503d-8fc2-53f0-a010-a17e555350aa"}, {"id": "a4d2bdba-50fb-5099-97fd-071c768d4eb0"}, {"id": "4cff6494-b28b-5529-87d5-ba4a2c47e0b7"}]}
+  users.devices.unblock:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "deviceID": "8dae5f18-31ea-576f-ab38-783b85f6d29b"}
+  users.devices.unlock:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "deviceID": "8dae5f18-31ea-576f-ab38-783b85f6d29b"}
+  users.devices.updateNickname:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "deviceID": "8dae5f18-31ea-576f-ab38-783b85f6d29b"}
+  users.digitalWallets.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "digitalWalletApplication": {"id": "c5f4b40d-21b0-5cb6-979d-32af319769cf"}, "notification": {"methods": ["EMAIL", "SMS"], "template": {"locale": "en", "variant": "variant_B"}}}
+  users.digitalWallets.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "digitalWalletID": "2428e406-3755-5e57-93a9-3d634f8ebf8e"}
+  users.digitalWallets.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "digitalWalletID": "2428e406-3755-5e57-93a9-3d634f8ebf8e"}
+  users.digitalWallets.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.digitalWallets.listCredentials:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "digitalWalletID": "2428e406-3755-5e57-93a9-3d634f8ebf8e"}
+  users.digitalWallets.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "digitalWalletID": "2428e406-3755-5e57-93a9-3d634f8ebf8e", "status": "DISABLED"}
+  users.forcePasswordChange:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "include": "memberOfGroupIDs"}
+  users.getEnabled:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.getIdentityAssurance:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.getIdentityProvider:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.getMfaBypass:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.getMfaEnabled:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.getPasswordState:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.getPopulation:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.getSyncedRule:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "ruleID": "8a6145e4-d306-5931-a200-95b7f2c2c13e"}
+  users.getVerifyStatus:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.groups.add:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "id": "doc_8f2k1x9q"}
+  users.groups.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "groupID": "d2dd4e77-bf0c-5028-aea3-6b31266c6fe9", "expand": "group"}
+  users.groups.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "expand": "group", "limit": 100}
+  users.groups.remove:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "groupID": "d2dd4e77-bf0c-5028-aea3-6b31266c6fe9"}
+  users.import:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "population": {"id": "c575f2e6-96eb-50c0-bf3f-0fc812c87ea9"}, "username": "myRemoteUser-1", "password": {"external": {"gateway": {"id": "88f7736b-59dd-50a3-bf13-8b2c213fda14", "userType": {"id": "5c1d786e-4de0-5c55-905f-6eaed652682b"}}}}}
+  users.invite:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "email": "someone@pingidentity.com", "name": {"given": "Mary", "family": "Sample"}, "population": {"id": "c575f2e6-96eb-50c0-bf3f-0fc812c87ea9"}, "invite": {"isAdmin": true, "expirationMinutes": 120}}
+  users.linkedAccounts.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "identityProvider": {"id": "b3e0c0a5-0a32-52ba-a023-ee1c0e43d362"}, "externalId": "3249023841", "attributes": {"username": {"update": "EMPTY_ONLY"}, "email": {"update": "EMPTY_ONLY"}, "name.first": {"value": "leslie", "update": "ALWAYS"}, "name.last": {"value": "Jones", "update": "EMPTY_ONLY"}}}
+  users.linkedAccounts.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "linkedAccountID": "ee145942-423e-50bd-844e-496f4a7e515e"}
+  users.linkedAccounts.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "linkedAccountID": "ee145942-423e-50bd-844e-496f4a7e515e"}
+  users.linkedAccounts.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "filter": "memberOfGroups[id eq \"d2dd4e77-bf0c-5028-aea3-6b31266c6fe9\"] and name.family eq \"demo\""}
+  users.listSyncedRules:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.lockAccount:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "unlockAt": "2023-06-07T23:59:59Z"}
+  users.matchIdentityRecord:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "probe": {"name": "a", "given_name": "robert", "family_name": "woodward", "address": "123 street 1", "birth_date": "1990-01-01"}, "gallery": {"name": {"value": "asdfasdf"}, "given_name": {"value": "bob"}, "family_name": {"value": "woodward"}, "address": {"options": ["123 street 1", "123 street 2"]}, "birth_date": {"value": "1990-01-01"}}}
+  users.oathTokens.resync:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "oathTokenID": "053ab349-70bc-5d28-9df5-780db335332d", "otps": ["71053192", "13173503"]}
+  users.oauthConsents.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "oauthConsentID": "6d76381d-58d0-5479-b2ca-a6bddbd27252"}
+  users.oauthConsents.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.oauthConsents.record:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "application": {"name": "externalApp1", "appType": "EXTERNAL"}, "scope": ["openid"], "browser": {"name": "Chrome", "version": "101"}, "operatingSystem": {"name": "Mac OS", "version": "12.5.1"}, "device": {"type": "desktop"}, "status": "ACCEPTED"}
+  users.oauthConsents.revoke:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "oauthConsentID": "6d76381d-58d0-5479-b2ca-a6bddbd27252", "status": "REVOKED"}
+  users.pairingKeys.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.pairingKeys.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "pairingKeyID": "4d1f416d-6472-585b-bd09-689b7551fdf7"}
+  users.pairingKeys.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "pairingKeyID": "4d1f416d-6472-585b-bd09-689b7551fdf7"}
+  users.patchOperations:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "Operations": [{"op": "replace", "path": "email", "value": "test@test.com"}]}
+  users.recoverPassword:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "recoveryCode": "example", "newPassword": "example"}
+  users.replace:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "username": "joe@pingidentity.com", "name": {"formatted": "Joe Smith", "given": "Joe", "middle": "H.", "family": "Smith", "honorificPrefix": "Dr.", "honorificSuffix": "IV"}, "nickname": "Putty", "title": "Senior Director", "preferredLanguage": "en-gb;q=0.8, en;q=0.7", "locale": "en-gb", "email": "joe@pingidentity.com", "primaryPhone": "+1.2225554444", "mobilePhone": "+1.4445552222", "photo": {"href": "77bb9a39-9631-52fc-acfa-e1c46a3746b2>"}, "address": {"streetAddress": "123 Main Street", "locality": "Springfield", "region": "WA", "postalCode": "98701", "countryCode": "US"}, "type": "tele", "timezone": "America/Los_Angeles"}
+  users.resendInvite:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "invite": {"expirationMinutes": 120}}
+  users.resetNotificationQuota:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.resetPassword:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "newPassword": "example"}
+  users.roleAssignments.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "role": {"id": "e02705ff-90f8-5368-9381-dd423d754188"}, "scope": {"id": "8fdd890e-313a-5ca5-981e-30a81f324f04", "type": "ENVIRONMENT"}}
+  users.roleAssignments.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "roleAssignmentID": "55a0bd8e-64bc-5fbc-86a2-fea7430cb6cd"}
+  users.roleAssignments.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "roleAssignmentID": "55a0bd8e-64bc-5fbc-86a2-fea7430cb6cd"}
+  users.roleAssignments.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.sendEmailVerification:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "notificationType": "admin"}
+  users.sendPasswordRecoveryCode:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.sendVerificationCode:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.sessions.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "sessionID": "fface113-8d58-58d1-90aa-5f406cbb0786"}
+  users.sessions.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "sessionID": "fface113-8d58-58d1-90aa-5f406cbb0786"}
+  users.sessions.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.setEnabled:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "enabled": false}
+  users.setGatewayPassword:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "userType": {"id": "5c1d786e-4de0-5c55-905f-6eaed652682b"}, "correlationAttributes": {"uid": "eFudd", "mail": "eFudd@pingidentity.com"}}
+  users.setMfaBypass:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "bypassMFAEnabledUntil": "2025-11-30T00:00:00.000Z"}
+  users.setMfaEnabled:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "mfaEnabled": true}
+  users.setPassword:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "value": "{SSHA512}UkGWfORubNKFpFBWh+Lgy4FrciclzUXneuryV+B+zBDR4Gqd5wvMqAvKRixgQWoZlZUgq8Wh40uMK3s6bWpzWt1/TqQH02hX", "forceChange": true, "external": {"gateway": {"id": "88f7736b-59dd-50a3-bf13-8b2c213fda14", "correlationAttributes": {"uid": "eFudd", "mail": "eFudd@pingidentity.com"}, "userType": {"id": "5c1d786e-4de0-5c55-905f-6eaed652682b"}}}}
+  users.setPasswordValue:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "value": "{SSHA512}UkGWfORubNKFpFBWh+Lgy4FrciclzUXneuryV+B+zBDR4Gqd5wvMqAvKRixgQWoZlZUgq8Wh40uMK3s6bWpzWt1/TqQH02hX", "forceChange": true, "bypassPolicy": false}
+  users.unlockAccount:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.unlockPassword:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "title": "Manager"}
+  users.updateIdentityProvider:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.updatePopulation:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "id": "doc_8f2k1x9q"}
+  users.updateVerifyStatus:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.verify:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "verificationCode": "example"}
+  users.verifyDeviceOwnership:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "requirements": {"name": {"value": "Edith Xylander"}, "email": {"value": "edith.xylander@pingidentity.com"}, "phone": {"value": "512-992-6419"}}}
+  users.verifyEmail:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.verifyIdentityData:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "requirements": {"given_name": {"value": "Edith"}, "family_name": {"value": "Xylander"}, "address_street": {"value": "4471 Sundown Lane"}, "address_city": {"value": "Austin"}, "address_state": {"value": "TX"}, "address_zip": {"value": "78746"}, "birth_date": {"value": "1991-09-29"}, "national_id_number": {"value": "123456789"}, "phone": {"value": "512-992-6419"}}}
+  users.verifyTransactions.addDocument:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b", "type": "Selfie", "value": "SGVsbG8gZnJvbSBDb3JzYWly"}
+  users.verifyTransactions.completeDocuments:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b"}
+  users.verifyTransactions.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.verifyTransactions.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b"}
+  users.verifyTransactions.deleteAllMetadata:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b"}
+  users.verifyTransactions.deleteAllVerifiedData:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b"}
+  users.verifyTransactions.deleteAppEvent:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b", "appEventID": "7b8df4b6-a1a6-587c-b182-cdccd4ae8e32"}
+  users.verifyTransactions.deleteAppEvents:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b"}
+  users.verifyTransactions.deleteDocument:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b", "documentID": "e1ae2723-88dd-52a3-89c8-13f8eb96e38e"}
+  users.verifyTransactions.deleteMetadata:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b", "metaDataID": "6a36cb30-e755-52d3-9b44-dc7c6912a84b"}
+  users.verifyTransactions.deleteVerifiedData:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b", "verifiedDataID": "d6ceb40b-9dd7-58cf-9cfb-f39126dceb8d"}
+  users.verifyTransactions.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b"}
+  users.verifyTransactions.getAppEvent:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b", "appEventID": "7b8df4b6-a1a6-587c-b182-cdccd4ae8e32"}
+  users.verifyTransactions.getDocument:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b", "documentID": "e1ae2723-88dd-52a3-89c8-13f8eb96e38e"}
+  users.verifyTransactions.getMetadata:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b", "metaDataID": "6a36cb30-e755-52d3-9b44-dc7c6912a84b"}
+  users.verifyTransactions.getVerifiedData:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b", "verifiedDataID": "d6ceb40b-9dd7-58cf-9cfb-f39126dceb8d"}
+  users.verifyTransactions.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae"}
+  users.verifyTransactions.listAppEvents:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b"}
+  users.verifyTransactions.listDocuments:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b"}
+  users.verifyTransactions.listMetadata:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b"}
+  users.verifyTransactions.listVerifiedData:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b"}
+  users.verifyTransactions.processDocuments:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b"}
+  users.verifyTransactions.replaceSelfieBackground:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b", "selfieID": "e294e75c-a3e7-5d09-b0f4-654fdf371316", "backgroundColor": {"red": 179, "green": 40, "blue": 45}, "aspectRatio": {"aspectHeight": 4, "aspectWidth": 3}}
+  users.verifyTransactions.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b"}
+  users.verifyTransactions.updateDocument:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "userID": "bf9aae7f-612d-5d77-8f67-e5aaecd376ae", "transactionID": "f181037f-23d7-52e4-b612-01500626b31b", "documentID": "e1ae2723-88dd-52a3-89c8-13f8eb96e38e", "type": "Selfie", "value": "SGVsbG8gZnJvbSBDb3JzYWly"}
+  variables.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "continue", "dataType": "string", "context": "flowInstance", "mutable": true, "min": 0, "max": 2000}
+  variables.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "variableID": "c75a4a4c-655c-59fc-8b39-2162f75348ed"}
+  variables.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "variableID": "c75a4a4c-655c-59fc-8b39-2162f75348ed"}
+  variables.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  variables.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "variableID": "c75a4a4c-655c-59fc-8b39-2162f75348ed", "name": "restore", "dataType": "string", "context": "flowInstance", "mutable": true, "min": 0, "max": 200}
+  verifyPolicies.create:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "name": "Verify everything", "description": "All types required", "default": false, "governmentId": {"verify": "REQUIRED", "inspectionType": "AUTOMATIC", "failExpiredId": true, "retry": {"attempts": 3}, "provider": {"auto": "VERIFF", "manual": "MITEK"}, "verifyAamva": true}, "facialComparison": {"verify": "REQUIRED", "threshold": "HIGH"}, "liveness": {"verify": "REQUIRED", "threshold": "HIGH", "retry": {"attempts": 3}}, "identityRecordMatching": {"address": {"fieldRequired": true, "threshold": "MEDIUM"}, "birth_date": {"fieldRequired": true, "threshold": "MEDIUM"}, "family_name": {"fieldRequired": true, "threshold": "MEDIUM"}, "given_name": {"fieldRequired": true, "threshold": "MEDIUM"}, "name": {"fieldRequired": false, "threshold": "MEDIUM"}}, "email": {"verify": "REQUIRED", "createMfaDevice": true, "otp": {"attempts": {"count": 5}, "lifeTime": {"duration": 10, "timeUnit": "MINUTES"}, "deliveries": {"count": 3, "cooldown": {"duration": 30, "timeUnit": "SECONDS"}}, "notification": {"templateName": "email_phone_verification"}}}, "phone": {"verify": "REQUIRED", "createMfaDevice": true, "otp": {"attempts": {"count": 5}, "lifeTime": {"duration": 10, "timeUnit": "MINUTES"}, "deliveries": {"count": 3, "cooldown": {"duration": 30, "timeUnit": "SECONDS"}}, "notification": {"templateName": "email_phone_verification"}}}, "transaction": {"timeout": {"duration": 30, "timeUnit": "MINUTES"}, "dataCollection": {"timeout": {"duration": 15, "timeUnit": "MINUTES"}}, "dataCollectionOnly": false}}
+  verifyPolicies.delete:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "verifyPolicyID": "7ccef940-9d52-5e2d-8d49-c8ad97cdb70e"}
+  verifyPolicies.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "verifyPolicyID": "7ccef940-9d52-5e2d-8d49-c8ad97cdb70e"}
+  verifyPolicies.list:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  verifyPolicies.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "verifyPolicyID": "7ccef940-9d52-5e2d-8d49-c8ad97cdb70e", "name": "Identity Verification", "description": "Verify Government ID and compare Selfie", "default": false, "governmentId": {"verify": "REQUIRED", "inspectionType": "AUTOMATIC", "failExpiredId": true, "retry": {"attempts": 3}, "provider": {"auto": "VERIFF", "manual": "MITEK"}, "verifyAamva": true}, "facialComparison": {"verify": "REQUIRED", "threshold": "HIGH"}, "liveness": {"verify": "REQUIRED", "threshold": "HIGH"}}
+  whatsAppDeliverySettings.get:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04"}
+  whatsAppDeliverySettings.update:
+    args: {"environmentID": "8fdd890e-313a-5ca5-981e-30a81f324f04", "provider": "CUSTOM_WHATSAPP", "whatsAppAccountBusinessId": "f6f081ac-2628-5b80-830e-8c5f031bebd8", "appId": "b26a6e95-d71d-58a0-a290-0ee0b19ea757", "userAccessToken": "example-whats-app-token", "appSecret": "example-whats-app-secret"}
