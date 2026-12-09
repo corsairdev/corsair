@@ -362,7 +362,7 @@ const MAX_LOCAL = 64;
  * builds: an error reason can name a participant the call never sent. Each
  * `@` is widened to the address characters around it (so `email=a@b.test!`
  * loses the address but keeps `email=` and `!`), and a trailing `.` stays
- * outside. Every character is looked at once or twice, so long text stays
+ * outside. Each `@` looks at a bounded stretch before it, so long text stays
  * linear.
  */
 function withoutEmails(text: string): string {
@@ -373,17 +373,35 @@ function withoutEmails(text: string): string {
 	while (at !== -1) {
 		let start = at;
 		if (text[at - 1] === '"') {
-			// A quoted local part ("sam smith"@acme.test): back to its opening
-			// quote, looking at most 64 characters back so long text stays linear.
+			// A quoted local part ("sam smith"@acme.test, "sam\"smith"@acme.test):
+			// back to its opening quote, skipping escaped ones, looking at most
+			// 64 characters back so long text stays linear.
 			const floor = Math.max(copied, at - MAX_LOCAL - 2);
 			for (let open = at - 2; open >= floor; open -= 1) {
-				if (text[open] === '"') {
+				if (text[open] !== '"') continue;
+				let slashes = 0;
+				while (
+					open - slashes - 1 >= floor &&
+					text[open - slashes - 1] === '\\'
+				) {
+					slashes += 1;
+				}
+				if (slashes % 2 === 0) {
 					start = open;
 					break;
 				}
 			}
 		} else {
-			while (start > copied && LOCAL_CHAR.test(text[start - 1] as string)) {
+			while (start > copied) {
+				const before = text[start - 1] as string;
+				// An apostrophe inside a local part (o'connor@acme.test) belongs to
+				// it; one with no local-part character before it is a quote around
+				// the address and stays outside.
+				const inside =
+					before === "'" &&
+					start - 2 >= copied &&
+					LOCAL_CHAR.test(text[start - 2] as string);
+				if (!LOCAL_CHAR.test(before) && !inside) break;
 				start -= 1;
 			}
 		}
