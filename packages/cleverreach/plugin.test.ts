@@ -145,6 +145,11 @@ describe('cleverreach auth type', () => {
 		const empty: 'oauth_2' | undefined = cleverreach({ key: '' }).options
 			?.authType;
 		expect(empty).toBe('oauth_2');
+		// A key that may be left out but can only be empty picks nothing else.
+		const maybeEmpty: { key?: '' } = {};
+		const optionalEmpty: 'oauth_2' | undefined =
+			cleverreach(maybeEmpty).options?.authType;
+		expect(optionalEmpty).toBe('oauth_2');
 		const unset: 'oauth_2' | undefined = cleverreach({
 			authType: undefined,
 		}).options?.authType;
