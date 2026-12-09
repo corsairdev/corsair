@@ -213,35 +213,32 @@ function domainEnd(domain: string): number {
 }
 
 /**
- * Drops each email address in a run of address characters, reading the run
+ * Adds each email address in a run of address characters, reading the run
  * once: an address takes the local part since the last one ended, so
- * `alice@example.com+bob@example.org` loses both.
+ * `alice@example.com+bob@example.org` gives two ranges.
  */
-function scrubEmailRun(run: string): string {
-	if (!run.includes('@')) return run;
-	let out = '';
+function emailSpans(run: string, offset: number, spans: Span[]): void {
 	let start = 0;
 	let at = run.indexOf('@');
 	while (at !== -1) {
 		DOMAIN.lastIndex = at + 1;
 		const end = domainEnd(DOMAIN.exec(run)?.[0] ?? '');
 		if (at > start && end > 0) {
-			out += REDACTED;
+			spans.push([offset + start, offset + at + 1 + end]);
 			start = at + 1 + end;
 		} else {
-			out += run.slice(start, at + 1);
 			start = at + 1;
 		}
 		at = run.indexOf('@', start);
 	}
-	return out + run.slice(start);
 }
+
 /**
  * International (`+1 415 555 0100`), North American (`(415) 555-0100`) and
  * bare-digit (`14155550100`) phone numbers.
  */
 const PHONE =
-	/\+\d[\d ()\t\u00a0\u2007\u202f.-]{5,18}\d|(?<!\w)\(?\d{3}\)?(?:[ \t\u00a0\u2007\u202f]+|[.-])\d{3}(?:[ \t\u00a0\u2007\u202f]+|[.-])\d{4}(?!\w)|(?<![\w.])\d{10,15}(?![\w.])/g;
+	/\+\d[\d ()\t\u00a0\u2007\u202f.-]{5,18}\d|(?<!\w)\(?\d{3}\)?(?:[ \t\u00a0\u2007\u202f]+|[.-])\d{3}(?:[ \t\u00a0\u2007\u202f]+|[.-])\d{4}(?!\w)|(?<![\w.])\d{10,15}(?!\w|\.\d)/g;
 /**
  * Runs of digit groups that start with a trunk 0 (`020 7946 0958`,
  * `(020) 7946 0958`, `06 12 34 56 78`); one run can hold several numbers.
@@ -252,30 +249,36 @@ const NATIONAL_PHONE =
 /** A digit group, after its gap, that starts with a trunk 0. */
 const TRUNK = /^(?:[ \t\u00a0\u2007\u202f]+|-)?\(?0/;
 
+/** One digit group of a national number run, with the gap before it. */
+const NATIONAL_PART =
+	/(?:[ \t\u00a0\u2007\u202f]+|-)?[^ \t\u00a0\u2007\u202f-]+/g;
+
 /**
  * Splits a run into numbers (a new trunk 0 after 9 digits starts the next one,
- * as does going past 13) and drops each that has 9 to 13 digits, so short
- * codes stay readable and `020 7946 0958 020 7946 0959` loses both numbers.
+ * as does going past 13) and adds each that has 9 to 13 digits, so short
+ * codes stay readable and `020 7946 0958 020 7946 0959` gives two ranges.
  */
-function scrubNational(run: string): string {
-	const parts = run.match(
-		/(?:[ \t\u00a0\u2007\u202f]+|-)?[^ \t\u00a0\u2007\u202f-]+/g,
-	) ?? [run];
-	let out = '';
+function nationalSpans(run: string, offset: number, spans: Span[]): void {
 	let current = '';
+	let currentStart = 0;
 	let count = 0;
 	const flush = () => {
 		if (!current) return;
 		const lead = /^(?:[ \t\u00a0\u2007\u202f]+|-)/.exec(current)?.[0] ?? '';
-		const trunk = TRUNK.test(current);
-		out += trunk && count >= 9 && count <= 13 ? `${lead}${REDACTED}` : current;
+		if (TRUNK.test(current) && count >= 9 && count <= 13) {
+			spans.push([
+				offset + currentStart + lead.length,
+				offset + currentStart + current.length,
+			]);
+		}
 		current = '';
 		count = 0;
 	};
 	// Digits from each part to the end: a trunk group starts a new number only
 	// when enough digits follow for one (`020 794609 08` stays one number).
 	let left = run.replace(/\D/g, '').length;
-	for (const part of parts) {
+	for (const match of run.matchAll(NATIONAL_PART)) {
+		const part = match[0];
 		const digits = part.replace(/\D/g, '').length;
 		if (
 			count >= 9 &&
@@ -283,69 +286,122 @@ function scrubNational(run: string): string {
 		) {
 			flush();
 		}
+		if (!current) currentStart = match.index ?? 0;
 		current += part;
 		count += digits;
 		left -= digits;
 	}
 	flush();
-	return out;
 }
 
-function scrubText(text: string): string {
-	return text
-		.replace(ADDRESS_RUN, scrubEmailRun)
-		.replace(PHONE, REDACTED)
-		.replace(NATIONAL_PHONE, scrubNational);
+/** A `[start, end)` range of a string to drop. */
+type Span = [number, number];
+
+/** Stands in for each dropped character, so later patterns see a break there. */
+const HIDDEN = '\ue000';
+
+function hidden(text: string, spans: readonly Span[]): string {
+	if (spans.length === 0) return text;
+	const chars = text.split('');
+	for (const [start, end] of spans) chars.fill(HIDDEN, start, end);
+	return chars.join('');
 }
+
+/** Where a string's email addresses and phone numbers are. */
+function contactSpans(text: string): Span[] {
+	const spans: Span[] = [];
+	for (const match of text.matchAll(ADDRESS_RUN)) {
+		emailSpans(match[0], match.index ?? 0, spans);
+	}
+	for (const match of hidden(text, spans).matchAll(PHONE)) {
+		const start = match.index ?? 0;
+		spans.push([start, start + match[0].length]);
+	}
+	for (const match of hidden(text, spans).matchAll(NATIONAL_PHONE)) {
+		nationalSpans(match[0], match.index ?? 0, spans);
+	}
+	return spans;
+}
+
+/** The text with each range replaced; ranges that overlap are replaced as one. */
+function redact(text: string, spans: Span[]): string {
+	if (spans.length === 0) return text;
+	const sorted = [...spans].sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+	let out = '';
+	let kept = 0;
+	let open: Span | undefined;
+	for (const [start, end] of sorted) {
+		if (open && start < open[1]) {
+			open = [open[0], Math.max(open[1], end)];
+			continue;
+		}
+		if (open) {
+			out += REDACTED;
+			kept = open[1];
+		}
+		out += text.slice(kept, start);
+		open = [start, end];
+	}
+	if (open) {
+		out += REDACTED;
+		kept = open[1];
+	}
+	return out + text.slice(kept);
+}
+
+/** A letter or digit next to a short sent value means it is part of a longer word. */
+const WORD_CHAR = /[A-Za-z0-9]/;
 
 /**
- * Emails and phone numbers in an error body are people's data even when this
- * call did not send them (a member the error names, an owner's phone).
+ * Drops each email address, phone number and sent string from one string.
+ * All of them are found in the original text and overlapping ranges go as
+ * one, so a sent value inside an address, an address inside a sent value and
+ * a number that runs past a sent value's edge all go whole.
  */
-// `unknown` because the error body is untrusted provider JSON.
+function scrubString(text: string, sent: SentString[]): string {
+	const spans = contactSpans(text);
+	if (sent.length > 0) {
+		const dropped = new Uint8Array(text.length);
+		for (const [start, end] of spans) dropped.fill(1, start, end);
+		// A dropped neighbour counts as a word edge for a short value.
+		const edge = (index: number) =>
+			index < 0 ||
+			index >= text.length ||
+			dropped[index] === 1 ||
+			!WORD_CHAR.test(text.charAt(index));
+		// Longest first, so a short value beside a longer one sees it dropped.
+		for (const item of sent) {
+			if (!item.text) continue;
+			for (
+				let at = text.indexOf(item.text);
+				at !== -1;
+				at = text.indexOf(item.text, at + 1)
+			) {
+				const end = at + item.text.length;
+				if (item.wholeWord && !(edge(at - 1) && edge(end))) continue;
+				spans.push([at, end]);
+				dropped.fill(1, at, end);
+			}
+		}
+	}
+	return redact(text, spans);
+}
+
 /** A field named for a contact detail (`phone`, `owner_email`, `mobile`) holds one whatever its type. */
 const CONTACT_KEY = /e-?mail|phone|mobile|msisdn|fax|telephone/i;
 
 /** A value under a contact key: strings and numbers are dropped, arrays item by item. */
 // `unknown` because the error body is untrusted provider JSON.
-function contactValue(value: unknown, depth: number): unknown {
+function contactValue(
+	value: unknown,
+	sent: SentString[],
+	depth: number,
+): unknown {
 	if (typeof value === 'string' || typeof value === 'number') return REDACTED;
 	if (Array.isArray(value) && depth <= MAX_ERROR_DEPTH) {
-		return value.map((item) => contactValue(item, depth + 1));
+		return value.map((item) => contactValue(item, sent, depth + 1));
 	}
-	return scrubContacts(value, depth);
-}
-
-function scrubContacts(value: unknown, depth = 0): unknown {
-	if (depth > MAX_ERROR_DEPTH) return REDACTED;
-	if (typeof value === 'string') {
-		return scrubText(value);
-	}
-	if (Array.isArray(value)) {
-		return value.map((item) => scrubContacts(item, depth + 1));
-	}
-	if (typeof value === 'object' && value !== null) {
-		// `unknown` because each field is scrubbed by its own type.
-		const result: Record<string, unknown> = {};
-		let renamed = 0;
-		// Generated names skip the object's own keys, so no entry is overwritten.
-		const taken = new Set(Object.keys(value));
-		const fresh = () => {
-			let name = `${REDACTED}#${renamed++}`;
-			while (taken.has(name) || name in result) {
-				name = `${REDACTED}#${renamed++}`;
-			}
-			return name;
-		};
-		for (const [key, inner] of Object.entries(value)) {
-			const name = scrubContacts(key, depth + 1) as string;
-			result[name === key ? key : fresh()] = CONTACT_KEY.test(key)
-				? contactValue(inner, depth + 1)
-				: scrubContacts(inner, depth + 1);
-		}
-		return result;
-	}
-	return value;
+	return scrubError(value, sent, depth);
 }
 
 /** How deep into an error body values are checked; anything deeper is replaced. */
@@ -361,17 +417,6 @@ const MAX_ERROR_DEPTH = 6;
  * Core also writes a bare status text ("Not Found") for the common statuses,
  * which hides Sauce Labs' reason. The message is rebuilt from the error body.
  */
-/** Sent strings plus the form each takes once its contacts are scrubbed, longest first. */
-function withContactForms(sent: SentString[]): SentString[] {
-	const forms = sent.flatMap((item) => {
-		const form = scrubText(item.text);
-		return form !== item.text && form !== REDACTED && form.length >= 2
-			? [{ text: form, wholeWord: item.wholeWord }]
-			: [];
-	});
-	return [...sent, ...forms].sort((a, b) => b.text.length - a.text.length);
-}
-
 export function withoutRequestData(
 	error: ApiError,
 	key: string | undefined,
@@ -392,14 +437,9 @@ export function withoutRequestData(
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	// Contacts first: a sent value inside an address (alice@example.test after
-	// a username "example") would break the address apart and leave the rest.
-	// Each sent value's contact-scrubbed form goes too, so one that held a
-	// contact is still dropped whole.
-	const body = scrubSent(
-		scrubContacts(withoutEchoedValues(error.body)),
-		withContactForms(sent),
-	);
+	// One pass per string: emails, phone numbers and sent values are all found
+	// in the provider's own text, so none of them can hide part of another.
+	const body = scrubError(withoutEchoedValues(error.body), sent);
 	const message = saucelabsErrorMessage(
 		error.status,
 		reasonPhrase(error.status),
@@ -664,28 +704,18 @@ function escapeRegExp(text: string): string {
 	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** Replaces every sent string inside an error body with [REDACTED]. */
+/**
+ * Drops emails, phone numbers and every string the call sent from an error
+ * body, keys included; a field named for a contact detail loses its value.
+ * Emails and phone numbers are people's data even when this call did not
+ * send them (a member the error names, an owner's phone).
+ */
 // `unknown` because the error body is untrusted provider JSON.
-function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
-	if (sent.length === 0) return value;
+function scrubError(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
-	if (typeof value === 'string') {
-		let text = value;
-		for (const item of sent) {
-			text = item.wholeWord
-				? text.replace(
-						new RegExp(
-							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
-							'g',
-						),
-						REDACTED,
-					)
-				: text.split(item.text).join(REDACTED);
-		}
-		return text;
-	}
+	if (typeof value === 'string') return scrubString(value, sent);
 	if (Array.isArray(value)) {
-		return value.map((item) => scrubSent(item, sent, depth + 1));
+		return value.map((item) => scrubError(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is scrubbed by its own type.
@@ -702,8 +732,10 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		};
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
-			const name = scrubSent(key, sent, depth + 1) as string;
-			result[name === key ? key : fresh()] = scrubSent(inner, sent, depth + 1);
+			const name = scrubError(key, sent, depth + 1) as string;
+			result[name === key ? key : fresh()] = CONTACT_KEY.test(key)
+				? contactValue(inner, sent, depth + 1)
+				: scrubError(inner, sent, depth + 1);
 		}
 		return result;
 	}
