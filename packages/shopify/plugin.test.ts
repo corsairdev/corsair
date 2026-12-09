@@ -1,4 +1,5 @@
 import { resolveShopDomain, resolveShopifyCredentials } from './auth';
+import { unpackShopifyManagedKey } from './client';
 import { shopify, shopifyAuthConfig } from './index';
 
 type KeyBuilderFn = (
@@ -259,10 +260,15 @@ describe('keyBuilder: managed (Corsair Shopify app through Hub)', () => {
 		expect(shopifyAuthConfig.managed.account).toEqual(['shop_domain']);
 	});
 
-	it("returns the store's Hub-issued token while it is fresh", async () => {
-		await expect(buildManaged(managedContext({}), 'endpoint')).resolves.toBe(
-			'shpat_managed',
-		);
+	it("returns the store's Hub-issued token while it is fresh, packed with where Hub is", async () => {
+		const key = await buildManaged(managedContext({}), 'endpoint');
+		// Calls go through Hub (Corsair's Shopify app only accepts Corsair's IPs).
+		expect(unpackShopifyManagedKey(key)).toEqual({
+			kind: 'shopify_managed',
+			token: 'shpat_managed',
+			tenantId: 'tenant-1',
+			hub: { apiUrl: 'https://auth.corsair.dev', projectApiKey: 'ck_project' },
+		});
 	});
 
 	it('names managed, not api_key, when the store is missing', async () => {
@@ -350,7 +356,7 @@ describe('managed: refresh and store host', () => {
 			ctx,
 			'endpoint',
 		);
-		expect(token).toBe('shpat_new');
+		expect(unpackShopifyManagedKey(token)?.token).toBe('shpat_new');
 		expect(sentBody).toMatchObject({
 			plugin: 'shopify',
 			tenantId: 'tenant-1',

@@ -33,15 +33,66 @@ export function listPluginDirs(packagesDir: string): string[] {
 		.map((dirent) => dirent.name);
 }
 
-/** Every problem with one plugin's plugin-docs.yaml, including a missing file. */
+/** Every problem with one plugin's plugin-docs.yaml, including a missing file and a missing category. */
 export function pluginDocsProblemsIn(pluginPath: string): string[] {
 	const file = path.join(pluginPath, PLUGIN_DOCS_FILE);
 	if (!fs.existsSync(file)) {
 		return [`Missing ${PLUGIN_DOCS_FILE}`];
 	}
-	return pluginDocsYamlProblems(fs.readFileSync(file, 'utf8')).map(
+	const text = fs.readFileSync(file, 'utf8');
+	const problems = pluginDocsYamlProblems(text).map(
 		(problem) => `${PLUGIN_DOCS_FILE} ${problem}`,
 	);
+	let yamlCategory: unknown;
+	try {
+		yamlCategory = (parseYaml(text) as Record<string, unknown> | null)
+			?.category;
+	} catch {
+		return problems;
+	}
+	return problems.concat(
+		pluginCategoryProblems(path.basename(pluginPath), yamlCategory),
+	);
+}
+
+type CategoriesFile = {
+	categories: Array<{ id: string; label: string }>;
+	plugins: Record<string, string>;
+};
+let categoriesFile: CategoriesFile | null = null;
+
+/** scripts/plugin-categories.json: the category list and each existing plugin's category. */
+export function pluginCategories(): CategoriesFile {
+	categoriesFile ??= JSON.parse(
+		fs.readFileSync(
+			path.join(import.meta.dirname, 'plugin-categories.json'),
+			'utf8',
+		),
+	) as CategoriesFile;
+	return categoriesFile;
+}
+
+/**
+ * A plugin needs a category for the catalog's filters (corsair.dev/integrations, Hub): `category:` in its
+ * plugin-docs.yaml, or its line in scripts/plugin-categories.json. A yaml value must be one of the listed ids.
+ */
+export function pluginCategoryProblems(
+	pluginId: string,
+	yamlCategory: unknown,
+	file: CategoriesFile = pluginCategories(),
+): string[] {
+	const ids = file.categories.map((c) => c.id);
+	if (yamlCategory !== undefined && yamlCategory !== null) {
+		return typeof yamlCategory === 'string' && ids.includes(yamlCategory)
+			? []
+			: [
+					`${PLUGIN_DOCS_FILE} category "${String(yamlCategory)}" is not one of: ${ids.join(', ')}`,
+				];
+	}
+	if (file.plugins[pluginId]) return [];
+	return [
+		`needs a category: add \`category: <id>\` to ${PLUGIN_DOCS_FILE}, one of: ${ids.join(', ')} (labels in scripts/plugin-categories.json)`,
+	];
 }
 
 // Upper-case markers only, so a real description can still say "todo list".
@@ -93,6 +144,8 @@ export function starterPluginDocsYaml(displayName: string): string {
 		// JSON strings are valid YAML, so names with `:` or `#` survive.
 		`displayName: ${JSON.stringify(displayName)}`,
 		'description: TODO one sentence on what the API is and what this plugin can do with it.',
+		'# Where corsair.dev and Hub list it. One id from scripts/plugin-categories.json.',
+		'category: TODO',
 		'',
 	].join('\n');
 }

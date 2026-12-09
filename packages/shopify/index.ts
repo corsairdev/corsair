@@ -18,6 +18,7 @@ import { AuthMissingError } from 'corsair/core';
 import { resolveManagedAccessToken } from 'corsair/hub';
 import type { ShopifyAuthContext, ShopifyCredentials } from './auth';
 import { resolveShopDomain, resolveShopifyCredentials } from './auth';
+import { packShopifyManagedKey } from './client';
 import { Shopify } from './endpoints';
 import type {
 	ShopifyEndpointInputs,
@@ -528,7 +529,26 @@ export function shopify<const T extends ShopifyPluginOptions>(
 			// out its 1-hour token; the store came with the connect.
 			if (ctx.authType === 'managed') {
 				await resolveShopDomain(ctx, options, 'managed');
-				return resolveManagedAccessToken(ctx, 'shopify');
+				const token = await resolveManagedAccessToken(ctx, 'shopify');
+				// Corsair's Shopify app only takes calls from Corsair's networks,
+				// so the calls go through Hub: the key carries where to send them.
+				// resolveManagedAccessToken has already checked ctx.hub is set.
+				const hub = ctx.hub;
+				if (!hub) return token;
+				const pack = (value: string) =>
+					packShopifyManagedKey({ token: value, tenantId: ctx.tenantId, hub });
+				// The renewal after a 401 hands back a key in the same form, so
+				// whichever path retries (call.ts or core) still goes through Hub.
+				// unknown: `_refreshAuth` is core's convention, set by
+				// resolveManagedAccessToken; KeyBuilderContext doesn't declare it.
+				const holder = ctx as unknown as {
+					_refreshAuth?: () => Promise<string>;
+				};
+				const renew = holder._refreshAuth;
+				if (typeof renew === 'function') {
+					holder._refreshAuth = async () => pack(await renew());
+				}
+				return pack(token);
 			}
 
 			// A Dev Dashboard app: mint a 24-hour token from its client

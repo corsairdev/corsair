@@ -3,7 +3,12 @@ import { ApiError } from 'corsair/http';
 import type { z } from 'zod';
 import type { ShopifyContext } from '..';
 import { resolveShopDomain } from '../auth';
-import { makeShopifyGraphqlRequest, ShopifyAPIError } from '../client';
+import type { ShopifyRelay } from '../client';
+import {
+	makeShopifyGraphqlRequest,
+	ShopifyAPIError,
+	unpackShopifyManagedKey,
+} from '../client';
 
 type LogFields = Record<string, string | number | boolean | undefined>;
 
@@ -115,7 +120,15 @@ export async function call<Input extends z.ZodType, Output extends z.ZodType>(
 	// A 401 means Shopify did not run the operation, so the retry is safe for
 	// a mutation too. Core skips its own retry once this one has run.
 	const renew = (ctx as { _refreshAuth?: () => Promise<string> })._refreshAuth;
-	let accessToken = ctx.key;
+	// One click: the key is the store token packed with where Hub is, and the
+	// call goes through Hub (Corsair's Shopify app only accepts Corsair's IPs).
+	const useKey = (key: string): { token: string; relay?: ShopifyRelay } => {
+		const managed = unpackShopifyManagedKey(key);
+		if (!managed) return { token: key };
+		const { kind: _kind, token, ...relay } = managed;
+		return { token, relay };
+	};
+	let { token: accessToken, relay } = useKey(ctx.key);
 	let renewed = false;
 
 	const send = async (
@@ -130,7 +143,7 @@ export async function call<Input extends z.ZodType, Output extends z.ZodType>(
 				throw error;
 			}
 			renewed = true;
-			accessToken = await renew();
+			({ token: accessToken, relay } = useKey(await renew()));
 			return await sendOnce(query, variables);
 		}
 	};
@@ -145,6 +158,7 @@ export async function call<Input extends z.ZodType, Output extends z.ZodType>(
 		const response = await makeShopifyGraphqlRequest<Record<string, unknown>>({
 			shopDomain,
 			accessToken,
+			relay,
 			query,
 			variables,
 			// A retry is safe for reads and for the polling query, which has no
