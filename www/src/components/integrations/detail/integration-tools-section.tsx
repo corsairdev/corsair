@@ -6,10 +6,12 @@ import { useId, useMemo, useState } from 'react';
 import { IntegrationRiskChip } from '@/components/integrations/detail/integration-risk-chip';
 import type { CapabilityCard } from '@/lib/integration-capabilities';
 import {
+	countActions,
 	flattenCapabilityGroups,
 	matchesCapabilityQuery,
 } from '@/lib/integration-capabilities';
 import type { IntegrationCapabilityGroup } from '@/lib/integration-page.types';
+import { pluginDocsUrl } from '@/lib/site-links';
 import { cn } from '@/lib/utils';
 
 // Enough to show what the app can do without a wall of cards; the rest stay in
@@ -42,12 +44,17 @@ function ToolCard({ card }: { card: CapabilityCard }) {
 }
 
 export function IntegrationToolsSection({
+	pluginId,
 	displayName,
 	operations,
+	toolTotal,
 	triggers,
 }: {
+	pluginId: string;
 	displayName: string;
+	/** May be the first part of the list: see toolTotal. */
 	operations: IntegrationCapabilityGroup[];
+	toolTotal: number;
 	triggers: IntegrationCapabilityGroup[];
 }) {
 	const searchId = useId();
@@ -61,8 +68,8 @@ export function IntegrationToolsSection({
 		() => flattenCapabilityGroups(groups, kind),
 		[groups, kind],
 	);
-	const toolCount = operations.reduce((n, g) => n + g.actions.length, 0);
-	const triggerCount = triggers.reduce((n, g) => n + g.actions.length, 0);
+	const toolsShown = countActions(operations);
+	const triggerCount = countActions(triggers);
 
 	const visible = cards.filter(
 		(card) =>
@@ -79,7 +86,7 @@ export function IntegrationToolsSection({
 		setExpanded(false);
 	};
 
-	if (toolCount === 0 && triggerCount === 0) return null;
+	if (toolTotal === 0 && triggerCount === 0) return null;
 
 	return (
 		<section id="tools" className="scroll-mt-24 pt-8 pb-6 md:pt-10">
@@ -101,7 +108,7 @@ export function IntegrationToolsSection({
 					>
 						{(
 							[
-								['tools', 'Tools', toolCount],
+								['tools', 'Tools', toolTotal],
 								['triggers', 'Triggers', triggerCount],
 							] as const
 						).map(([value, label, count]) => (
@@ -243,6 +250,18 @@ export function IntegrationToolsSection({
 						</button>
 					</div>
 				) : null}
+
+				<p className="mt-5 text-[13px] leading-relaxed text-[#1c1c1c99]">
+					{toolsShown < toolTotal
+						? `This page lists ${toolsShown} of ${displayName}'s ${toolTotal} tools. `
+						: null}
+					<a
+						href={pluginDocsUrl(pluginId)}
+						className="font-medium text-[#4a38f5] no-underline hover:underline"
+					>
+						{displayName} SDK docs
+					</a>
+				</p>
 			</div>
 		</section>
 	);

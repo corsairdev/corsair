@@ -1,0 +1,3176 @@
+---
+title: "HydraDB API reference"
+sidebarTitle: "API"
+description: "API reference for the HydraDB plugin in Corsair: every `hydradb.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Byog
+
+### createDatabase
+
+`byog.createDatabase`
+
+Provision a dedicated BYOG graph database, ready or still provisioning in the response
+
+**Risk:** `write`
+
+```ts
+await corsair.hydradb.api.byog.createDatabase({ database: 'graph_kb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | Name of the dedicated BYOG graph database. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster` | `string \| null` | No | — |
+| `database` | `string \| null` | No | — |
+| `status` | `ready \| provisioning \| null` | No | — |
+
+
+
+---
+
+### deleteCollection
+
+`byog.deleteCollection`
+
+Delete a graph collection and its graph data
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hydradb.api.byog.deleteCollection({ database: 'graph_kb', collection: 'default' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | The database that holds the graph collection. |
+| `collection` | `string` | No | The collection to delete, graph data included. Defaults to the default collection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string \| null` | No | — |
+| `database` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+### deleteDatabase
+
+`byog.deleteDatabase`
+
+Delete a BYOG graph database, its collections and their graph data
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hydradb.api.byog.deleteDatabase({ database: 'graph_kb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | Name of the dedicated BYOG graph database. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster` | `string \| null` | No | — |
+| `database` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `deleted_collections` | `string[] \| null` | No | — |
+
+
+
+---
+
+### listCollections
+
+`byog.listCollections`
+
+List the graph collections created by writes in a database, empty when none exist
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.byog.listCollections({ database: 'graph_kb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | Database identifier, for example acme_corp. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collections` | `string[]` | Yes | Graph collections created by writes in the database. Empty when none exist. |
+| `database` | `string \| null` | No | — |
+
+
+
+---
+
+### query
+
+`byog.query`
+
+Run Cypher on your graph database, including reads, writes and schema changes
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hydradb.api.byog.query({ database: 'graph_kb', query: 'MATCH (p:PERSON) RETURN p.name LIMIT 10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | Database on which to run the query. Required. |
+| `query` | `string` | Yes | Cypher read, write or schema statement. |
+| `collection` | `string` | No | Collection to read or write. Omit it to use the database default collection. |
+| `params` | `Record<string, any>` | No | Named Cypher parameters. Pass user values here instead of interpolating them into the query. |
+
+
+
+**Output:** `Record<string, any>[]`
+
+
+---
+
+### queryManaged
+
+`byog.queryManaged`
+
+Run a read-only Cypher query over a managed graph collection, with named parameters
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.byog.queryManaged({ database: 'support_kb', type: 'knowledge', query: 'MATCH (p:PERSON)-[r]->(o:ORG) RETURN p.name, r, o.name LIMIT 10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | Database on which to run the query. Required. |
+| `query` | `string` | Yes | Read-only Cypher. Node patterns are scoped to the requested database and collection. |
+| `collection` | `string` | No | Collection to read or write. Omit it to use the database default collection. |
+| `params` | `Record<string, any>` | No | Named Cypher parameters. Pass user values here instead of interpolating them into the query. |
+| `type` | `knowledge \| memory` | No | Corpus to read on a split database. Defaults to `knowledge`. |
+
+
+
+**Output:** `Record<string, any>[]`
+
+
+---
+
+## Connectors
+
+### configure
+
+`connectors.configure`
+
+Set the resources a connector syncs, with per-resource ACLs, targets and sync modes
+
+**Risk:** `write`
+
+```ts
+await corsair.hydradb.api.connectors.configure({
+	id: 'con_01h8x2m4',
+	resources: [{
+		resource_id: 'C01234567',
+		acl: ['group:support'],
+	}],
+	lookback_days: 30,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Connector ID, from connectors.list or the create response. |
+| `resources` | `object[]` | Yes | Resources to configure, replacing the previous selection. |
+| `full_visibility_roles` | `string[]` | No | Roles that see every document regardless of ACL. |
+| `lookback_days` | `number` | No | Days of history to backfill. |
+| `table_configs` | `object[]` | No | Per-table settings for database-style providers. |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```ts
+{
+  resource_id: string,
+  resource_type?: string,
+  name?: string,
+  acl?: string[],
+  database?: string,
+  collection?: string,
+  metadata?: Record<string, any>,
+  additional_metadata?: Record<string, any>,
+  custom_instructions?: string,
+  sync_mode?: rescan | new_only,
+  calendar_binding?: {
+    calendar_id: string,
+    connector_id: string,
+    resource_id: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="table_configs full type">
+
+```ts
+{
+  table: string,
+  replication_key?: string,
+  change_history?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connector_id` | `string` | Yes | — |
+| `backfill` | `boolean \| null` | No | — |
+| `configured` | `number \| null` | No | — |
+| `first_sync_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `unverified` | `string[] \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+
+
+
+---
+
+### create
+
+`connectors.create`
+
+Create a connector for a provider such as Slack, Gmail or GitHub, with credentials and a sync target
+
+**Risk:** `write`
+
+```ts
+await corsair.hydradb.api.connectors.create({ provider: 'slack', name: 'Support Slack', database: 'support_kb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string` | Yes | Provider to connect, for example `slack`, `gmail` or `github`. List them with connectors.providers. |
+| `name` | `string` | No | Readable name for the connector. |
+| `auth_type` | `string` | No | Provider authentication method, where the provider offers several. |
+| `database` | `string` | No | Database the connector syncs into. |
+| `collection` | `string` | No | Collection to read or write. Omit it to use the database default collection. |
+| `credential_id` | `string` | No | Saved credential to use instead of inline `credentials`. |
+| `credentials` | `Record<string, any>` | No | Provider credentials as name-value pairs; the shape comes from the provider `credential_schema`. |
+| `enforce_acl` | `boolean` | No | Restrict retrieval to the resource ACLs from the provider. |
+| `custom_instructions` | `string` | No | Extra instructions applied while indexing this connector. |
+| `provider_account_scope` | `string` | No | Account scope when the provider offers several, for example `personal` or `shared`. |
+| `sync_interval_seconds` | `number` | No | Seconds between automatic syncs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_resource_count` | `number \| null` | No | — |
+| `auth_type` | `string \| null` | No | — |
+| `collection` | `string \| null` | No | — |
+| `connector_id` | `string` | Yes | — |
+| `custom_instructions` | `string \| null` | No | — |
+| `database` | `string \| null` | No | — |
+| `documents_dispatched` | `number \| null` | No | — |
+| `enforce_acl` | `boolean \| null` | No | — |
+| `first_data_dispatched_at` | `string \| null` | No | — |
+| `last_attempted_sync_at` | `string \| null` | No | — |
+| `last_error` | `string \| null` | No | — |
+| `last_successful_sync_at` | `string \| null` | No | — |
+| `lifecycle` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `needs_reauth` | `boolean \| null` | No | — |
+| `needs_reauth_at` | `string \| null` | No | — |
+| `needs_reauth_reason` | `string \| null` | No | — |
+| `next_sync_at` | `string \| null` | No | — |
+| `paused` | `boolean \| null` | No | — |
+| `paused_at` | `string \| null` | No | — |
+| `paused_reason` | `string \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `provider_account_scope` | `string \| null` | No | — |
+| `resources_pending_first_sync` | `number \| null` | No | — |
+| `sync_blocked` | `boolean \| null` | No | — |
+| `sync_blocked_at` | `string \| null` | No | — |
+| `sync_blocked_reason` | `string \| null` | No | — |
+| `sync_interval_seconds` | `number \| null` | No | — |
+| `sync_status` | `string \| null` | No | — |
+| `first_sync_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### createResource
+
+`connectors.createResource`
+
+Add a resource to a connector, with its ACL, filters, metadata and target overrides
+
+**Risk:** `write`
+
+```ts
+await corsair.hydradb.api.connectors.createResource({ id: 'con_01h8x2m4', resource_id: 'C01234567', display_name: 'Support channel' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Connector ID, from connectors.list or the create response. |
+| `resource_id` | `string` | Yes | Provider resource ID, for example the channel or repo ID. |
+| `resource_type` | `string` | No | — |
+| `display_name` | `string` | No | — |
+| `acl` | `string[]` | No | — |
+| `database_override` | `string` | No | — |
+| `collection_override` | `string` | No | — |
+| `filters` | `Record<string, any>` | No | — |
+| `metadata` | `Record<string, any>` | No | — |
+| `additional_metadata` | `Record<string, any>` | No | — |
+| `custom_instructions` | `string` | No | — |
+| `provider_metadata` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | — |
+| `connector_id` | `string \| null` | No | — |
+| `resource_type` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `acl` | `string[] \| null` | No | — |
+| `acl_warning` | `string \| null` | No | — |
+| `acl_warning_at` | `string \| null` | No | — |
+| `page_acl_warning` | `string \| null` | No | — |
+| `page_acl_warning_at` | `string \| null` | No | — |
+| `additional_metadata` | `Record<string, any> \| null` | No | — |
+| `backfill_error` | `string \| null` | No | — |
+| `backfill_error_at` | `string \| null` | No | — |
+| `backfill_oldest` | `string \| null` | No | — |
+| `collection_override` | `string \| null` | No | — |
+| `custom_instructions` | `string \| null` | No | — |
+| `database_override` | `string \| null` | No | — |
+| `filters` | `Record<string, any> \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `provider_cursor` | `string \| null` | No | — |
+| `provider_metadata` | `Record<string, any> \| null` | No | — |
+| `sync_blocked` | `boolean \| null` | No | — |
+| `sync_blocked_at` | `string \| null` | No | — |
+| `sync_blocked_reason` | `string \| null` | No | — |
+| `unverified` | `string[] \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`connectors.delete`
+
+Delete a connector and stop its syncs
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hydradb.api.connectors.delete({ id: 'con_01h8x2m4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Connector ID, from connectors.list or the create response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connector_id` | `string` | Yes | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+### deleteResource
+
+`connectors.deleteResource`
+
+Delete a connector resource and its indexed data
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hydradb.api.connectors.deleteResource({ id: 'con_01h8x2m4', resource_id: 'C01234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Connector ID, from connectors.list or the create response. |
+| `resource_id` | `string` | Yes | The resource to remove, its indexed data included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connector_id` | `string` | Yes | — |
+| `resource_id` | `string` | Yes | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+### discover
+
+`connectors.discover`
+
+List the resources a connector credentials can see, grouped by provider type and paged by cursor
+
+**Risk:** `write`
+
+```ts
+await corsair.hydradb.api.connectors.discover({ id: 'con_01h8x2m4', limit: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Connector ID, from connectors.list or the create response. |
+| `cursor` | `string` | No | Opaque pagination cursor from the previous `next_cursor`. |
+| `limit` | `number` | No | Resources per page, from 1 to 100; larger values are clamped. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string \| null` | No | — |
+| `resources` | `object[] \| null` | No | — |
+| `channels` | `object[] \| null` | No | — |
+| `mailboxes` | `object[] \| null` | No | — |
+| `primary` | `object[] \| null` | No | — |
+| `shared` | `object[] \| null` | No | — |
+| `repos` | `object[] \| null` | No | — |
+| `pages` | `object[] \| null` | No | — |
+| `databases` | `object[] \| null` | No | — |
+| `projects` | `object[] \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `other` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+| `google_group_membership_resolves` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  resource_type?: string | null,
+  metadata?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="channels full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  resource_type?: string | null,
+  metadata?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="mailboxes full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  resource_type?: string | null,
+  metadata?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="primary full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  resource_type?: string | null,
+  metadata?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shared full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  resource_type?: string | null,
+  metadata?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="repos full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  resource_type?: string | null,
+  metadata?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pages full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  resource_type?: string | null,
+  metadata?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="databases full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  resource_type?: string | null,
+  metadata?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="projects full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  resource_type?: string | null,
+  metadata?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  resource_type?: string | null,
+  metadata?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="other full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  resource_type?: string | null,
+  metadata?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`connectors.get`
+
+Return one connector with its sync state and settings
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.connectors.get({ id: 'con_01h8x2m4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Connector ID, from connectors.list or the create response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_resource_count` | `number \| null` | No | — |
+| `auth_type` | `string \| null` | No | — |
+| `collection` | `string \| null` | No | — |
+| `connector_id` | `string` | Yes | — |
+| `custom_instructions` | `string \| null` | No | — |
+| `database` | `string \| null` | No | — |
+| `documents_dispatched` | `number \| null` | No | — |
+| `enforce_acl` | `boolean \| null` | No | — |
+| `first_data_dispatched_at` | `string \| null` | No | — |
+| `last_attempted_sync_at` | `string \| null` | No | — |
+| `last_error` | `string \| null` | No | — |
+| `last_successful_sync_at` | `string \| null` | No | — |
+| `lifecycle` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `needs_reauth` | `boolean \| null` | No | — |
+| `needs_reauth_at` | `string \| null` | No | — |
+| `needs_reauth_reason` | `string \| null` | No | — |
+| `next_sync_at` | `string \| null` | No | — |
+| `paused` | `boolean \| null` | No | — |
+| `paused_at` | `string \| null` | No | — |
+| `paused_reason` | `string \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `provider_account_scope` | `string \| null` | No | — |
+| `resources_pending_first_sync` | `number \| null` | No | — |
+| `sync_blocked` | `boolean \| null` | No | — |
+| `sync_blocked_at` | `string \| null` | No | — |
+| `sync_blocked_reason` | `string \| null` | No | — |
+| `sync_interval_seconds` | `number \| null` | No | — |
+| `sync_status` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`connectors.list`
+
+List your connectors with their sync state, optionally with per-connector health rollups
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.connectors.list({ include: 'health' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string` | No | Filter by provider, for example `slack`. |
+| `include` | `health` | No | `health` adds each connector health rollup. Any other value is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectors` | `object[]` | Yes | — |
+| `connector_limit` | `object \| null` | No | — |
+| `health` | `Record<string, any> \| null` | No | — |
+| `health_counts` | `object \| null` | No | Per-provider failing and retrying resource counts. |
+| `plan_cap` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connectors full type">
+
+```ts
+{
+  active_resource_count?: number | null,
+  auth_type?: string | null,
+  collection?: string | null,
+  connector_id: string,
+  custom_instructions?: string | null,
+  database?: string | null,
+  documents_dispatched?: number | null,
+  enforce_acl?: boolean | null,
+  first_data_dispatched_at?: string | null,
+  last_attempted_sync_at?: string | null,
+  last_error?: string | null,
+  last_successful_sync_at?: string | null,
+  lifecycle?: string | null,
+  name?: string | null,
+  needs_reauth?: boolean | null,
+  needs_reauth_at?: string | null,
+  needs_reauth_reason?: string | null,
+  next_sync_at?: string | null,
+  paused?: boolean | null,
+  paused_at?: string | null,
+  paused_reason?: string | null,
+  provider?: string | null,
+  provider_account_scope?: string | null,
+  resources_pending_first_sync?: number | null,
+  sync_blocked?: boolean | null,
+  sync_blocked_at?: string | null,
+  sync_blocked_reason?: string | null,
+  sync_interval_seconds?: number | null,
+  sync_status?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="connector_limit full type">
+
+```ts
+{
+  count?: number | null,
+  limit?: number | null,
+  message?: string | null,
+  plan?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="health_counts full type">
+
+```ts
+Record<string, {
+  resources_failing?: number | null,
+  resources_retrying?: number | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="plan_cap full type">
+
+```ts
+{
+  message?: string | null,
+  meter?: string | null,
+  plan?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listResources
+
+`connectors.listResources`
+
+List the resources configured on a connector with their ACLs, overrides and sync blockers
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.connectors.listResources({ id: 'con_01h8x2m4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Connector ID, from connectors.list or the create response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```ts
+{
+  resource_id: string,
+  connector_id?: string | null,
+  resource_type?: string | null,
+  display_name?: string | null,
+  status?: string | null,
+  acl?: string[] | null,
+  acl_warning?: string | null,
+  acl_warning_at?: string | null,
+  page_acl_warning?: string | null,
+  page_acl_warning_at?: string | null,
+  additional_metadata?: Record<string, any> | null,
+  backfill_error?: string | null,
+  backfill_error_at?: string | null,
+  backfill_oldest?: string | null,
+  collection_override?: string | null,
+  custom_instructions?: string | null,
+  database_override?: string | null,
+  filters?: Record<string, any> | null,
+  metadata?: Record<string, any> | null,
+  provider_cursor?: string | null,
+  provider_metadata?: Record<string, any> | null,
+  sync_blocked?: boolean | null,
+  sync_blocked_at?: string | null,
+  sync_blocked_reason?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### pause
+
+`connectors.pause`
+
+Pause a connector automatic syncs
+
+**Risk:** `write`
+
+```ts
+await corsair.hydradb.api.connectors.pause({ id: 'con_01h8x2m4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Connector ID, from connectors.list or the create response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connector_id` | `string` | Yes | — |
+| `paused` | `boolean \| null` | No | — |
+| `paused_at` | `string \| null` | No | — |
+
+
+
+---
+
+### providers
+
+`connectors.providers`
+
+List the supported connector providers, or describe one in detail with its credential schema and fields
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.connectors.providers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Provider name, for example `slack`. Omit it to list every supported provider. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providers` | `object[] \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `connector_type` | `string \| null` | No | — |
+| `indexed_object_types` | `string[] \| null` | No | — |
+| `searchable_fields` | `object[] \| null` | No | — |
+| `filterable_fields` | `object[] \| null` | No | — |
+| `credential_schema` | `Record<string, any> \| null` | No | — |
+| `setup_guide` | `string[] \| null` | No | — |
+| `token_scopes` | `object[] \| null` | No | — |
+| `token_scopes_note` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="providers full type">
+
+```ts
+{
+  provider?: string | null,
+  category?: string | null,
+  acl_supported?: boolean | null,
+  acl_description?: string | null,
+  is_alpha?: boolean | null,
+  is_beta?: boolean | null,
+  moveit_support?: boolean | null,
+  rank?: number | null,
+  supported?: boolean | null,
+  webhook_support?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="searchable_fields full type">
+
+```ts
+{
+  name?: string | null,
+  data_type?: string | null,
+  filter_key?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="filterable_fields full type">
+
+```ts
+{
+  name?: string | null,
+  data_type?: string | null,
+  filter_key?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="token_scopes full type">
+
+```ts
+{
+  id?: string | null,
+  required?: boolean | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### resume
+
+`connectors.resume`
+
+Resume the automatic syncs of a paused connector
+
+**Risk:** `write`
+
+```ts
+await corsair.hydradb.api.connectors.resume({ id: 'con_01h8x2m4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Connector ID, from connectors.list or the create response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connector_id` | `string` | Yes | — |
+| `paused` | `boolean \| null` | No | — |
+| `paused_at` | `string \| null` | No | — |
+
+
+
+---
+
+### status
+
+`connectors.status`
+
+Health of one connector: lifecycle, last syncs, failing or retrying resources, and the current error
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.connectors.status({ id: 'con_01h8x2m4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Connector ID, from connectors.list or the create response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connector_id` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `lifecycle` | `string \| null` | No | — |
+| `sync_status` | `string \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `last_attempted_sync_at` | `string \| null` | No | — |
+| `last_successful_sync_at` | `string \| null` | No | — |
+| `next_sync_at` | `string \| null` | No | — |
+| `resources_failing` | `number \| null` | No | — |
+| `resources_retrying` | `number \| null` | No | — |
+| `resources` | `object[] \| null` | No | — |
+| `plan_cap` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```ts
+{
+  code?: string | null,
+  message?: string | null,
+  failure_class?: string | null,
+  action?: string | null,
+  retryable?: boolean | null,
+  detected_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```ts
+{
+  resource_id?: string | null,
+  display_name?: string | null,
+  status?: string | null,
+  sync_state?: string | null,
+  sync_blocked?: boolean | null,
+  sync_blocked_at?: string | null,
+  sync_blocked_reason?: string | null,
+  acl_warning?: string | null,
+  acl_warning_at?: string | null,
+  page_acl_warning?: string | null,
+  page_acl_warning_at?: string | null,
+  backfill_status?: string | null,
+  backfill_error?: string | null,
+  backfill_error_at?: string | null,
+  backfill_oldest?: string | null,
+  backfill_last_error?: string | null,
+  backfill_next_chunk_at?: string | null,
+  backfill_retrying?: boolean | null,
+  action?: string | null,
+  message?: string | null,
+  retryable?: boolean | null,
+  checked_at?: string | null,
+  consecutive_failures?: number | null,
+  failing_since?: string | null,
+  http_status?: number | null,
+  last_progress_at?: string | null,
+  last_row_count?: number | null,
+  last_successful_sync_at?: string | null,
+  next_attempt_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="plan_cap full type">
+
+```ts
+{
+  message?: string | null,
+  meter?: string | null,
+  plan?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### sync
+
+`connectors.sync`
+
+Trigger a sync now; the response carries the run and workflow IDs
+
+**Risk:** `write`
+
+```ts
+await corsair.hydradb.api.connectors.sync({ id: 'con_01h8x2m4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Connector ID, from connectors.list or the create response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string \| null` | No | — |
+| `workflow_id` | `string \| null` | No | — |
+
+
+
+---
+
+### update
+
+`connectors.update`
+
+Update a connector credentials, indexing instructions, ACL enforcement or sync interval
+
+**Risk:** `write`
+
+```ts
+await corsair.hydradb.api.connectors.update({ id: 'con_01h8x2m4', custom_instructions: 'Skip threads older than one year.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Connector ID, from connectors.list or the create response. |
+| `credentials` | `Record<string, any>` | No | Replacement provider credentials. |
+| `custom_instructions` | `string` | No | Replacement indexing instructions. |
+| `enforce_acl` | `boolean` | No | — |
+| `sync_interval_seconds` | `number` | No | New interval between automatic syncs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connector_id` | `string` | Yes | — |
+| `credentials_updated` | `boolean \| null` | No | — |
+| `custom_instructions_updated` | `boolean \| null` | No | — |
+| `enforce_acl` | `boolean \| null` | No | — |
+| `max_sync_interval_seconds` | `number \| null` | No | — |
+| `min_sync_interval_seconds` | `number \| null` | No | — |
+| `next_sync_at` | `string \| null` | No | — |
+| `sync_interval_seconds` | `number \| null` | No | — |
+
+
+
+---
+
+### updateResource
+
+`connectors.updateResource`
+
+Update a resource's ACL rule or its custom indexing instructions
+
+**Risk:** `write`
+
+```ts
+await corsair.hydradb.api.connectors.updateResource({ id: 'con_01h8x2m4', resource_id: 'C01234567', custom_instructions: 'Index only announcement posts.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Connector ID, from connectors.list or the create response. |
+| `resource_id` | `string` | Yes | Resource whose ACL rule or instructions change. |
+| `acl` | `string[]` | No | Replacement resource ACL. |
+| `custom_instructions` | `string` | No | Replacement resource instructions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connector_id` | `string` | Yes | — |
+| `resource_id` | `string` | Yes | — |
+| `acl` | `string[] \| null` | No | — |
+| `custom_instructions` | `string \| null` | No | — |
+| `custom_instructions_updated` | `boolean \| null` | No | — |
+
+
+
+---
+
+## Context
+
+### delete
+
+`context.delete`
+
+Delete contexts by ID. The default legacy mode answers 200 even when nothing was deleted, so check deleted_count; delete_status strict returns an error instead
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hydradb.api.context.delete({
+	database: 'support_kb',
+	ids: ['ctx_01h8x2m4'],
+	delete_status: 'strict',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | Database the contexts belong to. Required. |
+| `collection` | `string` | No | Collection to read or write. Omit it to use the database default collection. |
+| `ids` | `string[]` | Yes | The IDs of the contexts to delete. |
+| `type` | `knowledge \| memory \| unified \| all` | No | Split databases: `knowledge` or `memory`, `all` reads knowledge only. Unified databases: omit it or use `unified`. |
+| `delete_status` | `strict \| legacy` | No | Sent as the X-HydraDB-Delete-Status header. `strict` answers 404, 409 or 500 when the delete did not happen; `legacy` always answers 200. Omit it for the server default, currently `legacy`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted_count` | `number \| null` | No | — |
+| `user_memory_deleted` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  id?: string | null,
+  deleted?: boolean | null,
+  error?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`context.get`
+
+Return the stored content of one context, its enrichment, and a time-limited download URL
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.context.get({ id: 'ctx_01h8x2m4', database: 'support_kb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the context to inspect. |
+| `database` | `string` | Yes | Database the context belongs to. Required. |
+| `collection` | `string` | No | Collection to read or write. Omit it to use the database default collection. |
+| `expiry_seconds` | `number` | No | Lifetime of `presigned_url` in seconds, from 60 to 604800 (7 days). Default 3600. |
+| `mode` | `content \| url \| both` | No | What to return: `content` (the stored content and enrichment), `url` (a download URL only) or `both`. Default `both`. |
+| `acl` | `string[]` | No | Principals to answer as, for example emails or `user_email:`, `group:` or `domain:` principals. Omit it for no access scoping. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `content_base64` | `string \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+| `inferred_content` | `string \| null` | No | — |
+| `presigned_url` | `string \| null` | No | — |
+| `size_bytes` | `number \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+### getSubgraph
+
+`context.getSubgraph`
+
+Connected subgraph of one context, addressed by path segment; use context.subgraph for IDs containing a slash
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.context.getSubgraph({ id: 'ctx_01h8x2m4', database: 'support_kb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Context ID to start from. Use context.subgraph instead for IDs containing a slash. |
+| `database` | `string` | Yes | Database to read. Required. |
+| `collection` | `string` | No | Collection to read or write. Omit it to use the database default collection. |
+| `type` | `knowledge \| memory \| unified \| all` | No | Split databases: `knowledge` or `memory`, `all` reads knowledge only. Unified databases: omit it or use `unified`. |
+| `depth` | `number` | No | Maximum number of hops to traverse, from 1 to 10. Default 5. |
+| `max_sources` | `number` | No | Maximum number of member contexts to return, from 1 to 1000. Default 200. `is_truncated` is true when this cut the traversal short. |
+| `acl` | `string[]` | No | Principals to answer as, for example emails or `user_email:`, `group:` or `domain:` principals. Omit it for no access scoping. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `seed_source_id` | `string \| null` | No | — |
+| `sources` | `object[]` | Yes | — |
+| `relations` | `object[] \| null` | No | — |
+| `auxiliary_relations` | `object[] \| null` | No | — |
+| `max_depth_reached` | `number \| null` | No | — |
+| `is_truncated` | `boolean \| null` | No | — |
+| `auxiliary_truncated` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```ts
+{
+  source_id?: string | null,
+  title?: string | null,
+  database?: string | null,
+  collection?: string | null,
+  depth?: number | null,
+  discovered_via?: string | null,
+  discovered_relation?: string | null,
+  thread_id?: string | null,
+  app_kind?: string | null,
+  app_provider?: string | null,
+  app_external_id?: string | null,
+  hydration?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="relations full type">
+
+```ts
+{
+  source?: {
+    entity_id?: string | null,
+    name?: string | null,
+    namespace?: string | null,
+    type?: string | null,
+    title?: string | null,
+    identifier?: string | null,
+    provider?: string | null,
+    kind?: string | null,
+    hydration?: string | null,
+    database?: string | null,
+    collection?: string | null
+  } | null,
+  target?: {
+    entity_id?: string | null,
+    name?: string | null,
+    namespace?: string | null,
+    type?: string | null,
+    title?: string | null,
+    identifier?: string | null,
+    provider?: string | null,
+    kind?: string | null,
+    hydration?: string | null,
+    database?: string | null,
+    collection?: string | null
+  } | null,
+  relations?: {
+    relationship_id?: string | null,
+    canonical_predicate?: string | null,
+    raw_predicate?: string | null,
+    confidence?: number | null,
+    context?: string | null,
+    chunk_id?: string | null,
+    source_id?: string | null,
+    source_entity_id?: string | null,
+    target_entity_id?: string | null,
+    timestamp?: string | null,
+    temporal_details?: string | null,
+    synthesized?: boolean | null,
+    properties?: Record<string, any> | null,
+    database?: string | null,
+    collection?: string | null
+  }[] | null,
+  chunk_id?: string | null,
+  database?: string | null,
+  collection?: string | null,
+  truncated?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="auxiliary_relations full type">
+
+```ts
+{
+  source?: {
+    entity_id?: string | null,
+    name?: string | null,
+    namespace?: string | null,
+    type?: string | null,
+    title?: string | null,
+    identifier?: string | null,
+    provider?: string | null,
+    kind?: string | null,
+    hydration?: string | null,
+    database?: string | null,
+    collection?: string | null
+  } | null,
+  target?: {
+    entity_id?: string | null,
+    name?: string | null,
+    namespace?: string | null,
+    type?: string | null,
+    title?: string | null,
+    identifier?: string | null,
+    provider?: string | null,
+    kind?: string | null,
+    hydration?: string | null,
+    database?: string | null,
+    collection?: string | null
+  } | null,
+  relations?: {
+    relationship_id?: string | null,
+    canonical_predicate?: string | null,
+    raw_predicate?: string | null,
+    confidence?: number | null,
+    context?: string | null,
+    chunk_id?: string | null,
+    source_id?: string | null,
+    source_entity_id?: string | null,
+    target_entity_id?: string | null,
+    timestamp?: string | null,
+    temporal_details?: string | null,
+    synthesized?: boolean | null,
+    properties?: Record<string, any> | null,
+    database?: string | null,
+    collection?: string | null
+  }[] | null,
+  chunk_id?: string | null,
+  database?: string | null,
+  collection?: string | null,
+  truncated?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### ingest
+
+`context.ingest`
+
+Ingest up to 100 text or conversation contexts, or document files, into a database; processing is asynchronous, so follow the returned IDs with context.status
+
+**Risk:** `write`
+
+```ts
+await corsair.hydradb.api.context.ingest({
+	database: 'support_kb',
+	enrich: true,
+	context: [{ text: 'Agents escalate billing disputes over 500 dollars to the revenue team.', context_id: 'billing_escalation_rule' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | Database to write to. Required. |
+| `collection` | `string` | No | Collection to read or write. Omit it to use the database default collection. |
+| `context` | `object[]` | No | 1 to 100 contexts, at most 1 MiB of text each and 8 MiB per request. Required unless `documents` is sent. |
+| `documents` | `object[]` | No | Files to ingest, sent as a multipart form. On split databases use `type` knowledge or memory; on unified databases file ingestion is available only where enabled. |
+| `type` | `knowledge \| memory \| unified` | No | With `documents`: knowledge or memory on split databases. On unified databases omit it or use `unified`. With the JSON body this field is not documented; leave it unset. |
+| `enrich` | `boolean` | No | Default `enrich` for every context that does not set its own. Default true. |
+| `upsert` | `boolean` | No | Default `upsert` for every context that does not set its own. Default true. |
+| `instructions` | `string` | No | Default enrichment instructions for every context that sets none. |
+| `graph_payload` | `object` | No | Your own graph, keyed by `context_id`, used instead of extracted entities; the text is still chunked and embedded. Unknown keys are a 400. |
+
+Send at most 100 contexts per call, 1 MiB of text per context and 8 MiB per request, as the JSON body for text and conversations or as a multipart form for document files.
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```ts
+{
+  text?: string,
+  conversation?: {
+    role?: user | assistant | system,
+    content: string
+  }[],
+  context_id?: string,
+  title?: string,
+  happened_at?: string,
+  instructions?: string,
+  user_name?: string,
+  enrich?: boolean,
+  upsert?: boolean,
+  acl?: string[],
+  attributes?: Record<string, any>,
+  custom_attributes?: Record<string, any>,
+  forceful_relations?: {
+    context_ids: string[],
+    properties?: Record<string, any>
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```ts
+{
+  filename: string,
+  contentBase64: string,
+  contentType?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="graph_payload full type">
+
+```ts
+Record<string, {
+  entities: Record<string, {
+    name: string,
+    type: string,
+    id?: string,
+    namespace?: string,
+    identifier?: string
+  }>,
+  relations: {
+    source: string,
+    predicate: string,
+    target: string,
+    context?: string,
+    temporal_details?: string
+  }[]
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `success_count` | `number \| null` | No | — |
+| `failed_count` | `number \| null` | No | — |
+| `generation_started_at_ms` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  id?: string | null,
+  status?: string | null,
+  title?: string | null,
+  filename?: string | null,
+  infer?: boolean | null,
+  relations_created?: number | null,
+  relations_error?: string | null,
+  error?: string | null,
+  error_code?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`context.list`
+
+List the contexts in a database or collection with their metadata, one page at a time; fetch content with context.get
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.context.list({ database: 'support_kb', page_size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | Database identifier, for example acme_corp. |
+| `collection` | `string` | No | Collection to read or write. Omit it to use the database default collection. |
+| `type` | `knowledge \| memory \| unified \| all` | No | Split databases: `knowledge` or `memory`, `all` reads knowledge only. Unified databases: omit it or use `unified`. |
+| `ids` | `string[]` | No | List only these context IDs, at most 100. Pagination and `filters` still apply. |
+| `page` | `number` | No | Page number, starting at 1. Default 1. |
+| `page_size` | `number` | No | Rows per page, from 1 to 100. Default 50. |
+| `filters` | `object` | No | — |
+| `include_fields` | `(title \| type \| description \| note \| timestamp \| metadata \| additional_metadata \| relations)[]` | No | Return only these fields plus `id`, `database` and `collection`. |
+| `group_threads` | `boolean` | No | Nest each thread comments and replies under their parent row as `comments`, newest first, instead of listing them as separate rows. |
+| `acl` | `string[]` | No | Principals to answer as, for example emails or `user_email:`, `group:` or `domain:` principals. Omit it for no access scoping. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```ts
+{
+  metadata?: Record<string, any>,
+  additional_metadata?: Record<string, any>,
+  source_fields?: {
+    title?: string,
+    type?: string,
+    description?: string,
+    url?: string,
+    timestamp?: string,
+    app_external_id?: string,
+    app_kind?: string,
+    app_parent_id?: string,
+    app_provider?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `sources` | `object[]` | Yes | — |
+| `user_memories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```ts
+{
+  page?: number | null,
+  page_size?: number | null,
+  total?: number | null,
+  total_pages?: number | null,
+  has_next?: boolean | null,
+  has_previous?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```ts
+{
+  id: string,
+  database: string,
+  collection: string,
+  title?: string | null,
+  type?: string | null,
+  description?: string | null,
+  note?: string | null,
+  timestamp?: string | null,
+  metadata?: Record<string, any> | null,
+  additional_metadata?: Record<string, any> | null,
+  app_external_id?: string | null,
+  app_kind?: string | null,
+  app_parent_id?: string | null,
+  app_provider?: string | null,
+  app_thread_id?: string | null,
+  comments?: Record<string, any>[] | null,
+  comments_truncated?: boolean | null,
+  relations?: any | null
+}[]
+```
+</Accordion>
+
+<Accordion title="user_memories full type">
+
+```ts
+{
+  memory_id: string,
+  database: string,
+  collection: string,
+  title?: string | null,
+  type?: string | null,
+  description?: string | null,
+  note?: string | null,
+  timestamp?: string | null,
+  metadata?: Record<string, any> | null,
+  additional_metadata?: Record<string, any> | null,
+  app_external_id?: string | null,
+  app_kind?: string | null,
+  app_parent_id?: string | null,
+  app_provider?: string | null,
+  app_thread_id?: string | null,
+  relations?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### relations
+
+`context.relations`
+
+Entity relations extracted from one context or a whole collection, with the structural graph around them, paged by cursor
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.context.relations({ database: 'support_kb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | Database to read. Required. |
+| `collection` | `string` | No | Collection to read or write. Omit it to use the database default collection. |
+| `id` | `string` | No | `context_id` of the context whose relations to return. Omit it for relations across the whole collection. |
+| `type` | `knowledge \| memory \| unified \| all` | No | Split databases: `knowledge` or `memory`, `all` reads knowledge only. Unified databases: omit it or use `unified`. |
+| `limit` | `number` | No | Maximum number of relation groups to return, from 1 to 10000. Default 5000. |
+| `cursor` | `number` | No | The `next_cursor` from the previous page, passed back unchanged. |
+| `acl` | `string[]` | No | Principals to answer as, for example emails or `user_email:`, `group:` or `domain:` principals. Omit it for no access scoping. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `read_status` | `string \| null` | No | — |
+| `is_truncated` | `boolean \| null` | No | — |
+| `auxiliary_truncated` | `boolean \| null` | No | — |
+| `next_cursor` | `number \| null` | No | — |
+| `relations` | `object[]` | Yes | — |
+| `auxiliary_relations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="relations full type">
+
+```ts
+{
+  source?: {
+    entity_id?: string | null,
+    name?: string | null,
+    namespace?: string | null,
+    type?: string | null,
+    title?: string | null,
+    identifier?: string | null,
+    provider?: string | null,
+    kind?: string | null,
+    hydration?: string | null,
+    database?: string | null,
+    collection?: string | null
+  } | null,
+  target?: {
+    entity_id?: string | null,
+    name?: string | null,
+    namespace?: string | null,
+    type?: string | null,
+    title?: string | null,
+    identifier?: string | null,
+    provider?: string | null,
+    kind?: string | null,
+    hydration?: string | null,
+    database?: string | null,
+    collection?: string | null
+  } | null,
+  relations?: {
+    relationship_id?: string | null,
+    canonical_predicate?: string | null,
+    raw_predicate?: string | null,
+    confidence?: number | null,
+    context?: string | null,
+    chunk_id?: string | null,
+    source_id?: string | null,
+    source_entity_id?: string | null,
+    target_entity_id?: string | null,
+    timestamp?: string | null,
+    temporal_details?: string | null,
+    synthesized?: boolean | null,
+    properties?: Record<string, any> | null,
+    database?: string | null,
+    collection?: string | null
+  }[] | null,
+  chunk_id?: string | null,
+  database?: string | null,
+  collection?: string | null,
+  truncated?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="auxiliary_relations full type">
+
+```ts
+{
+  source?: {
+    entity_id?: string | null,
+    name?: string | null,
+    namespace?: string | null,
+    type?: string | null,
+    title?: string | null,
+    identifier?: string | null,
+    provider?: string | null,
+    kind?: string | null,
+    hydration?: string | null,
+    database?: string | null,
+    collection?: string | null
+  } | null,
+  target?: {
+    entity_id?: string | null,
+    name?: string | null,
+    namespace?: string | null,
+    type?: string | null,
+    title?: string | null,
+    identifier?: string | null,
+    provider?: string | null,
+    kind?: string | null,
+    hydration?: string | null,
+    database?: string | null,
+    collection?: string | null
+  } | null,
+  relations?: {
+    relationship_id?: string | null,
+    canonical_predicate?: string | null,
+    raw_predicate?: string | null,
+    confidence?: number | null,
+    context?: string | null,
+    chunk_id?: string | null,
+    source_id?: string | null,
+    source_entity_id?: string | null,
+    target_entity_id?: string | null,
+    timestamp?: string | null,
+    temporal_details?: string | null,
+    synthesized?: boolean | null,
+    properties?: Record<string, any> | null,
+    database?: string | null,
+    collection?: string | null
+  }[] | null,
+  chunk_id?: string | null,
+  database?: string | null,
+  collection?: string | null,
+  truncated?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### status
+
+`context.status`
+
+Processing status of one or more contexts by ID: queued, processing, graph_creation, completed or errored
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.context.status({
+	database: 'support_kb',
+	ids: ['ctx_01h8x2m4', 'ctx_01h8x5p9'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | One context ID. Combined with `ids`. |
+| `ids` | `string[]` | No | Context IDs to check in one call. |
+| `database` | `string` | Yes | Database the contexts belong to. Required. |
+| `collection` | `string` | No | Collection to read or write. Omit it to use the database default collection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `statuses` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="statuses full type">
+
+```ts
+{
+  id?: string | null,
+  indexing_status?: string | null,
+  message?: string | null,
+  error_code?: string | null,
+  error_message?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### subgraph
+
+`context.subgraph`
+
+Contexts reachable from one context through context-level relations, up to depth hops; takes any context ID, including ones with a slash
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.context.subgraph({ id: 'ctx_01h8x2m4', database: 'support_kb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The `context_id` to start from. This form takes any id, including one that contains `/`. |
+| `database` | `string` | Yes | Database to read. Required. |
+| `collection` | `string` | No | Collection to read or write. Omit it to use the database default collection. |
+| `type` | `knowledge \| memory \| unified \| all` | No | Split databases: `knowledge` or `memory`, `all` reads knowledge only. Unified databases: omit it or use `unified`. |
+| `depth` | `number` | No | Maximum number of hops to traverse, from 1 to 10. Default 5. |
+| `max_sources` | `number` | No | Maximum number of member contexts to return, from 1 to 1000. Default 200. `is_truncated` is true when this cut the traversal short. |
+| `acl` | `string[]` | No | Principals to answer as, for example emails or `user_email:`, `group:` or `domain:` principals. Omit it for no access scoping. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `seed_source_id` | `string \| null` | No | — |
+| `sources` | `object[]` | Yes | — |
+| `relations` | `object[] \| null` | No | — |
+| `auxiliary_relations` | `object[] \| null` | No | — |
+| `max_depth_reached` | `number \| null` | No | — |
+| `is_truncated` | `boolean \| null` | No | — |
+| `auxiliary_truncated` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```ts
+{
+  source_id?: string | null,
+  title?: string | null,
+  database?: string | null,
+  collection?: string | null,
+  depth?: number | null,
+  discovered_via?: string | null,
+  discovered_relation?: string | null,
+  thread_id?: string | null,
+  app_kind?: string | null,
+  app_provider?: string | null,
+  app_external_id?: string | null,
+  hydration?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="relations full type">
+
+```ts
+{
+  source?: {
+    entity_id?: string | null,
+    name?: string | null,
+    namespace?: string | null,
+    type?: string | null,
+    title?: string | null,
+    identifier?: string | null,
+    provider?: string | null,
+    kind?: string | null,
+    hydration?: string | null,
+    database?: string | null,
+    collection?: string | null
+  } | null,
+  target?: {
+    entity_id?: string | null,
+    name?: string | null,
+    namespace?: string | null,
+    type?: string | null,
+    title?: string | null,
+    identifier?: string | null,
+    provider?: string | null,
+    kind?: string | null,
+    hydration?: string | null,
+    database?: string | null,
+    collection?: string | null
+  } | null,
+  relations?: {
+    relationship_id?: string | null,
+    canonical_predicate?: string | null,
+    raw_predicate?: string | null,
+    confidence?: number | null,
+    context?: string | null,
+    chunk_id?: string | null,
+    source_id?: string | null,
+    source_entity_id?: string | null,
+    target_entity_id?: string | null,
+    timestamp?: string | null,
+    temporal_details?: string | null,
+    synthesized?: boolean | null,
+    properties?: Record<string, any> | null,
+    database?: string | null,
+    collection?: string | null
+  }[] | null,
+  chunk_id?: string | null,
+  database?: string | null,
+  collection?: string | null,
+  truncated?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="auxiliary_relations full type">
+
+```ts
+{
+  source?: {
+    entity_id?: string | null,
+    name?: string | null,
+    namespace?: string | null,
+    type?: string | null,
+    title?: string | null,
+    identifier?: string | null,
+    provider?: string | null,
+    kind?: string | null,
+    hydration?: string | null,
+    database?: string | null,
+    collection?: string | null
+  } | null,
+  target?: {
+    entity_id?: string | null,
+    name?: string | null,
+    namespace?: string | null,
+    type?: string | null,
+    title?: string | null,
+    identifier?: string | null,
+    provider?: string | null,
+    kind?: string | null,
+    hydration?: string | null,
+    database?: string | null,
+    collection?: string | null
+  } | null,
+  relations?: {
+    relationship_id?: string | null,
+    canonical_predicate?: string | null,
+    raw_predicate?: string | null,
+    confidence?: number | null,
+    context?: string | null,
+    chunk_id?: string | null,
+    source_id?: string | null,
+    source_entity_id?: string | null,
+    target_entity_id?: string | null,
+    timestamp?: string | null,
+    temporal_details?: string | null,
+    synthesized?: boolean | null,
+    properties?: Record<string, any> | null,
+    database?: string | null,
+    collection?: string | null
+  }[] | null,
+  chunk_id?: string | null,
+  database?: string | null,
+  collection?: string | null,
+  truncated?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateMetadata
+
+`context.updateMetadata`
+
+Update one context without re-ingesting it: merge its metadata and additional metadata, or replace its access-control list
+
+**Risk:** `write`
+
+```ts
+await corsair.hydradb.api.context.updateMetadata({
+	id: 'ctx_01h8x2m4',
+	database: 'support_kb',
+	collection: 'default',
+	additional_metadata: { owner: 'support-team' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | `context_id` of the context to update. |
+| `database` | `string` | Yes | Database that holds the context. Required; this endpoint does not default it. |
+| `collection` | `string` | Yes | Collection that holds the context. Required; this endpoint does not default it. |
+| `database_metadata` | `Record<string, any>` | No | Values merged into the context `metadata`. Keys must be declared in the schema when there is one. At most 16 KiB as compact JSON. |
+| `additional_metadata` | `Record<string, any>` | No | Free-form values merged into the context `additional_metadata`. At most 1 KiB as compact JSON. |
+| `acl` | `string[] \| null` | No | Replaces the context access-control list. Send the full list, `[]` or `null` for private, or `["__public__"]` for every identified caller. Omit to leave it unchanged. |
+| `acl_inherit` | `boolean` | No | Set to `true` to remove the context own ACL and use its connector resource permissions again. Rejected without connector resource attribution. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `database` | `string \| null` | No | — |
+| `collection` | `string \| null` | No | — |
+| `updated` | `boolean \| null` | No | — |
+| `acl_updated` | `boolean \| null` | No | — |
+| `vector_acl_synced` | `boolean \| null` | No | — |
+| `database_metadata_keys` | `string[] \| null` | No | — |
+| `additional_metadata_keys` | `string[] \| null` | No | — |
+| `chunk_rows_matched` | `number \| null` | No | — |
+| `chunk_rows_modified` | `number \| null` | No | — |
+| `partial_commit` | `string \| null` | No | — |
+| `vector_sync_required` | `boolean \| null` | No | — |
+| `vector_synced` | `boolean \| null` | No | — |
+| `vector_sync_error` | `string \| null` | No | — |
+| `vector_rows_synced` | `number \| null` | No | — |
+
+
+
+---
+
+## Databases
+
+### create
+
+`databases.create`
+
+Create a database with an optional metadata schema and layout; provisioning is asynchronous, so poll databases.status until it is ready
+
+**Risk:** `write`
+
+```ts
+await corsair.hydradb.api.databases.create({ database: 'support_kb', type: 'unified' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | Name of the database to create. |
+| `type` | `split \| unified` | No | `unified` for a single corpus or `split` for separate knowledge and memory corpora. Omit it to use the deployment default layout. |
+| `embeddings_dimension` | `number` | No | Override for the embedding vector dimension. Default 1536. |
+| `database_metadata_schema` | `object[]` | No | Database-level metadata fields for exact-match filtering and semantic or BM25 search. Field names cannot change after creation. |
+| `is_embeddings_tenant` | `boolean` | No | Internal flag for embedding-only databases. |
+
+<AccordionGroup>
+<Accordion title="database_metadata_schema full type">
+
+```ts
+{
+  name: string,
+  data_type: BOOL | INT8 | INT16 | INT32 | INT64 | FLOAT | DOUBLE | VARCHAR | JSON | ARRAY,
+  max_length?: number,
+  enable_match?: boolean,
+  enable_dense_embedding?: boolean,
+  enable_sparse_embedding?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`databases.delete`
+
+Delete a database and all of its data
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hydradb.api.databases.delete({ database: 'legacy_kb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | The database to delete, data included. |
+
+`database` is the only field, passed as a query parameter on the DELETE. This removes the database and every collection and context in it, and it cannot be undone.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### deleteCollection
+
+`databases.deleteCollection`
+
+Permanently delete one collection and all of its data; the database itself is left intact
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hydradb.api.databases.deleteCollection({ database: 'support_kb', collection: 'outdated_docs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | The database that holds the collection. The database itself is left intact. |
+| `collection` | `string` | Yes | The collection to delete, data included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string \| null` | No | — |
+| `collection` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### getMetadataSchema
+
+`databases.getMetadataSchema`
+
+Read the metadata schema declared on a database
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.databases.getMetadataSchema({ database: 'support_kb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | Database identifier, for example acme_corp. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```ts
+{
+  name?: string | null,
+  data_type?: BOOL | INT8 | INT16 | INT32 | INT64 | FLOAT | DOUBLE | VARCHAR | JSON | ARRAY | null,
+  max_length?: number | null,
+  enable_match?: boolean | null,
+  enable_dense_embedding?: boolean | null,
+  enable_sparse_embedding?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`databases.list`
+
+List your HydraDB databases, with storage layout and failed provisioning entries
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.databases.list({});
+```
+
+**Input:** _empty object_
+
+HydraDB rate limits answer 429 with a `Retry-After` header, and the HTTP layer waits for that delay and retries up to three times before the call fails with a `HydraDbApiError`. After 500, 502, 503 or a network failure, the plugin retries safe reads. It does not replay writes, connector discovery or BYOG read/write queries after these failures.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `databases` | `string[]` | Yes | — |
+| `details` | `object[] \| null` | No | — |
+| `failed_databases` | `object[] \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```ts
+{
+  database?: string | null,
+  type?: split | unified | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="failed_databases full type">
+
+```ts
+{
+  database?: string | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listCollections
+
+`databases.listCollections`
+
+List the collections in a database
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.databases.listCollections({ database: 'support_kb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | Database identifier, for example acme_corp. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collections` | `string[]` | Yes | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### stats
+
+`databases.stats`
+
+Chunk counts for a database knowledge and memory stores
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.databases.stats({ database: 'support_kb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | Database identifier, for example acme_corp. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `knowledge_collection` | `object \| null` | No | — |
+| `memory_collection` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="knowledge_collection full type">
+
+```ts
+{
+  row_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="memory_collection full type">
+
+```ts
+{
+  row_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### status
+
+`databases.status`
+
+Infrastructure provisioning status for a database; `infra.ready_for_ingestion` is true once it can accept ingestion and queries
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.databases.status({ database: 'support_kb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | Database identifier, for example acme_corp. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | — |
+| `type` | `split \| unified \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `org_id` | `string \| null` | No | — |
+| `infra` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="infra full type">
+
+```ts
+{
+  graph_status?: boolean | null,
+  scheduler_status?: boolean | null,
+  ready_for_ingestion?: boolean | null,
+  vectorstore_status?: {
+    knowledge?: boolean | null,
+    memories?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateMetadataSchema
+
+`databases.updateMetadataSchema`
+
+Add fields to a database metadata schema; additive only, existing fields cannot be deleted, renamed or retyped
+
+**Risk:** `write`
+
+```ts
+await corsair.hydradb.api.databases.updateMetadataSchema({
+	database: 'support_kb',
+	add_fields: [{ name: 'region', data_type: 'VARCHAR', max_length: 64 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `string` | Yes | The database whose metadata schema grows. |
+| `add_fields` | `object[]` | Yes | New metadata fields to add. Additive only: existing fields cannot be deleted, renamed or retyped. |
+
+<AccordionGroup>
+<Accordion title="add_fields full type">
+
+```ts
+{
+  name: string,
+  data_type: BOOL | INT8 | INT16 | INT32 | INT64 | FLOAT | DOUBLE | VARCHAR | JSON | ARRAY,
+  max_length?: number,
+  enable_match?: boolean,
+  enable_dense_embedding?: boolean,
+  enable_sparse_embedding?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `added_fields` | `string[]` | Yes | — |
+| `database` | `string` | Yes | — |
+
+
+
+---
+
+## Feedback
+
+### create
+
+`feedback.create`
+
+Record a rating, comment or ground-truth answer for a query, linked by its request_id
+
+**Risk:** `write`
+
+```ts
+await corsair.hydradb.api.feedback.create({
+	request_id: '3f9d4a5e-8c1b-4e7f-9a2d-6b0c8e5f1a3b',
+	rating: 'positive',
+	feedback: 'Answer used the right refund policy document.',
+	source: 'user',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Pass the query.search result’s requestId as request_id. |
+| `rating` | `positive \| negative \| neutral` | No | How good the query results were. |
+| `feedback` | `string` | No | Free-text comment. Required unless `ground_truth` is supplied. |
+| `ground_truth` | `object` | No | — |
+| `source` | `user \| agent` | No | Who produced this feedback. |
+| `database` | `string` | No | Database identifier, for example acme_corp. |
+| `collection` | `string` | No | Collection to read or write. Omit it to use the database default collection. |
+| `metadata` | `Record<string, string>` | No | Key-value context stored alongside the feedback, at most 20 entries; keys up to 64 and values up to 512 characters. |
+
+<AccordionGroup>
+<Accordion title="ground_truth full type">
+
+```ts
+{
+  answer?: string,
+  source_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `feedback_id` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `recorded` | `boolean \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+
+
+---
+
+## Query
+
+### search
+
+`query.search`
+
+Search a database for ranked chunks, graph paths and table answers; the read-only retrieval call
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.query.search({
+	query: 'How do customers reset their API keys?',
+	database: 'support_kb',
+	mode: 'auto',
+	max_results: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Natural-language search query. |
+| `database` | `string` | Yes | The database to query. |
+| `collection` | `string` | No | Collection to read or write. Omit it to use the database default collection. |
+| `collections` | `string[] \| Record<string, number>` | No | Collections to search as a list of IDs or a mapping of IDs to ranking weights, for example &#123;"finance":1.5&#125;. At most 100. |
+| `ids` | `string[]` | No | Source or memory IDs to search. Returns no matches if none of the IDs match. |
+| `titles` | `string[]` | No | Exact document titles to search within, ORed. Intersected with `ids` when both are sent. |
+| `metadata_filters` | `Record<string, any>` | No | Filter by metadata. Top-level keys accept scalars, lists or `contains`, `contains_any` and `equals` objects. Use bare values under `additional_metadata`. Keys are ANDed. |
+| `max_results` | `number` | No | Maximum number of chunks to return. |
+| `num_related_chunks` | `number` | No | Number of adjacent chunks to pull alongside each matched chunk. |
+| `alpha` | `auto \| number` | No | Hybrid search balance. Use `auto` or a number from 0 to 1. |
+| `mode` | `fast \| thinking \| auto` | No | Retrieval mode. Thinking mode always includes graph context. |
+| `query_by` | `hybrid \| text` | No | Retrieval method to use for the query. |
+| `operator` | `or \| and \| phrase` | No | — |
+| `recency_bias` | `number` | No | Recency boost for ranking, from 0.0 to 1.0. Default 0.4; 0 disables it. |
+| `response_format` | `"" \| structured \| markdown` | No | What `data` carries. Omit it for the result object with `llm_prompt`; `structured` leaves out `llm_prompt`; `markdown` returns the results as a single Markdown string. |
+| `graph_context` | `boolean` | No | Include graph context in fast mode. Default true. |
+| `query_apps` | `boolean` | No | Enable app-aware knowledge retrieval. Default true. |
+| `query_explicit_relations` | `boolean` | No | In thinking mode, follow the deterministic source links declared at ingestion and return their linked contexts. Default true. |
+| `temporal_reasoning` | `boolean` | No | Resolve time-based questions using dated facts. Default true. |
+| `table_limit` | `number` | No | Maximum table rows returned, from 1 to 100. Default 100. |
+| `include_table_sql` | `boolean` | No | When true, a successful table answer also returns the SQL statement that produced it in `tabular_data.sql`. |
+| `code_search` | `boolean` | No | Force repository code search on or off for this query. Omit it to let HydraDB decide. |
+| `type` | `knowledge \| memory \| unified \| all` | No | Split databases: `knowledge` or `memory`, `all` reads knowledge only. Unified databases: omit it or use `unified`. |
+| `acl` | `string[]` | No | Principals to answer as, for example emails or `user_email:`, `group:` or `domain:` principals. Omit it for no access scoping. |
+| `additional_graph_context` | `string` | No | Short factual hint that guides retrieval, for example `the user is on the billing page`. It is not a filter. |
+
+Only `query` and `database` are required; the other 23 fields of the request narrow or reshape the search, and `max_results` caps the chunks returned. This is a POST read HydraDB treats as idempotent, so the plugin replays it after HTTP 500, 502, 503 or a network failure.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object \| string` | Yes | — |
+| `requestId` | `string \| null` | No | Echoed from meta; pass it to feedback.create. |
+| `latencyMs` | `number \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```ts
+{
+  chunks: {
+    chunk_uuid?: string | null,
+    chunk_content?: string | null,
+    relevancy_score?: number | null,
+    source_title?: string | null,
+    source_type?: string | null,
+    collection?: string | null,
+    id?: string | null,
+    metadata?: Record<string, any> | null,
+    additional_metadata?: Record<string, any> | null,
+    chunk_metadata?: any | null,
+    extra_context_ids?: string[] | null,
+    layout?: string | null,
+    source_upload_time?: string | null,
+    source_last_updated_time?: string | null
+  }[],
+  llm_prompt?: string | null,
+  graph?: {
+    paths?: {
+      chunk_ids?: string[] | null,
+      combined_context?: string | null,
+      relevancy_score?: number | null,
+      triplets?: {
+        source?: {
+          entity_id?: string | null,
+          name?: string | null,
+          type?: string | null,
+          identifier?: string | null,
+          namespace?: string | null,
+          provider?: string | null
+        } | null,
+        relation?: {
+          canonical_predicate?: string | null,
+          raw_predicate?: string | null,
+          context?: string | null,
+          source_entity_id?: string | null,
+          target_entity_id?: string | null,
+          chunk_id?: string | null,
+          relationship_id?: string | null,
+          temporal_details?: string | null,
+          timestamp?: string | number | null
+        } | null,
+        target?: {
+          entity_id?: string | null,
+          name?: string | null,
+          type?: string | null,
+          identifier?: string | null,
+          namespace?: string | null,
+          provider?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null,
+  tabular_data?: {
+    status?: string | null,
+    answer_type?: string | null,
+    reason?: string | null,
+    sql?: string | null,
+    truncated?: boolean | null,
+    columns?: {
+      name?: string | null,
+      type?: string | null,
+      kind?: string | null
+    }[] | null,
+    records?: Record<string, string | number | boolean | null>[] | null,
+    error?: any | null,
+    citations?: any | null,
+    sources?: any | null
+  } | null
+} | string
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```ts
+(string | {
+  code: string,
+  message?: string,
+  collections?: string[]
+})[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Webhooks
+
+### delete
+
+`webhooks.delete`
+
+Delete the registered webhook and stop its event deliveries
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hydradb.api.webhooks.delete({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean` | Yes | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### disableSigningSecret
+
+`webhooks.disableSigningSecret`
+
+Remove the signing secret and disable webhook payload signing
+
+**Risk:** `write`
+
+```ts
+await corsair.hydradb.api.webhooks.disableSigningSecret({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registered` | `boolean` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `event_types` | `string[] \| null` | No | — |
+| `signing_secret` | `string \| null` | No | — |
+| `signing_secret_configured` | `boolean \| null` | No | — |
+
+
+
+---
+
+### get
+
+`webhooks.get`
+
+Return the registered webhook, its event types and whether a signing secret is configured
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.webhooks.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registered` | `boolean` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `event_types` | `string[] \| null` | No | — |
+| `signing_secret_configured` | `boolean \| null` | No | — |
+
+
+
+---
+
+### getDelivery
+
+`webhooks.getDelivery`
+
+Return one webhook delivery attempt with its status, attempt count and error details
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.webhooks.getDelivery({ delivery_id: 'whd_01h8x2m4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivery_id` | `string` | Yes | Delivery ID, from webhooks.listDeliveries. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivery_id` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+| `event_at` | `string \| null` | No | — |
+| `indexing_status` | `string \| null` | No | Indexing outcome: `completed` or `success` for success, `errored` for failure. Separate from the delivery status. |
+| `attempts` | `number \| null` | No | — |
+| `doc_id` | `string \| null` | No | — |
+| `database` | `string \| null` | No | — |
+| `collection` | `string \| null` | No | — |
+| `webhook_url` | `string \| null` | No | — |
+| `error_code` | `string \| null` | No | — |
+| `error_message` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+### listDeliveries
+
+`webhooks.listDeliveries`
+
+List recent webhook delivery attempts with their status and error details, paged by cursor and filterable by delivery status
+
+**Risk:** `read`
+
+```ts
+await corsair.hydradb.api.webhooks.listDeliveries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum deliveries to return, from 1 to 100. Default 20. |
+| `cursor` | `string` | No | The `next_cursor` from the previous page, passed back unchanged. |
+| `status` | `pending \| sweeping \| delivered \| failed \| permanently_failed` | No | Only return deliveries in this state. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveries` | `object[]` | Yes | — |
+| `count` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | Cursor for the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="deliveries full type">
+
+```ts
+{
+  delivery_id: string,
+  status?: string | null,
+  event_type?: string | null,
+  event_at?: string | null,
+  indexing_status?: string | null,
+  attempts?: number | null,
+  doc_id?: string | null,
+  database?: string | null,
+  collection?: string | null,
+  webhook_url?: string | null,
+  error_code?: string | null,
+  error_message?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### register
+
+`webhooks.register`
+
+Register the organization webhook URL, its event types and an optional signing secret; one webhook per organization, and a generated secret is returned once
+
+**Risk:** `write`
+
+```ts
+await corsair.hydradb.api.webhooks.register({
+	url: 'https://example.com/hooks/hydradb',
+	event_types: ['indexing.status_changed'],
+	generate_signing_secret: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | Endpoint URL to deliver webhook events to. |
+| `event_types` | `string[]` | No | Event types to subscribe to, for example `indexing.status_changed`. |
+| `signing_secret` | `string` | No | Omit it to keep any existing secret. |
+| `generate_signing_secret` | `boolean` | No | Generate a signing secret in this request. It is returned once and cannot be retrieved later. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registered` | `boolean` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `event_types` | `string[] \| null` | No | — |
+| `signing_secret` | `string \| null` | No | — |
+| `signing_secret_configured` | `boolean \| null` | No | — |
+
+
+
+---
+
+### retryDelivery
+
+`webhooks.retryDelivery`
+
+Re-queue a failed or permanently failed webhook delivery
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hydradb.api.webhooks.retryDelivery({ delivery_id: 'whd_01h8x2m4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivery_id` | `string` | Yes | Delivery ID, from webhooks.listDeliveries. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivery_id` | `string` | Yes | — |
+| `queued` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### setSigningSecret
+
+`webhooks.setSigningSecret`
+
+Set the webhook signing secret, or omit the secret to have one generated; the secret comes back once and is never logged
+
+**Risk:** `write`
+
+```ts
+await corsair.hydradb.api.webhooks.setSigningSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signing_secret` | `string` | No | Omit it to have HydraDB generate one; send at least 16 characters to set your own. Null is not accepted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signing_secret` | `string` | Yes | — |
+| `generated` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### test
+
+`webhooks.test`
+
+Send a test webhook delivery to the registered URL and report whether it was accepted
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hydradb.api.webhooks.test({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivered` | `boolean` | Yes | — |
+| `status_code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
