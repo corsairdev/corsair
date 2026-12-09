@@ -349,9 +349,7 @@ describe('errors', () => {
 		const clean = withoutRequestData(error, KEY, AGILECRM_API_BASE, [
 			'bob@northwindlabs.co',
 		]);
-		expect(clean.message).toBe(
-			'AgileCRM 400: key [REDACTED] unknown; [REDACTED]',
-		);
+		expect(clean.message).toBe('AgileCRM 400: key [email] unknown; [REDACTED]');
 	});
 
 	it('scrubs each value of a URL-encoded body', () => {
@@ -372,9 +370,7 @@ describe('errors', () => {
 			'x',
 		);
 		const clean = withoutRequestData(error, KEY, AGILECRM_API_BASE);
-		expect(clean.message).toBe(
-			'AgileCRM 400: [REDACTED] has no tag [REDACTED]',
-		);
+		expect(clean.message).toBe('AgileCRM 400: [email] has no tag [REDACTED]');
 	});
 
 	it('finds the keys a caller chose inside map fields', () => {
