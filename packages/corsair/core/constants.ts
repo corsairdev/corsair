@@ -191,6 +191,7 @@ export const BaseProviders = [
 	'claidai',
 	'classmarker',
 	'clay',
+	'clearout',
 	'cleverreach',
 	'clickhouse',
 	'clickmeeting',
@@ -1288,6 +1289,7 @@ export const ProviderDisplayNames = {
 	claidai: 'Claid.ai',
 	classmarker: 'ClassMarker',
 	clay: 'Clay',
+	clearout: 'Clearout',
 	cleverreach: 'CleverReach',
 	clickhouse: 'Clickhouse',
 	clickmeeting: 'ClickMeeting',
@@ -2392,6 +2394,7 @@ export type AllProviders =
 	| 'claidai'
 	| 'classmarker'
 	| 'clay'
+	| 'clearout'
 	| 'cleverreach'
 	| 'clickhouse'
 	| 'clickmeeting'

@@ -1,0 +1,110 @@
+import type { CorsairEndpoint } from 'corsair/core';
+import { logEventFromContext } from 'corsair/core';
+import { clearoutOrigin, sendClearout, tryGetStoredKey } from '../client';
+import type { ClearoutContext } from '../index';
+import {
+	clearoutInputFields,
+	clearoutOperationFor,
+	getClearoutInputSchema,
+	getClearoutOutputSchema,
+	maskedIssuePath,
+} from './openapi-schema';
+import type {
+	ClearoutOperationId,
+	ClearoutOperationInputs,
+	ClearoutOperationOutputs,
+} from './operation-types';
+
+function csvUpload(
+	values: Record<string, unknown>,
+	type: 'finder' | 'verifier',
+): FormData {
+	const { csv, ...options } = values;
+	if (typeof csv !== 'string' || csv.includes('\0'))
+		throw new Error('Provide UTF-8 CSV text');
+	const rows = csv.trimEnd().split(/\r\n|\r|\n/);
+	if (rows.length < 2 || rows.length > 101) {
+		throw new Error('Clearout CSV must have a header and 1 to 100 data rows');
+	}
+	const form = new FormData();
+	form.append(
+		'file',
+		new Blob([csv], { type: 'text/csv' }),
+		`clearout-${type}.csv`,
+	);
+	for (const [name, value] of Object.entries(options)) {
+		if (value !== undefined) form.append(name, String(value));
+	}
+	return form;
+}
+
+export function createClearoutOperation<Id extends ClearoutOperationId>(
+	id: Id,
+): CorsairEndpoint<
+	ClearoutContext,
+	ClearoutOperationInputs[Id],
+	ClearoutOperationOutputs[Id]
+> {
+	return async (ctx, input) => {
+		const operation = clearoutOperationFor(id);
+		const checked = getClearoutInputSchema(id).safeParse(input ?? {});
+		if (!checked.success) {
+			throw new Error(
+				`Invalid input for Clearout ${id}: ${checked.error.issues
+					.map(
+						(issue) =>
+							maskedIssuePath(id, issue.path, 'input') || 'request input',
+					)
+					.join(', ')}`,
+			);
+		}
+		const values = checked.data;
+		const query = new URLSearchParams();
+		const json: Record<string, unknown> = {};
+		for (const field of clearoutInputFields(id)) {
+			const value = values[field.name];
+			if (value === undefined) continue;
+			if (field.in === 'query' && value !== null)
+				query.append(field.wire, String(value));
+			if (field.in === 'body') json[field.wire] = value;
+		}
+		const body =
+			operation.request === 'multipart'
+				? csvUpload(json, id.startsWith('finderLists.') ? 'finder' : 'verifier')
+				: operation.request === 'json'
+					? json
+					: undefined;
+		const storedBase = await tryGetStoredKey(() => ctx.keys?.get_api_base());
+		const origin = clearoutOrigin(
+			storedBase ??
+				((ctx.tenantId ?? 'default') === 'default'
+					? ctx.options.baseUrl
+					: undefined),
+		);
+		const output = await sendClearout(ctx.key, origin, {
+			method: operation.method,
+			path: operation.path,
+			query,
+			body,
+			input: values,
+		});
+		const parsed = getClearoutOutputSchema(id).safeParse(output);
+		if (!parsed.success) {
+			throw new Error(
+				`Invalid response for Clearout ${id}: ${parsed.error.issues
+					.map(
+						(issue) =>
+							maskedIssuePath(id, issue.path, 'output') || 'response body',
+					)
+					.join(', ')}`,
+			);
+		}
+		await logEventFromContext(
+			ctx,
+			'clearout.operation',
+			{ operationId: id },
+			'completed',
+		);
+		return parsed.data as ClearoutOperationOutputs[Id];
+	};
+}
