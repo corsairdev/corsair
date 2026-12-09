@@ -270,6 +270,7 @@ export const BaseProviders = [
 	'dialmycalls',
 	'dialpad',
 	'diffbot',
+	'dify',
 	'digicert',
 	'digitalocean',
 	'discord',
@@ -1319,6 +1320,7 @@ export const ProviderDisplayNames = {
 	dialmycalls: 'DialMyCalls',
 	dialpad: 'Dialpad',
 	diffbot: 'Diffbot',
+	dify: 'Dify',
 	digicert: 'DigiCert',
 	digitalocean: 'DigitalOcean',
 	discord: 'Discord',
@@ -2375,6 +2377,7 @@ export type AllProviders =
 	| 'dialmycalls'
 	| 'dialpad'
 	| 'diffbot'
+	| 'dify'
 	| 'digicert'
 	| 'digitalocean'
 	| 'discord'
