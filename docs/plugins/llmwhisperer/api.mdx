@@ -1,0 +1,418 @@
+---
+title: "LLMWhisperer API reference"
+sidebarTitle: "API"
+description: "API reference for the LLMWhisperer plugin in Corsair: every `llmwhisperer.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Highlights
+
+### get
+
+`highlights.get`
+
+Read line highlight boxes
+
+**Risk:** `read`
+
+```ts
+await corsair.llmwhisperer.api.highlights.get({ whisper_hash: 'abc12345hash', lines: '1-2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whisper_hash` | `string` | Yes | — |
+| `lines` | `string` | Yes | — |
+
+Reads line numbers and box sizes. The lines value is a range such as 1-2.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lines` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```ts
+{
+  line: string,
+  page?: number,
+  height?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Usage
+
+### get
+
+`usage.get`
+
+Read account page usage
+
+**Risk:** `read`
+
+```ts
+await corsair.llmwhisperer.api.usage.get({});
+```
+
+**Input:** _empty object_
+
+Reads the account plan and page counts. No document is sent.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_plan` | `string` | No | — |
+| `monthly_quota` | `number` | No | — |
+| `daily_quota` | `number` | No | — |
+| `current_page_count` | `number` | No | — |
+| `today_page_count` | `number` | No | — |
+| `overage_page_count` | `number` | No | — |
+
+
+
+---
+
+### stats
+
+`usage.stats`
+
+Read page usage for one tag
+
+**Risk:** `read`
+
+```ts
+await corsair.llmwhisperer.api.usage.stats({ tag: 'invoices' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | Yes | — |
+| `from_date` | `string` | No | — |
+| `to_date` | `string` | No | — |
+
+Reads page counts for one tag. Dates are YYYY-MM-DD.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `usage` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```ts
+{
+  pages_processed?: number,
+  service_type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Webhooks
+
+### delete
+
+`webhooks.delete`
+
+Delete a conversion webhook
+
+**Risk:** `destructive`
+
+```ts
+await corsair.llmwhisperer.api.webhooks.delete({ webhook_name: 'invoice-ready' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_name` | `string` | Yes | — |
+
+Deletes a webhook.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### get
+
+`webhooks.get`
+
+Read a webhook URL
+
+**Risk:** `read`
+
+```ts
+await corsair.llmwhisperer.api.webhooks.get({ webhook_name: 'invoice-ready' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_name` | `string` | Yes | — |
+
+Reads a webhook name and URL. The auth token is not returned.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_name` | `string` | No | — |
+| `url` | `string` | No | — |
+
+
+
+---
+
+### register
+
+`webhooks.register`
+
+Register a conversion webhook
+
+**Risk:** `write`
+
+```ts
+await corsair.llmwhisperer.api.webhooks.register({ webhook_name: 'invoice-ready', url: 'https://example.com/hooks/llmwhisperer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_name` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `auth_token` | `string` | No | — |
+
+Registers a webhook. LLMWhisperer posts a test payload and requires HTTP 200.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### update
+
+`webhooks.update`
+
+Update a conversion webhook
+
+**Risk:** `write`
+
+```ts
+await corsair.llmwhisperer.api.webhooks.update({ webhook_name: 'invoice-ready', url: 'https://example.com/hooks/llmwhisperer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_name` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `auth_token` | `string` | No | — |
+
+Replaces a webhook URL.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## Whisper
+
+### detail
+
+`whisper.detail`
+
+Read extraction page counts
+
+**Risk:** `read`
+
+```ts
+await corsair.llmwhisperer.api.whisper.detail({ whisper_hash: 'abc12345hash' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whisper_hash` | `string` | Yes | — |
+
+Reads page counts and mode for one whisper hash.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whisper_hash` | `string` | No | — |
+| `mode` | `string` | No | — |
+| `tag` | `string` | No | — |
+| `processed_pages` | `number` | No | — |
+| `requested_pages` | `number` | No | — |
+| `total_pages` | `number` | No | — |
+| `processing_time_in_seconds` | `number` | No | — |
+
+
+
+---
+
+### start
+
+`whisper.start`
+
+Start text extraction for a document URL
+
+**Risk:** `write`
+
+```ts
+await corsair.llmwhisperer.api.whisper.start({ url: 'https://example.com/invoice.pdf', mode: 'form' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `mode` | `string` | No | — |
+| `output_mode` | `string` | No | — |
+| `tag` | `string` | No | — |
+| `webhook_name` | `string` | No | — |
+
+Starts extraction for an https document URL. Returns the whisper hash, not the file.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whisper_hash` | `string` | No | — |
+| `status` | `string` | No | — |
+
+
+
+---
+
+### status
+
+`whisper.status`
+
+Read extraction status
+
+**Risk:** `read`
+
+```ts
+await corsair.llmwhisperer.api.whisper.status({ whisper_hash: 'abc12345hash' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whisper_hash` | `string` | Yes | — |
+
+Reads whether a conversion is processing, processed, or retrieved.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+| `message` | `string` | No | — |
+
+
+
+---
+
+### text
+
+`whisper.text`
+
+Read extracted text once
+
+**Risk:** `read`
+
+```ts
+await corsair.llmwhisperer.api.whisper.text({ whisper_hash: 'abc12345hash' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whisper_hash` | `string` | Yes | — |
+
+Reads the extracted text. Cloud text can be retrieved only once.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | — |
+
+
+
+---
+

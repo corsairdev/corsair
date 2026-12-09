@@ -578,6 +578,7 @@ export const BaseProviders = [
 	'listennotes',
 	'litescrape',
 	'livesession',
+	'llmwhisperer',
 	'lob',
 	'lodgify',
 	'logbrew',
@@ -1675,6 +1676,7 @@ export const ProviderDisplayNames = {
 	listennotes: 'Listen Notes',
 	litescrape: 'LiteScrape',
 	livesession: 'LiveSession',
+	llmwhisperer: 'LLMWhisperer',
 	lob: 'Lob',
 	lodgify: 'Lodgify',
 	logbrew: 'LogBrew',
@@ -2779,6 +2781,7 @@ export type AllProviders =
 	| 'listennotes'
 	| 'litescrape'
 	| 'livesession'
+	| 'llmwhisperer'
 	| 'lob'
 	| 'lodgify'
 	| 'logbrew'
