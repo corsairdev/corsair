@@ -137,7 +137,7 @@ export type ExternalEtsyPlugin<T extends EtsyPluginOptions> = BaseEtsyPlugin<T>;
 /**
  * The auth type a `key` option picks: `api_key` for a non-empty key, the
  * default for an empty one, and either for a key typed only as `string` or
- * one that may be left out.
+ * one that may be left out (unless it can only be empty).
  */
 type EtsyKeyAuthType<T> = T extends { key: infer Key }
 	? Key extends ''
@@ -148,7 +148,9 @@ type EtsyKeyAuthType<T> = T extends { key: infer Key }
 				? 'api_key'
 				: typeof defaultAuthType
 	: 'key' extends keyof T
-		? 'api_key' | typeof defaultAuthType
+		? [NonNullable<T[Extract<'key', keyof T>]>] extends ['']
+			? typeof defaultAuthType
+			: 'api_key' | typeof defaultAuthType
 		: typeof defaultAuthType;
 
 /**

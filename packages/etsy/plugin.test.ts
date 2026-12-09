@@ -150,6 +150,11 @@ describe('etsy auth type', () => {
 	it('types an empty key, an optional authType and an unset one as the factory picks them', () => {
 		const empty: 'oauth_2' | undefined = etsy({ key: '' }).options?.authType;
 		expect(empty).toBe('oauth_2');
+		// A key that may be left out but can only be empty picks nothing else.
+		const maybeEmpty: { key?: '' } = {};
+		const optionalEmpty: 'oauth_2' | undefined =
+			etsy(maybeEmpty).options?.authType;
+		expect(optionalEmpty).toBe('oauth_2');
 		const unset: 'oauth_2' | undefined = etsy({
 			authType: undefined,
 		}).options?.authType;
