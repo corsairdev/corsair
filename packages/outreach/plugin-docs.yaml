@@ -4,16 +4,16 @@
 displayName: Outreach
 domain: outreach.io
 category: crm
-description: "Work with Outreach prospects, accounts, sequences, sequence states, mailings, tasks, calls, opportunities, templates and webhooks through the REST API v2 (254 operations)."
+description: "Work with Outreach prospects, accounts, sequences, sequence states, mailings, tasks, calls, opportunities, templates and webhooks through the REST API v2 (260 operations)."
 recommendedAuth: oauth_2
 overviewNote: |
   Outreach's API takes OAuth 2.0 tokens only. Create an Outreach app on the Outreach Developer Portal, turn on API access, add your redirect URI and pick the API scopes (each is `<resource>.read`, `.write`, `.delete` or `.all`); the plugin asks for the `.all` scope of every resource it covers. Access tokens last 2 hours and refresh tokens 14 days; the plugin refreshes the token through core and keeps the newest refresh token, as Outreach asks. Development credentials work for up to 10 people in the app owner's org without review; production credentials need Outreach's app review.
 
   Outreach implements JSON:API 1.0. Pass `attributes` and `relationships` to create and update operations; the plugin wraps them in the `{data: {type, id, attributes, relationships}}` envelope and sends `Content-Type: application/vnd.api+json`. Collections take `filter`, `sort`, `include`, `fields`, `pageSize` (up to 1000), `pageAfter` and `count`: read the next page by passing the `page[after]` value of `links.next` as `pageAfter`. A filter value that is a list or a `{gte, lte}` object switches the request to Outreach's new filter syntax.
 
-  Bulk actions (`batches.*`) run on the records `actionParams.filter` matches, or on ALL records without a filter; each needs approval. Outreach limits each user to 10,000 requests per hour; a 429 is retried only when its reset is within a minute.
+  Updates change only the attributes and relationships sent; deletes cannot be undone. Bulk actions (`batches.*`) run on the records `actionParams.filter` matches, or on ALL records without a filter, and each needs approval: each returns a batch (read it with `batches.get`) that waits in `confirming` until `batches.confirm`, unless `actionParams.skipConfirmation` is true. Outreach limits each user to 10,000 requests per hour; a 429 is retried only when its reset is within a minute.
 
-  Webhooks: Outreach signs a delivery with `Outreach-Webhook-Signature` (hex HMAC-SHA256 of the body) when the webhook has a `secret`. Store a webhook secret for the tenant (`webhook_signature`); `webhooks.create` and `webhooks.update` fill it in, so the secret never passes through the agent. Outreach's payload names no org or webhook, so give each tenant's webhook URL its own `?tenantId=<tenant>`. Outreach's OpenAPI file covers custom objects only through bulk modify, bulk delete and bulk upsert, so reading or creating single custom object records is not covered.
+  Webhooks: Outreach signs a delivery with `Outreach-Webhook-Signature` (hex HMAC-SHA256 of the body) when the webhook has a `secret`. Store a webhook secret for the tenant (`webhook_signature`); `webhooks.create` and `webhooks.update` fill it in, so the secret never passes through the agent. Outreach's payload names no org or webhook, so give each tenant's webhook URL its own `?tenantId=<tenant>`. Custom object records (`customObjects.*`) take the object's internal name as `objectName`; `schema.get` lists every custom object with its fields. `users.create` emails the new user an invitation unless `meta.sendInvite` is false.
 examples:
   read:
     path: prospects.list
@@ -35,7 +35,7 @@ apiExamples:
   accountNotes.update:
     args: {"id": 1, "attributes": {"pinned": true}}
   accounts.create:
-    args: {"attributes": {"name": "Northwind Traders", "domain": "northwind.example", "industry": "Wholesale", "tags": ["enterprise"]}}
+    args: {"attributes": {"name": "Acme"}}
   accounts.delete:
     args: {"id": 1}
   accounts.get:
@@ -81,7 +81,7 @@ apiExamples:
   batches.finishProspectSequences:
     args: {"actionParams": {"filter": {"id": [1, 2, 3]}}}
   batches.get:
-    args: {"id": 1}
+    args: {"id": 1156}
   batches.list:
     args: {"pageSize": 25}
   batches.modifyAccounts:
@@ -125,7 +125,7 @@ apiExamples:
   callPurposes.update:
     args: {"id": 1, "attributes": {"name": "Qualification"}}
   calls.create:
-    args: {"attributes": {"direction": "outbound", "outcome": "Answered", "from": "+14155550100", "to": "+14155550123", "note": "Booked a demo for Tuesday."}, "relationships": {"prospect": {"data": {"type": "prospect", "id": 1}}}}
+    args: {"attributes": {"direction": "outbound", "note": "Meeting Booked!", "outcome": "completed"}, "relationships": {"prospect": {"data": {"type": "prospect", "id": 1}}, "task": {"data": {"type": "task", "id": 1}, "meta": {"complete": true}}, "user": {"data": {"type": "user", "id": 1}}}}
   calls.delete:
     args: {"id": 1}
   calls.get:
@@ -137,7 +137,7 @@ apiExamples:
   complianceRequests.get:
     args: {"id": 1}
   complianceRequests.list:
-    args: {"pageSize": 25}
+    args: {"filter": {"batchComplianceRequest": "f98711fe-8a03-48b9-91d3-0f7994e999cc"}}
   contentCategories.create:
     args: {"attributes": {"name": "Onboarding", "allowTemplates": true, "allowSnippets": true}}
   contentCategories.delete:
@@ -162,6 +162,16 @@ apiExamples:
     args: {"id": 1}
   contentCategoryOwnerships.list:
     args: {"pageSize": 25}
+  customObjects.create:
+    args: {"objectName": "vehicles", "attributes": {"vehicle_name": "Ford T", "speed": "45mph"}, "relationships": {"main_driver": {"data": {"type": "prospect", "id": 4321}}}}
+  customObjects.delete:
+    args: {"objectName": "vehicles", "id": 123456}
+  customObjects.get:
+    args: {"objectName": "vehicles", "id": 123456, "include": "main_driver"}
+  customObjects.list:
+    args: {"objectName": "vehicles", "filter": {"main_driver": {"id": 123}}, "sort": "-vehicle_name"}
+  customObjects.update:
+    args: {"objectName": "vehicles", "id": 123456, "attributes": {"speed": "117mph"}}
   duties.list:
     args: {"pageSize": 25}
   emailAddresses.create:
@@ -177,7 +187,7 @@ apiExamples:
   events.get:
     args: {"id": 1}
   events.list:
-    args: {"pageSize": 25}
+    args: {"sort": "-updatedAt"}
   favorites.create:
     args: {"relationships": {"user": {"data": {"type": "user", "id": 5}}}}
   favorites.delete:
@@ -191,15 +201,15 @@ apiExamples:
   imports.generateUploadLink:
     args: {}
   imports.get:
-    args: {"id": 1}
+    args: {"id": 639}
   imports.importAccounts:
-    args: {"attributes": {"fileName": "accounts.csv", "storageKey": "imports/2026/12/accounts-4f1c.csv", "recordCount": 120, "dupeMethod": "skip", "mappings": {"Company": "name", "Website": "domain"}}}
+    args: {"attributes": {"storageKey": "adfaaf30-4514-49ff-ac0f-0c5bafb918b2", "recordCount": "123", "dupeMethod": "skip", "mappings": {"companyName": "name"}}}
   imports.importProspects:
     args: {"attributes": {"fileName": "prospects.csv", "storageKey": "imports/2026/12/prospects-9a2e.csv", "recordCount": 250, "dupeMethod": "skip", "mappings": {"First name": "firstName", "Email": "emails"}}}
   imports.upsertCustomObjects:
     args: {"attributes": {"fileName": "projects.json", "dupeMethod": "overwrite", "records": [{"type": "project", "attributes": {"name": "Rollout"}}]}}
   imports.validateUpload:
-    args: {"actionParams": {"storageKey": "imports/2026/12/prospects-9a2e.csv", "hash": "5d41402abc4b2a76b9719d911017c592"}}
+    args: {"actionParams": {"storageKey": "adfaaf30-4514-49ff-ac0f-0c5bafb918b2", "hash": "cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"}}
   kaiaRecordings.get:
     args: {"id": 1}
   kaiaRecordings.list:
@@ -319,7 +329,7 @@ apiExamples:
   prospectNotes.update:
     args: {"id": 1, "attributes": {"pinned": true}}
   prospects.create:
-    args: {"attributes": {"firstName": "John"}, "relationships": {"account": {"data": {"type": "account", "id": 1}}}}
+    args: {"attributes": {"emails": ["sally.smith@acme.example"], "firstName": "Sally", "title": "CEO"}, "relationships": {"account": {"data": {"type": "account", "id": 1}}}}
   prospects.delete:
     args: {"id": 1}
   prospects.get:
@@ -359,7 +369,7 @@ apiExamples:
   roles.update:
     args: {"id": 1, "attributes": {"name": "Senior Account Executive"}}
   rulesets.create:
-    args: {"attributes": {"name": "Outbound default", "permitDuplicateProspects": "disallow"}}
+    args: {"attributes": {"autoResumeOotoProspects": true, "name": "Custom Ruleset"}}
   rulesets.delete:
     args: {"id": 1}
   rulesets.get:
@@ -368,8 +378,10 @@ apiExamples:
     args: {"pageSize": 25}
   rulesets.update:
     args: {"id": 1, "attributes": {"permitDuplicateProspects": "only_if_inactive"}}
+  schema.get:
+    args: {}
   sequenceStates.create:
-    args: {"relationships": {"prospect": {"data": {"type": "prospect", "id": 1}}, "sequence": {"data": {"type": "sequence", "id": 7}}, "mailbox": {"data": {"type": "mailbox", "id": 3}}}}
+    args: {"relationships": {"prospect": {"data": {"type": "prospect", "id": 1}}, "sequence": {"data": {"type": "sequence", "id": 1}}, "mailbox": {"data": {"type": "mailbox", "id": 1}}}}
   sequenceStates.delete:
     args: {"id": 1}
   sequenceStates.finish:
@@ -383,7 +395,7 @@ apiExamples:
   sequenceStates.resume:
     args: {"id": 1}
   sequenceSteps.create:
-    args: {"attributes": {"stepType": "auto_email", "order": 1, "interval": 86400}, "relationships": {"sequence": {"data": {"type": "sequence", "id": 7}}}}
+    args: {"attributes": {"interval": 120, "stepType": "call"}, "relationships": {"sequence": {"data": {"type": "sequence", "id": 1}}}}
   sequenceSteps.get:
     args: {"id": 1}
   sequenceSteps.list:
@@ -393,7 +405,7 @@ apiExamples:
   sequenceTemplates.activate:
     args: {"id": 1}
   sequenceTemplates.create:
-    args: {"attributes": {"isReply": false}, "relationships": {"sequenceStep": {"data": {"type": "sequenceStep", "id": 1}}, "template": {"data": {"type": "template", "id": 12}}}}
+    args: {"relationships": {"sequenceStep": {"data": {"type": "sequenceStep", "id": 1}}, "template": {"data": {"type": "template", "id": 1}}}}
   sequenceTemplates.deactivate:
     args: {"id": 1}
   sequenceTemplates.delete:
@@ -407,7 +419,7 @@ apiExamples:
   sequences.activate:
     args: {"id": 1}
   sequences.create:
-    args: {"attributes": {"name": "Q1 outbound", "sequenceType": "interval", "shareType": "shared", "description": "Cold outreach to new accounts."}}
+    args: {"attributes": {"description": "Primary Sales Sequence", "name": "Primary", "sequenceType": "interval"}}
   sequences.deactivate:
     args: {"id": 1}
   sequences.delete:
@@ -421,9 +433,9 @@ apiExamples:
   sequences.unlock:
     args: {"id": 1}
   sequences.update:
-    args: {"id": 7, "attributes": {"throttleMaxAddsPerDay": 50}}
+    args: {"id": 1, "relationships": {"ruleset": {"data": {"type": "ruleset", "id": 1}}}}
   snippets.create:
-    args: {"attributes": {"name": "Pricing link", "shareType": "shared", "bodyHtml": "<p>Our pricing is on the plans page.</p>"}}
+    args: {"attributes": {"bodyHtml": "<p>Would you please include in your response ...</p>", "name": "Request for Information"}}
   snippets.delete:
     args: {"id": 1}
   snippets.get:
@@ -477,11 +489,11 @@ apiExamples:
   tasks.get:
     args: {"id": 1}
   tasks.list:
-    args: {"pageSize": 25}
+    args: {"filter": {"state": "incomplete", "owner": {"id": 1}}, "include": "prospect"}
   tasks.logMeetInPerson:
     args: {"id": 1, "actionParams": {"completionNote": "Met at their office.", "taskDispositionId": "2"}}
   tasks.markComplete:
-    args: {"id": 1, "actionParams": {"completionNote": "Left a voicemail."}}
+    args: {"id": 1, "actionParams": {"completionNote": "I completed this"}}
   tasks.reassignOwner:
     args: {"id": 1, "actionParams": {"ownerId": 5}}
   tasks.reschedule:
@@ -505,7 +517,7 @@ apiExamples:
   teams.update:
     args: {"id": 1, "attributes": {"name": "EMEA Enterprise"}}
   templates.create:
-    args: {"attributes": {"name": "Demo follow-up", "subject": "Next steps after the demo", "bodyHtml": "<p>Hi {{first_name}}, thanks for joining the demo.</p>", "shareType": "shared"}}
+    args: {"attributes": {"bodyHtml": "<h1>Greetings!</h1>", "subject": "Hello prospect"}}
   templates.delete:
     args: {"id": 1}
   templates.get:
@@ -515,7 +527,7 @@ apiExamples:
   templates.update:
     args: {"id": 12, "attributes": {"subject": "Next steps from our demo"}}
   users.create:
-    args: {"attributes": {"email": "new.rep@northwind.example", "firstName": "Priya", "lastName": "Shah"}}
+    args: {"attributes": {"email": "new.rep@northwind.example", "firstName": "Priya", "lastName": "Shah"}, "meta": {"sendInvite": false}}
   users.get:
     args: {"id": 1}
   users.list:

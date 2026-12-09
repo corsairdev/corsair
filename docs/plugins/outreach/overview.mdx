@@ -1,7 +1,7 @@
 ---
 title: "Outreach plugin"
 sidebarTitle: "Overview"
-description: "Work with Outreach prospects, accounts, sequences, sequence states, mailings, tasks, calls, opportunities, templates and webhooks through the REST API v2 (254 operations)."
+description: "Work with Outreach prospects, accounts, sequences, sequence states, mailings, tasks, calls, opportunities, templates and webhooks through the REST API v2 (260 operations)."
 ---
 
 Use **Outreach** through Corsair: one client, typed API calls, and incoming webhooks.
@@ -10,13 +10,13 @@ Outreach's API takes OAuth 2.0 tokens only. Create an Outreach app on the Outrea
 
 Outreach implements JSON:API 1.0. Pass `attributes` and `relationships` to create and update operations; the plugin wraps them in the `{data: {type, id, attributes, relationships}}` envelope and sends `Content-Type: application/vnd.api+json`. Collections take `filter`, `sort`, `include`, `fields`, `pageSize` (up to 1000), `pageAfter` and `count`: read the next page by passing the `page[after]` value of `links.next` as `pageAfter`. A filter value that is a list or a `{gte, lte}` object switches the request to Outreach's new filter syntax.
 
-Bulk actions (`batches.*`) run on the records `actionParams.filter` matches, or on ALL records without a filter; each needs approval. Outreach limits each user to 10,000 requests per hour; a 429 is retried only when its reset is within a minute.
+Updates change only the attributes and relationships sent; deletes cannot be undone. Bulk actions (`batches.*`) run on the records `actionParams.filter` matches, or on ALL records without a filter, and each needs approval: each returns a batch (read it with `batches.get`) that waits in `confirming` until `batches.confirm`, unless `actionParams.skipConfirmation` is true. Outreach limits each user to 10,000 requests per hour; a 429 is retried only when its reset is within a minute.
 
-Webhooks: Outreach signs a delivery with `Outreach-Webhook-Signature` (hex HMAC-SHA256 of the body) when the webhook has a `secret`. Store a webhook secret for the tenant (`webhook_signature`); `webhooks.create` and `webhooks.update` fill it in, so the secret never passes through the agent. Outreach's payload names no org or webhook, so give each tenant's webhook URL its own `?tenantId=<tenant>`. Outreach's OpenAPI file covers custom objects only through bulk modify, bulk delete and bulk upsert, so reading or creating single custom object records is not covered.
+Webhooks: Outreach signs a delivery with `Outreach-Webhook-Signature` (hex HMAC-SHA256 of the body) when the webhook has a `secret`. Store a webhook secret for the tenant (`webhook_signature`); `webhooks.create` and `webhooks.update` fill it in, so the secret never passes through the agent. Outreach's payload names no org or webhook, so give each tenant's webhook URL its own `?tenantId=<tenant>`. Custom object records (`customObjects.*`) take the object's internal name as `objectName`; `schema.get` lists every custom object with its fields. `users.create` emails the new user an invitation unless `meta.sendInvite` is false.
 
 **What you get:**
 
-- 254 typed API operations
+- 260 typed API operations
 - 42 incoming webhook event types
 
 ## Setup

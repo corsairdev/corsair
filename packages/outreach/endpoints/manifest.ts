@@ -4,7 +4,7 @@ import outreachManifestJson from '../outreach-manifest.json';
 /**
  * outreach-manifest.json is Outreach's published OpenAPI spec (https://api.outreach.io/api/v2/schema/openapi.json)
  * cut down to what this plugin uses: one entry per operation with a flat
- * input schema (path, query, header and body fields in one object, each
+ * input schema (path, query and body fields in one object, each
  * property marked with `x-corsair-in`), the request and response kind and the
  * response schema, plus the component schemas they reference in
  * `definitions`. Each operation's `id` is its Corsair name.
@@ -30,15 +30,6 @@ const OperationSchema = z
 		response: z.enum(['json', 'empty']),
 		/** A JSON route that may also answer with no body. */
 		emptyOk: z.literal(true).optional(),
-		/**
-		 * A JSON list route that sends its next-page token only in a response
-		 * header: the output is `{ <items>: [...], nextCursor }`, and the
-		 * token goes back in the `input` field.
-		 */
-		headerCursor: z
-			.object({ header: z.string(), items: z.string(), input: z.string() })
-			.strict()
-			.optional(),
 		input: OpenApiSchemaDocument,
 		output: OpenApiSchemaDocument.optional(),
 	})

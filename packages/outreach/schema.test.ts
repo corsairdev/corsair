@@ -8,11 +8,17 @@ import {
 import {
 	getOutreachInputSchema,
 	getOutreachOutputSchema,
+	outreachInputFields,
 } from './endpoints/openapi-schema';
 import { OUTREACH_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = outreachOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 254;
+// 254 routes in Outreach's OpenAPI file, plus the five custom object record routes and GET /schema
+// from the Custom Objects guide (developers.outreach.io/api/custom-objects).
+const OPERATION_COUNT = 260;
+
+const riskOf = (id: string) =>
+	outreachEndpointMeta[id as keyof typeof outreachEndpointMeta].riskLevel;
 
 describe('outreach-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -33,52 +39,57 @@ describe('outreach-manifest.json', () => {
 
 	it('resolves every schema reference', () => {
 		const missing = new Set<string>();
+		let refs = 0;
 		// `unknown` because the walk covers raw JSON Schema documents.
 		const visit = (value: unknown) => {
 			if (Array.isArray(value)) return value.forEach(visit);
 			if (typeof value !== 'object' || value === null) return;
 			for (const [key, inner] of Object.entries(value)) {
-				if (
-					key === '$ref' &&
-					typeof inner === 'string' &&
-					!(inner in outreachDefinitions)
-				) {
-					missing.add(inner);
+				if (key === '$ref' && typeof inner === 'string') {
+					refs++;
+					if (!(inner in outreachDefinitions)) missing.add(inner);
 				}
 				visit(inner);
 			}
 		};
 		visit(outreachManifest);
+		expect(refs).toBeGreaterThan(100);
 		expect([...missing]).toEqual([]);
 	});
 
-	it('marks every path parameter required', () => {
+	it('declares and requires every path parameter', () => {
+		const withPath = outreachOperations.filter((o) => o.path.includes('{'));
+		expect(withPath.length).toBeGreaterThan(100);
 		const loose: string[] = [];
-		for (const operation of outreachOperations) {
-			const properties = (operation.input.properties ?? {}) as Record<
-				string,
-				// `unknown` because property schemas are raw JSON Schema documents.
-				Record<string, unknown>
-			>;
+		for (const operation of withPath) {
+			const pathFields = outreachInputFields(operation.id).filter(
+				(field) => field.in === 'path',
+			);
 			const required = new Set(
 				(operation.input.required as string[] | undefined) ?? [],
 			);
-			for (const [name, schema] of Object.entries(properties)) {
-				if (schema['x-corsair-in'] === 'path' && !required.has(name)) {
-					loose.push(`${operation.id}.${name}`);
-				}
-			}
-			for (const match of operation.path.matchAll(/\{(\w+)\}/g)) {
-				const wire = match[1];
-				const declared = Object.entries(properties).some(
-					([name, schema]) =>
-						schema['x-corsair-in'] === 'path' &&
-						(schema['x-corsair-name'] ?? name) === wire,
-				);
-				if (!declared) loose.push(`${operation.id}: {${wire}} undeclared`);
+			const wires = [...operation.path.matchAll(/\{(\w+)\}/g)].map(
+				(match) => match[1],
+			);
+			expect([operation.id, pathFields.map((f) => f.wire).sort()]).toEqual([
+				operation.id,
+				[...wires].sort(),
+			]);
+			for (const field of pathFields) {
+				if (!required.has(field.name))
+					loose.push(`${operation.id}.${field.name}`);
 			}
 		}
 		expect(loose).toEqual([]);
+	});
+
+	it('places every input field in the path, the query string or the document (Y24)', () => {
+		const places = new Set(
+			outreachOperations.flatMap((o) =>
+				outreachInputFields(o.id).map((field) => field.in),
+			),
+		);
+		expect([...places].sort()).toEqual(['body', 'path', 'query']);
 	});
 });
 
@@ -96,87 +107,111 @@ describe('schemas', () => {
 		expect(failed).toEqual([]);
 	});
 
-	it('requires path parameters and refuses unknown keys on body-less routes', () => {
-		let checked = 0;
-		for (const operation of outreachOperations) {
-			if (operation.request !== 'none') continue;
-			const schema = getOutreachInputSchema(operation.id);
-			if (/\{[\w.-]+\}/.test(operation.path)) {
-				expect(schema.safeParse({}).success).toBe(false);
-			}
-			const result = schema.safeParse({ __not_a_field__: 1 });
-			expect(result.error?.issues.map((issue) => issue.code)).toContain(
-				'unrecognized_keys',
-			);
-			checked++;
-		}
-		expect(checked).toBeGreaterThan(0);
+	it('refuses an unknown top-level key on every operation, never drops it (Y18)', () => {
+		const accepted = ids.filter(
+			(id) =>
+				!getOutreachInputSchema(id)
+					.safeParse({ __not_a_field__: 1 })
+					.error?.issues.some((issue) => issue.code === 'unrecognized_keys'),
+		);
+		expect(accepted).toEqual([]);
+	});
+
+	it('refuses a call without its path parameters', () => {
+		const withPath = ids.filter((id) =>
+			outreachInputFields(id).some((field) => field.in === 'path'),
+		);
+		expect(withPath.length).toBeGreaterThan(100);
+		expect(
+			withPath.filter((id) => getOutreachInputSchema(id).safeParse({}).success),
+		).toEqual([]);
 	});
 
 	it('parses JSON responses leniently: unknown fields pass', () => {
-		const failed: string[] = [];
-		let checked = 0;
-		for (const operation of outreachOperations) {
-			if (operation.response !== 'json') continue;
-			const output = operation.output ?? {};
-			const resolved =
-				typeof output.$ref === 'string'
-					? (outreachDefinitions[output.$ref] ?? {})
-					: output;
-			if (resolved.type !== 'object' || !resolved.properties) continue;
-			checked++;
-			const parsed = getOutreachOutputSchema(operation.id).safeParse({
-				__added_later__: { nested: true },
+		const objects = outreachOperations.filter(
+			(operation) =>
+				operation.response === 'json' &&
+				!operation.emptyOk &&
+				typeof operation.output === 'object',
+		);
+		expect(objects.length).toBeGreaterThan(150);
+		const failed = objects
+			.map((operation) => operation.id)
+			.filter((id) => {
+				// A collection, a single resource, or the API schema document.
+				const parsed = [
+					{ data: [] },
+					{ data: { type: 'prospect', id: 1 } },
+					{ definitions: {} },
+				]
+					.map((body) =>
+						getOutreachOutputSchema(id).safeParse({
+							...body,
+							__added_later__: { nested: true },
+						}),
+					)
+					.find((result) => result.success);
+				return (
+					!parsed?.success ||
+					(parsed.data as Record<string, unknown>).__added_later__ === undefined
+				);
 			});
-			if (!parsed.success) failed.push(operation.id);
-			else
-				expect(parsed.data).toMatchObject({
-					__added_later__: { nested: true },
-				});
-		}
 		expect(failed).toEqual([]);
-		expect(checked).toBeGreaterThan(0);
 	});
 });
 
 describe('risk levels (R8)', () => {
 	it('marks every DELETE destructive', () => {
 		const deletes = outreachOperations.filter((o) => o.method === 'DELETE');
-		expect(deletes.length).toBeGreaterThan(0);
-		const wrong = deletes
-			.filter(
-				(o) =>
-					outreachEndpointMeta[o.id as keyof typeof outreachEndpointMeta]
-						.riskLevel !== 'destructive',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
+		expect(deletes.length).toBe(36);
+		expect(
+			deletes.filter((o) => riskOf(o.id) !== 'destructive').map((o) => o.id),
+		).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
-		const gets = outreachOperations.filter((o) => o.method === 'GET');
-		expect(gets.length).toBeGreaterThan(0);
-		const wrong = gets
-			.filter(
-				(o) =>
-					outreachEndpointMeta[o.id as keyof typeof outreachEndpointMeta]
-						.riskLevel !== 'read',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
-	});
-
-	it('rates every non-GET operation above read, except the listed POST reads', () => {
+	it('rates no non-GET operation read, except the two POST checks', () => {
 		const reads = outreachOperations
-			.filter(
-				(o) =>
-					o.method !== 'GET' &&
-					outreachEndpointMeta[o.id as keyof typeof outreachEndpointMeta]
-						.riskLevel === 'read',
-			)
+			.filter((o) => o.method !== 'GET' && riskOf(o.id) === 'read')
 			.map((o) => o.id)
 			.sort();
 		expect(reads).toEqual(['imports.validateUpload', 'mailboxes.testSync']);
+	});
+
+	it('rates the same side effect the same way (X46)', () => {
+		expect(
+			[
+				'sequenceStates.create',
+				'sequenceSteps.create',
+				'sequenceSteps.update',
+				'users.create',
+				'webhooks.create',
+				'webhooks.update',
+				'customObjects.delete',
+			].map((id) => [id, riskOf(id)]),
+		).toEqual([
+			['sequenceStates.create', 'destructive'],
+			['sequenceSteps.create', 'destructive'],
+			['sequenceSteps.update', 'destructive'],
+			['users.create', 'destructive'],
+			['webhooks.create', 'destructive'],
+			['webhooks.update', 'destructive'],
+			['customObjects.delete', 'destructive'],
+		]);
+		expect(
+			[
+				'calls.get',
+				'calls.list',
+				'kaiaRecordings.get',
+				'customObjects.list',
+				'schema.get',
+			].map((id) => [id, riskOf(id)]),
+		).toEqual([
+			['calls.get', 'read'],
+			['calls.list', 'read'],
+			['kaiaRecordings.get', 'read'],
+			['customObjects.list', 'read'],
+			['schema.get', 'read'],
+		]);
 	});
 
 	it('gives every operation a description', () => {

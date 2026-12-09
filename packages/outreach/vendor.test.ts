@@ -528,14 +528,83 @@ describe('risk levels', () => {
 		}
 	});
 
-	it('marks every delete destructive and every read read', () => {
-		for (const [id, meta] of Object.entries(outreachEndpointMeta)) {
-			if (id.endsWith('.delete')) {
-				expect([id, meta.riskLevel]).toEqual([id, 'destructive']);
-			}
-			if (id.endsWith('.list') || id.endsWith('.get')) {
-				expect([id, meta.riskLevel]).toEqual([id, 'read']);
-			}
-		}
+	it('keeps call and recording reads at read: their audio links are dropped (Y20)', () => {
+		expect(
+			[
+				'calls.get',
+				'calls.list',
+				'kaiaRecordings.get',
+				'kaiaRecordings.list',
+			].map((id) => [id, risk(id)]),
+		).toEqual([
+			['calls.get', 'read'],
+			['calls.list', 'read'],
+			['kaiaRecordings.get', 'read'],
+			['kaiaRecordings.list', 'read'],
+		]);
+	});
+});
+
+describe('inputs', () => {
+	it('refuses a field passed next to attributes instead of dropping it (Y18)', async () => {
+		respond([201, { data: prospect }]);
+		const error = await createOutreachOperation('prospects.create')(
+			context(),
+			// `never` because the misplaced field is the point of the test.
+			{ firstName: 'Sally', attributes: { lastName: 'Ng' } } as never,
+		).catch((caught: unknown) => caught);
+		expect((error as Error).message).toBe(
+			'Invalid input for outreach prospects.create: input: 1 unknown field; this operation takes attributes, relationships',
+		);
+		expect(sent).toHaveLength(0);
+	});
+
+	it('refuses a value outside a list the reference gives only in prose (Y17)', async () => {
+		respond([201, { data: { type: 'task', id: 1 } }]);
+		const create = createOutreachOperation('tasks.create');
+		const error = await create(context(), {
+			// `never` because the refused value is the point of the test.
+			attributes: { action: 'meeting' } as never,
+		}).catch((caught: unknown) => caught);
+		expect((error as Error).message).toContain('attributes.action: invalid');
+		await create(context(), { attributes: { action: 'in_person' } });
+		expect(sent).toHaveLength(1);
+	});
+
+	it('creates a user without the invitation email (Invite New Users)', async () => {
+		respond([201, { data: { type: 'user', id: 1 } }]);
+		await createOutreachOperation('users.create')(context(), {
+			attributes: { email: 'new.rep@northwind.example' },
+			meta: { sendInvite: false },
+		});
+		expect(sentDocument()).toEqual({
+			data: {
+				type: 'user',
+				attributes: { email: 'new.rep@northwind.example' },
+				meta: { sendInvite: false },
+			},
+		});
+	});
+
+	it('drops the audio links of a call from the answer (Y20)', async () => {
+		respond([
+			200,
+			{
+				data: {
+					type: 'call',
+					id: 1,
+					attributes: {
+						direction: 'outbound',
+						recordingUrl: 'https://recordings.northwind.example/calls/1.wav',
+						voicemailRecordingUrl:
+							'https://recordings.northwind.example/calls/1-voicemail.wav',
+					},
+				},
+			},
+		]);
+		const result = await createOutreachOperation('calls.get')(context(), {
+			id: 1,
+		});
+		expect(result.data?.attributes).toEqual({ direction: 'outbound' });
 	});
 });

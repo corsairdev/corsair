@@ -4948,23 +4948,43 @@
 					"attributes": {
 						"properties": {
 							"object_type": {
-								"type": "string"
+								"type": "string",
+								"enum": [
+									"Prospect",
+									"Recipient"
+								],
+								"description": "'Prospect', or 'Recipient' for an email address not linked to a prospect."
 							},
 							"request_object_email": {
-								"type": "string"
+								"type": "string",
+								"description": "Email of the prospect (or recipient) whose data is deleted."
 							},
 							"request_type": {
-								"type": "string"
+								"type": "string",
+								"enum": [
+									"Delete"
+								],
+								"description": "Always 'Delete'."
 							},
 							"requester_email": {
-								"type": "string"
+								"type": "string",
+								"description": "Email of the Outreach user making the request."
 							}
 						},
 						"type": "object",
-						"additionalProperties": false
+						"additionalProperties": false,
+						"required": [
+							"requester_email",
+							"request_type",
+							"object_type",
+							"request_object_email"
+						]
 					}
 				},
-				"additionalProperties": false
+				"additionalProperties": false,
+				"required": [
+					"attributes"
+				]
 			},
 			"output": {
 				"properties": {
@@ -5933,6 +5953,408 @@
 					},
 					"meta": {
 						"$ref": "collection-meta"
+					}
+				},
+				"required": [
+					"data"
+				]
+			}
+		},
+		{
+			"id": "customObjects.create",
+			"method": "POST",
+			"path": "/customObjects/{objectName}",
+			"tag": "Custom Object",
+			"summary": "Create a Custom Object Record",
+			"request": "json",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"objectName": {
+						"type": "string",
+						"pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+						"description": "The custom object's internal name (e.g. `vehicles`), chosen by your Outreach admin; `schema.get` lists every custom object with its fields.",
+						"x-corsair-in": "path"
+					},
+					"attributes": {
+						"type": "object",
+						"additionalProperties": {},
+						"description": "Field values by internal name (e.g. `{\"vehicle_name\": \"Ford T\", \"speed\": \"45mph\"}`)."
+					},
+					"relationships": {
+						"type": "object",
+						"description": "Reference fields by internal name, each `{data: {type, id}}` (e.g. `{\"main_driver\": {\"data\": {\"type\": \"prospect\", \"id\": 4321}}}`); `data: null` clears one.",
+						"additionalProperties": {
+							"type": "object",
+							"additionalProperties": false,
+							"required": [
+								"data"
+							],
+							"properties": {
+								"data": {
+									"type": "object",
+									"nullable": true,
+									"additionalProperties": false,
+									"required": [
+										"type",
+										"id"
+									],
+									"properties": {
+										"type": {
+											"type": "string"
+										},
+										"id": {
+											"type": "integer"
+										}
+									}
+								}
+							}
+						}
+					}
+				},
+				"additionalProperties": false,
+				"required": [
+					"objectName"
+				]
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"data": {
+						"$ref": "custom-object-resource"
+					},
+					"included": {
+						"type": "array",
+						"items": {
+							"$ref": "included-resource"
+						}
+					}
+				},
+				"required": [
+					"data"
+				]
+			}
+		},
+		{
+			"id": "customObjects.delete",
+			"method": "DELETE",
+			"path": "/customObjects/{objectName}/{id}",
+			"tag": "Custom Object",
+			"summary": "Delete a Custom Object Record",
+			"request": "none",
+			"response": "json",
+			"emptyOk": true,
+			"input": {
+				"type": "object",
+				"properties": {
+					"objectName": {
+						"type": "string",
+						"pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+						"description": "The custom object's internal name (e.g. `vehicles`), chosen by your Outreach admin; `schema.get` lists every custom object with its fields.",
+						"x-corsair-in": "path"
+					},
+					"id": {
+						"type": "integer",
+						"description": "The record id.",
+						"x-corsair-in": "path"
+					}
+				},
+				"required": [
+					"objectName",
+					"id"
+				]
+			},
+			"output": {}
+		},
+		{
+			"id": "customObjects.get",
+			"method": "GET",
+			"path": "/customObjects/{objectName}/{id}",
+			"tag": "Custom Object",
+			"summary": "Get a Custom Object Record",
+			"request": "none",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"objectName": {
+						"type": "string",
+						"pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+						"description": "The custom object's internal name (e.g. `vehicles`), chosen by your Outreach admin; `schema.get` lists every custom object with its fields.",
+						"x-corsair-in": "path"
+					},
+					"id": {
+						"type": "integer",
+						"description": "The record id.",
+						"x-corsair-in": "path"
+					},
+					"include": {
+						"type": "string",
+						"description": "Comma-separated relationships to return in `included` (e.g. `account,owner`).",
+						"x-corsair-in": "query"
+					},
+					"fields": {
+						"type": "object",
+						"additionalProperties": {
+							"type": "string"
+						},
+						"description": "Sparse fieldsets: resource type to comma-separated fields (e.g. `{\"prospect\": \"firstName,lastName\"}`).",
+						"x-corsair-in": "query"
+					}
+				},
+				"required": [
+					"objectName",
+					"id"
+				]
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"data": {
+						"$ref": "custom-object-resource"
+					},
+					"included": {
+						"type": "array",
+						"items": {
+							"$ref": "included-resource"
+						}
+					}
+				},
+				"required": [
+					"data"
+				]
+			}
+		},
+		{
+			"id": "customObjects.list",
+			"method": "GET",
+			"path": "/customObjects/{objectName}",
+			"tag": "Custom Object",
+			"summary": "List Custom Object Records",
+			"request": "none",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"objectName": {
+						"type": "string",
+						"pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+						"description": "The custom object's internal name (e.g. `vehicles`), chosen by your Outreach admin; `schema.get` lists every custom object with its fields.",
+						"x-corsair-in": "path"
+					},
+					"filter": {
+						"type": "object",
+						"additionalProperties": {
+							"anyOf": [
+								{
+									"type": "string"
+								},
+								{
+									"type": "number"
+								},
+								{
+									"type": "boolean"
+								},
+								{
+									"type": "array",
+									"items": {
+										"anyOf": [
+											{
+												"type": "string"
+											},
+											{
+												"type": "number"
+											}
+										]
+									},
+									"minItems": 1
+								},
+								{
+									"type": "object",
+									"additionalProperties": {
+										"anyOf": [
+											{
+												"type": "string"
+											},
+											{
+												"type": "number"
+											},
+											{
+												"type": "boolean"
+											},
+											{
+												"type": "array",
+												"items": {
+													"anyOf": [
+														{
+															"type": "string"
+														},
+														{
+															"type": "number"
+														}
+													]
+												},
+												"minItems": 1
+											}
+										]
+									}
+								}
+							]
+						},
+						"description": "Filters on the custom object's fields, as for standard resources: `{\"age\": \"0..10\"}`, `{\"main_driver\": {\"id\": 123}}`; a reference to another custom object also filters on that object's display-name field (`{\"brand\": {\"name\": \"DMC\"}}`). A list or `{gte, lte}` object switches the request to the new filter syntax.",
+						"x-corsair-in": "query"
+					},
+					"sort": {
+						"type": "string",
+						"description": "Comma-separated fields, `-` for descending (e.g. `-vehicle_name`).",
+						"x-corsair-in": "query"
+					},
+					"include": {
+						"type": "string",
+						"description": "Comma-separated relationships to return in `included` (e.g. `account,owner`).",
+						"x-corsair-in": "query"
+					},
+					"fields": {
+						"type": "object",
+						"additionalProperties": {
+							"type": "string"
+						},
+						"description": "Sparse fieldsets: resource type to comma-separated fields (e.g. `{\"prospect\": \"firstName,lastName\"}`).",
+						"x-corsair-in": "query"
+					},
+					"pageSize": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 1000,
+						"description": "Page size, 1 to 1000 (Outreach answers 50 by default).",
+						"x-corsair-in": "query",
+						"x-corsair-name": "page[size]"
+					},
+					"pageAfter": {
+						"type": "string",
+						"description": "The cursor from the `page[after]` value of `links.next` of the previous page.",
+						"x-corsair-in": "query",
+						"x-corsair-name": "page[after]"
+					},
+					"pageBefore": {
+						"type": "string",
+						"description": "The cursor from the `page[before]` value of `links.prev`.",
+						"x-corsair-in": "query",
+						"x-corsair-name": "page[before]"
+					},
+					"count": {
+						"type": "boolean",
+						"description": "true adds `meta.count` (the total matching records; stops at 2,000,000). false is faster.",
+						"x-corsair-in": "query"
+					}
+				},
+				"required": [
+					"objectName"
+				]
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"data": {
+						"type": "array",
+						"items": {
+							"$ref": "custom-object-resource"
+						}
+					},
+					"included": {
+						"type": "array",
+						"items": {
+							"$ref": "included-resource"
+						}
+					},
+					"links": {
+						"$ref": "collection-links"
+					},
+					"meta": {
+						"$ref": "collection-meta"
+					}
+				},
+				"required": [
+					"data"
+				]
+			}
+		},
+		{
+			"id": "customObjects.update",
+			"method": "PATCH",
+			"path": "/customObjects/{objectName}/{id}",
+			"tag": "Custom Object",
+			"summary": "Update a Custom Object Record",
+			"request": "json",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"objectName": {
+						"type": "string",
+						"pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+						"description": "The custom object's internal name (e.g. `vehicles`), chosen by your Outreach admin; `schema.get` lists every custom object with its fields.",
+						"x-corsair-in": "path"
+					},
+					"id": {
+						"type": "integer",
+						"description": "The record id.",
+						"x-corsair-in": "path"
+					},
+					"attributes": {
+						"type": "object",
+						"additionalProperties": {},
+						"description": "Field values by internal name (e.g. `{\"vehicle_name\": \"Ford T\", \"speed\": \"45mph\"}`)."
+					},
+					"relationships": {
+						"type": "object",
+						"description": "Reference fields by internal name, each `{data: {type, id}}` (e.g. `{\"main_driver\": {\"data\": {\"type\": \"prospect\", \"id\": 4321}}}`); `data: null` clears one.",
+						"additionalProperties": {
+							"type": "object",
+							"additionalProperties": false,
+							"required": [
+								"data"
+							],
+							"properties": {
+								"data": {
+									"type": "object",
+									"nullable": true,
+									"additionalProperties": false,
+									"required": [
+										"type",
+										"id"
+									],
+									"properties": {
+										"type": {
+											"type": "string"
+										},
+										"id": {
+											"type": "integer"
+										}
+									}
+								}
+							}
+						}
+					}
+				},
+				"additionalProperties": false,
+				"required": [
+					"objectName",
+					"id"
+				]
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"data": {
+						"$ref": "custom-object-resource"
+					},
+					"included": {
+						"type": "array",
+						"items": {
+							"$ref": "included-resource"
+						}
 					}
 				},
 				"required": [
@@ -6999,8 +7421,16 @@
 								"type": "object"
 							},
 							"recordCount": {
-								"description": "The number of rows in the import file.",
-								"type": "integer"
+								"anyOf": [
+									{
+										"type": "integer"
+									},
+									{
+										"type": "string",
+										"pattern": "^[0-9]+$"
+									}
+								],
+								"description": "The number of rows in the import file. A number or a digit string (as validateUpload answers it)."
 							},
 							"storageKey": {
 								"description": "Reference of the storage where the file was uploaded. This can was obtained using /api/v2/imports/actions/generateUploadLink",
@@ -7056,8 +7486,16 @@
 								"type": "object"
 							},
 							"recordCount": {
-								"description": "The number of rows in the import file.",
-								"type": "integer"
+								"anyOf": [
+									{
+										"type": "integer"
+									},
+									{
+										"type": "string",
+										"pattern": "^[0-9]+$"
+									}
+								],
+								"description": "The number of rows in the import file. A number or a digit string (as validateUpload answers it)."
 							},
 							"storageKey": {
 								"description": "Reference of the storage where the file was uploaded. This can was obtained using /api/v2/imports/actions/generateUploadLink",
@@ -12303,6 +12741,31 @@
 			}
 		},
 		{
+			"id": "schema.get",
+			"method": "GET",
+			"path": "/schema",
+			"tag": "Schema",
+			"summary": "Get the API Schema",
+			"request": "none",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {}
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"definitions": {
+						"type": "object",
+						"description": "Each resource's JSON schema by type name; custom objects by internal name."
+					}
+				},
+				"required": [
+					"definitions"
+				]
+			}
+		},
+		{
 			"id": "sequenceStates.create",
 			"method": "POST",
 			"path": "/sequenceStates",
@@ -15599,7 +16062,11 @@
 						"properties": {
 							"completionAction": {
 								"type": "string",
-								"description": "For sequence step tasks, this specifies how to finish the sequence state. Possible values are: 'finish_no_reply' to finish the sequence, 'finish_replied' to set the sequence as replied, and anything else (including leaving it blank) will advance the sequence state."
+								"description": "For sequence step tasks, this specifies how to finish the sequence state. Possible values are: 'finish_no_reply' to finish the sequence, 'finish_replied' to set the sequence as replied, and anything else (including leaving it blank) will advance the sequence state.",
+								"enum": [
+									"finish_no_reply",
+									"finish_replied"
+								]
 							},
 							"completionNote": {
 								"type": "string",
@@ -16552,6 +17019,17 @@
 					},
 					"relationships": {
 						"$ref": "user-relationships-input"
+					},
+					"meta": {
+						"type": "object",
+						"additionalProperties": false,
+						"description": "Request metadata: `sendInvite: false` creates the user without emailing an invitation.",
+						"properties": {
+							"sendInvite": {
+								"type": "boolean",
+								"description": "false skips the invitation email (default true)."
+							}
+						}
 					}
 				},
 				"additionalProperties": false
@@ -19234,13 +19712,24 @@
 					"description": "The context of this account note, one of {note,call,coffee,beer,meeting}.",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"note",
+						"call",
+						"coffee",
+						"beer",
+						"meeting"
+					]
 				},
 				"opportunityAssociationRule": {
 					"description": "The rule used to associate the account note with an opportunity, one of {recent_created,recent_updated}.",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"recent_created",
+						"recent_updated"
+					]
 				},
 				"pinned": {
 					"description": "A boolean value indicating whether this account note is pinned.",
@@ -19957,7 +20446,11 @@
 				"direction": {
 					"description": "The call direction from the user’s point of view; must be either \"inbound\" or \"outbound\".",
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"inbound",
+						"outbound"
+					]
 				},
 				"externalVendor": {
 					"description": "The voice provider of the call. Can be blank.",
@@ -19998,7 +20491,13 @@
 					"description": "The action to take on the associated sequence; must be either \"Advance\", \"Finish\", \"Finish - No Reply\", or \"Finish - Replied\".",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"Advance",
+						"Finish",
+						"Finish - No Reply",
+						"Finish - Replied"
+					]
 				},
 				"shouldRecordCall": {
 					"description": "Indicated whether or not the call is recorded.",
@@ -20023,7 +20522,11 @@
 					"description": "The type of call placed within the Outreach client; must be either \"bridge\" or \"voip\".",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"bridge",
+						"voip"
+					]
 				},
 				"vendorCallId": {
 					"description": "The call-id as recorded by the voice provider. Can be blank.",
@@ -20082,12 +20585,6 @@
 				},
 				"outcome": {
 					"description": "The call’s outcome; must be either \"Answered\" or \"Not Answered\".",
-					"maxLength": 255,
-					"nullable": true,
-					"type": "string"
-				},
-				"recordingUrl": {
-					"description": "The URL of the call's audio recording. This field only accepts HTTP and HTTPS values.",
 					"maxLength": 255,
 					"nullable": true,
 					"type": "string"
@@ -20155,12 +20652,6 @@
 					"maxLength": 63,
 					"nullable": true,
 					"type": "string"
-				},
-				"voicemailRecordingUrl": {
-					"description": "The URL of the call’s voicemail audio recording.",
-					"maxLength": 1024,
-					"nullable": true,
-					"type": "string"
 				}
 			}
 		},
@@ -20182,7 +20673,11 @@
 					"description": "The disposition’s call outcome; must be either \"Answered\" or \"Not Answered\".",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"Answered",
+						"Not Answered"
+					]
 				}
 			},
 			"additionalProperties": false
@@ -20648,6 +21143,16 @@
 								}
 							},
 							"type": "object"
+						},
+						"meta": {
+							"type": "object",
+							"additionalProperties": false,
+							"properties": {
+								"complete": {
+									"type": "boolean",
+									"description": "true marks the related task completed."
+								}
+							}
 						}
 					},
 					"required": [
@@ -21731,6 +22236,37 @@
 				"type"
 			]
 		},
+		"custom-object-resource": {
+			"type": "object",
+			"description": "A custom object record: its type is the custom object's internal name.",
+			"properties": {
+				"type": {
+					"type": "string"
+				},
+				"id": {
+					"type": "integer"
+				},
+				"attributes": {
+					"type": "object",
+					"description": "The record's fields by internal name, plus createdAt and updatedAt."
+				},
+				"relationships": {
+					"type": "object",
+					"description": "Reference fields by internal name, each `{data: {type, id}}`."
+				},
+				"links": {
+					"type": "object",
+					"properties": {
+						"self": {
+							"type": "string"
+						}
+					}
+				}
+			},
+			"required": [
+				"type"
+			]
+		},
 		"duty-attributes-output": {
 			"type": "object",
 			"properties": {
@@ -22711,12 +23247,6 @@
 					"nullable": true,
 					"type": "string"
 				},
-				"recordingUrl": {
-					"description": "URL to view the recording",
-					"maxLength": 2048,
-					"nullable": true,
-					"type": "string"
-				},
 				"sourceId": {
 					"description": "Source ID from originating system. format=call: Call ID for /api/v2/calls. format=meeting: calendar event ID.",
 					"maxLength": 255,
@@ -23062,7 +23592,16 @@
 					"description": "The version of Exchange. Must be one of 'Exchange2007', 'Exchange2007_SP1', 'Exchange2010', 'Exchange2010_SP1', 'Exchange2010_SP2', 'Exchange2013', 'Exchange2013_SP1'.",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"Exchange2007",
+						"Exchange2007_SP1",
+						"Exchange2010",
+						"Exchange2010_SP1",
+						"Exchange2010_SP2",
+						"Exchange2013",
+						"Exchange2013_SP1"
+					]
 				},
 				"imapHost": {
 					"description": "The address of the IMAP host, used for syncing (e.g. 'imap.gmail.com').",
@@ -23133,7 +23672,12 @@
 					"description": "The method used for sending email. Must be either 'ews', 'sendgrid', or 'smtp'.",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"ews",
+						"sendgrid",
+						"smtp"
+					]
 				},
 				"sendPeriod": {
 					"description": "The amount of time in seconds that the number of sendThreshold emails can be sent. Recommended value is two deliveries per minute (sendPeriod is 60).",
@@ -23198,7 +23742,12 @@
 					"description": "The method used for syncing email. Must be either 'ews', 'gmail_api', or 'imap'.",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"ews",
+						"gmail_api",
+						"imap"
+					]
 				},
 				"syncOutreachFolder": {
 					"description": "A boolean value whether the folder for syncing is named 'Outreach' instead of 'Inbox'. Only available for Exchange version 'Exchange2007_SP1'.",
@@ -23665,7 +24214,11 @@
 					"description": "The type of follow-up task to create. Possible values are 'follow_up' or 'no_reply'.",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"follow_up",
+						"no_reply"
+					]
 				},
 				"scheduledAt": {
 					"description": "The date and time the email is scheduled to send.",
@@ -23676,7 +24229,19 @@
 					"description": "The current state of the mailing. Can be 'bounced', 'delivered', 'delivering', 'drafted', 'failed', 'opened', 'placeholder', 'queued', 'replied', or 'scheduled'.",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"bounced",
+						"delivered",
+						"delivering",
+						"drafted",
+						"failed",
+						"opened",
+						"placeholder",
+						"queued",
+						"replied",
+						"scheduled"
+					]
 				},
 				"subject": {
 					"description": "The subject line of the email.",
@@ -32095,13 +32660,24 @@
 					"description": "The context of this prospect note, one of {note,call,coffee,beer,meeting}.",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"note",
+						"call",
+						"coffee",
+						"beer",
+						"meeting"
+					]
 				},
 				"opportunityAssociationRule": {
 					"description": "The rule used to associate the account note with an opportunity, one of {recent_created,recent_updated}.",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"recent_created",
+						"recent_updated"
+					]
 				},
 				"pinned": {
 					"description": "A boolean value indicating whether this prospect note is pinned.",
@@ -34866,7 +35442,12 @@
 					"description": "The type of action for the communcation to the recipient. Must be one of 'bcc', 'cc', or 'to'.",
 					"maxLength": 3,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"bcc",
+						"cc",
+						"to"
+					]
 				},
 				"value": {
 					"description": "The recipient contact information (i.e. email address)",
@@ -35287,7 +35868,12 @@
 					"description": "A value determining whether Prospects may be added to multiple different Sequences. Permitted values include \"all_sequences\", \"exclusive_sequences\" and \"none\" (the default). If the value is \"all_sequences\", then Prospects may only be added if they are not active in any other Sequence; likewise, a Prospect active in a Sequence with \"all_sequences\" exclusivity cannot be added to any other Sequence. If the value is \"exclusive_sequences\", then Prospects may only be added if they are not active in any other Sequence with \"exclusive_sequences\" exclusivity; likewise, a Prospect active in a Sequence with \"exclusive_sequences\" exclusivity cannot be added to any other Sequence with \"exclusive_sequences\" exclusivity. If the value is \"none\", then no additional restrictions will be applied.",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"all_sequences",
+						"exclusive_sequences",
+						"none"
+					]
 				},
 				"smsOptOutAction": {
 					"description": "Determines if prospect can be added to sequences if they are opted out of SMS.",
@@ -36090,7 +36676,12 @@
 					"description": "The action to take when the primary prospect replies. Must be one of \"finish\", \"continue\", or \"pause\".",
 					"maxLength": 4,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"finish",
+						"continue",
+						"pause"
+					]
 				},
 				"primaryReplyPauseDuration": {
 					"description": "The duration in seconds to pause for (before automatically finishing) after a reply from the primary prospect if the primaryReplyAction is \"pause\".",
@@ -36107,13 +36698,22 @@
 					"description": "The schedule interval type must be either \"calendar\" or \"schedule\"",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"calendar",
+						"schedule"
+					]
 				},
 				"secondaryReplyAction": {
 					"description": "The action to take when someone other than the primary prospect replies. Must be one of \"finish\", \"continue\", or \"pause\".",
 					"maxLength": 4,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"finish",
+						"continue",
+						"pause"
+					]
 				},
 				"secondaryReplyPauseDuration": {
 					"description": "The duration in seconds to pause for (before automatically finishing) after a reply from anyone other than the primary prospect if the secondaryReplyAction is \"pause\".",
@@ -36124,13 +36724,22 @@
 					"description": "The sequence type must be either \"date\" or \"interval\".",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"date",
+						"interval"
+					]
 				},
 				"shareType": {
 					"description": "The sequence share type must be either \"private\", \"read_only\" or \"shared\".",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"private",
+						"read_only",
+						"shared"
+					]
 				},
 				"tags": {
 					"description": "A list of tag values associated with the sequence (e.g. [\"Tier 1\", \"Inbound Leads\"])",
@@ -37304,7 +37913,13 @@
 					"description": "The step’s type; must be \"auto_email\", \"manual_email\", \"call\" or \"task\".",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"auto_email",
+						"manual_email",
+						"call",
+						"task"
+					]
 				},
 				"taskAutoskipDelay": {
 					"description": "The optional interval (in seconds) from when tasks created by this sequence step are overdue until they are automatically skipped.",
@@ -38516,7 +39131,13 @@
 					"description": "The action type of the task. Can be 'action_item', 'call', 'email', or 'in_person'.",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"action_item",
+						"call",
+						"email",
+						"in_person"
+					]
 				},
 				"autoskipAt": {
 					"description": "The optional date and time when the task will automatically be skipped. Tasks with an empty autoskip_at will never be autoskipped.",
@@ -38538,7 +39159,12 @@
 					"description": "The optional opportunity rule associated with the task. Can be 'recent_created', 'recent_updated', 'noop'.",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"recent_created",
+						"recent_updated",
+						"noop"
+					]
 				}
 			},
 			"additionalProperties": false
@@ -40046,7 +40672,12 @@
 					"description": "The share type must be one of \"read_only,\" \"private,\" or \"shared\".",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"read_only",
+						"private",
+						"shared"
+					]
 				},
 				"subject": {
 					"description": "The subject line for the email to be sent.",
@@ -40670,13 +41301,22 @@
 					"description": "The behavior of inbound calls. Must be either \"inbound_bridge\" or \"inbound_voicemail\".",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"inbound_bridge",
+						"inbound_voicemail"
+					]
 				},
 				"inboundPhoneType": {
 					"description": "The user's type of telephone for inbound calls. Must be either \"bridge\", \"voip\" or \"bridge_and_voip\".",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"bridge",
+						"voip",
+						"bridge_and_voip"
+					]
 				},
 				"inboundVoicemailCustomMessageText": {
 					"description": "The message for inbound voicemails (e.g. \"Please leave a message and I will get back to you as soon I can\").",
@@ -40688,13 +41328,22 @@
 					"description": "The gender of the voice that reads the voicemail message. Must be either \"man\" or \"woman\".",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"man",
+						"woman"
+					]
 				},
 				"inboundVoicemailPromptType": {
 					"description": "The type of inbound voicemail to use. Must be either \"automated\", \"recorded\", or \"off\".",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"automated",
+						"recorded",
+						"off"
+					]
 				},
 				"jobRoleByName": {
 					"description": "The name of the job role (e.g. \"SDR\").",
@@ -40794,7 +41443,11 @@
 					"description": "The user's type of telephone for outbound calls. Must be either \"bridge\" or \"voip\".",
 					"maxLength": 255,
 					"type": "string",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						"bridge",
+						"voip"
+					]
 				},
 				"pluginAlertNotificationEnabled": {
 					"description": "A boolean value whether the user's plugin related error notifications are enabled.",
@@ -41825,7 +42478,11 @@
 				"payloadVersion": {
 					"description": "Format of the body data sent when the webhook makes a request. Valid values are 1 or 2.",
 					"type": "integer",
-					"nullable": true
+					"nullable": true,
+					"enum": [
+						1,
+						2
+					]
 				},
 				"resource": {
 					"description": "The resource that will trigger this webhook (e.g. \"*\", \"prospect\", \"sequenceState\"). Webhooks will only execute if both the action and resource match.",

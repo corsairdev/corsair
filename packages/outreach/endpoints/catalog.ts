@@ -102,6 +102,13 @@ export const outreachEndpointsNested = {
 		delete: op('contentCategoryOwnerships.delete'),
 		list: op('contentCategoryOwnerships.list'),
 	},
+	customObjects: {
+		create: op('customObjects.create'),
+		delete: op('customObjects.delete'),
+		get: op('customObjects.get'),
+		list: op('customObjects.list'),
+		update: op('customObjects.update'),
+	},
 	duties: {
 		list: op('duties.list'),
 	},
@@ -252,6 +259,9 @@ export const outreachEndpointsNested = {
 		get: op('rulesets.get'),
 		list: op('rulesets.list'),
 		update: op('rulesets.update'),
+	},
+	schema: {
+		get: op('schema.get'),
 	},
 	sequenceStates: {
 		create: op('sequenceStates.create'),
@@ -481,6 +491,11 @@ export const outreachEndpointSchemas = {
 	'contentCategoryOwnerships.list': outreachSchemaEntry(
 		'contentCategoryOwnerships.list',
 	),
+	'customObjects.create': outreachSchemaEntry('customObjects.create'),
+	'customObjects.delete': outreachSchemaEntry('customObjects.delete'),
+	'customObjects.get': outreachSchemaEntry('customObjects.get'),
+	'customObjects.list': outreachSchemaEntry('customObjects.list'),
+	'customObjects.update': outreachSchemaEntry('customObjects.update'),
 	'duties.list': outreachSchemaEntry('duties.list'),
 	'emailAddresses.create': outreachSchemaEntry('emailAddresses.create'),
 	'emailAddresses.delete': outreachSchemaEntry('emailAddresses.delete'),
@@ -602,6 +617,7 @@ export const outreachEndpointSchemas = {
 	'rulesets.get': outreachSchemaEntry('rulesets.get'),
 	'rulesets.list': outreachSchemaEntry('rulesets.list'),
 	'rulesets.update': outreachSchemaEntry('rulesets.update'),
+	'schema.get': outreachSchemaEntry('schema.get'),
 	'sequenceStates.create': outreachSchemaEntry('sequenceStates.create'),
 	'sequenceStates.delete': outreachSchemaEntry('sequenceStates.delete'),
 	'sequenceStates.finish': outreachSchemaEntry('sequenceStates.finish'),
@@ -700,8 +716,7 @@ export const outreachEndpointMeta = {
 	'accountNotes.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Account Note by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Account Note by ID.',
 	},
 	'accountNotes.get': {
 		riskLevel: 'read',
@@ -714,8 +729,7 @@ export const outreachEndpointMeta = {
 	},
 	'accountNotes.update': {
 		riskLevel: 'write',
-		description:
-			'Update an Account Note. Only the attributes and relationships sent change.',
+		description: 'Update an Account Note. Notes related to accounts.',
 	},
 	'accounts.create': {
 		riskLevel: 'write',
@@ -725,7 +739,7 @@ export const outreachEndpointMeta = {
 	'accounts.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete an Existing Account by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Account by ID.',
 	},
 	'accounts.get': {
 		riskLevel: 'read',
@@ -740,7 +754,7 @@ export const outreachEndpointMeta = {
 	'accounts.update': {
 		riskLevel: 'write',
 		description:
-			'Update an Account. Only the attributes and relationships sent change.',
+			'Update an Account. A descriptor of a named company used to categorize prospects within an account-based sales approach.',
 	},
 	'auditLogs.list': {
 		riskLevel: 'read',
@@ -760,47 +774,46 @@ export const outreachEndpointMeta = {
 	'batches.addAccountAssignments': {
 		riskLevel: 'destructive',
 		description:
-			'Adds assignments to the accounts targeted by the query parameters (default: ALL) using the {userIds} array of strings passed in request body. Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'Adds assignments to the accounts targeted by the query parameters (default: ALL) using the {userIds} array of strings passed in request body.',
 	},
 	'batches.addAccountTags': {
 		riskLevel: 'destructive',
 		description:
-			'Adds tags to the accounts targeted by the query parameters (default: ALL) using the {tags} array of strings passed in request body. Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'Adds tags to the accounts targeted by the query parameters (default: ALL) using the {tags} array of strings passed in request body.',
 	},
 	'batches.addProspectAssignments': {
 		riskLevel: 'destructive',
 		description:
-			'Adds assignments to the prospects targeted by the query parameters (default: ALL) using the {userIds} array of strings passed in request body. Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'Adds assignments to the prospects targeted by the query parameters (default: ALL) using the {userIds} array of strings passed in request body.',
 	},
 	'batches.addProspectTags': {
 		riskLevel: 'destructive',
 		description:
-			'Adds tags to the prospects targeted by the query parameters (default: ALL) using the {tags} array of strings passed in request body. Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'Adds tags to the prospects targeted by the query parameters (default: ALL) using the {tags} array of strings passed in request body.',
 	},
 	'batches.addProspectsToSequence': {
 		riskLevel: 'destructive',
-		description:
-			'Add Prospects To Sequence. Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+		description: 'Add Prospects To Sequence.',
 	},
 	'batches.assignAccountOwner': {
 		riskLevel: 'destructive',
 		description:
-			'assign an user with {ownerId} as owner to all the targeted accounts. Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'assign an user with {ownerId} as owner to all the targeted accounts.',
 	},
 	'batches.assignProspectAccount': {
 		riskLevel: 'destructive',
 		description:
-			'Sets the account to the prospects targeted by the query parameters (default: ALL) using the {accountId} which specifies the account to add to the prospects. Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'Sets the account to the prospects targeted by the query parameters (default: ALL) using the {accountId} which specifies the account to add to the prospects.',
 	},
 	'batches.assignProspectOpportunity': {
 		riskLevel: 'destructive',
 		description:
-			'Sets the opportunity to the prospects targeted by the query parameters (default: ALL) using the {opportunityId} which specifies the account to add to the prospects. Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'Sets the opportunity to the prospects targeted by the query parameters (default: ALL) using the {opportunityId} which specifies the account to add to the prospects.',
 	},
 	'batches.assignProspectOwner': {
 		riskLevel: 'destructive',
 		description:
-			'assign an user with {ownerId} as owner to all the targeted prospects. Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'assign an user with {ownerId} as owner to all the targeted prospects.',
 	},
 	'batches.cancel': {
 		riskLevel: 'write',
@@ -816,24 +829,24 @@ export const outreachEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes the accounts targeted by the query parameters (default: ALL). Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'Deletes the accounts targeted by the query parameters (default: ALL).',
 	},
 	'batches.deleteCustomObjects': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Action to delete custom objects of type selected by the query parameter {objectName}. Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'Action to delete custom objects of type selected by the query parameter {objectName}.',
 	},
 	'batches.deleteProspects': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes the prospects targeted by the query parameters (default: ALL). Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'Deletes the prospects targeted by the query parameters (default: ALL).',
 	},
 	'batches.finishProspectSequences': {
 		riskLevel: 'destructive',
 		description:
-			'For all prospects targeted by the query parameters (default: ALL), attempt to finish the associated prospect sequence. Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'For all prospects targeted by the query parameters (default: ALL), attempt to finish the associated prospect sequence.',
 	},
 	'batches.get': {
 		riskLevel: 'read',
@@ -848,52 +861,52 @@ export const outreachEndpointMeta = {
 	'batches.modifyAccounts': {
 		riskLevel: 'destructive',
 		description:
-			'Modifies the accounts targeted by the query parameters (default: ALL) using the {field: value, ...} pairs passed in request body. Alternative request body for a single field modification is also supported: ``` { "data": { "attributes": { "fieldName": "string", "fieldValue": "string", "ids": [0] } }, "type": "string" } ```. Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'Modifies the accounts targeted by the query parameters (default: ALL) using the {field: value, ...} pairs passed in request body. Alternative request body for a single field modification is also supported: ``` { "data": { "attributes": { "fieldName": "string", "fieldValue": "string", "ids": [0] } }, "type": "string" } ```.',
 	},
 	'batches.modifyCustomObjects': {
 		riskLevel: 'destructive',
 		description:
-			'Action to modify custom objects of type selected by the query parameter {objectName}. Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'Action to modify custom objects of type selected by the query parameter {objectName}.',
 	},
 	'batches.modifyProspects': {
 		riskLevel: 'destructive',
 		description:
-			'Modifies the prospects targeted by the query parameters (default: ALL) using the {field: value, ...} pairs passed in request body Alternative request body for a single field modification is also supported: ``` { "data": { "attributes": { "fieldName": "string", "fieldValue": "string", "ids": [0] } }, "type": "string" } ```. Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'Modifies the prospects targeted by the query parameters (default: ALL) using the {field: value, ...} pairs passed in request body Alternative request body for a single field modification is also supported: ``` { "data": { "attributes": { "fieldName": "string", "fieldValue": "string", "ids": [0] } }, "type": "string" } ```.',
 	},
 	'batches.pauseProspectSequences': {
 		riskLevel: 'destructive',
 		description:
-			'For all prospects targeted by the query parameters (default: ALL), attempt to pause the associated prospect sequence. Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'For all prospects targeted by the query parameters (default: ALL), attempt to pause the associated prospect sequence.',
 	},
 	'batches.removeAccountAssignments': {
 		riskLevel: 'destructive',
 		description:
-			'Removes assignments from the accounts targeted by the query parameters (default: ALL) using the {userIds} array of strings passed in request body. Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'Removes assignments from the accounts targeted by the query parameters (default: ALL) using the {userIds} array of strings passed in request body.',
 	},
 	'batches.removeAccountTags': {
 		riskLevel: 'destructive',
 		description:
-			'Removes tags from the accounts targeted by the query parameters (default: ALL) using the {tags} array of strings passed in request body. Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'Removes tags from the accounts targeted by the query parameters (default: ALL) using the {tags} array of strings passed in request body.',
 	},
 	'batches.removeAllAccountAssignments': {
 		riskLevel: 'destructive',
 		description:
-			'Removes all assignments from the accounts targeted by the query parameters (default: ALL). Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'Removes all assignments from the accounts targeted by the query parameters (default: ALL).',
 	},
 	'batches.removeAllProspectAssignments': {
 		riskLevel: 'destructive',
 		description:
-			'Removes all assignments from the prospects targeted by the query parameters (default: ALL). Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'Removes all assignments from the prospects targeted by the query parameters (default: ALL).',
 	},
 	'batches.removeProspectAssignments': {
 		riskLevel: 'destructive',
 		description:
-			'Removes assignments from the prospects targeted by the query parameters (default: ALL) using the {userIds} array of strings passed in request body. Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'Removes assignments from the prospects targeted by the query parameters (default: ALL) using the {userIds} array of strings passed in request body.',
 	},
 	'batches.removeProspectTags': {
 		riskLevel: 'destructive',
 		description:
-			'Removes tags from the prospects targeted by the query parameters (default: ALL) using the {tags} array of strings passed in request body. Bulk action: it runs on the records `actionParams.filter` matches, or on ALL records it applies to when there is no filter; returns a batch (poll batches.get) that waits in `confirming` unless `actionParams.skipConfirmation` is true.',
+			'Removes tags from the prospects targeted by the query parameters (default: ALL) using the {tags} array of strings passed in request body.',
 	},
 	'callDispositions.create': {
 		riskLevel: 'write',
@@ -903,8 +916,7 @@ export const outreachEndpointMeta = {
 	'callDispositions.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Call Disposition by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Call Disposition by ID.',
 	},
 	'callDispositions.get': {
 		riskLevel: 'read',
@@ -919,7 +931,7 @@ export const outreachEndpointMeta = {
 	'callDispositions.update': {
 		riskLevel: 'write',
 		description:
-			'Update a Call Disposition. Only the attributes and relationships sent change.',
+			'Update a Call Disposition. A ready-made collection of call dispositions that help categorize your call logs.',
 	},
 	'callPurposes.create': {
 		riskLevel: 'write',
@@ -929,8 +941,7 @@ export const outreachEndpointMeta = {
 	'callPurposes.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Call Purpose by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Call Purpose by ID.',
 	},
 	'callPurposes.get': {
 		riskLevel: 'read',
@@ -945,7 +956,7 @@ export const outreachEndpointMeta = {
 	'callPurposes.update': {
 		riskLevel: 'write',
 		description:
-			'Update a Call Purpose. Only the attributes and relationships sent change.',
+			'Update a Call Purpose. A ready-made collection of call purposes that help categorize your call logs.',
 	},
 	'calls.create': {
 		riskLevel: 'write',
@@ -955,7 +966,7 @@ export const outreachEndpointMeta = {
 	'calls.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete an Existing Call by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Call by ID.',
 	},
 	'calls.get': {
 		riskLevel: 'read',
@@ -991,8 +1002,7 @@ export const outreachEndpointMeta = {
 	'contentCategories.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Content Category by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Content Category by ID.',
 	},
 	'contentCategories.get': {
 		riskLevel: 'read',
@@ -1007,7 +1017,7 @@ export const outreachEndpointMeta = {
 	'contentCategories.update': {
 		riskLevel: 'write',
 		description:
-			'Update a Content Category. Only the attributes and relationships sent change.',
+			'Update a Content Category. Content can be grouped into content categories to help discoverability.',
 	},
 	'contentCategoryMemberships.create': {
 		riskLevel: 'write',
@@ -1017,8 +1027,7 @@ export const outreachEndpointMeta = {
 	'contentCategoryMemberships.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Content Category Membership by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Content Category Membership by ID.',
 	},
 	'contentCategoryMemberships.get': {
 		riskLevel: 'read',
@@ -1038,13 +1047,35 @@ export const outreachEndpointMeta = {
 	'contentCategoryOwnerships.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Content Category Ownership by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Content Category Ownership by ID.',
 	},
 	'contentCategoryOwnerships.list': {
 		riskLevel: 'read',
 		description:
 			'Get a Collection of Content Category Ownerships. A record that maps content categories to owners. This allows categories to be linked to one or more teams.',
+	},
+	'customObjects.create': {
+		riskLevel: 'write',
+		description:
+			'Create a record of one custom object from its field values and references.',
+	},
+	'customObjects.delete': {
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: 'Delete one custom object record.',
+	},
+	'customObjects.get': {
+		riskLevel: 'read',
+		description: 'Get one custom object record by id.',
+	},
+	'customObjects.list': {
+		riskLevel: 'read',
+		description:
+			'List the records of one custom object, with filters, sorting and cursor pages as for standard resources.',
+	},
+	'customObjects.update': {
+		riskLevel: 'write',
+		description: 'Change fields or references of one custom object record.',
 	},
 	'duties.list': {
 		riskLevel: 'read',
@@ -1058,8 +1089,7 @@ export const outreachEndpointMeta = {
 	'emailAddresses.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Email Address by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Email Address by ID.',
 	},
 	'emailAddresses.get': {
 		riskLevel: 'read',
@@ -1072,8 +1102,7 @@ export const outreachEndpointMeta = {
 	},
 	'emailAddresses.update': {
 		riskLevel: 'write',
-		description:
-			'Update an Email Address. Only the attributes and relationships sent change.',
+		description: "Update an Email Address. A prospect's email address.",
 	},
 	'events.get': {
 		riskLevel: 'read',
@@ -1093,8 +1122,7 @@ export const outreachEndpointMeta = {
 	'favorites.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Favorite by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Favorite by ID.',
 	},
 	'favorites.get': {
 		riskLevel: 'read',
@@ -1171,7 +1199,7 @@ export const outreachEndpointMeta = {
 	'mailboxes.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete an Existing Mailbox by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Mailbox by ID.',
 	},
 	'mailboxes.get': {
 		riskLevel: 'read',
@@ -1205,7 +1233,7 @@ export const outreachEndpointMeta = {
 	'mailboxes.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update a Mailbox. Takes mailbox credentials (password, smtpPassword, sendgridApiKey). Only the attributes and relationships sent change.',
+			'Update a Mailbox. A representation of an email mailbox, used within the application for sending and syncing emails. Takes mailbox credentials (password, smtpPassword, sendgridApiKey).',
 	},
 	'mailings.create': {
 		riskLevel: 'destructive',
@@ -1230,8 +1258,7 @@ export const outreachEndpointMeta = {
 	'opportunities.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Opportunity by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Opportunity by ID.',
 	},
 	'opportunities.get': {
 		riskLevel: 'read',
@@ -1246,7 +1273,7 @@ export const outreachEndpointMeta = {
 	'opportunities.update': {
 		riskLevel: 'write',
 		description:
-			'Update an Opportunity. Only the attributes and relationships sent change.',
+			'Update an Opportunity. An opportunity for a sale or pending deal. Requires the Opportunities SKU to be enabled in order to have access. Please contact support for more assistance.',
 	},
 	'opportunityProspectRoles.create': {
 		riskLevel: 'write',
@@ -1256,8 +1283,7 @@ export const outreachEndpointMeta = {
 	'opportunityProspectRoles.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Opportunity Prospect Role by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Opportunity Prospect Role by ID.',
 	},
 	'opportunityProspectRoles.get': {
 		riskLevel: 'read',
@@ -1272,7 +1298,7 @@ export const outreachEndpointMeta = {
 	'opportunityProspectRoles.update': {
 		riskLevel: 'write',
 		description:
-			'Update an Opportunity Prospect Role. Only the attributes and relationships sent change.',
+			"Update an Opportunity Prospect Role. A prospect's role and association with an opportunity.",
 	},
 	'opportunityStages.create': {
 		riskLevel: 'write',
@@ -1282,8 +1308,7 @@ export const outreachEndpointMeta = {
 	'opportunityStages.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Opportunity Stage by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Opportunity Stage by ID.',
 	},
 	'opportunityStages.get': {
 		riskLevel: 'read',
@@ -1298,7 +1323,7 @@ export const outreachEndpointMeta = {
 	'opportunityStages.update': {
 		riskLevel: 'write',
 		description:
-			'Update an Opportunity Stage. Only the attributes and relationships sent change.',
+			'Update an Opportunity Stage. The stage an opportunity is in. Requires the Opportunities SKU to be enabled in order to have access. Please contact support for more assistance.',
 	},
 	'orgSettings.get': {
 		riskLevel: 'read',
@@ -1308,7 +1333,7 @@ export const outreachEndpointMeta = {
 	'orgSettings.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update an Org Setting. Changes the org-wide email exclusion lists. Only the attributes and relationships sent change.',
+			'Update an Org Setting. The collection of settings for an Org. Changes the org-wide email exclusion lists.',
 	},
 	'personas.create': {
 		riskLevel: 'write',
@@ -1318,7 +1343,7 @@ export const outreachEndpointMeta = {
 	'personas.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete an Existing Persona by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Persona by ID.',
 	},
 	'personas.get': {
 		riskLevel: 'read',
@@ -1333,7 +1358,7 @@ export const outreachEndpointMeta = {
 	'personas.update': {
 		riskLevel: 'write',
 		description:
-			'Update a Persona. Only the attributes and relationships sent change.',
+			'Update a Persona. A descriptor of a person, used for categorizing Prospects.',
 	},
 	'phoneNumbers.create': {
 		riskLevel: 'write',
@@ -1342,8 +1367,7 @@ export const outreachEndpointMeta = {
 	'phoneNumbers.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Phone Number by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Phone Number by ID.',
 	},
 	'phoneNumbers.get': {
 		riskLevel: 'read',
@@ -1356,8 +1380,7 @@ export const outreachEndpointMeta = {
 	},
 	'phoneNumbers.update': {
 		riskLevel: 'write',
-		description:
-			'Update a Phone Number. Only the attributes and relationships sent change.',
+		description: "Update a Phone Number. A prospect's phone number.",
 	},
 	'products.create': {
 		riskLevel: 'write',
@@ -1367,7 +1390,7 @@ export const outreachEndpointMeta = {
 	'products.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete an Existing Product by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Product by ID.',
 	},
 	'products.get': {
 		riskLevel: 'read',
@@ -1382,7 +1405,7 @@ export const outreachEndpointMeta = {
 	'products.update': {
 		riskLevel: 'write',
 		description:
-			'Update a Product. Only the attributes and relationships sent change.',
+			'Update a Product. Contains all the list of products and maintained by the admin.',
 	},
 	'profiles.create': {
 		riskLevel: 'destructive',
@@ -1392,7 +1415,7 @@ export const outreachEndpointMeta = {
 	'profiles.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete an Existing Profile by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Profile by ID.',
 	},
 	'profiles.get': {
 		riskLevel: 'read',
@@ -1407,7 +1430,7 @@ export const outreachEndpointMeta = {
 	'profiles.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update a Profile. Only the attributes and relationships sent change.',
+			'Update a Profile. Controls what you can see and do within Outreach.',
 	},
 	'prospectNotes.create': {
 		riskLevel: 'write',
@@ -1416,8 +1439,7 @@ export const outreachEndpointMeta = {
 	'prospectNotes.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Prospect Note by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Prospect Note by ID.',
 	},
 	'prospectNotes.get': {
 		riskLevel: 'read',
@@ -1430,8 +1452,7 @@ export const outreachEndpointMeta = {
 	},
 	'prospectNotes.update': {
 		riskLevel: 'write',
-		description:
-			'Update a Prospect Note. Only the attributes and relationships sent change.',
+		description: 'Update a Prospect Note. Notes related to prospects.',
 	},
 	'prospects.create': {
 		riskLevel: 'write',
@@ -1440,8 +1461,7 @@ export const outreachEndpointMeta = {
 	'prospects.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Prospect by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Prospect by ID.',
 	},
 	'prospects.get': {
 		riskLevel: 'read',
@@ -1453,8 +1473,7 @@ export const outreachEndpointMeta = {
 	},
 	'prospects.update': {
 		riskLevel: 'write',
-		description:
-			'Update a Prospect. Only the attributes and relationships sent change.',
+		description: 'Update a Prospect. A descriptor of a person.',
 	},
 	'purchases.create': {
 		riskLevel: 'write',
@@ -1464,8 +1483,7 @@ export const outreachEndpointMeta = {
 	'purchases.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Purchase by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Purchase by ID.',
 	},
 	'purchases.get': {
 		riskLevel: 'read',
@@ -1480,7 +1498,7 @@ export const outreachEndpointMeta = {
 	'purchases.update': {
 		riskLevel: 'write',
 		description:
-			'Update a Purchase. Only the attributes and relationships sent change.',
+			'Update a Purchase. Contains all the list of products which are related to the accounts.',
 	},
 	'recipients.create': {
 		riskLevel: 'write',
@@ -1490,8 +1508,7 @@ export const outreachEndpointMeta = {
 	'recipients.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Recipient by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Recipient by ID.',
 	},
 	'recipients.get': {
 		riskLevel: 'read',
@@ -1506,7 +1523,7 @@ export const outreachEndpointMeta = {
 	'recipients.update': {
 		riskLevel: 'write',
 		description:
-			'Update a Recipient. Only the attributes and relationships sent change.',
+			'Update a Recipient. Record for a recipient for some communication, such as email.',
 	},
 	'roles.create': {
 		riskLevel: 'destructive',
@@ -1516,7 +1533,7 @@ export const outreachEndpointMeta = {
 	'roles.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete an Existing Role by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Role by ID.',
 	},
 	'roles.get': {
 		riskLevel: 'read',
@@ -1531,7 +1548,7 @@ export const outreachEndpointMeta = {
 	'roles.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update a Role. Only the attributes and relationships sent change.',
+			"Update a Role. Where you fall within your organization's structure.",
 	},
 	'rulesets.create': {
 		riskLevel: 'write',
@@ -1541,7 +1558,7 @@ export const outreachEndpointMeta = {
 	'rulesets.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete an Existing Ruleset by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Ruleset by ID.',
 	},
 	'rulesets.get': {
 		riskLevel: 'read',
@@ -1556,7 +1573,12 @@ export const outreachEndpointMeta = {
 	'rulesets.update': {
 		riskLevel: 'write',
 		description:
-			'Update a Ruleset. Only the attributes and relationships sent change.',
+			'Update a Ruleset. A reusable set of behaviors to be applied to Sequences.',
+	},
+	'schema.get': {
+		riskLevel: 'read',
+		description:
+			"Get the JSON schema of every resource, the org's custom objects included (their internal names, fields and references), as soon as an admin changes them.",
 	},
 	'sequenceStates.create': {
 		riskLevel: 'destructive',
@@ -1566,8 +1588,7 @@ export const outreachEndpointMeta = {
 	'sequenceStates.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Sequence State by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Sequence State by ID.',
 	},
 	'sequenceStates.finish': {
 		riskLevel: 'write',
@@ -1593,9 +1614,9 @@ export const outreachEndpointMeta = {
 			'Resumes a paused sequence state. Resuming a sequence state restarts its automated emails.',
 	},
 	'sequenceSteps.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a New Sequence Step. A descriptor of a single step within an automated sequence.',
+			'Create a New Sequence Step. A descriptor of a single step within an automated sequence. An auto_email step on an active sequence emails every prospect in it when they reach the step.',
 	},
 	'sequenceSteps.get': {
 		riskLevel: 'read',
@@ -1608,9 +1629,9 @@ export const outreachEndpointMeta = {
 			'Get a Collection of Sequence Steps. A descriptor of a single step within an automated sequence.',
 	},
 	'sequenceSteps.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a Sequence Step. Only the attributes and relationships sent change.',
+			'Update a Sequence Step. A descriptor of a single step within an automated sequence. Changing a step (its type, interval or order) changes which automated emails go out and when.',
 	},
 	'sequenceTemplates.activate': {
 		riskLevel: 'destructive',
@@ -1629,8 +1650,7 @@ export const outreachEndpointMeta = {
 	'sequenceTemplates.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Sequence Template by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Sequence Template by ID.',
 	},
 	'sequenceTemplates.get': {
 		riskLevel: 'read',
@@ -1645,7 +1665,7 @@ export const outreachEndpointMeta = {
 	'sequenceTemplates.update': {
 		riskLevel: 'write',
 		description:
-			'Update a Sequence Template. Only the attributes and relationships sent change.',
+			'Update a Sequence Template. An object used to track which templates are in use by which sequence steps.',
 	},
 	'sequences.activate': {
 		riskLevel: 'destructive',
@@ -1664,8 +1684,7 @@ export const outreachEndpointMeta = {
 	'sequences.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Sequence by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Sequence by ID.',
 	},
 	'sequences.get': {
 		riskLevel: 'read',
@@ -1688,7 +1707,7 @@ export const outreachEndpointMeta = {
 	'sequences.update': {
 		riskLevel: 'write',
 		description:
-			'Update a Sequence. Only the attributes and relationships sent change.',
+			'Update a Sequence. Leverage emailing within Sequences to engage each individual persona more effectively, and queue up the right actions at the right time.',
 	},
 	'snippets.create': {
 		riskLevel: 'write',
@@ -1698,7 +1717,7 @@ export const outreachEndpointMeta = {
 	'snippets.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete an Existing Snippet by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Snippet by ID.',
 	},
 	'snippets.get': {
 		riskLevel: 'read',
@@ -1713,7 +1732,7 @@ export const outreachEndpointMeta = {
 	'snippets.update': {
 		riskLevel: 'write',
 		description:
-			'Update a Snippet. Only the attributes and relationships sent change.',
+			'Update a Snippet. A piece of an email to be reused in multiple messages.',
 	},
 	'stages.create': {
 		riskLevel: 'write',
@@ -1723,7 +1742,7 @@ export const outreachEndpointMeta = {
 	'stages.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete an Existing Stage by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Stage by ID.',
 	},
 	'stages.get': {
 		riskLevel: 'read',
@@ -1738,7 +1757,7 @@ export const outreachEndpointMeta = {
 	'stages.update': {
 		riskLevel: 'write',
 		description:
-			'Update a Stage. Only the attributes and relationships sent change.',
+			'Update a Stage. A descriptor of the point in the process, used for categorizing Prospects.',
 	},
 	'taskDispositions.create': {
 		riskLevel: 'write',
@@ -1748,8 +1767,7 @@ export const outreachEndpointMeta = {
 	'taskDispositions.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Task Disposition by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Task Disposition by ID.',
 	},
 	'taskDispositions.get': {
 		riskLevel: 'read',
@@ -1764,7 +1782,7 @@ export const outreachEndpointMeta = {
 	'taskDispositions.update': {
 		riskLevel: 'write',
 		description:
-			'Update a Task Disposition. Only the attributes and relationships sent change.',
+			'Update a Task Disposition. A collection of task dispositions that help categorize your tasks.',
 	},
 	'taskPriorities.get': {
 		riskLevel: 'read',
@@ -1784,8 +1802,7 @@ export const outreachEndpointMeta = {
 	'taskPurposes.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Task Purpose by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Task Purpose by ID.',
 	},
 	'taskPurposes.get': {
 		riskLevel: 'read',
@@ -1800,7 +1817,7 @@ export const outreachEndpointMeta = {
 	'taskPurposes.update': {
 		riskLevel: 'write',
 		description:
-			'Update a Task Purpose. Only the attributes and relationships sent change.',
+			'Update a Task Purpose. A collection of task purposes that help categorize your tasks.',
 	},
 	'tasks.advance': {
 		riskLevel: 'destructive',
@@ -1814,7 +1831,7 @@ export const outreachEndpointMeta = {
 	'tasks.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete an Existing Task by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Task by ID.',
 	},
 	'tasks.deliver': {
 		riskLevel: 'destructive',
@@ -1855,8 +1872,7 @@ export const outreachEndpointMeta = {
 	},
 	'tasks.update': {
 		riskLevel: 'write',
-		description:
-			'Update a Task. Only the attributes and relationships sent change.',
+		description: 'Update a Task. An item that requires action to complete.',
 	},
 	'tasks.updateNote': {
 		riskLevel: 'write',
@@ -1873,7 +1889,7 @@ export const outreachEndpointMeta = {
 	'teams.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete an Existing Team by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Team by ID.',
 	},
 	'teams.get': {
 		riskLevel: 'read',
@@ -1885,8 +1901,7 @@ export const outreachEndpointMeta = {
 	},
 	'teams.update': {
 		riskLevel: 'destructive',
-		description:
-			'Update a Team. Only the attributes and relationships sent change.',
+		description: 'Update a Team. A descriptor of a group of users.',
 	},
 	'templates.create': {
 		riskLevel: 'write',
@@ -1896,8 +1911,7 @@ export const outreachEndpointMeta = {
 	'templates.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			'Delete an Existing Template by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Template by ID.',
 	},
 	'templates.get': {
 		riskLevel: 'read',
@@ -1911,13 +1925,12 @@ export const outreachEndpointMeta = {
 	},
 	'templates.update': {
 		riskLevel: 'write',
-		description:
-			'Update a Template. Only the attributes and relationships sent change.',
+		description: 'Update a Template. A reusable template for building emails.',
 	},
 	'users.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a New User. The individual that uses the application. See https://developers.outreach.io/api/common-patterns/#invite-new-users for more information on inviting new users. Creating a user invites them to Outreach by email.',
+			'Create a New User. The individual that uses the application. See https://developers.outreach.io/api/common-patterns/#invite-new-users for more information on inviting new users. Creating a user emails them an invitation unless meta.sendInvite is false.',
 	},
 	'users.get': {
 		riskLevel: 'read',
@@ -1932,7 +1945,7 @@ export const outreachEndpointMeta = {
 	'users.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update a User. Changes a user, including their email, role, profile and locked state. Only the attributes and relationships sent change.',
+			'Update a User. The individual that uses the application. See https://developers.outreach.io/api/common-patterns/#invite-new-users for more information on inviting new users. Changes a user, including their email, role, profile and locked state.',
 	},
 	'webhooks.create': {
 		riskLevel: 'destructive',
@@ -1942,7 +1955,7 @@ export const outreachEndpointMeta = {
 	'webhooks.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete an Existing Webhook by ID. Deleting cannot be undone.',
+		description: 'Delete an Existing Webhook by ID.',
 	},
 	'webhooks.get': {
 		riskLevel: 'read',
@@ -1957,6 +1970,6 @@ export const outreachEndpointMeta = {
 	'webhooks.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update a Webhook. Changes where and which Outreach events are sent. Only the attributes and relationships sent change.',
+			'Update a Webhook. A configurable notification that submits external JSON-API-formatted HTTP requests whenever resources are modified. Changes where and which Outreach events are sent.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof outreachEndpointsNested>;

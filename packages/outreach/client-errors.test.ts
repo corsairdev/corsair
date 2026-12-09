@@ -1,123 +1,232 @@
+// Outreach error bodies are JSON:API `errors` lists: `{id, title, detail, source: {pointer}}`
+// (developers.outreach.io/api/making-requests, Error Responses; api/getting-started).
 import { ApiError } from 'corsair/http';
 import {
+	OUTREACH_API_BASE,
 	OUTREACH_RATE_LIMIT_CONFIG,
 	outreachRetryWaitMs,
 	withoutRequestData,
 } from './client';
 
+const KEY = 'outreach-test-token-5d81c0';
+
 function failed(
+	status: number,
 	request: ConstructorParameters<typeof ApiError>[0],
 	body: unknown,
+	retryAfter?: number,
 ) {
 	return new ApiError(
 		request,
 		{
-			url: 'https://api.example/contacts',
+			url: `${OUTREACH_API_BASE}${request.url}`,
 			ok: false,
-			status: 422,
-			statusText: 'Unprocessable Entity',
+			status,
+			statusText: '',
 			body,
 		},
-		'Unprocessable Entity',
+		'',
+		retryAfter === undefined ? undefined : { retryAfter },
 	);
 }
 
-describe('rebuilt errors', () => {
-	it('drops phone numbers the call never sent', () => {
+describe('rebuilt errors keep the documented reason (Y10)', () => {
+	it('reads the id, pointer and detail of a 422 validation error word for word', () => {
 		const error = withoutRequestData(
 			failed(
-				{ method: 'GET', url: '/contacts' },
+				422,
 				{
-					message:
-						'Duplicate of Maya Okafor (+1 415-555-0142, (415) 555-0199, 415.555.0123, 415 555 0177); retry in 30 seconds on 2026-12-08',
+					method: 'POST',
+					url: '/accounts',
+					body: { data: { type: 'account' } },
+				},
+				{
+					errors: [
+						{
+							id: 'validationError',
+							title: 'Validation Error',
+							detail: "Name can't be blank.",
+							source: { pointer: '/data/attributes/name' },
+						},
+					],
 				},
 			),
-			'key-7d1e9c',
-			'https://api.example',
+			KEY,
 		);
-		expect(error.message).not.toMatch(/555/);
-		expect(error.message).toContain('[phone]');
-		expect(error.message).toContain('retry in 30 seconds on 2026-12-08');
+		expect(error.message).toBe(
+			"Outreach 422: validationError: /data/attributes/name: Name can't be blank.",
+		);
+		expect(error.status).toBe(422);
 	});
 
-	it('drops a sent value whole when it holds an email', () => {
-		const note = 'Call jane@northwind.example about Dana Whitfield';
+	it('reads `details`, the key the 415 example uses', () => {
 		const error = withoutRequestData(
 			failed(
-				{ method: 'POST', url: '/contacts', body: { note } },
-				{ message: `note "${note}" is too long` },
+				415,
+				{ method: 'GET', url: '/prospects' },
+				{
+					errors: [
+						{
+							id: 'unsupportedMediaType',
+							title: 'Unsupported Media Type',
+							details:
+								"Expected Content-Type header to be 'application/vnd.api+json'.",
+						},
+					],
+				},
 			),
-			'key-7d1e9c',
-			'https://api.example',
+			KEY,
 		);
-		expect(error.message).not.toContain('Dana Whitfield');
-		expect(error.message).not.toContain('jane@northwind.example');
-		expect(error.message).toContain('is too long');
-	});
-
-	it('drops an email the call never sent whole when it holds a sent value', () => {
-		const error = withoutRequestData(
-			failed(
-				{ method: 'POST', url: '/contacts', body: { company: 'Northwind' } },
-				{ message: 'jane.doe@Northwind.example is already a member' },
-			),
-			'key-7d1e9c',
-			'https://api.example',
+		expect(error.message).toBe(
+			"Outreach 415: unsupportedMediaType: Expected Content-Type header to be 'application/vnd.api+json'.",
 		);
-		expect(error.message).not.toContain('jane.doe');
-		expect(error.message).not.toContain('Northwind');
-		expect(error.message).toContain('[email] is already a member');
 	});
 });
 
-describe('429 retries (core would sleep any Retry-After in full)', () => {
-	function limited(
-		retryAfter?: number,
-		body: unknown = { message: 'Too Many Requests' },
-	) {
-		return new ApiError(
-			{ method: 'GET', url: '/ping' },
-			{
-				url: 'https://api.example/ping',
-				ok: false,
-				status: 429,
-				statusText: 'Too Many Requests',
-				body,
-			},
-			'Too Many Requests',
-			retryAfter === undefined ? undefined : { retryAfter },
+describe('scrubbing (X64, Y11)', () => {
+	it('scrubs the values the call sent but never its input keys', () => {
+		const error = withoutRequestData(
+			failed(
+				422,
+				{
+					method: 'GET',
+					url: '/prospects',
+					query: { 'filter[firstName]': 'Sally', 'filter[title]': 'CEO' },
+				},
+				{
+					errors: [
+						{
+							id: 'validationError',
+							title: 'Validation Error',
+							detail: "firstName 'Sally' and title 'CEO' cannot be combined.",
+							source: { pointer: '/data/attributes/firstName' },
+						},
+					],
+				},
+			),
+			KEY,
 		);
-	}
+		expect(error.message).toBe(
+			"Outreach 422: validationError: /data/attributes/firstName: firstName '[REDACTED]' and title '[REDACTED]' cannot be combined.",
+		);
+	});
+
+	it('drops emails and phone numbers the call never sent', () => {
+		const error = withoutRequestData(
+			failed(
+				422,
+				{
+					method: 'POST',
+					url: '/prospects',
+					body: { data: { type: 'prospect' } },
+				},
+				{
+					errors: [
+						{
+							id: 'validationError',
+							title: 'Validation Error',
+							detail:
+								'Duplicate of sally.smith@acme.example (+1 415-555-0142).',
+						},
+					],
+				},
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			'Outreach 422: validationError: Duplicate of [email] ([phone]).',
+		);
+	});
+
+	it('never keeps the token, the sent body or the query', () => {
+		const error = withoutRequestData(
+			failed(
+				403,
+				{
+					method: 'GET',
+					url: '/prospects',
+					headers: { Authorization: `Bearer ${KEY}` },
+					query: { 'filter[firstName]': 'Sally' },
+				},
+				{
+					errors: [
+						{
+							id: 'unauthorizedOauthScope',
+							title: 'Unauthorized OAuth Scope',
+							detail:
+								"Your authorization does not include the required scope 'prospects.read'.",
+						},
+					],
+				},
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			"Outreach 403: unauthorizedOauthScope: Your authorization does not include the required scope 'prospects.read'.",
+		);
+		expect(JSON.stringify(error)).not.toContain(KEY);
+		expect(error.request.headers).toBeUndefined();
+		expect(error.request.query).toEqual({ 'filter[firstName]': '[REDACTED]' });
+	});
+});
+
+describe('429 retries (Y14: hourly and daily windows)', () => {
+	const rateLimited = {
+		errors: [
+			{
+				id: 'rateLimitExceeded',
+				title: 'Rate Limit Exceeded',
+				detail:
+					'You have exceeded your permitted rate limit of 10,000; please try again at 2017-01-01T00:00:00.',
+			},
+		],
+	};
+	const limited = (retryAfter?: number, body: unknown = rateLimited) =>
+		failed(429, { method: 'GET', url: '/prospects' }, body, retryAfter);
+
+	afterEach(() => jest.useRealTimers());
 
 	it('sends each request once through core', () => {
 		expect(OUTREACH_RATE_LIMIT_CONFIG.maxRetries).toBe(0);
 	});
 
-	it('waits a short Retry-After, else 1, 2 and 4 seconds, three times at most', () => {
+	it('waits a Retry-After of a minute or less, three times at most', () => {
 		expect(outreachRetryWaitMs(limited(12_000), 1)).toBe(12_000);
-		expect(outreachRetryWaitMs(limited(), 1)).toBe(1000);
-		expect(outreachRetryWaitMs(limited(), 2)).toBe(2000);
-		expect(outreachRetryWaitMs(limited(), 3)).toBe(4000);
-		expect(outreachRetryWaitMs(limited(), 4)).toBeUndefined();
+		expect(outreachRetryWaitMs(limited(60_000), 3)).toBe(60_000);
+		expect(outreachRetryWaitMs(limited(12_000), 4)).toBeUndefined();
+	});
+
+	it('waits until the "try again at" time when it is within a minute', () => {
+		jest.useFakeTimers({ now: Date.parse('2016-12-31T23:59:30Z') });
+		expect(outreachRetryWaitMs(limited(), 1)).toBe(30_000);
 	});
 
 	it('fails at once when the reset is more than a minute away', () => {
-		expect(outreachRetryWaitMs(limited(60_000), 1)).toBe(60_000);
+		jest.useFakeTimers({ now: Date.parse('2016-12-31T23:00:00Z') });
+		expect(outreachRetryWaitMs(limited(), 1)).toBeUndefined();
 		expect(outreachRetryWaitMs(limited(60_001), 1)).toBeUndefined();
 		expect(outreachRetryWaitMs(limited(3_600_000), 1)).toBeUndefined();
 	});
 
+	it('fails at once when the 429 names no reset', () => {
+		expect(
+			outreachRetryWaitMs(limited(undefined, { errors: [] }), 1),
+		).toBeUndefined();
+	});
+
 	it('never retries another status', () => {
-		const notFound = new ApiError(
-			{ method: 'GET', url: '/ping' },
+		const notFound = failed(
+			404,
+			{ method: 'GET', url: '/prospects/1' },
 			{
-				url: 'https://api.example/ping',
-				ok: false,
-				status: 404,
-				statusText: 'Not Found',
-				body: {},
+				errors: [
+					{
+						id: 'resourceNotFound',
+						title: 'Resource Not Found',
+						detail: "Could not find 'prospect' with ID '1'.",
+					},
+				],
 			},
-			'Not Found',
 		);
 		expect(outreachRetryWaitMs(notFound, 1)).toBeUndefined();
 	});

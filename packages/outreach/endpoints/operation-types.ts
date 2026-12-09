@@ -82,6 +82,11 @@ export const OUTREACH_OPERATION_IDS = [
 	'contentCategoryOwnerships.create',
 	'contentCategoryOwnerships.delete',
 	'contentCategoryOwnerships.list',
+	'customObjects.create',
+	'customObjects.delete',
+	'customObjects.get',
+	'customObjects.list',
+	'customObjects.update',
 	'duties.list',
 	'emailAddresses.create',
 	'emailAddresses.delete',
@@ -185,6 +190,7 @@ export const OUTREACH_OPERATION_IDS = [
 	'rulesets.get',
 	'rulesets.list',
 	'rulesets.update',
+	'schema.get',
 	'sequenceStates.create',
 	'sequenceStates.delete',
 	'sequenceStates.finish',
@@ -624,9 +630,9 @@ export type OutreachAccountNoteAttributesInputInput = {
 	/** The text content of this account note. */
 	message?: string | null;
 	/** The context of this account note, one of {note,call,coffee,beer,meeting}. */
-	noteType?: string | null;
+	noteType?: 'note' | 'call' | 'coffee' | 'beer' | 'meeting' | null;
 	/** The rule used to associate the account note with an opportunity, one of {recent_created,recent_updated}. */
-	opportunityAssociationRule?: string | null;
+	opportunityAssociationRule?: 'recent_created' | 'recent_updated' | null;
 	/** A boolean value indicating whether this account note is pinned. */
 	pinned?: boolean | null;
 };
@@ -659,7 +665,7 @@ export type OutreachCallAttributesInputInput = {
 	/** The date and time the call was dialed. */
 	dialedAt?: string | null;
 	/** The call direction from the user’s point of view; must be either "inbound" or "outbound". */
-	direction?: string | null;
+	direction?: 'inbound' | 'outbound' | null;
 	/** The voice provider of the call. Can be blank. */
 	externalVendor?: string | null;
 	/** The phone number used to place the call. */
@@ -673,7 +679,12 @@ export type OutreachCallAttributesInputInput = {
 	/** The date and time the call was returned. */
 	returnedAt?: string | null;
 	/** The action to take on the associated sequence; must be either "Advance", "Finish", "Finish - No Reply", or "Finish - Replied". */
-	sequenceAction?: string | null;
+	sequenceAction?:
+		| 'Advance'
+		| 'Finish'
+		| 'Finish - No Reply'
+		| 'Finish - Replied'
+		| null;
 	/** Indicated whether or not the call is recorded. */
 	shouldRecordCall?: boolean | null;
 	/** A list of tag values associated with the call (e.g. ["Interested", "Meeting Booked"]). */
@@ -681,7 +692,7 @@ export type OutreachCallAttributesInputInput = {
 	/** The phone number that the call was placed to. */
 	to?: string | null;
 	/** The type of call placed within the Outreach client; must be either "bridge" or "voip". */
-	userCallType?: string | null;
+	userCallType?: 'bridge' | 'voip' | null;
 	/** The call-id as recorded by the voice provider. Can be blank. */
 	vendorCallId?: string | null;
 };
@@ -692,7 +703,7 @@ export type OutreachCallDispositionAttributesInputInput = {
 	/** The disposition’s display order within the collection. */
 	order?: number | null;
 	/** The disposition’s call outcome; must be either "Answered" or "Not Answered". */
-	outcome?: string | null;
+	outcome?: 'Answered' | 'Not Answered' | null;
 };
 
 export type OutreachCallDispositionRelationshipsInputInput = Record<
@@ -775,6 +786,10 @@ export type OutreachCallRelationshipsInputInput = {
 			id?: number;
 			type?: 'task';
 		} | null;
+		meta?: {
+			/** true marks the related task completed. */
+			complete?: boolean;
+		};
 	};
 	/** The associated user. You can use only the attribute id to filter calls by user (e.g. filter[user][id]=X). */
 	user?: {
@@ -913,7 +928,15 @@ export type OutreachMailboxAttributesInputInput = {
 	/** The SSL verify mode, represented as an integer, the EWS connection will used. (verify none=0, verify peer=1, verify client once=4, verify fail if no peer cert=2) */
 	ewsSslVerifyMode?: number | null;
 	/** The version of Exchange. Must be one of 'Exchange2007', 'Exchange2007_SP1', 'Exchange2010', 'Exchange2010_SP1', 'Exchange2010_SP2', 'Exchange2013', 'Exchange2013_SP1'. */
-	exchangeVersion?: string | null;
+	exchangeVersion?:
+		| 'Exchange2007'
+		| 'Exchange2007_SP1'
+		| 'Exchange2010'
+		| 'Exchange2010_SP1'
+		| 'Exchange2010_SP2'
+		| 'Exchange2013'
+		| 'Exchange2013_SP1'
+		| null;
 	/** The address of the IMAP host, used for syncing (e.g. 'imap.gmail.com'). */
 	imapHost?: string | null;
 	/** The port number the IMAP server is using (e.g. '993'). */
@@ -939,7 +962,7 @@ export type OutreachMailboxAttributesInputInput = {
 	/** The maximum number of times to auto-retry a delivery when it fails. */
 	sendMaxRetries?: number | null;
 	/** The method used for sending email. Must be either 'ews', 'sendgrid', or 'smtp'. */
-	sendMethod?: string | null;
+	sendMethod?: 'ews' | 'sendgrid' | 'smtp' | null;
 	/** The amount of time in seconds that the number of sendThreshold emails can be sent. Recommended value is two deliveries per minute (sendPeriod is 60). */
 	sendPeriod?: number | null;
 	/** A boolean value whether the mailbox is required to be recently synced before sending. */
@@ -963,7 +986,7 @@ export type OutreachMailboxAttributesInputInput = {
 	/** A boolean value whether syncing is disabled from this mailbox. */
 	syncDisabled?: boolean | null;
 	/** The method used for syncing email. Must be either 'ews', 'gmail_api', or 'imap'. */
-	syncMethod?: string | null;
+	syncMethod?: 'ews' | 'gmail_api' | 'imap' | null;
 	/** A boolean value whether the folder for syncing is named 'Outreach' instead of 'Inbox'. Only available for Exchange version 'Exchange2007_SP1'. */
 	syncOutreachFolder?: boolean | null;
 	/** The amount of time in seconds between syncing when the user is not actively using the application. */
@@ -992,11 +1015,22 @@ export type OutreachMailingAttributesInputInput = {
 	/** The date and time of when a follow-up task should be due for this mailing. */
 	followUpTaskScheduledAt?: string | null;
 	/** The type of follow-up task to create. Possible values are 'follow_up' or 'no_reply'. */
-	followUpTaskType?: string | null;
+	followUpTaskType?: 'follow_up' | 'no_reply' | null;
 	/** The date and time the email is scheduled to send. */
 	scheduledAt?: string | null;
 	/** The current state of the mailing. Can be 'bounced', 'delivered', 'delivering', 'drafted', 'failed', 'opened', 'placeholder', 'queued', 'replied', or 'scheduled'. */
-	state?: string | null;
+	state?:
+		| 'bounced'
+		| 'delivered'
+		| 'delivering'
+		| 'drafted'
+		| 'failed'
+		| 'opened'
+		| 'placeholder'
+		| 'queued'
+		| 'replied'
+		| 'scheduled'
+		| null;
 	/** The subject line of the email. */
 	subject?: string | null;
 	/** A boolean value whether the mailing is tracking link clicks. */
@@ -2292,9 +2326,9 @@ export type OutreachProspectNoteAttributesInputInput = {
 	/** The text content of this prospect note. */
 	message?: string | null;
 	/** The context of this prospect note, one of {note,call,coffee,beer,meeting}. */
-	noteType?: string | null;
+	noteType?: 'note' | 'call' | 'coffee' | 'beer' | 'meeting' | null;
 	/** The rule used to associate the account note with an opportunity, one of {recent_created,recent_updated}. */
-	opportunityAssociationRule?: string | null;
+	opportunityAssociationRule?: 'recent_created' | 'recent_updated' | null;
 	/** A boolean value indicating whether this prospect note is pinned. */
 	pinned?: boolean | null;
 };
@@ -2730,7 +2764,7 @@ export type OutreachRecipientAttributesInputInput = {
 	/** True when the recipient is the primary recipient. */
 	primary?: boolean | null;
 	/** The type of action for the communcation to the recipient. Must be one of 'bcc', 'cc', or 'to'. */
-	recipientType?: string | null;
+	recipientType?: 'bcc' | 'cc' | 'to' | null;
 	/** The recipient contact information (i.e. email address) */
 	value?: string | null;
 };
@@ -2799,7 +2833,7 @@ export type OutreachRulesetAttributesInputInput = {
 	/** A value determining whether a Prospect may be added to this Sequence multiple times or not. Permitted values include "allow", "disallow" (the default) and "only_if_inactive", which indicates that Prospects may be re-added to this sequence if their existing SequenceState is inactive. */
 	permitDuplicateProspects?: string | null;
 	/** A value determining whether Prospects may be added to multiple different Sequences. Permitted values include "all_sequences", "exclusive_sequences" and "none" (the default). If the value is "all_sequences", then Prospects may only be added if they are not active in any other Sequence; likewise,… */
-	sequenceExclusivity?: string | null;
+	sequenceExclusivity?: 'all_sequences' | 'exclusive_sequences' | 'none' | null;
 	/** Determines if prospect can be added to sequences if they are opted out of SMS. */
 	smsOptOutAction?: string | null;
 	/** Determines if a prospect is marked as finished when a text message is received */
@@ -2898,21 +2932,21 @@ export type OutreachSequenceAttributesInputInput = {
 	/** The name or the sequence. */
 	name?: string | null;
 	/** The action to take when the primary prospect replies. Must be one of "finish", "continue", or "pause". */
-	primaryReplyAction?: string | null;
+	primaryReplyAction?: 'finish' | 'continue' | 'pause' | null;
 	/** The duration in seconds to pause for (before automatically finishing) after a reply from the primary prospect if the primaryReplyAction is "pause". */
 	primaryReplyPauseDuration?: number | null;
 	/** The sales engagement type of the sequence. */
 	salesMotion?: string | null;
 	/** The schedule interval type must be either "calendar" or "schedule" */
-	scheduleIntervalType?: string | null;
+	scheduleIntervalType?: 'calendar' | 'schedule' | null;
 	/** The action to take when someone other than the primary prospect replies. Must be one of "finish", "continue", or "pause". */
-	secondaryReplyAction?: string | null;
+	secondaryReplyAction?: 'finish' | 'continue' | 'pause' | null;
 	/** The duration in seconds to pause for (before automatically finishing) after a reply from anyone other than the primary prospect if the secondaryReplyAction is "pause". */
 	secondaryReplyPauseDuration?: number | null;
 	/** The sequence type must be either "date" or "interval". */
-	sequenceType?: string | null;
+	sequenceType?: 'date' | 'interval' | null;
 	/** The sequence share type must be either "private", "read_only" or "shared". */
-	shareType?: string | null;
+	shareType?: 'private' | 'read_only' | 'shared' | null;
 	/** A list of tag values associated with the sequence (e.g. ["Tier 1", "Inbound Leads"]) */
 	tags?: Array<string> | null;
 	/** The maximum number of associated sequence states per user that can be active at a one time. */
@@ -2986,7 +3020,7 @@ export type OutreachSequenceStepAttributesInputInput = {
 	/** The step’s display order within its sequence. */
 	order?: number | null;
 	/** The step’s type; must be "auto_email", "manual_email", "call" or "task". */
-	stepType?: string | null;
+	stepType?: 'auto_email' | 'manual_email' | 'call' | 'task' | null;
 	/** The optional interval (in seconds) from when tasks created by this sequence step are overdue until they are automatically skipped. */
 	taskAutoskipDelay?: number | null;
 	/** An optional note to associate with created tasks. */
@@ -3083,7 +3117,7 @@ export type OutreachStageRelationshipsInputInput = Record<
 
 export type OutreachTaskAttributesInputInput = {
 	/** The action type of the task. Can be 'action_item', 'call', 'email', or 'in_person'. */
-	action?: string | null;
+	action?: 'action_item' | 'call' | 'email' | 'in_person' | null;
 	/** The optional date and time when the task will automatically be skipped. Tasks with an empty autoskip_at will never be autoskipped. */
 	autoskipAt?: string | null;
 	/** The date and time the task is due. */
@@ -3091,7 +3125,7 @@ export type OutreachTaskAttributesInputInput = {
 	/** An optional note for the task. */
 	note?: string | null;
 	/** The optional opportunity rule associated with the task. Can be 'recent_created', 'recent_updated', 'noop'. */
-	opportunityAssociation?: string | null;
+	opportunityAssociation?: 'recent_created' | 'recent_updated' | 'noop' | null;
 };
 
 export type OutreachTaskDispositionAttributesInputInput = {
@@ -3202,7 +3236,7 @@ export type OutreachTemplateAttributesInputInput = {
 	/** The name of the template. */
 	name?: string | null;
 	/** The share type must be one of "read_only," "private," or "shared". */
-	shareType?: string | null;
+	shareType?: 'read_only' | 'private' | 'shared' | null;
 	/** The subject line for the email to be sent. */
 	subject?: string | null;
 	/** A list of tag values associated with the template (e.g. ["Sequencing", "Quick Response"]). */
@@ -3276,15 +3310,15 @@ export type OutreachUserAttributesInputInput = {
 	/** The extension number of the user's inbound bridge phone. */
 	inboundBridgePhoneExtension?: string | null;
 	/** The behavior of inbound calls. Must be either "inbound_bridge" or "inbound_voicemail". */
-	inboundCallBehavior?: string | null;
+	inboundCallBehavior?: 'inbound_bridge' | 'inbound_voicemail' | null;
 	/** The user's type of telephone for inbound calls. Must be either "bridge", "voip" or "bridge_and_voip". */
-	inboundPhoneType?: string | null;
+	inboundPhoneType?: 'bridge' | 'voip' | 'bridge_and_voip' | null;
 	/** The message for inbound voicemails (e.g. "Please leave a message and I will get back to you as soon I can"). */
 	inboundVoicemailCustomMessageText?: string | null;
 	/** The gender of the voice that reads the voicemail message. Must be either "man" or "woman". */
-	inboundVoicemailMessageTextVoice?: string | null;
+	inboundVoicemailMessageTextVoice?: 'man' | 'woman' | null;
 	/** The type of inbound voicemail to use. Must be either "automated", "recorded", or "off". */
-	inboundVoicemailPromptType?: string | null;
+	inboundVoicemailPromptType?: 'automated' | 'recorded' | 'off' | null;
 	/** The name of the job role (e.g. "SDR"). */
 	jobRoleByName?: string | null;
 	/** The default smart view to load on the kaia recordings view. */
@@ -3322,7 +3356,7 @@ export type OutreachUserAttributesInputInput = {
 	/** The telephone number of the user's phone. */
 	phoneNumber?: string | null;
 	/** The user's type of telephone for outbound calls. Must be either "bridge" or "voip". */
-	phoneType?: string | null;
+	phoneType?: 'bridge' | 'voip' | null;
 	/** A boolean value whether the user's plugin related error notifications are enabled. */
 	pluginAlertNotificationEnabled?: boolean | null;
 	/** A string that represents Twilio data center used to connect to Twilio. */
@@ -3419,7 +3453,7 @@ export type OutreachWebhookAttributesInputInput = {
 	/** A boolean value indicating whether the webhook is active. */
 	active?: boolean | null;
 	/** Format of the body data sent when the webhook makes a request. Valid values are 1 or 2. */
-	payloadVersion?: number | null;
+	payloadVersion?: 1 | 2 | null;
 	/** The resource that will trigger this webhook (e.g. "*", "prospect", "sequenceState"). Webhooks will only execute if both the action and resource match. */
 	resource?: string | null;
 	/** The URL where the webhook will route its POST HTTP request. */
@@ -4054,8 +4088,6 @@ export type OutreachCallAttributesOutput = {
 	note?: string | null;
 	/** The call’s outcome; must be either "Answered" or "Not Answered". */
 	outcome?: string | null;
-	/** The URL of the call's audio recording. This field only accepts HTTP and HTTPS values. */
-	recordingUrl?: string | null;
 	/** The date and time the call was returned. */
 	returnedAt?: string | null;
 	/** The action to take on the associated sequence; must be either "Advance", "Finish", "Finish - No Reply", or "Finish - Replied". */
@@ -4078,8 +4110,6 @@ export type OutreachCallAttributesOutput = {
 	userCallType?: string | null;
 	/** The call-id as recorded by the voice provider. Can be blank. */
 	vendorCallId?: string | null;
-	/** The URL of the call’s voicemail audio recording. */
-	voicemailRecordingUrl?: string | null;
 };
 
 export type OutreachCallDispositionAttributesOutput = {
@@ -4500,6 +4530,19 @@ export type OutreachContentCategoryResource = {
 	meta?: Record<string, OutreachJsonValue> | null;
 };
 
+/** A custom object record: its type is the custom object's internal name. */
+export type OutreachCustomObjectResource = {
+	type?: string | null;
+	id?: number | null;
+	/** The record's fields by internal name, plus createdAt and updatedAt. */
+	attributes?: Record<string, OutreachJsonValue> | null;
+	/** Reference fields by internal name, each `{data: {type, id}}`. */
+	relationships?: Record<string, OutreachJsonValue> | null;
+	links?: {
+		self?: string | null;
+	} | null;
+};
+
 export type OutreachDutyAttributesOutput = {
 	/** The polymorphic type of the duty (not the Ruby type, the duty type). */
 	dutyType?: string | null;
@@ -4832,8 +4875,6 @@ export type OutreachKaiaRecordingAttributesOutput = {
 	participants?: Array<Record<string, OutreachJsonValue>> | null;
 	/** The meeting provider (zoom, teams, etc.) */
 	provider?: string | null;
-	/** URL to view the recording */
-	recordingUrl?: string | null;
 	/** Source ID from originating system. format=call: Call ID for /api/v2/calls. format=meeting: calendar event ID. */
 	sourceId?: string | null;
 	/** The start time of the recording (ISO 8601) */
@@ -10119,11 +10160,15 @@ export type OutreachOperationInputs = {
 		count?: boolean;
 	};
 	'complianceRequests.create': {
-		attributes?: {
-			object_type?: string;
-			request_object_email?: string;
-			request_type?: string;
-			requester_email?: string;
+		attributes: {
+			/** 'Prospect', or 'Recipient' for an email address not linked to a prospect. */
+			object_type: 'Prospect' | 'Recipient';
+			/** Email of the prospect (or recipient) whose data is deleted. */
+			request_object_email: string;
+			/** Always 'Delete'. */
+			request_type: 'Delete';
+			/** Email of the Outreach user making the request. */
+			requester_email: string;
 		};
 	};
 	'complianceRequests.get': {
@@ -10272,6 +10317,83 @@ export type OutreachOperationInputs = {
 		pageBefore?: string;
 		/** true adds `meta.count` (the total matching records; stops at 2,000,000). false is faster. */
 		count?: boolean;
+	};
+	'customObjects.create': {
+		/** The custom object's internal name (e.g. `vehicles`), chosen by your Outreach admin; `schema.get` lists every custom object with its fields. */
+		objectName: string;
+		/** Field values by internal name (e.g. `{"vehicle_name": "Ford T", "speed": "45mph"}`). */
+		attributes?: Record<string, OutreachJsonValue>;
+		/** Reference fields by internal name, each `{data: {type, id}}` (e.g. `{"main_driver": {"data": {"type": "prospect", "id": 4321}}}`); `data: null` clears one. */
+		relationships?: Record<
+			string,
+			{
+				data: {
+					type: string;
+					id: number;
+				} | null;
+			}
+		>;
+	};
+	'customObjects.delete': {
+		/** The custom object's internal name (e.g. `vehicles`), chosen by your Outreach admin; `schema.get` lists every custom object with its fields. */
+		objectName: string;
+		/** The record id. */
+		id: number;
+	};
+	'customObjects.get': {
+		/** The custom object's internal name (e.g. `vehicles`), chosen by your Outreach admin; `schema.get` lists every custom object with its fields. */
+		objectName: string;
+		/** The record id. */
+		id: number;
+		/** Comma-separated relationships to return in `included` (e.g. `account,owner`). */
+		include?: string;
+		/** Sparse fieldsets: resource type to comma-separated fields (e.g. `{"prospect": "firstName,lastName"}`). */
+		fields?: Record<string, string>;
+	};
+	'customObjects.list': {
+		/** The custom object's internal name (e.g. `vehicles`), chosen by your Outreach admin; `schema.get` lists every custom object with its fields. */
+		objectName: string;
+		/** Filters on the custom object's fields, as for standard resources: `{"age": "0..10"}`, `{"main_driver": {"id": 123}}`; a reference to another custom object also filters on that object's display-name field (`{"brand": {"name": "DMC"}}`). A list or `{gte, lte}` object switches the request to the… */
+		filter?: Record<
+			string,
+			| string
+			| number
+			| boolean
+			| Array<string | number>
+			| Record<string, string | number | boolean | Array<string | number>>
+		>;
+		/** Comma-separated fields, `-` for descending (e.g. `-vehicle_name`). */
+		sort?: string;
+		/** Comma-separated relationships to return in `included` (e.g. `account,owner`). */
+		include?: string;
+		/** Sparse fieldsets: resource type to comma-separated fields (e.g. `{"prospect": "firstName,lastName"}`). */
+		fields?: Record<string, string>;
+		/** Page size, 1 to 1000 (Outreach answers 50 by default). */
+		pageSize?: number;
+		/** The cursor from the `page[after]` value of `links.next` of the previous page. */
+		pageAfter?: string;
+		/** The cursor from the `page[before]` value of `links.prev`. */
+		pageBefore?: string;
+		/** true adds `meta.count` (the total matching records; stops at 2,000,000). false is faster. */
+		count?: boolean;
+	};
+	'customObjects.update': {
+		/** The custom object's internal name (e.g. `vehicles`), chosen by your Outreach admin; `schema.get` lists every custom object with its fields. */
+		objectName: string;
+		/** The record id. */
+		id: number;
+		/** Field values by internal name (e.g. `{"vehicle_name": "Ford T", "speed": "45mph"}`). */
+		attributes?: Record<string, OutreachJsonValue>;
+		/** Reference fields by internal name, each `{data: {type, id}}` (e.g. `{"main_driver": {"data": {"type": "prospect", "id": 4321}}}`); `data: null` clears one. */
+		relationships?: Record<
+			string,
+			{
+				data: {
+					type: string;
+					id: number;
+				} | null;
+			}
+		>;
 	};
 	'duties.list': {
 		/** Filters as `filter[<attribute>]=<value>`. A value can be exact (`"Sally"`), a comma list (`"1,2,3"`), a range (`"5..10"`, `"2017-01-01..inf"`, `"neginf..2017-01-01"`), `"__null__"` or `"__notnull__"`; a list (`["Sally", "Katie"]`) or `{gte, lte}` object switches the request to the new filter… */
@@ -10439,8 +10561,8 @@ export type OutreachOperationInputs = {
 			fileName?: string;
 			/** Mappings of the import represented as {"source": "destination"}. */
 			mappings?: Record<string, OutreachJsonValue>;
-			/** The number of rows in the import file. */
-			recordCount?: number;
+			/** The number of rows in the import file. A number or a digit string (as validateUpload answers it). */
+			recordCount?: number | string;
 			/** Reference of the storage where the file was uploaded. This can was obtained using /api/v2/imports/actions/generateUploadLink */
 			storageKey?: string;
 		};
@@ -10453,8 +10575,8 @@ export type OutreachOperationInputs = {
 			fileName?: string;
 			/** Mappings of the import represented as {"source": "destination"}. */
 			mappings?: Record<string, OutreachJsonValue>;
-			/** The number of rows in the import file. */
-			recordCount?: number;
+			/** The number of rows in the import file. A number or a digit string (as validateUpload answers it). */
+			recordCount?: number | string;
 			/** Reference of the storage where the file was uploaded. This can was obtained using /api/v2/imports/actions/generateUploadLink */
 			storageKey?: string;
 		};
@@ -11224,6 +11346,7 @@ export type OutreachOperationInputs = {
 		attributes?: OutreachRulesetAttributesInputInput;
 		relationships?: OutreachRulesetRelationshipsInputInput;
 	};
+	'schema.get': Record<string, never>;
 	'sequenceStates.create': {
 		attributes?: OutreachSequenceStateAttributesInputInput;
 		relationships?: OutreachSequenceStateRelationshipsInputInput;
@@ -11689,7 +11812,7 @@ export type OutreachOperationInputs = {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
 			/** For sequence step tasks, this specifies how to finish the sequence state. Possible values are: 'finish_no_reply' to finish the sequence, 'finish_replied' to set the sequence as replied, and anything else (including leaving it blank) will advance the sequence state. */
-			completionAction?: string;
+			completionAction?: 'finish_no_reply' | 'finish_replied';
 			/** A note to attach to the associated prospect, if there is one. */
 			completionNote?: string;
 		};
@@ -11832,6 +11955,11 @@ export type OutreachOperationInputs = {
 	'users.create': {
 		attributes?: OutreachUserAttributesInputInput;
 		relationships?: OutreachUserRelationshipsInputInput;
+		/** Request metadata: `sendInvite: false` creates the user without emailing an invitation. */
+		meta?: {
+			/** false skips the invitation email (default true). */
+			sendInvite?: boolean;
+		};
 	};
 	'users.get': {
 		id: number;
@@ -12225,6 +12353,29 @@ export type OutreachOperationOutputs = {
 		included?: Array<OutreachIncludedResource> | null;
 		links?: OutreachCollectionLinks | null;
 		meta?: OutreachCollectionMeta | null;
+	};
+	'customObjects.create': {
+		data?: OutreachCustomObjectResource | null;
+		included?: Array<OutreachIncludedResource> | null;
+	};
+	'customObjects.delete':
+		| OutreachJsonValue
+		| {
+				/** Outreach accepted the call; it answered with no body. */ success: true;
+		  };
+	'customObjects.get': {
+		data?: OutreachCustomObjectResource | null;
+		included?: Array<OutreachIncludedResource> | null;
+	};
+	'customObjects.list': {
+		data?: Array<OutreachCustomObjectResource> | null;
+		included?: Array<OutreachIncludedResource> | null;
+		links?: OutreachCollectionLinks | null;
+		meta?: OutreachCollectionMeta | null;
+	};
+	'customObjects.update': {
+		data?: OutreachCustomObjectResource | null;
+		included?: Array<OutreachIncludedResource> | null;
 	};
 	'duties.list': {
 		data?: Array<OutreachDutyResource> | null;
@@ -12689,6 +12840,10 @@ export type OutreachOperationOutputs = {
 	'rulesets.update': {
 		data?: OutreachRulesetResource | null;
 		included?: Array<OutreachIncludedResource> | null;
+	};
+	'schema.get': {
+		/** Each resource's JSON schema by type name; custom objects by internal name. */
+		definitions?: Record<string, OutreachJsonValue> | null;
 	};
 	'sequenceStates.create': {
 		data?: OutreachSequenceStateResource | null;

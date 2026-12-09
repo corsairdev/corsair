@@ -39,6 +39,7 @@ export const OUTREACH_OAUTH_SCOPES: readonly string[] = [
 	'contentCategories.all',
 	'contentCategoryMemberships.all',
 	'contentCategoryOwnerships.all',
+	'customObjects.all',
 	'duties.all',
 	'emailAddresses.all',
 	'events.all',
@@ -131,17 +132,20 @@ export const OUTREACH_RESOURCE_TYPES: Readonly<Record<string, string>> = {
 };
 
 /**
- * Answer fields that work as credentials, dropped by resource type wherever they appear (primary
- * data or `included`): a webhook's signing `secret` and its `cleanupToken` (which can delete the
- * webhook), a Kaia recording's `transcriptUrl` ("self-authenticating", valid 2 hours), a Kaia
- * voice import's signed `recordingUrl`, and a mailbox's `sendgridWebhookUrl` (the endpoint
- * SendGrid posts its bounces and spam reports to).
+ * Answer fields dropped by resource type wherever they appear (primary data or `included`):
+ * values that work as credentials (a webhook's signing `secret` and its `cleanupToken`, which can
+ * delete the webhook; a Kaia recording's `transcriptUrl`, "self-authenticating", valid 2 hours; a
+ * Kaia voice import's signed `recordingUrl`; a mailbox's `sendgridWebhookUrl`, the endpoint
+ * SendGrid posts its bounces and spam reports to) and links to call audio (a call's
+ * `recordingUrl` and `voicemailRecordingUrl`, a Kaia recording's `recordingUrl`), so call and
+ * recording reads stay reads.
  */
 const CREDENTIAL_FIELDS: Readonly<Record<string, readonly string[]>> = {
 	webhook: ['secret', 'cleanupToken'],
-	kaiaRecording: ['transcriptUrl'],
+	kaiaRecording: ['transcriptUrl', 'recordingUrl'],
 	kaiaVoiceImport: ['recordingUrl'],
 	mailbox: ['sendgridWebhookUrl'],
+	call: ['recordingUrl', 'voicemailRecordingUrl'],
 };
 
 export const OUTREACH_DEFAULT_TIMEOUT_MS = 60_000;
@@ -203,12 +207,6 @@ export type OutreachRequest = {
 	mediaType?: string;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
-	/**
-	 * Caller strings that aren't values the transport can see: map keys
-	 * (metadata keys). Scrubbed from error bodies like the
-	 * values sent.
-	 */
-	sensitive?: string[];
 };
 
 function configFor(base: string, key: string) {
@@ -228,16 +226,15 @@ function configFor(base: string, key: string) {
 }
 
 /**
- * Core sleeps any `Retry-After` in full, however long (an hourly or daily
- * reset), so it sends each request once (`maxRetries: 0`) and
- * `makeOutreachRequest` retries a 429 itself: up to three times, after
- * `Retry-After` (seconds), the time the error names ("please try again at
- * 2017-01-01T00:00:00", developers.outreach.io/api/getting-started) or 1, 2
- * and 4 seconds, and never when the wait would pass a minute. That 429 reaches
- * the caller at once with its `retryAfter`. `X-RateLimit-Reset` is not mapped:
- * Outreach documents it as the time the counter resets (an alias of
- * `Retry-After`, an ISO-8601 time on its 503s), which core would read as epoch
- * seconds.
+ * Outreach limits each user to "10,000 requests per hour", and Kaia recordings and transcripts to
+ * "3 API calls per second" and "6,000 API calls per day" per org. A 429 says "please try again at
+ * <time>", and `X-RateLimit-Reset` ("alias as the `Retry-After` header") "indicates when the rate
+ * limit counter will reset" (developers.outreach.io/api/getting-started, Rate Limiting). Core
+ * sleeps any `Retry-After` in full, however long, so it sends each request once (`maxRetries: 0`)
+ * and `makeOutreachRequest` retries a 429 itself, up to three times, only when the 429 names its
+ * reset (`Retry-After` in seconds, or the "try again at" time) and the reset is at most a minute
+ * away. A 429 that names no reset, or a later one, reaches the caller at once with its
+ * `retryAfter`. `X-RateLimit-Reset` is not mapped: core would read it as epoch seconds.
  */
 export const OUTREACH_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -259,7 +256,7 @@ export const OUTREACH_MAX_RETRY_WAIT_MS = 60_000;
 
 /**
  * The wait before retrying a failed call, or undefined when it must not be
- * retried: not a 429, out of retries, a wait past a minute.
+ * retried: not a 429, out of retries, no reset named, a reset past a minute.
  */
 export function outreachRetryWaitMs(
 	error: ApiError,
@@ -267,12 +264,13 @@ export function outreachRetryWaitMs(
 ): number | undefined {
 	if (error.status !== 429 || attempt > OUTREACH_MAX_RETRIES) return undefined;
 	const at = tryAgainAtMs(error.body);
+	// No reset named: an hourly or daily window gives no reason to expect a retry to pass soon.
 	const wait =
 		error.retryAfter ??
-		(at !== undefined
-			? Math.max(0, at - Date.now())
-			: 1000 * 2 ** (attempt - 1));
-	return wait > OUTREACH_MAX_RETRY_WAIT_MS ? undefined : wait;
+		(at !== undefined ? Math.max(0, at - Date.now()) : undefined);
+	return wait === undefined || wait > OUTREACH_MAX_RETRY_WAIT_MS
+		? undefined
+		: wait;
 }
 
 function mediaTypeFor(options: OutreachRequest): string | undefined {
@@ -324,7 +322,7 @@ export async function makeOutreachRequest(
 				continue;
 			}
 			if (error instanceof ApiError) {
-				throw withoutRequestData(error, ctx.key, base, options.sensitive);
+				throw withoutRequestData(error, ctx.key, base);
 			}
 			throw error;
 		}
@@ -350,13 +348,9 @@ export function withoutRequestData(
 	error: ApiError,
 	key?: string,
 	base: string = OUTREACH_API_BASE,
-	sensitive: readonly string[] = [],
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
-		...sensitive
-			.filter((text) => text.length >= 1)
-			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(jsonText(error.body)), sent);
@@ -826,8 +820,9 @@ export function outreachQuery(
 
 /**
  * The JSON:API request document for a create, update or action
- * (developers.outreach.io/api/making-requests): `{data: {type, id, attributes, relationships}}`.
- * Creates and updates name the resource type of their collection, and an update repeats the id
+ * (developers.outreach.io/api/making-requests): `{data: {type, id, attributes, relationships,
+ * meta}}`. Creates and updates name the resource type of their collection (a custom object
+ * record's type is the object's internal name, api/custom-objects), and an update repeats the id
  * of its path; bulk and import actions send only `{data: {attributes}}` (api/bulk-api).
  */
 export function outreachDocument(
@@ -840,7 +835,11 @@ export function outreachDocument(
 	// `unknown` because the attributes and relationships keep their validated types.
 	const data: Record<string, unknown> = {};
 	if (!path.includes('/actions/')) {
-		const type = OUTREACH_RESOURCE_TYPES[path.split('/')[1] ?? ''];
+		const collection = path.split('/')[1] ?? '';
+		const type =
+			collection === 'customObjects'
+				? pathParameters.objectName
+				: OUTREACH_RESOURCE_TYPES[collection];
 		if (type) data.type = type;
 		const id = pathParameters.id;
 		if (method === 'PATCH' && id !== undefined) {
@@ -849,6 +848,7 @@ export function outreachDocument(
 	}
 	if (body.attributes !== undefined) data.attributes = body.attributes;
 	if (body.relationships !== undefined) data.relationships = body.relationships;
+	if (body.meta !== undefined) data.meta = body.meta;
 	return { data };
 }
 

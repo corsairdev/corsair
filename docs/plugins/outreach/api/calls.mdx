@@ -18,16 +18,17 @@ Create a New Call. A log of an inbound or outbound call made with a prospect.
 
 ```ts
 await corsair.outreach.api.calls.create({
-	attributes: {
-		direction: 'outbound',
-		outcome: 'Answered',
-		from: '+14155550100',
-		to: '+14155550123',
-		note: 'Booked a demo for Tuesday.',
-	},
+	attributes: { direction: 'outbound', note: 'Meeting Booked!', outcome: 'completed' },
 	relationships: {
 		prospect: {
 			data: { type: 'prospect', id: 1 },
+		},
+		task: {
+			data: { type: 'task', id: 1 },
+			meta: { complete: true },
+		},
+		user: {
+			data: { type: 'user', id: 1 },
 		},
 	},
 });
@@ -48,18 +49,18 @@ await corsair.outreach.api.calls.create({
   answeredAt?: string | null,
   completedAt?: string | null,
   dialedAt?: string | null,
-  direction?: string | null,
+  direction?: inbound | outbound | null,
   externalVendor?: string | null,
   from?: string | null,
   note?: string | null,
   outcome?: string | null,
   recordingUrl?: string | null,
   returnedAt?: string | null,
-  sequenceAction?: string | null,
+  sequenceAction?: Advance | Finish | Finish - No Reply | Finish - Replied | null,
   shouldRecordCall?: boolean | null,
   tags?: string[] | null,
   to?: string | null,
-  userCallType?: string | null,
+  userCallType?: bridge | voip | null,
   vendorCallId?: string | null
 }
 ```
@@ -121,7 +122,10 @@ await corsair.outreach.api.calls.create({
     data: {
       id?: number,
       type?: task
-    } | null
+    } | null,
+    meta?: {
+      complete?: boolean
+    }
   },
   user?: {
     data: {
@@ -160,7 +164,6 @@ await corsair.outreach.api.calls.create({
     from?: string | null | null,
     note?: string | null | null,
     outcome?: string | null | null,
-    recordingUrl?: string | null | null,
     returnedAt?: string | null | null,
     sequenceAction?: string | null | null,
     shouldRecordCall?: boolean | null | null,
@@ -171,8 +174,7 @@ await corsair.outreach.api.calls.create({
     uid?: string | null | null,
     updatedAt?: string | null | null,
     userCallType?: string | null | null,
-    vendorCallId?: string | null | null,
-    voicemailRecordingUrl?: string | null | null
+    vendorCallId?: string | null | null
   } | null,
   relationships?: {
     associatedId?: {
@@ -309,7 +311,7 @@ await corsair.outreach.api.calls.create({
 
 `calls.delete`
 
-Delete an Existing Call by ID. Deleting cannot be undone.
+Delete an Existing Call by ID.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -387,7 +389,6 @@ await corsair.outreach.api.calls.get({ id: 1 });
     from?: string | null | null,
     note?: string | null | null,
     outcome?: string | null | null,
-    recordingUrl?: string | null | null,
     returnedAt?: string | null | null,
     sequenceAction?: string | null | null,
     shouldRecordCall?: boolean | null | null,
@@ -398,8 +399,7 @@ await corsair.outreach.api.calls.get({ id: 1 });
     uid?: string | null | null,
     updatedAt?: string | null | null,
     userCallType?: string | null | null,
-    vendorCallId?: string | null | null,
-    voicemailRecordingUrl?: string | null | null
+    vendorCallId?: string | null | null
   } | null,
   relationships?: {
     associatedId?: {
@@ -585,7 +585,6 @@ await corsair.outreach.api.calls.list({ pageSize: 25 });
     from?: string | null | null,
     note?: string | null | null,
     outcome?: string | null | null,
-    recordingUrl?: string | null | null,
     returnedAt?: string | null | null,
     sequenceAction?: string | null | null,
     shouldRecordCall?: boolean | null | null,
@@ -596,8 +595,7 @@ await corsair.outreach.api.calls.list({ pageSize: 25 });
     uid?: string | null | null,
     updatedAt?: string | null | null,
     userCallType?: string | null | null,
-    vendorCallId?: string | null | null,
-    voicemailRecordingUrl?: string | null | null
+    vendorCallId?: string | null | null
   } | null,
   relationships?: {
     associatedId?: {

@@ -12,13 +12,14 @@ Part of the [Outreach API reference](/plugins/outreach/api), which lists every o
 
 `users.create`
 
-Create a New User. The individual that uses the application. See https://developers.outreach.io/api/common-patterns/#invite-new-users for more information on inviting new users. Creating a user invites them to Outreach by email.
+Create a New User. The individual that uses the application. See https://developers.outreach.io/api/common-patterns/#invite-new-users for more information on inviting new users. Creating a user emails them an invitation unless meta.sendInvite is false.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.outreach.api.users.create({
 	attributes: { email: 'new.rep@northwind.example', firstName: 'Priya', lastName: 'Shah' },
+	meta: { sendInvite: false },
 });
 ```
 
@@ -28,6 +29,7 @@ await corsair.outreach.api.users.create({
 |------|------|----------|-------------|
 | `attributes` | `object` | No | — |
 | `relationships` | `object` | No | — |
+| `meta` | `object` | No | Request metadata: `sendInvite: false` creates the user without emailing an invitation. |
 
 <AccordionGroup>
 <Accordion title="attributes full type">
@@ -56,11 +58,11 @@ await corsair.outreach.api.users.create({
   firstName?: string | null,
   inboundBridgePhone?: string | null,
   inboundBridgePhoneExtension?: string | null,
-  inboundCallBehavior?: string | null,
-  inboundPhoneType?: string | null,
+  inboundCallBehavior?: inbound_bridge | inbound_voicemail | null,
+  inboundPhoneType?: bridge | voip | bridge_and_voip | null,
   inboundVoicemailCustomMessageText?: string | null,
-  inboundVoicemailMessageTextVoice?: string | null,
-  inboundVoicemailPromptType?: string | null,
+  inboundVoicemailMessageTextVoice?: man | woman | null,
+  inboundVoicemailPromptType?: automated | recorded | off | null,
   jobRoleByName?: string | null,
   kaiaRecordingsViewId?: number | null,
   keepBridgePhoneConnected?: boolean | null,
@@ -79,7 +81,7 @@ await corsair.outreach.api.users.create({
   opportunitiesViewId?: number | null,
   phoneCountryCode?: string | null,
   phoneNumber?: string | null,
-  phoneType?: string | null,
+  phoneType?: bridge | voip | null,
   pluginAlertNotificationEnabled?: boolean | null,
   preferredVoiceRegion?: string | null,
   prefersLocalPresence?: boolean | null,
@@ -148,6 +150,15 @@ await corsair.outreach.api.users.create({
       type?: team
     }[]
   }
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  sendInvite?: boolean
 }
 ```
 </Accordion>
@@ -844,7 +855,7 @@ await corsair.outreach.api.users.list({ pageSize: 25 });
 
 `users.update`
 
-Update a User. Changes a user, including their email, role, profile and locked state. Only the attributes and relationships sent change.
+Update a User. The individual that uses the application. See https://developers.outreach.io/api/common-patterns/#invite-new-users for more information on inviting new users. Changes a user, including their email, role, profile and locked state.
 
 **Risk:** `destructive`
 
@@ -890,11 +901,11 @@ await corsair.outreach.api.users.update({
   firstName?: string | null,
   inboundBridgePhone?: string | null,
   inboundBridgePhoneExtension?: string | null,
-  inboundCallBehavior?: string | null,
-  inboundPhoneType?: string | null,
+  inboundCallBehavior?: inbound_bridge | inbound_voicemail | null,
+  inboundPhoneType?: bridge | voip | bridge_and_voip | null,
   inboundVoicemailCustomMessageText?: string | null,
-  inboundVoicemailMessageTextVoice?: string | null,
-  inboundVoicemailPromptType?: string | null,
+  inboundVoicemailMessageTextVoice?: man | woman | null,
+  inboundVoicemailPromptType?: automated | recorded | off | null,
   jobRoleByName?: string | null,
   kaiaRecordingsViewId?: number | null,
   keepBridgePhoneConnected?: boolean | null,
@@ -913,7 +924,7 @@ await corsair.outreach.api.users.update({
   opportunitiesViewId?: number | null,
   phoneCountryCode?: string | null,
   phoneNumber?: string | null,
-  phoneType?: string | null,
+  phoneType?: bridge | voip | null,
   pluginAlertNotificationEnabled?: boolean | null,
   preferredVoiceRegion?: string | null,
   prefersLocalPresence?: boolean | null,

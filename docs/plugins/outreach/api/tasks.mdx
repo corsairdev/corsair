@@ -296,11 +296,11 @@ await corsair.outreach.api.tasks.create({
 
 ```text
 {
-  action?: string | null,
+  action?: action_item | call | email | in_person | null,
   autoskipAt?: string | null,
   dueAt?: string | null,
   note?: string | null,
-  opportunityAssociation?: string | null
+  opportunityAssociation?: recent_created | recent_updated | noop | null
 }
 ```
 </Accordion>
@@ -584,7 +584,7 @@ await corsair.outreach.api.tasks.create({
 
 `tasks.delete`
 
-Delete an Existing Task by ID. Deleting cannot be undone.
+Delete an Existing Task by ID.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1135,7 +1135,13 @@ Get a Collection of Tasks. An item that requires action to complete.
 **Risk:** `read`
 
 ```ts
-await corsair.outreach.api.tasks.list({ pageSize: 25 });
+await corsair.outreach.api.tasks.list({
+	filter: {
+		state: 'incomplete',
+		owner: { id: 1 },
+	},
+	include: 'prospect',
+});
 ```
 
 **Input**
@@ -1693,7 +1699,7 @@ Marks the task as complete. Completing a sequence task advances the sequence sta
 ```ts
 await corsair.outreach.api.tasks.markComplete({
 	id: 1,
-	actionParams: { completionNote: 'Left a voicemail.' },
+	actionParams: { completionNote: 'I completed this' },
 });
 ```
 
@@ -1709,7 +1715,7 @@ await corsair.outreach.api.tasks.markComplete({
 
 ```text
 {
-  completionAction?: string,
+  completionAction?: finish_no_reply | finish_replied,
   completionNote?: string
 }
 ```
@@ -2764,7 +2770,7 @@ await corsair.outreach.api.tasks.snooze({
 
 `tasks.update`
 
-Update a Task. Only the attributes and relationships sent change.
+Update a Task. An item that requires action to complete.
 
 **Risk:** `write`
 
@@ -2788,11 +2794,11 @@ await corsair.outreach.api.tasks.update({
 
 ```text
 {
-  action?: string | null,
+  action?: action_item | call | email | in_person | null,
   autoskipAt?: string | null,
   dueAt?: string | null,
   note?: string | null,
-  opportunityAssociation?: string | null
+  opportunityAssociation?: recent_created | recent_updated | noop | null
 }
 ```
 </Accordion>

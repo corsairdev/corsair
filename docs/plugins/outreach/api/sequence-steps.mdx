@@ -12,16 +12,16 @@ Part of the [Outreach API reference](/plugins/outreach/api), which lists every o
 
 `sequenceSteps.create`
 
-Create a New Sequence Step. A descriptor of a single step within an automated sequence.
+Create a New Sequence Step. A descriptor of a single step within an automated sequence. An auto_email step on an active sequence emails every prospect in it when they reach the step.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.outreach.api.sequenceSteps.create({
-	attributes: { stepType: 'auto_email', order: 1, interval: 86400 },
+	attributes: { interval: 120, stepType: 'call' },
 	relationships: {
 		sequence: {
-			data: { type: 'sequence', id: 7 },
+			data: { type: 'sequence', id: 1 },
 		},
 	},
 });
@@ -42,7 +42,7 @@ await corsair.outreach.api.sequenceSteps.create({
   date?: string | null,
   interval?: number | null,
   order?: number | null,
-  stepType?: string | null,
+  stepType?: auto_email | manual_email | call | task | null,
   taskAutoskipDelay?: number | null,
   taskNote?: string | null
 }
@@ -566,9 +566,9 @@ await corsair.outreach.api.sequenceSteps.list({ pageSize: 25 });
 
 `sequenceSteps.update`
 
-Update a Sequence Step. Only the attributes and relationships sent change.
+Update a Sequence Step. A descriptor of a single step within an automated sequence. Changing a step (its type, interval or order) changes which automated emails go out and when.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.outreach.api.sequenceSteps.update({
@@ -593,7 +593,7 @@ await corsair.outreach.api.sequenceSteps.update({
   date?: string | null,
   interval?: number | null,
   order?: number | null,
-  stepType?: string | null,
+  stepType?: auto_email | manual_email | call | task | null,
   taskAutoskipDelay?: number | null,
   taskNote?: string | null
 }

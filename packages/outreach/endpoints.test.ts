@@ -1,57 +1,32 @@
-import assert from 'node:assert/strict';
-import { ApiError } from 'corsair/http';
-import {
-	OUTREACH_API_BASE,
-	OUTREACH_MEDIA_TYPE,
-	outreachErrorMessage,
-	withoutRequestData,
-} from './client';
+// Every call goes through the real client and core transport; only fetch is fake. The wire shape
+// of each route is checked against Outreach's documented bodies in docs-guides.test.ts and
+// vendor.test.ts; this file checks what holds for every operation and the transport edge cases.
+import { OUTREACH_MEDIA_TYPE } from './client';
 import { outreachEndpointsNested } from './endpoints/catalog';
-import { outreachDefinitions, outreachOperations } from './endpoints/manifest';
-import { customerMapKeys } from './endpoints/openapi-schema';
-import { queryValue } from './endpoints/operations';
+import { outreachOperations } from './endpoints/manifest';
 import type { OutreachContext } from './index';
 
-// Every call goes through the real client and core transport; only fetch is fake.
-
 type Captured = {
-	url: string;
+	url: URL;
 	method: string;
-	headers: Record<string, string>;
+	headers: Headers;
 	// `unknown` because fetch types the sent body loosely; it is a JSON string here.
 	body: unknown;
 };
 
 let calls: Captured[] = [];
 
-function reply(
-	status: number,
-	// `unknown` because each case answers its own JSON body.
-	body: unknown,
-	contentType = 'application/json',
-) {
+function reply(status: number, body: string | null, contentType: string) {
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
-		const headers: Record<string, string> = {};
-		new Headers(init?.headers).forEach((value, key) => {
-			headers[key] = value;
-		});
 		calls.push({
-			url: String(input),
+			url: new URL(String(input)),
 			method: init?.method ?? 'GET',
-			headers,
+			headers: new Headers(init?.headers),
 			body: init?.body,
 		});
-		const payload =
-			body instanceof Uint8Array
-				? body
-				: body === undefined
-					? null
-					: typeof body === 'string' && contentType !== 'application/json'
-						? body
-						: JSON.stringify(body);
-		return new Response(payload, {
+		return new Response(body, {
 			status,
-			headers: body === undefined ? {} : { 'content-type': contentType },
+			headers: body === null ? {} : { 'content-type': contentType },
 		});
 	});
 }
@@ -63,18 +38,16 @@ const docs = require('./plugin-docs.yaml') as {
 };
 
 const KEY = 'outreach-test-token-5d81c0';
-const WEBHOOK_SECRET = 'whsec-outreach-test-81f2';
-const WEBHOOK_WRITES = ['webhooks.create', 'webhooks.update'];
 
-function ctx(options: Record<string, string> = {}): OutreachContext {
+function ctx(): OutreachContext {
 	return {
 		endpoints: {},
 		$getAccountId: () => Promise.resolve('test-account'),
 		key: KEY,
-		options,
+		options: {},
 		keys: {
 			get_access_token: () => Promise.resolve(KEY),
-			get_webhook_signature: () => Promise.resolve(WEBHOOK_SECRET),
+			get_webhook_signature: () => Promise.resolve('whsec-outreach-test-81f2'),
 		},
 		db: {},
 		// `unknown` because a test context fills only the fields the endpoints read.
@@ -94,15 +67,6 @@ function endpointFor(id: string): AnyEndpoint {
 	return node as AnyEndpoint;
 }
 
-// `unknown` because the schema is raw JSON Schema from the manifest.
-function resolveSchema(schema: unknown): Record<string, unknown> {
-	let current = schema as Record<string, unknown> | undefined;
-	for (let i = 0; i < 10 && typeof current?.$ref === 'string'; i++) {
-		current = outreachDefinitions[current.$ref];
-	}
-	return current ?? {};
-}
-
 beforeEach(() => {
 	calls = [];
 });
@@ -113,308 +77,91 @@ afterEach(() => {
 
 describe('every operation', () => {
 	it.each(outreachOperations.map((o) => [o.id, o] as const))(
-		'%s sends its documented method, route and auth',
+		'%s runs its catalog example: one call to api.outreach.io with the token and JSON:API media',
 		async (id, operation) => {
-			const output = resolveSchema(operation.output);
 			reply(
-				200,
-				output.type === 'array'
-					? []
-					: output.type === 'string'
-						? 'ok'
-						: output.type === 'integer' || output.type === 'number'
-							? 1
-							: output.type === 'boolean'
-								? true
-								: {},
+				operation.emptyOk ? 204 : 200,
+				operation.emptyOk
+					? null
+					: JSON.stringify({ data: [], definitions: {} }),
+				OUTREACH_MEDIA_TYPE,
 			);
-			const args = docs.apiExamples[id]?.args ?? {};
-			const result = await endpointFor(id)(ctx(), args);
+			await endpointFor(id)(ctx(), docs.apiExamples[id]?.args ?? {}).catch(
+				// A list-shaped stub doesn't match a single-resource answer; the request is what counts.
+				(error: Error) => {
+					if (!/documented schema/.test(error.message)) throw error;
+				},
+			);
 			expect(calls).toHaveLength(1);
-			if (operation.response === 'empty') {
-				expect(result).toEqual({ success: true });
-			}
-			const url = new URL(String(calls[0]?.url));
-			const base = new URL(OUTREACH_API_BASE);
-			const properties = (operation.input.properties ?? {}) as Record<
-				string,
-				// `unknown` because property schemas are raw JSON Schema documents.
-				Record<string, unknown>
-			>;
-			const byWire = new Map(
-				Object.entries(properties).map(([name, schema]) => [
-					(schema['x-corsair-name'] as string | undefined) ?? name,
-					name,
-				]),
-			);
-			const route = operation.path.replace(/\{(\w+)\}/g, (_, wire: string) =>
-				encodeURIComponent(String(args[byWire.get(wire) ?? wire])),
-			);
-			expect(url.host).toBe(base.host);
-			expect(decodeURIComponent(url.pathname)).toBe(
-				decodeURIComponent(`${base.pathname.replace(/\/$/, '')}${route}`),
-			);
 			expect(calls[0]?.method).toBe(operation.method);
-			expect(calls[0]?.headers['authorization']).toBe(`Bearer ${KEY}`);
-			expect(calls[0]?.headers['content-type']).toBe(OUTREACH_MEDIA_TYPE);
+			expect(calls[0]?.url.origin).toBe('https://api.outreach.io');
+			expect(calls[0]?.url.pathname.startsWith('/api/v2/')).toBe(true);
+			expect(calls[0]?.headers.get('authorization')).toBe(`Bearer ${KEY}`);
+			expect(calls[0]?.headers.get('accept')).toBe(OUTREACH_MEDIA_TYPE);
 			if (operation.request === 'json') {
-				const document = JSON.parse(String(calls[0]?.body ?? '{}'));
-				const body = document.data ?? document;
-				for (const [name, value] of Object.entries(args)) {
-					const where = properties[name]?.['x-corsair-in'] ?? 'body';
-					const wire =
-						(properties[name]?.['x-corsair-name'] as string | undefined) ??
-						name;
-					if (where === 'body') {
-						// Every body field of the example goes out as sent; a webhook write also
-						// carries the tenant's signing secret (X65).
-						const sent =
-							WEBHOOK_WRITES.includes(id) && wire === 'attributes'
-								? {
-										// `unknown` because example attributes are free-form YAML values.
-										...(value as Record<string, unknown>),
-										secret: WEBHOOK_SECRET,
-									}
-								: value;
-						expect([wire, body[wire]]).toEqual([wire, sent]);
-					} else if (
-						where === 'path' &&
-						wire === 'id' &&
-						operation.method === 'PATCH'
-					) {
-						// A JSON:API update repeats the id of its path in the document.
-						expect(String(body.id)).toBe(String(value));
-					} else {
-						expect(body).not.toHaveProperty(name);
-					}
-				}
-			}
-			// Every query field of the example reaches the URL.
-			for (const [name, value] of Object.entries(args)) {
-				if (properties[name]?.['x-corsair-in'] !== 'query') continue;
-				// Maps go out as name[key]=value; vendor tests check those.
-				if (
-					typeof value === 'object' &&
-					value !== null &&
-					!Array.isArray(value)
-				)
-					continue;
-				const wire =
-					(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
-				const join = properties[name]?.['x-corsair-join'] as string | undefined;
-				const sent = queryValue(value, join);
-				expect([wire, url.searchParams.getAll(wire)]).toEqual([
-					wire,
-					(Array.isArray(sent) ? sent : [sent]).map(String),
+				expect(calls[0]?.headers.get('content-type')).toBe(OUTREACH_MEDIA_TYPE);
+				expect(Object.keys(JSON.parse(String(calls[0]?.body)))).toEqual([
+					'data',
 				]);
+			} else {
+				expect(calls[0]?.body).toBeUndefined();
 			}
 		},
 	);
 });
 
 describe('requests', () => {
-	it('encodes path values so they stay one segment', async () => {
-		// An operation whose path field takes free text (no pattern or format).
-		let found: [string, string] | undefined;
-		for (const o of outreachOperations) {
-			const free = Object.entries(
-				(o.input.properties ?? {}) as Record<
-					string,
-					// `unknown` because property schemas are raw JSON Schema documents.
-					Record<string, unknown>
-				>,
-			).find(
-				([, schema]) =>
-					schema['x-corsair-in'] === 'path' &&
-					schema.type === 'string' &&
-					!schema.pattern &&
-					!schema.format &&
-					!schema.enum,
-			);
-			if (free) {
-				found = [o.id, free[0]];
-				break;
-			}
-		}
-		assert.ok(found);
-		const [id, field] = found;
-		reply(200, {});
-		const args = { ...(docs.apiExamples[id]?.args ?? {}) };
-		args[field] = 'a/../b c';
-		await endpointFor(id)(ctx(), args).catch(() => undefined);
-		expect(calls[0]?.url).toContain('a%2F..%2Fb%20c');
+	it('encodes a path value so it stays one segment', async () => {
+		reply(200, JSON.stringify({ data: [] }), OUTREACH_MEDIA_TYPE);
+		await endpointFor('orgSettings.get')(ctx(), { id: 'a/../b c' }).catch(
+			() => undefined,
+		);
+		expect(calls[0]?.url.pathname).toBe('/api/v2/orgSettings/a%2F..%2Fb%20c');
+	});
+
+	it('refuses a custom object name that is not an internal name', async () => {
+		reply(200, JSON.stringify({ data: [] }), OUTREACH_MEDIA_TYPE);
+		await expect(
+			endpointFor('customObjects.list')(ctx(), { objectName: '../prospects' }),
+		).rejects.toThrow(
+			/Invalid input for outreach customObjects.list: objectName/,
+		);
+		expect(calls).toHaveLength(0);
 	});
 
 	it('rejects bad input before sending anything', async () => {
-		const operation = outreachOperations.find(
-			(o) => (o.input.required as string[] | undefined)?.length,
-		);
-		assert.ok(operation);
-		reply(200, {});
-		await expect(endpointFor(operation.id)(ctx(), {})).rejects.toThrow(
-			/Invalid input/,
+		reply(200, JSON.stringify({ data: [] }), OUTREACH_MEDIA_TYPE);
+		await expect(endpointFor('prospects.get')(ctx(), {})).rejects.toThrow(
+			/Invalid input for outreach prospects.get: id/,
 		);
 		expect(calls).toHaveLength(0);
 	});
 });
 
 describe('responses', () => {
-	it('refuses a JSON route that answers something other than JSON', async () => {
-		const operation = outreachOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
-		);
-		assert.ok(operation);
-		reply(200, '<html>proxy</html>', 'text/html');
+	it('refuses an HTML page in place of JSON', async () => {
+		reply(200, '<html>proxy login</html>', 'text/html');
 		await expect(
-			endpointFor(operation.id)(
-				ctx(),
-				docs.apiExamples[operation.id]?.args ?? {},
-			),
-		).rejects.toThrow(/not JSON/);
+			endpointFor('prospects.get')(ctx(), { id: 1 }),
+		).rejects.toThrow();
+		expect(calls).toHaveLength(1);
 	});
 
-	it('refuses an object route that answers a list', async () => {
-		const operation = outreachOperations.find(
-			(o) =>
-				o.response === 'json' &&
-				!o.emptyOk &&
-				resolveSchema(o.output).type === 'object',
+	it('refuses a single-resource route that answers a list', async () => {
+		reply(
+			200,
+			JSON.stringify({ data: [{ type: 'prospect', id: 1 }] }),
+			OUTREACH_MEDIA_TYPE,
 		);
-		assert.ok(operation);
-		reply(200, [1, 2]);
 		await expect(
-			endpointFor(operation.id)(
-				ctx(),
-				docs.apiExamples[operation.id]?.args ?? {},
-			),
+			endpointFor('prospects.get')(ctx(), { id: 1 }),
 		).rejects.toThrow(/did not match its documented schema/);
 	});
-});
 
-describe('errors', () => {
-	it('keeps the status and reason and drops the request data', async () => {
-		const operation = outreachOperations.find((o) => o.request === 'json');
-		assert.ok(operation);
-		reply(400, { message: 'bad thing', input: 'echoed secret' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
-		expect(error).toBeInstanceOf(ApiError);
-		const api = error as ApiError;
-		expect(api.status).toBe(400);
-		expect(api.message).toBe('Outreach 400: bad thing');
-		expect(JSON.stringify(api.body)).not.toContain('echoed secret');
-		expect(api.request.headers).toBeUndefined();
-		expect(JSON.stringify(api.request)).not.toContain(KEY);
-	});
-
-	it('scrubs sent strings and the key from the error body', () => {
-		const error = new ApiError(
-			{
-				method: 'PATCH',
-				url: '/accountNotes/{id}',
-				path: { id: 'rec-4821' },
-				body: { note: 'renewal call with Dana Whitfield' },
-			},
-			{
-				url: `${OUTREACH_API_BASE}/accountNotes/rec-4821`,
-				ok: false,
-				status: 422,
-				statusText: 'Unprocessable',
-				body: {
-					detail: `bad note renewal call with Dana Whitfield for rec-4821 with ${KEY}`,
-				},
-			},
-			'x',
-		);
-		const clean = withoutRequestData(error, KEY);
-		const text = JSON.stringify(clean.body);
-		expect(text).not.toContain('Dana Whitfield');
-		expect(text).not.toContain('rec-4821');
-		expect(text).not.toContain(KEY);
-		expect(clean.url).toBe(`${OUTREACH_API_BASE}/accountNotes/{id}`);
-		expect(clean.status).toBe(422);
-	});
-
-	it('redacts an email that holds a sent value, and scans long text quickly', () => {
-		const error = new ApiError(
-			{ method: 'POST', url: '/v1/records', body: { company: 'Northwind' } },
-			{
-				url: `${OUTREACH_API_BASE}/v1/records`,
-				ok: false,
-				status: 400,
-				statusText: 'Bad Request',
-				body: {
-					detail: 'jane.doe@Northwind.example is already a member',
-					trace: 'a'.repeat(40_000),
-				},
-			},
-			'x',
-		);
-		const started = Date.now();
-		const clean = withoutRequestData(error, KEY);
-		expect(Date.now() - started).toBeLessThan(500);
-		const text = JSON.stringify(clean.body);
-		expect(text).not.toContain('jane.doe');
-		expect(text).toContain('[email] is already a member');
-	});
-
-	it('scrubs map keys the caller chose', () => {
-		const error = new ApiError(
-			{
-				method: 'POST',
-				url: '/accountNotes',
-				body: { note: 'quarterly plan' },
-			},
-			{
-				url: `${OUTREACH_API_BASE}/accountNotes`,
-				ok: false,
-				status: 400,
-				statusText: 'Bad',
-				body: { message: 'key bob@northwindlabs.co unknown; quarterly plan' },
-			},
-			'x',
-		);
-		const clean = withoutRequestData(error, KEY, OUTREACH_API_BASE, [
-			'bob@northwindlabs.co',
-		]);
-		expect(clean.message).toBe('Outreach 400: key [email] unknown; [REDACTED]');
-	});
-
-	it('finds the keys a caller chose inside map fields', () => {
-		const schema = {
-			type: 'object',
-			properties: {
-				name: { type: 'string' },
-				metadata: { type: 'object', additionalProperties: { type: 'string' } },
-			},
-		};
-		expect(
-			customerMapKeys(schema, {
-				name: 'x',
-				metadata: { 'carol@northwindlabs.co': 'y' },
-			}),
-		).toEqual(['carol@northwindlabs.co']);
-	});
-
-	it('reads the common error body shapes', () => {
-		expect(outreachErrorMessage(404, 'Not Found', { message: 'gone' })).toBe(
-			'Outreach 404: gone',
-		);
-		expect(outreachErrorMessage(400, 'Bad', { error: 'nope' })).toBe(
-			'Outreach 400: nope',
-		);
-		expect(
-			outreachErrorMessage(400, 'Bad', { error: { message: 'nested' } }),
-		).toBe('Outreach 400: nested');
-		expect(
-			outreachErrorMessage(422, 'Bad', {
-				detail: [{ loc: ['body', 'name'], msg: 'field required' }],
-			}),
-		).toBe('Outreach 422: name: field required');
-		expect(outreachErrorMessage(502, 'Bad Gateway', '<html></html>')).toBe(
-			'Outreach 502: Bad Gateway',
-		);
+	it('answers a 204 delete with { success: true }', async () => {
+		reply(204, null, OUTREACH_MEDIA_TYPE);
+		await expect(
+			endpointFor('prospects.delete')(ctx(), { id: 1 }),
+		).resolves.toEqual({ success: true });
 	});
 });
