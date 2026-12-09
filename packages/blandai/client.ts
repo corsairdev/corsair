@@ -288,7 +288,10 @@ export function withoutRequestData(
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
-	const message = blandaiErrorMessage(error.status, error.statusText, body);
+	// A proxy can send its own reason phrase: it is scrubbed like the body.
+	const scrubbedStatus = scrubContacts(scrubSent(error.statusText, sent));
+	const statusText = typeof scrubbedStatus === 'string' ? scrubbedStatus : '';
+	const message = blandaiErrorMessage(error.status, statusText, body);
 	return new ApiError(
 		{
 			...error.request,
@@ -302,7 +305,7 @@ export function withoutRequestData(
 			url: routeUrl(error.url, error.request.url, base),
 			ok: false,
 			status: error.status,
-			statusText: error.statusText,
+			statusText,
 			body,
 		},
 		message,
@@ -486,11 +489,15 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is scrubbed by its own type.
 		const result: Record<string, unknown> = {};
+		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
 			const name = scrubSent(key, sent, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
-				scrubSent(inner, sent, depth + 1);
+			result[name === key ? key : `${REDACTED}#${renamed++}`] = scrubSent(
+				inner,
+				sent,
+				depth + 1,
+			);
 		}
 		return result;
 	}
@@ -583,10 +590,13 @@ function scrubContacts(value: unknown, depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is scrubbed by its own type.
 		const result: Record<string, unknown> = {};
+		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
 			const name = scrubContacts(key, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
-				scrubContacts(inner, depth + 1);
+			result[name === key ? key : `${REDACTED}#${renamed++}`] = scrubContacts(
+				inner,
+				depth + 1,
+			);
 		}
 		return result;
 	}
