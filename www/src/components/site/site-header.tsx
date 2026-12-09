@@ -13,11 +13,8 @@ export function SiteHeader() {
 					<Wordmark />
 				</Link>
 				<nav className="topnav" aria-label="Site">
-					<Link href="/mcp-gateway">MCP Gateway</Link>
 					<Link href="/integrations">Integrations</Link>
 					<Link href="/skills">Skills</Link>
-					<Link href="/developers">Hub</Link>
-					<Link href="/blog">Blog</Link>
 					<Link href="/pricing">Pricing</Link>
 					<a href={DOCS_URL}>Docs</a>
 				</nav>

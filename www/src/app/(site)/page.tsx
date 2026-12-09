@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { Mark, Wordmark } from '@/components/site/brand';
 import { SkillCard } from '@/components/site/catalog/skill-card';
 import { ClaimForm } from '@/components/site/claim-form';
-import { HomeCompare } from '@/components/site/home-compare';
 import { HomeEngineering } from '@/components/site/home-engineering';
 import { HomeHow } from '@/components/site/home-how';
 import { HomeMetrics } from '@/components/site/home-metrics';
@@ -75,14 +74,7 @@ export default async function Home() {
 					</div>
 				</section>
 
-				<section className="block" id="compare">
-					<div className="wrap">
-						<div className="center-head">
-							<h2>How Corsair compares</h2>
-						</div>
-						<HomeCompare />
-					</div>
-				</section>
+				{/* Compare chart hidden until benchmark numbers replace its sample data */}
 
 				<section className="block" id="how-it-works">
 					<div className="wrap">
