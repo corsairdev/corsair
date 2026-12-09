@@ -146,4 +146,45 @@ describe('error scrub', () => {
 		);
 		expect(listed.body).toEqual({ id: '[REDACTED]' });
 	});
+
+	it('scrubs a whole sent value that carries an email or phone', () => {
+		const error = failed(
+			{
+				name: 'Private launch kept-out a@example.com',
+				title: 'Call Dana kept-out +1 (415) 555-0100',
+			},
+			{
+				message:
+					'Bad name Private launch kept-out a@example.com; bad title Call Dana kept-out +1 (415) 555-0100',
+			},
+		);
+		expect(`${error.message} ${JSON.stringify(error.body)}`).not.toMatch(
+			/kept-out|Private|Dana|example\.com|555/,
+		);
+	});
+
+	it('scrubs the key with surrounding whitespace trimmed', () => {
+		const error = withoutRequestData(
+			new ApiError(
+				{ method: 'GET', url: '/scrub-check' },
+				{
+					url: 'https://api.example.test/scrub-check',
+					ok: false,
+					status: 401,
+					statusText: 'Unauthorized',
+					body: { message: 'Bad token fixture-secret-key' },
+				},
+				'request failed',
+			),
+			'  fixture-secret-key\t',
+		);
+		expect(JSON.stringify(error.body)).not.toContain('fixture-secret-key');
+	});
+
+	it('scans a long run of + once', () => {
+		const run = 'a+'.repeat(2_000);
+		const started = Date.now();
+		failed({ name: 'corsair-plugin-test' }, { message: run });
+		expect(Date.now() - started).toBeLessThan(250);
+	});
 });
