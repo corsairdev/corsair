@@ -149,6 +149,9 @@ export const rotateSecret: ZeroBounceEndpoints['warmupWebhooksRotateSecret'] = (
 					expire_previous_in_hours === undefined
 						? {}
 						: { expire_previous_in_hours },
+				// Read as bytes, so an empty answer reaches the secret check
+				// below and a cut-off one fails as an unknown outcome.
+				emptyOk: true,
 			});
 			const secret = asRecord(body)?.secret;
 			if (typeof secret !== 'string' || !secret) {

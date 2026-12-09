@@ -714,7 +714,7 @@ const decoder = new TextDecoder();
 
 /**
  * A route that may answer an empty 200 is read as bytes: no bytes is an empty
- * answer (undefined), and anything else must be JSON. Core reads both an empty
+ * answer (undefined), and anything else, whitespace included, must be JSON. Core reads both an empty
  * and a cut-off body as undefined, which would turn a truncated answer into a
  * success. These are writes, so the error is not replayable.
  */
@@ -724,10 +724,10 @@ async function readEmptyOk(
 	req: Extract<ZeroBounceRequest, { kind: 'bearer' | 'warmup' }>,
 ): Promise<unknown> {
 	const file = await send<BinaryResponse>(apiKey, req, true);
-	const text = decoder.decode(file.bytes).trim();
-	if (!text) return undefined;
+	// Only a body with no bytes is empty; whitespace is a body that must parse.
+	if (file.bytes.length === 0) return undefined;
 	try {
-		return JSON.parse(text);
+		return JSON.parse(decoder.decode(file.bytes));
 	} catch {
 		throw new ZeroBounceAPIError(
 			'ZeroBounce: the response was not valid JSON; the change may or may not have been saved',

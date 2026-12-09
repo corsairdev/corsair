@@ -126,6 +126,13 @@ describe('inbox test webhook', () => {
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
 
+	it('fails a whitespace-only answer instead of reporting it saved', async () => {
+		fetchMock.mockResolvedValueOnce(new Response('  \n', { status: 200 }));
+		await expect(
+			invoke(InboxTests.setWebhook, { webhookUrl: 'https://example.com/ipt' }),
+		).rejects.toThrow(/not valid JSON/);
+	});
+
 	it('sets the URL and accepts the undocumented empty 200', async () => {
 		respondEmpty(200);
 		await expect(
@@ -722,6 +729,39 @@ describe('Warmup API', () => {
 		);
 		expect((error as Error).message).toMatch(/no new secret/);
 		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	it('says a rotation may have happened when the answer is empty or cut off', async () => {
+		respondEmpty(200);
+		await expect(
+			invoke(WarmupWebhooks.rotateSecret, { id: 'wh_1' }),
+		).rejects.toThrow(/may have been rotated/);
+		fetchMock.mockResolvedValueOnce(
+			new Response('{"secret": "whsec_', {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		);
+		await expect(
+			invoke(WarmupWebhooks.rotateSecret, { id: 'wh_1' }),
+		).rejects.toThrow(/may or may not have been saved/);
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+	});
+
+	it('fails a webhook test whose receipt is empty or cut off', async () => {
+		respondEmpty(200);
+		await expect(
+			invoke(WarmupWebhooks.sendTest, { id: 'wh_1' }),
+		).rejects.toThrow();
+		fetchMock.mockResolvedValueOnce(
+			new Response('{"event_id": "evt', {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		);
+		await expect(
+			invoke(WarmupWebhooks.sendTest, { id: 'wh_1' }),
+		).rejects.toThrow();
 	});
 
 	it('takes a numeric webhook id from get or list', async () => {
