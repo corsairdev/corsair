@@ -45,8 +45,11 @@ export type TikTokPluginOptions = {
 	hooks?: InternalTikTokPlugin['hooks'];
 	webhookHooks?: InternalTikTokPlugin['webhookHooks'];
 	/**
-	 * The client secret that signs webhook deliveries (`TikTok-Signature`).
-	 * Defaults to the connected app's client secret.
+	 * The default tenant's client secret that signs webhook deliveries
+	 * (`TikTok-Signature`). With `oauth_2` it defaults to the connected app's
+	 * client secret. With `api_key` there is none to fall back on: set this,
+	 * or store the secret as the account's `webhook_signature` (named tenants
+	 * always do), or every delivery is refused with 401.
 	 */
 	webhookSecret?: string;
 	errorHandlers?: CorsairErrorHandler;
