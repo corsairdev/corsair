@@ -1,0 +1,593 @@
+---
+title: "Threads webhooks"
+sidebarTitle: "Webhooks"
+description: "Threads incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Threads plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/threads/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `delete` (`delete`)
+- `mentions` (`mentions`)
+- `publish` (`publish`)
+- `replies` (`replies`)
+- `verification` (`verification`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Delete
+
+### Delete
+
+`delete`
+
+A post the connected user deleted (needs threads_delete).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | — |
+| `topic` | `string` | Yes | — |
+| `target_id` | `string \| number` | Yes | — |
+| `time` | `number` | Yes | — |
+| `subscription_id` | `string \| number` | No | — |
+| `has_uid_field` | `boolean` | No | — |
+| `values` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```ts
+{
+  value: {
+    id: string | number,
+    owner?: {
+      owner_id?: string | number
+    },
+    deleted_at?: string,
+    timestamp?: string,
+    username?: string
+  },
+  field: delete
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  app_id: string | number,
+  topic: string,
+  target_id: string | number,
+  time: number,
+  subscription_id?: string | number,
+  has_uid_field?: boolean,
+  values: {
+    value: {
+      id: string | number,
+      owner?: {
+        owner_id?: string | number
+      },
+      deleted_at?: string,
+      timestamp?: string,
+      username?: string
+    },
+    field: delete
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+threads({
+    webhookHooks: {
+        delete: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Mentions
+
+### Mentions
+
+`mentions`
+
+A public post that mentions the connected user (needs threads_manage_mentions).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | — |
+| `topic` | `string` | Yes | — |
+| `target_id` | `string \| number` | Yes | — |
+| `time` | `number` | Yes | — |
+| `subscription_id` | `string \| number` | No | — |
+| `has_uid_field` | `boolean` | No | — |
+| `values` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```ts
+{
+  value: {
+    id: string | number,
+    username?: string,
+    text?: string,
+    media_type?: string,
+    media_product_type?: string,
+    media_url?: string,
+    permalink?: string,
+    shortcode?: string,
+    timestamp?: string,
+    thumbnail_url?: string,
+    alt_text?: string,
+    gif_url?: string,
+    has_replies?: boolean,
+    is_quote_post?: boolean,
+    is_reply?: boolean,
+    is_verified?: boolean,
+    profile_picture_url?: string,
+    replied_to?: {
+      id?: string | number
+    },
+    quoted_post?: {
+      id?: string | number
+    },
+    reposted_post?: {
+      id?: string | number
+    },
+    root_post?: {
+      id?: string | number,
+      owner_id?: string | number,
+      username?: string
+    },
+    poll_attachment?: Record<string, any>
+  },
+  field: mentions
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  app_id: string | number,
+  topic: string,
+  target_id: string | number,
+  time: number,
+  subscription_id?: string | number,
+  has_uid_field?: boolean,
+  values: {
+    value: {
+      id: string | number,
+      username?: string,
+      text?: string,
+      media_type?: string,
+      media_product_type?: string,
+      media_url?: string,
+      permalink?: string,
+      shortcode?: string,
+      timestamp?: string,
+      thumbnail_url?: string,
+      alt_text?: string,
+      gif_url?: string,
+      has_replies?: boolean,
+      is_quote_post?: boolean,
+      is_reply?: boolean,
+      is_verified?: boolean,
+      profile_picture_url?: string,
+      replied_to?: {
+        id?: string | number
+      },
+      quoted_post?: {
+        id?: string | number
+      },
+      reposted_post?: {
+        id?: string | number
+      },
+      root_post?: {
+        id?: string | number,
+        owner_id?: string | number,
+        username?: string
+      },
+      poll_attachment?: Record<string, any>
+    },
+    field: mentions
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+threads({
+    webhookHooks: {
+        mentions: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Publish
+
+### Publish
+
+`publish`
+
+A post or reply the connected user published.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | — |
+| `topic` | `string` | Yes | — |
+| `target_id` | `string \| number` | Yes | — |
+| `time` | `number` | Yes | — |
+| `subscription_id` | `string \| number` | No | — |
+| `has_uid_field` | `boolean` | No | — |
+| `values` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```ts
+{
+  value: {
+    id: string | number,
+    username?: string,
+    text?: string,
+    media_type?: string,
+    media_product_type?: string,
+    media_url?: string,
+    permalink?: string,
+    shortcode?: string,
+    timestamp?: string,
+    thumbnail_url?: string,
+    alt_text?: string,
+    gif_url?: string,
+    has_replies?: boolean,
+    is_quote_post?: boolean,
+    is_reply?: boolean,
+    is_verified?: boolean,
+    profile_picture_url?: string,
+    replied_to?: {
+      id?: string | number
+    },
+    quoted_post?: {
+      id?: string | number
+    },
+    reposted_post?: {
+      id?: string | number
+    },
+    root_post?: {
+      id?: string | number,
+      owner_id?: string | number,
+      username?: string
+    },
+    poll_attachment?: Record<string, any>
+  },
+  field: publish
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  app_id: string | number,
+  topic: string,
+  target_id: string | number,
+  time: number,
+  subscription_id?: string | number,
+  has_uid_field?: boolean,
+  values: {
+    value: {
+      id: string | number,
+      username?: string,
+      text?: string,
+      media_type?: string,
+      media_product_type?: string,
+      media_url?: string,
+      permalink?: string,
+      shortcode?: string,
+      timestamp?: string,
+      thumbnail_url?: string,
+      alt_text?: string,
+      gif_url?: string,
+      has_replies?: boolean,
+      is_quote_post?: boolean,
+      is_reply?: boolean,
+      is_verified?: boolean,
+      profile_picture_url?: string,
+      replied_to?: {
+        id?: string | number
+      },
+      quoted_post?: {
+        id?: string | number
+      },
+      reposted_post?: {
+        id?: string | number
+      },
+      root_post?: {
+        id?: string | number,
+        owner_id?: string | number,
+        username?: string
+      },
+      poll_attachment?: Record<string, any>
+    },
+    field: publish
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+threads({
+    webhookHooks: {
+        publish: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Replies
+
+### Replies
+
+`replies`
+
+A reply on one of the connected user's posts (needs threads_read_replies).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | — |
+| `topic` | `string` | Yes | — |
+| `target_id` | `string \| number` | Yes | — |
+| `time` | `number` | Yes | — |
+| `subscription_id` | `string \| number` | No | — |
+| `has_uid_field` | `boolean` | No | — |
+| `values` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```ts
+{
+  value: {
+    id: string | number,
+    username?: string,
+    text?: string,
+    media_type?: string,
+    media_product_type?: string,
+    media_url?: string,
+    permalink?: string,
+    shortcode?: string,
+    timestamp?: string,
+    thumbnail_url?: string,
+    alt_text?: string,
+    gif_url?: string,
+    has_replies?: boolean,
+    is_quote_post?: boolean,
+    is_reply?: boolean,
+    is_verified?: boolean,
+    profile_picture_url?: string,
+    replied_to?: {
+      id?: string | number
+    },
+    quoted_post?: {
+      id?: string | number
+    },
+    reposted_post?: {
+      id?: string | number
+    },
+    root_post?: {
+      id?: string | number,
+      owner_id?: string | number,
+      username?: string
+    },
+    poll_attachment?: Record<string, any>
+  },
+  field: replies
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  app_id: string | number,
+  topic: string,
+  target_id: string | number,
+  time: number,
+  subscription_id?: string | number,
+  has_uid_field?: boolean,
+  values: {
+    value: {
+      id: string | number,
+      username?: string,
+      text?: string,
+      media_type?: string,
+      media_product_type?: string,
+      media_url?: string,
+      permalink?: string,
+      shortcode?: string,
+      timestamp?: string,
+      thumbnail_url?: string,
+      alt_text?: string,
+      gif_url?: string,
+      has_replies?: boolean,
+      is_quote_post?: boolean,
+      is_reply?: boolean,
+      is_verified?: boolean,
+      profile_picture_url?: string,
+      replied_to?: {
+        id?: string | number
+      },
+      quoted_post?: {
+        id?: string | number
+      },
+      reposted_post?: {
+        id?: string | number
+      },
+      root_post?: {
+        id?: string | number,
+        owner_id?: string | number,
+        username?: string
+      },
+      poll_attachment?: Record<string, any>
+    },
+    field: replies
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+threads({
+    webhookHooks: {
+        replies: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Verification
+
+### Verification
+
+`verification`
+
+Meta's subscription check: echoes hub.challenge when hub.verify_token matches.
+
+**Payload:** `any`
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  mode: subscribe,
+  challenge: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+threads({
+    webhookHooks: {
+        verification: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+

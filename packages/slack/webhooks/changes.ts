@@ -36,6 +36,7 @@ export function toMessageChanges(
 				type: 'messages',
 				id: m.ts,
 				data: {
+					...m,
 					id: m.ts,
 					ts: m.ts,
 					type: m.type,
@@ -64,6 +65,7 @@ export function toMessageChanges(
 			type: 'messages',
 			id: event.ts,
 			data: {
+				...event,
 				id: event.ts,
 				ts: event.ts,
 				type: event.type,

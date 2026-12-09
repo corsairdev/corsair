@@ -1,0 +1,1321 @@
+---
+title: "Scrapfly webhooks"
+sidebarTitle: "Webhooks"
+description: "Scrapfly incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Scrapfly plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/scrapfly/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `alerts`
+  - `notified` (`alerts.notified`)
+- `crawls`
+  - `cancelled` (`crawls.cancelled`)
+  - `finished` (`crawls.finished`)
+  - `searchFailed` (`crawls.searchFailed`)
+  - `searchReady` (`crawls.searchReady`)
+  - `started` (`crawls.started`)
+  - `stopped` (`crawls.stopped`)
+  - `updated` (`crawls.updated`)
+  - `urlDiscovered` (`crawls.urlDiscovered`)
+  - `urlFailed` (`crawls.urlFailed`)
+  - `urlSkipped` (`crawls.urlSkipped`)
+  - `urlVisited` (`crawls.urlVisited`)
+- `scrapes`
+  - `completed` (`scrapes.completed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Alerts
+
+### Notified
+
+`alerts.notified`
+
+An alert changed state (triggered, resolved, re-notified) or was test-fired
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `alert_uuid` | `string` | Yes | — |
+| `project_uuid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `transition` | `string` | Yes | — |
+| `fired_at` | `string \| null` | No | — |
+| `metric` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metric full type">
+
+```ts
+{
+  id?: string | null,
+  dimensions?: Record<string, any> | null,
+  window_m?: number | null,
+  value?: number | null,
+  threshold?: number | null,
+  comparator?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event_id: string,
+  alert_uuid: string,
+  project_uuid?: string | null,
+  name?: string | null,
+  transition: string,
+  fired_at?: string | null,
+  metric?: {
+    id?: string | null,
+    dimensions?: Record<string, any> | null,
+    window_m?: number | null,
+    value?: number | null,
+    threshold?: number | null,
+    comparator?: string | null
+  } | null,
+  links?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+scrapfly({
+    webhookHooks: {
+        alerts: {
+            notified: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Crawls
+
+### Cancelled
+
+`crawls.cancelled`
+
+A crawl was cancelled
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `crawler_cancelled` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  crawler_uuid: string,
+  project?: string | null,
+  env?: string | null,
+  action?: string | null,
+  seed_url?: string | null,
+  url?: string | null,
+  state?: {
+    urls_visited?: number | null,
+    urls_extracted?: number | null,
+    urls_failed?: number | null,
+    urls_skipped?: number | null,
+    urls_to_crawl?: number | null,
+    api_credit_used?: number | null,
+    duration?: number | null,
+    start_time?: number | null,
+    stop_time?: number | null,
+    stop_reason?: string | null
+  } | null,
+  links?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event: crawler_cancelled,
+  payload: {
+    crawler_uuid: string,
+    project?: string | null,
+    env?: string | null,
+    action?: string | null,
+    seed_url?: string | null,
+    url?: string | null,
+    state?: {
+      urls_visited?: number | null,
+      urls_extracted?: number | null,
+      urls_failed?: number | null,
+      urls_skipped?: number | null,
+      urls_to_crawl?: number | null,
+      api_credit_used?: number | null,
+      duration?: number | null,
+      start_time?: number | null,
+      stop_time?: number | null,
+      stop_reason?: string | null
+    } | null,
+    links?: {
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+scrapfly({
+    webhookHooks: {
+        crawls: {
+            cancelled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Finished
+
+`crawls.finished`
+
+A crawl finished with at least one page visited
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `crawler_finished` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  crawler_uuid: string,
+  project?: string | null,
+  env?: string | null,
+  action?: string | null,
+  seed_url?: string | null,
+  url?: string | null,
+  state?: {
+    urls_visited?: number | null,
+    urls_extracted?: number | null,
+    urls_failed?: number | null,
+    urls_skipped?: number | null,
+    urls_to_crawl?: number | null,
+    api_credit_used?: number | null,
+    duration?: number | null,
+    start_time?: number | null,
+    stop_time?: number | null,
+    stop_reason?: string | null
+  } | null,
+  links?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event: crawler_finished,
+  payload: {
+    crawler_uuid: string,
+    project?: string | null,
+    env?: string | null,
+    action?: string | null,
+    seed_url?: string | null,
+    url?: string | null,
+    state?: {
+      urls_visited?: number | null,
+      urls_extracted?: number | null,
+      urls_failed?: number | null,
+      urls_skipped?: number | null,
+      urls_to_crawl?: number | null,
+      api_credit_used?: number | null,
+      duration?: number | null,
+      start_time?: number | null,
+      stop_time?: number | null,
+      stop_reason?: string | null
+    } | null,
+    links?: {
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+scrapfly({
+    webhookHooks: {
+        crawls: {
+            finished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Search Failed
+
+`crawls.searchFailed`
+
+A crawl's search index could not be built
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `crawler_search_failed` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  crawler_uuid: string,
+  project?: string | null,
+  env?: string | null,
+  action?: string | null,
+  seed_url?: string | null,
+  url?: string | null,
+  state?: {
+    urls_visited?: number | null,
+    urls_extracted?: number | null,
+    urls_failed?: number | null,
+    urls_skipped?: number | null,
+    urls_to_crawl?: number | null,
+    api_credit_used?: number | null,
+    duration?: number | null,
+    start_time?: number | null,
+    stop_time?: number | null,
+    stop_reason?: string | null
+  } | null,
+  links?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event: crawler_search_failed,
+  payload: {
+    crawler_uuid: string,
+    project?: string | null,
+    env?: string | null,
+    action?: string | null,
+    seed_url?: string | null,
+    url?: string | null,
+    state?: {
+      urls_visited?: number | null,
+      urls_extracted?: number | null,
+      urls_failed?: number | null,
+      urls_skipped?: number | null,
+      urls_to_crawl?: number | null,
+      api_credit_used?: number | null,
+      duration?: number | null,
+      start_time?: number | null,
+      stop_time?: number | null,
+      stop_reason?: string | null
+    } | null,
+    links?: {
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+scrapfly({
+    webhookHooks: {
+        crawls: {
+            searchFailed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Search Ready
+
+`crawls.searchReady`
+
+A crawl's search index is ready to query
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `crawler_search_ready` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  crawler_uuid: string,
+  project?: string | null,
+  env?: string | null,
+  action?: string | null,
+  seed_url?: string | null,
+  url?: string | null,
+  state?: {
+    urls_visited?: number | null,
+    urls_extracted?: number | null,
+    urls_failed?: number | null,
+    urls_skipped?: number | null,
+    urls_to_crawl?: number | null,
+    api_credit_used?: number | null,
+    duration?: number | null,
+    start_time?: number | null,
+    stop_time?: number | null,
+    stop_reason?: string | null
+  } | null,
+  links?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event: crawler_search_ready,
+  payload: {
+    crawler_uuid: string,
+    project?: string | null,
+    env?: string | null,
+    action?: string | null,
+    seed_url?: string | null,
+    url?: string | null,
+    state?: {
+      urls_visited?: number | null,
+      urls_extracted?: number | null,
+      urls_failed?: number | null,
+      urls_skipped?: number | null,
+      urls_to_crawl?: number | null,
+      api_credit_used?: number | null,
+      duration?: number | null,
+      start_time?: number | null,
+      stop_time?: number | null,
+      stop_reason?: string | null
+    } | null,
+    links?: {
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+scrapfly({
+    webhookHooks: {
+        crawls: {
+            searchReady: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Started
+
+`crawls.started`
+
+A crawl started
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `crawler_started` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  crawler_uuid: string,
+  project?: string | null,
+  env?: string | null,
+  action?: string | null,
+  seed_url?: string | null,
+  url?: string | null,
+  state?: {
+    urls_visited?: number | null,
+    urls_extracted?: number | null,
+    urls_failed?: number | null,
+    urls_skipped?: number | null,
+    urls_to_crawl?: number | null,
+    api_credit_used?: number | null,
+    duration?: number | null,
+    start_time?: number | null,
+    stop_time?: number | null,
+    stop_reason?: string | null
+  } | null,
+  links?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event: crawler_started,
+  payload: {
+    crawler_uuid: string,
+    project?: string | null,
+    env?: string | null,
+    action?: string | null,
+    seed_url?: string | null,
+    url?: string | null,
+    state?: {
+      urls_visited?: number | null,
+      urls_extracted?: number | null,
+      urls_failed?: number | null,
+      urls_skipped?: number | null,
+      urls_to_crawl?: number | null,
+      api_credit_used?: number | null,
+      duration?: number | null,
+      start_time?: number | null,
+      stop_time?: number | null,
+      stop_reason?: string | null
+    } | null,
+    links?: {
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+scrapfly({
+    webhookHooks: {
+        crawls: {
+            started: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Stopped
+
+`crawls.stopped`
+
+A crawl stopped without visiting a page or on an error
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `crawler_stopped` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  crawler_uuid: string,
+  project?: string | null,
+  env?: string | null,
+  action?: string | null,
+  seed_url?: string | null,
+  url?: string | null,
+  state?: {
+    urls_visited?: number | null,
+    urls_extracted?: number | null,
+    urls_failed?: number | null,
+    urls_skipped?: number | null,
+    urls_to_crawl?: number | null,
+    api_credit_used?: number | null,
+    duration?: number | null,
+    start_time?: number | null,
+    stop_time?: number | null,
+    stop_reason?: string | null
+  } | null,
+  links?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event: crawler_stopped,
+  payload: {
+    crawler_uuid: string,
+    project?: string | null,
+    env?: string | null,
+    action?: string | null,
+    seed_url?: string | null,
+    url?: string | null,
+    state?: {
+      urls_visited?: number | null,
+      urls_extracted?: number | null,
+      urls_failed?: number | null,
+      urls_skipped?: number | null,
+      urls_to_crawl?: number | null,
+      api_credit_used?: number | null,
+      duration?: number | null,
+      start_time?: number | null,
+      stop_time?: number | null,
+      stop_reason?: string | null
+    } | null,
+    links?: {
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+scrapfly({
+    webhookHooks: {
+        crawls: {
+            stopped: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`crawls.updated`
+
+A refresh run of a crawl finished
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `crawler_updated` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  crawler_uuid: string,
+  project?: string | null,
+  env?: string | null,
+  action?: string | null,
+  seed_url?: string | null,
+  url?: string | null,
+  state?: {
+    urls_visited?: number | null,
+    urls_extracted?: number | null,
+    urls_failed?: number | null,
+    urls_skipped?: number | null,
+    urls_to_crawl?: number | null,
+    api_credit_used?: number | null,
+    duration?: number | null,
+    start_time?: number | null,
+    stop_time?: number | null,
+    stop_reason?: string | null
+  } | null,
+  links?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event: crawler_updated,
+  payload: {
+    crawler_uuid: string,
+    project?: string | null,
+    env?: string | null,
+    action?: string | null,
+    seed_url?: string | null,
+    url?: string | null,
+    state?: {
+      urls_visited?: number | null,
+      urls_extracted?: number | null,
+      urls_failed?: number | null,
+      urls_skipped?: number | null,
+      urls_to_crawl?: number | null,
+      api_credit_used?: number | null,
+      duration?: number | null,
+      start_time?: number | null,
+      stop_time?: number | null,
+      stop_reason?: string | null
+    } | null,
+    links?: {
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+scrapfly({
+    webhookHooks: {
+        crawls: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Url Discovered
+
+`crawls.urlDiscovered`
+
+A crawl discovered new URLs on a page
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `crawler_url_discovered` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  crawler_uuid: string,
+  project?: string | null,
+  env?: string | null,
+  action?: string | null,
+  seed_url?: string | null,
+  url?: string | null,
+  state?: {
+    urls_visited?: number | null,
+    urls_extracted?: number | null,
+    urls_failed?: number | null,
+    urls_skipped?: number | null,
+    urls_to_crawl?: number | null,
+    api_credit_used?: number | null,
+    duration?: number | null,
+    start_time?: number | null,
+    stop_time?: number | null,
+    stop_reason?: string | null
+  } | null,
+  links?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event: crawler_url_discovered,
+  payload: {
+    crawler_uuid: string,
+    project?: string | null,
+    env?: string | null,
+    action?: string | null,
+    seed_url?: string | null,
+    url?: string | null,
+    state?: {
+      urls_visited?: number | null,
+      urls_extracted?: number | null,
+      urls_failed?: number | null,
+      urls_skipped?: number | null,
+      urls_to_crawl?: number | null,
+      api_credit_used?: number | null,
+      duration?: number | null,
+      start_time?: number | null,
+      stop_time?: number | null,
+      stop_reason?: string | null
+    } | null,
+    links?: {
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+scrapfly({
+    webhookHooks: {
+        crawls: {
+            urlDiscovered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Url Failed
+
+`crawls.urlFailed`
+
+A crawl failed to scrape a URL
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `crawler_url_failed` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  crawler_uuid: string,
+  project?: string | null,
+  env?: string | null,
+  action?: string | null,
+  seed_url?: string | null,
+  url?: string | null,
+  state?: {
+    urls_visited?: number | null,
+    urls_extracted?: number | null,
+    urls_failed?: number | null,
+    urls_skipped?: number | null,
+    urls_to_crawl?: number | null,
+    api_credit_used?: number | null,
+    duration?: number | null,
+    start_time?: number | null,
+    stop_time?: number | null,
+    stop_reason?: string | null
+  } | null,
+  links?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event: crawler_url_failed,
+  payload: {
+    crawler_uuid: string,
+    project?: string | null,
+    env?: string | null,
+    action?: string | null,
+    seed_url?: string | null,
+    url?: string | null,
+    state?: {
+      urls_visited?: number | null,
+      urls_extracted?: number | null,
+      urls_failed?: number | null,
+      urls_skipped?: number | null,
+      urls_to_crawl?: number | null,
+      api_credit_used?: number | null,
+      duration?: number | null,
+      start_time?: number | null,
+      stop_time?: number | null,
+      stop_reason?: string | null
+    } | null,
+    links?: {
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+scrapfly({
+    webhookHooks: {
+        crawls: {
+            urlFailed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Url Skipped
+
+`crawls.urlSkipped`
+
+A crawl skipped URLs (limits, filters, duplicates)
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `crawler_url_skipped` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  crawler_uuid: string,
+  project?: string | null,
+  env?: string | null,
+  action?: string | null,
+  seed_url?: string | null,
+  url?: string | null,
+  state?: {
+    urls_visited?: number | null,
+    urls_extracted?: number | null,
+    urls_failed?: number | null,
+    urls_skipped?: number | null,
+    urls_to_crawl?: number | null,
+    api_credit_used?: number | null,
+    duration?: number | null,
+    start_time?: number | null,
+    stop_time?: number | null,
+    stop_reason?: string | null
+  } | null,
+  links?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event: crawler_url_skipped,
+  payload: {
+    crawler_uuid: string,
+    project?: string | null,
+    env?: string | null,
+    action?: string | null,
+    seed_url?: string | null,
+    url?: string | null,
+    state?: {
+      urls_visited?: number | null,
+      urls_extracted?: number | null,
+      urls_failed?: number | null,
+      urls_skipped?: number | null,
+      urls_to_crawl?: number | null,
+      api_credit_used?: number | null,
+      duration?: number | null,
+      start_time?: number | null,
+      stop_time?: number | null,
+      stop_reason?: string | null
+    } | null,
+    links?: {
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+scrapfly({
+    webhookHooks: {
+        crawls: {
+            urlSkipped: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Url Visited
+
+`crawls.urlVisited`
+
+A crawl scraped a URL (one event per page)
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `crawler_url_visited` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```ts
+{
+  crawler_uuid: string,
+  project?: string | null,
+  env?: string | null,
+  action?: string | null,
+  seed_url?: string | null,
+  url?: string | null,
+  state?: {
+    urls_visited?: number | null,
+    urls_extracted?: number | null,
+    urls_failed?: number | null,
+    urls_skipped?: number | null,
+    urls_to_crawl?: number | null,
+    api_credit_used?: number | null,
+    duration?: number | null,
+    start_time?: number | null,
+    stop_time?: number | null,
+    stop_reason?: string | null
+  } | null,
+  links?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event: crawler_url_visited,
+  payload: {
+    crawler_uuid: string,
+    project?: string | null,
+    env?: string | null,
+    action?: string | null,
+    seed_url?: string | null,
+    url?: string | null,
+    state?: {
+      urls_visited?: number | null,
+      urls_extracted?: number | null,
+      urls_failed?: number | null,
+      urls_skipped?: number | null,
+      urls_to_crawl?: number | null,
+      api_credit_used?: number | null,
+      duration?: number | null,
+      start_time?: number | null,
+      stop_time?: number | null,
+      stop_reason?: string | null
+    } | null,
+    links?: {
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+scrapfly({
+    webhookHooks: {
+        crawls: {
+            urlVisited: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Scrapes
+
+### Completed
+
+`scrapes.completed`
+
+A scrape queued with webhook_name finished; the payload is the scrape result
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object` | Yes | — |
+| `context` | `object` | Yes | — |
+| `result` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```ts
+{
+  url: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```ts
+{
+  webhook?: {
+    name?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```ts
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  config: {
+    url: string
+  },
+  context: {
+    webhook?: {
+      name?: string | null
+    } | null
+  },
+  result: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+scrapfly({
+    webhookHooks: {
+        scrapes: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

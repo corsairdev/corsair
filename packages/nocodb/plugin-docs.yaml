@@ -1,0 +1,278 @@
+displayName: NocoDB
+domain: nocodb.com
+description: "NocoDB Cloud and self-hosted plugin for reading and changing records, linked records, workspaces, bases, tables, fields, views, collaboration, dashboards, workflows, scripts and comments through the v3 REST APIs (102 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Token management requires a NocoDB session credential. API tokens can call the operations listed here.
+  Store an API token in Corsair. NocoDB accepts it in either the `xc-token` header (the default) or `Authorization: Bearer`; choose `authHeader: 'bearer'` for the latter. The default base URL is https://app.nocodb.com; set `baseUrl` to the origin of a self-hosted deployment.
+
+  Record-list responses are paginated; follow the returned `next`/`prev` URLs via page parameters. NocoDB documents a default rate limit of 5 requests/second per user and returns `Retry-After` on HTTP 429; the plugin error handler honors it.
+
+  Request and response values are validated against NocoDB’s published OpenAPI schemas. The attachment upload route takes `{ contentType, file, filename }`, with `file` base64-encoded. The default upload size is 20 MB, and the number of files per attachment cell is plan-limited.
+
+  Use a `Decimal` field for numeric precision, for example `{ type: 'Decimal', options: { precision: 4 } }`. In NocoDB 2026.11.0, Currency uses `currency_code` and `currency_locale`. Email, URL and PhoneNumber use `validate`. On a self-hosted release using the older names, such as 2026.05.3, set `nocodb({ baseUrl, fieldOptionNames: 'legacy' })` to send `code`, `locale` and `validation`. For fields with an explicit type, either spelling is accepted as input. When updating a field without its type, supply your server’s option names directly. Available options and precision limits depend on the server release.
+
+  Plan gates: workspace collaboration, comments and workflow APIs require Cloud Business+ or licensed self-hosted Business+. View, Script and Dashboard APIs require Cloud Enterprise or licensed self-hosted Business+. Team routes are plan-gated without an exact tier named by the route reference. Environment and plan limits are documented separately below.
+apiNotes:
+  workspacesList: "Note: Listing and creating workspaces is available on all cloud-hosted plans and on all self-hosted deployments."
+  workspaceCreate: "Note: Listing and creating workspaces is available on all cloud-hosted plans and on all self-hosted deployments."
+  workspaceRead: "Note: This endpoint is available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
+  workspaceUpdate: "Note: This endpoint is available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
+  workspaceDelete: "Note: This endpoint is available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
+  workspaceMembersRead: "- Workspace collaboration APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
+  workspaceMembersInvite: "Notes: Workspace collaboration APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
+  workspaceMembersUpdate: "Notes: Workspace collaboration APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
+  workspaceMembersDelete: "Notes: Workspace collaboration APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
+  viewsList: "Note: View APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  viewCreate: "Note: View APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  viewRead: "Note: View APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  viewUpdate: "Note: View APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  viewDelete: "Note: View APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  baseMembersList: "Notes: Base collaboration APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
+  baseMembersInvite: "Notes: Base collaboration APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
+  baseMembersUpdate: "Notes: Base collaboration APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
+  baseMembersDelete: "Notes: Base collaboration APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
+  permissionsList: "Note: Table and field permissions are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments. Listing grants works on every plan, so a downgraded workspace can still see the grants in place."
+  permissionSet: "Note: Table and field permissions are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments. Listing grants works on every plan, so a downgraded workspace can still see the grants in place."
+  permissionDelete: "Note: Table and field permissions are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments. Listing grants works on every plan, so a downgraded workspace can still see the grants in place."
+  scriptsList: "Note: Script APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  scriptCreate: "Note: Script APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  scriptRead: "Note: Script APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  scriptUpdate: "Note: Script APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  scriptDelete: "Note: Script APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  dashboardsList: "Note: Dashboard APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  dashboardCreate: "Note: Dashboard APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  dashboardRead: "Note: Dashboard APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  dashboardUpdate: "Note: Dashboard APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  dashboardDelete: "Note: Dashboard APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  dashboardDataRead: "Note: Dashboard APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  widgetsList: "Note: Widget APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  widgetCreate: "Note: Widget APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  widgetRead: "Note: Widget APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  widgetUpdate: "Note: Widget APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  widgetDelete: "Note: Widget APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  widgetDataRead: "Note: Widget APIs are available on cloud-hosted Enterprise plans, and on licensed self-hosted deployments (Business plan and above)."
+  workflowsList: "Note: Workflow APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
+  workflowRead: "Note: Workflow APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
+  workflowExecute: "Note: Workflow APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
+  workflowExecutionsList: "Note: Workflow APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
+  workflowExecutionRead: "Note: Workflow APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
+  teamsList: "Note: Team Management is a plan feature."
+  environmentsList: "Note: Environment APIs are available only with self-hosted Enterprise plans and cloud-hosted plans."
+  environmentsCreate: "Plan-gated: the plan must include the custom-environments feature and the workspace must be within its custom-environment limit."
+  environmentsUpdate: "Note: Environment APIs are available only with self-hosted Enterprise plans and cloud-hosted plans."
+  environmentsDelete: "Note: Environment APIs are available only with self-hosted Enterprise plans and cloud-hosted plans."
+  orgEnvironmentsList: "Available on cloud-hosted plans with organizations."
+  orgEnvironmentsCreate: "Available on cloud-hosted plans with organizations."
+  orgEnvironmentsUpdate: "Available on cloud-hosted plans with organizations."
+  orgEnvironmentsDelete: "Available on cloud-hosted plans with organizations."
+  commentsList: "Note: Comment APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
+  commentsCreate: "Note: Comment APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
+  commentsUpdate: "Note: Comment APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
+  commentsDelete: "Note: Comment APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
+  commentsResolve: "Note: Comment APIs are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments (Business plan and above)."
+apiExamples:
+  workspacesList:
+    args: {"path":{}}
+  workspaceCreate:
+    args: {"path":{},"body":{"title":"sample"}}
+  workspaceRead:
+    args: {"path":{"workspaceId":"sample-workspaceId"},"query":{"include":[]}}
+  workspaceUpdate:
+    args: {"path":{"workspaceId":"sample-workspaceId"},"body":{"title":"sample"}}
+  workspaceDelete:
+    args: {"path":{"workspaceId":"sample-workspaceId"}}
+  basesList:
+    args: {"path":{"workspaceId":"sample-workspaceId"},"query":{"limit":1,"offset":0}}
+  baseCreate:
+    args: {"path":{"workspaceId":"sample-workspaceId"},"body":{"title":"sample"}}
+  workspaceMembersRead:
+    args: {"path":{"workspaceId":"sample-workspaceId"},"query":{"include[]":"members"}}
+  workspaceMembersInvite:
+    args: {"path":{"workspaceId":"sample-workspaceId"},"body":[]}
+  workspaceMembersUpdate:
+    args: {"path":{"workspaceId":"sample-workspaceId"},"body":[]}
+  workspaceMembersDelete:
+    args: {"path":{"workspaceId":"sample-workspaceId"},"body":[]}
+  baseRead:
+    args: {"path":{"baseId":"sample-baseId"}}
+  baseUpdate:
+    args: {"path":{"baseId":"sample-baseId"},"body":{}}
+  baseDelete:
+    args: {"path":{"baseId":"sample-baseId"}}
+  tablesList:
+    args: {"path":{"baseId":"sample-baseId"}}
+  tableCreate:
+    args: {"path":{"baseId":"sample-baseId"},"body":{"title":"sample"}}
+  tableRead:
+    args: {"path":{"tableId":"sample-tableId","baseId":"sample-baseId"}}
+  tableUpdate:
+    args: {"path":{"tableId":"sample-tableId","baseId":"sample-baseId"},"body":{"title":"sample"}}
+  tableDelete:
+    args: {"path":{"baseId":"sample-baseId","tableId":"sample-tableId"}}
+  viewsList:
+    args: {"path":{"baseId":"sample-baseId","tableId":"sample-tableId"}}
+  viewCreate:
+    args: {"path":{"baseId":"sample-baseId","tableId":"sample-tableId"},"body":{"title":"sample","type":"grid"}}
+  fieldCreate:
+    args: {"path":{"tableId":"sample-tableId","baseId":"sample-baseId"},"body":{"title":"Notes","type":"LongText"}}
+  fieldRead:
+    args: {"path":{"baseId":"sample-baseId","fieldId":"sample-fieldId"}}
+  fieldUpdate:
+    args: {"path":{"baseId":"sample-baseId","fieldId":"sample-fieldId"},"body":{}}
+  fieldDelete:
+    args: {"path":{"fieldId":"sample-fieldId","baseId":"sample-baseId"}}
+  fieldOptionsCreate:
+    args: {"path":{"baseId":"sample-baseId","fieldId":"sample-fieldId"},"body":{"choices":[{"title":"sample"}]}}
+  fieldOptionsDelete:
+    args: {"path":{"baseId":"sample-baseId","fieldId":"sample-fieldId"},"body":{"choices":[{"title":"sample"}]}}
+  viewRead:
+    args: {"path":{"baseId":"sample-baseId","viewId":"sample-viewId"}}
+  viewUpdate:
+    args: {"path":{"baseId":"sample-baseId","viewId":"sample-viewId"},"body":{}}
+  viewDelete:
+    args: {"path":{"baseId":"sample-baseId","viewId":"sample-viewId"}}
+  viewFiltersList:
+    args: {"path":{"baseId":"sample-baseId","viewId":"sample-viewId"}}
+  viewFilterCreate:
+    args: {"path":{"baseId":"sample-baseId","viewId":"sample-viewId"},"body":{"field_id":"sample","operator":"sample"}}
+  viewFilterReplace:
+    args: {"path":{"baseId":"sample-baseId","viewId":"sample-viewId"},"body":{"field_id":"sample","operator":"sample"}}
+  viewFilterUpdate:
+    args: {"path":{"baseId":"sample-baseId","viewId":"sample-viewId"},"body":{"id":"sample","field_id":"sample","operator":"sample"}}
+  viewFilterDelete:
+    args: {"path":{"baseId":"sample-baseId","viewId":"sample-viewId"},"body":{"id":"sample"}}
+  viewSortsList:
+    args: {"path":{"baseId":"sample-baseId","viewId":"sample-viewId"}}
+  viewSortCreate:
+    args: {"path":{"baseId":"sample-baseId","viewId":"sample-viewId"},"body":{"field_id":"sample"}}
+  viewSortUpdate:
+    args: {"path":{"baseId":"sample-baseId","viewId":"sample-viewId"},"body":{"id":"sample"}}
+  viewSortDelete:
+    args: {"path":{"baseId":"sample-baseId","viewId":"sample-viewId"},"body":{"id":"sample"}}
+  baseMembersList:
+    args: {"path":{"baseId":"sample-baseId"},"query":{"include[]":"members"}}
+  baseMembersInvite:
+    args: {"path":{"baseId":"sample-baseId"},"body":[]}
+  baseMembersUpdate:
+    args: {"path":{"baseId":"sample-baseId"},"body":[]}
+  baseMembersDelete:
+    args: {"path":{"baseId":"sample-baseId"},"body":[]}
+  permissionsList:
+    args: {"path":{"baseId":"sample-baseId"},"query":{"tableId":"sample","entity":"table"}}
+  permissionSet:
+    args: {"path":{"baseId":"sample-baseId"},"body":{"entity":"table","entity_id":"sample","permission":"TABLE_VISIBILITY","granted_type":"role"}}
+  permissionDelete:
+    args: {"path":{"baseId":"sample-baseId","permissionId":"sample-permissionId"}}
+  scriptsList:
+    args: {"path":{"baseId":"sample-baseId"}}
+  scriptCreate:
+    args: {"path":{"baseId":"sample-baseId"},"body":{"title":"sample"}}
+  scriptRead:
+    args: {"path":{"scriptId":"sample-scriptId","baseId":"sample-baseId"}}
+  scriptUpdate:
+    args: {"path":{"scriptId":"sample-scriptId","baseId":"sample-baseId"},"body":{}}
+  scriptDelete:
+    args: {"path":{"scriptId":"sample-scriptId","baseId":"sample-baseId"}}
+  dashboardsList:
+    args: {"path":{"baseId":"sample-baseId"}}
+  dashboardCreate:
+    args: {"path":{"baseId":"sample-baseId"},"body":{"title":"sample"}}
+  dashboardRead:
+    args: {"path":{"baseId":"sample-baseId","dashboardId":"sample-dashboardId"},"query":{"include":["widgets"]}}
+  dashboardUpdate:
+    args: {"path":{"baseId":"sample-baseId","dashboardId":"sample-dashboardId"},"body":{}}
+  dashboardDelete:
+    args: {"path":{"baseId":"sample-baseId","dashboardId":"sample-dashboardId"}}
+  dashboardDataRead:
+    args: {"path":{"baseId":"sample-baseId","dashboardId":"sample-dashboardId"}}
+  widgetsList:
+    args: {"path":{"baseId":"sample-baseId","dashboardId":"sample-dashboardId"}}
+  widgetCreate:
+    args: {"path":{"baseId":"sample-baseId","dashboardId":"sample-dashboardId"},"body":{"title":"sample","type":"chart"}}
+  widgetRead:
+    args: {"path":{"baseId":"sample-baseId","dashboardId":"sample-dashboardId","widgetId":"sample-widgetId"}}
+  widgetUpdate:
+    args: {"path":{"baseId":"sample-baseId","dashboardId":"sample-dashboardId","widgetId":"sample-widgetId"},"body":{}}
+  widgetDelete:
+    args: {"path":{"baseId":"sample-baseId","dashboardId":"sample-dashboardId","widgetId":"sample-widgetId"}}
+  widgetDataRead:
+    args: {"path":{"baseId":"sample-baseId","dashboardId":"sample-dashboardId","widgetId":"sample-widgetId"}}
+  workflowsList:
+    args: {"path":{"baseId":"sample-baseId"}}
+  workflowRead:
+    args: {"path":{"baseId":"sample-baseId","workflowId":"sample-workflowId"}}
+  workflowExecute:
+    args: {"path":{"baseId":"sample-baseId","workflowId":"sample-workflowId"},"body":{}}
+  workflowExecutionsList:
+    args: {"path":{"baseId":"sample-baseId","workflowId":"sample-workflowId"},"query":{"limit":25,"offset":0}}
+  workflowExecutionRead:
+    args: {"path":{"baseId":"sample-baseId","workflowId":"sample-workflowId","executionId":"sample-executionId"}}
+  dbDataTableRowList:
+    args: {"path":{"baseId":"sample-baseId","tableId":"sample-tableId"},"query":{"fields":[],"sort":[],"where":"sample","whereTz":"sample","page":1,"nestedPage":1,"pageSize":1,"limit":1,"offset":0,"nestedLimit":1,"viewId":"sample","linksAsLtar":"true","fieldIdOnResult":"true"}}
+  dbDataTableRowCreate:
+    args: {"path":{"baseId":"sample-baseId","tableId":"sample-tableId"},"query":{"view_id":"sample","linksAsLtar":"true","fieldIdOnResult":"true"},"body":{"fields":{}}}
+  dbDataTableRowUpdate:
+    args: {"path":{"baseId":"sample-baseId","tableId":"sample-tableId"},"query":{"view_id":"sample","linksAsLtar":"true","fieldIdOnResult":"true"},"body":{"id":"sample","fields":{}}}
+  dbDataTableRowDelete:
+    args: {"path":{"baseId":"sample-baseId","tableId":"sample-tableId"},"query":{"records":[],"view_id":"sample"},"body":{"id":"sample"}}
+  dbDataTableRowUpsert:
+    args: {"path":{"baseId":"sample-baseId","tableId":"sample-tableId"},"query":{"linksAsLtar":"true","fieldIdOnResult":"true"},"body":{"fieldsToMergeOn":["sample"],"records":{"fields":{}}}}
+  dbDataTableRowRead:
+    args: {"path":{"baseId":"sample-baseId","tableId":"sample-tableId","recordId":"sample-recordId"},"query":{"view_id":"sample","fields":[],"linksAsLtar":"true","fieldIdOnResult":"true"}}
+  dbDataTableRowAttachmentUpload:
+    args: {"path":{"baseId":"sample-baseId","tableId":"sample-tableId","recordId":"sample-recordId","fieldId":"sample-fieldId"},"body":{"contentType":"image/png","file":"c2FtcGxl","filename":"sample.png"}}
+  dbDataTableRowCount:
+    args: {"path":{"baseId":"sample-baseId","tableId":"sample-tableId"},"query":{"viewId":"sample","where":"sample","whereTz":"sample"}}
+  dbDataTableRowNestedList:
+    args: {"path":{"baseId":"sample-baseId","tableId":"sample-tableId","linkFieldId":"sample-linkFieldId","recordId":"sample-recordId"},"query":{"fields":[],"sort":[],"where":"sample","whereTz":"sample","page":1,"pageSize":1,"fieldIdOnResult":"true","linksAsLtar":"true"}}
+  dbDataTableRowNestedLink:
+    args: {"path":{"baseId":"sample-baseId","tableId":"sample-tableId","linkFieldId":"sample-linkFieldId","recordId":"sample-recordId"},"query":{"view_id":"sample"},"body":{"id":"sample"}}
+  dbDataTableRowNestedUnlink:
+    args: {"path":{"baseId":"sample-baseId","tableId":"sample-tableId","linkFieldId":"sample-linkFieldId","recordId":"sample-recordId"},"query":{"view_id":"sample"},"body":{"id":"sample"}}
+  triggerAction:
+    args: {"path":{"baseId":"sample-baseId","tableId":"sample-tableId","columnId":"sample-columnId"},"body":{"rowIds":["sample"]}}
+  teamsList:
+    args: {"path":{"workspaceId":"sample-workspaceId"}}
+  teamsCreate:
+    args: {"path":{"workspaceId":"sample-workspaceId"},"body":{"title":"x"}}
+  teamsRead:
+    args: {"path":{"workspaceId":"sample-workspaceId","teamId":"sample-teamId"}}
+  teamsUpdate:
+    args: {"path":{"workspaceId":"sample-workspaceId","teamId":"sample-teamId"},"body":{}}
+  teamsDelete:
+    args: {"path":{"workspaceId":"sample-workspaceId","teamId":"sample-teamId"},"query":{"force":"true"}}
+  teamsMembersAdd:
+    args: {"path":{"workspaceId":"sample-workspaceId","teamId":"sample-teamId"},"body":[]}
+  teamsMembersRemove:
+    args: {"path":{"workspaceId":"sample-workspaceId","teamId":"sample-teamId"},"body":[]}
+  teamsMembersUpdate:
+    args: {"path":{"workspaceId":"sample-workspaceId","teamId":"sample-teamId"},"body":[]}
+  environmentsList:
+    args: {"path":{"workspaceId":"sample-workspaceId"}}
+  environmentsCreate:
+    args: {"path":{"workspaceId":"sample-workspaceId"},"body":{"title":"x"}}
+  environmentsUpdate:
+    args: {"path":{"workspaceId":"sample-workspaceId","environmentId":"sample-environmentId"},"body":{}}
+  environmentsDelete:
+    args: {"path":{"workspaceId":"sample-workspaceId","environmentId":"sample-environmentId"}}
+  orgEnvironmentsList:
+    args: {"path":{"orgId":"sample-orgId"}}
+  orgEnvironmentsCreate:
+    args: {"path":{"orgId":"sample-orgId"},"body":{"title":"x"}}
+  orgEnvironmentsUpdate:
+    args: {"path":{"orgId":"sample-orgId","environmentId":"sample-environmentId"},"body":{}}
+  orgEnvironmentsDelete:
+    args: {"path":{"orgId":"sample-orgId","environmentId":"sample-environmentId"}}
+  feedbackSubmit:
+    args: {"path":{},"body":{"source":{"origin":"user_request"},"type":"bug","summary":"sample","intent":"sample"}}
+  commentsList:
+    args: {"path":{"baseId":"sample-baseId","tableId":"sample-tableId","recordId":"sample-recordId"}}
+  commentsCreate:
+    args: {"path":{"baseId":"sample-baseId","tableId":"sample-tableId","recordId":"sample-recordId"},"body":{"comment":"sample"}}
+  commentsUpdate:
+    args: {"path":{"baseId":"sample-baseId","commentId":"sample-commentId"},"body":{"comment":"sample"}}
+  commentsDelete:
+    args: {"path":{"baseId":"sample-baseId","commentId":"sample-commentId"}}
+  commentsResolve:
+    args: {"path":{"baseId":"sample-baseId","commentId":"sample-commentId"}}
