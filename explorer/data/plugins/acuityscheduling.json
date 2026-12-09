@@ -1,0 +1,2764 @@
+{
+  "id": "acuityscheduling",
+  "displayName": "Acuity Scheduling",
+  "description": "Book, reschedule and cancel Acuity Scheduling appointments, read availability, and manage clients, blocked-off time, package codes and webhook subscriptions (36 operations).",
+  "npmPackageName": "@corsair-dev/acuityscheduling",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 36,
+    "webhooks": 5,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "user_id"]
+    }
+  ],
+  "api": [
+    {
+      "path": "acuityscheduling.api.appointmentAddons.list",
+      "shortPath": "appointmentAddons.list",
+      "description": "Lists the add-ons: extra services that add time and price to an appointment when booked (pass their ids as addonIDs).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, name?: string | null, duration?: number | null, price?: string | null, private?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "acuityscheduling.api.appointments.cancel",
+      "shortPath": "appointments.cancel",
+      "description": "Cancels an appointment, as the client would unless admin is true (which skips the cancellation rules and can set noShow). Clients may be refused: cancel_not_allowed or cancel_too_close. A canceled appointment cannot be un-canceled; unless noEmail is true, the client gets a cancellation email and SMS (with cancelNote).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Appointment ID"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "boolean",
+            "description": "Cancel as an admin: allowed even when the client could no longer cancel."
+          },
+          {
+            "key": "noEmail",
+            "optional": true,
+            "type": "boolean",
+            "description": "Do not send the client the cancellation email and SMS."
+          },
+          {
+            "key": "cancelNote",
+            "optional": true,
+            "type": "string",
+            "description": "A message to send with cancellation notifications."
+          },
+          {
+            "key": "noShow",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the appointment was a no show, settable by admins."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "datetime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "paid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "amountPaid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentTypeID",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "classID",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "calendar",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "calendarID",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "formsText",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "forms",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, values?: { value?: string | null, name?: string | null, fieldID?: number | null, id?: number | null }[] | null }[] | null"
+          },
+          {
+            "key": "noShow",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "acuityscheduling.api.appointments.create",
+      "shortPath": "appointments.create",
+      "description": "Books an appointment for a client at datetime, validated like a client booking unless admin is true (needs calendarID; skips availability checks and allows notes). Find open slots with availability.listDates and availability.listTimes (or availability.listClasses). fields sets intake form answers, certificate applies a package or coupon code and addonIDs adds add-ons. Live 12-08 (trial account): an admin booking with noEmail true went through and its dynamic webhook fired. Books the time and, unless noEmail is true, emails and texts the client a confirmation.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "boolean",
+            "description": "Book as an admin: skips availability and attribute checks and allows notes. Needs calendarID."
+          },
+          {
+            "key": "noEmail",
+            "optional": true,
+            "type": "boolean",
+            "description": "Do not send the client the confirmation email and SMS."
+          },
+          {
+            "key": "datetime",
+            "optional": false,
+            "type": "string",
+            "description": "Required date and time for the appointment, parsed by strtotime in the business or calendar timezone. (http://php.net/manual/en/function.strtotime.php)"
+          },
+          {
+            "key": "appointmentTypeID",
+            "optional": false,
+            "type": "number",
+            "description": "Appointment type id."
+          },
+          {
+            "key": "calendarID",
+            "optional": true,
+            "type": "number",
+            "description": "Calendar ID. If not provided we'll try to find an available calendar automatically."
+          },
+          {
+            "key": "firstName",
+            "optional": false,
+            "type": "string",
+            "description": "Client first name."
+          },
+          {
+            "key": "lastName",
+            "optional": false,
+            "type": "string",
+            "description": "Client last name."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Client e-mail address. Optional for admins."
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "Client phone number, may be required in account settings. Optional for admins."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "Client timezone."
+          },
+          {
+            "key": "certificate",
+            "optional": true,
+            "type": "string",
+            "description": "Package or coupon certificate code."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ id: number, value: string }[]",
+            "description": "Intake form answers: one `{id, value}` per form field (ids from forms.list). A checkbox list takes one string with \", \" between the values."
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string",
+            "description": "Settable when [booking as an admin](https://developers.acuityscheduling.com/v1.1/reference#section-booking-as-an-admin)."
+          },
+          {
+            "key": "addonIDs",
+            "optional": true,
+            "type": "number[]",
+            "description": "The add-ons to book with the appointment (ids from appointmentAddons.list)."
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ id: number, name?: string, color?: string }[]",
+            "description": "The appointment's label, as a list of one `{id}` (ids from labels.list): Acuity takes one label per appointment."
+          },
+          {
+            "key": "smsOptIn",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates whether the client has explicitly given their permission to receive SMS messages. This parameter is only applicable to Appointments with an Appointment Type that requires Opt In and can be omitted (and will be ignored) for all other Appointments. If omitted or set to false on an applicable Appointment, an SMS reminder will not be sent. For more information on SMS Opt In settings for Appointment Types, see the article in our [Knowledge Base](https://support.squarespace.com/hc/en-us/articles/360040093611)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "datetime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "paid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "amountPaid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentTypeID",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "classID",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "calendar",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "calendarID",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "formsText",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "forms",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, color?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "acuityscheduling.api.appointments.get",
+      "shortPath": "appointments.get",
+      "description": "Returns one appointment with its client, type, calendar, price, payment state and intake form answers (pastFormAnswers adds earlier answers). A canceled one carries noShow; scheduledBy names the user or signed-in client who booked it. Its confirmation page link and package or coupon code are left out: they work for whoever holds them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Appointment ID"
+          },
+          {
+            "key": "pastFormAnswers",
+            "optional": true,
+            "type": "boolean",
+            "description": "includes previous answers given to the intake forms of that appointment"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "datetime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "paid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "amountPaid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentTypeID",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "classID",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "calendar",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "calendarID",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "canClientCancel",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "canClientReschedule",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "formsText",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scheduledBy",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "forms",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, values?: { value?: string | null, name?: string | null, fieldID?: number | null, id?: number | null }[] | null }[] | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, color?: string | null }[] | null"
+          },
+          {
+            "key": "noShow",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "On a canceled appointment: whether it was marked a no-show."
+          }
+        ]
+      }
+    },
+    {
+      "path": "acuityscheduling.api.appointments.list",
+      "shortPath": "appointments.list",
+      "description": "Lists scheduled appointments, newest first by default (direction), at most max (default 100). Filter by date range, calendar, appointment type or the client's name, email or phone. canceled=true lists canceled ones instead and showall=true lists both; canceled appointments carry noShow. excludeForms leaves out intake form answers (faster). Confirmation page links and the package or coupon code are left out: they work for whoever holds them. The phone filter takes a leading + as %2B (the SDK URL-encodes it).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number",
+            "description": "maximum number of results"
+          },
+          {
+            "key": "minDate",
+            "optional": true,
+            "type": "string",
+            "description": "only get appointments this date and after"
+          },
+          {
+            "key": "maxDate",
+            "optional": true,
+            "type": "string",
+            "description": "only get appointments this date and before"
+          },
+          {
+            "key": "calendarID",
+            "optional": true,
+            "type": "number",
+            "description": "show only appointments on calendar with specified ID"
+          },
+          {
+            "key": "appointmentTypeID",
+            "optional": true,
+            "type": "number",
+            "description": "show only appointments of this type"
+          },
+          {
+            "key": "canceled",
+            "optional": true,
+            "type": "boolean",
+            "description": "get canceled appointments"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string",
+            "description": "filter appointments for client first name"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string",
+            "description": "filter appointments for client last name"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "filter appointments for client e-mail address"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "Only appointments for the client with this phone number. Pass it as is (`+14155550142`): the `+` is encoded for you."
+          },
+          {
+            "key": "excludeForms",
+            "optional": true,
+            "type": "boolean",
+            "description": "don't include intake forms in the response object (speeds up the response)"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "ASC | DESC",
+            "description": "ASC or DESC"
+          },
+          {
+            "key": "showall",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return both scheduled and canceled appointments."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, firstName?: string | null, lastName?: string | null, phone?: string | null, email?: string | null, date?: string | null, time?: string | null, endTime?: string | null, dateCreated?: string | null, datetime?: string | null, price?: string | null, paid?: string | null, amountPaid?: string | null, type?: string | null, appointmentTypeID?: number | null, addonIDs?: number[] | null, classID?: number | null, duration?: string | null, calendar?: string | null, calendarID?: number | null, canClientCancel?: boolean | null, canClientReschedule?: boolean | null, location?: string | null, formsText?: string | null, notes?: string | null, timezone?: string | null, forms?: { id?: number | null, name?: string | null, values?: { value?: string | null, name?: string | null, fieldID?: number | null, id?: number | null }[] | null }[] | null, labels?: { id?: number | null, name?: string | null, color?: string | null }[] | null, calendarTimezone?: string | null, canceled?: boolean | null, category?: string | null, datetimeCreated?: string | null, priceSold?: string | null, noShow?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "acuityscheduling.api.appointments.listPayments",
+      "shortPath": "appointments.listPayments",
+      "description": "Lists the payment transactions of one appointment: processor (stripe, paypal, paypal_pro, braintree or authorizenet), its transactionID, amount and created date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Appointment ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ transactionID?: string | null, created?: string | null, processor?: string | null, amount?: string | null }[]"
+      }
+    },
+    {
+      "path": "acuityscheduling.api.appointments.reschedule",
+      "shortPath": "appointments.reschedule",
+      "description": "Moves an appointment to a new datetime, calendar or both, validated against availability unless admin is true. To move into an overlapping slot, read availability.listTimes with ignoreAppointmentIDs set to this appointment. Moves the appointment; unless noEmail is true, the client gets a rescheduling email and SMS.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Appointment ID"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "boolean",
+            "description": "Reschedule as an admin: skips availability checks."
+          },
+          {
+            "key": "noEmail",
+            "optional": true,
+            "type": "boolean",
+            "description": "Do not send the client the rescheduling email and SMS."
+          },
+          {
+            "key": "datetime",
+            "optional": false,
+            "type": "string",
+            "description": "Required date and time for the appointment, parsed by strtotime in the business timezone. (http://php.net/manual/en/function.strtotime.php)"
+          },
+          {
+            "key": "calendarID",
+            "optional": true,
+            "type": "number | null",
+            "description": "Calendar ID to reschedule to. If not provided we'll leave the appointment on the same calendar. Submit `null` and we'll try to find an available calendar automatically."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "Client timezone."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "datetime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "paid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "amountPaid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentTypeID",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "classID",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "calendar",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "calendarID",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "formsText",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "forms",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, values?: { value?: string | null, name?: string | null, fieldID?: number | null, id?: number | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "acuityscheduling.api.appointments.update",
+      "shortPath": "appointments.update",
+      "description": "Changes an appointment's client details, intake form answers (fields), label, SMS opt-in, or, with admin true, its notes and certificate. Only the fields sent change; firstName and lastName cannot be cleared. Use appointments.reschedule and appointments.cancel to move or cancel it. Overwrites the fields sent, intake form answers included; the old values are not kept.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Appointment ID"
+          },
+          {
+            "key": "admin",
+            "optional": true,
+            "type": "boolean",
+            "description": "Update as an admin: skips attribute checks and allows notes."
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string",
+            "description": "Client first name, may not be removed."
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string",
+            "description": "Client last name, may not be removed."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Client email. May not be removed for clients, optional for admins."
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "Client phone. May not be removed for clients depending on account settings, optional for admins."
+          },
+          {
+            "key": "certificate",
+            "optional": true,
+            "type": "string",
+            "description": "Package or coupon certificate code. May only be set by admins. Learn more about [booking as an admin](#section-updating-as-an-admin)"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ id: number, value: string }[]",
+            "description": "Intake form answers: one `{id, value}` per form field (ids from forms.list). A checkbox list takes one string with \", \" between the values."
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string",
+            "description": "May only be set by admins. Learn more about [booking as an admin](#section-updating-as-an-admin)."
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ id: number, name?: string, color?: string }[]",
+            "description": "The appointment's label, as a list of one `{id}` (ids from labels.list): Acuity takes one label per appointment."
+          },
+          {
+            "key": "smsOptIn",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates whether the client has explicitly given their permission to receive SMS messages. This parameter is only applicable to Appointments with an Appointment Type that requires Opt In and can be omitted (and will be ignored) for all other Appointments. If set to false on an applicable Appointment, an SMS reminder will not be sent. This parameter may be omitted if you do not wish to update this field. For more information on SMS Opt In settings for Appointment Types, see the article in our [Knowledge Base](https://support.squarespace.com/hc/en-us/articles/360040093611)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateCreated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "datetime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "paid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "amountPaid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentTypeID",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "classID",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "calendar",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "calendarID",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "formsText",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "forms",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, values?: { value?: string | null, name?: string | null, fieldID?: number | null, id?: number | null }[] | null }[] | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, color?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "acuityscheduling.api.appointmentTypes.list",
+      "shortPath": "appointmentTypes.list",
+      "description": "Lists the appointment types: name, duration, price, category, class size, calendars, forms, add-ons and scheduling URL. includeDeleted adds deleted ones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "includeDeleted",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also include deleted appointment types in the response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, active?: boolean | string | null, name?: string | null, description?: string | null, duration?: number | null, price?: string | null, category?: string | null, color?: string | null, private?: boolean | null, type?: string | null, classSize?: any | null, paddingAfter?: number | null, paddingBefore?: number | null, calendarIDs?: number[] | null, accessLevel?: string | null, addonIDs?: any[] | null, formIDs?: any[] | null, image?: string | null, isAvailable?: boolean | null, schedulingUrl?: string | null }[]"
+      }
+    },
+    {
+      "path": "acuityscheduling.api.availability.checkTimes",
+      "shortPath": "availability.checkTimes",
+      "description": "Checks whether a datetime is a valid, open slot for an appointment type (and calendar). The answer carries valid, and a reason when it is false. Reads only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "datetime",
+            "optional": false,
+            "type": "string",
+            "description": "Required date and time to validate, parsed by strtotime in the business timezone."
+          },
+          {
+            "key": "appointmentTypeID",
+            "optional": false,
+            "type": "number",
+            "description": "Appointment type ID."
+          },
+          {
+            "key": "calendarID",
+            "optional": true,
+            "type": "number",
+            "description": "Calendar ID. If not provided we'll check for any available calendar."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "datetime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentTypeID",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "calendarID",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "valid",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "acuityscheduling.api.availability.listClasses",
+      "shortPath": "availability.listClasses",
+      "description": "Lists the class sessions offered in a month (or a date range), with their open spots, calendar and time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "month",
+            "optional": true,
+            "type": "string",
+            "description": "Month to check available classes (must be parsable by strtotime, eg. 2016-02 http://php.net/manual/en/function.strtotime.php)"
+          },
+          {
+            "key": "appointmentTypeID",
+            "optional": true,
+            "type": "number",
+            "description": "Numeric id of the appointment type to check availability for. By default, check availability for all class appointment types."
+          },
+          {
+            "key": "calendarID",
+            "optional": true,
+            "type": "number",
+            "description": "Numeric id of the calendar to check availability for. By default, check availability for all calendars the appointment type is offered on."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "Long timezone id for availability time converison (eg. America/New_York)."
+          },
+          {
+            "key": "minDate",
+            "optional": true,
+            "type": "string",
+            "description": "The earliest date to return classes for. The will be over-ridden by month"
+          },
+          {
+            "key": "maxDate",
+            "optional": true,
+            "type": "string",
+            "description": "The latest date to return classes for. This will be over-ridden by month."
+          },
+          {
+            "key": "includeUnavailable",
+            "optional": true,
+            "type": "boolean",
+            "description": "List all classes, including those that are no longer available."
+          },
+          {
+            "key": "includePrivate",
+            "optional": true,
+            "type": "boolean",
+            "description": "List all classes, including those marked as private"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, appointmentTypeID?: number | null, calendarID?: number | null, name?: string | null, time?: string | null, calendar?: string | null, duration?: number | null, isSeries?: boolean | null, slots?: number | null, slotsAvailable?: number | null }[]"
+      }
+    },
+    {
+      "path": "acuityscheduling.api.availability.listDates",
+      "shortPath": "availability.listDates",
+      "description": "Lists the dates in a month with open slots for an appointment type, as the client scheduling page shows them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "month",
+            "optional": false,
+            "type": "string",
+            "description": "Month to check available dates (must be parsable by strtotime, eg. 2016-02 http://php.net/manual/en/function.strtotime.php)"
+          },
+          {
+            "key": "appointmentTypeID",
+            "optional": false,
+            "type": "number",
+            "description": "Numeric id of the appointment type to check availability for."
+          },
+          {
+            "key": "calendarID",
+            "optional": true,
+            "type": "number",
+            "description": "Numeric id of the calendar to check availability for. By default, check availability for all calendars the appointment type is offered on."
+          },
+          {
+            "key": "addonIDs",
+            "optional": true,
+            "type": "number[]",
+            "description": "Addon IDs to use when calculating availability for this appointment type. Addons must be assoicated with the appointment type."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "Long timezone id for availability time converison (eg. America/New_York)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ date?: string | null }[]"
+      }
+    },
+    {
+      "path": "acuityscheduling.api.availability.listTimes",
+      "shortPath": "availability.listTimes",
+      "description": "Lists the open time slots on one date for an appointment type, as the client scheduling page shows them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "Date to check available times (must be parsable by strtotime http://php.net/manual/en/function.strtotime.php)"
+          },
+          {
+            "key": "appointmentTypeID",
+            "optional": false,
+            "type": "number",
+            "description": "Numeric id of the appointment type to check availability for."
+          },
+          {
+            "key": "calendarID",
+            "optional": true,
+            "type": "number",
+            "description": "Numeric id of the calendar to check availability for. By default, check availability for all calendars the appointment type is offered on."
+          },
+          {
+            "key": "addonIDs",
+            "optional": true,
+            "type": "number[]",
+            "description": "Addon IDs to use when calculating availability for this appointment type. Addons must be assoicated with the appointment type."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "Long timezone id for availability time converison (eg. America/New_York)."
+          },
+          {
+            "key": "ignoreAppointmentIDs",
+            "optional": true,
+            "type": "number[]",
+            "description": "Appointment IDs to ignore, allowing slots overlapping the appointment and useful for rescheduling."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ time?: string | null }[]"
+      }
+    },
+    {
+      "path": "acuityscheduling.api.blocks.create",
+      "shortPath": "blocks.create",
+      "description": "Blocks off time on a calendar so nothing can be booked in it, with optional notes. Answers 422 when start or end cannot be parsed.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string",
+            "description": "start date and time to block off (must be parsable by strtotime)"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string",
+            "description": "end date and time of blocked off time (must be parsable by strtotime)"
+          },
+          {
+            "key": "calendarID",
+            "optional": false,
+            "type": "number",
+            "description": "numeric id of calendar to add this to"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string",
+            "description": "text, any notes to include for the blocked off time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "acuityscheduling.api.blocks.delete",
+      "shortPath": "blocks.delete",
+      "description": "Deletes a block of blocked-off time. Answers 404 when there is none with that id. The time opens for booking again. Answers 200 with an empty body.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Blocked time ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "AcuityScheduling accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "acuityscheduling.api.blocks.get",
+      "shortPath": "blocks.get",
+      "description": "Returns one block of blocked-off time: its calendar, start, end and notes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Blocked time ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "acuityscheduling.api.blocks.list",
+      "shortPath": "blocks.list",
+      "description": "Lists blocked-off time, at most max (default 100), optionally for one calendar or a date range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of results."
+          },
+          {
+            "key": "minDate",
+            "optional": true,
+            "type": "string",
+            "description": "Only get blocks this date and after (YYYY-MM-DD)."
+          },
+          {
+            "key": "maxDate",
+            "optional": true,
+            "type": "string",
+            "description": "Only get blocks this date and before (YYYY-MM-DD)."
+          },
+          {
+            "key": "calendarID",
+            "optional": true,
+            "type": "number",
+            "description": "Only get blocks on calendar with this ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ description?: string | null, until?: string | null, recurring?: string | null, notes?: string | null, end?: string | null, start?: string | null, calendarID?: number | null, id?: number | null }[]"
+      }
+    },
+    {
+      "path": "acuityscheduling.api.calendars.list",
+      "shortPath": "calendars.list",
+      "description": "Lists the calendars the user can see: name, email, description, location and timezone.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, name?: string | null, email?: string | null, replyTo?: string | null, description?: string | null, location?: string | null, timezone?: string | null, image?: boolean | null, isValid?: boolean | null, thumbnail?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "acuityscheduling.api.certificates.check",
+      "shortPath": "certificates.check",
+      "description": "Checks that a certificate code can be used for an appointment type (and, for single-use coupons, by a client email) before it is set on an appointment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "certificate",
+            "optional": false,
+            "type": "string",
+            "description": "The certificate code to check."
+          },
+          {
+            "key": "appointmentTypeID",
+            "optional": false,
+            "type": "number",
+            "description": "The appointment type ID to check."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "An optional email address to check if the certificate is valid for (eg. for coupon use)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "certificate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "productID",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "orderID",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "appointmentTypeIDs",
+            "optional": true,
+            "type": "number[] | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "remainingCounts",
+            "optional": true,
+            "type": "{ 1?: number | null } | null"
+          },
+          {
+            "key": "remainingMinutes",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "expiration",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "acuityscheduling.api.certificates.create",
+      "shortPath": "certificates.create",
+      "description": "Creates a certificate code for a package (productID) or a coupon (couponID). certificate picks the code (Acuity makes one up otherwise); email assigns a package code to a client. Give productID or couponID. The code books appointments (a package) or takes money off (a coupon) for whoever uses it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productID",
+            "optional": true,
+            "type": "number",
+            "description": "The package to create a certificate for."
+          },
+          {
+            "key": "couponID",
+            "optional": true,
+            "type": "number",
+            "description": "The coupon to create a certificate for."
+          },
+          {
+            "key": "certificate",
+            "optional": true,
+            "type": "string",
+            "description": "The certificate code if you have one picked out. We'll choose one automatically if left blank."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "The e-mail address to assign a package code to."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "certificate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "productID",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "orderID",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "appointmentTypeIDs",
+            "optional": true,
+            "type": "number[] | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "remainingCounts",
+            "optional": true,
+            "type": "{ 1?: number | null } | null"
+          },
+          {
+            "key": "remainingMinutes",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "expiration",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "acuityscheduling.api.certificates.delete",
+      "shortPath": "certificates.delete",
+      "description": "Deletes a package or coupon certificate code. The code stops working, with any appointments left on a package. Live 12-08: an id that is not one of the account's codes answers 403 Forbidden.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The certificate id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "AcuityScheduling accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "acuityscheduling.api.certificates.list",
+      "shortPath": "certificates.list",
+      "description": "Lists package and coupon certificate codes, optionally for one product, order, appointment type or client email, with remaining counts or minutes and expiry. The answer holds the codes themselves, which book or discount appointments for whoever has them, so the call needs approval like certificates.create.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productID",
+            "optional": true,
+            "type": "string",
+            "description": "Get certificate codes for a particular product."
+          },
+          {
+            "key": "orderID",
+            "optional": true,
+            "type": "string",
+            "description": "Get certificate codes for a particular order."
+          },
+          {
+            "key": "appointmentTypeID",
+            "optional": true,
+            "type": "string",
+            "description": "Get certificate codes for a particular appointment type."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Get valid codes for a particular email address. Combine this with appointment type to suggest certificates to a client!"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, certificate?: string | null, productID?: number | null, orderID?: any | null, appointmentTypeIDs?: number[] | null, name?: string | null, email?: string | null, type?: string | null, remainingCounts?: { 1?: number | null } | null, remainingMinutes?: number | null, expiration?: any | null }[]"
+      }
+    },
+    {
+      "path": "acuityscheduling.api.clients.create",
+      "shortPath": "clients.create",
+      "description": "Adds a client to the client list. Answers 400 when the client already exists.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "firstName",
+            "optional": false,
+            "type": "string",
+            "description": "Client first name"
+          },
+          {
+            "key": "lastName",
+            "optional": false,
+            "type": "string",
+            "description": "Client last name"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "Client phone number"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Client email"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string",
+            "description": "Client notes"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "acuityscheduling.api.clients.delete",
+      "shortPath": "clients.delete",
+      "description": "Deletes the client found by firstName, lastName (and phone). Answers 400 when no client matches. Removes the client from the client list. Answers 200 with an empty body.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "firstName",
+            "optional": false,
+            "type": "string",
+            "description": "Client first name"
+          },
+          {
+            "key": "lastName",
+            "optional": false,
+            "type": "string",
+            "description": "Client last name"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "Client phone number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "AcuityScheduling accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "acuityscheduling.api.clients.list",
+      "shortPath": "clients.list",
+      "description": "Lists the clients in the client list, optionally only those whose name, email or phone matches search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Filter client list by first name, last name, phone number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ email?: string | null, firstName?: string | null, lastName?: string | null, notes?: string | null, phone?: string | null }[]"
+      }
+    },
+    {
+      "path": "acuityscheduling.api.clients.update",
+      "shortPath": "clients.update",
+      "description": "Finds the client by firstName, lastName (and phone) and writes the new values: newFirstName, newLastName, newPhone, email and notes. Answers 400 client_not_found when no client matches. Overwrites the client's name, phone, email or notes; the old values are not kept.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "firstName",
+            "optional": false,
+            "type": "string",
+            "description": "Client first name"
+          },
+          {
+            "key": "lastName",
+            "optional": false,
+            "type": "string",
+            "description": "Client last name"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "phone"
+          },
+          {
+            "key": "newFirstName",
+            "optional": true,
+            "type": "string",
+            "description": "Client first name"
+          },
+          {
+            "key": "newLastName",
+            "optional": true,
+            "type": "string",
+            "description": "Client last name"
+          },
+          {
+            "key": "newPhone",
+            "optional": true,
+            "type": "string",
+            "description": "Client phone number"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Client email"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string",
+            "description": "Client notes"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "acuityscheduling.api.forms.list",
+      "shortPath": "forms.list",
+      "description": "Lists the intake forms with their fields (id, name, type, options, required) and the appointment types they appear on.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, appointmentTypeIDs?: number[] | null, description?: string | null, hidden?: boolean | null, name?: string | null, fields?: { id?: number | null, name?: string | null, options?: string[] | null, required?: boolean | null, type?: string | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "acuityscheduling.api.labels.list",
+      "shortPath": "labels.list",
+      "description": "Lists the labels that can be set on appointments: id, name and color.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, name?: string | null, color?: string | null }[]"
+      }
+    },
+    {
+      "path": "acuityscheduling.api.me.get",
+      "shortPath": "me.get",
+      "description": "Returns the account behind the key: name, email, timezone, currency, plan and scheduling page URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Authenticated user ID."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null",
+            "description": "Email address of the authenticated user."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null",
+            "description": "Business timezone (IANA)."
+          },
+          {
+            "key": "firstDayOfWeek",
+            "optional": true,
+            "type": "number | null",
+            "description": "0 = Sunday, 1 = Monday (set under Customize Appearance)."
+          },
+          {
+            "key": "timeFormat",
+            "optional": true,
+            "type": "string | null",
+            "description": "ampm or 24h (set under Customize Appearance)."
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null",
+            "description": "Account currency code."
+          },
+          {
+            "key": "schedulingPage",
+            "optional": true,
+            "type": "string | null",
+            "description": "Public scheduling URL for this business; use as the base for client booking links."
+          },
+          {
+            "key": "embedCode",
+            "optional": true,
+            "type": "string | null",
+            "description": "Default iframe embed HTML for this account (website embeds; optional for API-only integrations)."
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "string | null",
+            "description": "Current plan name."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Business display name."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Business description."
+          },
+          {
+            "key": "accentColor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accountLanguage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accountPreferences",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accountType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "acuityScheduler",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "adminEmail",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "avatarUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "calendarLimit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "canSendSms",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "cardPayments",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "clientsDistinctByPhone",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "contextWebsiteId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "conversationalBookingEnabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "currencyLabel",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "enableTipping",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "genericScheduler",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hasCollapseCategoriesEnabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "hasEverPaid",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "hasExpired",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "hasLowerCalLimitPlan",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "hasSignedSquarespaceBAA",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "industry",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "initials",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isAcuityLabs",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isAddressVerified",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isBilledMonthly",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isCircleMember",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isHIPAA",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isIapBilled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isInSqspOrg",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isIntegratedSquarespace",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isLegacyPowerhousePlus",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isLexiconEnabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isMigratedAccount",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isPastDue",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isPretrial",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isQA",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isSmsVerified",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isSquarespaceAttached",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "isTrial",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "maxCalendars",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "memberAccountId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "nextBillingDate",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "oldPlan",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "ownerKey",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parentCalendarCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "parentExpires",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parentHasEverPaid",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "parentIsTrial",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "parentOldPlan",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parentPlan",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pastDueServiceEndDate",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "paymentType",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "planCapabilities",
+            "optional": true,
+            "type": "{ can_change_timezone?: boolean | null, can_hide_powered_by?: boolean | null, can_receive_sms?: boolean | null, can_send_sms?: boolean | null, can_set_css?: boolean | null, can_sign_baa?: boolean | null, can_use_api?: boolean | null, can_use_class_waitlist?: boolean | null, can_use_logo?: boolean | null, can_use_packages?: boolean | null, can_use_waitlist?: boolean | null, is_legacy?: boolean | null, is_public?: boolean | null, priority_support?: boolean | null } | null"
+          },
+          {
+            "key": "schedulingSubscriptionId",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "secondoPreviewScheduler",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shouldShowLexiconFeatureGate",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "showSmsFilteringBanner",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "squarespaceInternalUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "verifiedPhoneNumber",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "acuityscheduling.api.meta.get",
+      "shortPath": "meta.get",
+      "description": "Returns the IPv4 and IPv6 CIDRs Acuity sends webhooks from (hooks). Acuity answers it without credentials, but the plugin still needs a connected account and sends its key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hooks",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The IPv4 and IPv6 CIDRs webhooks are sent from."
+          }
+        ]
+      }
+    },
+    {
+      "path": "acuityscheduling.api.orders.get",
+      "shortPath": "orders.get",
+      "description": "Returns one store order: status, total, the client and the products ordered. Answers 404 when there is no order with that id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Order ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, total?: string | null, status?: string | null, time?: string | null, firstName?: string | null, lastName?: string | null, phone?: string | null, email?: string | null, title?: string | null, notes?: string | null }[]"
+      }
+    },
+    {
+      "path": "acuityscheduling.api.orders.list",
+      "shortPath": "orders.list",
+      "description": "Lists the store's orders, newest first, at most max (default 100): status (paid or unpaid), total, the client and title (the product names, separated by semicolons).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "max",
+            "optional": true,
+            "type": "number",
+            "description": "maximum number of results"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, total?: string | null, status?: string | null, time?: string | null, firstName?: string | null, lastName?: string | null, phone?: string | null, email?: string | null, title?: string | null, notes?: string | null }[]"
+      }
+    },
+    {
+      "path": "acuityscheduling.api.products.list",
+      "shortPath": "products.list",
+      "description": "Lists the store's products and packages: name, description, price and type. deleted adds deleted ones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean",
+            "description": "Retrieve deleted products."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, name?: string | null, description?: string | null, price?: string | null, type?: string | null, hidden?: boolean | null, expires?: any | null, appointmentTypeIDs?: number[] | null, appointmentTypeCounts?: any | null, minutes?: number | null }[]"
+      }
+    },
+    {
+      "path": "acuityscheduling.api.webhookSubscriptions.create",
+      "shortPath": "webhookSubscriptions.create",
+      "description": "Subscribes a URL (port 443 or 80) to one event. Acuity then POSTs the appointment or order id to it each time the event happens, signed with the API key of the user who created it. At most 25 per account (400 after that). Live 12-08: deliveries name the event in full (action=appointment.scheduled). Acuity sends each matching appointment or order id to this URL from then on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "appointment.scheduled | appointment.rescheduled | appointment.canceled | appointment.changed | order.completed",
+            "description": "The event to subscribe to."
+          },
+          {
+            "key": "target",
+            "optional": false,
+            "type": "string",
+            "description": "The URL to notify, on port 443 or 80."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "event",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "target",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "`active`, or `disabled` after five days of failed deliveries."
+          }
+        ]
+      }
+    },
+    {
+      "path": "acuityscheduling.api.webhookSubscriptions.delete",
+      "shortPath": "webhookSubscriptions.delete",
+      "description": "Deletes a webhook subscription; Acuity stops notifying its URL.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The webhook id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "AcuityScheduling accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "acuityscheduling.api.webhookSubscriptions.list",
+      "shortPath": "webhookSubscriptions.list",
+      "description": "Lists the webhook subscriptions made with the API: id, event, target URL and status (disabled after five days of failed deliveries).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, event?: string | null, target?: string | null, status?: string | null }[]"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "acuityscheduling.webhooks.appointments.canceled",
+      "shortPath": "appointments.canceled",
+      "description": "An appointment was canceled (action `canceled`). The body names the appointment (id), its calendarID and appointmentTypeID; read the rest with appointments.get.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "action",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "calendarID",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "appointmentTypeID",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "usageExample": "acuityscheduling({\n    webhookHooks: {\n        appointments: {\n            canceled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "acuityscheduling.webhooks.appointments.changed",
+      "shortPath": "appointments.changed",
+      "description": "An appointment changed in any way, booking, moving and canceling included (action `changed`); with the other appointment webhooks on too, Acuity sends both. The body names the appointment (id), its calendarID and appointmentTypeID; read the rest with appointments.get.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "action",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "calendarID",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "appointmentTypeID",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "usageExample": "acuityscheduling({\n    webhookHooks: {\n        appointments: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "acuityscheduling.webhooks.appointments.rescheduled",
+      "shortPath": "appointments.rescheduled",
+      "description": "An appointment moved to a new time (action `rescheduled`). The body names the appointment (id), its calendarID and appointmentTypeID; read the rest with appointments.get.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "action",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "calendarID",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "appointmentTypeID",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "usageExample": "acuityscheduling({\n    webhookHooks: {\n        appointments: {\n            rescheduled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "acuityscheduling.webhooks.appointments.scheduled",
+      "shortPath": "appointments.scheduled",
+      "description": "An appointment was booked (action `scheduled`). The body names the appointment (id), its calendarID and appointmentTypeID; read the rest with appointments.get.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "action",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "calendarID",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "appointmentTypeID",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "usageExample": "acuityscheduling({\n    webhookHooks: {\n        appointments: {\n            scheduled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "acuityscheduling.webhooks.orders.completed",
+      "shortPath": "orders.completed",
+      "description": "A package, gift certificate or subscription order was completed (action `order.completed`). The body names the order (id); read it with orders.get.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "action",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "usageExample": "acuityscheduling({\n    webhookHooks: {\n        orders: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

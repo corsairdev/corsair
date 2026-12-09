@@ -1,0 +1,872 @@
+{
+  "id": "creatomate",
+  "displayName": "Creatomate",
+  "description": "Render videos, images and GIFs from Creatomate templates or RenderScript JSON, track renders, manage templates and read bulk-render feeds through the Creatomate API.",
+  "npmPackageName": "@corsair-dev/creatomate",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 11,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "creatomate.api.feeds.get",
+      "shortPath": "feeds.get",
+      "description": "Returns one feed of the project. Feeds are read-only through the API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The feed ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "creatomate.api.feeds.getSample",
+      "shortPath": "feeds.getSample",
+      "description": "Returns a sample of a feed: its last rows. Feeds are read-only through the API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The feed ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{}[]"
+      }
+    },
+    {
+      "path": "creatomate.api.feeds.list",
+      "shortPath": "feeds.list",
+      "description": "Returns the feeds in the project: the spreadsheet-like tables in the Creatomate dashboard where each row becomes one render. Feeds are read-only through the API: rows and mappings are edited in the dashboard.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{}[]"
+      }
+    },
+    {
+      "path": "creatomate.api.renders.create",
+      "shortPath": "renders.create",
+      "description": "Starts a render and answers right away (202) with the render at status `planned`; its `url` links to the file only once status is `succeeded`. Poll renders.get, or set `webhook_url`. Render a template with `template_id` plus `modifications`, or leave `template_id` out and send RenderScript at the top level (`output_format`, `width`, `height`, `elements`, ...); a template render can also override RenderScript root settings such as `output_format`. The response may carry `errors` (the render will fail) and `warnings` (parts ignored, such as a modification that matches no element). Each finished render spends credits: an image is 1 credit, a video scales with width x height x frame rate x duration. Set `dry_run: true` to validate instead: Creatomate answers 200 with `valid`, `errors`, `warnings` and the effective `source`, spends nothing and queues nothing.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string",
+            "description": "ID of a template in the project. Leave out to render RenderScript sent at the top level."
+          },
+          {
+            "key": "modifications",
+            "optional": true,
+            "type": "{}",
+            "description": "Changes to apply to the template before rendering, keyed by element name (its main property: text or source) or `Element.property`, e.g. {\"Title\": \"New text\", \"Title.fill_color\": \"#ff0000\"}. Template-level keys such as width and height work too (https://creatomate.com/docs/api/reference/modifications)."
+          },
+          {
+            "key": "render_scale",
+            "optional": true,
+            "type": "number",
+            "description": "Scale to render at; 1 (default) is the template resolution, 0.5 half the width and height. Output never exceeds 3840 px on either side, and the free plan caps it at 480 px."
+          },
+          {
+            "key": "max_width",
+            "optional": true,
+            "type": "number",
+            "description": "Scale the output so its width never exceeds this many pixels. When set, render_scale is ignored."
+          },
+          {
+            "key": "max_height",
+            "optional": true,
+            "type": "number",
+            "description": "Scale the output so its height never exceeds this many pixels. When set, render_scale is ignored."
+          },
+          {
+            "key": "webhook_url",
+            "optional": true,
+            "type": "string",
+            "description": "A URL Creatomate POSTs the render to when it succeeds or fails. Overrides the project default webhook."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "string",
+            "description": "A value passed through to the webhook and the render, such as a campaign ID."
+          },
+          {
+            "key": "dry_run",
+            "optional": true,
+            "type": "boolean",
+            "description": "true validates the request without rendering: no credits, nothing queued."
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "mp4 | jpg | png | gif",
+            "description": "RenderScript: output format. The default is jpg, so set mp4 for a video."
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number | null",
+            "description": "RenderScript: output width in pixels."
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number | null",
+            "description": "RenderScript: output height in pixels."
+          },
+          {
+            "key": "frame_rate",
+            "optional": true,
+            "type": "number | null",
+            "description": "RenderScript: frames per second, at most 60 (a GIF renders at 15 at most)."
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | string | null",
+            "description": "RenderScript: video length in seconds, a percentage, \"x fr\" or \"media\"; null works it out from the elements."
+          },
+          {
+            "key": "fill_color",
+            "optional": true,
+            "type": "string | { offset?: number | string, color?: string }[]",
+            "description": "RenderScript: canvas background, a color, or an array of {offset, color} stops for a gradient. Default black."
+          },
+          {
+            "key": "fill_mode",
+            "optional": true,
+            "type": "solid | linear | radial | null",
+            "description": "RenderScript: gradient type for an array fill_color."
+          },
+          {
+            "key": "fill_x0",
+            "optional": true,
+            "type": "number | string",
+            "description": "RenderScript: gradient start x, in % of the canvas."
+          },
+          {
+            "key": "fill_y0",
+            "optional": true,
+            "type": "number | string",
+            "description": "RenderScript: gradient start y, in % of the canvas."
+          },
+          {
+            "key": "fill_x1",
+            "optional": true,
+            "type": "number | string",
+            "description": "RenderScript: gradient end x, in % of the canvas."
+          },
+          {
+            "key": "fill_y1",
+            "optional": true,
+            "type": "number | string",
+            "description": "RenderScript: gradient end y, in % of the canvas."
+          },
+          {
+            "key": "fill_radius",
+            "optional": true,
+            "type": "number | string",
+            "description": "RenderScript: radial gradient radius, in % of the larger canvas side."
+          },
+          {
+            "key": "loop",
+            "optional": true,
+            "type": "boolean",
+            "description": "RenderScript: loop a GIF output."
+          },
+          {
+            "key": "gif_quality",
+            "optional": true,
+            "type": "fast | best | null",
+            "description": "RenderScript: best builds a color palette for the GIF (better, slower)."
+          },
+          {
+            "key": "gif_compression",
+            "optional": true,
+            "type": "number | null",
+            "description": "RenderScript: lossy GIF compression, 0-200."
+          },
+          {
+            "key": "snapshot_time",
+            "optional": true,
+            "type": "number | null",
+            "description": "RenderScript: second of the video to export as a JPEG snapshot (snapshot_url)."
+          },
+          {
+            "key": "snapshot_location",
+            "optional": true,
+            "type": "start | end | null",
+            "description": "RenderScript: also write the snapshot frame into the video as its first or last frame."
+          },
+          {
+            "key": "emoji_style",
+            "optional": true,
+            "type": "facebook | google | twitter | apple",
+            "description": "RenderScript: emoji design used throughout the render."
+          },
+          {
+            "key": "fonts",
+            "optional": true,
+            "type": "{ family: string, weight?: number, style?: normal | italic, source: string }[]",
+            "description": "RenderScript: custom fonts (OTF, TTF, WOFF), one entry per font file."
+          },
+          {
+            "key": "elements",
+            "optional": true,
+            "type": "{ type: text | image | video | audio | shape | composition }[]",
+            "description": "RenderScript: the elements that make up the video or image. Each needs a type: text, image, video, audio, shape or composition (https://creatomate.com/docs/api/render-script/json-structure)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique render ID, used to track the render and get its result."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "planned (queued), waiting (waiting for a third-party integration), transcribing (generating subtitles), rendering, succeeded or failed."
+          },
+          {
+            "key": "error_message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Why the render failed."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Download URL of the file. It links to the finished file only once status is succeeded; files are hosted for up to 30 days."
+          },
+          {
+            "key": "snapshot_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "A JPEG still of a video or GIF render, present only when a snapshot time is set."
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the template the render used; left out for a RenderScript render."
+          },
+          {
+            "key": "template_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the template the render used."
+          },
+          {
+            "key": "template_tags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Tags of the template the render used."
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "string | null",
+            "description": "mp4, jpg, png or gif."
+          },
+          {
+            "key": "render_scale",
+            "optional": true,
+            "type": "number | null",
+            "description": "Scale applied to the template resolution (1 = 100%)."
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number | null",
+            "description": "Width of the rendered file in pixels."
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number | null",
+            "description": "Height of the rendered file in pixels."
+          },
+          {
+            "key": "frame_rate",
+            "optional": true,
+            "type": "number | null",
+            "description": "Frames per second (videos only)."
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null",
+            "description": "Length in seconds (videos only)."
+          },
+          {
+            "key": "file_size",
+            "optional": true,
+            "type": "number | null",
+            "description": "Size of the rendered file in bytes."
+          },
+          {
+            "key": "modifications",
+            "optional": true,
+            "type": "{} | null",
+            "description": "The modifications applied to the template."
+          },
+          {
+            "key": "webhook_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The URL notified when the render finished."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "string | null",
+            "description": "The value passed as metadata when the render was created."
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Problems in the request that will make the render fail, such as a value outside its range."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Parts of the request that are ignored, such as a modification that matches no element."
+          },
+          {
+            "key": "valid",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Dry run only: true when the render would load and start. It does not check that asset URLs resolve."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Dry run only: the effective RenderScript, the template with the modifications applied."
+          }
+        ]
+      }
+    },
+    {
+      "path": "creatomate.api.renders.createForTags",
+      "shortPath": "renders.createForTags",
+      "description": "Creatomate's v1 render route: like renders.create, but it returns an array with one render per template. Send `tags` to render every template carrying those tags with the same modifications (batch rendering), or a single `template_id`. Each render spends credits. Poll each render with renders.get, or set `webhook_url`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Render every template in the project that carries these tags."
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string",
+            "description": "ID of one template to render."
+          },
+          {
+            "key": "modifications",
+            "optional": true,
+            "type": "{}",
+            "description": "Changes to apply to the template before rendering, keyed by element name (its main property: text or source) or `Element.property`, e.g. {\"Title\": \"New text\", \"Title.fill_color\": \"#ff0000\"}. Template-level keys such as width and height work too (https://creatomate.com/docs/api/reference/modifications)."
+          },
+          {
+            "key": "render_scale",
+            "optional": true,
+            "type": "number",
+            "description": "Scale to render at; 1 (default) is the template resolution, 0.5 half the width and height. Output never exceeds 3840 px on either side, and the free plan caps it at 480 px."
+          },
+          {
+            "key": "max_width",
+            "optional": true,
+            "type": "number",
+            "description": "Scale the output so its width never exceeds this many pixels. When set, render_scale is ignored."
+          },
+          {
+            "key": "max_height",
+            "optional": true,
+            "type": "number",
+            "description": "Scale the output so its height never exceeds this many pixels. When set, render_scale is ignored."
+          },
+          {
+            "key": "webhook_url",
+            "optional": true,
+            "type": "string",
+            "description": "A URL Creatomate POSTs the render to when it succeeds or fails. Overrides the project default webhook."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "string",
+            "description": "A value passed through to the webhook and the render, such as a campaign ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, status?: string | null, error_message?: string | null, url?: string | null, snapshot_url?: string | null, template_id?: string | null, template_name?: string | null, template_tags?: string[] | null, output_format?: string | null, render_scale?: number | null, width?: number | null, height?: number | null, frame_rate?: number | null, duration?: number | null, file_size?: number | null, modifications?: {} | null, webhook_url?: string | null, metadata?: string | null, errors?: string[] | null, warnings?: string[] | null }[]"
+      }
+    },
+    {
+      "path": "creatomate.api.renders.get",
+      "shortPath": "renders.get",
+      "description": "Returns a render with its current `status`: planned, waiting, transcribing, rendering, succeeded or failed. On succeeded, `url` is the finished file (plus `snapshot_url` when a snapshot time is set); on failed, read `error_message`. Renders and their files expire 30 days after creation. Creatomate recommends a webhook over polling for large batches.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The render ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique render ID, used to track the render and get its result."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "planned (queued), waiting (waiting for a third-party integration), transcribing (generating subtitles), rendering, succeeded or failed."
+          },
+          {
+            "key": "error_message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Why the render failed."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Download URL of the file. It links to the finished file only once status is succeeded; files are hosted for up to 30 days."
+          },
+          {
+            "key": "snapshot_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "A JPEG still of a video or GIF render, present only when a snapshot time is set."
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the template the render used; left out for a RenderScript render."
+          },
+          {
+            "key": "template_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the template the render used."
+          },
+          {
+            "key": "template_tags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Tags of the template the render used."
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "string | null",
+            "description": "mp4, jpg, png or gif."
+          },
+          {
+            "key": "render_scale",
+            "optional": true,
+            "type": "number | null",
+            "description": "Scale applied to the template resolution (1 = 100%)."
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number | null",
+            "description": "Width of the rendered file in pixels."
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number | null",
+            "description": "Height of the rendered file in pixels."
+          },
+          {
+            "key": "frame_rate",
+            "optional": true,
+            "type": "number | null",
+            "description": "Frames per second (videos only)."
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null",
+            "description": "Length in seconds (videos only)."
+          },
+          {
+            "key": "file_size",
+            "optional": true,
+            "type": "number | null",
+            "description": "Size of the rendered file in bytes."
+          },
+          {
+            "key": "modifications",
+            "optional": true,
+            "type": "{} | null",
+            "description": "The modifications applied to the template."
+          },
+          {
+            "key": "webhook_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The URL notified when the render finished."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "string | null",
+            "description": "The value passed as metadata when the render was created."
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Problems in the request that will make the render fail, such as a value outside its range."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Parts of the request that are ignored, such as a modification that matches no element."
+          }
+        ]
+      }
+    },
+    {
+      "path": "creatomate.api.templates.create",
+      "shortPath": "templates.create",
+      "description": "Adds a template to the project from RenderScript (201 with the new template). A value the engine would reject answers 400 with a `hint` listing the first problems and nothing is saved; parts it would ignore, such as a misspelled property, are saved and listed in `warnings`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Template name."
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "{}",
+            "description": "The template's RenderScript: its dimensions, elements and animations."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Text labels for filtering templates and rendering by tag."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Template ID."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Template name."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Text labels on the template."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the template was created (ISO 8601)."
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the template was last updated (ISO 8601)."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "{} | null",
+            "description": "The template's RenderScript. Key order inside objects may differ from how it was saved."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Parts of the saved RenderScript the engine would ignore, such as a misspelled property name."
+          }
+        ]
+      }
+    },
+    {
+      "path": "creatomate.api.templates.delete",
+      "shortPath": "templates.delete",
+      "description": "Deletes a template from the project (204, no body). The template stops resolving for new renders; renders already made from it are not affected.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The template ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Creatomate accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "creatomate.api.templates.get",
+      "shortPath": "templates.get",
+      "description": "Returns one template including its RenderScript in `source`, for example to edit it or render a variation of it. A template ID is also the last part of the template editor URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The template ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Template ID."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Template name."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Text labels on the template."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the template was created (ISO 8601)."
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the template was last updated (ISO 8601)."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "{} | null",
+            "description": "The template's RenderScript. Key order inside objects may differ from how it was saved."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Parts of the saved RenderScript the engine would ignore, such as a misspelled property name."
+          }
+        ]
+      }
+    },
+    {
+      "path": "creatomate.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "Returns the metadata of every template in the project (ID, name, tags, creation and update dates), newest update first. It never includes the RenderScript source: use templates.get for that.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated tags, e.g. `Product,Marketing`: returns only templates carrying any of them."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, tags?: string[] | null, created_at?: string | null, updated_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "creatomate.api.templates.update",
+      "shortPath": "templates.update",
+      "description": "A partial update: only the fields sent change. Send at least one of `name`, `tags` or `source`. `tags` and `source` replace the current values with no undo (destructive, like the delete). A `source` is checked like a new template: a rejected value answers 400 and nothing changes; ignored parts are saved and listed in `warnings`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The template ID."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New template name."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "{}",
+            "description": "New RenderScript that replaces the current source."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "New tags that replace the current tags."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Template ID."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Template name."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Text labels on the template."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the template was created (ISO 8601)."
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the template was last updated (ISO 8601)."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "{} | null",
+            "description": "The template's RenderScript. Key order inside objects may differ from how it was saved."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Parts of the saved RenderScript the engine would ignore, such as a misspelled property name."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
