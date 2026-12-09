@@ -1,0 +1,2909 @@
+---
+title: "SmartRecruiters webhooks"
+sidebarTitle: "Webhooks"
+description: "SmartRecruiters incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The SmartRecruiters plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/smartrecruiters/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `applications`
+  - `attachmentCreated` (`applications.attachmentCreated`)
+  - `created` (`applications.created`)
+  - `fieldsUpdated` (`applications.fieldsUpdated`)
+  - `onboardingStatusUpdated` (`applications.onboardingStatusUpdated`)
+  - `screeningAnswersCreated` (`applications.screeningAnswersCreated`)
+  - `screeningAnswersUpdated` (`applications.screeningAnswersUpdated`)
+  - `sourceUpdated` (`applications.sourceUpdated`)
+  - `statusUpdated` (`applications.statusUpdated`)
+- `candidates`
+  - `created` (`candidates.created`)
+  - `deleted` (`candidates.deleted`)
+  - `updated` (`candidates.updated`)
+- `interviews`
+  - `canceled` (`interviews.canceled`)
+  - `created` (`interviews.created`)
+  - `updated` (`interviews.updated`)
+- `jobAds`
+  - `created` (`jobAds.created`)
+  - `postingsUpdated` (`jobAds.postingsUpdated`)
+  - `updated` (`jobAds.updated`)
+- `jobApprovals`
+  - `abandoned` (`jobApprovals.abandoned`)
+  - `approved` (`jobApprovals.approved`)
+  - `approverDelegated` (`jobApprovals.approverDelegated`)
+  - `approverSkipped` (`jobApprovals.approverSkipped`)
+  - `commentCreated` (`jobApprovals.commentCreated`)
+  - `created` (`jobApprovals.created`)
+  - `rejected` (`jobApprovals.rejected`)
+  - `stepApproved` (`jobApprovals.stepApproved`)
+  - `stepRejected` (`jobApprovals.stepRejected`)
+- `jobs`
+  - `created` (`jobs.created`)
+  - `hiringTeamUpdated` (`jobs.hiringTeamUpdated`)
+  - `statusUpdated` (`jobs.statusUpdated`)
+  - `updated` (`jobs.updated`)
+- `offerApprovals`
+  - `abandoned` (`offerApprovals.abandoned`)
+  - `approved` (`offerApprovals.approved`)
+  - `approverDelegated` (`offerApprovals.approverDelegated`)
+  - `approverSkipped` (`offerApprovals.approverSkipped`)
+  - `commentCreated` (`offerApprovals.commentCreated`)
+  - `created` (`offerApprovals.created`)
+  - `rejected` (`offerApprovals.rejected`)
+  - `stepApproved` (`offerApprovals.stepApproved`)
+  - `stepRejected` (`offerApprovals.stepRejected`)
+- `offers`
+  - `created` (`offers.created`)
+  - `updated` (`offers.updated`)
+- `onboarding`
+  - `assignmentsCompleted` (`onboarding.assignmentsCompleted`)
+  - `highPriorityAssignmentsCompleted` (`onboarding.highPriorityAssignmentsCompleted`)
+  - `integrationAssignmentCompleted` (`onboarding.integrationAssignmentCompleted`)
+  - `integrationAssignmentsCompleted` (`onboarding.integrationAssignmentsCompleted`)
+  - `processStarted` (`onboarding.processStarted`)
+- `positions`
+  - `created` (`positions.created`)
+  - `deleted` (`positions.deleted`)
+  - `updated` (`positions.updated`)
+- `reviews`
+  - `created` (`reviews.created`)
+  - `deleted` (`reviews.deleted`)
+  - `updated` (`reviews.updated`)
+- `selfSchedules`
+  - `created` (`selfSchedules.created`)
+- `subscriptions`
+  - `activation` (`subscriptions.activation`)
+- `winstonChat`
+  - `visibilityChanged` (`winstonChat.visibilityChanged`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Applications
+
+### Attachment Created
+
+`applications.attachmentCreated`
+
+SmartRecruiters sent `application.attachment.created`: application attachment created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `application_id` | `string` | No | — |
+| `attachment_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        applications: {
+            attachmentCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`applications.created`
+
+SmartRecruiters sent `application.created`: application created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `application_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        applications: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Fields Updated
+
+`applications.fieldsUpdated`
+
+SmartRecruiters sent `application.fields.updated`: application fields updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `application_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        applications: {
+            fieldsUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Onboarding Status Updated
+
+`applications.onboardingStatusUpdated`
+
+SmartRecruiters sent `application.onboarding-status.updated`: application onboarding status updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `application_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        applications: {
+            onboardingStatusUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Screening Answers Created
+
+`applications.screeningAnswersCreated`
+
+SmartRecruiters sent `application.screening-answers.created`: screening answers created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `application_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        applications: {
+            screeningAnswersCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Screening Answers Updated
+
+`applications.screeningAnswersUpdated`
+
+SmartRecruiters sent `application.screening-answers.updated`: screening answers updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `application_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        applications: {
+            screeningAnswersUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Source Updated
+
+`applications.sourceUpdated`
+
+SmartRecruiters sent `application.source.updated`: application source updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `application_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        applications: {
+            sourceUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Status Updated
+
+`applications.statusUpdated`
+
+SmartRecruiters sent `application.status.updated`: application status updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `application_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        applications: {
+            statusUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Candidates
+
+### Created
+
+`candidates.created`
+
+SmartRecruiters sent `candidate.created`: candidate created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        candidates: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`candidates.deleted`
+
+SmartRecruiters sent `candidate.deleted`: candidate created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        candidates: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`candidates.updated`
+
+SmartRecruiters sent `candidate.updated`: events will be triggered when any of the following candidate properties is changed: firstName, lastName, email, phoneNumber, location, web, education, experience, internal.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        candidates: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Interviews
+
+### Canceled
+
+`interviews.canceled`
+
+SmartRecruiters sent `interview.canceled`: interview canceled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interview_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `application_id` | `string` | No | — |
+| `company_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        interviews: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`interviews.created`
+
+SmartRecruiters sent `interview.created`: interview created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interview_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `application_id` | `string` | No | — |
+| `company_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        interviews: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`interviews.updated`
+
+SmartRecruiters sent `interview.updated`: interview updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `interview_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `application_id` | `string` | No | — |
+| `company_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        interviews: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Job Ads
+
+### Created
+
+`jobAds.created`
+
+SmartRecruiters sent `job.ad.created`: job ad created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | — |
+| `job_ad_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        jobAds: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Postings Updated
+
+`jobAds.postingsUpdated`
+
+SmartRecruiters sent `job.ad.postings.updated`: job ad postings updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | — |
+| `job_ad_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        jobAds: {
+            postingsUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`jobAds.updated`
+
+SmartRecruiters sent `job.ad.updated`: job ad updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | — |
+| `job_ad_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        jobAds: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Job Approvals
+
+### Abandoned
+
+`jobApprovals.abandoned`
+
+SmartRecruiters sent `job.approval.abandoned`: abandoned job approval.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_id` | `string` | No | — |
+| `job_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        jobApprovals: {
+            abandoned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Approved
+
+`jobApprovals.approved`
+
+SmartRecruiters sent `job.approval.approved`: approved job approval.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_id` | `string` | No | — |
+| `job_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        jobApprovals: {
+            approved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Approver Delegated
+
+`jobApprovals.approverDelegated`
+
+SmartRecruiters sent `job.approver.delegated`: delegated job approver.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_id` | `string` | No | — |
+| `job_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        jobApprovals: {
+            approverDelegated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Approver Skipped
+
+`jobApprovals.approverSkipped`
+
+SmartRecruiters sent `job.approver.skipped`: skipped job approver.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_id` | `string` | No | — |
+| `job_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        jobApprovals: {
+            approverSkipped: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Comment Created
+
+`jobApprovals.commentCreated`
+
+SmartRecruiters sent `job.approval.comment.created`: created job approval comment.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_id` | `string` | No | — |
+| `job_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        jobApprovals: {
+            commentCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`jobApprovals.created`
+
+SmartRecruiters sent `job.approval.created`: created job approval.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_id` | `string` | No | — |
+| `job_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        jobApprovals: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Rejected
+
+`jobApprovals.rejected`
+
+SmartRecruiters sent `job.approval.rejected`: rejected job approval.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_id` | `string` | No | — |
+| `job_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        jobApprovals: {
+            rejected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Step Approved
+
+`jobApprovals.stepApproved`
+
+SmartRecruiters sent `job.approval.step.approved`: approved job approval step.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_id` | `string` | No | — |
+| `job_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        jobApprovals: {
+            stepApproved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Step Rejected
+
+`jobApprovals.stepRejected`
+
+SmartRecruiters sent `job.approval.step.rejected`: rejected job approval step.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_id` | `string` | No | — |
+| `job_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        jobApprovals: {
+            stepRejected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Jobs
+
+### Created
+
+`jobs.created`
+
+SmartRecruiters sent `job.created`: job created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        jobs: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Hiring Team Updated
+
+`jobs.hiringTeamUpdated`
+
+SmartRecruiters sent `job.hiring-team.updated`: job hiring-team updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        jobs: {
+            hiringTeamUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Status Updated
+
+`jobs.statusUpdated`
+
+SmartRecruiters sent `job.status.updated`: job status updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        jobs: {
+            statusUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`jobs.updated`
+
+SmartRecruiters sent `job.updated`: events will be triggered when any of the following job properties are changed: title, refNumber, department, location, targetHiringDate, industry, function, typeOfEmployment.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        jobs: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Offer Approvals
+
+### Abandoned
+
+`offerApprovals.abandoned`
+
+SmartRecruiters sent `offer.approval.abandoned`: abandoned offer approval.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_id` | `string` | No | — |
+| `job_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `offer_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        offerApprovals: {
+            abandoned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Approved
+
+`offerApprovals.approved`
+
+SmartRecruiters sent `offer.approval.approved`: approved offer approval.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_id` | `string` | No | — |
+| `job_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `offer_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        offerApprovals: {
+            approved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Approver Delegated
+
+`offerApprovals.approverDelegated`
+
+SmartRecruiters sent `offer.approver.delegated`: delegated offer approver.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_id` | `string` | No | — |
+| `job_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `offer_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        offerApprovals: {
+            approverDelegated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Approver Skipped
+
+`offerApprovals.approverSkipped`
+
+SmartRecruiters sent `offer.approver.skipped`: skipped offer approver.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_id` | `string` | No | — |
+| `job_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `offer_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        offerApprovals: {
+            approverSkipped: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Comment Created
+
+`offerApprovals.commentCreated`
+
+SmartRecruiters sent `offer.approval.comment.created`: created offer approval comment.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_id` | `string` | No | — |
+| `job_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `offer_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        offerApprovals: {
+            commentCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`offerApprovals.created`
+
+SmartRecruiters sent `offer.approval.created`: created offer approval.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_id` | `string` | No | — |
+| `job_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `offer_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        offerApprovals: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Rejected
+
+`offerApprovals.rejected`
+
+SmartRecruiters sent `offer.approval.rejected`: rejected offer approval.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_id` | `string` | No | — |
+| `job_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `offer_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        offerApprovals: {
+            rejected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Step Approved
+
+`offerApprovals.stepApproved`
+
+SmartRecruiters sent `offer.approval.step.approved`: approved offer approval step.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_id` | `string` | No | — |
+| `job_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `offer_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        offerApprovals: {
+            stepApproved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Step Rejected
+
+`offerApprovals.stepRejected`
+
+SmartRecruiters sent `offer.approval.step.rejected`: rejected offer approval step.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approval_id` | `string` | No | — |
+| `job_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `offer_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        offerApprovals: {
+            stepRejected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Offers
+
+### Created
+
+`offers.created`
+
+SmartRecruiters sent `offer.created`: offer created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `offer_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        offers: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`offers.updated`
+
+SmartRecruiters sent `offer.updated`: offer updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `offer_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        offers: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Onboarding
+
+### Assignments Completed
+
+`onboarding.assignmentsCompleted`
+
+SmartRecruiters sent `onboarding.assignments.completed`: onboarding all assignments were completed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `onboarding_process_id` | `string` | No | — |
+| `new_hire_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        onboarding: {
+            assignmentsCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### High Priority Assignments Completed
+
+`onboarding.highPriorityAssignmentsCompleted`
+
+SmartRecruiters sent `onboarding.assignments.high-priority.completed`: onboarding high priority assignments were completed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `onboarding_process_id` | `string` | No | — |
+| `new_hire_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        onboarding: {
+            highPriorityAssignmentsCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Integration Assignment Completed
+
+`onboarding.integrationAssignmentCompleted`
+
+SmartRecruiters sent `onboarding.assignment.integration-relevant.completed`: assignment with an integration key was completed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `onboarding_process_id` | `string` | No | — |
+| `new_hire_id` | `string` | No | — |
+| `assignment_id` | `string` | No | — |
+| `assignment_type` | `string` | No | — |
+| `integration_key` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        onboarding: {
+            integrationAssignmentCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Integration Assignments Completed
+
+`onboarding.integrationAssignmentsCompleted`
+
+SmartRecruiters sent `onboarding.assignments.integration-relevant.completed`: all assignments that have integration key defined are completed for a particular onboarding process.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `onboarding_process_id` | `string` | No | — |
+| `new_hire_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        onboarding: {
+            integrationAssignmentsCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Process Started
+
+`onboarding.processStarted`
+
+SmartRecruiters sent `onboarding.process.started`: onboarding process started.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `onboarding_process_id` | `string` | No | — |
+| `new_hire_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        onboarding: {
+            processStarted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Positions
+
+### Created
+
+`positions.created`
+
+SmartRecruiters sent `position.created`: position created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | — |
+| `position_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        positions: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`positions.deleted`
+
+SmartRecruiters sent `position.deleted`: position deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | — |
+| `position_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        positions: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`positions.updated`
+
+SmartRecruiters sent `position.updated`: position updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | — |
+| `position_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        positions: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Reviews
+
+### Created
+
+`reviews.created`
+
+SmartRecruiters sent `review.created`: review created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `string` | No | — |
+| `review_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        reviews: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`reviews.deleted`
+
+SmartRecruiters sent `review.deleted`: review deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `string` | No | — |
+| `review_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        reviews: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`reviews.updated`
+
+SmartRecruiters sent `review.updated`: review updated.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `string` | No | — |
+| `review_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        reviews: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Self Schedules
+
+### Created
+
+`selfSchedules.created`
+
+SmartRecruiters sent `self-schedule.created`: self scheduling created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `self_schedule_id` | `string` | No | — |
+| `candidate_id` | `string` | No | — |
+| `application_id` | `string` | No | — |
+| `job_id` | `string` | No | — |
+| `company_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        selfSchedules: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscriptions
+
+### Activation
+
+`subscriptions.activation`
+
+SmartRecruiters checked the callback URL while activating a subscription (X-Hook-Secret echoed back).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activated` | `true` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        subscriptions: {
+            activation: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Winston Chat
+
+### Visibility Changed
+
+`winstonChat.visibilityChanged`
+
+SmartRecruiters sent `winston.chat.visibility.changed`: winston chat is now visible or hidden.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_visible` | `boolean` | No | — |
+| `company_id` | `string` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```ts
+{
+  name: string,
+  version?: string,
+  id?: string,
+  link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+smartrecruiters({
+    webhookHooks: {
+        winstonChat: {
+            visibilityChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

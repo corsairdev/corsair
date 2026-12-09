@@ -888,6 +888,7 @@ export const BaseProviders = [
 	'slackbot',
 	'slite',
 	'smartlead',
+	'smartrecruiters',
 	'smartsheet',
 	'smsalert',
 	'smtp2go',
@@ -1977,6 +1978,7 @@ export const ProviderDisplayNames = {
 	slackbot: 'Slackbot',
 	slite: 'Slite',
 	smartlead: 'Smartlead',
+	smartrecruiters: 'SmartRecruiters',
 	smartsheet: 'Smartsheet',
 	smsalert: 'SMS Alert',
 	smtp2go: 'SMTP2GO',
@@ -3073,6 +3075,7 @@ export type AllProviders =
 	| 'slackbot'
 	| 'slite'
 	| 'smartlead'
+	| 'smartrecruiters'
 	| 'smartsheet'
 	| 'smsalert'
 	| 'smtp2go'
