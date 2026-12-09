@@ -3,7 +3,7 @@ import codemagicManifestJson from '../codemagic-manifest.json';
 
 /**
  * codemagic-manifest.json is Codemagic's published OpenAPI spec (https://codemagic.io/api/v3/schema/openapi.json)
- * cut down to what this plugin uses: one entry per operation with a flat
+ * plus 7 legacy routes written from its docs pages, cut down to what this plugin uses: one entry per operation with a flat
  * input schema (path, query, header and body fields in one object, each
  * property marked with `x-corsair-in`), the request and response kind and the
  * response schema, plus the component schemas they reference in
