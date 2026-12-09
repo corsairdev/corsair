@@ -10,29 +10,38 @@ type CategoriesFile = {
 
 let cached: CategoriesFile | null = null;
 
+function readCategories(file: string): Partial<CategoriesFile> | null {
+	try {
+		return JSON.parse(readFileSync(file, 'utf8')) as Partial<CategoriesFile>;
+	} catch {
+		return null;
+	}
+}
+
 /**
- * scripts/plugin-categories.json, the one list of categories and each plugin's
- * category. The catalog build copies the same values into catalog.json for
- * Hub; this site reads the small source file rather than the 21 MB catalog.
- * The path is spelled out whole so the build packs only this file (see
- * vendor-links.ts and next.config.ts).
+ * Each plugin's category. explorer/data/categories.json is what the catalog
+ * build resolved (a plugin-docs.yaml `category:` over the map);
+ * scripts/plugin-categories.json is the map itself, which fills in until the
+ * catalog bot has written the resolved file. Both are small, so the site never
+ * parses the 21 MB catalog for this. Paths are spelled out whole so the build
+ * packs only these files (see vendor-links.ts and next.config.ts).
  */
 export function pluginCategories(): CategoriesFile {
 	if (!cached) {
-		try {
-			const file = JSON.parse(
-				readFileSync(
-					join(process.cwd(), '..', 'scripts', 'plugin-categories.json'),
-					'utf8',
-				),
-			) as Partial<CategoriesFile>;
-			cached = {
-				categories: Array.isArray(file.categories) ? file.categories : [],
-				plugins: file.plugins ?? {},
-			};
-		} catch {
-			cached = { categories: [], plugins: {} };
-		}
+		const map = readCategories(
+			join(process.cwd(), '..', 'scripts', 'plugin-categories.json'),
+		);
+		const resolved = readCategories(
+			join(process.cwd(), '..', 'explorer', 'data', 'categories.json'),
+		);
+		cached = {
+			categories: Array.isArray(resolved?.categories)
+				? resolved.categories
+				: Array.isArray(map?.categories)
+					? map.categories
+					: [],
+			plugins: { ...(map?.plugins ?? {}), ...(resolved?.plugins ?? {}) },
+		};
 	}
 	return cached;
 }

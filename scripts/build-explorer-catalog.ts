@@ -546,6 +546,23 @@ async function main(): Promise<void> {
 	const catalogPath = join(outDir, 'catalog.json');
 	writeFileSync(catalogPath, `${JSON.stringify(catalog, null, 2)}\n`, 'utf8');
 
+	// Each plugin's resolved category (plugin-docs.yaml over the map), small enough
+	// for corsair.dev to read without parsing the whole catalog.
+	writeFileSync(
+		join(outDir, 'categories.json'),
+		`${JSON.stringify(
+			{
+				categories: pluginCategories.categories,
+				plugins: Object.fromEntries(
+					plugins.map((p) => [p.id, p.category ?? FALLBACK_CATEGORY]),
+				),
+			},
+			null,
+			2,
+		)}\n`,
+		'utf8',
+	);
+
 	const legacyCatalogPath = join(outDir, 'plugins.json');
 	if (existsSync(legacyCatalogPath)) {
 		rmSync(legacyCatalogPath);
