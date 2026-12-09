@@ -3,6 +3,7 @@ import { ApiError } from 'corsair/http';
 import { etsyEndpointMeta } from './endpoints/catalog';
 import { etsyOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
+import type { EtsyPluginOptions } from './index';
 import { etsy } from './index';
 
 // `unknown` because each case gives the key builder only the context fields it reads.
@@ -39,10 +40,10 @@ describe('etsy plugin', () => {
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
 		expect(plugin.options?.authType).toBe('oauth_2');
 		expect(plugin.authConfig).toEqual({
-			api_key: { account: ['shop_id', 'shop_user_id'] },
+			api_key: { account: ['shop_id', 'shop_link'] },
 			oauth_2: {
 				integration: ['webhook_secret'],
-				account: ['shop_id', 'shop_user_id'],
+				account: ['shop_id', 'shop_link'],
 			},
 		});
 	});
@@ -163,5 +164,19 @@ describe('etsy auth type', () => {
 		// Reading a field fails type-checking if the options collapsed to `never`.
 		const key: string | undefined = plugin.options?.key;
 		expect(key).toBe('k3y-for-tests');
+	});
+
+	it('keeps every auth type for options typed as EtsyPluginOptions', () => {
+		const broad: EtsyPluginOptions = {
+			authType: 'api_key',
+			key: 'k3y-for-tests',
+		};
+		const picked = etsy(broad).options?.authType;
+		// Fails type-checking if the picked type drops api_key or oauth_2.
+		const both: ['api_key', 'oauth_2'] extends [typeof picked, typeof picked]
+			? true
+			: false = true;
+		expect(both).toBe(true);
+		expect(picked).toBe('api_key');
 	});
 });

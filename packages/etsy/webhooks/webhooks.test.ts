@@ -132,11 +132,11 @@ const webhookFor = (event: EtsyWebhookEvent) =>
 	etsyWebhooks[ETSY_WEBHOOK_EVENTS[event]] as unknown as AnyWebhook;
 
 // An oauth_2 account whose first call linked shop 12345678 for Etsy user
-// 88001234 (the prefix of the token it holds). `key` is the app's two
-// Webhook Portal secrets, separated by a space.
+// 88001234 (the prefix of the token it holds): `shop_link` holds both.
+// `key` is the app's two Webhook Portal secrets, separated by a space.
 function accountCtx(
 	stored: Partial<
-		Record<'shop_id' | 'shop_user_id' | 'access_token', string | null>
+		Record<'shop_id' | 'shop_link' | 'access_token', string | null>
 	> = {},
 	authType: 'oauth_2' | 'api_key' = 'oauth_2',
 ): EtsyContext {
@@ -147,7 +147,7 @@ function accountCtx(
 		options: { authType },
 		keys: {
 			get_shop_id: value('shop_id', shop),
-			get_shop_user_id: value('shop_user_id', '88001234'),
+			get_shop_link: value('shop_link', `88001234:${shop}`),
 			...(authType === 'oauth_2'
 				? { get_access_token: value('access_token', '88001234.tokentail') }
 				: {}),
@@ -358,28 +358,39 @@ describe("Etsy webhook shop check (oauth_2 accounts share the app's secrets)", (
 	};
 
 	it("refuses a signed delivery for a shop other than the account's (a callback URL naming another tenant)", async () => {
-		await expect(deliver(accountCtx({ shop_id: '87654321' }))).resolves.toEqual(
-			refused,
-		);
+		const other = { shop_link: '88001234:87654321' };
+		await expect(deliver(accountCtx(other))).resolves.toEqual(refused);
 		// Hub verified the signature, but the shop still has to be this account's.
 		await expect(
-			deliver(accountCtx({ shop_id: '87654321' }), { hubVerified: true }),
+			deliver(accountCtx(other), { hubVerified: true }),
+		).resolves.toEqual(refused);
+		// The routing field alone doesn't make a delivery this account's: the
+		// check reads the link, which holds the user and shop together.
+		await expect(
+			deliver(accountCtx({ shop_id: shop, shop_link: '88001234:87654321' })),
 		).resolves.toEqual(refused);
 	});
 
 	it('refuses a delivery before the account has linked its shop (Etsy retries it for about 28 hours)', async () => {
-		await expect(deliver(accountCtx({ shop_id: null }))).resolves.toEqual(
+		await expect(deliver(accountCtx({ shop_link: null }))).resolves.toEqual(
 			refused,
 		);
+		await expect(
+			deliver(accountCtx({ shop_link: 'garbled' })),
+		).resolves.toEqual(refused);
 	});
 
 	it('refuses a delivery for the shop of an earlier Etsy user after a reconnect, until a call links the new one', async () => {
 		await expect(
 			deliver(accountCtx({ access_token: '99990000.othertoken' })),
 		).resolves.toEqual(refused);
-		await expect(deliver(accountCtx({ shop_user_id: null }))).resolves.toEqual(
-			refused,
-		);
+		// A link made for no user (or another one) while the token is this user's.
+		await expect(
+			deliver(accountCtx({ shop_link: `:${shop}` })),
+		).resolves.toEqual(refused);
+		await expect(
+			deliver(accountCtx({ shop_link: `99990000:${shop}` })),
+		).resolves.toEqual(refused);
 		await expect(deliver(accountCtx())).resolves.toEqual({
 			success: true,
 			data: payload,
@@ -388,7 +399,7 @@ describe("Etsy webhook shop check (oauth_2 accounts share the app's secrets)", (
 
 	it("doesn't check an api_key account, which signs with its own secrets", async () => {
 		await expect(
-			deliver(accountCtx({ shop_id: null }, 'api_key')),
+			deliver(accountCtx({ shop_link: null }, 'api_key')),
 		).resolves.toEqual({ success: true, data: payload });
 	});
 });
@@ -428,7 +439,7 @@ describe('Etsy webhook hooks', () => {
 		const hook = protectEtsyWebhookHooks({ orderPaid: { before } })?.orderPaid;
 		const payload = deliveries['order.paid'] as never;
 		const rawBody = JSON.stringify(payload);
-		const other = accountCtx({ shop_id: '87654321' });
+		const other = accountCtx({ shop_link: '88001234:87654321' });
 
 		await hook?.before?.(other, { headers: sign(rawBody), payload, rawBody });
 		await hook?.before?.(other, { headers: {}, payload, hubVerified: true });

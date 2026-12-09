@@ -60,11 +60,12 @@ export type EtsyPluginOptions = {
 /**
  * The shop the account is connected to (`shop_id`): webhook deliveries route
  * by it. An `oauth_2` account stores it from `users.getMe` on its first call,
- * with the Etsy user it belongs to (`shop_user_id`), and looks it up again
- * when a reconnect brings another user. Set `shop_id` yourself for an
+ * together with the Etsy user it belongs to in one value (`shop_link`,
+ * `<user_id>:<shop_id>`, which deliveries are checked against), and looks it
+ * up again when a reconnect brings another user. Set `shop_id` yourself for an
  * `api_key` account that receives webhooks.
  */
-export const ETSY_ACCOUNT_FIELDS = ['shop_id', 'shop_user_id'] as const;
+export const ETSY_ACCOUNT_FIELDS = ['shop_id', 'shop_link'] as const;
 
 /** OAuth authorization code with PKCE and your own Etsy app (`oauth_2`), or the app key alone for Etsy's public routes (`api_key`). */
 export const etsyAuthConfig = {
@@ -135,7 +136,8 @@ export type ExternalEtsyPlugin<T extends EtsyPluginOptions> = BaseEtsyPlugin<T>;
 
 /**
  * The auth type a `key` option picks: `api_key` for a non-empty key, the
- * default for an empty one, and either for a key typed only as `string`.
+ * default for an empty one, and either for a key typed only as `string` or
+ * one that may be left out.
  */
 type EtsyKeyAuthType<T> = T extends { key: infer Key }
 	? Key extends ''
@@ -145,25 +147,30 @@ type EtsyKeyAuthType<T> = T extends { key: infer Key }
 			: Key extends string
 				? 'api_key'
 				: typeof defaultAuthType
-	: typeof defaultAuthType;
+	: 'key' extends keyof T
+		? 'api_key' | typeof defaultAuthType
+		: typeof defaultAuthType;
 
 /**
  * The auth type the factory picks: the one passed, `api_key` when a non-empty
  * `key` is passed, otherwise {@link defaultAuthType}. An `authType` that may be
- * left out keeps both of its outcomes; one no narrower than the options type
- * (nothing passed, or an explicit `undefined`) counts as unset.
+ * left out keeps every outcome (options typed as the plugin's options type
+ * keep them all); an explicit `undefined` counts as unset.
  */
 export type EtsyAuthTypeFor<T extends EtsyPluginOptions> = T extends {
 	authType: infer Chosen extends NonNullable<EtsyPluginOptions['authType']>;
 }
 	? Chosen
-	: EtsyPluginOptions['authType'] extends T['authType']
-		? EtsyKeyAuthType<T>
-		: NonNullable<T['authType']> | EtsyKeyAuthType<T>;
+	: 'authType' extends keyof T
+		? NonNullable<T['authType']> | EtsyKeyAuthType<T>
+		: EtsyKeyAuthType<T>;
 
-export function etsy<const T extends EtsyPluginOptions>(
+export function etsy<
+	// No options passed: nothing to infer, so nothing is picked but the default.
+	const T extends EtsyPluginOptions = Record<never, never>,
+>(
 	// Safe: every EtsyPluginOptions field is optional, so an empty object satisfies it.
-	incomingOptions: EtsyPluginOptions & T = {} as EtsyPluginOptions & T,
+	incomingOptions: T = {} as T,
 ): ExternalEtsyPlugin<Omit<T, 'authType'> & { authType: EtsyAuthTypeFor<T> }> {
 	// The runtime choice below is the one EtsyAuthTypeFor<T> names; the
 	// picked type replaces the passed `authType` rather than intersecting it.
@@ -248,6 +255,7 @@ export function etsy<const T extends EtsyPluginOptions>(
 					ctx.keys,
 					token,
 					baseUrlOf({ key: token, tenantId: ctx.tenantId, options }),
+					ctx.tenantId,
 				);
 				return token;
 			}

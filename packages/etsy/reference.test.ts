@@ -400,7 +400,7 @@ describe('Etsy sign-in', () => {
 			['expires_at', String(Math.floor(Date.now() / 1000) + 3600)],
 			['refresh_token', null],
 			['shop_id', null],
-			['shop_user_id', null],
+			['shop_link', null],
 			...Object.entries(overrides),
 		]);
 		const get = (name: string) => async () => stored.get(name) ?? null;
@@ -414,13 +414,13 @@ describe('Etsy sign-in', () => {
 				get_expires_at: get('expires_at'),
 				get_refresh_token: get('refresh_token'),
 				get_shop_id: get('shop_id'),
-				get_shop_user_id: get('shop_user_id'),
+				get_shop_link: get('shop_link'),
 				set_access_token: set('access_token'),
 				set_expires_at: set('expires_at'),
 				set_refresh_token: set('refresh_token'),
 				set_scope: set('scope'),
 				set_shop_id: jest.fn(set('shop_id')),
-				set_shop_user_id: jest.fn(set('shop_user_id')),
+				set_shop_link: jest.fn(set('shop_link')),
 			},
 		};
 	}
@@ -454,8 +454,9 @@ describe('Etsy sign-in', () => {
 		expect(calls[0]?.headers.get('authorization')).toBe(`Bearer ${token}`);
 		expect(keys.set_shop_id).toHaveBeenCalledWith('12345678');
 		expect(stored.get('shop_id')).toBe('12345678');
-		// The token's user (`12345678.`), so a reconnect as another user is seen.
-		expect(stored.get('shop_user_id')).toBe('12345678');
+		// The token's user (`12345678.`) with the shop in one value, so a
+		// reconnect as another user is seen and the two change together.
+		expect(stored.get('shop_link')).toBe('12345678:12345678');
 	});
 
 	it('looks the shop up again after a reconnect as another Etsy user', async () => {
@@ -463,7 +464,7 @@ describe('Etsy sign-in', () => {
 		// Linked for user 99990000; the account now holds user 12345678's token.
 		const moved = accountKeys({
 			shop_id: '87654321',
-			shop_user_id: '99990000',
+			shop_link: '99990000:87654321',
 		});
 		const calls = record(() =>
 			Response.json({ user_id: 12345678, shop_id: 12345678 }),
@@ -471,19 +472,19 @@ describe('Etsy sign-in', () => {
 		await keyBuilder({ authType: 'oauth_2', keys: moved.keys }, 'endpoint');
 		expect(calls).toHaveLength(1);
 		expect(moved.stored.get('shop_id')).toBe('12345678');
-		expect(moved.stored.get('shop_user_id')).toBe('12345678');
+		expect(moved.stored.get('shop_link')).toBe('12345678:12345678');
 
 		// The new user has no shop: the old user's link is dropped, so that
 		// shop's deliveries stop routing to this account.
 		resetEtsyShopLookups();
 		const noShop = accountKeys({
 			shop_id: '87654321',
-			shop_user_id: '99990000',
+			shop_link: '99990000:87654321',
 		});
 		record(() => Response.json({ user_id: 12345678 }));
 		await keyBuilder({ authType: 'oauth_2', keys: noShop.keys }, 'endpoint');
 		expect(noShop.stored.get('shop_id')).toBeNull();
-		expect(noShop.stored.get('shop_user_id')).toBeNull();
+		expect(noShop.stored.get('shop_link')).toBeNull();
 	});
 
 	it('stores nothing for a user without a shop, and a failed lookup never fails the call', async () => {
@@ -506,11 +507,50 @@ describe('Etsy sign-in', () => {
 		resetEtsyShopLookups();
 		const linked = accountKeys({
 			shop_id: '87654321',
-			shop_user_id: '12345678',
+			shop_link: '12345678:87654321',
 		});
 		const calls = record(() => Response.json({}));
 		await keyBuilder({ authType: 'oauth_2', keys: linked.keys }, 'endpoint');
 		expect(calls).toHaveLength(0);
+	});
+
+	it('looks up for each account, even when two connect as the same Etsy user', async () => {
+		const keyBuilder = keyBuilderOf(etsy());
+		const first = accountKeys();
+		const second = accountKeys();
+		const calls = record(() =>
+			Response.json({ user_id: 12345678, shop_id: 12345678 }),
+		);
+		await keyBuilder(
+			{ authType: 'oauth_2', tenantId: 'northwind', keys: first.keys },
+			'endpoint',
+		);
+		await keyBuilder(
+			{ authType: 'oauth_2', tenantId: 'contoso', keys: second.keys },
+			'endpoint',
+		);
+		expect(calls).toHaveLength(2);
+		expect(first.stored.get('shop_link')).toBe('12345678:12345678');
+		expect(second.stored.get('shop_link')).toBe('12345678:12345678');
+	});
+
+	it('stores nothing from a lookup whose user the account no longer holds a token for', async () => {
+		const keyBuilder = keyBuilderOf(etsy());
+		const account = accountKeys({
+			shop_id: '87654321',
+			shop_link: '99990000:87654321',
+		});
+		record(() => {
+			// The account reconnects as user 99990000 while users/me runs.
+			account.stored.set('access_token', '99990000.newtokentail');
+			return Response.json({ user_id: 12345678, shop_id: 12345678 });
+		});
+		await expect(
+			keyBuilder({ authType: 'oauth_2', keys: account.keys }, 'endpoint'),
+		).resolves.toBe(token);
+		expect(account.keys.set_shop_link).not.toHaveBeenCalled();
+		expect(account.keys.set_shop_id).not.toHaveBeenCalled();
+		expect(account.stored.get('shop_link')).toBe('99990000:87654321');
 	});
 
 	it("refreshes a sign-in with the app's keystring as client_id", async () => {
@@ -522,7 +562,7 @@ describe('Etsy sign-in', () => {
 			expires_at: '1',
 			refresh_token: refresh,
 			shop_id: '12345678',
-			shop_user_id: '12345678',
+			shop_link: '12345678:12345678',
 		});
 		const calls = record(() =>
 			Response.json({

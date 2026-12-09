@@ -8,7 +8,7 @@ import type {
 import { z } from 'zod';
 import { tryGetStoredKey } from '../client';
 import type { EtsyContext, InternalEtsyPlugin } from '../index';
-import { etsyTokenUser } from '../shop-link';
+import { etsyTokenUser, parseEtsyShopLink } from '../shop-link';
 
 /**
  * Etsy webhooks (developers.etsy.com/documentation/essentials/webhooks).
@@ -221,10 +221,13 @@ export const ETSY_FOREIGN_SHOP_ERROR =
  * secrets, which every shop connected to the app shares, so a valid signature
  * doesn't show the delivery belongs to this account: a delivery for shop A
  * that reaches a callback URL naming tenant B would pass it. Returns the
- * refusal when the delivery's `shop_id` isn't the shop stored on the account,
- * or the stored link was made for an Etsy user other than the one whose token
- * the account holds now (a reconnect as another seller, before its first
- * call looks the new shop up). Deliveries that arrive before the shop is
+ * refusal when the delivery's `shop_id` isn't the shop in the account's
+ * stored link, or the link was made for an Etsy user other than the one whose
+ * token the account holds now (a reconnect as another seller, before its
+ * first call looks the new shop up). The user and shop come from one stored
+ * value (`shop_link`), so a delivery can't pass on the shop of one link and
+ * the user of another; the token is read separately, and only a token and a
+ * link for the same user pass. Deliveries that arrive before the shop is
  * linked are refused too; Etsy retries them for about 28 hours. An `api_key`
  * account checks with its own secrets and is not refused here.
  */
@@ -235,16 +238,16 @@ export async function etsyForeignShop(
 	if ((ctx.options?.authType ?? 'oauth_2') !== 'oauth_2') return undefined;
 	const keys = ctx.keys;
 	const named = idText(bodyObject(body)?.shop_id);
-	const linked = keys
-		? await tryGetStoredKey(() => keys.get_shop_id())
+	const link = keys
+		? parseEtsyShopLink(await tryGetStoredKey(() => keys.get_shop_link()))
 		: undefined;
-	if (!named || !linked || linked !== named) return ETSY_FOREIGN_SHOP_ERROR;
+	if (!named || !link || link.shop !== named) return ETSY_FOREIGN_SHOP_ERROR;
 	if (keys && 'get_access_token' in keys) {
 		const user = etsyTokenUser(
 			await tryGetStoredKey(() => keys.get_access_token()),
 		);
-		const owner = await tryGetStoredKey(() => keys.get_shop_user_id());
-		if (user !== undefined && owner !== user) return ETSY_FOREIGN_SHOP_ERROR;
+		if (user !== undefined && link.user !== user)
+			return ETSY_FOREIGN_SHOP_ERROR;
 	}
 	return undefined;
 }

@@ -618,7 +618,7 @@ export const etsyEndpointMeta = {
 	'readinessStates.update': {
 		riskLevel: 'write',
 		description:
-			"Updates a processing profile (readiness state definition) by `readiness_state_definition_id`: its readiness state and processing time range. If a definition with the same values already exists, Etsy answers 409 Conflict and points to it only in a response header this plugin doesn't return: call readinessStates.list and pick the definition with the same `readiness_state`, `min_processing_time`, `max_processing_time` and `processing_time_unit`.",
+			'Updates a processing profile (readiness state definition) by `readiness_state_definition_id`: its readiness state and processing time range.',
 	},
 	'receipts.createShipment': {
 		riskLevel: 'destructive',

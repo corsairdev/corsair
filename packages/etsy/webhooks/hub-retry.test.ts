@@ -81,7 +81,7 @@ async function linkedCorsair(shopId = '12345678') {
 	await corsair.etsy.keys.issue_new_dek();
 	await corsair.etsy.keys.set_access_token('88001234.tokentail');
 	await corsair.etsy.keys.set_shop_id(shopId);
-	await corsair.etsy.keys.set_shop_user_id('88001234');
+	await corsair.etsy.keys.set_shop_link(`88001234:${shopId}`);
 	return { corsair, testDb };
 }
 
