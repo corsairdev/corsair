@@ -276,15 +276,30 @@ const EMAIL_ADDRESS =
 /** Strings (and keys) longer than this are replaced whole, before any matching. */
 const MAX_MASKED_LENGTH = 4_096;
 
+/**
+ * A phone number anywhere in a string: one written with `+` and 8 to 15
+ * digits, or a North American `(NNN) NNN-NNNN` / `NNN-NNN-NNNN`. A bare run
+ * of digits is left alone, since ids look the same.
+ */
+const PHONE_NUMBER =
+	/(?<![\w+])(?:\+\d[\d\s().-]{6,20}\d|\(\d{3}\)\s?\d{3}[-.\s]\d{4}|\d{3}[-.]\d{3}[-.]\d{4})(?!\w)/g;
+
 function maskText(text: string): string {
 	if (text.length > MAX_MASKED_LENGTH) return REDACTED;
-	return text.replace(EMAIL_ADDRESS, '[email]');
+	return text
+		.replace(EMAIL_ADDRESS, '[email]')
+		.replace(PHONE_NUMBER, (found) => {
+			if (!found.startsWith('+')) return '[phone]';
+			const digits = found.replace(/\D/g, '').length;
+			return digits >= 8 && digits <= 15 ? '[phone]' : found;
+		});
 }
 
 /**
- * Masks every email address left in an error body, keys included. A call can
- * send several addresses in one string, and the provider may quote back just
- * one of them, which the scrub of sent values can't match.
+ * Masks every email address and phone number left in an error body, keys
+ * included. A call can send several addresses in one string, and the provider
+ * may quote back just one of them, which the scrub of sent values can't match;
+ * a contact's details can come back on a call that never sent them.
  */
 // `unknown` because error bodies are untrusted provider JSON.
 function maskEmails(value: unknown, depth = 0): unknown {
