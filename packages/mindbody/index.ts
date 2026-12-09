@@ -48,9 +48,12 @@ export type MindbodyPluginOptions = {
 	/** The password of `staffUsername`. Default tenant only. */
 	staffPassword?: string;
 	/**
-	 * Extra webhook signing keys (a subscription's messageSignatureKey), for the
-	 * default tenant; separated by spaces. webhookSubscriptions.create stores
-	 * the keys it gets on the tenant itself.
+	 * The developer account's webhook signing keys (each subscription's
+	 * messageSignatureKey), separated by spaces. Integration level: a Mindbody
+	 * subscription belongs to the developer account and signs the events of
+	 * every linked business, so every tenant checks these keys (unlike `key`,
+	 * which serves the default tenant only). webhookSubscriptions.create also
+	 * stores the key it gets on the tenant that called it.
 	 */
 	webhookSecret?: string;
 	hooks?: InternalMindbodyPlugin['hooks'];
@@ -163,10 +166,12 @@ export function mindbody<const T extends MindbodyPluginOptions>(
 			const local =
 				(ctx.tenantId ?? 'default') === 'default' ? options : undefined;
 			if (source === 'webhook') {
-				// One signing key per subscription, stored by
-				// webhookSubscriptions.create; the option adds keys for the default tenant.
+				// One signing key per subscription. A subscription signs the events of
+				// every business on the developer account, so the option's keys are
+				// integration level and checked for every tenant; the tenant adds the
+				// keys webhookSubscriptions.create stored on it.
 				const keys = [
-					local?.webhookSecret,
+					options.webhookSecret,
 					await tryGetStoredKey(() => ctx.keys?.get_webhook_signature()),
 				];
 				return keys.filter(Boolean).join(' ');

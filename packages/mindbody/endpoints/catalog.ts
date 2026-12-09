@@ -180,8 +180,8 @@ export const mindbodyEndpointsNested = {
 		create: op('webhookSubscriptions.create'),
 		deactivate: op('webhookSubscriptions.deactivate'),
 		get: op('webhookSubscriptions.get'),
+		getMetrics: op('webhookSubscriptions.getMetrics'),
 		list: op('webhookSubscriptions.list'),
-		metrics: op('webhookSubscriptions.metrics'),
 		update: op('webhookSubscriptions.update'),
 	},
 } as const;
@@ -419,10 +419,10 @@ export const mindbodyEndpointSchemas = {
 		'webhookSubscriptions.deactivate',
 	),
 	'webhookSubscriptions.get': mindbodySchemaEntry('webhookSubscriptions.get'),
-	'webhookSubscriptions.list': mindbodySchemaEntry('webhookSubscriptions.list'),
-	'webhookSubscriptions.metrics': mindbodySchemaEntry(
-		'webhookSubscriptions.metrics',
+	'webhookSubscriptions.getMetrics': mindbodySchemaEntry(
+		'webhookSubscriptions.getMetrics',
 	),
+	'webhookSubscriptions.list': mindbodySchemaEntry('webhookSubscriptions.list'),
 	'webhookSubscriptions.update': mindbodySchemaEntry(
 		'webhookSubscriptions.update',
 	),
@@ -440,9 +440,9 @@ export const mindbodyEndpointMeta = {
 			"This endpoint books an add-on on top of an existing, regular appointment. To book an add-on, you must use an existing appointment ID and session type ID. You can get a session type ID using `GET AppointmentAddOns`. Books an add-on on the client's appointment, which can use up a pricing option. Test true validates without booking.",
 	},
 	'appointments.addAvailabilities': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Add availabilities and unavailabilities for a staff member. Note: You must have a staff user token with the required permissions.',
+			'Add availabilities and unavailabilities for a staff member. Note: You must have a staff user token with the required permissions. PublicDisplay (Show by default) puts the availability on the online schedule, where clients see it and book into it; Mask shows it without the staff member, Hide keeps it off.',
 	},
 	'appointments.deleteAddOn': {
 		riskLevel: 'destructive',
@@ -507,9 +507,9 @@ export const mindbodyEndpointMeta = {
 			'To update the information for a specific appointment, you must have a staff user token with the proper permissions. Note that you can only update the appointment’s `StartDateTime`, `EndDateTime`, `StaffId`, `Notes`, and `SessionTypeId`. Moves or changes the booked appointment, or cancels it (Execute). An email goes out only when SendEmail is true and the client has an email address and automatic emails set up.',
 	},
 	'appointments.updateAvailability': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'To update the information for a specific availability or unavailability of the staff. Note: You must have a staff user token with the required permissions.',
+			'To update the information for a specific availability or unavailability of the staff. Note: You must have a staff user token with the required permissions. PublicDisplay can put the availability on the online schedule for clients (Show) or show it without the staff member (Mask).',
 	},
 	'classes.addClient': {
 		riskLevel: 'destructive',
@@ -517,9 +517,9 @@ export const mindbodyEndpointMeta = {
 			"This endpoint adds a client to a class or to a class waiting list. To prevent overbooking a class or booking outside the schedule windows set forth by the business, it is necessary to first check the capacity level of the class (‘MaxCapacity’ and 'TotalBooked’) and the 'IsAvailable’ parameter by running the GetClasses REQUEST. It is helpful to use this endpoint in the following situations: * Use after calling `GET Clients` and `GET Classes` so that you are sure which client to book in which class. * If adding a client to a class from a waiting list, use this call after you call `GET WaitlistEntries` and determine the ID of the waiting list from which you are moving the client. * If adding a client to a class and using a pricing option that the client has already purchased, use this call after you call `GET ClientServices` to determine the ID of the pricing option that the client wants to use. If you add a client to a class and the client purchases a new pricing option, use `GET Services`, `GET Classes`, and then `POST CheckoutShoppingCart` in place of this call. This endpoint also supports cross-regional class bookings. If you want to perform a cross-regional class booking, set `CrossRegionalBooking` to `true`. This endpoint does not support adding a user to a waiting list using a cross-regional client pricing option(service). Cross-regional booking workflows do not support client service scheduling restrictions. When performing a cross-regional class booking, this endpoint loops through the first ten sites that the client is associated with, looks for client pricing options at each of those sites, and then uses the oldest client pricing option found.It is important to note that this endpoint only loops through a maximum of ten associated client sites. If a `ClientID` is associated with more than ten sites in an organization, this endpoint only loops through the first ten.If you know that a client has a client service at another site, you can specify that site using the `CrossRegionalBookingClientServiceSiteId` query parameter. If you perform a cross-regional booking, two additional fields are included in the `SessionType` object of the response: * `SiteID`, which specifies where the client service is coming from * `CrossRegionalBookingPerformed`, a Boolean field that is set to `true` As a prerequisite to using this endpoint, your `SourceName` must have been granted access to the organization to which the site belongs. Note: Request deduplication is enabled for this endpoint. More information can be found in the Request Deduplication Page. Use the `X-RequestDeduplication-Skip` header to bypass deduplication if necessary. This may be useful in scenarios where you want to ensure a new appointment is created regardless of previous identical requests. Books the client into the class (or its waiting list), which can use up one of their pricing options. With SendEmail true, the business's booking confirmation email goes to the client. Test true validates without booking.",
 	},
 	'classes.addSchedule': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Adds a recurring class schedule: the class description, location, teacher, the days (DaySunday to DaySaturday), start and end time and date range; the classes it makes appear on the schedule. Answers with the new class and class instance ids.',
+			"Adds a recurring class schedule: the class description, location, teacher, the days (DaySunday to DaySaturday), start and end time and date range; the classes it makes appear on the schedule. Answers with the new class and class instance ids. ShowToPublic (true by default) lets clients see the schedule's classes and book them online.",
 	},
 	'classes.cancel': {
 		riskLevel: 'destructive',
@@ -835,9 +835,9 @@ export const mindbodyEndpointMeta = {
 			'Enrolls a client in an enrollment (a workshop or course, ClassScheduleId): all its sessions, or from EnrollDateForward on, or chosen open dates (EnrollOpen), or onto the waiting list. Enrolls the client in the course sessions, which can use up their pricing options. An email goes out only when SendEmail is true and the client has an email address and automatic emails set up. Test true validates without enrolling.',
 	},
 	'enrollments.addSchedule': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Adds an enrollment schedule (a workshop or course): the class description, location, teacher, days, times and date range. Answers with the new ids.',
+			'Adds an enrollment schedule (a workshop or course): the class description, location, teacher, days, times and date range. Answers with the new ids. ShowToPublic (true by default) lets clients see the workshop or course and enroll online.',
 	},
 	'enrollments.list': {
 		riskLevel: 'read',
@@ -1187,31 +1187,31 @@ export const mindbodyEndpointMeta = {
 	'webhookSubscriptions.create': {
 		riskLevel: 'destructive',
 		description:
-			'Creates a webhook subscription for the developer account: the events (eventIds), the URL (webhookUrl, HTTPS, answering HEAD and POST) and eventSchemaVersion 1. It starts as PendingActivation: set status Active with webhookSubscriptions.update. The signature key Mindbody returns is stored on the tenant as its webhook secret and left out of the result (signatureKeyStored says whether it was). Mindbody sends every matching event, with client and sale details, to webhookUrl once the subscription is activated (X63).',
+			"Creates a webhook subscription for the developer account: the events (eventIds), the URL (webhookUrl, HTTPS, answering HEAD and POST) and eventSchemaVersion 1. It starts as PendingActivation: set status Active with webhookSubscriptions.update. The signature key Mindbody returns is stored on this tenant as its webhook secret and left out of the result (signatureKeyStored says whether it was). Acts on the developer account, not only this business: a subscription sends its events for every business linked to the developer account, and Mindbody deactivates it for all of them when its URL stops answering 2xx. Deliveries for the other businesses verify only with a key in the plugin's webhookSecret option, which every tenant checks. Mindbody sends every matching event, with client and sale details, to webhookUrl once the subscription is activated (X63).",
 	},
 	'webhookSubscriptions.deactivate': {
 		riskLevel: 'destructive',
 		description:
-			'Deactivates a webhook subscription. Mindbody stops sending events to its URL; PATCH status Active turns it on again.',
+			'Deactivates a webhook subscription. Mindbody stops sending events to its URL; PATCH status Active turns it on again. Acts on the developer account, not only this business: a subscription sends its events for every business linked to the developer account, and Mindbody deactivates it for all of them when its URL stops answering 2xx.',
 	},
 	'webhookSubscriptions.get': {
 		riskLevel: 'read',
 		description:
-			'Returns one webhook subscription: events, URL, status and when it changed.',
+			'Returns one webhook subscription: events, URL, status and when it changed. Acts on the developer account, not only this business: a subscription sends its events for every business linked to the developer account, and Mindbody deactivates it for all of them when its URL stops answering 2xx.',
+	},
+	'webhookSubscriptions.getMetrics': {
+		riskLevel: 'read',
+		description:
+			'Returns delivery counts for each webhook subscription of the developer account: messages attempted, delivered, undelivered and failed, and its status. Acts on the developer account, not only this business: a subscription sends its events for every business linked to the developer account, and Mindbody deactivates it for all of them when its URL stops answering 2xx.',
 	},
 	'webhookSubscriptions.list': {
 		riskLevel: 'read',
 		description:
-			'Lists the webhook subscriptions of the developer account: events, URL, status and reference id. Answers 401 developerAccountNotActive until Mindbody approves the developer account for live access.',
-	},
-	'webhookSubscriptions.metrics': {
-		riskLevel: 'read',
-		description:
-			'Returns delivery counts for each webhook subscription of the developer account: messages attempted, delivered, undelivered and failed, and its status.',
+			'Lists the webhook subscriptions of the developer account: events, URL, status and reference id. Answers 401 developerAccountNotActive until Mindbody approves the developer account for live access. Acts on the developer account, not only this business: a subscription sends its events for every business linked to the developer account, and Mindbody deactivates it for all of them when its URL stops answering 2xx.',
 	},
 	'webhookSubscriptions.update': {
 		riskLevel: 'destructive',
 		description:
-			'Updates a webhook subscription: status (Active to start or restart deliveries, DeactivatedByUser to stop), events, URL or reference id. Can point the subscription at another webhookUrl, change its events, or activate it (status Active), after which Mindbody sends events there.',
+			'Updates a webhook subscription: status (Active to start or restart deliveries, DeactivatedByUser to stop), events, URL or reference id. Acts on the developer account, not only this business: a subscription sends its events for every business linked to the developer account, and Mindbody deactivates it for all of them when its URL stops answering 2xx. Can point the subscription at another webhookUrl, change its events, or activate it (status Active), after which Mindbody sends events there.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof mindbodyEndpointsNested>;

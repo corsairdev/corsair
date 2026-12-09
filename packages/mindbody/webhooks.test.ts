@@ -45,7 +45,8 @@ function headers(body: string, key = KEY): Record<string, string> {
 }
 
 const CREATED = JSON.stringify(envelopeOf('client.created'));
-const ctx = { key: KEY } as never;
+// The documented examples are for site 123; the handling tenant holds it.
+const ctx = { key: KEY, options: { siteId: '123' } } as never;
 
 /** The nested webhook for an event id (`client.created` -> `client.created`). */
 function webhookOf(eventId: MindbodyEventId) {
@@ -195,17 +196,104 @@ describe('Mindbody webhook events', () => {
 			error: 'Invalid Mindbody signature',
 		});
 		await expect(
-			mindbodyWebhooksNested.client.created.handler({ key: '' } as never, {
-				...unsigned,
-				hubVerified: true,
-			}),
+			mindbodyWebhooksNested.client.created.handler(
+				{ key: '', options: { siteId: '123' } } as never,
+				{
+					...unsigned,
+					hubVerified: true,
+				},
+			),
 		).resolves.toMatchObject({ success: true });
+	});
+
+	it("answers 202 without processing a delivery for another business's site (X74)", async () => {
+		const other = JSON.stringify(
+			envelopeOf('client.created', {
+				...MINDBODY_EVENTS['client.created'].example,
+				siteId: 5734,
+			}),
+		);
+		const request = {
+			headers: headers(other),
+			payload: JSON.parse(other),
+			rawBody: other,
+		};
+		await expect(
+			mindbodyWebhooksNested.client.created.handler(ctx, request),
+		).resolves.toEqual({
+			success: false,
+			statusCode: 202,
+			error:
+				'Mindbody delivery acknowledged, not processed: no tenant holds site 5734',
+		});
+		// A tenant with no site (the default tenant of a multi-tenant instance) takes none.
+		await expect(
+			mindbodyWebhooksNested.client.created.handler(
+				{ key: KEY, options: {} } as never,
+				{
+					headers: headers(CREATED),
+					payload: JSON.parse(CREATED),
+					rawBody: CREATED,
+				},
+			),
+		).resolves.toMatchObject({ success: false, statusCode: 202 });
+		// A stored site wins; a tenant other than the default ignores the siteId option.
+		await expect(
+			mindbodyWebhooksNested.client.created.handler(
+				{
+					key: KEY,
+					tenantId: 'northside',
+					options: { siteId: '123' },
+					keys: { get_site_id: async () => '5734' },
+				} as never,
+				request,
+			),
+		).resolves.toMatchObject({ success: true });
+		await expect(
+			mindbodyWebhooksNested.client.created.handler(
+				{
+					key: KEY,
+					tenantId: 'northside',
+					options: { siteId: '123' },
+				} as never,
+				{
+					headers: headers(CREATED),
+					payload: JSON.parse(CREATED),
+					rawBody: CREATED,
+				},
+			),
+		).resolves.toMatchObject({ success: false, statusCode: 202 });
+	});
+
+	it('answers 202 without processing a signed delivery no key of the tenant verifies (X74)', async () => {
+		const signed = {
+			headers: headers(CREATED, OTHER_KEY),
+			payload: JSON.parse(CREATED),
+			rawBody: CREATED,
+		};
+		await expect(
+			mindbodyWebhooksNested.client.created.handler(ctx, signed),
+		).resolves.toMatchObject({
+			success: false,
+			statusCode: 202,
+			error: expect.stringContaining('matches no key this tenant has'),
+		});
+		await expect(
+			mindbodyWebhooksNested.client.created.handler(
+				{ key: '', options: { siteId: '123' } } as never,
+				signed,
+			),
+		).resolves.toMatchObject({
+			success: false,
+			statusCode: 202,
+			error: expect.stringContaining('no signing key for this tenant'),
+		});
 	});
 
 	it('answers 400 for a signed delivery in the wrong shape', async () => {
 		const body = JSON.stringify({
 			...envelopeOf('client.created'),
-			eventData: { firstName: 'x' },
+			messageId: 7,
 		});
 		await expect(
 			mindbodyWebhooksNested.client.created.handler(ctx, {
@@ -255,7 +343,7 @@ describe('Mindbody webhook events', () => {
 });
 
 describe('Mindbody webhooks through processWebhook', () => {
-	it('verifies with the webhookSecret option and reports the event', async () => {
+	it('verifies with the webhookSecret option and reports the event; a wrong key is not processed', async () => {
 		const corsair = createCorsair({
 			plugins: [
 				mindbody({
@@ -282,7 +370,7 @@ describe('Mindbody webhooks through processWebhook', () => {
 		).resolves.toMatchObject({
 			plugin: 'mindbody',
 			action: 'client.deactivated',
-			response: { success: false, statusCode: 401 },
+			response: { success: false, statusCode: 202 },
 		});
 	});
 });

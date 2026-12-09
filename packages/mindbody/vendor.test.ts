@@ -137,6 +137,57 @@ describe('Mindbody credential', () => {
 		expect(calls[1]?.url.searchParams.get('request.searchText')).toBe('raman');
 	});
 
+	it("pages with limit and offset: the second page asks from the first page's size on", async () => {
+		const client = (Id: string, FirstName: string) => ({
+			Id,
+			FirstName,
+			LastName: 'Okafor',
+		});
+		replies(
+			{
+				status: 200,
+				body: {
+					PaginationResponse: {
+						RequestedLimit: 2,
+						RequestedOffset: 0,
+						PageSize: 2,
+						TotalResults: 3,
+					},
+					Clients: [client('100015', 'Maya'), client('100016', 'Ines')],
+				},
+			},
+			{
+				status: 200,
+				body: {
+					PaginationResponse: {
+						RequestedLimit: 2,
+						RequestedOffset: 2,
+						PageSize: 1,
+						TotalResults: 3,
+					},
+					Clients: [client('100017', 'Theo')],
+				},
+			},
+		);
+		const list = createMindbodyOperation('clients.list');
+		const first = await list(ctx({ siteId: '-99' }), { limit: 2, offset: 0 });
+		const second = await list(ctx({ siteId: '-99' }), {
+			limit: 2,
+			offset: first.PaginationResponse?.PageSize ?? 0,
+		});
+		expect(calls.map((c) => c.url.searchParams.get('request.offset'))).toEqual([
+			'0',
+			'2',
+		]);
+		expect(calls.map((c) => c.url.searchParams.get('request.limit'))).toEqual([
+			'2',
+			'2',
+		]);
+		expect(first.Clients?.map((c) => c.Id)).toEqual(['100015', '100016']);
+		expect(second.Clients?.map((c) => c.Id)).toEqual(['100017']);
+		expect(second.PaginationResponse?.RequestedOffset).toBe(2);
+	});
+
 	it('shares one token request between concurrent calls', async () => {
 		replies(ISSUED, { status: 200, body: { Clients: [] } });
 		const list = createMindbodyOperation('clients.list');
@@ -690,6 +741,18 @@ describe('Mindbody key builder', () => {
 			),
 		).resolves.toBe('OptionKey KeyOne KeyTwo');
 	});
+
+	it('gives every tenant the webhookSecret keys: they belong to the developer account (X74)', async () => {
+		await expect(
+			builderOf(mindbody({ key: KEY, webhookSecret: 'AccountKey' }))(
+				{
+					tenantId: 'harbor',
+					keys: { get_webhook_signature: async () => null },
+				},
+				'webhook',
+			),
+		).resolves.toBe('AccountKey');
+	});
 });
 
 describe('Mindbody risk levels', () => {
@@ -709,6 +772,41 @@ describe('Mindbody risk levels', () => {
 		expect(mindbodyEndpointMeta['webhookSubscriptions.update'].riskLevel).toBe(
 			'destructive',
 		);
+	});
+
+	it('rates ops that can show a schedule or availability to the public destructive (X50)', () => {
+		for (const id of [
+			'classes.addSchedule',
+			'enrollments.addSchedule',
+			'appointments.addAvailabilities',
+			'appointments.updateAvailability',
+		] as const) {
+			expect([id, mindbodyEndpointMeta[id].riskLevel]).toEqual([
+				id,
+				'destructive',
+			]);
+			expect(mindbodyEndpointMeta[id].description).toMatch(
+				/ShowToPublic|PublicDisplay/,
+			);
+		}
+	});
+
+	it('says every webhookSubscriptions op acts on the whole developer account (X74)', () => {
+		for (const id of [
+			'webhookSubscriptions.create',
+			'webhookSubscriptions.deactivate',
+			'webhookSubscriptions.get',
+			'webhookSubscriptions.getMetrics',
+			'webhookSubscriptions.list',
+			'webhookSubscriptions.update',
+		] as const) {
+			expect([id, mindbodyEndpointMeta[id].description]).toEqual([
+				id,
+				expect.stringContaining(
+					'Acts on the developer account, not only this business',
+				),
+			]);
+		}
 	});
 
 	it('rates every op that can email, text, book, charge or change access destructive', () => {

@@ -163,8 +163,8 @@ export const MINDBODY_OPERATION_IDS = [
 	'webhookSubscriptions.create',
 	'webhookSubscriptions.deactivate',
 	'webhookSubscriptions.get',
+	'webhookSubscriptions.getMetrics',
 	'webhookSubscriptions.list',
-	'webhookSubscriptions.metrics',
 	'webhookSubscriptions.update',
 ] as const;
 
@@ -6874,8 +6874,8 @@ export type MindbodyOperationInputs = {
 		/** Returns the single location identified by this ID (a GUID). */
 		subscriptionId: string;
 	};
+	'webhookSubscriptions.getMetrics': Record<string, never>;
 	'webhookSubscriptions.list': Record<string, never>;
-	'webhookSubscriptions.metrics': Record<string, never>;
 	'webhookSubscriptions.update': {
 		/** The subscription’s ID (a GUID). */
 		subscriptionId: string;
@@ -7074,7 +7074,7 @@ export type MindbodyOperationOutputs = {
 	'webhookSubscriptions.create': MindbodyPushCreateSubscriptionResponse;
 	'webhookSubscriptions.deactivate': MindbodyPushDeactivateSubscriptionResponse;
 	'webhookSubscriptions.get': MindbodyPushSubscription;
+	'webhookSubscriptions.getMetrics': MindbodyPushGetMetricsResponse;
 	'webhookSubscriptions.list': MindbodyPushGetSubscriptionsResponse;
-	'webhookSubscriptions.metrics': MindbodyPushGetMetricsResponse;
 	'webhookSubscriptions.update': MindbodyPushSubscription;
 };

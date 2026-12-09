@@ -24,6 +24,14 @@ import { MINDBODY_EVENTS } from './events';
 //   delivery verifies again.
 // - Mindbody retries for 3 hours when the URL doesn't answer 2xx within a
 //   minute, may send an event twice and doesn't keep order.
+// - A subscription belongs to the developer account, not to one business: it
+//   sends the events of every business linked to the developer account, each
+//   signed with that subscription's key, and Mindbody deactivates it for all
+//   of them once its URL stops answering 2xx ("Subscription Deactivation").
+//   So the keys are integration level (the webhookSecret option, checked for
+//   every tenant, plus the keys a tenant stored itself), and a delivery this
+//   tenant can't take (another business's site, or a key only another tenant
+//   holds) gets 202 without being processed instead of a 4xx.
 
 function header(
 	headers: RawWebhookRequest['headers'],
@@ -73,6 +81,57 @@ function bodyOf(
 	}
 }
 
+/** The business a delivery names (`eventData.siteId`), as digits. */
+function siteIdOf(
+	body: Record<string, unknown> | undefined,
+): string | undefined {
+	const data = body?.eventData;
+	const siteId = isRecord(data) ? data.siteId : undefined;
+	if (typeof siteId === 'number' && Number.isInteger(siteId)) {
+		return String(siteId);
+	}
+	if (typeof siteId === 'string' && /^-?\d{1,12}$/.test(siteId.trim())) {
+		return siteId.trim();
+	}
+	return undefined;
+}
+
+/** What the handler reads from its context: the tenant, the site option and the stored site. */
+type SiteContext = {
+	tenantId?: string;
+	options?: { siteId?: string };
+	keys?: { get_site_id?: () => Promise<string | null | undefined> };
+};
+
+/**
+ * The business the handling tenant holds: its stored site id, else the
+ * `siteId` option for the default tenant. Undefined when it holds none (on a
+ * multi-tenant instance, a delivery whose site no tenant stored runs as the
+ * default tenant, which usually has no Mindbody account).
+ */
+async function tenantSiteOf(ctx: SiteContext): Promise<string | undefined> {
+	let stored: string | undefined;
+	try {
+		stored = (await ctx.keys?.get_site_id?.())?.trim() || undefined;
+	} catch {
+		stored = undefined;
+	}
+	const option =
+		(ctx.tenantId ?? 'default') === 'default'
+			? ctx.options?.siteId?.trim() || undefined
+			: undefined;
+	return stored ?? option;
+}
+
+/** The answer for a delivery this tenant doesn't process: 2xx, so Mindbody keeps the subscription active. */
+function notProcessed(reason: string) {
+	return {
+		success: false as const,
+		statusCode: 202,
+		error: `Mindbody delivery acknowledged, not processed: ${reason}`,
+	};
+}
+
 /** The event a delivery names in its body (`eventId`), when it is one Mindbody documents. */
 export function mindbodyEventIdOf(
 	request: MindbodyDelivery,
@@ -104,6 +163,9 @@ function signedText(request: MindbodyDelivery): string | undefined {
 	return isRecord(body) ? JSON.stringify(body) : undefined;
 }
 
+/** `sha256=` + a base64 HMAC-SHA256 (32 bytes). */
+const SIGNATURE = /^sha256=([A-Za-z0-9+/]{43}=)$/;
+
 /**
  * Checks `X-Mindbody-Signature`: true when it is `sha256=` + the base64
  * HMAC-SHA256 of the body keyed with one of the subscription keys in `secret`.
@@ -116,7 +178,7 @@ export function verifyMindbodySignature(
 	const keys = mindbodyWebhookKeys(secret ?? '');
 	const text = signedText(request);
 	if (!signature || !keys.length || text === undefined) return false;
-	const match = /^sha256=([A-Za-z0-9+/]{43}=)$/.exec(signature);
+	const match = SIGNATURE.exec(signature);
 	if (!match?.[1]) return false;
 	const expected = Buffer.from(match[1], 'base64');
 	return keys.some((key) =>
@@ -156,17 +218,45 @@ function event<Id extends MindbodyEventId>(
 		// header) still matches; the handler refuses it unless Hub verified it.
 		match: (request) => mindbodyEventIdOf(request) === eventId,
 		handler: async (ctx, request) => {
-			if (
-				request.hubVerified !== true &&
-				!verifyMindbodySignature(request, ctx.key)
-			) {
-				return {
-					success: false,
-					statusCode: 401,
-					error: 'Invalid Mindbody signature',
-				};
+			const body = bodyOf(request);
+			// A site this tenant doesn't hold: no tenant stored it, so the delivery
+			// fell to the default tenant. Answered 2xx (the subscription serves every
+			// business on the developer account), with nothing processed.
+			const siteId = siteIdOf(body);
+			const tenantSite = await tenantSiteOf(ctx as SiteContext);
+			if (siteId === undefined || siteId !== tenantSite) {
+				return notProcessed(
+					siteId === undefined
+						? 'the body names no site (eventData.siteId)'
+						: `no tenant holds site ${siteId}`,
+				);
 			}
-			const parsed = payload.safeParse(bodyOf(request));
+			if (request.hubVerified !== true) {
+				// No signature, or one not in Mindbody's form: not from Mindbody.
+				const signature = header(request.headers, 'x-mindbody-signature');
+				if (!signature || !SIGNATURE.test(signature.trim())) {
+					return {
+						success: false,
+						statusCode: 401,
+						error: 'Invalid Mindbody signature',
+					};
+				}
+				// Signed, but by no key this tenant has: the subscription's key may be
+				// stored only on the tenant that created it. Not processed, and not
+				// refused either, since a 4xx would deactivate the subscription for
+				// every business on the developer account.
+				if (!mindbodyWebhookKeys(ctx.key ?? '').length) {
+					return notProcessed(
+						"no signing key for this tenant (set the webhookSecret option to the developer account's subscription keys)",
+					);
+				}
+				if (!verifyMindbodySignature(request, ctx.key)) {
+					return notProcessed(
+						'the signature matches no key this tenant has (keys stored on another tenant belong in the webhookSecret option)',
+					);
+				}
+			}
+			const parsed = payload.safeParse(body);
 			if (!parsed.success) {
 				return {
 					success: false,
@@ -264,20 +354,16 @@ export function matchMindbodyWebhook(request: RawWebhookRequest): boolean {
 /**
  * Routes a delivery by its business: `eventData.siteId`, matched against the
  * `site_id` stored on each tenant. A URL that names the tenant
- * (`?tenantId=`) wins.
+ * (`?tenantId=`) wins. A site no tenant stored runs as the default tenant,
+ * whose handler answers 202 without processing it.
  */
 export function matchMindbodyTenantWebhook(
 	request: RawWebhookRequest,
 ): WebhookTenantMatch | null {
-	const data = bodyOf(request)?.eventData;
-	const siteId = isRecord(data) ? data.siteId : undefined;
-	if (typeof siteId === 'number' && Number.isInteger(siteId)) {
-		return { linkType: 'site_id', externalId: String(siteId) };
-	}
-	if (typeof siteId === 'string' && /^-?\d{1,12}$/.test(siteId.trim())) {
-		return { linkType: 'site_id', externalId: siteId.trim() };
-	}
-	return null;
+	const siteId = siteIdOf(bodyOf(request));
+	return siteId === undefined
+		? null
+		: { linkType: 'site_id', externalId: siteId };
 }
 
 const ID_NOTE =

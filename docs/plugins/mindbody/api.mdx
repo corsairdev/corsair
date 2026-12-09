@@ -226,9 +226,9 @@ await corsair.mindbody.api.appointments.addAddOn({});
 
 `appointments.addAvailabilities`
 
-Add availabilities and unavailabilities for a staff member. Note: You must have a staff user token with the required permissions.
+Add availabilities and unavailabilities for a staff member. Note: You must have a staff user token with the required permissions. PublicDisplay (Show by default) puts the availability on the online schedule, where clients see it and book into it; Mask shows it without the staff member, Hide keeps it off.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.mindbody.api.appointments.addAvailabilities({});
@@ -2030,9 +2030,9 @@ await corsair.mindbody.api.appointments.update({ AppointmentId: 31847, StartDate
 
 `appointments.updateAvailability`
 
-To update the information for a specific availability or unavailability of the staff. Note: You must have a staff user token with the required permissions.
+To update the information for a specific availability or unavailability of the staff. Note: You must have a staff user token with the required permissions. PublicDisplay can put the availability on the online schedule for clients (Show) or show it without the staff member (Mask).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.mindbody.api.appointments.updateAvailability({});
@@ -2416,9 +2416,9 @@ await corsair.mindbody.api.classes.addClient({
 
 `classes.addSchedule`
 
-Adds a recurring class schedule: the class description, location, teacher, the days (DaySunday to DaySaturday), start and end time and date range; the classes it makes appear on the schedule. Answers with the new class and class instance ids.
+Adds a recurring class schedule: the class description, location, teacher, the days (DaySunday to DaySaturday), start and end time and date range; the classes it makes appear on the schedule. Answers with the new class and class instance ids. ShowToPublic (true by default) lets clients see the schedule's classes and book them online.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.mindbody.api.classes.addSchedule({});
@@ -17533,9 +17533,9 @@ await corsair.mindbody.api.enrollments.addClient({ ClientId: '100015642', ClassS
 
 `enrollments.addSchedule`
 
-Adds an enrollment schedule (a workshop or course): the class description, location, teacher, days, times and date range. Answers with the new ids.
+Adds an enrollment schedule (a workshop or course): the class description, location, teacher, days, times and date range. Answers with the new ids. ShowToPublic (true by default) lets clients see the workshop or course and enroll online.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.mindbody.api.enrollments.addSchedule({});
@@ -27994,7 +27994,7 @@ await corsair.mindbody.api.staff.updatePermissions({ StaffId: 100000027, Permiss
 
 `webhookSubscriptions.create`
 
-Creates a webhook subscription for the developer account: the events (eventIds), the URL (webhookUrl, HTTPS, answering HEAD and POST) and eventSchemaVersion 1. It starts as PendingActivation: set status Active with webhookSubscriptions.update. The signature key Mindbody returns is stored on the tenant as its webhook secret and left out of the result (signatureKeyStored says whether it was). Mindbody sends every matching event, with client and sale details, to webhookUrl once the subscription is activated (X63).
+Creates a webhook subscription for the developer account: the events (eventIds), the URL (webhookUrl, HTTPS, answering HEAD and POST) and eventSchemaVersion 1. It starts as PendingActivation: set status Active with webhookSubscriptions.update. The signature key Mindbody returns is stored on this tenant as its webhook secret and left out of the result (signatureKeyStored says whether it was). Acts on the developer account, not only this business: a subscription sends its events for every business linked to the developer account, and Mindbody deactivates it for all of them when its URL stops answering 2xx. Deliveries for the other businesses verify only with a key in the plugin's webhookSecret option, which every tenant checks. Mindbody sends every matching event, with client and sale details, to webhookUrl once the subscription is activated (X63).
 
 **Risk:** `destructive`
 
@@ -28042,7 +28042,7 @@ await corsair.mindbody.api.webhookSubscriptions.create({
 
 `webhookSubscriptions.deactivate`
 
-Deactivates a webhook subscription. Mindbody stops sending events to its URL; PATCH status Active turns it on again.
+Deactivates a webhook subscription. Mindbody stops sending events to its URL; PATCH status Active turns it on again. Acts on the developer account, not only this business: a subscription sends its events for every business linked to the developer account, and Mindbody deactivates it for all of them when its URL stops answering 2xx.
 
 **Risk:** `destructive`
 
@@ -28075,7 +28075,7 @@ await corsair.mindbody.api.webhookSubscriptions.deactivate({ subscriptionId: '3f
 
 `webhookSubscriptions.get`
 
-Returns one webhook subscription: events, URL, status and when it changed.
+Returns one webhook subscription: events, URL, status and when it changed. Acts on the developer account, not only this business: a subscription sends its events for every business linked to the developer account, and Mindbody deactivates it for all of them when its URL stops answering 2xx.
 
 **Risk:** `read`
 
@@ -28110,11 +28110,54 @@ await corsair.mindbody.api.webhookSubscriptions.get({ subscriptionId: '3f0e6a2c-
 
 ---
 
+### getMetrics
+
+`webhookSubscriptions.getMetrics`
+
+Returns delivery counts for each webhook subscription of the developer account: messages attempted, delivered, undelivered and failed, and its status. Acts on the developer account, not only this business: a subscription sends its events for every business linked to the developer account, and Mindbody deactivates it for all of them when its URL stops answering 2xx.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.webhookSubscriptions.getMetrics({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Contains the metrics for the passed subscription |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  creationDateTime?: string | null,
+  messagesAttempted?: number | null,
+  messagesDelivered?: number | null,
+  messagesFailed?: number | null,
+  messagesUndelivered?: number | null,
+  status?: string | null,
+  statusChangeDate?: string | null,
+  subscriptionId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### list
 
 `webhookSubscriptions.list`
 
-Lists the webhook subscriptions of the developer account: events, URL, status and reference id. Answers 401 developerAccountNotActive until Mindbody approves the developer account for live access.
+Lists the webhook subscriptions of the developer account: events, URL, status and reference id. Answers 401 developerAccountNotActive until Mindbody approves the developer account for live access. Acts on the developer account, not only this business: a subscription sends its events for every business linked to the developer account, and Mindbody deactivates it for all of them when its URL stops answering 2xx.
 
 **Risk:** `read`
 
@@ -28155,54 +28198,11 @@ await corsair.mindbody.api.webhookSubscriptions.list({});
 
 ---
 
-### metrics
-
-`webhookSubscriptions.metrics`
-
-Returns delivery counts for each webhook subscription of the developer account: messages attempted, delivered, undelivered and failed, and its status.
-
-**Risk:** `read`
-
-```ts
-await corsair.mindbody.api.webhookSubscriptions.metrics({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[] \| null` | No | Contains the metrics for the passed subscription |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```ts
-{
-  creationDateTime?: string | null,
-  messagesAttempted?: number | null,
-  messagesDelivered?: number | null,
-  messagesFailed?: number | null,
-  messagesUndelivered?: number | null,
-  status?: string | null,
-  statusChangeDate?: string | null,
-  subscriptionId?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ### update
 
 `webhookSubscriptions.update`
 
-Updates a webhook subscription: status (Active to start or restart deliveries, DeactivatedByUser to stop), events, URL or reference id. Can point the subscription at another webhookUrl, change its events, or activate it (status Active), after which Mindbody sends events there.
+Updates a webhook subscription: status (Active to start or restart deliveries, DeactivatedByUser to stop), events, URL or reference id. Acts on the developer account, not only this business: a subscription sends its events for every business linked to the developer account, and Mindbody deactivates it for all of them when its URL stops answering 2xx. Can point the subscription at another webhookUrl, change its events, or activate it (status Active), after which Mindbody sends events there.
 
 **Risk:** `destructive`
 

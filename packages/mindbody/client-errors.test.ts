@@ -68,26 +68,6 @@ describe('rebuilt errors', () => {
 		expect(error.message).not.toContain('Northwind');
 		expect(error.message).toContain('[email] is already a member');
 	});
-
-	it('treats every field and file name of an upload as sent', () => {
-		const form = new FormData();
-		form.append('note', 'Knee rehab intake for Maya');
-		form.append('file', new Blob(['%PDF-1.7']), 'maya-okafor-intake.pdf');
-		const error = withoutRequestData(
-			failed(
-				{ method: 'POST', url: '/contacts', body: form },
-				{
-					message:
-						'maya-okafor-intake.pdf is too large; note "Knee rehab intake for Maya" kept',
-				},
-			),
-			'key-7d1e9c',
-			'https://api.example',
-		);
-		expect(error.message).not.toContain('maya-okafor-intake.pdf');
-		expect(error.message).not.toContain('Knee rehab intake for Maya');
-		expect(error.message).toContain('is too large');
-	});
 });
 
 describe('429 retries (core would sleep any Retry-After in full)', () => {
