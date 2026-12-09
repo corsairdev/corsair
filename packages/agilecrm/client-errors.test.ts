@@ -29,7 +29,7 @@ describe('rebuilt errors', () => {
 				{ method: 'GET', url: '/contacts' },
 				{
 					message:
-						'Duplicate of Maya Okafor (+1 415-555-0142, (415) 555-0199, 415.555.0123); retry in 30 seconds on 2026-12-08',
+						'Duplicate of Maya Okafor (+1 415-555-0142, (415) 555-0199, 415.555.0123, 415 555 0177); retry in 30 seconds on 2026-12-08',
 				},
 			),
 			'key-7d1e9c',
