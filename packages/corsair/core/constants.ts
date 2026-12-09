@@ -772,6 +772,7 @@ export const BaseProviders = [
 	'proofly',
 	'prospeo',
 	'publora',
+	'pumble',
 	'pushbullet',
 	'pushover',
 	'pylon',
@@ -1860,6 +1861,7 @@ export const ProviderDisplayNames = {
 	proofly: 'Proofly',
 	prospeo: 'Prospeo',
 	publora: 'Publora',
+	pumble: 'Pumble',
 	pushbullet: 'Pushbullet',
 	pushover: 'Pushover',
 	pylon: 'Pylon',
@@ -2955,6 +2957,7 @@ export type AllProviders =
 	| 'proofly'
 	| 'prospeo'
 	| 'publora'
+	| 'pumble'
 	| 'pushbullet'
 	| 'pushover'
 	| 'pylon'
