@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
@@ -228,18 +227,17 @@ const staffTokens = new Map<
 	{ token: Promise<string>; expiresAt: number }
 >();
 
-/** The cache key of a login: a hash, so the map never holds the password. */
+/**
+ * The cache key of a login. The map lives in process memory next to the
+ * credential the plugin already holds, and is never logged or sent.
+ */
 function loginId(credential: MindbodyCredential): string {
-	return createHash('sha256')
-		.update(
-			JSON.stringify([
-				credential.key,
-				credential.siteId,
-				credential.staffUsername,
-				credential.staffPassword,
-			]),
-		)
-		.digest('hex');
+	return JSON.stringify([
+		credential.key,
+		credential.siteId,
+		credential.staffUsername,
+		credential.staffPassword,
+	]);
 }
 
 /** Forgets every cached staff token (tests). */
