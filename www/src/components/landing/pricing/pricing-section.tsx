@@ -14,15 +14,6 @@ type FeatureRow = {
 
 const FEATURE_ROWS: FeatureRow[] = [
 	{
-		id: 'tool-calls',
-		label: 'Tool calls',
-		values: {
-			hobby: 'Unlimited',
-			pro: 'Unlimited',
-			enterprise: 'Unlimited',
-		},
-	},
-	{
 		id: 'connections',
 		label: 'Connections',
 		values: {

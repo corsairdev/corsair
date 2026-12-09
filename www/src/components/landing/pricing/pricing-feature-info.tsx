@@ -1,14 +1,6 @@
 import type { ReactNode } from 'react';
 
 export const PRICING_FEATURE_INFO: Record<string, ReactNode> = {
-	'tool-calls': (
-		<p>
-			A tool call is a single event to a third-party API. Sending a Slack
-			message, searching a Notion database, or updating a Hubspot deal are all
-			tool calls. Corsair is able to offer unlimited tool calls on every tier.
-			All other integration solutions cap tool calls, even on paid plans.
-		</p>
-	),
 	connections: (
 		<p>
 			A connection is a single user&apos;s account on an integration. Amy&apos;s

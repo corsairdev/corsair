@@ -23,7 +23,7 @@ const PLANS: Plan[] = [
 		price: { monthly: '$0', yearly: '$0' },
 		blurb: 'For trying it with your own apps.',
 		cta: { label: 'Claim your URL', href: '#claim' },
-		features: ['10 connections', '100 tool calls a month'],
+		features: ['10 connections', '10,000 tool calls a month'],
 	},
 	{
 		name: 'Pro',
@@ -34,7 +34,7 @@ const PLANS: Plan[] = [
 		cta: { label: 'Claim your URL', href: '#claim' },
 		features: [
 			'30 connections',
-			'10,000 tool calls a month',
+			'100,000 tool calls a month',
 			'Dedicated Slack support',
 			'Everything in Free',
 		],
