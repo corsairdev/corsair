@@ -45,6 +45,9 @@ export function parseTurboLs(output: string): Set<string> {
 	// turbo prints its version banner before the JSON.
 	const start = output.indexOf('{');
 	if (start === -1) throw new Error('turbo ls printed no JSON');
+	// `turbo ls --output=json` has no published types and its shape could
+	// change between turbo versions, so the parsed value stays unknown and is
+	// narrowed field by field below instead of asserted to a guessed type.
 	const parsed: unknown = JSON.parse(output.slice(start));
 	if (
 		typeof parsed !== 'object' ||
@@ -57,8 +60,11 @@ export function parseTurboLs(output: string): Set<string> {
 	) {
 		throw new Error('turbo ls JSON has no packages.items');
 	}
+	// Array.isArray narrows to any[]; unknown[] makes each item be checked
+	// before its name is read.
+	const items: unknown[] = parsed.packages.items;
 	const names = new Set<string>();
-	for (const item of parsed.packages.items as unknown[]) {
+	for (const item of items) {
 		if (
 			typeof item === 'object' &&
 			item !== null &&

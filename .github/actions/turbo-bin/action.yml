@@ -1,0 +1,14 @@
+name: Install turbo
+description: >-
+  Install only turbo, at the version in pnpm-lock.yaml, outside the workspace,
+  and set TURBO_BIN. Listing packages and hashing tasks (--dry) need no
+  node_modules. Assumes the repo is already checked out.
+runs:
+  using: composite
+  steps:
+    - name: Install turbo
+      shell: bash
+      run: |
+        version=$(grep -m1 -oE '^  turbo@[0-9][^:]*' pnpm-lock.yaml | sed 's/^  turbo@//')
+        npm install --no-save --no-package-lock --ignore-scripts --prefix "$RUNNER_TEMP/turbo" "turbo@$version"
+        echo "TURBO_BIN=$RUNNER_TEMP/turbo/node_modules/.bin/turbo" >> "$GITHUB_ENV"
