@@ -4,7 +4,8 @@ import { zerobounce } from './index';
 
 // Live smoke tests. They run only with a real key and spend no credits: the
 // validations use ZeroBounce's sandbox addresses, and the other calls are free
-// (credits, usage, filters, inbox test reads). Every answer goes through the
+// (credits, usage, filters, inbox test reads, the S3 listing and Warmup
+// refusals). Every answer goes through the
 // operation's output schema before an assertion reads it. The one write adds a
 // block rule and deletes it again.
 const apiKey = process.env.ZEROBOUNCE_API_KEY;
@@ -97,4 +98,29 @@ describeIfKey('ZeroBounce live API', () => {
 		Outputs.listInboxProviders.parse(await api.inboxTests.listProviders({}));
 		Outputs.listInboxTests.parse(await api.inboxTests.list({ page_size: 5 }));
 	}, 60_000);
+
+	it('reads the inbox test webhook URL', async () => {
+		Outputs.getInboxWebhook.parse(await api.inboxTests.getWebhook({}));
+	}, 30_000);
+
+	// The test account has no S3 credentials saved, so ZeroBounce refuses the
+	// listing with its documented 404; this checks the route and the message.
+	it('reports missing S3 credentials with ZeroBounce’s message', async () => {
+		await expect(api.s3Files.list({})).rejects.toThrow(/credentials|S3|AWS/i);
+	}, 30_000);
+
+	// No ZeroBounce ONE subscription here: a Warmup call without the Warmup
+	// key fails before any request, and a wrong Warmup key gets the Warmup
+	// API's own 401.
+	it('fails Warmup calls cleanly without, then with a wrong, Warmup key', async () => {
+		await expect(api.warmupSeeds.count({})).rejects.toThrow(/Warmup API key/);
+		const wrong = createCorsair({
+			plugins: [
+				zerobounce({ key: apiKey, warmupKey: 'not-a-real-warmup-key' }),
+			],
+		});
+		await expect(wrong.zerobounce.api.warmupSeeds.count({})).rejects.toThrow(
+			/401/,
+		);
+	}, 30_000);
 });

@@ -688,6 +688,447 @@ const InboxTestTypesSchema = z
 	})
 	.loose();
 
+// ── inbox test webhook ────────────────────────────────────────────────────
+
+const InboxWebhookSchema = z
+	.object({
+		webhookUrl: z
+			.string()
+			.nullish()
+			.describe(
+				'The URL finished tests are posted to; empty when none is set.',
+			),
+	})
+	.loose();
+
+const SetInboxWebhookInputSchema = z.object({
+	webhookUrl: z
+		.url()
+		.describe(
+			'The URL ZeroBounce posts each finished test to (unsigned JSON, one URL per API key). It can be replaced but not cleared through the API.',
+		),
+});
+
+const InboxWebhookSavedSchema = z
+	.object({
+		saved: z.boolean(),
+		webhookUrl: z.string().nullish(),
+	})
+	.loose();
+
+// ── S3 and SFTP jobs ──────────────────────────────────────────────────────
+
+const ListS3FilesInputSchema = z.object({
+	bucket: z
+		.string()
+		.min(1)
+		.optional()
+		.describe('Bucket to list. Defaults to the one saved in ZeroBounce.'),
+	search: z.string().min(1).optional().describe('Only names containing this.'),
+});
+
+const S3FileSchema = z
+	.object({
+		Name: z.string().describe('Full path, as the S3 jobs take it.'),
+		Size: looseNumber.describe('Bytes.'),
+		LastModified: z.string().nullish(),
+	})
+	.loose();
+
+const ListS3FilesResponseSchema = z
+	.object({
+		success: looseString,
+		files: z.array(S3FileSchema),
+	})
+	.loose();
+
+const remoteJob = (where: string) =>
+	z.object({
+		file_name: z.string().min(1).describe(where),
+		has_header_row: z.boolean().describe('Whether the first row is a header.'),
+		remove_duplicates: z
+			.boolean()
+			.optional()
+			.describe(
+				'Drop repeated rows before processing. ZeroBounce defaults to true.',
+			),
+		return_url: z
+			.url()
+			.describe(
+				'URL ZeroBounce calls (unsigned) when the job finishes. Required by ZeroBounce.',
+			),
+	});
+
+const S3JobInputSchema = remoteJob(
+	'Full path of the file in the bucket, as s3Files.list gives it.',
+);
+const SftpJobInputSchema = remoteJob(
+	'File name only; the folder comes from the SFTP settings saved in ZeroBounce.',
+);
+
+const RemoteJobResponseSchema = z
+	.object({
+		success: looseString,
+		message: z.string().nullish(),
+		file_id: z.string().nullish(),
+	})
+	.loose();
+
+const ExportS3InputSchema = z.object({
+	file_id: fileId,
+	export_bucket: z
+		.string()
+		.min(1)
+		.optional()
+		.describe('Bucket to write the results to. Defaults to the saved one.'),
+});
+
+const ExportSftpInputSchema = z.object({
+	file_id: fileId,
+	export_path: z
+		.string()
+		.min(1)
+		.optional()
+		.describe('Folder to write the results to, replacing the saved one.'),
+});
+
+// ── warmup (ZeroBounce ONE) ───────────────────────────────────────────────
+
+const engagementRuleId = z
+	.number()
+	.int()
+	.min(0)
+	.max(4)
+	.describe('0 Default, 1 Slow Pace, 2 Repair, 3 Boost, 4 Protect.');
+
+// unknown: the Warmup API documents these records without their fields.
+const WarmupRecordSchema = z.record(z.string(), z.unknown());
+
+const ListSendingAccountsResponseSchema = z
+	.union([
+		z
+			.object({
+				accounts: z.array(WarmupRecordSchema),
+				// unknown: undocumented summary block.
+				statistics: z.unknown().optional(),
+			})
+			.loose(),
+		z.array(WarmupRecordSchema),
+	])
+	.describe('ZeroBounce sends either `{accounts, statistics}` or a bare list.');
+
+const FromAddressInputSchema = z.object({
+	from_address: email('The sending address.'),
+});
+
+const AddSendingAccountInputSchema = z.object({
+	from_address: email('The address to warm up.'),
+	onboarding_model: z
+		.enum(['self_managed', 'zb_managed'])
+		.describe(
+			'`self_managed`: you send and pick an engagement rule. `zb_managed`: ZeroBounce writes and paces the mail.',
+		),
+	engagement_rule_id: engagementRuleId
+		.optional()
+		.describe('Required for `self_managed`. ' + engagementRuleId.description),
+	ignore_conflict: z
+		.boolean()
+		.optional()
+		.describe('Without true, an address already registered gives 409.'),
+	email_content: z
+		.object({
+			company_name: z.string().optional(),
+			company_website: z.string().optional(),
+			company_description: z.string().optional(),
+			types_of_emails: z
+				.array(z.enum(['transactional', 'newsletter', 'marketing']))
+				.optional(),
+			example_email: z.string().optional(),
+		})
+		.optional()
+		.describe('`zb_managed` only.'),
+	managed_sending: z
+		.object({
+			weekdays_only: z.boolean().optional(),
+			timezone: z
+				.string()
+				.optional()
+				.describe('IANA zone, such as Europe/Bucharest.'),
+			timezone_offset: z.number().min(-11).max(14).optional(),
+			warmup_start_date: ymd('First day, as YYYY-MM-DD.').optional(),
+		})
+		.optional()
+		.describe('`zb_managed` only.'),
+});
+
+const UpdateSendingAccountInputSchema = z.object({
+	from_address: email('The sending address to change.'),
+	engagement_rule_id: engagementRuleId,
+	status_id: z
+		.number()
+		.int()
+		.min(0)
+		.max(8)
+		.describe('Account status, 0 to 8: 4 pauses it, 5 disables it.'),
+	auto_enable: z
+		.boolean()
+		.describe(
+			'Turn warmup back on by itself; true only for a paused or disabled account.',
+		),
+});
+
+const ChangeFromAddressInputSchema = z.object({
+	old_from_address: email('The address registered now.'),
+	new_from_address: email('The address to use from now on.'),
+});
+
+const ListFromAddressesInputSchema = z.object({
+	search_from: z
+		.string()
+		.regex(/^[A-Za-z0-9.\-_@+]+$/, 'Letters, digits and . - _ @ + only')
+		.optional()
+		.describe('Only addresses containing this.'),
+	offset: z.number().int().min(0).optional().describe('Defaults to 0.'),
+	limit: z.number().int().min(1).optional().describe('Defaults to 100.'),
+});
+
+const ListFromAddressesResponseSchema = z
+	.object({
+		count: z.number().nullish(),
+		results: z.array(z.union([z.string(), WarmupRecordSchema])),
+	})
+	.loose();
+
+const EngagementRulesResponseSchema = z.array(
+	z
+		.object({
+			id: z.number(),
+			name: z.string().nullish(),
+			description: z.string().nullish(),
+		})
+		.loose(),
+);
+
+const SetEngagementRuleInputSchema = z.object({
+	c_from: email('The sending address.'),
+	rule_id: engagementRuleId,
+});
+
+const CFromInputSchema = z.object({
+	c_from: email('The sending address.'),
+});
+
+const CustomEngagementInputSchema = z.object({
+	c_from: email('The sending address.'),
+	reply_pct: z
+		.number()
+		.min(5)
+		.max(45)
+		.describe('Share of warmup mail answered, 5 to 45.'),
+	important_pct: z
+		.number()
+		.min(5)
+		.max(40)
+		.describe('Share marked important, 5 to 40.'),
+	click_pct: z
+		.number()
+		.min(0)
+		.max(70)
+		.describe(
+			'Share with a link clicked, 0 to 70 and at most important_pct × 1.75.',
+		),
+});
+
+const CustomEngagementSchema = z
+	.object({
+		can_update: z.boolean().nullish(),
+		remaining_seconds: z
+			.number()
+			.nullish()
+			.describe('Seconds left in the 7-day cooldown before the next change.'),
+	})
+	.loose();
+
+const DeleteCustomEngagementInputSchema = z.object({
+	c_from: email('The sending address.'),
+	engagement_rule_id: z
+		.number()
+		.int()
+		.min(1)
+		.max(4)
+		.describe(
+			'Rule to fall back to: 1 Slow Pace, 2 Repair, 3 Boost, 4 Protect.',
+		),
+});
+
+const CustomEngagementDeletedSchema = z
+	.object({ status: z.string().nullish(), deleted: z.boolean().nullish() })
+	.loose();
+
+const WarmupChangedSchema = z
+	.object({ success: z.boolean() })
+	.loose()
+	.describe('ZeroBounce answers these with an empty 200 or 204.');
+
+const SeedsResponseSchema = z.array(
+	z.object({ seed: z.string(), provider: z.string().nullish() }).loose(),
+);
+
+const SeedCountResponseSchema = z
+	.object({ count: z.number() })
+	.describe('ZeroBounce sends a bare integer; it is wrapped here.');
+
+const ProgressTodaySchema = z
+	.object({
+		processed_today: z.number().nullish(),
+		max_emails_today: z.number().nullish(),
+	})
+	.loose();
+
+const SentTodaySchema = z.object({ sent_today: z.number().nullish() }).loose();
+
+const EmailsPerDaySchema = z
+	.object({
+		remaining_emails: z.number().nullish(),
+		total_emails: z.number().nullish(),
+	})
+	.loose();
+
+// unknown: the statistics routes document no body shape.
+const WarmupStatsSchema = z.union([WarmupRecordSchema, z.array(z.unknown())]);
+
+const StatsPerDayInputSchema = z.object({
+	from_address: email('The sending address.'),
+	start_date: ymd('First day, as YYYY-MM-DD.'),
+	end_date: ymd('Last day, as YYYY-MM-DD.'),
+});
+
+const CheckDmarcInputSchema = z.object({
+	from_address: email('An address on the domain to check.'),
+	dkim_selector: z
+		.string()
+		.min(1)
+		.optional()
+		.describe('DKIM selector to look up, such as `google`.'),
+});
+
+const CheckDmarcResponseSchema = z
+	.object({
+		SPF_status: z.boolean().nullish(),
+		DKIM_status: z.boolean().nullish(),
+		DMARC_status: z.boolean().nullish(),
+		dkim_selector: z.string().nullish(),
+	})
+	.loose();
+
+const TestSmtpInputSchema = z.object({
+	from_address: email('The sending address.'),
+	username: z.string().min(1).describe('SMTP user name.'),
+	password: z
+		.string()
+		.min(1)
+		.describe('SMTP password. Sent to ZeroBounce only, never logged.'),
+	server: z.string().min(1).describe('SMTP host, such as smtp.example.com.'),
+	port: z.number().int().min(1).max(65535),
+});
+
+const TestSmtpResponseSchema = z
+	.object({ message: z.string().nullish() })
+	.loose();
+
+// ── warmup webhooks ───────────────────────────────────────────────────────
+
+const webhookId = z.string().min(1).describe('The webhook endpoint `id`.');
+const WebhookIdInputSchema = z.object({ id: webhookId });
+
+const WarmupWebhookEventTypesSchema = z.union([
+	z.array(z.union([z.string(), WarmupRecordSchema])),
+	WarmupRecordSchema,
+]);
+
+const WarmupWebhookSchema = z
+	.object({
+		id: z.union([z.string(), z.number()]),
+		url: z.string().nullish(),
+		status: z
+			.string()
+			.nullish()
+			.describe('pending_verification, active, paused or disabled.'),
+		event_types: z.array(z.string()).nullish(),
+		interval_minutes: z.number().nullish(),
+		description: z.string().nullish(),
+	})
+	.loose();
+
+const WarmupWebhookListSchema = z.union([
+	z.array(WarmupWebhookSchema),
+	z.object({ results: z.array(WarmupWebhookSchema) }).loose(),
+	z.object({ webhooks: z.array(WarmupWebhookSchema) }).loose(),
+]);
+
+const eventTypes = z
+	.array(z.string().min(1))
+	.min(1)
+	.describe(
+		'Events to send, such as `seeds.updated`. `webhook.test` is always sent.',
+	);
+
+const intervalMinutes = z
+	.number()
+	.int()
+	.min(1)
+	.describe(
+		'Minutes between deliveries of a paced event such as `seeds.updated`.',
+	);
+
+const CreateWarmupWebhookInputSchema = z.object({
+	url: z
+		.url()
+		.describe(
+			'HTTPS URL on port 443 with a hostname (not an IP or localhost).',
+		),
+	event_types: eventTypes,
+	interval_minutes: intervalMinutes
+		.optional()
+		.describe('Required for paced events such as `seeds.updated`.'),
+	description: z.string().max(500).optional(),
+});
+
+const WarmupWebhookCreatedSchema = WarmupWebhookSchema.extend({
+	secret: z
+		.string()
+		.nullish()
+		.describe(
+			'The signing secret (`whsec_…`). Shown once; save it as webhook_signature.',
+		),
+});
+
+const UpdateWarmupWebhookInputSchema = z.object({
+	id: webhookId,
+	url: z.url().optional(),
+	event_types: eventTypes.optional(),
+	interval_minutes: intervalMinutes.optional(),
+	description: z.string().max(500).optional(),
+	status: z.enum(['active', 'paused']).optional(),
+});
+
+const RotateSecretInputSchema = z.object({
+	id: webhookId,
+	expire_previous_in_hours: z
+		.number()
+		.int()
+		.min(0)
+		.optional()
+		.describe(
+			'Hours the old secret keeps working. ZeroBounce defaults to 24; 0 ends it now.',
+		),
+});
+
+// unknown: the test, rotate and deliveries answers are documented without fields.
+const WarmupWebhookResultSchema = z
+	.union([WarmupRecordSchema, z.array(z.unknown())])
+	.nullish();
+
 // ── registry ──────────────────────────────────────────────────────────────
 
 export const ZeroBounceEndpointInputSchemas = {
@@ -727,6 +1168,55 @@ export const ZeroBounceEndpointInputSchemas = {
 	deleteInboxTest: InboxTestIdInputSchema,
 	listInboxProviders: EmptyInputSchema,
 	listInboxTestTypes: EmptyInputSchema,
+	getInboxWebhook: EmptyInputSchema,
+	setInboxWebhook: SetInboxWebhookInputSchema,
+	listS3Files: ListS3FilesInputSchema,
+	validateS3File: S3JobInputSchema,
+	scoreS3File: S3JobInputSchema,
+	findEmailsS3File: S3JobInputSchema,
+	searchDomainsS3File: S3JobInputSchema,
+	exportS3File: ExportS3InputSchema,
+	validateSftpFile: SftpJobInputSchema,
+	scoreSftpFile: SftpJobInputSchema,
+	findEmailsSftpFile: SftpJobInputSchema,
+	searchDomainsSftpFile: SftpJobInputSchema,
+	exportSftpFile: ExportSftpInputSchema,
+	listWarmupAccounts: EmptyInputSchema,
+	getWarmupAccount: FromAddressInputSchema,
+	addWarmupAccount: AddSendingAccountInputSchema,
+	updateWarmupAccount: UpdateSendingAccountInputSchema,
+	deleteWarmupAccount: FromAddressInputSchema,
+	changeWarmupFromAddress: ChangeFromAddressInputSchema,
+	listWarmupFromAddresses: ListFromAddressesInputSchema,
+	checkWarmupDmarc: CheckDmarcInputSchema,
+	testWarmupSmtp: TestSmtpInputSchema,
+	listEngagementRules: EmptyInputSchema,
+	setEngagementRule: SetEngagementRuleInputSchema,
+	getCustomEngagement: CFromInputSchema,
+	createCustomEngagement: CustomEngagementInputSchema,
+	updateCustomEngagement: CustomEngagementInputSchema,
+	deleteCustomEngagement: DeleteCustomEngagementInputSchema,
+	listWarmupSeeds: EmptyInputSchema,
+	downloadWarmupSeeds: EmptyInputSchema,
+	countWarmupSeeds: EmptyInputSchema,
+	getWarmupProgressToday: EmptyInputSchema,
+	getWarmupSentToday: EmptyInputSchema,
+	getWarmupEmailsPerDay: EmptyInputSchema,
+	getWarmupStatistics: FromAddressInputSchema,
+	getWarmupStatisticsPerDay: StatsPerDayInputSchema,
+	getWarmupStatisticsDetailed: CFromInputSchema,
+	downloadWarmupStatistics: CFromInputSchema,
+	getWarmupFromAddressStatistics: FromAddressInputSchema,
+	listWarmupWebhookEventTypes: EmptyInputSchema,
+	listWarmupWebhooks: EmptyInputSchema,
+	getWarmupWebhook: WebhookIdInputSchema,
+	createWarmupWebhook: CreateWarmupWebhookInputSchema,
+	updateWarmupWebhook: UpdateWarmupWebhookInputSchema,
+	deleteWarmupWebhook: WebhookIdInputSchema,
+	testWarmupWebhook: WebhookIdInputSchema,
+	rotateWarmupWebhookSecret: RotateSecretInputSchema,
+	endWarmupWebhookPreviousSecret: WebhookIdInputSchema,
+	listWarmupWebhookDeliveries: WebhookIdInputSchema,
 } as const;
 
 export const ZeroBounceEndpointOutputSchemas = {
@@ -766,6 +1256,55 @@ export const ZeroBounceEndpointOutputSchemas = {
 	deleteInboxTest: InboxTestDeletedSchema,
 	listInboxProviders: InboxProvidersSchema,
 	listInboxTestTypes: InboxTestTypesSchema,
+	getInboxWebhook: InboxWebhookSchema,
+	setInboxWebhook: InboxWebhookSavedSchema,
+	listS3Files: ListS3FilesResponseSchema,
+	validateS3File: RemoteJobResponseSchema,
+	scoreS3File: RemoteJobResponseSchema,
+	findEmailsS3File: RemoteJobResponseSchema,
+	searchDomainsS3File: RemoteJobResponseSchema,
+	exportS3File: RemoteJobResponseSchema,
+	validateSftpFile: RemoteJobResponseSchema,
+	scoreSftpFile: RemoteJobResponseSchema,
+	findEmailsSftpFile: RemoteJobResponseSchema,
+	searchDomainsSftpFile: RemoteJobResponseSchema,
+	exportSftpFile: RemoteJobResponseSchema,
+	listWarmupAccounts: ListSendingAccountsResponseSchema,
+	getWarmupAccount: WarmupRecordSchema,
+	addWarmupAccount: WarmupRecordSchema,
+	updateWarmupAccount: WarmupRecordSchema,
+	deleteWarmupAccount: WarmupChangedSchema,
+	changeWarmupFromAddress: WarmupChangedSchema,
+	listWarmupFromAddresses: ListFromAddressesResponseSchema,
+	checkWarmupDmarc: CheckDmarcResponseSchema,
+	testWarmupSmtp: TestSmtpResponseSchema,
+	listEngagementRules: EngagementRulesResponseSchema,
+	setEngagementRule: WarmupChangedSchema,
+	getCustomEngagement: CustomEngagementSchema,
+	createCustomEngagement: CustomEngagementSchema,
+	updateCustomEngagement: CustomEngagementSchema,
+	deleteCustomEngagement: CustomEngagementDeletedSchema,
+	listWarmupSeeds: SeedsResponseSchema,
+	downloadWarmupSeeds: FileOutputSchema,
+	countWarmupSeeds: SeedCountResponseSchema,
+	getWarmupProgressToday: ProgressTodaySchema,
+	getWarmupSentToday: SentTodaySchema,
+	getWarmupEmailsPerDay: EmailsPerDaySchema,
+	getWarmupStatistics: WarmupStatsSchema,
+	getWarmupStatisticsPerDay: WarmupStatsSchema,
+	getWarmupStatisticsDetailed: WarmupStatsSchema,
+	downloadWarmupStatistics: FileOutputSchema,
+	getWarmupFromAddressStatistics: WarmupStatsSchema,
+	listWarmupWebhookEventTypes: WarmupWebhookEventTypesSchema,
+	listWarmupWebhooks: WarmupWebhookListSchema,
+	getWarmupWebhook: WarmupWebhookSchema,
+	createWarmupWebhook: WarmupWebhookCreatedSchema,
+	updateWarmupWebhook: WarmupWebhookSchema,
+	deleteWarmupWebhook: WarmupChangedSchema,
+	testWarmupWebhook: WarmupWebhookResultSchema,
+	rotateWarmupWebhookSecret: WarmupWebhookResultSchema,
+	endWarmupWebhookPreviousSecret: WarmupChangedSchema,
+	listWarmupWebhookDeliveries: WarmupWebhookResultSchema,
 } as const;
 
 type Inputs = typeof ZeroBounceEndpointInputSchemas;

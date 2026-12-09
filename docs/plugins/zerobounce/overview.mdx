@@ -1,12 +1,14 @@
 ---
 title: "ZeroBounce plugin"
 sidebarTitle: "Overview"
-description: "Email validation and list hygiene with ZeroBounce - validate one address or a batch of 100 in real time, run bulk validation, AI scoring, email finder and domain search files, check activity data, find a person's email or a company's address format, sample a list with the free List Evaluator, manage allow and block rules, and run inbox placement tests."
+description: "Email validation and list hygiene with ZeroBounce - validate one address or a batch of 100 in real time, run bulk validation, AI scoring, email finder and domain search files, check activity data, find a person's email or a company's address format, sample a list with the free List Evaluator, manage allow and block rules, run inbox placement tests, run bulk jobs on files in Amazon S3 or SFTP, and manage Warmup sending accounts, seeds, statistics and signed Warmup webhooks (ZeroBounce ONE)."
 ---
 
-Use **ZeroBounce** through Corsair: one client, typed API calls.
+Use **ZeroBounce** through Corsair: one client, typed API calls, and incoming webhooks.
 
 Copy a key in ZeroBounce under API, then API Keys (the Master key or one you create; each key can be locked to IP addresses). The plugin sends it the way each endpoint documents it: in a form POST body on the main host (so the key and the address stay out of URLs), as a multipart field for file uploads, inside the JSON body for batches, and as a Bearer token for inbox placement tests.
+
+The Warmup API (ZeroBounce ONE) takes its own team key, not the validation key. Add it to the connection as `warmup_api_key` (or pass `warmupKey` for the default tenant). Only the `warmup*` operations use it; without it they fail with a message saying so, and everything else works as before. A connection can also hold only the Warmup key, in which case only the `warmup*` operations work.
 
 Things to know before you call:
 
@@ -20,12 +22,15 @@ Things to know before you call:
 - **Region.** Set `region: 'us'` or `'eu'` to send main-host calls (account, validation, scoring, activity, finder, domain search, filters) to `api-us.zerobounce.net` (New York) or `api-eu.zerobounce.net` (Frankfurt). Bulk files, the List Evaluator and inbox tests always use `bulkapi.zerobounce.net`, whatever the region. The key works on every host.
 - **Filters** take up to a minute to apply, and a filtered address still costs a credit to validate. ZeroBounce refuses a domain rule whose TLD it does not recognise (`Bad domain syntax for param: value`).
 - **Addresses never reach a log.** The plugin logs domains, counts, ids and results, never an address.
-- **Not covered:** the Warmup API (a separate key that needs a ZeroBounce ONE subscription), Amazon S3 and SFTP file jobs (they need storage credentials saved in the ZeroBounce dashboard first), and callback URLs (`return_url`, greylist `callback_url`, the inbox test webhook), which ZeroBounce sends unsigned. Poll the status operations instead.
-- **Webhooks.** The plugin does not receive ZeroBounce webhooks.
+- **Amazon S3 and SFTP jobs** run on files already in your bucket or on your SFTP server. Save the S3 or SFTP credentials in the ZeroBounce dashboard first; without them ZeroBounce answers 404 "Could not find any AWS credentials for this user". Every job needs a `return_url`, which ZeroBounce calls (unsigned) when the job finishes; the `file_id` it reports works with the `*Files.getStatus` and `export` operations.
+- **Warmup.** Nine Warmup routes allow 100 requests a minute per IP. Changing a custom engagement rule starts a 7-day cooldown (updates inside it answer 429). `warmupAccounts.testSmtp` sends your SMTP password to ZeroBounce only; it is never logged.
+- **Webhooks.** The plugin receives the signed Warmup webhooks (`seeds.updated` and `webhook.test`, Standard Webhooks with HMAC-SHA256). Register an endpoint with `warmupWebhooks.create`, then save the `secret` it answers once as `webhook_signature` (or pass `webhookSecret`). Deliveries more than five minutes old, or with no matching `v1` signature, are refused; during a secret rotation either secret verifies. ZeroBounce can repeat a delivery, so dedupe on the event `id`.
+- **Not covered:** ZeroBounce's unsigned callbacks (the bulk `return_url`, greylist `callback_url` and the finished inbox test post) cannot be verified, so the plugin does not receive them; poll the status operations, or point them at your own endpoint. `inboxTests.setWebhook` sets the inbox test URL, which the API cannot clear afterwards.
 
 **What you get:**
 
-- 36 typed API operations
+- 85 typed API operations
+- 2 incoming webhook event types
 
 ## Setup
 
@@ -129,11 +134,20 @@ await tenant.zerobounce.api.filters.add({ rule: 'block', target: 'domain', value
 
 See the full list on the [API](/plugins/zerobounce/api) page.
 
+## Webhooks
+
+This plugin registers **2** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/zerobounce/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
 ## What's next
 
 <CardGroup cols={2}>
   <Card title="API reference" href="/plugins/zerobounce/api">
     Every `zerobounce.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/zerobounce/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
   </Card>
   <Card title="Connect / OAuth" href="/management/connect">
     createLink, Hub delivery, and tenant connect flows.

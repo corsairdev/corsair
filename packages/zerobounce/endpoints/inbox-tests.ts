@@ -1,3 +1,4 @@
+import { asRecord } from 'corsair/core';
 import type { ZeroBounceEndpoints } from '..';
 import {
 	makeZeroBounceRequest,
@@ -165,4 +166,56 @@ export const listTypes: ZeroBounceEndpoints['inboxTestsListTypes'] = (
 				base: ZEROBOUNCE_BULK_BASE,
 				path: path('test-types'),
 			}),
+	);
+
+// One URL per API key, posted (unsigned) when a test finishes. GET answers
+// `{"webhookUrl": ""}` when none is set.
+export const getWebhook: ZeroBounceEndpoints['inboxTestsGetWebhook'] = (
+	ctx,
+	input,
+) =>
+	call(
+		ctx,
+		{
+			event: 'inboxTests.getWebhook',
+			input: Inputs.getInboxWebhook,
+			output: Outputs.getInboxWebhook,
+		},
+		input,
+		() =>
+			makeZeroBounceRequest(ctx.key, {
+				kind: 'bearer',
+				method: 'GET',
+				base: ZEROBOUNCE_BULK_BASE,
+				path: path('webhook'),
+			}),
+		(_, result) => ({ set: Boolean(result.webhookUrl) }),
+	);
+
+// ZeroBounce documents no body for the answer, and the URL can be replaced but
+// not cleared through the API.
+export const setWebhook: ZeroBounceEndpoints['inboxTestsSetWebhook'] = (
+	ctx,
+	input,
+) =>
+	call(
+		ctx,
+		{
+			event: 'inboxTests.setWebhook',
+			input: Inputs.setInboxWebhook,
+			output: Outputs.setInboxWebhook,
+		},
+		input,
+		async ({ webhookUrl }) => {
+			const body = await makeZeroBounceRequest(ctx.key, {
+				kind: 'bearer',
+				method: 'PUT',
+				base: ZEROBOUNCE_BULK_BASE,
+				path: path('webhook'),
+				body: { webhookUrl },
+				emptyOk: true,
+			});
+			const record = asRecord(body);
+			return { webhookUrl, ...record, saved: true };
+		},
 	);

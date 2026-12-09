@@ -6,12 +6,14 @@ import type {
 	CorsairPluginContext,
 	KeyBuilderContext,
 	PickAuth,
+	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import type { ZeroBounceRegion } from './client';
+import { tryGetStoredKey } from './client';
 import {
 	Account,
 	Files,
@@ -19,7 +21,10 @@ import {
 	InboxTests,
 	ListEvaluator,
 	Lookups,
+	RemoteFiles,
 	Validation,
+	Warmup,
+	WarmupWebhooks,
 } from './endpoints';
 import type {
 	ZeroBounceEndpointInputs,
@@ -31,6 +36,11 @@ import {
 } from './endpoints/types';
 import { errorHandlers, mergeErrorHandlers } from './error-handlers';
 import { ZeroBounceSchema } from './schema';
+import {
+	matchZeroBounceWebhook,
+	zeroBounceWebhookSchemas,
+	zeroBounceWebhooksNested,
+} from './webhooks';
 
 export type ZeroBouncePluginOptions = {
 	authType?: PickAuth<'api_key'>;
@@ -45,18 +55,43 @@ export type ZeroBouncePluginOptions = {
 	 * `bulkapi.zerobounce.net`, which has no regional host.
 	 */
 	region?: ZeroBounceRegion;
+	/**
+	 * The Warmup API key (ZeroBounce ONE, team settings), for the default
+	 * tenant only. Warmup calls need it; other tenants store it as
+	 * `warmup_api_key`. Every other operation uses the main key.
+	 */
+	warmupKey?: string;
+	/**
+	 * The signing secret (`whsec_…`) of the Warmup webhook endpoint. Left out,
+	 * the plugin reads the account's stored webhook_signature.
+	 */
+	webhookSecret?: string;
 	hooks?: InternalZeroBouncePlugin['hooks'];
+	webhookHooks?: InternalZeroBouncePlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof zeroBounceEndpointsNested>;
 };
 
+/**
+ * The main key connects the account. Two more credentials are optional:
+ * `warmup_api_key`, the separate team key the Warmup API takes (ZeroBounce
+ * ONE), and `webhook_signature`, the secret Warmup webhooks are signed with.
+ */
+export const zeroBounceAuthConfig = {
+	api_key: { account: ['warmup_api_key', 'webhook_signature'] as const },
+} as const satisfies PluginAuthConfig;
+
 export type ZeroBounceContext = CorsairPluginContext<
 	typeof ZeroBounceSchema,
-	ZeroBouncePluginOptions
+	ZeroBouncePluginOptions,
+	undefined,
+	typeof zeroBounceAuthConfig
 >;
 
-export type ZeroBounceKeyBuilderContext =
-	KeyBuilderContext<ZeroBouncePluginOptions>;
+export type ZeroBounceKeyBuilderContext = KeyBuilderContext<
+	ZeroBouncePluginOptions,
+	typeof zeroBounceAuthConfig
+>;
 
 export type ZeroBounceBoundEndpoints = BindEndpoints<
 	typeof zeroBounceEndpointsNested
@@ -106,6 +141,55 @@ export type ZeroBounceEndpoints = {
 	inboxTestsDelete: ZeroBounceEndpoint<'deleteInboxTest'>;
 	inboxTestsListProviders: ZeroBounceEndpoint<'listInboxProviders'>;
 	inboxTestsListTypes: ZeroBounceEndpoint<'listInboxTestTypes'>;
+	inboxTestsGetWebhook: ZeroBounceEndpoint<'getInboxWebhook'>;
+	inboxTestsSetWebhook: ZeroBounceEndpoint<'setInboxWebhook'>;
+	s3FilesList: ZeroBounceEndpoint<'listS3Files'>;
+	s3FilesValidate: ZeroBounceEndpoint<'validateS3File'>;
+	s3FilesScore: ZeroBounceEndpoint<'scoreS3File'>;
+	s3FilesFindEmails: ZeroBounceEndpoint<'findEmailsS3File'>;
+	s3FilesSearchDomains: ZeroBounceEndpoint<'searchDomainsS3File'>;
+	s3FilesExport: ZeroBounceEndpoint<'exportS3File'>;
+	sftpFilesValidate: ZeroBounceEndpoint<'validateSftpFile'>;
+	sftpFilesScore: ZeroBounceEndpoint<'scoreSftpFile'>;
+	sftpFilesFindEmails: ZeroBounceEndpoint<'findEmailsSftpFile'>;
+	sftpFilesSearchDomains: ZeroBounceEndpoint<'searchDomainsSftpFile'>;
+	sftpFilesExport: ZeroBounceEndpoint<'exportSftpFile'>;
+	warmupAccountsList: ZeroBounceEndpoint<'listWarmupAccounts'>;
+	warmupAccountsGet: ZeroBounceEndpoint<'getWarmupAccount'>;
+	warmupAccountsAdd: ZeroBounceEndpoint<'addWarmupAccount'>;
+	warmupAccountsUpdate: ZeroBounceEndpoint<'updateWarmupAccount'>;
+	warmupAccountsDelete: ZeroBounceEndpoint<'deleteWarmupAccount'>;
+	warmupAccountsChangeFromAddress: ZeroBounceEndpoint<'changeWarmupFromAddress'>;
+	warmupAccountsListFromAddresses: ZeroBounceEndpoint<'listWarmupFromAddresses'>;
+	warmupAccountsCheckDmarc: ZeroBounceEndpoint<'checkWarmupDmarc'>;
+	warmupAccountsTestSmtp: ZeroBounceEndpoint<'testWarmupSmtp'>;
+	warmupEngagementListRules: ZeroBounceEndpoint<'listEngagementRules'>;
+	warmupEngagementSetRule: ZeroBounceEndpoint<'setEngagementRule'>;
+	warmupEngagementGetCustom: ZeroBounceEndpoint<'getCustomEngagement'>;
+	warmupEngagementCreateCustom: ZeroBounceEndpoint<'createCustomEngagement'>;
+	warmupEngagementUpdateCustom: ZeroBounceEndpoint<'updateCustomEngagement'>;
+	warmupEngagementDeleteCustom: ZeroBounceEndpoint<'deleteCustomEngagement'>;
+	warmupSeedsList: ZeroBounceEndpoint<'listWarmupSeeds'>;
+	warmupSeedsDownload: ZeroBounceEndpoint<'downloadWarmupSeeds'>;
+	warmupSeedsCount: ZeroBounceEndpoint<'countWarmupSeeds'>;
+	warmupStatsProgressToday: ZeroBounceEndpoint<'getWarmupProgressToday'>;
+	warmupStatsSentToday: ZeroBounceEndpoint<'getWarmupSentToday'>;
+	warmupStatsEmailsPerDay: ZeroBounceEndpoint<'getWarmupEmailsPerDay'>;
+	warmupStatsGet: ZeroBounceEndpoint<'getWarmupStatistics'>;
+	warmupStatsPerDay: ZeroBounceEndpoint<'getWarmupStatisticsPerDay'>;
+	warmupStatsDetailed: ZeroBounceEndpoint<'getWarmupStatisticsDetailed'>;
+	warmupStatsDownload: ZeroBounceEndpoint<'downloadWarmupStatistics'>;
+	warmupStatsFromAddress: ZeroBounceEndpoint<'getWarmupFromAddressStatistics'>;
+	warmupWebhooksListEventTypes: ZeroBounceEndpoint<'listWarmupWebhookEventTypes'>;
+	warmupWebhooksList: ZeroBounceEndpoint<'listWarmupWebhooks'>;
+	warmupWebhooksGet: ZeroBounceEndpoint<'getWarmupWebhook'>;
+	warmupWebhooksCreate: ZeroBounceEndpoint<'createWarmupWebhook'>;
+	warmupWebhooksUpdate: ZeroBounceEndpoint<'updateWarmupWebhook'>;
+	warmupWebhooksDelete: ZeroBounceEndpoint<'deleteWarmupWebhook'>;
+	warmupWebhooksSendTest: ZeroBounceEndpoint<'testWarmupWebhook'>;
+	warmupWebhooksRotateSecret: ZeroBounceEndpoint<'rotateWarmupWebhookSecret'>;
+	warmupWebhooksEndPreviousSecret: ZeroBounceEndpoint<'endWarmupWebhookPreviousSecret'>;
+	warmupWebhooksListDeliveries: ZeroBounceEndpoint<'listWarmupWebhookDeliveries'>;
 };
 
 const zeroBounceEndpointsNested = {
@@ -170,6 +254,69 @@ const zeroBounceEndpointsNested = {
 		delete: InboxTests.remove,
 		listProviders: InboxTests.listProviders,
 		listTypes: InboxTests.listTypes,
+		getWebhook: InboxTests.getWebhook,
+		setWebhook: InboxTests.setWebhook,
+	},
+	s3Files: {
+		list: RemoteFiles.listS3,
+		validate: RemoteFiles.validateS3,
+		score: RemoteFiles.scoreS3,
+		findEmails: RemoteFiles.findEmailsS3,
+		searchDomains: RemoteFiles.searchDomainsS3,
+		export: RemoteFiles.exportS3,
+	},
+	sftpFiles: {
+		validate: RemoteFiles.validateSftp,
+		score: RemoteFiles.scoreSftp,
+		findEmails: RemoteFiles.findEmailsSftp,
+		searchDomains: RemoteFiles.searchDomainsSftp,
+		export: RemoteFiles.exportSftp,
+	},
+	warmupAccounts: {
+		list: Warmup.listAccounts,
+		get: Warmup.getAccount,
+		add: Warmup.addAccount,
+		update: Warmup.updateAccount,
+		delete: Warmup.deleteAccount,
+		changeFromAddress: Warmup.changeFromAddress,
+		listFromAddresses: Warmup.listFromAddresses,
+		checkDmarc: Warmup.checkDmarc,
+		testSmtp: Warmup.testSmtp,
+	},
+	warmupEngagement: {
+		listRules: Warmup.listRules,
+		setRule: Warmup.setRule,
+		getCustom: Warmup.getCustom,
+		createCustom: Warmup.createCustom,
+		updateCustom: Warmup.updateCustom,
+		deleteCustom: Warmup.deleteCustom,
+	},
+	warmupSeeds: {
+		list: Warmup.listSeeds,
+		download: Warmup.downloadSeeds,
+		count: Warmup.countSeeds,
+	},
+	warmupStats: {
+		progressToday: Warmup.progressToday,
+		sentToday: Warmup.sentToday,
+		emailsPerDay: Warmup.emailsPerDay,
+		get: Warmup.getStats,
+		perDay: Warmup.statsPerDay,
+		detailed: Warmup.statsDetailed,
+		download: Warmup.downloadStats,
+		fromAddress: Warmup.fromAddressStats,
+	},
+	warmupWebhooks: {
+		listEventTypes: WarmupWebhooks.listEventTypes,
+		list: WarmupWebhooks.list,
+		get: WarmupWebhooks.get,
+		create: WarmupWebhooks.create,
+		update: WarmupWebhooks.update,
+		delete: WarmupWebhooks.remove,
+		sendTest: WarmupWebhooks.sendTest,
+		rotateSecret: WarmupWebhooks.rotateSecret,
+		endPreviousSecret: WarmupWebhooks.endPreviousSecret,
+		listDeliveries: WarmupWebhooks.listDeliveries,
 	},
 } as const;
 
@@ -317,6 +464,202 @@ export const zeroBounceEndpointSchemas = {
 	'inboxTests.listTypes': {
 		input: ZeroBounceEndpointInputSchemas.listInboxTestTypes,
 		output: ZeroBounceEndpointOutputSchemas.listInboxTestTypes,
+	},
+	'inboxTests.getWebhook': {
+		input: ZeroBounceEndpointInputSchemas.getInboxWebhook,
+		output: ZeroBounceEndpointOutputSchemas.getInboxWebhook,
+	},
+	'inboxTests.setWebhook': {
+		input: ZeroBounceEndpointInputSchemas.setInboxWebhook,
+		output: ZeroBounceEndpointOutputSchemas.setInboxWebhook,
+	},
+	's3Files.list': {
+		input: ZeroBounceEndpointInputSchemas.listS3Files,
+		output: ZeroBounceEndpointOutputSchemas.listS3Files,
+	},
+	's3Files.validate': {
+		input: ZeroBounceEndpointInputSchemas.validateS3File,
+		output: ZeroBounceEndpointOutputSchemas.validateS3File,
+	},
+	's3Files.score': {
+		input: ZeroBounceEndpointInputSchemas.scoreS3File,
+		output: ZeroBounceEndpointOutputSchemas.scoreS3File,
+	},
+	's3Files.findEmails': {
+		input: ZeroBounceEndpointInputSchemas.findEmailsS3File,
+		output: ZeroBounceEndpointOutputSchemas.findEmailsS3File,
+	},
+	's3Files.searchDomains': {
+		input: ZeroBounceEndpointInputSchemas.searchDomainsS3File,
+		output: ZeroBounceEndpointOutputSchemas.searchDomainsS3File,
+	},
+	's3Files.export': {
+		input: ZeroBounceEndpointInputSchemas.exportS3File,
+		output: ZeroBounceEndpointOutputSchemas.exportS3File,
+	},
+	'sftpFiles.validate': {
+		input: ZeroBounceEndpointInputSchemas.validateSftpFile,
+		output: ZeroBounceEndpointOutputSchemas.validateSftpFile,
+	},
+	'sftpFiles.score': {
+		input: ZeroBounceEndpointInputSchemas.scoreSftpFile,
+		output: ZeroBounceEndpointOutputSchemas.scoreSftpFile,
+	},
+	'sftpFiles.findEmails': {
+		input: ZeroBounceEndpointInputSchemas.findEmailsSftpFile,
+		output: ZeroBounceEndpointOutputSchemas.findEmailsSftpFile,
+	},
+	'sftpFiles.searchDomains': {
+		input: ZeroBounceEndpointInputSchemas.searchDomainsSftpFile,
+		output: ZeroBounceEndpointOutputSchemas.searchDomainsSftpFile,
+	},
+	'sftpFiles.export': {
+		input: ZeroBounceEndpointInputSchemas.exportSftpFile,
+		output: ZeroBounceEndpointOutputSchemas.exportSftpFile,
+	},
+	'warmupAccounts.list': {
+		input: ZeroBounceEndpointInputSchemas.listWarmupAccounts,
+		output: ZeroBounceEndpointOutputSchemas.listWarmupAccounts,
+	},
+	'warmupAccounts.get': {
+		input: ZeroBounceEndpointInputSchemas.getWarmupAccount,
+		output: ZeroBounceEndpointOutputSchemas.getWarmupAccount,
+	},
+	'warmupAccounts.add': {
+		input: ZeroBounceEndpointInputSchemas.addWarmupAccount,
+		output: ZeroBounceEndpointOutputSchemas.addWarmupAccount,
+	},
+	'warmupAccounts.update': {
+		input: ZeroBounceEndpointInputSchemas.updateWarmupAccount,
+		output: ZeroBounceEndpointOutputSchemas.updateWarmupAccount,
+	},
+	'warmupAccounts.delete': {
+		input: ZeroBounceEndpointInputSchemas.deleteWarmupAccount,
+		output: ZeroBounceEndpointOutputSchemas.deleteWarmupAccount,
+	},
+	'warmupAccounts.changeFromAddress': {
+		input: ZeroBounceEndpointInputSchemas.changeWarmupFromAddress,
+		output: ZeroBounceEndpointOutputSchemas.changeWarmupFromAddress,
+	},
+	'warmupAccounts.listFromAddresses': {
+		input: ZeroBounceEndpointInputSchemas.listWarmupFromAddresses,
+		output: ZeroBounceEndpointOutputSchemas.listWarmupFromAddresses,
+	},
+	'warmupAccounts.checkDmarc': {
+		input: ZeroBounceEndpointInputSchemas.checkWarmupDmarc,
+		output: ZeroBounceEndpointOutputSchemas.checkWarmupDmarc,
+	},
+	'warmupAccounts.testSmtp': {
+		input: ZeroBounceEndpointInputSchemas.testWarmupSmtp,
+		output: ZeroBounceEndpointOutputSchemas.testWarmupSmtp,
+	},
+	'warmupEngagement.listRules': {
+		input: ZeroBounceEndpointInputSchemas.listEngagementRules,
+		output: ZeroBounceEndpointOutputSchemas.listEngagementRules,
+	},
+	'warmupEngagement.setRule': {
+		input: ZeroBounceEndpointInputSchemas.setEngagementRule,
+		output: ZeroBounceEndpointOutputSchemas.setEngagementRule,
+	},
+	'warmupEngagement.getCustom': {
+		input: ZeroBounceEndpointInputSchemas.getCustomEngagement,
+		output: ZeroBounceEndpointOutputSchemas.getCustomEngagement,
+	},
+	'warmupEngagement.createCustom': {
+		input: ZeroBounceEndpointInputSchemas.createCustomEngagement,
+		output: ZeroBounceEndpointOutputSchemas.createCustomEngagement,
+	},
+	'warmupEngagement.updateCustom': {
+		input: ZeroBounceEndpointInputSchemas.updateCustomEngagement,
+		output: ZeroBounceEndpointOutputSchemas.updateCustomEngagement,
+	},
+	'warmupEngagement.deleteCustom': {
+		input: ZeroBounceEndpointInputSchemas.deleteCustomEngagement,
+		output: ZeroBounceEndpointOutputSchemas.deleteCustomEngagement,
+	},
+	'warmupSeeds.list': {
+		input: ZeroBounceEndpointInputSchemas.listWarmupSeeds,
+		output: ZeroBounceEndpointOutputSchemas.listWarmupSeeds,
+	},
+	'warmupSeeds.download': {
+		input: ZeroBounceEndpointInputSchemas.downloadWarmupSeeds,
+		output: ZeroBounceEndpointOutputSchemas.downloadWarmupSeeds,
+	},
+	'warmupSeeds.count': {
+		input: ZeroBounceEndpointInputSchemas.countWarmupSeeds,
+		output: ZeroBounceEndpointOutputSchemas.countWarmupSeeds,
+	},
+	'warmupStats.progressToday': {
+		input: ZeroBounceEndpointInputSchemas.getWarmupProgressToday,
+		output: ZeroBounceEndpointOutputSchemas.getWarmupProgressToday,
+	},
+	'warmupStats.sentToday': {
+		input: ZeroBounceEndpointInputSchemas.getWarmupSentToday,
+		output: ZeroBounceEndpointOutputSchemas.getWarmupSentToday,
+	},
+	'warmupStats.emailsPerDay': {
+		input: ZeroBounceEndpointInputSchemas.getWarmupEmailsPerDay,
+		output: ZeroBounceEndpointOutputSchemas.getWarmupEmailsPerDay,
+	},
+	'warmupStats.get': {
+		input: ZeroBounceEndpointInputSchemas.getWarmupStatistics,
+		output: ZeroBounceEndpointOutputSchemas.getWarmupStatistics,
+	},
+	'warmupStats.perDay': {
+		input: ZeroBounceEndpointInputSchemas.getWarmupStatisticsPerDay,
+		output: ZeroBounceEndpointOutputSchemas.getWarmupStatisticsPerDay,
+	},
+	'warmupStats.detailed': {
+		input: ZeroBounceEndpointInputSchemas.getWarmupStatisticsDetailed,
+		output: ZeroBounceEndpointOutputSchemas.getWarmupStatisticsDetailed,
+	},
+	'warmupStats.download': {
+		input: ZeroBounceEndpointInputSchemas.downloadWarmupStatistics,
+		output: ZeroBounceEndpointOutputSchemas.downloadWarmupStatistics,
+	},
+	'warmupStats.fromAddress': {
+		input: ZeroBounceEndpointInputSchemas.getWarmupFromAddressStatistics,
+		output: ZeroBounceEndpointOutputSchemas.getWarmupFromAddressStatistics,
+	},
+	'warmupWebhooks.listEventTypes': {
+		input: ZeroBounceEndpointInputSchemas.listWarmupWebhookEventTypes,
+		output: ZeroBounceEndpointOutputSchemas.listWarmupWebhookEventTypes,
+	},
+	'warmupWebhooks.list': {
+		input: ZeroBounceEndpointInputSchemas.listWarmupWebhooks,
+		output: ZeroBounceEndpointOutputSchemas.listWarmupWebhooks,
+	},
+	'warmupWebhooks.get': {
+		input: ZeroBounceEndpointInputSchemas.getWarmupWebhook,
+		output: ZeroBounceEndpointOutputSchemas.getWarmupWebhook,
+	},
+	'warmupWebhooks.create': {
+		input: ZeroBounceEndpointInputSchemas.createWarmupWebhook,
+		output: ZeroBounceEndpointOutputSchemas.createWarmupWebhook,
+	},
+	'warmupWebhooks.update': {
+		input: ZeroBounceEndpointInputSchemas.updateWarmupWebhook,
+		output: ZeroBounceEndpointOutputSchemas.updateWarmupWebhook,
+	},
+	'warmupWebhooks.delete': {
+		input: ZeroBounceEndpointInputSchemas.deleteWarmupWebhook,
+		output: ZeroBounceEndpointOutputSchemas.deleteWarmupWebhook,
+	},
+	'warmupWebhooks.sendTest': {
+		input: ZeroBounceEndpointInputSchemas.testWarmupWebhook,
+		output: ZeroBounceEndpointOutputSchemas.testWarmupWebhook,
+	},
+	'warmupWebhooks.rotateSecret': {
+		input: ZeroBounceEndpointInputSchemas.rotateWarmupWebhookSecret,
+		output: ZeroBounceEndpointOutputSchemas.rotateWarmupWebhookSecret,
+	},
+	'warmupWebhooks.endPreviousSecret': {
+		input: ZeroBounceEndpointInputSchemas.endWarmupWebhookPreviousSecret,
+		output: ZeroBounceEndpointOutputSchemas.endWarmupWebhookPreviousSecret,
+	},
+	'warmupWebhooks.listDeliveries': {
+		input: ZeroBounceEndpointInputSchemas.listWarmupWebhookDeliveries,
+		output: ZeroBounceEndpointOutputSchemas.listWarmupWebhookDeliveries,
 	},
 } as const satisfies RequiredPluginEndpointSchemas<
 	typeof zeroBounceEndpointsNested
@@ -512,6 +855,242 @@ const zeroBounceEndpointMeta = {
 		description:
 			'List the Inbox Placement Test types (1 Email, 2 Unique ID, 3 Auto Alias), which one is the default, the extra fields each needs and how to send for it.',
 	},
+	'inboxTests.getWebhook': {
+		riskLevel: 'read',
+		description:
+			'Get the URL ZeroBounce posts finished Inbox Placement Tests to (unsigned JSON, one URL per API key); empty when none is set.',
+	},
+	'inboxTests.setWebhook': {
+		riskLevel: 'write',
+		description:
+			'Set the URL ZeroBounce posts each finished Inbox Placement Test to. It replaces the current one; the API cannot clear it.',
+	},
+	's3Files.list': {
+		riskLevel: 'read',
+		description:
+			'List the files in the Amazon S3 bucket saved in ZeroBounce (or another bucket), optionally filtered by name: full path, size and last change. Needs S3 credentials saved in the ZeroBounce dashboard first. Free.',
+	},
+	's3Files.validate': {
+		riskLevel: 'destructive',
+		description:
+			'Start bulk validation of a CSV file in the saved S3 bucket. One credit per address (none for unknowns); ZeroBounce calls return_url when it finishes. Needs S3 credentials saved in the ZeroBounce dashboard.',
+	},
+	's3Files.score': {
+		riskLevel: 'destructive',
+		description:
+			'Start bulk AI scoring of a CSV file in the saved S3 bucket. One credit per address; ZeroBounce calls return_url when it finishes.',
+	},
+	's3Files.findEmails': {
+		riskLevel: 'destructive',
+		description:
+			'Start a bulk Email Finder job on a CSV file in the saved S3 bucket. Each address found spends 20 credits or one query; ZeroBounce calls return_url when it finishes.',
+	},
+	's3Files.searchDomains': {
+		riskLevel: 'destructive',
+		description:
+			'Start a bulk Domain Search job on a CSV file of domains in the saved S3 bucket. Each format found spends 20 credits or one query; ZeroBounce calls return_url when it finishes.',
+	},
+	's3Files.export': {
+		riskLevel: 'write',
+		description:
+			'Write the results of a finished validation or scoring file to the saved S3 bucket, or to export_bucket. Free.',
+	},
+	'sftpFiles.validate': {
+		riskLevel: 'destructive',
+		description:
+			'Start bulk validation of a CSV file on the SFTP server saved in ZeroBounce (file name only; the folder comes from the settings). One credit per address; ZeroBounce calls return_url when it finishes.',
+	},
+	'sftpFiles.score': {
+		riskLevel: 'destructive',
+		description:
+			'Start bulk AI scoring of a CSV file on the saved SFTP server. One credit per address; ZeroBounce calls return_url when it finishes.',
+	},
+	'sftpFiles.findEmails': {
+		riskLevel: 'destructive',
+		description:
+			'Start a bulk Email Finder job on a CSV file on the saved SFTP server. Each address found spends 20 credits or one query.',
+	},
+	'sftpFiles.searchDomains': {
+		riskLevel: 'destructive',
+		description:
+			'Start a bulk Domain Search job on a CSV file of domains on the saved SFTP server. Each format found spends 20 credits or one query.',
+	},
+	'sftpFiles.export': {
+		riskLevel: 'write',
+		description:
+			'Write the results of a finished validation or scoring file to the saved SFTP server, or to export_path. Free.',
+	},
+	'warmupAccounts.list': {
+		riskLevel: 'read',
+		description:
+			'List the team’s Warmup sending accounts with their status and engagement rule. Needs the Warmup API key (ZeroBounce ONE).',
+	},
+	'warmupAccounts.get': {
+		riskLevel: 'read',
+		description:
+			'Get one Warmup sending account by its from address. Needs the Warmup API key.',
+	},
+	'warmupAccounts.add': {
+		riskLevel: 'write',
+		description:
+			'Register an address for warmup. self_managed needs an engagement rule (0-4); zb_managed has ZeroBounce write and pace the mail from email_content and managed_sending. Warmup mail then goes out from the address. 409 if it is already registered (unless ignore_conflict).',
+	},
+	'warmupAccounts.update': {
+		riskLevel: 'write',
+		description:
+			'Change a Warmup account’s engagement rule or status (4 pauses it, 5 disables it), and whether it turns itself back on.',
+	},
+	'warmupAccounts.delete': {
+		riskLevel: 'destructive',
+		description:
+			'Remove an address from Warmup. Its warmup history goes with it; this cannot be undone.',
+	},
+	'warmupAccounts.changeFromAddress': {
+		riskLevel: 'write',
+		description:
+			'Move a Warmup account to a new from address, keeping its history.',
+	},
+	'warmupAccounts.listFromAddresses': {
+		riskLevel: 'read',
+		description:
+			'List the team’s Warmup from addresses, optionally filtered, with offset and limit (default 100).',
+	},
+	'warmupAccounts.checkDmarc': {
+		riskLevel: 'read',
+		description:
+			'Check SPF, DKIM (with an optional selector) and DMARC for the domain of a from address.',
+	},
+	'warmupAccounts.testSmtp': {
+		riskLevel: 'write',
+		description:
+			'Send one test email through an SMTP server (host, port, user name, password) to check the settings before warmup. The password goes to ZeroBounce only and is never logged.',
+	},
+	'warmupEngagement.listRules': {
+		riskLevel: 'read',
+		description:
+			'List the Warmup engagement rules: -1 Custom, 0 Default, 1 Slow Pace, 2 Repair, 3 Boost, 4 Protect, each with a description.',
+	},
+	'warmupEngagement.setRule': {
+		riskLevel: 'write',
+		description: 'Set the engagement rule (0-4) of a Warmup from address.',
+	},
+	'warmupEngagement.getCustom': {
+		riskLevel: 'read',
+		description:
+			'Get a from address’s custom engagement rule and whether it can be changed yet (seconds left in the 7-day cooldown).',
+	},
+	'warmupEngagement.createCustom': {
+		riskLevel: 'write',
+		description:
+			'Create a custom engagement rule for a from address: reply, important and click percentages. Starts a 7-day cooldown; 409 if one exists.',
+	},
+	'warmupEngagement.updateCustom': {
+		riskLevel: 'write',
+		description:
+			'Change a from address’s custom engagement rule. Answers 429 during the 7-day cooldown.',
+	},
+	'warmupEngagement.deleteCustom': {
+		riskLevel: 'write',
+		description:
+			'Delete a from address’s custom engagement rule and fall back to a standard one (1-4).',
+	},
+	'warmupSeeds.list': {
+		riskLevel: 'read',
+		description: 'List the Warmup seed addresses and their providers.',
+	},
+	'warmupSeeds.download': {
+		riskLevel: 'read',
+		description: 'Download the Warmup seed list as CSV (seed, provider).',
+	},
+	'warmupSeeds.count': {
+		riskLevel: 'read',
+		description:
+			'Count the Warmup seed addresses ZeroBounce currently sends warmup mail to.',
+	},
+	'warmupStats.progressToday': {
+		riskLevel: 'read',
+		description:
+			'Get today’s Warmup progress: emails processed and today’s maximum.',
+	},
+	'warmupStats.sentToday': {
+		riskLevel: 'read',
+		description: 'Get the number of Warmup emails sent today.',
+	},
+	'warmupStats.emailsPerDay': {
+		riskLevel: 'read',
+		description:
+			'Get the team’s daily Warmup allowance: total and remaining emails.',
+	},
+	'warmupStats.get': {
+		riskLevel: 'read',
+		description: 'Get Warmup statistics for a from address.',
+	},
+	'warmupStats.perDay': {
+		riskLevel: 'read',
+		description:
+			'Get a from address’s Warmup statistics per day between two dates (YYYY-MM-DD).',
+	},
+	'warmupStats.detailed': {
+		riskLevel: 'read',
+		description: 'Get detailed Warmup statistics for a from address.',
+	},
+	'warmupStats.download': {
+		riskLevel: 'read',
+		description: 'Download a from address’s Warmup statistics as CSV.',
+	},
+	'warmupStats.fromAddress': {
+		riskLevel: 'read',
+		description: 'Get the summary statistics of one Warmup from address.',
+	},
+	'warmupWebhooks.listEventTypes': {
+		riskLevel: 'read',
+		description:
+			'List the Warmup webhook event types (seeds.updated, and webhook.test, which is always sent).',
+	},
+	'warmupWebhooks.list': {
+		riskLevel: 'read',
+		description:
+			'List the team’s Warmup webhook endpoints (at most 5) with their status and events.',
+	},
+	'warmupWebhooks.get': {
+		riskLevel: 'read',
+		description:
+			'Get one Warmup webhook endpoint: URL, status, events and interval.',
+	},
+	'warmupWebhooks.create': {
+		riskLevel: 'write',
+		description:
+			'Register a Warmup webhook endpoint (HTTPS, port 443, a hostname). Answers the signing secret once: save it as webhook_signature so deliveries verify. ZeroBounce sends webhook.test about a minute later; a 2xx activates it.',
+	},
+	'warmupWebhooks.update': {
+		riskLevel: 'write',
+		description:
+			'Change a Warmup webhook endpoint’s URL, events, interval or description, or pause and resume it.',
+	},
+	'warmupWebhooks.delete': {
+		riskLevel: 'destructive',
+		description:
+			'Delete a Warmup webhook endpoint. Deliveries stop and its secret is gone; this cannot be undone.',
+	},
+	'warmupWebhooks.sendTest': {
+		riskLevel: 'write',
+		description: 'Send a webhook.test delivery to a Warmup webhook endpoint.',
+	},
+	'warmupWebhooks.rotateSecret': {
+		riskLevel: 'write',
+		description:
+			'Rotate a Warmup webhook endpoint’s signing secret. The old one keeps working for 24 hours unless expire_previous_in_hours says otherwise (0 ends it now).',
+	},
+	'warmupWebhooks.endPreviousSecret': {
+		riskLevel: 'write',
+		description:
+			'End a Warmup webhook endpoint’s previous signing secret now, after a rotation.',
+	},
+	'warmupWebhooks.listDeliveries': {
+		riskLevel: 'read',
+		description:
+			'List recent deliveries to a Warmup webhook endpoint with their results.',
+	},
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof zeroBounceEndpointsNested
 >;
@@ -521,9 +1100,10 @@ export type BaseZeroBouncePlugin<T extends ZeroBouncePluginOptions> =
 		'zerobounce',
 		typeof ZeroBounceSchema,
 		typeof zeroBounceEndpointsNested,
-		{},
+		typeof zeroBounceWebhooksNested,
 		T,
-		typeof defaultAuthType
+		typeof defaultAuthType,
+		typeof zeroBounceAuthConfig
 	>;
 
 export type InternalZeroBouncePlugin =
@@ -546,22 +1126,40 @@ export function zerobounce<const T extends ZeroBouncePluginOptions>(
 		options,
 		hooks: options.hooks,
 		endpoints: zeroBounceEndpointsNested,
-		webhooks: {},
+		webhooks: zeroBounceWebhooksNested,
+		webhookSchemas: zeroBounceWebhookSchemas,
+		webhookHooks: options.webhookHooks,
+		authConfig: zeroBounceAuthConfig,
 		endpointMeta: zeroBounceEndpointMeta,
 		endpointSchemas: zeroBounceEndpointSchemas,
-		pluginWebhookMatcher: () => false,
+		pluginWebhookMatcher: matchZeroBounceWebhook,
 		errorHandlers: mergeErrorHandlers(errorHandlers, options.errorHandlers),
 		keyBuilder: async (ctx: ZeroBounceKeyBuilderContext, source) => {
+			if (source === 'webhook') {
+				if (options.webhookSecret) return options.webhookSecret;
+				const secret = await tryGetStoredKey(() =>
+					ctx.keys?.get_webhook_signature(),
+				);
+				if (!secret) {
+					throw new AuthMissingError('zerobounce', 'webhook_signature');
+				}
+				return secret;
+			}
 			if (source !== 'endpoint') return '';
-			// The plugin-level key belongs to the default tenant; every other
-			// tenant uses the key it connected with.
+			// The plugin-level keys belong to the default tenant; every other
+			// tenant uses the keys it connected with.
 			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (isDefaultTenant && options.key) return options.key;
 
-			if (ctx.authType === 'api_key') {
-				const stored = await ctx.keys.get_api_key();
-				if (stored) return stored;
-			}
+			const stored = await tryGetStoredKey(() => ctx.keys?.get_api_key());
+			if (stored) return stored;
+
+			// A Warmup-only account has no main key. Its Warmup calls read their
+			// own key, and every other call fails with a clear message (client.ts).
+			const warmup =
+				(isDefaultTenant && options.warmupKey) ||
+				(await tryGetStoredKey(() => ctx.keys?.get_warmup_api_key()));
+			if (warmup) return '';
 
 			throw new AuthMissingError('zerobounce', ctx.authType ?? 'api_key');
 		},
@@ -579,7 +1177,6 @@ export {
 	zeroBounceErrorCode,
 	zeroBounceErrorStatus,
 } from './client';
-
 export type {
 	ValidateBatchInput,
 	ValidateBatchResponse,
@@ -588,3 +1185,8 @@ export type {
 	ZeroBounceEndpointInputs,
 	ZeroBounceEndpointOutputs,
 } from './endpoints/types';
+export type {
+	ZeroBounceWebhookEvent,
+	ZeroBounceWebhookEventType,
+} from './webhooks';
+export { verifyZeroBounceSignature } from './webhooks';

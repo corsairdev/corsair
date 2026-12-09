@@ -1,4 +1,4 @@
-import { asRecord } from 'corsair/core';
+import { AuthMissingError, asRecord } from 'corsair/core';
 import type {
 	ApiRequestOptions,
 	BinaryResponse,
@@ -23,8 +23,36 @@ export const ZEROBOUNCE_API_BASE = 'https://api.zerobounce.net';
 export const ZEROBOUNCE_US_API_BASE = 'https://api-us.zerobounce.net';
 export const ZEROBOUNCE_EU_API_BASE = 'https://api-eu.zerobounce.net';
 export const ZEROBOUNCE_BULK_BASE = 'https://bulkapi.zerobounce.net';
+/**
+ * The Warmup API (ZeroBounce ONE only). It takes its own team key in an
+ * `API-Key` header, not the validation key.
+ * Reference: https://www.zerobounce.net/docs/warmup-api/authentication
+ */
+export const ZEROBOUNCE_WARMUP_BASE = 'https://warmup-api.zerobounce.net';
+export const WARMUP_PATH = '/api/v1/warmup';
 
 export type ZeroBounceRegion = 'default' | 'us' | 'eu';
+
+const NO_DEK_ERROR_PATTERN = /no dek found/i;
+
+/**
+ * Reads a stored credential. An account that never saved any credential has
+ * no data key, and the getter throws "No DEK found"; that reads as no key.
+ * Any other failure (a broken database, a bad KEK) still throws.
+ */
+export async function tryGetStoredKey(
+	getter: () => Promise<string | null | undefined> | undefined,
+): Promise<string | undefined> {
+	try {
+		const value = (await getter())?.trim();
+		return value ? value : undefined;
+	} catch (error) {
+		if (error instanceof Error && NO_DEK_ERROR_PATTERN.test(error.message)) {
+			return undefined;
+		}
+		throw error;
+	}
+}
 
 /** The main host for a region. The bulk host has no regional variant. */
 export function mainBase(region: ZeroBounceRegion | undefined): string {
@@ -244,19 +272,37 @@ const FREE_PATHS = new Set([
 	'/api/ipt/tests',
 	'/api/ipt/providers',
 	'/api/ipt/test-types',
+	'/api/ipt/webhook',
+	'/listS3files',
+	'/exportS3file',
+	'/exportSFTPfile',
 ]);
 
 /** Free paths that change account state, so they are never replayed. */
-const WRITE_PATHS = new Set(['/v2/filters/add', '/v2/filters/delete']);
+const WRITE_PATHS = new Set([
+	'/v2/filters/add',
+	'/v2/filters/delete',
+	'/exportS3file',
+	'/exportSFTPfile',
+]);
 
-/** True when a lost response on this request can be retried safely. */
+/**
+ * True when a lost response on this request can be retried safely: a free
+ * call that only reads. The main host's free reads are form POSTs, so a POST
+ * on a free path counts unless it is a listed write; elsewhere only a GET
+ * does (Warmup writes and the inbox test webhook PUT are free but change
+ * state).
+ */
 export function isReplayablePath(method: string, path: string): boolean {
-	return !isPaidPath(method, path) && !WRITE_PATHS.has(path);
+	if (isPaidPath(method, path) || WRITE_PATHS.has(path)) return false;
+	return method === 'GET' || (method === 'POST' && FREE_PATHS.has(path));
 }
 
 /** True when a request to this path and method may spend credits. */
 export function isPaidPath(method: string, path: string): boolean {
 	if (FREE_PATHS.has(path)) return false;
+	// The Warmup API is part of the ZeroBounce ONE subscription, not credits.
+	if (path.startsWith(`${WARMUP_PATH}/`)) return false;
 	// Reading a list-evaluator result or an inbox test is free.
 	if (method === 'GET' && /^\/v2\/listevaluator\/[^/]+\/$/.test(path)) {
 		return false;
@@ -328,7 +374,33 @@ export function httpErrorText(body: unknown): string | undefined {
 	if (known) return known;
 	if (Array.isArray(body)) return text(body);
 	const record = asRecord(body);
-	return text(record?.detail) ?? text(record?.message) ?? text(record?.Message);
+	return (
+		text(record?.detail) ??
+		validationDetail(record?.detail) ??
+		text(record?.message) ??
+		text(record?.Message)
+	);
+}
+
+/**
+ * The Warmup API answers a malformed body with a 422 whose `detail` is a list
+ * of `{loc, msg}` objects. Only the field path and message are kept.
+ */
+// unknown: the detail list is untyped.
+function validationDetail(detail: unknown): string | undefined {
+	if (!Array.isArray(detail)) return undefined;
+	const parts = detail
+		.map((entry) => {
+			const item = asRecord(entry);
+			const msg = typeof item?.msg === 'string' ? item.msg : undefined;
+			if (!msg) return undefined;
+			const loc = Array.isArray(item?.loc)
+				? item.loc.filter((part) => part !== 'body').join('.')
+				: '';
+			return loc ? `${loc}: ${msg}` : msg;
+		})
+		.filter((part): part is string => Boolean(part));
+	return parts.length > 0 ? parts.join('; ') : undefined;
 }
 
 /**
@@ -380,6 +452,8 @@ export type ZeroBounceValue = string | number | boolean;
  * - `json`: a POST with the key inside the JSON body (`/v2/validatebatch`).
  * - `multipart`: a file upload with the key as a form field.
  * - `bearer`: the Inbox Placement Tester, `Authorization: Bearer <key>`.
+ * - `warmup`: the Warmup API, its own key in an `API-Key` header and JSON
+ *   bodies. The path is relative to `/api/v1/warmup`.
  */
 export type ZeroBounceRequest =
 	| {
@@ -406,14 +480,29 @@ export type ZeroBounceRequest =
 	  }
 	| {
 			kind: 'bearer';
-			method: 'GET' | 'POST' | 'DELETE';
+			method: 'GET' | 'POST' | 'PUT' | 'DELETE';
 			base: string;
 			path: string;
 			query?: Record<string, ZeroBounceValue | undefined>;
 			// unknown: the inbox test body is built from the endpoint's zod-checked input.
 			body?: Record<string, unknown>;
+			/** The route answers 200 with no documented body. */
+			emptyOk?: boolean;
+			timeoutMs?: number;
+	  }
+	| {
+			kind: 'warmup';
+			method: HttpMethod;
+			path: string;
+			query?: Record<string, ZeroBounceValue | undefined>;
+			// unknown: the Warmup body is built from the endpoint's zod-checked input.
+			body?: Record<string, unknown>;
+			/** The route answers 200 with an empty body. */
+			emptyOk?: boolean;
 			timeoutMs?: number;
 	  };
+
+type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 /** Drops keys whose value is undefined, so a request carries only what was asked for. */
 export function defined<T>(
@@ -434,8 +523,8 @@ function formBody(params: Record<string, ZeroBounceValue>): string {
 	return search.toString();
 }
 
-function methodOf(req: ZeroBounceRequest): 'GET' | 'POST' | 'DELETE' {
-	if (req.kind === 'bearer') return req.method;
+function methodOf(req: ZeroBounceRequest): HttpMethod {
+	if (req.kind === 'bearer' || req.kind === 'warmup') return req.method;
 	return req.kind === 'query' ? 'GET' : 'POST';
 }
 
@@ -487,9 +576,25 @@ function toRequestOptions(
 				options: {
 					method: req.method,
 					url: req.path,
-					// The tester always answers JSON or 204, so a truncated 200
-					// fails instead of reading as an empty success.
-					requireJsonResponse: true,
+					// The tester answers JSON or 204, so a truncated 200 fails
+					// instead of reading as an empty success. The webhook PUT
+					// documents no body, so it is the one exception.
+					requireJsonResponse: !req.emptyOk,
+					...(req.query ? { query: defined(req.query) } : {}),
+					...(req.body
+						? { body: req.body, mediaType: 'application/json' }
+						: {}),
+				},
+			};
+		case 'warmup':
+			return {
+				options: {
+					method: req.method,
+					url: pathOf(req),
+					headers: { 'API-Key': apiKey },
+					// A truncated 200 fails instead of reading as an empty
+					// success; a 204 (a delete) still comes back as undefined.
+					...(binary ? responseType : { requireJsonResponse: !req.emptyOk }),
 					...(req.query ? { query: defined(req.query) } : {}),
 					...(req.body
 						? { body: req.body, mediaType: 'application/json' }
@@ -499,14 +604,35 @@ function toRequestOptions(
 	}
 }
 
+function baseOf(req: ZeroBounceRequest): string {
+	return req.kind === 'warmup' ? ZEROBOUNCE_WARMUP_BASE : req.base;
+}
+
+/** The full request path, the one the paid and replay rules read. */
+function pathOf(req: ZeroBounceRequest): string {
+	return req.kind === 'warmup' ? `${WARMUP_PATH}${req.path}` : req.path;
+}
+
 async function send<T>(
 	apiKey: string,
 	req: ZeroBounceRequest,
 	binary: boolean,
 ): Promise<T> {
+	if (!apiKey) {
+		// The keyBuilder lets an account connect with only one of its two keys
+		// (the validation key or the Warmup key), so the other one can be
+		// missing here.
+		throw new AuthMissingError(
+			'zerobounce',
+			'api_key',
+			req.kind === 'warmup'
+				? 'ZeroBounce: Warmup operations need the Warmup API key (ZeroBounce ONE, team settings). Add it as warmup_api_key on the connection.'
+				: 'ZeroBounce: this operation needs the ZeroBounce API key. Connect one to use it.',
+		);
+	}
 	const { options, token } = toRequestOptions(apiKey, req, binary);
 	const config: OpenAPIConfig = {
-		BASE: req.base,
+		BASE: baseOf(req),
 		VERSION: '2',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
@@ -515,8 +641,8 @@ async function send<T>(
 		...(token ? { TOKEN: token } : {}),
 	};
 	const method = methodOf(req);
-	const paid = isPaidPath(method, req.path);
-	const replayable = isReplayablePath(method, req.path);
+	const paid = isPaidPath(method, pathOf(req));
+	const replayable = isReplayablePath(method, pathOf(req));
 	try {
 		return await request<T>(config, options, {
 			rateLimitConfig: ZEROBOUNCE_RATE_LIMIT_CONFIG,
@@ -556,13 +682,16 @@ export async function makeZeroBounceRequest(
 ): Promise<unknown> {
 	// unknown: the endpoint's zod output schema parses the body.
 	const body = await send<unknown>(apiKey, req, false);
+	// The Warmup API reports every failure with an HTTP status, and a success
+	// such as `{"message": "Test email sent."}` must not be read as one.
+	if (req.kind === 'warmup') return body;
 	const failure = readFailure(body);
 	if (failure) {
 		throw new ZeroBounceAPIError(`ZeroBounce: ${failure.message}`, {
 			status: 200,
 			code: failure.code,
 			method: methodOf(req),
-			paid: isPaidPath(methodOf(req), req.path),
+			paid: isPaidPath(methodOf(req), pathOf(req)),
 		});
 	}
 	return body;
@@ -577,15 +706,17 @@ const decoder = new TextDecoder();
  */
 export async function downloadZeroBounceFile(
 	apiKey: string,
-	req: {
-		base: string;
-		path: string;
-		params?: Record<string, ZeroBounceValue | undefined>;
-	},
+	req:
+		| {
+				base: string;
+				path: string;
+				params?: Record<string, ZeroBounceValue | undefined>;
+		  }
+		| Extract<ZeroBounceRequest, { kind: 'warmup' }>,
 ): Promise<BinaryResponse> {
 	const file = await send<BinaryResponse>(
 		apiKey,
-		{ kind: 'query', ...req },
+		'kind' in req ? req : { kind: 'query', ...req },
 		true,
 	);
 	const type = (file.contentType ?? '').toLowerCase();

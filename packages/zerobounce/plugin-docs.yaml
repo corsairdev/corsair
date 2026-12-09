@@ -1,10 +1,13 @@
 displayName: ZeroBounce
-description: Email validation and list hygiene with ZeroBounce - validate one address or a batch of 100 in real time, run bulk validation, AI scoring, email finder and domain search files, check activity data, find a person's email or a company's address format, sample a list with the free List Evaluator, manage allow and block rules, and run inbox placement tests.
+description: Email validation and list hygiene with ZeroBounce - validate one address or a batch of 100 in real time, run bulk validation, AI scoring, email finder and domain search files, check activity data, find a person's email or a company's address format, sample a list with the free List Evaluator, manage allow and block rules, run inbox placement tests, run bulk jobs on files in Amazon S3 or SFTP, and manage Warmup sending accounts, seeds, statistics and signed Warmup webhooks (ZeroBounce ONE).
 domain: zerobounce.net
 category: email
 recommendedAuth: api_key
+readmeAuthLine: 'Auth: API key. Warmup operations (`warmup*`) also need the separate Warmup API key of a ZeroBounce ONE subscription, stored as `warmup_api_key`.'
 overviewNote: |
   Copy a key in ZeroBounce under API, then API Keys (the Master key or one you create; each key can be locked to IP addresses). The plugin sends it the way each endpoint documents it: in a form POST body on the main host (so the key and the address stay out of URLs), as a multipart field for file uploads, inside the JSON body for batches, and as a Bearer token for inbox placement tests.
+
+  The Warmup API (ZeroBounce ONE) takes its own team key, not the validation key. Add it to the connection as `warmup_api_key` (or pass `warmupKey` for the default tenant). Only the `warmup*` operations use it; without it they fail with a message saying so, and everything else works as before. A connection can also hold only the Warmup key, in which case only the `warmup*` operations work.
 
   Things to know before you call:
 
@@ -18,8 +21,10 @@ overviewNote: |
   - **Region.** Set `region: 'us'` or `'eu'` to send main-host calls (account, validation, scoring, activity, finder, domain search, filters) to `api-us.zerobounce.net` (New York) or `api-eu.zerobounce.net` (Frankfurt). Bulk files, the List Evaluator and inbox tests always use `bulkapi.zerobounce.net`, whatever the region. The key works on every host.
   - **Filters** take up to a minute to apply, and a filtered address still costs a credit to validate. ZeroBounce refuses a domain rule whose TLD it does not recognise (`Bad domain syntax for param: value`).
   - **Addresses never reach a log.** The plugin logs domains, counts, ids and results, never an address.
-  - **Not covered:** the Warmup API (a separate key that needs a ZeroBounce ONE subscription), Amazon S3 and SFTP file jobs (they need storage credentials saved in the ZeroBounce dashboard first), and callback URLs (`return_url`, greylist `callback_url`, the inbox test webhook), which ZeroBounce sends unsigned. Poll the status operations instead.
-  - **Webhooks.** The plugin does not receive ZeroBounce webhooks.
+  - **Amazon S3 and SFTP jobs** run on files already in your bucket or on your SFTP server. Save the S3 or SFTP credentials in the ZeroBounce dashboard first; without them ZeroBounce answers 404 "Could not find any AWS credentials for this user". Every job needs a `return_url`, which ZeroBounce calls (unsigned) when the job finishes; the `file_id` it reports works with the `*Files.getStatus` and `export` operations.
+  - **Warmup.** Nine Warmup routes allow 100 requests a minute per IP. Changing a custom engagement rule starts a 7-day cooldown (updates inside it answer 429). `warmupAccounts.testSmtp` sends your SMTP password to ZeroBounce only; it is never logged.
+  - **Webhooks.** The plugin receives the signed Warmup webhooks (`seeds.updated` and `webhook.test`, Standard Webhooks with HMAC-SHA256). Register an endpoint with `warmupWebhooks.create`, then save the `secret` it answers once as `webhook_signature` (or pass `webhookSecret`). Deliveries more than five minutes old, or with no matching `v1` signature, are refused; during a secret rotation either secret verifies. ZeroBounce can repeat a delivery, so dedupe on the event `id`.
+  - **Not covered:** ZeroBounce's unsigned callbacks (the bulk `return_url`, greylist `callback_url` and the finished inbox test post) cannot be verified, so the plugin does not receive them; poll the status operations, or point them at your own endpoint. `inboxTests.setWebhook` sets the inbox test URL, which the API cannot clear afterwards.
 examples:
   read:
     path: validation.validate
@@ -182,6 +187,189 @@ apiExamples:
     args: {}
   inboxTests.listTypes:
     args: {}
+  inboxTests.getWebhook:
+    args: {}
+  inboxTests.setWebhook:
+    args:
+      webhookUrl: https://example.com/zerobounce/inbox-tests
+  s3Files.list:
+    args:
+      bucket: my-lists
+      search: march
+  s3Files.validate:
+    args:
+      file_name: lists/march.csv
+      has_header_row: true
+      remove_duplicates: true
+      return_url: https://example.com/zerobounce/done
+  s3Files.score:
+    args:
+      file_name: lists/march.csv
+      has_header_row: true
+      return_url: https://example.com/zerobounce/done
+  s3Files.findEmails:
+    args:
+      file_name: lists/people.csv
+      has_header_row: true
+      return_url: https://example.com/zerobounce/done
+  s3Files.searchDomains:
+    args:
+      file_name: lists/domains.csv
+      has_header_row: true
+      return_url: https://example.com/zerobounce/done
+  s3Files.export:
+    args:
+      file_id: aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff
+      export_bucket: my-results
+  sftpFiles.validate:
+    args:
+      file_name: march.csv
+      has_header_row: true
+      return_url: https://example.com/zerobounce/done
+  sftpFiles.score:
+    args:
+      file_name: march.csv
+      has_header_row: true
+      return_url: https://example.com/zerobounce/done
+  sftpFiles.findEmails:
+    args:
+      file_name: people.csv
+      has_header_row: true
+      return_url: https://example.com/zerobounce/done
+  sftpFiles.searchDomains:
+    args:
+      file_name: domains.csv
+      has_header_row: true
+      return_url: https://example.com/zerobounce/done
+  sftpFiles.export:
+    args:
+      file_id: aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff
+      export_path: /results
+  warmupAccounts.list:
+    args: {}
+  warmupAccounts.get:
+    args:
+      from_address: sales@example.com
+  warmupAccounts.add:
+    args:
+      from_address: sales@example.com
+      onboarding_model: self_managed
+      engagement_rule_id: 1
+  warmupAccounts.update:
+    args:
+      from_address: sales@example.com
+      engagement_rule_id: 0
+      status_id: 4
+      auto_enable: false
+  warmupAccounts.delete:
+    args:
+      from_address: sales@example.com
+  warmupAccounts.changeFromAddress:
+    args:
+      old_from_address: sales@example.com
+      new_from_address: hello@example.com
+  warmupAccounts.listFromAddresses:
+    args:
+      search_from: example.com
+      limit: 50
+  warmupAccounts.checkDmarc:
+    args:
+      from_address: sales@example.com
+      dkim_selector: google
+  warmupAccounts.testSmtp:
+    args:
+      from_address: sales@example.com
+      username: sales@example.com
+      password: app-password
+      server: smtp.example.com
+      port: 587
+  warmupEngagement.listRules:
+    args: {}
+  warmupEngagement.setRule:
+    args:
+      c_from: sales@example.com
+      rule_id: 2
+  warmupEngagement.getCustom:
+    args:
+      c_from: sales@example.com
+  warmupEngagement.createCustom:
+    args:
+      c_from: sales@example.com
+      reply_pct: 20
+      important_pct: 20
+      click_pct: 30
+  warmupEngagement.updateCustom:
+    args:
+      c_from: sales@example.com
+      reply_pct: 25
+      important_pct: 20
+      click_pct: 30
+  warmupEngagement.deleteCustom:
+    args:
+      c_from: sales@example.com
+      engagement_rule_id: 1
+  warmupSeeds.list:
+    args: {}
+  warmupSeeds.download:
+    args: {}
+  warmupSeeds.count:
+    args: {}
+  warmupStats.progressToday:
+    args: {}
+  warmupStats.sentToday:
+    args: {}
+  warmupStats.emailsPerDay:
+    args: {}
+  warmupStats.get:
+    args:
+      from_address: sales@example.com
+  warmupStats.perDay:
+    args:
+      from_address: sales@example.com
+      start_date: '2026-11-01'
+      end_date: '2026-11-30'
+  warmupStats.detailed:
+    args:
+      c_from: sales@example.com
+  warmupStats.download:
+    args:
+      c_from: sales@example.com
+  warmupStats.fromAddress:
+    args:
+      from_address: sales@example.com
+  warmupWebhooks.listEventTypes:
+    args: {}
+  warmupWebhooks.list:
+    args: {}
+  warmupWebhooks.get:
+    args:
+      id: wh_123
+  warmupWebhooks.create:
+    args:
+      url: https://example.com/zerobounce/warmup
+      event_types: [seeds.updated]
+      interval_minutes: 60
+      description: Seed list changes
+  warmupWebhooks.update:
+    args:
+      id: wh_123
+      status: paused
+  warmupWebhooks.delete:
+    args:
+      id: wh_123
+  warmupWebhooks.sendTest:
+    args:
+      id: wh_123
+  warmupWebhooks.rotateSecret:
+    args:
+      id: wh_123
+      expire_previous_in_hours: 24
+  warmupWebhooks.endPreviousSecret:
+    args:
+      id: wh_123
+  warmupWebhooks.listDeliveries:
+    args:
+      id: wh_123
 apiNotes:
   validation.validate: 'One credit, none for an `unknown` result; sandbox addresses are free. `mx_found` and `domain_age_days` come back as strings, and `processed_at` is `YYYY-MM-DD HH:MM:SS.fff` in UTC.'
   validation.validateBatch: 'Up to 100 addresses. The whole call throws when ZeroBounce refuses the batch (an `errors` entry for `all`); addresses it could not check one by one are listed in `errors`.'
@@ -194,3 +382,8 @@ apiNotes:
   emailFinderFiles.send: 'Give `first_name_column` or `full_name_column`.'
   listEvaluator.evaluate: 'At least 100 addresses. Free.'
   inboxTests.list: 'Pages with `page` and `page_size`; `next` is the URL of the next page while more remain.'
+  s3Files.validate: 'Needs S3 credentials saved in the ZeroBounce dashboard. `return_url` is required; ZeroBounce calls it unsigned when the job ends.'
+  inboxTests.setWebhook: 'The API can replace the URL but not clear it.'
+  warmupAccounts.add: '`self_managed` needs `engagement_rule_id`; `email_content` and `managed_sending` are for `zb_managed` only.'
+  warmupEngagement.createCustom: '`click_pct` can be at most `important_pct` × 1.75. Starts a 7-day cooldown.'
+  warmupWebhooks.create: 'The `secret` comes back once. Save it as `webhook_signature` so deliveries verify.'

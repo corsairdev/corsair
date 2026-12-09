@@ -779,6 +779,31 @@ await corsair.zerobounce.api.inboxTests.get({ id: '123' });
 
 ---
 
+### getWebhook
+
+`inboxTests.getWebhook`
+
+Get the URL ZeroBounce posts finished Inbox Placement Tests to (unsigned JSON, one URL per API key); empty when none is set.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.inboxTests.getWebhook({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string \| null` | No | The URL finished tests are posted to; empty when none is set. |
+
+
+
+---
+
 ### list
 
 `inboxTests.list`
@@ -948,6 +973,39 @@ await corsair.zerobounce.api.inboxTests.listTypes({});
 
 ---
 
+### setWebhook
+
+`inboxTests.setWebhook`
+
+Set the URL ZeroBounce posts each finished Inbox Placement Test to. It replaces the current one; the API cannot clear it.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.inboxTests.setWebhook({ webhookUrl: 'https://example.com/zerobounce/inbox-tests' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookUrl` | `string` | Yes | The URL ZeroBounce posts each finished test to (unsigned JSON, one URL per API key). It can be replaced but not cleared through the API. |
+
+The API can replace the URL but not clear it.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `saved` | `boolean` | Yes | — |
+| `webhookUrl` | `string \| null` | No | — |
+
+
+
+---
+
 ## List Evaluator
 
 ### evaluate
@@ -1081,6 +1139,233 @@ await corsair.zerobounce.api.listEvaluator.sendForValidation({ file_id: '5a08fc8
 | `message` | `any` | No | — |
 | `file_name` | `string \| null` | No | — |
 | `file_id` | `string` | Yes | Pass this to the status, download and delete operations. |
+
+
+
+---
+
+## S3Files
+
+### export
+
+`s3Files.export`
+
+Write the results of a finished validation or scoring file to the saved S3 bucket, or to export_bucket. Free.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.s3Files.export({ file_id: 'aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff', export_bucket: 'my-results' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+| `export_bucket` | `string` | No | Bucket to write the results to. Defaults to the saved one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| number \| boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+
+
+
+---
+
+### findEmails
+
+`s3Files.findEmails`
+
+Start a bulk Email Finder job on a CSV file in the saved S3 bucket. Each address found spends 20 credits or one query; ZeroBounce calls return_url when it finishes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.s3Files.findEmails({ file_name: 'lists/people.csv', has_header_row: true, return_url: 'https://example.com/zerobounce/done' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_name` | `string` | Yes | Full path of the file in the bucket, as s3Files.list gives it. |
+| `has_header_row` | `boolean` | Yes | Whether the first row is a header. |
+| `remove_duplicates` | `boolean` | No | Drop repeated rows before processing. ZeroBounce defaults to true. |
+| `return_url` | `string` | Yes | URL ZeroBounce calls (unsigned) when the job finishes. Required by ZeroBounce. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| number \| boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`s3Files.list`
+
+List the files in the Amazon S3 bucket saved in ZeroBounce (or another bucket), optionally filtered by name: full path, size and last change. Needs S3 credentials saved in the ZeroBounce dashboard first. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.s3Files.list({ bucket: 'my-lists', search: 'march' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `string` | No | Bucket to list. Defaults to the one saved in ZeroBounce. |
+| `search` | `string` | No | Only names containing this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| number \| boolean \| null` | No | — |
+| `files` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```ts
+{
+  Name: string,
+  Size?: number | string | null,
+  LastModified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### score
+
+`s3Files.score`
+
+Start bulk AI scoring of a CSV file in the saved S3 bucket. One credit per address; ZeroBounce calls return_url when it finishes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.s3Files.score({ file_name: 'lists/march.csv', has_header_row: true, return_url: 'https://example.com/zerobounce/done' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_name` | `string` | Yes | Full path of the file in the bucket, as s3Files.list gives it. |
+| `has_header_row` | `boolean` | Yes | Whether the first row is a header. |
+| `remove_duplicates` | `boolean` | No | Drop repeated rows before processing. ZeroBounce defaults to true. |
+| `return_url` | `string` | Yes | URL ZeroBounce calls (unsigned) when the job finishes. Required by ZeroBounce. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| number \| boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+
+
+
+---
+
+### searchDomains
+
+`s3Files.searchDomains`
+
+Start a bulk Domain Search job on a CSV file of domains in the saved S3 bucket. Each format found spends 20 credits or one query; ZeroBounce calls return_url when it finishes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.s3Files.searchDomains({ file_name: 'lists/domains.csv', has_header_row: true, return_url: 'https://example.com/zerobounce/done' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_name` | `string` | Yes | Full path of the file in the bucket, as s3Files.list gives it. |
+| `has_header_row` | `boolean` | Yes | Whether the first row is a header. |
+| `remove_duplicates` | `boolean` | No | Drop repeated rows before processing. ZeroBounce defaults to true. |
+| `return_url` | `string` | Yes | URL ZeroBounce calls (unsigned) when the job finishes. Required by ZeroBounce. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| number \| boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+
+
+
+---
+
+### validate
+
+`s3Files.validate`
+
+Start bulk validation of a CSV file in the saved S3 bucket. One credit per address (none for unknowns); ZeroBounce calls return_url when it finishes. Needs S3 credentials saved in the ZeroBounce dashboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.s3Files.validate({
+	file_name: 'lists/march.csv',
+	has_header_row: true,
+	remove_duplicates: true,
+	return_url: 'https://example.com/zerobounce/done',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_name` | `string` | Yes | Full path of the file in the bucket, as s3Files.list gives it. |
+| `has_header_row` | `boolean` | Yes | Whether the first row is a header. |
+| `remove_duplicates` | `boolean` | No | Drop repeated rows before processing. ZeroBounce defaults to true. |
+| `return_url` | `string` | Yes | URL ZeroBounce calls (unsigned) when the job finishes. Required by ZeroBounce. |
+
+Needs S3 credentials saved in the ZeroBounce dashboard. `return_url` is required; ZeroBounce calls it unsigned when the job ends.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| number \| boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
 
 
 
@@ -1283,6 +1568,181 @@ string | {
 | `message` | `any` | No | — |
 | `file_name` | `string \| null` | No | — |
 | `file_id` | `string` | Yes | Pass this to the status, download and delete operations. |
+
+
+
+---
+
+## Sftp Files
+
+### export
+
+`sftpFiles.export`
+
+Write the results of a finished validation or scoring file to the saved SFTP server, or to export_path. Free.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.sftpFiles.export({ file_id: 'aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff', export_path: '/results' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+| `export_path` | `string` | No | Folder to write the results to, replacing the saved one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| number \| boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+
+
+
+---
+
+### findEmails
+
+`sftpFiles.findEmails`
+
+Start a bulk Email Finder job on a CSV file on the saved SFTP server. Each address found spends 20 credits or one query.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.sftpFiles.findEmails({ file_name: 'people.csv', has_header_row: true, return_url: 'https://example.com/zerobounce/done' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_name` | `string` | Yes | File name only; the folder comes from the SFTP settings saved in ZeroBounce. |
+| `has_header_row` | `boolean` | Yes | Whether the first row is a header. |
+| `remove_duplicates` | `boolean` | No | Drop repeated rows before processing. ZeroBounce defaults to true. |
+| `return_url` | `string` | Yes | URL ZeroBounce calls (unsigned) when the job finishes. Required by ZeroBounce. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| number \| boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+
+
+
+---
+
+### score
+
+`sftpFiles.score`
+
+Start bulk AI scoring of a CSV file on the saved SFTP server. One credit per address; ZeroBounce calls return_url when it finishes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.sftpFiles.score({ file_name: 'march.csv', has_header_row: true, return_url: 'https://example.com/zerobounce/done' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_name` | `string` | Yes | File name only; the folder comes from the SFTP settings saved in ZeroBounce. |
+| `has_header_row` | `boolean` | Yes | Whether the first row is a header. |
+| `remove_duplicates` | `boolean` | No | Drop repeated rows before processing. ZeroBounce defaults to true. |
+| `return_url` | `string` | Yes | URL ZeroBounce calls (unsigned) when the job finishes. Required by ZeroBounce. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| number \| boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+
+
+
+---
+
+### searchDomains
+
+`sftpFiles.searchDomains`
+
+Start a bulk Domain Search job on a CSV file of domains on the saved SFTP server. Each format found spends 20 credits or one query.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.sftpFiles.searchDomains({ file_name: 'domains.csv', has_header_row: true, return_url: 'https://example.com/zerobounce/done' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_name` | `string` | Yes | File name only; the folder comes from the SFTP settings saved in ZeroBounce. |
+| `has_header_row` | `boolean` | Yes | Whether the first row is a header. |
+| `remove_duplicates` | `boolean` | No | Drop repeated rows before processing. ZeroBounce defaults to true. |
+| `return_url` | `string` | Yes | URL ZeroBounce calls (unsigned) when the job finishes. Required by ZeroBounce. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| number \| boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+
+
+
+---
+
+### validate
+
+`sftpFiles.validate`
+
+Start bulk validation of a CSV file on the SFTP server saved in ZeroBounce (file name only; the folder comes from the settings). One credit per address; ZeroBounce calls return_url when it finishes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.sftpFiles.validate({ file_name: 'march.csv', has_header_row: true, return_url: 'https://example.com/zerobounce/done' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_name` | `string` | Yes | File name only; the folder comes from the SFTP settings saved in ZeroBounce. |
+| `has_header_row` | `boolean` | Yes | Whether the first row is a header. |
+| `remove_duplicates` | `boolean` | No | Drop repeated rows before processing. ZeroBounce defaults to true. |
+| `return_url` | `string` | Yes | URL ZeroBounce calls (unsigned) when the job finishes. Required by ZeroBounce. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| number \| boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
 
 
 
@@ -1621,6 +2081,1174 @@ string | {
 | `message` | `any` | No | — |
 | `file_name` | `string \| null` | No | — |
 | `file_id` | `string` | Yes | Pass this to the status, download and delete operations. |
+
+
+
+---
+
+## Warmup Accounts
+
+### add
+
+`warmupAccounts.add`
+
+Register an address for warmup. self_managed needs an engagement rule (0-4); zb_managed has ZeroBounce write and pace the mail from email_content and managed_sending. Warmup mail then goes out from the address. 409 if it is already registered (unless ignore_conflict).
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupAccounts.add({ from_address: 'sales@example.com', onboarding_model: 'self_managed', engagement_rule_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_address` | `string` | Yes | The address to warm up. |
+| `onboarding_model` | `self_managed \| zb_managed` | Yes | `self_managed`: you send and pick an engagement rule. `zb_managed`: ZeroBounce writes and paces the mail. |
+| `engagement_rule_id` | `number` | No | Required for `self_managed`. 0 Default, 1 Slow Pace, 2 Repair, 3 Boost, 4 Protect. |
+| `ignore_conflict` | `boolean` | No | Without true, an address already registered gives 409. |
+| `email_content` | `object` | No | `zb_managed` only. |
+| `managed_sending` | `object` | No | `zb_managed` only. |
+
+`self_managed` needs `engagement_rule_id`; `email_content` and `managed_sending` are for `zb_managed` only.
+
+<AccordionGroup>
+<Accordion title="email_content full type">
+
+```ts
+{
+  company_name?: string,
+  company_website?: string,
+  company_description?: string,
+  types_of_emails?: (transactional | newsletter | marketing)[],
+  example_email?: string
+}
+```
+</Accordion>
+
+<Accordion title="managed_sending full type">
+
+```ts
+{
+  weekdays_only?: boolean,
+  timezone?: string,
+  timezone_offset?: number,
+  warmup_start_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### changeFromAddress
+
+`warmupAccounts.changeFromAddress`
+
+Move a Warmup account to a new from address, keeping its history.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupAccounts.changeFromAddress({ old_from_address: 'sales@example.com', new_from_address: 'hello@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `old_from_address` | `string` | Yes | The address registered now. |
+| `new_from_address` | `string` | Yes | The address to use from now on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+### checkDmarc
+
+`warmupAccounts.checkDmarc`
+
+Check SPF, DKIM (with an optional selector) and DMARC for the domain of a from address.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupAccounts.checkDmarc({ from_address: 'sales@example.com', dkim_selector: 'google' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_address` | `string` | Yes | An address on the domain to check. |
+| `dkim_selector` | `string` | No | DKIM selector to look up, such as `google`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SPF_status` | `boolean \| null` | No | — |
+| `DKIM_status` | `boolean \| null` | No | — |
+| `DMARC_status` | `boolean \| null` | No | — |
+| `dkim_selector` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`warmupAccounts.delete`
+
+Remove an address from Warmup. Its warmup history goes with it; this cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.warmupAccounts.delete({ from_address: 'sales@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_address` | `string` | Yes | The sending address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`warmupAccounts.get`
+
+Get one Warmup sending account by its from address. Needs the Warmup API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupAccounts.get({ from_address: 'sales@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_address` | `string` | Yes | The sending address. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### list
+
+`warmupAccounts.list`
+
+List the team’s Warmup sending accounts with their status and engagement rule. Needs the Warmup API key (ZeroBounce ONE).
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupAccounts.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| Record<string, any>[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  accounts: Record<string, any>[],
+  statistics?: any
+} | Record<string, any>[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listFromAddresses
+
+`warmupAccounts.listFromAddresses`
+
+List the team’s Warmup from addresses, optionally filtered, with offset and limit (default 100).
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupAccounts.listFromAddresses({ search_from: 'example.com', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_from` | `string` | No | Only addresses containing this. |
+| `offset` | `number` | No | Defaults to 0. |
+| `limit` | `number` | No | Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `results` | `(string \| Record<string, any>)[]` | Yes | — |
+
+
+
+---
+
+### testSmtp
+
+`warmupAccounts.testSmtp`
+
+Send one test email through an SMTP server (host, port, user name, password) to check the settings before warmup. The password goes to ZeroBounce only and is never logged.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupAccounts.testSmtp({
+	from_address: 'sales@example.com',
+	username: 'sales@example.com',
+	password: 'app-password',
+	server: 'smtp.example.com',
+	port: 587,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_address` | `string` | Yes | The sending address. |
+| `username` | `string` | Yes | SMTP user name. |
+| `password` | `string` | Yes | SMTP password. Sent to ZeroBounce only, never logged. |
+| `server` | `string` | Yes | SMTP host, such as smtp.example.com. |
+| `port` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### update
+
+`warmupAccounts.update`
+
+Change a Warmup account’s engagement rule or status (4 pauses it, 5 disables it), and whether it turns itself back on.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupAccounts.update({
+	from_address: 'sales@example.com',
+	engagement_rule_id: 0,
+	status_id: 4,
+	auto_enable: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_address` | `string` | Yes | The sending address to change. |
+| `engagement_rule_id` | `number` | Yes | 0 Default, 1 Slow Pace, 2 Repair, 3 Boost, 4 Protect. |
+| `status_id` | `number` | Yes | Account status, 0 to 8: 4 pauses it, 5 disables it. |
+| `auto_enable` | `boolean` | Yes | Turn warmup back on by itself; true only for a paused or disabled account. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## Warmup Engagement
+
+### createCustom
+
+`warmupEngagement.createCustom`
+
+Create a custom engagement rule for a from address: reply, important and click percentages. Starts a 7-day cooldown; 409 if one exists.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupEngagement.createCustom({
+	c_from: 'sales@example.com',
+	reply_pct: 20,
+	important_pct: 20,
+	click_pct: 30,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `c_from` | `string` | Yes | The sending address. |
+| `reply_pct` | `number` | Yes | Share of warmup mail answered, 5 to 45. |
+| `important_pct` | `number` | Yes | Share marked important, 5 to 40. |
+| `click_pct` | `number` | Yes | Share with a link clicked, 0 to 70 and at most important_pct × 1.75. |
+
+`click_pct` can be at most `important_pct` × 1.75. Starts a 7-day cooldown.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can_update` | `boolean \| null` | No | — |
+| `remaining_seconds` | `number \| null` | No | Seconds left in the 7-day cooldown before the next change. |
+
+
+
+---
+
+### deleteCustom
+
+`warmupEngagement.deleteCustom`
+
+Delete a from address’s custom engagement rule and fall back to a standard one (1-4).
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupEngagement.deleteCustom({ c_from: 'sales@example.com', engagement_rule_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `c_from` | `string` | Yes | The sending address. |
+| `engagement_rule_id` | `number` | Yes | Rule to fall back to: 1 Slow Pace, 2 Repair, 3 Boost, 4 Protect. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+### getCustom
+
+`warmupEngagement.getCustom`
+
+Get a from address’s custom engagement rule and whether it can be changed yet (seconds left in the 7-day cooldown).
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupEngagement.getCustom({ c_from: 'sales@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `c_from` | `string` | Yes | The sending address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can_update` | `boolean \| null` | No | — |
+| `remaining_seconds` | `number \| null` | No | Seconds left in the 7-day cooldown before the next change. |
+
+
+
+---
+
+### listRules
+
+`warmupEngagement.listRules`
+
+List the Warmup engagement rules: -1 Custom, 0 Default, 1 Slow Pace, 2 Repair, 3 Boost, 4 Protect, each with a description.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupEngagement.listRules({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id: number,
+  name?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### setRule
+
+`warmupEngagement.setRule`
+
+Set the engagement rule (0-4) of a Warmup from address.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupEngagement.setRule({ c_from: 'sales@example.com', rule_id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `c_from` | `string` | Yes | The sending address. |
+| `rule_id` | `number` | Yes | 0 Default, 1 Slow Pace, 2 Repair, 3 Boost, 4 Protect. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+### updateCustom
+
+`warmupEngagement.updateCustom`
+
+Change a from address’s custom engagement rule. Answers 429 during the 7-day cooldown.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupEngagement.updateCustom({
+	c_from: 'sales@example.com',
+	reply_pct: 25,
+	important_pct: 20,
+	click_pct: 30,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `c_from` | `string` | Yes | The sending address. |
+| `reply_pct` | `number` | Yes | Share of warmup mail answered, 5 to 45. |
+| `important_pct` | `number` | Yes | Share marked important, 5 to 40. |
+| `click_pct` | `number` | Yes | Share with a link clicked, 0 to 70 and at most important_pct × 1.75. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can_update` | `boolean \| null` | No | — |
+| `remaining_seconds` | `number \| null` | No | Seconds left in the 7-day cooldown before the next change. |
+
+
+
+---
+
+## Warmup Seeds
+
+### count
+
+`warmupSeeds.count`
+
+Count the Warmup seed addresses ZeroBounce currently sends warmup mail to.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupSeeds.count({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+
+
+
+---
+
+### download
+
+`warmupSeeds.download`
+
+Download the Warmup seed list as CSV (seed, provider).
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupSeeds.download({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### list
+
+`warmupSeeds.list`
+
+List the Warmup seed addresses and their providers.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupSeeds.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  seed: string,
+  provider?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Warmup Stats
+
+### detailed
+
+`warmupStats.detailed`
+
+Get detailed Warmup statistics for a from address.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupStats.detailed({ c_from: 'sales@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `c_from` | `string` | Yes | The sending address. |
+
+
+
+**Output:** `Record<string, any> \| any[]`
+
+
+---
+
+### download
+
+`warmupStats.download`
+
+Download a from address’s Warmup statistics as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupStats.download({ c_from: 'sales@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `c_from` | `string` | Yes | The sending address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### emailsPerDay
+
+`warmupStats.emailsPerDay`
+
+Get the team’s daily Warmup allowance: total and remaining emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupStats.emailsPerDay({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `remaining_emails` | `number \| null` | No | — |
+| `total_emails` | `number \| null` | No | — |
+
+
+
+---
+
+### fromAddress
+
+`warmupStats.fromAddress`
+
+Get the summary statistics of one Warmup from address.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupStats.fromAddress({ from_address: 'sales@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_address` | `string` | Yes | The sending address. |
+
+
+
+**Output:** `Record<string, any> \| any[]`
+
+
+---
+
+### get
+
+`warmupStats.get`
+
+Get Warmup statistics for a from address.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupStats.get({ from_address: 'sales@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_address` | `string` | Yes | The sending address. |
+
+
+
+**Output:** `Record<string, any> \| any[]`
+
+
+---
+
+### perDay
+
+`warmupStats.perDay`
+
+Get a from address’s Warmup statistics per day between two dates (YYYY-MM-DD).
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupStats.perDay({ from_address: 'sales@example.com', start_date: '2026-11-01', end_date: '2026-11-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from_address` | `string` | Yes | The sending address. |
+| `start_date` | `string` | Yes | First day, as YYYY-MM-DD. |
+| `end_date` | `string` | Yes | Last day, as YYYY-MM-DD. |
+
+
+
+**Output:** `Record<string, any> \| any[]`
+
+
+---
+
+### progressToday
+
+`warmupStats.progressToday`
+
+Get today’s Warmup progress: emails processed and today’s maximum.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupStats.progressToday({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processed_today` | `number \| null` | No | — |
+| `max_emails_today` | `number \| null` | No | — |
+
+
+
+---
+
+### sentToday
+
+`warmupStats.sentToday`
+
+Get the number of Warmup emails sent today.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupStats.sentToday({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sent_today` | `number \| null` | No | — |
+
+
+
+---
+
+## Warmup Webhooks
+
+### create
+
+`warmupWebhooks.create`
+
+Register a Warmup webhook endpoint (HTTPS, port 443, a hostname). Answers the signing secret once: save it as webhook_signature so deliveries verify. ZeroBounce sends webhook.test about a minute later; a 2xx activates it.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupWebhooks.create({
+	url: 'https://example.com/zerobounce/warmup',
+	event_types: ['seeds.updated'],
+	interval_minutes: 60,
+	description: 'Seed list changes',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | HTTPS URL on port 443 with a hostname (not an IP or localhost). |
+| `event_types` | `string[]` | Yes | Events to send, such as `seeds.updated`. `webhook.test` is always sent. |
+| `interval_minutes` | `number` | No | Required for paced events such as `seeds.updated`. |
+| `description` | `string` | No | — |
+
+The `secret` comes back once. Save it as `webhook_signature` so deliveries verify.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `status` | `string \| null` | No | pending_verification, active, paused or disabled. |
+| `event_types` | `string[] \| null` | No | — |
+| `interval_minutes` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `secret` | `string \| null` | No | The signing secret (`whsec_…`). Shown once; save it as webhook_signature. |
+
+
+
+---
+
+### delete
+
+`warmupWebhooks.delete`
+
+Delete a Warmup webhook endpoint. Deliveries stop and its secret is gone; this cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.warmupWebhooks.delete({ id: 'wh_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The webhook endpoint `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+### endPreviousSecret
+
+`warmupWebhooks.endPreviousSecret`
+
+End a Warmup webhook endpoint’s previous signing secret now, after a rotation.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupWebhooks.endPreviousSecret({ id: 'wh_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The webhook endpoint `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`warmupWebhooks.get`
+
+Get one Warmup webhook endpoint: URL, status, events and interval.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupWebhooks.get({ id: 'wh_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The webhook endpoint `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `status` | `string \| null` | No | pending_verification, active, paused or disabled. |
+| `event_types` | `string[] \| null` | No | — |
+| `interval_minutes` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`warmupWebhooks.list`
+
+List the team’s Warmup webhook endpoints (at most 5) with their status and events.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupWebhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  id: string | number,
+  url?: string | null,
+  status?: string | null,
+  event_types?: string[] | null,
+  interval_minutes?: number | null,
+  description?: string | null
+}[] | {
+  results: {
+    id: string | number,
+    url?: string | null,
+    status?: string | null,
+    event_types?: string[] | null,
+    interval_minutes?: number | null,
+    description?: string | null
+  }[]
+} | {
+  webhooks: {
+    id: string | number,
+    url?: string | null,
+    status?: string | null,
+    event_types?: string[] | null,
+    interval_minutes?: number | null,
+    description?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listDeliveries
+
+`warmupWebhooks.listDeliveries`
+
+List recent deliveries to a Warmup webhook endpoint with their results.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupWebhooks.listDeliveries({ id: 'wh_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The webhook endpoint `id`. |
+
+
+
+**Output:** `Record<string, any> \| any[] \| null`
+
+
+---
+
+### listEventTypes
+
+`warmupWebhooks.listEventTypes`
+
+List the Warmup webhook event types (seeds.updated, and webhook.test, which is always sent).
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupWebhooks.listEventTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `(string \| Record<string, any>)[] \| Record<string, any>`
+
+
+---
+
+### rotateSecret
+
+`warmupWebhooks.rotateSecret`
+
+Rotate a Warmup webhook endpoint’s signing secret. The old one keeps working for 24 hours unless expire_previous_in_hours says otherwise (0 ends it now).
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupWebhooks.rotateSecret({ id: 'wh_123', expire_previous_in_hours: 24 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The webhook endpoint `id`. |
+| `expire_previous_in_hours` | `number` | No | Hours the old secret keeps working. ZeroBounce defaults to 24; 0 ends it now. |
+
+
+
+**Output:** `Record<string, any> \| any[] \| null`
+
+
+---
+
+### sendTest
+
+`warmupWebhooks.sendTest`
+
+Send a webhook.test delivery to a Warmup webhook endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupWebhooks.sendTest({ id: 'wh_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The webhook endpoint `id`. |
+
+
+
+**Output:** `Record<string, any> \| any[] \| null`
+
+
+---
+
+### update
+
+`warmupWebhooks.update`
+
+Change a Warmup webhook endpoint’s URL, events, interval or description, or pause and resume it.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupWebhooks.update({ id: 'wh_123', status: 'paused' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The webhook endpoint `id`. |
+| `url` | `string` | No | — |
+| `event_types` | `string[]` | No | Events to send, such as `seeds.updated`. `webhook.test` is always sent. |
+| `interval_minutes` | `number` | No | Minutes between deliveries of a paced event such as `seeds.updated`. |
+| `description` | `string` | No | — |
+| `status` | `active \| paused` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `status` | `string \| null` | No | pending_verification, active, paused or disabled. |
+| `event_types` | `string[] \| null` | No | — |
+| `interval_minutes` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
 
 
 
