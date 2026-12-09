@@ -146,3 +146,68 @@ it('drops the URL-encoded form of a sent value the error quotes', () => {
 	const text = `${clean.message} ${JSON.stringify(clean.body)}`;
 	expect(text).not.toContain('payroll');
 });
+
+it('drops two email addresses written side by side', () => {
+	const clean = withoutRequestData(
+		conflict({
+			message:
+				'Owners alice@acme-corp.test+bob@acme-corp.test and a@b@carol.acme-corp.test',
+		}),
+		undefined,
+		'https://api.example.test',
+	);
+	const text = `${clean.message} ${JSON.stringify(clean.body)}`;
+	expect(text).not.toContain('acme-corp.test');
+	expect(text).toContain('Owners');
+});
+
+it('reads a long run of address characters once', () => {
+	const started = Date.now();
+	const clean = withoutRequestData(
+		conflict({ message: `${'a@'.repeat(50_000)} ${'x.'.repeat(50_000)}@y` }),
+		undefined,
+		'https://api.example.test',
+	);
+	expect(Date.now() - started).toBeLessThan(2000);
+	expect(clean.status).toBe(409);
+});
+
+it('drops phone numbers split by several spaces, a tab or a no-break space', () => {
+	const clean = withoutRequestData(
+		conflict({
+			message:
+				'Call 020  7946 0958, 020\u00a07946\u00a00958, 020\t7946\t0958, (415)  555-0100 or +44\u00a020\u00a07946\u00a00959',
+		}),
+		undefined,
+		'https://api.example.test',
+	);
+	const text = `${clean.message} ${JSON.stringify(clean.body)}`;
+	expect(text).not.toMatch(/7946|555/);
+	expect(text).toContain('Call');
+});
+
+it('keeps the ApiError when a sent value holds a lone surrogate', () => {
+	const error = new ApiError(
+		{
+			method: 'POST',
+			url: '/v1/profile',
+			body: { name: 'a\uD800b', email: 'dana@acme-corp.test' },
+		},
+		{
+			url: 'https://api.example.test/v1/profile',
+			ok: false,
+			status: 429,
+			statusText: 'Too Many Requests',
+			body: { message: 'Slow down, dana@acme-corp.test' },
+		},
+		'Too Many Requests',
+	);
+	const clean = withoutRequestData(
+		error,
+		undefined,
+		'https://api.example.test',
+	);
+	expect(clean).toBeInstanceOf(ApiError);
+	expect(clean.status).toBe(429);
+	expect(JSON.stringify(clean.body)).not.toContain('acme-corp.test');
+});
