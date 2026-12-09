@@ -115,7 +115,7 @@ export const GithubIssue = z.object({
 
 // The branch a pull request comes from (head) and goes into (base): its name is how a branch is found back to its PR.
 const GithubPullRequestRef = z.object({
-	ref: z.string(),
+	ref: z.string().optional(),
 	sha: z.string().optional(),
 });
 
