@@ -851,7 +851,7 @@ export type CorsairIntegration<Plugins extends readonly CorsairPlugin[]> = {
 	 * How entity `search` answers `data` filters while encryptDataAtRest is on.
 	 * Each candidate row is opened and checked in memory. `prefilter` names the
 	 * candidates from an index kept beside the ciphertext; without one, search
-	 * reads the newest rows in batches, up to `maxScanRows` when set.
+	 * reads the newest rows in batches, up to `maxScanRows` (5000 by default).
 	 */
 	encryptedSearch?: EncryptedSearchOptions;
 	/**

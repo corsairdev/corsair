@@ -323,4 +323,15 @@ describe('search on sealed rows', () => {
 			await corsair.github.db.pullRequests.search({ data: { number: 1 } }),
 		).toEqual([]);
 	});
+
+	it('opens every row with maxScanRows: Infinity', async () => {
+		const corsair = await seeded(testDb.db, {
+			encrypt: true,
+			encryptedSearch: { maxScanRows: Number.POSITIVE_INFINITY },
+		});
+		const found = await corsair.github.db.pullRequests.search({
+			data: { number: 3153 },
+		});
+		expect(ids(found)).toEqual(['1']);
+	});
 });

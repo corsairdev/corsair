@@ -359,7 +359,8 @@ export type EncryptedSearchOptions = {
 	prefilter?: EncryptedSearchPrefilter;
 	/**
 	 * Most rows a search without a prefilter opens, newest first. Past it the
-	 * search throws rather than answer from part of the table. Unset: no cap.
+	 * search throws rather than answer from part of the table. Defaults to
+	 * DEFAULT_MAX_SCAN_ROWS; `Infinity` opens every row.
 	 */
 	maxScanRows?: number;
 };
@@ -373,6 +374,12 @@ export type EntityDataAtRest = {
 
 // Rows per read when search opens sealed rows; also under SQLite's 999-variable cap for an id list.
 const SEALED_BATCH = 500;
+
+/**
+ * A scan's default cap. Opening a row costs a read and a decrypt, so this keeps
+ * an unindexed search to a few seconds instead of a whole table.
+ */
+export const DEFAULT_MAX_SCAN_ROWS = 5000;
 
 export function createKyselyEntityClient<DataSchema extends ZodTypeAny>(
 	db: Kysely<CorsairKyselyDatabase>,
@@ -535,17 +542,16 @@ export function createKyselyEntityClient<DataSchema extends ZodTypeAny>(
 			return done();
 		}
 
-		const cap = atRest?.search?.maxScanRows;
+		const cap = atRest?.search?.maxScanRows ?? DEFAULT_MAX_SCAN_ROWS;
 		for (let read = 0; ; ) {
-			if (cap !== undefined && read >= cap) {
+			if (read >= cap) {
 				const more = await ordered.limit(1).offset(read).execute();
 				if (more.length === 0) break;
 				throw new Error(
 					`Entity search on sealed ${entityTypeName} opened ${read} rows (maxScanRows) without finishing. Narrow it with entity_id, a smaller limit, or a search prefilter.`,
 				);
 			}
-			const size =
-				cap === undefined ? SEALED_BATCH : Math.min(SEALED_BATCH, cap - read);
+			const size = Math.min(SEALED_BATCH, cap - read);
 			const rows = await ordered.limit(size).offset(read).execute();
 			read += rows.length;
 			if ((await take(rows)) || rows.length < size) break;
