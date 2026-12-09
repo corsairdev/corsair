@@ -316,9 +316,31 @@ export async function sendThroughHub<T>(
 			typeof reason === 'string' && reason.trim()
 				? redactPhoneNumbers(reason.trim()).slice(0, 300)
 				: '';
+		// The error keeps its request and body (logs, provider_error answers),
+		// so both carry only Twilio's error fields with numbers redacted.
+		const fields =
+			typeof body === 'object' && body !== null
+				? (body as { code?: unknown; more_info?: unknown })
+				: {};
+		const safeBody = {
+			status,
+			...(typeof fields.code === 'number' ? { code: fields.code } : {}),
+			...(safeReason ? { message: safeReason } : {}),
+			...(typeof fields.more_info === 'string'
+				? { more_info: fields.more_info }
+				: {}),
+		};
+		const safeQuery = query
+			? Object.fromEntries(
+					Object.entries(query).map(([name, value]) => [
+						name,
+						typeof value === 'string' ? redactPhoneNumbers(value) : value,
+					]),
+				)
+			: undefined;
 		throw new ApiError(
-			{ method, url, query },
-			{ url, ok: false, status, statusText: '', body },
+			{ method, url, query: safeQuery },
+			{ url, ok: false, status, statusText: '', body: safeBody },
 			safeReason
 				? `Twilio returned HTTP ${status}: ${safeReason}`
 				: `Twilio returned HTTP ${status}`,

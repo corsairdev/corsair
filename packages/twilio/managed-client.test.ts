@@ -140,6 +140,12 @@ describe('twilioCall through Hub', () => {
 		expect((error as Error).message).toBe(
 			"Twilio returned HTTP 400: The 'To' number [number] is not valid.",
 		);
+		expect((error as ApiError).body).toEqual({
+			status: 400,
+			code: 21211,
+			message: "The 'To' number [number] is not valid.",
+		});
+		expect(JSON.stringify(error)).not.toContain('555');
 	});
 
 	it('turns a reconnect answer from Hub into ReconnectRequiredError', async () => {
@@ -166,6 +172,23 @@ describe('twilioCall through Hub', () => {
 		await expect(twilioCall(ctx(managedKey), 'Keys.json')).rejects.toThrow(
 			/Corsair Hub refused the Twilio call \(HTTP 403\)/,
 		);
+	});
+});
+
+describe('errors keep numbers out of the request too', () => {
+	it('redacts phone numbers in the retained query', async () => {
+		fetchMock.mockResolvedValue(
+			hubAnswer(200, { status: 400, body: { code: 20001, message: 'bad' } }),
+		);
+		const error = await twilioCall(ctx(managedKey), 'Messages.json', {
+			method: 'GET',
+			query: { To: '+15550001111', PageSize: 5 },
+			// unknown: a rejection can be anything; the assertion narrows it.
+		}).catch((e: unknown) => e);
+		expect((error as ApiError).request.query).toEqual({
+			To: '[number]',
+			PageSize: 5,
+		});
 	});
 });
 
