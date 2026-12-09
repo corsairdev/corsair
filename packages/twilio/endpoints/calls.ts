@@ -1,22 +1,17 @@
 import { logEventFromContext } from 'corsair/core';
-import { getTwilioAuthToken, makeTwilioRequest } from '../client';
+import { twilioCall } from '../call';
 import type { TwilioEndpoints } from '../index';
 import type { TwilioEndpointOutputs } from './types';
 
 export const create: TwilioEndpoints['callsCreate'] = async (ctx, input) => {
-	const accountSid =
-		ctx.options.accountSid ??
-		(await ctx.keys.get_accountSid()) ??
-		ctx.key.split(':')[0] ??
-		'';
-	const authToken = getTwilioAuthToken(ctx.key);
-
-	const response = await makeTwilioRequest<
-		TwilioEndpointOutputs['callsCreate']
-	>(`Accounts/${accountSid}/Calls.json`, accountSid, authToken, {
-		method: 'POST',
-		body: input,
-	});
+	const response = await twilioCall<TwilioEndpointOutputs['callsCreate']>(
+		ctx,
+		`Calls.json`,
+		{
+			method: 'POST',
+			body: input,
+		},
+	);
 
 	if (response.sid && ctx.db.calls) {
 		try {
@@ -48,17 +43,9 @@ export const create: TwilioEndpoints['callsCreate'] = async (ctx, input) => {
 };
 
 export const get: TwilioEndpoints['callsGet'] = async (ctx, input) => {
-	const accountSid =
-		ctx.options.accountSid ??
-		(await ctx.keys.get_accountSid()) ??
-		ctx.key.split(':')[0] ??
-		'';
-	const authToken = getTwilioAuthToken(ctx.key);
-
-	const response = await makeTwilioRequest<TwilioEndpointOutputs['callsGet']>(
-		`Accounts/${accountSid}/Calls/${input.callSid}.json`,
-		accountSid,
-		authToken,
+	const response = await twilioCall<TwilioEndpointOutputs['callsGet']>(
+		ctx,
+		`Calls/${input.callSid}.json`,
 		{ method: 'GET' },
 	);
 
@@ -67,17 +54,9 @@ export const get: TwilioEndpoints['callsGet'] = async (ctx, input) => {
 };
 
 export const list: TwilioEndpoints['callsList'] = async (ctx, input) => {
-	const accountSid =
-		ctx.options.accountSid ??
-		(await ctx.keys.get_accountSid()) ??
-		ctx.key.split(':')[0] ??
-		'';
-	const authToken = getTwilioAuthToken(ctx.key);
-
-	const response = await makeTwilioRequest<TwilioEndpointOutputs['callsList']>(
-		`Accounts/${accountSid}/Calls.json`,
-		accountSid,
-		authToken,
+	const response = await twilioCall<TwilioEndpointOutputs['callsList']>(
+		ctx,
+		`Calls.json`,
 		{
 			method: 'GET',
 			query: {
