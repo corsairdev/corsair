@@ -619,24 +619,30 @@ export default function PrivacyPolicyPage() {
 							Google Privacy Policy
 						</a>{' '}
 						covers how Google itself handles YouTube data. The rest of this
-						Section 5 applies to YouTube data too.
+						Section 5 applies to YouTube data too. This part describes YouTube
+						in Corsair Cloud, where Corsair runs the YouTube calls. One-click
+						YouTube sign-in through Corsair&apos;s Google app is available only
+						there. A Customer that runs the Corsair SDK on its own servers
+						connects YouTube with its own Google OAuth client, and its own
+						settings decide approvals and storage.
 					</p>
 					<p>
 						<strong className="font-medium text-[#1c1c1c]">
 							Approval before every change.
 						</strong>{' '}
-						Corsair never changes anything on YouTube unless the End User has
+						In Corsair Cloud, nothing changes on YouTube unless the End User has
 						approved that specific action in Corsair first. This covers
 						uploading or editing videos, thumbnails, and captions; posting,
 						replying to, editing, or moderating comments; rating or reporting
 						videos; creating or changing playlists, channel sections, channel
 						settings, or subscriptions; and deleting anything. Corsair&apos;s
 						approval page on hub.corsair.dev shows the End User the action and
-						its details, and approving it runs that action once. Reads, such as
-						searching YouTube or listing a channel&apos;s videos, run without
-						approval, and only when the End User&apos;s agent, the Customer
-						Application, or a workflow the Customer set up asks for them.
-						Corsair does not sync YouTube data in the background.
+						its details. After the End User approves, the action runs once, the
+						next time the agent tries it. Reads, such as searching YouTube or
+						listing a channel&apos;s videos, run without approval, and only when
+						the End User&apos;s agent, the Customer Application, or a workflow
+						the Customer set up asks for them. Corsair does not sync YouTube
+						data in the background.
 					</p>
 					<p>
 						<strong className="font-medium text-[#1c1c1c]">
@@ -663,10 +669,10 @@ export default function PrivacyPolicyPage() {
 						author&apos;s display name and channel ID. Corsair does not keep
 						uploaded video files, caption text, or live chat messages. An
 						approval request keeps the details of the action it is waiting on,
-						such as the text of a reply to be posted. Corsair deletes a stored
-						YouTube record within 30 days of last fetching it, and an approval
-						request within 30 days of its creation, even while the connection
-						stays.
+						such as the text of a reply to be posted. Corsair Cloud deletes a
+						stored YouTube record within 30 days of last fetching it, and an
+						approval request within 30 days of its creation, even while the
+						connection stays.
 					</p>
 					<p>
 						<strong className="font-medium text-[#1c1c1c]">
