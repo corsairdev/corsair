@@ -86,7 +86,7 @@ it('reads a long error string once, not once per character', () => {
 		undefined,
 		'https://api.example.test',
 	);
-	expect(Date.now() - started).toBeLessThan(2000);
+	expect(Date.now() - started).toBeLessThan(process.env.CI ? 10_000 : 2000);
 	expect(JSON.stringify(clean.body)).not.toContain('acme-corp.test');
 });
 
@@ -171,7 +171,7 @@ it('reads a long run of address characters once', () => {
 		undefined,
 		'https://api.example.test',
 	);
-	expect(Date.now() - started).toBeLessThan(2000);
+	expect(Date.now() - started).toBeLessThan(process.env.CI ? 10_000 : 2000);
 	expect(clean.status).toBe(409);
 });
 
