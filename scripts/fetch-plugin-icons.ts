@@ -402,7 +402,8 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 	workday: 'https://github.com/Workday.png?size=256',
 	// hydradb.com's own touch icon (the orange mark on black); the domain lookup
 	// gave an unrelated black-and-white pixel ring.
-	hydradb: 'https://framerusercontent.com/images/OgsUEuFRkZSTBJlB7D7f76yV6Y.png',
+	hydradb:
+		'https://framerusercontent.com/images/OgsUEuFRkZSTBJlB7D7f76yV6Y.png',
 	// The global game's app icon. dfoneople.com only serves a 16px favicon, and
 	// dungeonfighteronline.com doesn't resolve.
 	dungeonfighteronline:
