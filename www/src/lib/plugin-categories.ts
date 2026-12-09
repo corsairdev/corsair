@@ -35,10 +35,12 @@ export function pluginCategories(): CategoriesFile {
 			join(process.cwd(), '..', 'explorer', 'data', 'categories.json'),
 		);
 		cached = {
-			categories: Array.isArray(resolved?.categories)
-				? resolved.categories
-				: Array.isArray(map?.categories)
-					? map.categories
+			// The map is the list of categories (ids, labels, order); the resolved
+			// file only mirrors it and can lag until the catalog bot reruns.
+			categories: Array.isArray(map?.categories)
+				? map.categories
+				: Array.isArray(resolved?.categories)
+					? resolved.categories
 					: [],
 			plugins: { ...(map?.plugins ?? {}), ...(resolved?.plugins ?? {}) },
 		};
