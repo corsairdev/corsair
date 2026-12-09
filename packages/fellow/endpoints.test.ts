@@ -630,4 +630,34 @@ describe('email scrubbing edge cases (CodeRabbit 12-09)', () => {
 		expect(JSON.stringify(clean.body)).toContain('[email]');
 		expect(JSON.stringify(clean.body)).not.toContain('acme.test');
 	});
+
+	it('skips escaped quotes and keeps an apostrophe inside a local part, not one around the address', () => {
+		const clean = withoutRequestData(
+			failed(
+				'Contact "sam\\"smith"@acme.test, owned by "Alice \\"Jones"@acme.test or samantha.o\'connor@acme.test; \'ops@acme.test\' and key=\'ops@acme.test\' stay quoted.',
+			),
+			KEY,
+			FELLOW_API_BASE,
+		);
+		const text = JSON.stringify(clean.body);
+		expect(clean.body).toEqual({
+			message:
+				"Contact [email], owned by [email] or [email]; '[email]' and key='[email]' stay quoted.",
+		});
+		expect(`${clean.message} ${text}`).not.toContain('acme.test');
+		for (const part of ['sam', 'Alice', 'Jones', 'samantha', 'connor']) {
+			expect(`${clean.message} ${text}`).not.toContain(part);
+		}
+	});
+
+	it('scans long text with many backslashes and quotes in one pass', () => {
+		const noise = `${'\\"'.repeat(40_000)}${'\\\\"@'.repeat(20_000)}${"a'".repeat(40_000)}`;
+		const clean = withoutRequestData(
+			failed(`${noise} "sam"@acme.test`),
+			KEY,
+			FELLOW_API_BASE,
+		);
+		expect(JSON.stringify(clean.body)).toContain('[email]');
+		expect(JSON.stringify(clean.body)).not.toContain('acme.test');
+	});
 });
