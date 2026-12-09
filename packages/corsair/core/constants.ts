@@ -83,6 +83,7 @@ export const BaseProviders = [
 	'aviationstack',
 	'avoma',
 	'aws',
+	'axiom',
 	'ayrshare',
 	'azuredevops',
 	'backendless',
@@ -1123,6 +1124,7 @@ export const ProviderDisplayNames = {
 	aviationstack: 'Aviationstack',
 	avoma: 'Avoma',
 	aws: 'AWS',
+	axiom: 'Axiom',
 	ayrshare: 'Ayrshare',
 	azuredevops: 'Azure DevOps',
 	backendless: 'Backendless',
@@ -2170,6 +2172,7 @@ export type AllProviders =
 	| 'aviationstack'
 	| 'avoma'
 	| 'aws'
+	| 'axiom'
 	| 'ayrshare'
 	| 'azuredevops'
 	| 'backendless'
