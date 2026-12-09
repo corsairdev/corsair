@@ -1,4 +1,4 @@
-import { resolveShopifyCredentials } from './auth';
+import { resolveShopDomain, resolveShopifyCredentials } from './auth';
 import { shopify, shopifyAuthConfig } from './index';
 
 type KeyBuilderFn = (
@@ -288,5 +288,93 @@ describe('keyBuilder: managed (Corsair Shopify app through Hub)', () => {
 		await expect(
 			buildManaged(managedContext({}, null), 'endpoint'),
 		).rejects.toThrow(/Hub config is required/);
+	});
+});
+
+describe('managed: refresh and store host', () => {
+	const realFetch = global.fetch;
+	afterEach(() => {
+		global.fetch = realFetch;
+	});
+
+	it('refreshes an expired token through Hub and attaches the 401 retry', async () => {
+		const stored = {
+			access_token: 'shpat_old',
+			expires_at: String(Math.floor(Date.now() / 1000) - 60),
+			refresh_token: 'shprt_managed',
+		};
+		let sentBody: Record<string, unknown> | null = null;
+		global.fetch = (async (_url: string, init: RequestInit) => {
+			sentBody = JSON.parse(String(init.body));
+			return {
+				ok: true,
+				status: 200,
+				headers: { get: () => 'application/json' },
+				text: async () =>
+					JSON.stringify({
+						access_token: 'shpat_new',
+						refresh_token: 'shprt_new',
+						expires_in: 3600,
+					}),
+			};
+			// unknown: the stub returns only what the SDK's Hub client reads.
+		}) as unknown as typeof fetch;
+		const ctx = {
+			authType: 'managed',
+			tenantId: 'tenant-1',
+			options: { authType: 'managed' },
+			hub: {
+				apiUrl: 'https://auth.corsair.dev',
+				projectApiKey: 'ck',
+				signingSecret: 's',
+			},
+			keys: {
+				get_access_token: async () => stored.access_token,
+				get_expires_at: async () => stored.expires_at,
+				get_refresh_token: async () => stored.refresh_token,
+				get_shop_domain: async () => 'acme.myshopify.com',
+				set_access_token: async (v: string) => {
+					stored.access_token = v;
+				},
+				set_expires_at: async (v: string) => {
+					stored.expires_at = v;
+				},
+				set_refresh_token: async (v: string) => {
+					stored.refresh_token = v;
+				},
+				set_scope: async () => undefined,
+			},
+		};
+		const managedPlugin = shopify({ authType: 'managed' });
+		const token = await (managedPlugin.keyBuilder as unknown as KeyBuilderFn)(
+			ctx,
+			'endpoint',
+		);
+		expect(token).toBe('shpat_new');
+		expect(sentBody).toMatchObject({
+			plugin: 'shopify',
+			tenantId: 'tenant-1',
+			refresh_token: 'shprt_managed',
+		});
+		expect(stored).toMatchObject({
+			access_token: 'shpat_new',
+			refresh_token: 'shprt_new',
+		});
+		expect(
+			typeof (ctx as unknown as { _refreshAuth?: unknown })._refreshAuth,
+		).toBe('function');
+	});
+
+	it('uses the connected store, not a shopDomain option, in managed mode', async () => {
+		const keys = { get_shop_domain: async () => 'connected.myshopify.com' };
+		await expect(
+			resolveShopDomain(
+				{ keys },
+				{ shopDomain: 'other.myshopify.com', authType: 'managed' },
+			),
+		).resolves.toBe('connected.myshopify.com');
+		await expect(
+			resolveShopDomain({ keys }, { shopDomain: 'other.myshopify.com' }),
+		).resolves.toBe('other.myshopify.com');
 	});
 });
