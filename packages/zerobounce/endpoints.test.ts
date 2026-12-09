@@ -73,6 +73,7 @@ function lastRequest() {
 	};
 }
 
+// unknown: the fetch body arrives as an untyped value.
 function formOf(body: unknown): Record<string, string> {
 	expect(typeof body).toBe('string');
 	return Object.fromEntries(new URLSearchParams(body as string));
@@ -123,6 +124,7 @@ describe('account', () => {
 		const result = (await invoke(Account.getUsage, {
 			start_date: '2018-01-01',
 			end_date: '2019-12-12',
+			// unknown: only the presence of fields is checked here.
 		})) as Record<string, unknown>;
 
 		const req = lastRequest();
@@ -247,6 +249,7 @@ describe('validation.validateBatch', () => {
 			],
 			timeout: 30,
 			activity_data: true,
+			// unknown: only the batch length is checked here.
 		})) as { email_batch: unknown[] };
 
 		const req = lastRequest();
@@ -287,6 +290,7 @@ describe('validation.validateBatch', () => {
 				{ email_address: 'john.doe@zerobounce.net' },
 				{ email_address: 'nope' },
 			],
+			// unknown: only the error list length is checked here.
 		})) as { errors: unknown[] };
 		expect(result.errors).toHaveLength(1);
 	});
@@ -395,6 +399,7 @@ describe('lookup event logging', () => {
 			failure_reason: 'DOMAIN_SYNTAX_ERROR',
 		});
 		await invoke(Lookups.searchDomain, { domain: 'alice@example.com' });
+		// unknown: the event payload is whatever the endpoint logged.
 		const payload = mockLog.mock.calls.at(-1)?.[2] as Record<string, unknown>;
 		expect(payload.domain).toBe('example.com');
 		expect(JSON.stringify(payload)).not.toContain('alice');
@@ -579,6 +584,17 @@ describe('bulk files', () => {
 			text: '"email","ZB Status"\n"valid@example.com","valid"\n',
 			filename: 'abc.csv',
 		});
+	});
+
+	it('returns a results file above core’s 700 KB inline default in full', async () => {
+		const row = '"someone@example.com","valid"\n';
+		const csv = '"email","ZB Status"\n' + row.repeat(30_000);
+		expect(csv.length).toBeGreaterThan(700_000);
+		respondFile(csv);
+		const result = (await invoke(Files.downloadValidationFile, {
+			file_id: 'big',
+		})) as { text?: string };
+		expect(result.text).toBe(csv);
 	});
 
 	it('reads a JSON body on download as an error, not a file', async () => {

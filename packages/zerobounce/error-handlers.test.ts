@@ -20,6 +20,7 @@ async function retries(error: Error): Promise<number | undefined> {
 	return (await handler(error)).maxRetries;
 }
 
+// unknown: tests pass error bodies of any shape.
 function apiError(status: number, url: string, body: unknown = {}): ApiError {
 	return new ApiError(
 		{ method: url.startsWith('/v2/filestatus') ? 'GET' : 'POST', url },

@@ -350,7 +350,7 @@ const zeroBounceEndpointMeta = {
 	'validation.validateBatch': {
 		riskLevel: 'read',
 		description:
-			'Validate up to 100 email addresses in one call, each with an optional sign-up IP. Answers one result per address plus a list of addresses that could not be checked. One credit per address, none for unknown results. Can take up to 70 seconds; ZeroBounce allows 30 batches a minute before blocking the key for 10 minutes.',
+			'Validate up to 100 email addresses in one call, each with an optional sign-up IP. Answers one result per address plus a list of addresses that could not be checked. One credit per address, none for unknown results. Takes up to its timeout (10 to 120 seconds); ZeroBounce allows 30 batches a minute before blocking the key for 10 minutes.',
 	},
 	'scoring.score': {
 		riskLevel: 'read',

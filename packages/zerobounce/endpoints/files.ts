@@ -28,6 +28,9 @@ import {
 // ZeroBounce sets no size limit on a file; this caps what a caller can make
 // the plugin download and hold in memory before the upload.
 export const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
+// A results file adds columns to every uploaded row, so it can be several
+// times the upload. Above this the download fails with a size error.
+export const DOWNLOAD_MAX_BYTES = 300 * 1024 * 1024;
 
 /**
  * The file's bytes, sent as `text/csv`, which is the part type every
@@ -61,6 +64,10 @@ async function download(
 	});
 	return toFileOutput(file.bytes, file.contentType, {
 		includeContent,
+		// A results CSV passes core's 700 KB inline default after a few
+		// thousand rows. Without a host file sink the whole file comes back
+		// inline, up to DOWNLOAD_MAX_BYTES.
+		maxBytes: DOWNLOAD_MAX_BYTES,
 		// The response names the file only in Content-Disposition, which core
 		// does not pass on, so the name is built from the id. The .csv ending
 		// lets an octet-stream body come back as text.
@@ -75,6 +82,7 @@ const statusLog = (
 
 const idLog = ({ file_id }: { file_id: string }) => ({ file_id });
 
+// unknown: the upload input is not logged, only the returned file id.
 const acceptedLog = (_: unknown, result: { file_id: string }) => ({
 	file_id: result.file_id,
 });

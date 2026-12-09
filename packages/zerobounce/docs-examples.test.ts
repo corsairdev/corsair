@@ -3,6 +3,7 @@ import { zeroBounceEndpointSchemas } from './index';
 // jest-yaml-transform turns the yaml into a plain object.
 const docs = require('./plugin-docs.yaml') as {
 	domain: string;
+	// unknown: example args are free-form YAML values.
 	examples: Record<string, { path: string; args: Record<string, unknown> }>;
 	// unknown: example args are free-form YAML values.
 	apiExamples: Record<string, { args: Record<string, unknown> }>;
@@ -27,6 +28,7 @@ describe('plugin-docs.yaml', () => {
 		const examples = [
 			...Object.entries(docs.apiExamples).map(([path, e]) => [path, e.args]),
 			...Object.values(docs.examples).map((e) => [e.path, e.args]),
+			// unknown: each path's input schema parses the args below.
 		] as [Path, unknown][];
 		for (const [path, args] of examples) {
 			if (!zeroBounceEndpointSchemas[path].input.safeParse(args).success) {

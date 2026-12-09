@@ -34,12 +34,12 @@ export function mainBase(region: ZeroBounceRegion | undefined): string {
 }
 
 // A single validation can take up to 60 seconds (the `timeout` ceiling), and
-// `await=true` adds up to 30 more for the domain checks; a batch takes up to 70
-// seconds. The HTTP timeout leaves room above those, so an answer ZeroBounce
+// `await=true` adds up to 30 more for the domain checks; a batch takes up to
+// its own `timeout` ceiling of 120 seconds. The HTTP timeout leaves room above those, so an answer ZeroBounce
 // has already charged for is not cut off.
 export const DEFAULT_TIMEOUT_MS = 30_000;
 export const VALIDATE_TIMEOUT_MS = 100_000;
-export const BATCH_TIMEOUT_MS = 90_000;
+export const BATCH_TIMEOUT_MS = 150_000;
 export const UPLOAD_TIMEOUT_MS = 120_000;
 
 /**
@@ -390,6 +390,7 @@ export type ZeroBounceRequest =
 			kind: 'json';
 			base: string;
 			path: string;
+			// unknown: each endpoint builds its own JSON body; the endpoint's zod input schema already checked it.
 			body: Record<string, unknown>;
 			timeoutMs?: number;
 	  }
@@ -406,6 +407,7 @@ export type ZeroBounceRequest =
 			base: string;
 			path: string;
 			query?: Record<string, ZeroBounceValue | undefined>;
+			// unknown: the inbox test body is built from the endpoint's zod-checked input.
 			body?: Record<string, unknown>;
 			timeoutMs?: number;
 	  };
@@ -585,6 +587,7 @@ export async function downloadZeroBounceFile(
 	);
 	const type = (file.contentType ?? '').toLowerCase();
 	if (type.includes('json')) {
+		// unknown: a JSON error body of any shape; readFailure inspects it.
 		let parsed: unknown;
 		try {
 			parsed = JSON.parse(decoder.decode(file.bytes));

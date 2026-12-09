@@ -93,6 +93,7 @@ export const list: ZeroBounceEndpoints['inboxTestsList'] = (ctx, input) =>
 // `{"id", "status": "deleted"}` or an empty 204. Bearer requests require a JSON
 // body unless the status is 204, so undefined here means a real 204; a JSON
 // `null` is not a confirmation and fails.
+// unknown: the endpoint's zod output schema parses the body.
 async function deleteTest(apiKey: string, id: string): Promise<unknown> {
 	const body = await makeZeroBounceRequest(apiKey, {
 		kind: 'bearer',

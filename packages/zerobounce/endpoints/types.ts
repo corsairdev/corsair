@@ -82,6 +82,7 @@ const GetUsageResponseSchema = z
 	})
 	// Every sub_status gets its own `sub_status_<name>` count, and ZeroBounce
 	// adds more as it adds sub-statuses.
+	// unknown: ZeroBounce adds fields over time; extra fields pass through untyped.
 	.catchall(z.unknown());
 
 // ── validation ────────────────────────────────────────────────────────────
@@ -172,6 +173,7 @@ const ValidationResultSchema = z
 			.describe('UTC, as `YYYY-MM-DD HH:MM:SS.fff`.'),
 		domain_website_exists: looseString,
 		domain_registrant_company_name: z.string().nullish(),
+		// unknown: ZeroBounce documents no shape for detected services.
 		domain_detected_services: z.unknown().optional(),
 	})
 	.loose();
@@ -447,6 +449,7 @@ const SendDomainSearchFileInputSchema = z.object({
 const FileAcceptedSchema = z
 	.object({
 		success: z.union([z.boolean(), z.string()]).nullish(),
+		// unknown: the message is a string or a list of strings depending on the call.
 		message: z.unknown().optional(),
 		file_name: z.string().nullish(),
 		file_id: z
@@ -497,6 +500,7 @@ const DownloadFileInputSchema = z.object({
 const FileDeletedSchema = z
 	.object({
 		success: z.union([z.boolean(), z.string()]).nullish(),
+		// unknown: the message is a string or a list of strings depending on the call.
 		message: z.unknown().optional(),
 		file_name: z.string().nullish(),
 		file_id: z.string().nullish(),
@@ -593,6 +597,7 @@ const InboxTestSchema = z
 		otherCount: z.number().nullish(),
 		notDeliveredCount: z.number().nullish(),
 		pendingCount: z.number().nullish(),
+		// unknown: ZeroBounce documents no fixed shape for the percentages.
 		percentages: z.unknown().optional(),
 		counts: z.unknown().optional(),
 		results: z.unknown().optional(),
