@@ -100,8 +100,6 @@ await corsair.acuityscheduling.api.appointments.cancel({
 | `calendar` | `string \| null` | No | — |
 | `calendarID` | `number \| null` | No | — |
 | `location` | `string \| null` | No | — |
-| `certificate` | `any \| null` | No | — |
-| `confirmationPage` | `string \| null` | No | — |
 | `formsText` | `string \| null` | No | — |
 | `notes` | `string \| null` | No | — |
 | `timezone` | `string \| null` | No | — |
@@ -224,8 +222,6 @@ await corsair.acuityscheduling.api.appointments.create({
 | `calendar` | `string \| null` | No | — |
 | `calendarID` | `number \| null` | No | — |
 | `location` | `string \| null` | No | — |
-| `certificate` | `string \| null` | No | — |
-| `confirmationPage` | `string \| null` | No | — |
 | `formsText` | `string \| null` | No | — |
 | `forms` | `any[] \| null` | No | — |
 | `notes` | `string \| null` | No | — |
@@ -253,7 +249,7 @@ await corsair.acuityscheduling.api.appointments.create({
 
 `appointments.get`
 
-Returns one appointment with its client, type, calendar, price, payment state and intake form answers (pastFormAnswers adds earlier answers). A canceled one carries noShow; scheduledBy names the user or signed-in client who booked it.
+Returns one appointment with its client, type, calendar, price, payment state and intake form answers (pastFormAnswers adds earlier answers). A canceled one carries noShow; scheduledBy names the user or signed-in client who booked it. Its confirmation page link and package or coupon code are left out: they work for whoever holds them.
 
 **Risk:** `read`
 
@@ -296,8 +292,6 @@ await corsair.acuityscheduling.api.appointments.get({ id: 1184620539, pastFormAn
 | `canClientCancel` | `boolean \| null` | No | — |
 | `canClientReschedule` | `boolean \| null` | No | — |
 | `location` | `string \| null` | No | — |
-| `certificate` | `any \| null` | No | — |
-| `confirmationPage` | `string \| null` | No | — |
 | `formsText` | `string \| null` | No | — |
 | `notes` | `string \| null` | No | — |
 | `timezone` | `string \| null` | No | — |
@@ -343,7 +337,7 @@ await corsair.acuityscheduling.api.appointments.get({ id: 1184620539, pastFormAn
 
 `appointments.list`
 
-Lists scheduled appointments, newest first by default (direction), at most max (default 100). Filter by date range, calendar, appointment type or the client's name, email or phone. canceled=true lists canceled ones instead and showall=true lists both; canceled appointments carry noShow. excludeForms leaves out intake form answers (faster). The phone filter takes a leading + as %2B (the SDK URL-encodes it).
+Lists scheduled appointments, newest first by default (direction), at most max (default 100). Filter by date range, calendar, appointment type or the client's name, email or phone. canceled=true lists canceled ones instead and showall=true lists both; canceled appointments carry noShow. excludeForms leaves out intake form answers (faster). Confirmation page links and the package or coupon code are left out: they work for whoever holds them. The phone filter takes a leading + as %2B (the SDK URL-encodes it).
 
 **Risk:** `read`
 
@@ -407,8 +401,6 @@ await corsair.acuityscheduling.api.appointments.list({
   canClientCancel?: boolean | null,
   canClientReschedule?: boolean | null,
   location?: string | null,
-  certificate?: any | null,
-  confirmationPage?: string | null,
   formsText?: string | null,
   notes?: string | null,
   timezone?: string | null,
@@ -430,7 +422,6 @@ await corsair.acuityscheduling.api.appointments.list({
   calendarTimezone?: string | null,
   canceled?: boolean | null,
   category?: string | null,
-  confirmationPagePaymentLink?: string | null,
   datetimeCreated?: string | null,
   priceSold?: string | null,
   noShow?: boolean | null
@@ -535,8 +526,6 @@ await corsair.acuityscheduling.api.appointments.reschedule({
 | `calendar` | `string \| null` | No | — |
 | `calendarID` | `number \| null` | No | — |
 | `location` | `string \| null` | No | — |
-| `certificate` | `any \| null` | No | — |
-| `confirmationPage` | `string \| null` | No | — |
 | `formsText` | `string \| null` | No | — |
 | `notes` | `string \| null` | No | — |
 | `timezone` | `string \| null` | No | — |
@@ -646,8 +635,6 @@ await corsair.acuityscheduling.api.appointments.update({
 | `calendar` | `string \| null` | No | — |
 | `calendarID` | `number \| null` | No | — |
 | `location` | `string \| null` | No | — |
-| `certificate` | `any \| null` | No | — |
-| `confirmationPage` | `string \| null` | No | — |
 | `formsText` | `string \| null` | No | — |
 | `notes` | `string \| null` | No | — |
 | `timezone` | `string \| null` | No | — |
@@ -1254,9 +1241,9 @@ await corsair.acuityscheduling.api.certificates.delete({ id: 5521873 });
 
 `certificates.list`
 
-Lists package and coupon certificate codes, optionally for one product, order, appointment type or client email, with remaining counts or minutes and expiry.
+Lists package and coupon certificate codes, optionally for one product, order, appointment type or client email, with remaining counts or minutes and expiry. The answer holds the codes themselves, which book or discount appointments for whoever has them, so the call needs approval like certificates.create.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.acuityscheduling.api.certificates.list({ email: 'maya.okafor@mailbox.example' });

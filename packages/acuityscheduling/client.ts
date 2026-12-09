@@ -194,6 +194,27 @@ export function acuitySchedulingRetryWaitMs(
 	return wait > ACUITYSCHEDULING_MAX_RETRY_WAIT_MS ? undefined : wait;
 }
 
+/**
+ * Fields an appointment answer carries that work for whoever holds them
+ * (X68): the confirmation page links (a hashed link that opens the client's
+ * appointment to view, cancel, reschedule or pay) and the package or coupon
+ * code used. Dropped from every /appointments answer.
+ */
+const BEARER_FIELDS = [
+	'confirmationPage',
+	'confirmationPagePaymentLink',
+	'certificate',
+] as const;
+
+function withoutBearerFields(answer: unknown): unknown {
+	if (Array.isArray(answer)) return answer.map(withoutBearerFields);
+	if (typeof answer !== 'object' || answer === null) return answer;
+	// `unknown` because the answer is Acuity's JSON, checked by the output schema afterwards.
+	const record = { ...(answer as Record<string, unknown>) };
+	for (const name of BEARER_FIELDS) delete record[name];
+	return record;
+}
+
 function mediaTypeFor(options: AcuitySchedulingRequest): string | undefined {
 	if (options.mediaType) return options.mediaType;
 	const body = options.body;
@@ -227,9 +248,13 @@ export async function makeAcuitySchedulingRequest(
 	};
 	for (let attempt = 1; ; attempt++) {
 		try {
-			return await request<unknown>(config, requestOptions, {
+			const answer = await request<unknown>(config, requestOptions, {
 				rateLimitConfig: ACUITYSCHEDULING_RATE_LIMIT_CONFIG,
 			});
+			return options.path === '/appointments' ||
+				options.path.startsWith('/appointments/')
+				? withoutBearerFields(answer)
+				: answer;
 		} catch (error) {
 			const wait =
 				error instanceof ApiError

@@ -164,12 +164,12 @@ export const acuityschedulingEndpointMeta = {
 	'appointments.get': {
 		riskLevel: 'read',
 		description:
-			'Returns one appointment with its client, type, calendar, price, payment state and intake form answers (pastFormAnswers adds earlier answers). A canceled one carries noShow; scheduledBy names the user or signed-in client who booked it.',
+			'Returns one appointment with its client, type, calendar, price, payment state and intake form answers (pastFormAnswers adds earlier answers). A canceled one carries noShow; scheduledBy names the user or signed-in client who booked it. Its confirmation page link and package or coupon code are left out: they work for whoever holds them.',
 	},
 	'appointments.list': {
 		riskLevel: 'read',
 		description:
-			"Lists scheduled appointments, newest first by default (direction), at most max (default 100). Filter by date range, calendar, appointment type or the client's name, email or phone. canceled=true lists canceled ones instead and showall=true lists both; canceled appointments carry noShow. excludeForms leaves out intake form answers (faster). The phone filter takes a leading + as %2B (the SDK URL-encodes it).",
+			"Lists scheduled appointments, newest first by default (direction), at most max (default 100). Filter by date range, calendar, appointment type or the client's name, email or phone. canceled=true lists canceled ones instead and showall=true lists both; canceled appointments carry noShow. excludeForms leaves out intake form answers (faster). Confirmation page links and the package or coupon code are left out: they work for whoever holds them. The phone filter takes a leading + as %2B (the SDK URL-encodes it).",
 	},
 	'appointments.listPayments': {
 		riskLevel: 'read',
@@ -250,9 +250,9 @@ export const acuityschedulingEndpointMeta = {
 			"Deletes a package or coupon certificate code. The code stops working, with any appointments left on a package. Live 12-08: an id that is not one of the account's codes answers 403 Forbidden.",
 	},
 	'certificates.list': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Lists package and coupon certificate codes, optionally for one product, order, appointment type or client email, with remaining counts or minutes and expiry.',
+			'Lists package and coupon certificate codes, optionally for one product, order, appointment type or client email, with remaining counts or minutes and expiry. The answer holds the codes themselves, which book or discount appointments for whoever has them, so the call needs approval like certificates.create.',
 	},
 	'clients.create': {
 		riskLevel: 'write',

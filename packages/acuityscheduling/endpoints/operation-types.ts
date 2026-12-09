@@ -442,8 +442,6 @@ export type AcuitySchedulingOperationOutputs = {
 		calendar?: string | null;
 		calendarID?: number | null;
 		location?: string | null;
-		certificate?: AcuitySchedulingJsonValue | null;
-		confirmationPage?: string | null;
 		formsText?: string | null;
 		notes?: string | null;
 		timezone?: string | null;
@@ -481,8 +479,6 @@ export type AcuitySchedulingOperationOutputs = {
 		calendar?: string | null;
 		calendarID?: number | null;
 		location?: string | null;
-		certificate?: string | null;
-		confirmationPage?: string | null;
 		formsText?: string | null;
 		forms?: Array<AcuitySchedulingJsonValue> | null;
 		notes?: string | null;
@@ -516,8 +512,6 @@ export type AcuitySchedulingOperationOutputs = {
 		canClientCancel?: boolean | null;
 		canClientReschedule?: boolean | null;
 		location?: string | null;
-		certificate?: AcuitySchedulingJsonValue | null;
-		confirmationPage?: string | null;
 		formsText?: string | null;
 		notes?: string | null;
 		timezone?: string | null;
@@ -564,8 +558,6 @@ export type AcuitySchedulingOperationOutputs = {
 		canClientCancel?: boolean | null;
 		canClientReschedule?: boolean | null;
 		location?: string | null;
-		certificate?: AcuitySchedulingJsonValue | null;
-		confirmationPage?: string | null;
 		formsText?: string | null;
 		notes?: string | null;
 		timezone?: string | null;
@@ -587,7 +579,6 @@ export type AcuitySchedulingOperationOutputs = {
 		calendarTimezone?: string | null;
 		canceled?: boolean | null;
 		category?: string | null;
-		confirmationPagePaymentLink?: string | null;
 		datetimeCreated?: string | null;
 		priceSold?: string | null;
 		/** On a canceled appointment: whether it was marked a no-show. */
@@ -620,8 +611,6 @@ export type AcuitySchedulingOperationOutputs = {
 		calendar?: string | null;
 		calendarID?: number | null;
 		location?: string | null;
-		certificate?: AcuitySchedulingJsonValue | null;
-		confirmationPage?: string | null;
 		formsText?: string | null;
 		notes?: string | null;
 		timezone?: string | null;
@@ -657,8 +646,6 @@ export type AcuitySchedulingOperationOutputs = {
 		calendar?: string | null;
 		calendarID?: number | null;
 		location?: string | null;
-		certificate?: AcuitySchedulingJsonValue | null;
-		confirmationPage?: string | null;
 		formsText?: string | null;
 		notes?: string | null;
 		timezone?: string | null;

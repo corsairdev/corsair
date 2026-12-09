@@ -448,6 +448,34 @@ describe('Acuity Scheduling API v1, literal docs examples', () => {
 		expect(meta).toEqual({ hooks: ['52.24.140.0/24', '2600:1f14:e1c::/48'] });
 	});
 
+	it('drops confirmation links and the package code from appointment answers (X68)', async () => {
+		const links = {
+			confirmationPage:
+				'https://acuityscheduling.com/schedule.php?owner=11145481&id[]=1220aa9f41091c50c0cc659385cfa1d0&action=appt',
+			confirmationPagePaymentLink:
+				'https://acuityscheduling.com/schedule.php?owner=11145481&action=appt&id%5B%5D=1220aa9f41091c50c0cc659385cfa1d0&paymentLink=true',
+			certificate: 'SPRING20',
+		};
+		respond([200, [{ ...BOOKED, ...links }]], [200, { ...BOOKED, ...links }]);
+		const list = await createAcuitySchedulingOperation('appointments.list')(
+			context(),
+			{ max: 1 },
+		);
+		const one = await createAcuitySchedulingOperation('appointments.get')(
+			context(),
+			{ id: BOOKED.id },
+		);
+		for (const answer of [list, one]) {
+			const text = JSON.stringify(answer);
+			expect(text).not.toContain('1220aa9f41091c50c0cc659385cfa1d0');
+			expect(text).not.toContain('SPRING20');
+			expect(text).toContain('"id":31991639');
+		}
+		expect(
+			acuityscheduling().endpointMeta?.['certificates.list']?.riskLevel,
+		).toBe('destructive');
+	});
+
 	it('keeps the live appointment list shape (duration as text, labels null)', async () => {
 		respond([
 			200,

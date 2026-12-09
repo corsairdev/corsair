@@ -157,7 +157,7 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
+	it('marks every GET read except certificates.list (X68)', () => {
 		const gets = acuityschedulingOperations.filter((o) => o.method === 'GET');
 		expect(gets.length).toBeGreaterThan(0);
 		const wrong = gets
@@ -168,7 +168,7 @@ describe('risk levels (R8)', () => {
 					].riskLevel !== 'read',
 			)
 			.map((o) => o.id);
-		expect(wrong).toEqual([]);
+		expect(wrong).toEqual(['certificates.list']);
 	});
 
 	it('rates every non-GET operation above read, except the listed POST reads', () => {
