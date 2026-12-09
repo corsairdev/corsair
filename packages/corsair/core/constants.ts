@@ -842,6 +842,7 @@ export const BaseProviders = [
 	'serpapi',
 	'serper',
 	'serply',
+	'serpstat',
 	'servicem8',
 	'servicenow',
 	'sevdesk',
@@ -1908,6 +1909,7 @@ export const ProviderDisplayNames = {
 	serpapi: 'Serpapi',
 	serper: 'Serper',
 	serply: 'Serply',
+	serpstat: 'Serpstat',
 	servicem8: 'ServiceM8',
 	servicenow: 'ServiceNow',
 	sevdesk: 'Sevdesk',
@@ -2981,6 +2983,7 @@ export type AllProviders =
 	| 'serpapi'
 	| 'serper'
 	| 'serply'
+	| 'serpstat'
 	| 'servicem8'
 	| 'servicenow'
 	| 'sevdesk'
