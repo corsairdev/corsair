@@ -12,7 +12,7 @@ import {
 import { HALOPSA_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = halopsaOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 503;
+const OPERATION_COUNT = 502;
 
 describe('halopsa-manifest.json', () => {
 	it('matches the manifest schema', () => {

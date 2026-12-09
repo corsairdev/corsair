@@ -2901,11 +2901,69 @@
 			"path": "/Attachment",
 			"tag": "Attachment",
 			"summary": "",
-			"request": "none",
+			"request": "json",
 			"response": "json",
+			"bodyField": "records",
 			"input": {
 				"type": "object",
-				"properties": {}
+				"properties": {
+					"records": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"data_base64": {
+									"type": "string",
+									"description": "REQUIRED IF CREATING; Base64 of the Attachment being uploaded"
+								},
+								"id": {
+									"type": "integer",
+									"description": "REQUIRED IF UPDATING; Halo ID of the Attachment"
+								},
+								"filename": {
+									"type": "string",
+									"description": "REQUIRED IF CREATING; Name of the Attachment; Will be changed once uploaded to S3"
+								},
+								"filesize": {
+									"type": "integer",
+									"description": "Size of the Attachment in bytes"
+								},
+								"type": {
+									"type": "integer",
+									"description": "ID of the entity type to which you're uploading; `0` if Tickets"
+								},
+								"ticket_id": {
+									"type": "integer",
+									"description": "Required if creating a Ticket Attachment; Halo ID of the Ticket"
+								},
+								"unique_id": {
+									"type": "integer",
+									"description": "Required if creating under any entity that is not a Ticket; Halo ID of the entity, i.e. Client ID, Licence ID."
+								},
+								"showforusers": {
+									"type": "boolean",
+									"description": "Whether the Attachment is visible on the portal"
+								},
+								"showonchild": {
+									"type": "boolean",
+									"description": "Whether the Attachment is visible on child Tickets"
+								},
+								"showonrelated": {
+									"type": "boolean",
+									"description": "Whether the Attachment is visible on related Tickets"
+								},
+								"_uploading": {
+									"type": "boolean",
+									"description": "Required if creating; Uploads Attachment to S3"
+								}
+							}
+						},
+						"x-corsair-in": "rawBody"
+					}
+				},
+				"required": [
+					"records"
+				]
 			},
 			"output": {
 				"$ref": "Attachment"
@@ -4491,19 +4549,6 @@
 						"description": "A page: record_count and the records under a resource-named key."
 					}
 				]
-			}
-		},
-		{
-			"id": "chats.createOrUpdate",
-			"method": "POST",
-			"path": "/Chat",
-			"tag": "LiveChatHeader",
-			"summary": "",
-			"request": "none",
-			"response": "empty",
-			"input": {
-				"type": "object",
-				"properties": {}
 			}
 		},
 		{

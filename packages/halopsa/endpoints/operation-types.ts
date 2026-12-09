@@ -111,7 +111,6 @@ export const HALOPSA_OPERATION_IDS = [
 	'chatProfiles.delete',
 	'chatProfiles.get',
 	'chatProfiles.list',
-	'chats.createOrUpdate',
 	'chats.delete',
 	'chats.get',
 	'chats.list',
@@ -24810,7 +24809,32 @@ export type HaloPSAOperationInputs = {
 		/** Includes the date the Asset was last edited in the response, returned as `changehistory_last_updated` */
 		includechangehistorylastupdated?: boolean;
 	};
-	'attachments.createOrUpdate': Record<string, never>;
+	'attachments.createOrUpdate': {
+		records: Array<{
+			/** REQUIRED IF CREATING; Base64 of the Attachment being uploaded */
+			data_base64?: string;
+			/** REQUIRED IF UPDATING; Halo ID of the Attachment */
+			id?: number;
+			/** REQUIRED IF CREATING; Name of the Attachment; Will be changed once uploaded to S3 */
+			filename?: string;
+			/** Size of the Attachment in bytes */
+			filesize?: number;
+			/** ID of the entity type to which you're uploading; `0` if Tickets */
+			type?: number;
+			/** Required if creating a Ticket Attachment; Halo ID of the Ticket */
+			ticket_id?: number;
+			/** Required if creating under any entity that is not a Ticket; Halo ID of the entity, i.e. Client ID, Licence ID. */
+			unique_id?: number;
+			/** Whether the Attachment is visible on the portal */
+			showforusers?: boolean;
+			/** Whether the Attachment is visible on child Tickets */
+			showonchild?: boolean;
+			/** Whether the Attachment is visible on related Tickets */
+			showonrelated?: boolean;
+			/** Required if creating; Uploads Attachment to S3 */
+			_uploading?: boolean;
+		}>;
+	};
 	'attachments.delete': {
 		/** Halo ID of the Attachment being deleted */
 		id: number;
@@ -25004,7 +25028,6 @@ export type HaloPSAOperationInputs = {
 	'chatProfiles.list': {
 		type?: number;
 	};
-	'chats.createOrUpdate': Record<string, never>;
 	'chats.delete': {
 		id: number;
 	};
@@ -29494,10 +29517,6 @@ export type HaloPSAOperationOutputs = {
 	'chatProfiles.delete': (HaloPSAChatProfile) | { /** HaloPSA accepted the call; it answered with no body. */ success: true; };
 	'chatProfiles.get': HaloPSAChatProfile;
 	'chatProfiles.list': (Array<HaloPSAChatProfile> | Record<string, HaloPSAJsonValue>);
-	'chats.createOrUpdate': {
-		/** HaloPSA accepted the call; it answered with no body. */
-		success: true;
-	};
 	'chats.delete': (Record<string, HaloPSAJsonValue>) | { /** HaloPSA accepted the call; it answered with no body. */ success: true; };
 	'chats.get': Record<string, HaloPSAJsonValue>;
 	'chats.list': (Array<Record<string, HaloPSAJsonValue>> | Record<string, HaloPSAJsonValue>);

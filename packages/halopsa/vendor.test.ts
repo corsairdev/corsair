@@ -343,6 +343,42 @@ describe('HaloPSA API, literal docs examples', () => {
 		expect(created).toMatchObject({ id: 2334, summary: 'Printer Issue!' });
 	});
 
+	it('posts an attachment as an array with its base64 data (reference page fields), and has no chat write', async () => {
+		respond([
+			[
+				201,
+				{
+					id: 399,
+					filename: 'f575f8a45e544e2caff55d77d913f52b.png',
+					desc: 'attachmentname.png',
+					content_type: 'image/png',
+					ticket_id: 2155,
+					showforusers: false,
+				},
+			],
+		]);
+		const record = {
+			filename: 'attachmentname.png',
+			data_base64: 'data:image/png;base64,iVBORw0KGgo=',
+			ticket_id: 2155,
+			type: 0,
+			_uploading: true,
+			showforusers: false,
+		};
+		const created = await createHaloPSAOperation('attachments.createOrUpdate')(
+			context(await boundKey()),
+			{ records: [record] },
+		);
+		expect(sent[1]?.method).toBe('POST');
+		expect(sent[1]?.url).toBe(`https://${HOST}/api/Attachment`);
+		expect(JSON.parse(String(sent[1]?.body))).toEqual([record]);
+		expect(created).toMatchObject({ id: 399, desc: 'attachmentname.png' });
+		// POST /Chat: Halo documents no body or record for it, so it is left out (X8).
+		expect(Object.keys(halopsa().endpointMeta ?? {})).not.toContain(
+			'chats.createOrUpdate',
+		);
+	});
+
 	it('deletes by id and reads the deleted record back (live shape), or an empty answer', async () => {
 		respond([
 			[200, { id: 29, text: 'corsair-plugin-test' }],
@@ -547,6 +583,7 @@ describe('HaloPSA API, literal docs examples', () => {
 			'kbArticles.createOrUpdate',
 			'timesheets.createOrUpdate',
 			'customTables.createOrUpdate',
+			'attachments.createOrUpdate',
 		]) {
 			expect([id, meta[id]?.riskLevel]).toEqual([id, 'destructive']);
 		}

@@ -17044,15 +17044,50 @@ await corsair.halopsa.api.assetTypes.list({});
 
 `attachments.createOrUpdate`
 
-Create or update an Attachment in Halo. To create an Attachment, send a POST request without an id in the request body. To update an existing Attachment, include its id. The request body is always an array, even for a single Attachment. Note: This endpoint is accurate for environments using S3 as their Attachment storage location. (Configuration &gt; Advanced Settings). Returns the created Attachment as a single object, in the same format as GET /api/Attachment/Document/&#123;id&#125;, with the following differences: - data_base64 and s3url are also returned - is_s3 is not returned. Note: When uploading an Attachment, the filename will be changed to a auto-generated hash. The original filename becomes the display name will be stored by desc . If creating an Attachment for any entity other than a Ticket, you will need to provide the type id.
+Create or update an Attachment in Halo. To create an Attachment, send a POST request without an id in the request body. To update an existing Attachment, include its id. The request body is always an array, even for a single Attachment. Note: This endpoint is accurate for environments using S3 as their Attachment storage location. (Configuration &gt; Advanced Settings). Returns the created Attachment as a single object, in the same format as GET /api/Attachment/Document/&#123;id&#125;, with the following differences: - data_base64 and s3url are also returned - is_s3 is not returned. Note: When uploading an Attachment, the filename will be changed to a auto-generated hash. The original filename becomes the display name will be stored by desc . If creating an Attachment for any entity other than a Ticket, you will need to provide the type id. Pass the array as `records`. showforusers shows the file to the ticket's end users on the portal, and showonchild / showonrelated copy it to child and related tickets.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.halopsa.api.attachments.createOrUpdate({});
+await corsair.halopsa.api.attachments.createOrUpdate({
+	records: [{
+		filename: 'printer-test-page.txt',
+		data_base64: 'data:text/plain;base64,UHJpbnRlciB0ZXN0IHBhZ2UgYWZ0ZXIgdG9uZXIgY2hhbmdl',
+		ticket_id: 2155,
+		type: 0,
+		_uploading: true,
+		showforusers: false,
+	}],
+});
 ```
 
-**Input:** _empty object_
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```ts
+{
+  data_base64?: string,
+  id?: number,
+  filename?: string,
+  filesize?: number,
+  type?: number,
+  ticket_id?: number,
+  unique_id?: number,
+  showforusers?: boolean,
+  showonchild?: boolean,
+  showonrelated?: boolean,
+  _uploading?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 **Output**
@@ -21240,31 +21275,6 @@ await corsair.halopsa.api.chatProfiles.list({});
 ---
 
 ## Chats
-
-### createOrUpdate
-
-`chats.createOrUpdate`
-
-Create or update chat records (Chat). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).
-
-**Risk:** `write`
-
-```ts
-await corsair.halopsa.api.chats.createOrUpdate({});
-```
-
-**Input:** _empty object_
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | HaloPSA accepted the call; it answered with no body. |
-
-
-
----
 
 ### delete
 
@@ -109005,4 +109015,3 @@ await corsair.halopsa.api.xtypeRoles.list({});
 
 
 ---
-

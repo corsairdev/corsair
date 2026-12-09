@@ -164,7 +164,6 @@ export const halopsaEndpointsNested = {
 		list: op('chatProfiles.list'),
 	},
 	chats: {
-		createOrUpdate: op('chats.createOrUpdate'),
 		delete: op('chats.delete'),
 		get: op('chats.get'),
 		list: op('chats.list'),
@@ -935,7 +934,6 @@ export const halopsaEndpointSchemas = {
 	'chatProfiles.delete': halopsaSchemaEntry('chatProfiles.delete'),
 	'chatProfiles.get': halopsaSchemaEntry('chatProfiles.get'),
 	'chatProfiles.list': halopsaSchemaEntry('chatProfiles.list'),
-	'chats.createOrUpdate': halopsaSchemaEntry('chats.createOrUpdate'),
 	'chats.delete': halopsaSchemaEntry('chats.delete'),
 	'chats.get': halopsaSchemaEntry('chats.get'),
 	'chats.list': halopsaSchemaEntry('chats.list'),
@@ -1713,9 +1711,9 @@ export const halopsaEndpointMeta = {
 			'Retrieve a list of Assets in Halo. Use this endpoint to retrieve a list of Assets in Halo. Note: By default, the response returns the first 50 active Assets, sorted by inventory_number, and record_count shows the number returned. To retrieve all Assets, use count, or paginate with pageinate, page_size and page_no together. When paginating, record_count shows the total number of Assets, and results are sorted by ID.',
 	},
 	'attachments.createOrUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create or update an Attachment in Halo. To create an Attachment, send a POST request without an id in the request body. To update an existing Attachment, include its id. The request body is always an array, even for a single Attachment. Note: This endpoint is accurate for environments using S3 as their Attachment storage location. (Configuration > Advanced Settings). Returns the created Attachment as a single object, in the same format as GET /api/Attachment/Document/{id}, with the following differences: - data_base64 and s3url are also returned - is_s3 is not returned. Note: When uploading an Attachment, the filename will be changed to a auto-generated hash. The original filename becomes the display name will be stored by desc . If creating an Attachment for any entity other than a Ticket, you will need to provide the type id.',
+			"Create or update an Attachment in Halo. To create an Attachment, send a POST request without an id in the request body. To update an existing Attachment, include its id. The request body is always an array, even for a single Attachment. Note: This endpoint is accurate for environments using S3 as their Attachment storage location. (Configuration > Advanced Settings). Returns the created Attachment as a single object, in the same format as GET /api/Attachment/Document/{id}, with the following differences: - data_base64 and s3url are also returned - is_s3 is not returned. Note: When uploading an Attachment, the filename will be changed to a auto-generated hash. The original filename becomes the display name will be stored by desc . If creating an Attachment for any entity other than a Ticket, you will need to provide the type id. Pass the array as `records`. showforusers shows the file to the ticket's end users on the portal, and showonchild / showonrelated copy it to child and related tickets.",
 	},
 	'attachments.delete': {
 		riskLevel: 'destructive',
@@ -1942,11 +1940,6 @@ export const halopsaEndpointMeta = {
 		riskLevel: 'read',
 		description:
 			'List chat profile records (ChatProfile). Fields include intent, name, access_type, chatnameoverride, greeting, bot_name, technamevisibility, technamevisibilitytext, techmustonline, workdays_id.',
-	},
-	'chats.createOrUpdate': {
-		riskLevel: 'write',
-		description:
-			"Create or update chat records (Chat). Send them as an array in `records`: a record without an id (or with id 0) is created, one with an id is updated. Fields left out keep their values, but an array field sent on an update replaces the whole list (Halo's posting rules).",
 	},
 	'chats.delete': {
 		riskLevel: 'destructive',

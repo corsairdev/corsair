@@ -41,7 +41,7 @@ describe('rebuilt errors', () => {
 	});
 
 	it('drops a sent value whole when it holds an email', () => {
-		const note = 'Call jane@example.com about Dana Whitfield';
+		const note = 'Call jane@northwind.example about Dana Whitfield';
 		const error = withoutRequestData(
 			failed(
 				{ method: 'POST', url: '/contacts', body: { note } },
@@ -51,7 +51,7 @@ describe('rebuilt errors', () => {
 			'https://api.example',
 		);
 		expect(error.message).not.toContain('Dana Whitfield');
-		expect(error.message).not.toContain('jane@example.com');
+		expect(error.message).not.toContain('jane@northwind.example');
 		expect(error.message).toContain('is too long');
 	});
 

@@ -378,6 +378,12 @@ export function statusDescription(status: number): string {
 	);
 }
 
+/** A part of a validation entry's location: a field name or a list index. */
+// `unknown` because the location list is untrusted provider JSON.
+function isPathPart(part: unknown): part is string | number {
+	return typeof part === 'string' || typeof part === 'number';
+}
+
 // `unknown` because error bodies are untrusted provider JSON, narrowed below.
 function textOf(value: unknown): string | undefined {
 	if (typeof value === 'string' && value.trim().length > 0) return value.trim();
@@ -395,11 +401,14 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? entry.loc
+							.filter(isPathPart)
+							.filter((part) => part !== 'body')
+							.join('.')
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? entry.path.filter(isPathPart).join('.')
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
