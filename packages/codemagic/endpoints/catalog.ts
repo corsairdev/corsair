@@ -413,12 +413,12 @@ export const codemagicEndpointMeta = {
 	'artifacts.createPublicUrl': {
 		riskLevel: 'destructive',
 		description:
-			'Creates a public download URL for a build artifact that works without a token until expiresAt (UNIX seconds). Anyone with the URL can download the artifact. Legacy route on api.codemagic.io.',
+			"Creates a public download URL for a build artifact that works without a token until expiresAt (UNIX seconds, in the future: for an hour, the current time in seconds plus 3600). Anyone with the URL can download the artifact. Take the three parts from the artifact's `download` in builds.get. Legacy route on api.codemagic.io.",
 	},
 	'artifacts.download': {
 		riskLevel: 'read',
 		description:
-			'Downloads a build artifact (an .ipa, .apk, .aab, log archive, ...). Take the three parts after /artifacts/ in the artifact URL builds.get returns. Legacy route on api.codemagic.io.',
+			"Downloads a build artifact (an .ipa, .apk, .aab, log archive, ...). Take artifact_group, artifact_id and file_name from the artifact's `download` in builds.get (absent when Codemagic's URL has another form). Legacy route on api.codemagic.io.",
 	},
 	'auditLog.deleteConnector': {
 		riskLevel: 'destructive',
@@ -449,7 +449,7 @@ export const codemagicEndpointMeta = {
 	'billing.customer.get': {
 		riskLevel: 'read',
 		description:
-			"Returns the team's billing customer record: billing name, email, address and default payment method.",
+			"Returns the team's billing customer record with its default payment method. Codemagic may send other billing fields too; only the default payment method is part of the contract.",
 	},
 	'billing.customer.setDefaultPaymentMethod': {
 		riskLevel: 'destructive',
@@ -541,7 +541,7 @@ export const codemagicEndpointMeta = {
 	'builds.get': {
 		riskLevel: 'read',
 		description:
-			'Returns a build: status, app, workflow, branch or tag, commit, start and finish times, and its artifacts: name, size, type, version and `download` (the artifact_group, artifact_id and file_name that artifacts.download and artifacts.createPublicUrl take). Codemagic also sends a short-lived download URL that works without the API token; the plugin leaves it out.',
+			"Returns a build: status, app, workflow, branch or tag, commit, start and finish times, and its artifacts: name, size, type, version and, when the artifact's URL has the /artifacts/<artifact_group>/<artifact_id>/<file_name> form, `download` (those three parts, which artifacts.download and artifacts.createPublicUrl take); otherwise no `download`. Codemagic also sends a short-lived download URL that works without the API token; the plugin leaves it out.",
 	},
 	'builds.getRemoteAccess': {
 		riskLevel: 'destructive',
@@ -629,12 +629,12 @@ export const codemagicEndpointMeta = {
 	'dashboards.get': {
 		riskLevel: 'read',
 		description:
-			'Returns a shared build dashboard by its uuid. Needs no token.',
+			'Returns a shared build dashboard by its uuid. Codemagic answers it without a token; the plugin still needs a stored API key.',
 	},
 	'dashboards.listBuilds': {
 		riskLevel: 'read',
 		description:
-			'Lists the builds shown on a shared build dashboard; pages with cursor. Needs no token.',
+			'Lists the builds shown on a shared build dashboard; pages with cursor. Codemagic answers it without a token; the plugin still needs a stored API key.',
 	},
 	'dashboards.rename': {
 		riskLevel: 'write',
@@ -664,7 +664,7 @@ export const codemagicEndpointMeta = {
 	'invitations.getByCode': {
 		riskLevel: 'read',
 		description:
-			'Returns a team invitation from the code in its invitation link (team name, role, inviter). Needs no token.',
+			'Returns a team invitation from the code in its invitation link (team name, role, inviter). Codemagic answers it without a token; the plugin still needs a stored API key.',
 	},
 	'invitations.list': {
 		riskLevel: 'read',
@@ -700,7 +700,7 @@ export const codemagicEndpointMeta = {
 	'meta.getShorebird': {
 		riskLevel: 'read',
 		description:
-			"Returns the Flutter versions Codemagic's Shorebird integration supports and the Shorebird version it uses. Needs no token.",
+			"Returns the Flutter versions Codemagic's Shorebird integration supports and the Shorebird version it uses. Codemagic answers it without a token; the plugin still needs a stored API key.",
 	},
 	'previews.get': {
 		riskLevel: 'destructive',
@@ -710,7 +710,7 @@ export const codemagicEndpointMeta = {
 	'previews.getShared': {
 		riskLevel: 'read',
 		description:
-			'Returns a shared app preview by its shared id. Needs no token.',
+			'Returns a shared app preview by the shared_preview_id previews.share returns. Codemagic answers it without a token; the plugin still needs a stored API key.',
 	},
 	'previews.list': {
 		riskLevel: 'destructive',
@@ -720,7 +720,7 @@ export const codemagicEndpointMeta = {
 	'previews.share': {
 		riskLevel: 'destructive',
 		description:
-			'Shares an app preview: the answer has a link anyone can open to use the running app.',
+			'Shares an app preview: the answer has shared_preview_id, which previews.getShared takes. Anyone with the shared preview can use the running app.',
 	},
 	'previews.start': {
 		riskLevel: 'destructive',
@@ -846,7 +846,7 @@ export const codemagicEndpointMeta = {
 	'variableGroups.createForTeam': {
 		riskLevel: 'write',
 		description:
-			'Creates a team environment variable group, by name, with advanced security settings that limit which apps and branches may use it.',
+			'Creates a team environment variable group, by name, with advanced security settings that limit which apps may use it.',
 	},
 	'variableGroups.delete': {
 		riskLevel: 'destructive',
@@ -856,7 +856,7 @@ export const codemagicEndpointMeta = {
 	'variableGroups.get': {
 		riskLevel: 'read',
 		description:
-			"Returns a variable group: id, name and, for a team's group, its advanced security settings (which apps and branches may use it).",
+			"Returns a variable group: id, name and, for a team's group, its advanced security settings (whether they are on and which apps may use the group).",
 	},
 	'variableGroups.listForApp': {
 		riskLevel: 'read',
@@ -871,7 +871,7 @@ export const codemagicEndpointMeta = {
 	'variableGroups.update': {
 		riskLevel: 'destructive',
 		description:
-			"Renames a variable group or changes a team group's advanced security settings: which apps and branches may read its variables, secure ones included. Rated destructive, since it can open a team's secrets to more builds.",
+			"Renames a variable group or changes a team group's advanced security settings (whether they are on and which apps may read its variables, secure ones included). Rated destructive, since it can open a team's secrets to more builds.",
 	},
 	'variables.delete': {
 		riskLevel: 'destructive',

@@ -1,6 +1,10 @@
 import { resolveCodemagicTarget } from './auth';
 import manifest from './codemagic-manifest.json';
 import { codemagicEndpointMeta } from './endpoints/catalog';
+import {
+	getCodemagicInputSchema,
+	getCodemagicOutputSchema,
+} from './endpoints/openapi-schema';
 import { withoutArtifactUrls } from './endpoints/operations';
 import type { CodemagicContext } from './index';
 import { createCodemagicOperation } from './index';
@@ -466,5 +470,54 @@ describe('input rules', () => {
 			}),
 		).rejects.toThrow();
 		expect(fetch).not.toHaveBeenCalled();
+	});
+});
+
+describe('CodeRabbit round 1 (#3226)', () => {
+	// A field's pattern sits beside its oneOf (string or null) in the spec.
+	it('checks a union field against the pattern declared beside it', () => {
+		const idempotencyKey = (
+			getCodemagicInputSchema('billing.subscriptions.create') as unknown as {
+				shape: Record<
+					string,
+					{ safeParse(value: unknown): { success: boolean } }
+				>;
+			}
+		).shape.idempotency_key;
+		expect(idempotencyKey?.safeParse('attempt 1').success).toBe(false);
+		expect(idempotencyKey?.safeParse('attempt-1').success).toBe(true);
+		expect(idempotencyKey?.safeParse(null).success).toBe(true);
+	});
+
+	it('rates an invitation email and a paid subscription destructive', () => {
+		expect(codemagicEndpointMeta['invitations.create'].riskLevel).toBe(
+			'destructive',
+		);
+		expect(
+			codemagicEndpointMeta['billing.subscriptions.create'].riskLevel,
+		).toBe('destructive');
+	});
+
+	it('takes only the documented remote-access answers: one of three objects, nothing else', () => {
+		const schema = getCodemagicOutputSchema('builds.getRemoteAccess');
+		// Outputs keep unknown keys (lenient), so the guard is the answer's kind.
+		expect(
+			schema.safeParse({
+				data: {
+					ssh: { script_url: 'https://codemagic.io/remote/ssh.sh' },
+					vnc: {
+						host: '203.0.113.10',
+						port: 5900,
+						username: 'builder',
+						password: 'fixture-vnc-password',
+					},
+				},
+			}).success,
+		).toBe(true);
+		expect(schema.safeParse({}).success).toBe(true);
+		expect(schema.safeParse({ success: true }).success).toBe(true);
+		for (const body of ['anything', 42, [], [{ success: true }], true]) {
+			expect(schema.safeParse(body).success).toBe(false);
+		}
 	});
 });

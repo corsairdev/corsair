@@ -665,7 +665,7 @@ await corsair.codemagic.api.apps.listWorkflows({ app_id: '6172cc7d57278d06d4e915
 
 `artifacts.createPublicUrl`
 
-Creates a public download URL for a build artifact that works without a token until expiresAt (UNIX seconds). Anyone with the URL can download the artifact. Legacy route on api.codemagic.io.
+Creates a public download URL for a build artifact that works without a token until expiresAt (UNIX seconds, in the future: for an hour, the current time in seconds plus 3600). Anyone with the URL can download the artifact. Take the three parts from the artifact's `download` in builds.get. Legacy route on api.codemagic.io.
 
 **Risk:** `destructive`
 
@@ -674,7 +674,7 @@ await corsair.codemagic.api.artifacts.createPublicUrl({
 	artifact_group: 'ef45fb91-4c89-4395-8f7d-9368b97490de',
 	artifact_id: '2dd0b3d6-ae58-4894-b470-8bc2b24e259a',
 	file_name: 'app-release.apk',
-	expiresAt: 1796083200,
+	expiresAt: 1830297600,
 });
 ```
 
@@ -704,7 +704,7 @@ await corsair.codemagic.api.artifacts.createPublicUrl({
 
 `artifacts.download`
 
-Downloads a build artifact (an .ipa, .apk, .aab, log archive, ...). Take the three parts after /artifacts/ in the artifact URL builds.get returns. Legacy route on api.codemagic.io.
+Downloads a build artifact (an .ipa, .apk, .aab, log archive, ...). Take artifact_group, artifact_id and file_name from the artifact's `download` in builds.get (absent when Codemagic's URL has another form). Legacy route on api.codemagic.io.
 
 **Risk:** `read`
 
@@ -962,7 +962,7 @@ await corsair.codemagic.api.billing.cards.list({ team_id: '5f8a1c2e9b4d3a0012c7e
 
 `billing.customer.get`
 
-Returns the team's billing customer record: billing name, email, address and default payment method.
+Returns the team's billing customer record with its default payment method. Codemagic may send other billing fields too; only the default payment method is part of the contract.
 
 **Risk:** `read`
 
@@ -1611,7 +1611,7 @@ Changes the paid features of a team's subscription, which changes what the team 
 **Risk:** `destructive`
 
 ```ts
-await corsair.codemagic.api.billing.updateFeatures({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+await corsair.codemagic.api.billing.updateFeatures({ team_id: '5f8a1c2e9b4d3a0012c7e5f1', app_preview: true });
 ```
 
 **Input**
@@ -1669,7 +1669,7 @@ await corsair.codemagic.api.builds.cancel({ build_id: '6575b2d1e4f9a80012d3c6a7'
 
 `builds.get`
 
-Returns a build: status, app, workflow, branch or tag, commit, start and finish times, and its artifacts: name, size, type, version and `download` (the artifact_group, artifact_id and file_name that artifacts.download and artifacts.createPublicUrl take). Codemagic also sends a short-lived download URL that works without the API token; the plugin leaves it out.
+Returns a build: status, app, workflow, branch or tag, commit, start and finish times, and its artifacts: name, size, type, version and, when the artifact's URL has the /artifacts/&lt;artifact_group&gt;/&lt;artifact_id&gt;/&lt;file_name&gt; form, `download` (those three parts, which artifacts.download and artifacts.createPublicUrl take); otherwise no `download`. Codemagic also sends a short-lived download URL that works without the API token; the plugin leaves it out.
 
 **Risk:** `read`
 
@@ -1781,7 +1781,7 @@ await corsair.codemagic.api.builds.getRemoteAccess({ build_id: '6575b2d1e4f9a800
 
 
 
-**Output:** `object \| any`
+**Output:** `object`
 
 <AccordionGroup>
 <Accordion title="Output full type">
@@ -1799,7 +1799,10 @@ await corsair.codemagic.api.builds.getRemoteAccess({ build_id: '6575b2d1e4f9a800
       username?: string | null
     } | null
   } | null
-} | any | {
+} | {
+} | {
+  success?: boolean | null
+} | {
   success: true
 }
 ```
@@ -2793,7 +2796,7 @@ await corsair.codemagic.api.codePush.releases.list({ deployment_id: 'c7d2a1f3-5b
 
 `dashboards.get`
 
-Returns a shared build dashboard by its uuid. Needs no token.
+Returns a shared build dashboard by its uuid. Codemagic answers it without a token; the plugin still needs a stored API key.
 
 **Risk:** `read`
 
@@ -2836,7 +2839,7 @@ await corsair.codemagic.api.dashboards.get({ uuid: '3f9c2a1e-7b4d-4e8a-9c6f-2d1b
 
 `dashboards.listBuilds`
 
-Lists the builds shown on a shared build dashboard; pages with cursor. Needs no token.
+Lists the builds shown on a shared build dashboard; pages with cursor. Codemagic answers it without a token; the plugin still needs a stored API key.
 
 **Risk:** `read`
 
@@ -3158,7 +3161,7 @@ await corsair.codemagic.api.invitations.create({
 
 `invitations.getByCode`
 
-Returns a team invitation from the code in its invitation link (team name, role, inviter). Needs no token.
+Returns a team invitation from the code in its invitation link (team name, role, inviter). Codemagic answers it without a token; the plugin still needs a stored API key.
 
 **Risk:** `read`
 
@@ -3494,7 +3497,7 @@ await corsair.codemagic.api.meta.get({});
 
 `meta.getShorebird`
 
-Returns the Flutter versions Codemagic's Shorebird integration supports and the Shorebird version it uses. Needs no token.
+Returns the Flutter versions Codemagic's Shorebird integration supports and the Shorebird version it uses. Codemagic answers it without a token; the plugin still needs a stored API key.
 
 **Risk:** `read`
 
@@ -3598,7 +3601,7 @@ await corsair.codemagic.api.previews.get({ preview_id: '65a2b3c4d5e6f70012a8b9c0
 
 `previews.getShared`
 
-Returns a shared app preview by its shared id. Needs no token.
+Returns a shared app preview by the shared_preview_id previews.share returns. Codemagic answers it without a token; the plugin still needs a stored API key.
 
 **Risk:** `read`
 
@@ -3712,7 +3715,7 @@ await corsair.codemagic.api.previews.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' 
 
 `previews.share`
 
-Shares an app preview: the answer has a link anyone can open to use the running app.
+Shares an app preview: the answer has shared_preview_id, which previews.getShared takes. Anyone with the shared preview can use the running app.
 
 **Risk:** `destructive`
 
@@ -4723,7 +4726,7 @@ await corsair.codemagic.api.variableGroups.createForApp({ app_id: '6172cc7d57278
 
 `variableGroups.createForTeam`
 
-Creates a team environment variable group, by name, with advanced security settings that limit which apps and branches may use it.
+Creates a team environment variable group, by name, with advanced security settings that limit which apps may use it.
 
 **Risk:** `write`
 
@@ -4816,7 +4819,7 @@ await corsair.codemagic.api.variableGroups.delete({ variable_group_id: '6581f4a2
 
 `variableGroups.get`
 
-Returns a variable group: id, name and, for a team's group, its advanced security settings (which apps and branches may use it).
+Returns a variable group: id, name and, for a team's group, its advanced security settings (whether they are on and which apps may use the group).
 
 **Risk:** `read`
 
@@ -4960,12 +4963,12 @@ await corsair.codemagic.api.variableGroups.listForTeam({ team_id: '5f8a1c2e9b4d3
 
 `variableGroups.update`
 
-Renames a variable group or changes a team group's advanced security settings: which apps and branches may read its variables, secure ones included. Rated destructive, since it can open a team's secrets to more builds.
+Renames a variable group or changes a team group's advanced security settings (whether they are on and which apps may read its variables, secure ones included). Rated destructive, since it can open a team's secrets to more builds.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.codemagic.api.variableGroups.update({ variable_group_id: '6581f4a2c7e3d90012b5a8e4' });
+await corsair.codemagic.api.variableGroups.update({ variable_group_id: '6581f4a2c7e3d90012b5a8e4', name: 'corsair-plugin-test-renamed' });
 ```
 
 **Input**
@@ -5185,7 +5188,7 @@ Changes a variable's name, value or secure flag. Builds that import the group ge
 **Risk:** `destructive`
 
 ```ts
-await corsair.codemagic.api.variables.update({ variable_group_id: '6581f4a2c7e3d90012b5a8e4', variable_id: '6581f4a2c7e3d90012b5a8f1' });
+await corsair.codemagic.api.variables.update({ variable_group_id: '6581f4a2c7e3d90012b5a8e4', variable_id: '6581f4a2c7e3d90012b5a8f1', value: 'staging' });
 ```
 
 **Input**

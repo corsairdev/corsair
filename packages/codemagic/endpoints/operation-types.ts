@@ -2223,7 +2223,13 @@ export type CodemagicOperationOutputs = {
 	};
 	'builds.get': CodemagicBuildNoPagination;
 	'builds.getRemoteAccess':
-		| (CodemagicRemoteAccessNoPagination | CodemagicJsonValue)
+		| (
+				| CodemagicRemoteAccessNoPagination
+				| Record<string, CodemagicJsonValue>
+				| {
+						success?: boolean | null;
+				  }
+		  )
 		| {
 				/** Codemagic accepted the call; it answered with no body. */ success: true;
 		  };
