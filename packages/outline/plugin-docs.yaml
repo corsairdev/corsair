@@ -1,0 +1,364 @@
+displayName: "Outline"
+description: "Access Outline documents, collections, users, comments, memberships and workspace settings through its documented POST API."
+domain: getoutline.com
+recommendedAuth: api_key
+overviewNote: |
+  Authenticate with an Outline API key using `Authorization: Bearer <token>`. Hosted base: `https://app.getoutline.com/api`; self-hosted instances set `baseUrl` to their HTTPS API base ending in `/api`.
+  Outline uses POST RPC routes with JSON envelopes. Paginated list routes accept `limit` and `offset`; the server also supports them for `documents.users` and `documents.memberships`, although the OpenAPI request schemas omit those fields. HTTP 429 responses include `Retry-After`, honored by the shared Corsair transport. Keys can be scoped to read/write, resource namespaces or individual operations; this plugin uses API-key auth only.
+  Structured collection, document, deleted-document and user filters follow their documented nested AND/OR shape. Field-specific operator restrictions apply; omit `value` for `isNull` and `isNotNull`.
+  Document routes that accept either a UUID or Outline URL ID use string inputs, matching the API docs. Document imports accept a public URL, base64 descriptor or Blob/File. Specify a collectionId (including `personal`) or parentDocumentId. Inbound webhook delivery is not implemented. `auth.config` is the documented keyless route. `auth.delete` and `oauthAuthentications.delete` require an Outline app session and are not exposed by this API-key-only plugin.
+references:
+  - title: Outline API developer reference
+    url: https://getoutline.com/developers
+  - title: Outline official OpenAPI source
+    url: https://github.com/outline/openapi/blob/main/spec3.json
+apiNotes:
+  documents.import: |
+    Sends multipart data. At least one of collectionId or parentDocumentId is required; file accepts URL, base64 or Blob/File input.
+  documents.delete: |
+    The route moves documents to trash by default. Setting `permanent: true` destroys the document without recovery; the endpoint is therefore marked destructive.
+  collections.create: |
+    Only one of `description` or ProseMirror `data` may be provided.
+  collections.update: |
+    Only one of `description` or ProseMirror `data` may be provided.
+  collections.list: |
+    Structured `filters` cannot be combined with the deprecated `query` or `statusFilter` fields.
+  documents.create: |
+    Publishing requires either `collectionId` or `parentDocumentId`.
+  documents.update: |
+    `findText` is required when `editMode` is `patch`.
+  documents.list: |
+    Structured `filters` cannot be combined with the deprecated `collectionId`, `userId`, `parentDocumentId` or `statusFilter` fields.
+  documents.search_titles: |
+    Structured `filters` cannot be combined with the deprecated `collectionId`, `userId`, `documentId`, `dateFilter` or `statusFilter` fields.
+  documents.search: |
+    Structured `filters` cannot be combined with the deprecated `collectionId`, `userId`, `documentId`, `dateFilter` or `statusFilter` fields.
+  templates.create: |
+    The provider defaults `publish` to true; a published template needs both `title` and ProseMirror `data`. Set `publish: false` to create a draft without them.
+  users.list: |
+    Structured `filters` cannot be combined with the deprecated `emails`, `role` or `filter` fields.
+  collections.duplicate: |
+    The collection is returned before its published document copy necessarily finishes.
+  collections.export: |
+    Returns a background FileOperation; poll `fileOperations.info` or `fileOperations.list` for status.
+  collections.export_all: |
+    Returns a background FileOperation; poll `fileOperations.info` or `fileOperations.list` for status.
+  collections.import: |
+    Returns a background FileOperation; poll `fileOperations.info` or `fileOperations.list` for status.
+  documents.export: |
+    Returns Markdown document content directly; it does not create a FileOperation. Nested exports via `includeChildDocuments` are unsupported because the shared transport cannot set the required export-format Accept header.
+  revisions.export: |
+    Returns a background FileOperation; poll `fileOperations.info` or `fileOperations.list` for status.
+  shares.create: |
+    Provide exactly one of `documentId` or `collectionId`.
+  shares.info: |
+    Provide at least one of `id` or `documentId`; both selectors may be supplied.
+  subscriptions.list: |
+    Provide exactly one of `documentId` or `collectionId`; `event` is required.
+  subscriptions.info: |
+    Provide exactly one of `documentId` or `collectionId`; `event` is required.
+  subscriptions.create: |
+    Provide exactly one of `documentId` or `collectionId`; `event` is required.
+  auth.config: |
+    Public operation: this call does not send an Authorization header.
+  attachments.create: |
+    Responses may include temporary signed upload URLs and credentials. Treat them as secrets; event logs include only a fixed status and propagated ApiError values omit request and response bodies.
+apiExamples:
+  accessRequests.create:
+    args: {"documentId":"00000000-0000-4000-8000-000000000001"}
+  accessRequests.info:
+    args: {}
+  accessRequests.approve:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  accessRequests.dismiss:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  apiKeys.create:
+    args: {"name":"example"}
+  apiKeys.list:
+    args: {}
+  apiKeys.delete:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  attachments.create:
+    args: {"name":"example","contentType":"example","size":0}
+  attachments.delete:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  attachments.list:
+    args: {}
+  attachments.createFromUrl:
+    args: {"url":"https://example.com/resource"}
+  auth.info:
+    args: {}
+  auth.config:
+    args: {}
+  collections.info:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  collections.documents:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  collections.list:
+    args: {}
+  collections.create:
+    args: {"name":"example"}
+  collections.duplicate:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  collections.update:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  collections.add_user:
+    args: {"id":"00000000-0000-4000-8000-000000000001","userId":"00000000-0000-4000-8000-000000000001"}
+  collections.remove_user:
+    args: {"id":"00000000-0000-4000-8000-000000000001","userId":"00000000-0000-4000-8000-000000000001"}
+  collections.memberships:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  collections.add_group:
+    args: {"id":"00000000-0000-4000-8000-000000000001","groupId":"00000000-0000-4000-8000-000000000001"}
+  collections.remove_group:
+    args: {"id":"00000000-0000-4000-8000-000000000001","groupId":"00000000-0000-4000-8000-000000000001"}
+  collections.group_memberships:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  collections.delete:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  collections.export:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  collections.export_all:
+    args: {}
+  collections.archive:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  collections.restore:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  collections.move:
+    args: {"id":"00000000-0000-4000-8000-000000000001","index":"example"}
+  collections.import:
+    args: {"attachmentId":"00000000-0000-4000-8000-000000000001"}
+  comments.create:
+    args: {"documentId":"00000000-0000-4000-8000-000000000001"}
+  comments.info:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  comments.update:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  comments.delete:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  comments.list:
+    args: {}
+  comments.resolve:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  comments.unresolve:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  comments.add_reaction:
+    args: {"id":"00000000-0000-4000-8000-000000000001","emoji":"example"}
+  comments.remove_reaction:
+    args: {"id":"00000000-0000-4000-8000-000000000001","emoji":"example"}
+  dataAttributes.info:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  dataAttributes.list:
+    args: {}
+  dataAttributes.create:
+    args: {"name":"example","dataType":"string"}
+  dataAttributes.update:
+    args: {"id":"00000000-0000-4000-8000-000000000001","name":"example"}
+  dataAttributes.delete:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  documents.info:
+    args: {}
+  documents.insights:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  documents.import:
+    args: {"file":{"base64":"IyBFeGFtcGxl","filename":"example.md","contentType":"text/markdown"},"collectionId":"personal"}
+  documents.export:
+    args: {"id":"example"}
+  documents.list:
+    args: {}
+  documents.documents:
+    args: {"id":"example"}
+  documents.drafts:
+    args: {}
+  documents.viewed:
+    args: {}
+  documents.answerQuestion:
+    args: {}
+  documents.search_titles:
+    args: {"query":"example"}
+  documents.search:
+    args: {}
+  documents.create:
+    args: {}
+  documents.update:
+    args: {"id":"example"}
+  documents.templatize:
+    args: {"id":"00000000-0000-4000-8000-000000000001","publish":false}
+  documents.unpublish:
+    args: {"id":"example"}
+  documents.move:
+    args: {"id":"example"}
+  documents.archive:
+    args: {"id":"example"}
+  documents.restore:
+    args: {"id":"example"}
+  documents.delete:
+    args: {"id":"example"}
+  documents.users:
+    args: {"id":"example"}
+  documents.memberships:
+    args: {"id":"example"}
+  documents.add_user:
+    args: {"id":"example","userId":"00000000-0000-4000-8000-000000000001"}
+  documents.remove_user:
+    args: {"id":"example","userId":"00000000-0000-4000-8000-000000000001"}
+  documents.archived:
+    args: {}
+  documents.deleted:
+    args: {}
+  documents.duplicate:
+    args: {"id":"example"}
+  documents.add_group:
+    args: {"id":"example","groupId":"00000000-0000-4000-8000-000000000001"}
+  documents.remove_group:
+    args: {"id":"example","groupId":"00000000-0000-4000-8000-000000000001"}
+  documents.group_memberships:
+    args: {"id":"example"}
+  documents.empty_trash:
+    args: {}
+  events.list:
+    args: {}
+  fileOperations.info:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  fileOperations.delete:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  fileOperations.list:
+    args: {"type":"export"}
+  groupMemberships.list:
+    args: {}
+  groups.info:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  groups.list:
+    args: {}
+  groups.create:
+    args: {"name":"example"}
+  groups.update:
+    args: {"id":"00000000-0000-4000-8000-000000000001","name":"example"}
+  groups.delete:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  groups.memberships:
+    args: {"id":"example"}
+  groups.add_user:
+    args: {"id":"00000000-0000-4000-8000-000000000001","userId":"00000000-0000-4000-8000-000000000001"}
+  groups.remove_user:
+    args: {"id":"00000000-0000-4000-8000-000000000001","userId":"00000000-0000-4000-8000-000000000001"}
+  groups.update_user:
+    args: {"id":"00000000-0000-4000-8000-000000000001","userId":"00000000-0000-4000-8000-000000000001","permission":"member"}
+  notifications.list:
+    args: {}
+  notifications.update:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  notifications.update_all:
+    args: {}
+  oauthAuthentications.list:
+    args: {}
+  oauthClients.info:
+    args: {}
+  oauthClients.list:
+    args: {}
+  oauthClients.create:
+    args: {"name":"example","redirectUris":["example"]}
+  oauthClients.update:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  oauthClients.rotate_secret:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  oauthClients.delete:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  pins.create:
+    args: {"documentId":"example"}
+  pins.info:
+    args: {"documentId":"00000000-0000-4000-8000-000000000001"}
+  pins.list:
+    args: {}
+  pins.update:
+    args: {"id":"00000000-0000-4000-8000-000000000001","index":"example"}
+  pins.delete:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  reactions.list:
+    args: {"commentId":"00000000-0000-4000-8000-000000000001"}
+  revisions.info:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  revisions.list:
+    args: {"documentId":"00000000-0000-4000-8000-000000000001"}
+  revisions.update:
+    args: {"id":"00000000-0000-4000-8000-000000000001","name":"example"}
+  revisions.delete:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  revisions.export:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  shares.info:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  shares.list:
+    args: {}
+  shares.create:
+    args: {"documentId":"outline-api-example"}
+  shares.update:
+    args: {"id":"00000000-0000-4000-8000-000000000001","published":false}
+  shares.revoke:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  stars.create:
+    args: {}
+  stars.list:
+    args: {}
+  stars.update:
+    args: {"id":"00000000-0000-4000-8000-000000000001","index":"example"}
+  stars.delete:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  subscriptions.list:
+    args: {"event":"documents","documentId":"00000000-0000-4000-8000-000000000001"}
+  subscriptions.info:
+    args: {"event":"documents","documentId":"00000000-0000-4000-8000-000000000001"}
+  subscriptions.create:
+    args: {"event":"documents","documentId":"00000000-0000-4000-8000-000000000001"}
+  subscriptions.delete:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  templates.create:
+    args: {"title":"example","data":{}}
+  templates.list:
+    args: {}
+  templates.info:
+    args: {"id":"example"}
+  templates.update:
+    args: {"id":"example"}
+  templates.delete:
+    args: {"id":"example"}
+  templates.restore:
+    args: {"id":"example"}
+  templates.duplicate:
+    args: {"id":"example"}
+  userMemberships.list:
+    args: {}
+  userMemberships.update:
+    args: {"id":"00000000-0000-4000-8000-000000000001","index":"example"}
+  users.invite:
+    args: {"invites":[{"name":"Reviewer","email":"reviewer@example.com","role":"member"}]}
+  users.info:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  users.list:
+    args: {}
+  users.update:
+    args: {}
+  users.update_role:
+    args: {"id":"00000000-0000-4000-8000-000000000001","role":"admin"}
+  users.suspend:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  users.activate:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  users.delete:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  users.resendInvite:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
+  users.notificationsSubscribe:
+    args: {}
+  users.notificationsUnsubscribe:
+    args: {}
+  views.list:
+    args: {"documentId":"00000000-0000-4000-8000-000000000001"}
+  webhookSubscriptions.list:
+    args: {}
+  webhookSubscriptions.create:
+    args: {"name":"example","url":"https://example.com/resource","events":["example"]}
+  webhookSubscriptions.update:
+    args: {"id":"00000000-0000-4000-8000-000000000001","name":"example","url":"https://example.com/resource","events":["example"]}
+  webhookSubscriptions.delete:
+    args: {"id":"00000000-0000-4000-8000-000000000001"}
