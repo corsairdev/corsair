@@ -1,0 +1,446 @@
+---
+title: "Snyk API: Custom Base Images"
+sidebarTitle: "Custom Base Images"
+description: "Snyk API reference for Custom Base Images: 5 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customBaseImages.create`
+
+In order to create a custom base image, you first need to import your base images into Snyk. You can do this through the CLI, UI, or API. This endpoint marks an image as a custom base image. This means that the image will get added to the pool of images from which Snyk can recommend base image upgrades. Note, after the first image in a repository gets added, a versioning schema cannot be passed in this endpoint. To update the versioning schema, the PATCH endpoint must be used.
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.customBaseImages.create({
+	data: {
+		type: 'custom_base_image',
+		attributes: { project_id: 'af137b96-6966-46c1-826b-2e79ac49bbd9', include_in_recommendations: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    include_in_recommendations: boolean,
+    project_id: string,
+    versioning_schema?: {
+      type: semver
+    } | {
+      expression: string,
+      label?: string,
+      type: custom
+    } | {
+      is_selected: boolean,
+      type: single-selection
+    }
+  },
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    include_in_recommendations?: boolean | null,
+    project_id?: string | null,
+    versioning_schema?: {
+      type?: string | null
+    } | {
+      expression?: string | null,
+      label?: string | null,
+      type?: string | null
+    } | {
+      is_selected?: boolean | null,
+      type?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customBaseImages.delete`
+
+Delete a custom base image resource. (the related container project is unaffected)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snyk.api.customBaseImages.delete({ custombaseimage_id: '6b402a5f-6d80-5d13-ba1f-e6a3482afcfe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custombaseimage_id` | `string` | Yes | Unique identifier for custom base image |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customBaseImages.get`
+
+Get a custom base image.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.customBaseImages.get({ custombaseimage_id: '6b402a5f-6d80-5d13-ba1f-e6a3482afcfe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custombaseimage_id` | `string` | Yes | Unique identifier for custom base image |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    include_in_recommendations?: boolean | null,
+    project_id?: string | null,
+    versioning_schema?: {
+      type?: string | null
+    } | {
+      expression?: string | null,
+      label?: string | null,
+      type?: string | null
+    } | {
+      is_selected?: boolean | null,
+      type?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customBaseImages.list`
+
+Get a list of custom base images with support for ordering and filtering. Either the org_id or group_id parameters must be set to authorize successfully. If sorting by version, the repository filter is required.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.customBaseImages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Return the page of results immediately after this cursor |
+| `ending_before` | `string` | No | Return the page of results immediately before this cursor |
+| `limit` | `number` | No | Number of results to return per page |
+| `project_id` | `string` | No | The ID of the container project that the custom base image is based off of. |
+| `org_id` | `string` | No | The organization ID of the custom base image |
+| `group_id` | `string` | No | The group ID of the custom base image |
+| `repository` | `string` | No | The image repository |
+| `tag` | `string` | No | The image tag |
+| `include_in_recommendations` | `boolean` | No | Whether this image should be recommended as a base image upgrade |
+| `sort_by` | `repository \| tag \| version` | No | Which column to sort by. If sorting by version, the versioning schema is used. |
+| `sort_direction` | `ASC \| DESC` | No | Which direction to sort |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    group_id?: string | null,
+    include_in_recommendations?: boolean | null,
+    org_id?: string | null,
+    project_id?: string | null,
+    repository?: string | null,
+    tag?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customBaseImages.update`
+
+Update a custom base image. Updates a custom base image's attributes.
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.customBaseImages.update({
+	custombaseimage_id: '6b402a5f-6d80-5d13-ba1f-e6a3482afcfe',
+	data: {
+		type: 'custom_base_image',
+		attributes: { include_in_recommendations: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custombaseimage_id` | `string` | Yes | Unique identifier for custom base image |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    include_in_recommendations?: boolean,
+    versioning_schema?: {
+      type: semver
+    } | {
+      expression: string,
+      label?: string,
+      type: custom
+    } | {
+      is_selected: boolean,
+      type: single-selection
+    }
+  },
+  id?: string,
+  type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    include_in_recommendations?: boolean | null,
+    project_id?: string | null,
+    versioning_schema?: {
+      type?: string | null
+    } | {
+      expression?: string | null,
+      label?: string | null,
+      type?: string | null
+    } | {
+      is_selected?: boolean | null,
+      type?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

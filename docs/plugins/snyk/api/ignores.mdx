@@ -1,0 +1,268 @@
+---
+title: "Snyk API: Ignores"
+sidebarTitle: "Ignores"
+description: "Snyk API reference for Ignores: 5 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`ignores.create`
+
+It is possible to modify/retrieve ignored vulnerability or license issues for a given organization and project. Ignores from `.snyk` files are not included here.
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.ignores.create({
+	orgId: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9',
+	issueId: 'npm:ms:20170412',
+	reason: 'No user input reaches this code path',
+	reasonType: 'not-vulnerable',
+	disregardIfFixable: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID to modify ignores for. |
+| `projectId` | `string` | Yes | The project ID to modify ignores for. |
+| `issueId` | `string` | Yes | The issue ID to modify ignores for. Can be a vulnerability or a license Issue. |
+| `ignorePath` | `string` | No | The path to ignore (default is `*` which represents all paths). |
+| `reason` | `string` | No | The reason that the issue was ignored. |
+| `reasonType` | `(not-vulnerable \| wont-fix \| temporary-ignore) & any` | Yes | — |
+| `disregardIfFixable` | `boolean` | Yes | Only ignore the issue if no upgrade or patch is available. |
+| `expires` | `string` | No | The timestamp that the issue will no longer be ignored. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  reason?: string | null,
+  reasonType?: string | null,
+  ignoredBy?: {
+    name?: string | null,
+    email?: string | null,
+    id?: string | null
+  } | null,
+  disregardIfFixable?: boolean | null,
+  expires?: string | null,
+  created?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`ignores.delete`
+
+It is possible to modify/retrieve ignored vulnerability or license issues for a given organization and project. Ignores from `.snyk` files are not included here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.ignores.delete({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9', issueId: 'SNYK-JS-QS-10019' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID to modify ignores for. |
+| `projectId` | `string` | Yes | The project ID to modify ignores for. |
+| `issueId` | `string` | Yes | The issue ID to modify ignores for. Can be a vulnerability or a license Issue. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`ignores.get`
+
+It is possible to modify/retrieve ignored vulnerability or license issues for a given organization and project. Ignores from `.snyk` files are not included here.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.ignores.get({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9', issueId: 'SNYK-JS-QS-10019' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID to modify ignores for. |
+| `projectId` | `string` | Yes | The project ID to modify ignores for. |
+| `issueId` | `string` | Yes | The issue ID to modify ignores for. Can be a vulnerability or a license Issue. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  reason?: string | null,
+  reasonType?: string | null,
+  ignoredBy?: {
+    name?: string | null,
+    email?: string | null,
+    id?: string | null
+  } | null,
+  disregardIfFixable?: boolean | null,
+  expires?: string | null,
+  created?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`ignores.list`
+
+Ignores from `.snyk` files are not included here. Ignores from Policies are not included here. Temporary ignores include an `expires` attribute, while permanent ignores do not.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.ignores.list({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID to list ignores for. |
+| `projectId` | `string` | Yes | The project ID to list ignores for. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, Record<string, {
+  reason?: string | null,
+  reasonType?: string | null,
+  ignoredBy?: {
+    name?: string | null,
+    email?: string | null,
+    id?: string | null
+  } | null,
+  disregardIfFixable?: boolean | null,
+  expires?: string | null,
+  created?: string | null
+}>[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`ignores.replace`
+
+It is possible to modify/retrieve ignored vulnerability or license issues for a given organization and project. Ignores from `.snyk` files are not included here. Needs approval: Replaces every ignore rule on the issue; rules not sent are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.ignores.replace({
+	orgId: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9',
+	issueId: 'SNYK-JS-QS-10019',
+	rules: [{
+		ignorePath: '',
+		reason: '',
+		reasonType: 'not-vulnerable',
+		disregardIfFixable: false,
+		expires: '',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID to modify ignores for. |
+| `projectId` | `string` | Yes | The project ID to modify ignores for. |
+| `issueId` | `string` | Yes | The issue ID to modify ignores for. Can be a vulnerability or a license Issue. |
+| `rules` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  ignorePath?: string,
+  reason?: string,
+  reasonType?: (not-vulnerable | wont-fix | temporary-ignore)& any,
+  disregardIfFixable: boolean,
+  expires?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  reason?: string | null,
+  reasonType?: string | null,
+  ignoredBy?: {
+    name?: string | null,
+    email?: string | null,
+    id?: string | null
+  } | null,
+  disregardIfFixable?: boolean | null,
+  expires?: string | null,
+  created?: string | null
+}>[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

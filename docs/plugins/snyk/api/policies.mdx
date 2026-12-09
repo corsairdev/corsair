@@ -1,0 +1,762 @@
+---
+title: "Snyk API: Policies"
+sidebarTitle: "Policies"
+description: "Snyk API reference for Policies: 6 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`policies.create`
+
+Create a new org-level policy. Needs Snyk Code consistent ignores on the organization (docs.snyk.io: "Consistent Ignores for Snyk Code").
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.policies.create({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	data: {
+		type: 'policy',
+		attributes: {
+			name: 'Ignore test fixtures',
+			conditions_group: {
+				logical_operator: 'and',
+				conditions: [{ field: 'snyk/asset/finding/v1', operator: 'includes', value: '7f2a9c1e-3b4d-4e5f-8a6b-9c0d1e2f3a4b' }],
+			},
+			action: {
+				data: { ignore_type: 'wont-fix' },
+			},
+			action_type: 'ignore',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    action: {
+      data: {
+        expires?: string,
+        ignore_type: wont-fix,
+        reason?: string
+      } | {
+        expires: string,
+        ignore_type: temporary-ignore,
+        reason?: string
+      } | {
+        expires?: string,
+        ignore_type: not-vulnerable,
+        reason?: string
+      }
+    },
+    action_type: ignore,
+    conditions_group: {
+      conditions: {
+        field: snyk/asset/finding/v1 | snyk-id | repository-url,
+        operator: includes,
+        value: string
+      }[],
+      logical_operator: and
+    },
+    name: string,
+    source?: api | cli | ide | web | unknown
+  },
+  meta?: Record<string, any>,
+  type: policy
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    action?: {
+      data?: {
+        expires?: string | null,
+        ignore_type?: string | null,
+        reason?: string | null
+      } | {
+        expires?: string | null,
+        ignore_type?: string | null,
+        reason?: string | null
+      } | {
+        expires?: string | null,
+        ignore_type?: string | null,
+        reason?: string | null
+      } | null
+    } | null,
+    action_type?: string | null,
+    conditions_group?: {
+      conditions?: {
+        field?: string | null,
+        operator?: string | null,
+        value?: string | null
+      }[] | null,
+      logical_operator?: string | null
+    } | null,
+    created_at?: string | null,
+    created_by?: {
+      actor_source?: string | null,
+      email?: string | null,
+      external_id?: string | null,
+      id?: string | null,
+      name?: string | null,
+      origin?: string | null
+    } | null,
+    name?: string | null,
+    review?: string | null,
+    updated_at?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`policies.delete`
+
+Delete an existing org-level policy. Needs Snyk Code consistent ignores on the organization (docs.snyk.io: "Consistent Ignores for Snyk Code").
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snyk.api.policies.delete({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', policy_id: '26534cc2-6550-5193-80dc-4c64b2b84ea3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `policy_id` | `string` | Yes | Policy ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`policies.get`
+
+Get a specific org-level policy based on its ID. Needs Snyk Code consistent ignores on the organization (docs.snyk.io: "Consistent Ignores for Snyk Code").
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.policies.get({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', policy_id: '26534cc2-6550-5193-80dc-4c64b2b84ea3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `policy_id` | `string` | Yes | Policy ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    action?: {
+      data?: {
+        expires?: string | null,
+        ignore_type?: string | null,
+        reason?: string | null
+      } | {
+        expires?: string | null,
+        ignore_type?: string | null,
+        reason?: string | null
+      } | {
+        expires?: string | null,
+        ignore_type?: string | null,
+        reason?: string | null
+      } | null
+    } | null,
+    action_type?: string | null,
+    conditions_group?: {
+      conditions?: {
+        field?: string | null,
+        operator?: string | null,
+        value?: string | null
+      }[] | null,
+      logical_operator?: string | null
+    } | null,
+    created_at?: string | null,
+    created_by?: {
+      actor_source?: string | null,
+      email?: string | null,
+      external_id?: string | null,
+      id?: string | null,
+      name?: string | null,
+      origin?: string | null
+    } | null,
+    name?: string | null,
+    review?: string | null,
+    updated_at?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  related?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`policies.list`
+
+Get all policies for the requested organisation. Needs Snyk Code consistent ignores on the organization (docs.snyk.io: "Consistent Ignores for Snyk Code").
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.policies.list({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Return the page of results immediately after this cursor |
+| `ending_before` | `string` | No | Return the page of results immediately before this cursor |
+| `limit` | `number` | No | Number of results to return per page |
+| `search` | `string` | No | Search keyword for searching fields ignored_by.name, ignored_by.email, ignore_type in policy_rules |
+| `order_by` | `created \| expires \| ignore-type \| requested-by` | No | The column name to sort on |
+| `order_direction` | `asc \| desc` | No | Sorting direction ASC/DESC |
+| `org_id` | `string` | Yes | Org ID |
+| `review` | `(pending \| approved \| rejected \| not-required)[]` | No | Policy rule review state e.g. approved |
+| `expires_before` | `string` | No | Select only policies with an expiry strictly before the given time. |
+| `expires_after` | `string` | No | Select only policies with an expiry strictly past the given time. |
+| `expires_never` | `boolean` | No | Select only policies that never expire. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    action?: {
+      data?: {
+        expires?: string | null,
+        ignore_type?: string | null,
+        reason?: string | null
+      } | {
+        expires?: string | null,
+        ignore_type?: string | null,
+        reason?: string | null
+      } | {
+        expires?: string | null,
+        ignore_type?: string | null,
+        reason?: string | null
+      } | null
+    } | null,
+    action_type?: string | null,
+    conditions_group?: {
+      conditions?: {
+        field?: string | null,
+        operator?: string | null,
+        value?: string | null
+      }[] | null,
+      logical_operator?: string | null
+    } | null,
+    created_at?: string | null,
+    created_by?: {
+      actor_source?: string | null,
+      email?: string | null,
+      external_id?: string | null,
+      id?: string | null,
+      name?: string | null,
+      origin?: string | null
+    } | null,
+    name?: string | null,
+    review?: string | null,
+    updated_at?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`policies.listEvents`
+
+Retrieve the event history for the given policy. Needs Snyk Code or Snyk Open Source consistent ignores on the organization (403 without them). (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.policies.listEvents({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', policy_id: '26534cc2-6550-5193-80dc-4c64b2b84ea3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Return the page of results immediately after this cursor |
+| `ending_before` | `string` | No | Return the page of results immediately before this cursor |
+| `limit` | `number` | No | Number of results to return per page |
+| `org_id` | `string` | Yes | Org ID |
+| `policy_id` | `string` | Yes | Policy ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    changes?: {
+      new_action?: {
+        data?: {
+          expires?: string | null,
+          ignore_type?: string | null,
+          reason?: string | null
+        } | null
+      } | null,
+      new_conditions_group?: {
+        conditions?: {
+          field?: string | null,
+          operator?: string | null,
+          value?: string | null
+        }[] | null,
+        logical_operator?: string | null
+      } | null,
+      new_name?: string | null,
+      new_review?: string | null,
+      old_action?: {
+        data?: {
+          expires?: string | null,
+          ignore_type?: string | null,
+          reason?: string | null
+        } | null
+      } | null,
+      old_conditions_group?: {
+        conditions?: {
+          field?: string | null,
+          operator?: string | null,
+          value?: string | null
+        }[] | null,
+        logical_operator?: string | null
+      } | null,
+      old_name?: string | null,
+      old_review?: string | null
+    } | null,
+    comment?: string | null,
+    created_at?: string | null,
+    created_by?: {
+      actor_source?: string | null,
+      email?: string | null,
+      external_id?: string | null,
+      id?: string | null,
+      name?: string | null,
+      origin?: string | null
+    } | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`policies.update`
+
+Update the org-level policy. Needs Snyk Code consistent ignores on the organization (docs.snyk.io: "Consistent Ignores for Snyk Code").
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.policies.update({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	policy_id: '26534cc2-6550-5193-80dc-4c64b2b84ea3',
+	data: {
+		type: 'policy',
+		attributes: {
+			action: {
+				data: { ignore_type: 'wont-fix' },
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Org ID |
+| `policy_id` | `string` | Yes | Policy ID |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    action?: {
+      data: {
+        expires?: string,
+        ignore_type: wont-fix,
+        reason?: string
+      } | {
+        expires: string,
+        ignore_type: temporary-ignore,
+        reason?: string
+      } | {
+        expires?: string,
+        ignore_type: not-vulnerable,
+        reason?: string
+      }
+    },
+    conditions_group?: {
+      conditions: {
+        field: snyk/asset/finding/v1,
+        operator: includes,
+        value: string
+      }[],
+      logical_operator: and
+    },
+    name?: string,
+    review?: pending | approved | rejected
+  },
+  id?: string,
+  meta?: Record<string, any>,
+  type: policy
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    action?: {
+      data?: {
+        expires?: string | null,
+        ignore_type?: string | null,
+        reason?: string | null
+      } | {
+        expires?: string | null,
+        ignore_type?: string | null,
+        reason?: string | null
+      } | {
+        expires?: string | null,
+        ignore_type?: string | null,
+        reason?: string | null
+      } | null
+    } | null,
+    action_type?: string | null,
+    conditions_group?: {
+      conditions?: {
+        field?: string | null,
+        operator?: string | null,
+        value?: string | null
+      }[] | null,
+      logical_operator?: string | null
+    } | null,
+    created_at?: string | null,
+    created_by?: {
+      actor_source?: string | null,
+      email?: string | null,
+      external_id?: string | null,
+      id?: string | null,
+      name?: string | null,
+      origin?: string | null
+    } | null,
+    name?: string | null,
+    review?: string | null,
+    updated_at?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | {
+    href?: string | null,
+    meta?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

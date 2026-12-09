@@ -1,0 +1,2685 @@
+---
+title: "Snyk API: Inventory Assets"
+sidebarTitle: "Inventory Assets"
+description: "Snyk API reference for Inventory Assets: 14 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSearch
+
+`inventoryAssets.createSearch`
+
+Create an asset search (asynchronous) - Org scope (Early Access). Initiates an asynchronous search for assets within an org context. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.inventoryAssets.createSearch({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	data: {
+		attributes: { filter: 'type==container_images;created_at>2024-01-01' },
+		type: 'searches',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    filter?: string,
+    limit?: number,
+    meta_count?: with | only,
+    sort?: string
+  },
+  type?: searches
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`inventoryAssets.get`
+
+Get a single asset by ID - Org scope (Early Access). Retrieves a single asset by its unique identifier within an org context. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.inventoryAssets.get({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', asset_id: 'a861f56a-a7cb-50f8-a556-7306da7faa79' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization |
+| `asset_id` | `string` | Yes | The unique identifier of the asset |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets allow clients to request only specific fields for a given resource type. Use the format `fields[<type>]=field1,field2` where `<type>` is the JSON:API resource type. Container image fields (use with `fields[container_images]`): - `class` - Classification of the asset - `registry` - Container registry hostname - `repository` - Repository path - `config_digest` - Image config digest - `distribution_digests` - Distribution digests (manifest/index pairs) - `image_tags` - Distinct image tags across all discovery sources - `built_at` - When the image was built - `size_bytes` - Size of the image in bytes - `author` - Image author - `architecture` - CPU architecture - `os` - Operating system - `variant` - CPU architecture variant - `os_version` - Operating system version - `os_pretty_name` - Human-readable operating system name - `os_features` - OS features - `config` - Image runtime configuration (OCI config) - `root_fs` - Root filesystem information - `history` - Image build history - `inferred_base_images` - Inferred base images - `teams` - Teams associated with the asset - `labels` - Labels associated with the asset - `aliases` - Alternate identifiers for the asset - `abstract_id` - Identifier of the abstract asset this asset is a variant of - `discovery_scopes` - Groups the asset is discovered in, by discovery source type - `tags` - Key-value tags for the asset - `risk_score` - Risk score for the asset - `test_surfaces` - Test surfaces for the asset - `issues` - Issue counts by severity - `created_at` - When the asset was created - `updated_at` - When the asset was last updated - `last_scan` - When the asset was last scanned - `scan_engines` - Scan engines applied to the asset `fields[repositories]` accepts the repository attributes and the shared asset fields, including `aliases`, `abstract_id`, and `discovery_scopes`. `fields[incubating]` accepts `subtype`, `metadata` and the shared asset fields, including `aliases`. Note: `type` and `id` are always included regardless of field selection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | JSON:API data for any asset type (polymorphic) |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    abstract_id?: string | null | null,
+    aliases?: string[] | null,
+    class?: {
+      display_name?: string | null,
+      locked?: boolean | null,
+      rank?: number | null
+    } | null,
+    created_at?: string | null,
+    discovery_scopes?: {
+      group_id?: string | null,
+      source_type?: string | null
+    }[] | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null
+    } | null,
+    labels?: string[] | null,
+    last_scan?: string | null,
+    last_seen_at?: string | null,
+    name?: string | null,
+    org_ids?: string[] | null,
+    origin_timestamp?: string | null | null,
+    policy_labels?: string[] | null,
+    risk_score?: number | null,
+    scan_engines?: {
+      issues?: {
+        critical?: number | null,
+        high?: number | null,
+        low?: number | null,
+        medium?: number | null
+      } | null,
+      last_seen?: string | null,
+      link?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    tags?: Record<string, string> | null,
+    teams?: string[] | null,
+    test_surfaces?: string[] | null,
+    updated_at?: string | null,
+    architecture?: string | null,
+    author?: string | null,
+    built_at?: string | null,
+    config?: {
+      args_escaped?: boolean | null | null,
+      cmd?: string[] | null | null,
+      entry_point?: string[] | null | null,
+      env?: string[] | null | null,
+      exposed_ports?: string[] | null | null,
+      labels?: Record<string, string> | null,
+      stop_signal?: string | null | null,
+      user?: string | null | null,
+      volumes?: string[] | null | null,
+      working_dir?: string | null | null
+    } | null,
+    config_digest?: string | null,
+    distribution_digests?: {
+      index_digest?: string | null,
+      manifest_digest?: string | null
+    }[] | null,
+    history?: {
+      author?: string | null | null,
+      comment?: string | null | null,
+      created_at?: string | null | null,
+      created_by?: string | null | null,
+      empty_layer?: boolean | null | null
+    }[] | null,
+    image_tags?: string[] | null,
+    inferred_base_images?: string[] | null,
+    os?: string | null,
+    os_features?: string[] | null,
+    os_pretty_name?: string | null,
+    os_version?: string | null,
+    provenance_attestations?: {
+      build_config_commit?: string | null,
+      build_started_at?: string | null,
+      build_type?: string | null,
+      builder_id?: string | null,
+      dockerfile_metadata?: {
+        dockerfile_contents?: string | null,
+        dockerfile_name?: string | null
+      } | null,
+      manifest_digest?: string | null,
+      repository_uri?: string | null,
+      source_attestation_digest?: string | null
+    }[] | null,
+    registry?: string | null,
+    repository?: string | null,
+    root_fs?: {
+      diff_ids?: string[] | null,
+      type?: string | null
+    } | null,
+    size_bytes?: number | null,
+    total_image_tags?: number | null,
+    variant?: string | null
+  } | {
+    abstract_id?: string | null | null,
+    aliases?: string[] | null,
+    class?: {
+      display_name?: string | null,
+      locked?: boolean | null,
+      rank?: number | null
+    } | null,
+    created_at?: string | null,
+    discovery_scopes?: {
+      group_id?: string | null,
+      source_type?: string | null
+    }[] | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null
+    } | null,
+    labels?: string[] | null,
+    last_scan?: string | null,
+    last_seen_at?: string | null,
+    name?: string | null,
+    org_ids?: string[] | null,
+    origin_timestamp?: string | null | null,
+    policy_labels?: string[] | null,
+    risk_score?: number | null,
+    scan_engines?: {
+      issues?: {
+        critical?: number | null,
+        high?: number | null,
+        low?: number | null,
+        medium?: number | null
+      } | null,
+      last_seen?: string | null,
+      link?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    tags?: Record<string, string> | null,
+    teams?: string[] | null,
+    test_surfaces?: string[] | null,
+    updated_at?: string | null,
+    authors?: {
+      email?: string | null | null,
+      kind?: string | null,
+      name?: string | null,
+      uri?: string | null | null
+    }[] | null,
+    component?: {
+      count?: number | null,
+      declared_license_expression?: string | null | null,
+      description?: string | null | null,
+      licenses?: string[] | null,
+      name?: string | null,
+      purl?: string | null | null,
+      supplier?: {
+        email?: string | null | null,
+        kind?: string | null,
+        name?: string | null,
+        uri?: string | null | null
+      } | null,
+      type?: string | null | null,
+      vcs_references?: {
+        branch?: string | null | null,
+        revision?: string | null | null,
+        tag?: string | null | null,
+        url?: string | null
+      }[] | null,
+      version?: string | null | null
+    } | null,
+    document_uid?: string | null,
+    document_version?: number | null | null,
+    file_path?: string | null,
+    integrity_hash?: string | null,
+    lifecycles?: string[] | null,
+    sbom_created_at?: string | null | null,
+    sbom_standard?: string | null,
+    serialization?: string | null,
+    spec_version?: string | null,
+    tools?: {
+      name?: string | null,
+      supplier?: {
+        email?: string | null | null,
+        kind?: string | null,
+        name?: string | null,
+        uri?: string | null | null
+      } | null,
+      version?: string | null | null
+    }[] | null
+  } | {
+    abstract_id?: string | null | null,
+    aliases?: string[] | null,
+    class?: {
+      display_name?: string | null,
+      locked?: boolean | null,
+      rank?: number | null
+    } | null,
+    created_at?: string | null,
+    discovery_scopes?: {
+      group_id?: string | null,
+      source_type?: string | null
+    }[] | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null
+    } | null,
+    labels?: string[] | null,
+    last_scan?: string | null,
+    last_seen_at?: string | null,
+    name?: string | null,
+    org_ids?: string[] | null,
+    origin_timestamp?: string | null | null,
+    policy_labels?: string[] | null,
+    risk_score?: number | null,
+    scan_engines?: {
+      issues?: {
+        critical?: number | null,
+        high?: number | null,
+        low?: number | null,
+        medium?: number | null
+      } | null,
+      last_seen?: string | null,
+      link?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    tags?: Record<string, string> | null,
+    teams?: string[] | null,
+    test_surfaces?: string[] | null,
+    updated_at?: string | null,
+    archived?: boolean | null | null,
+    branch?: string | null | null,
+    default_branch_name?: string | null | null,
+    description?: string | null | null,
+    fork?: boolean | null | null,
+    is_empty?: boolean | null | null,
+    is_personal?: boolean | null | null,
+    languages?: {
+      byte_count?: number | null,
+      name?: string | null
+    }[] | null,
+    last_sync?: string | null | null,
+    org_context?: {
+      application?: string | null | null,
+      catalog_name?: string | null | null,
+      category?: string | null | null,
+      lifecycle?: string | null | null,
+      owner?: string | null | null,
+      title?: string | null | null
+    } | null | null,
+    pushed_at?: string | null | null,
+    revision?: string | null | null,
+    scm_id?: string | null | null,
+    scm_labels?: string[] | null,
+    scm_organization?: string | null | null,
+    scm_project?: string | null | null,
+    scm_source?: string | null | null,
+    scm_type?: string | null | null,
+    topics?: string[] | null,
+    url?: string | null,
+    visibility?: string | null | null
+  } | {
+    abstract_id?: string | null | null,
+    aliases?: string[] | null,
+    class?: {
+      display_name?: string | null,
+      locked?: boolean | null,
+      rank?: number | null
+    } | null,
+    created_at?: string | null,
+    discovery_scopes?: {
+      group_id?: string | null,
+      source_type?: string | null
+    }[] | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null
+    } | null,
+    labels?: string[] | null,
+    last_scan?: string | null,
+    last_seen_at?: string | null,
+    name?: string | null,
+    org_ids?: string[] | null,
+    origin_timestamp?: string | null | null,
+    policy_labels?: string[] | null,
+    risk_score?: number | null,
+    scan_engines?: {
+      issues?: {
+        critical?: number | null,
+        high?: number | null,
+        low?: number | null,
+        medium?: number | null
+      } | null,
+      last_seen?: string | null,
+      link?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    tags?: Record<string, string> | null,
+    teams?: string[] | null,
+    test_surfaces?: string[] | null,
+    updated_at?: string | null,
+    metadata?: Record<string, string | null | number | null | number | null | boolean | null | {
+    } | null | (any | null)[] | null> | null,
+    subtype?: string | null
+  } | null,
+  id?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  relationships?: {
+    projects?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    targets?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getId
+
+`inventoryAssets.getId`
+
+Resolves a single asset id within the org and asset type. The key is matched against the asset natural key first, then against aliases. When both match different assets, the natural key match is returned. An asset is visible only when it has a discovery source in the org. The response is a JSON:API resource identifier and does not include attributes. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.inventoryAssets.getId({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', type: 'repositories', key: 'github.com/acme/web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization |
+| `type` | `string` | Yes | JSON:API asset type to search within, such as repositories, container_images, or sboms |
+| `subtype` | `string` | No | Required when type is incubating. |
+| `key` | `string` | Yes | Natural key or alias. A natural key match is preferred over an alias match. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | JSON:API resource identifier for an asset. Attributes are omitted. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`inventoryAssets.list`
+
+Retrieves a polymorphic list of all asset types for a given organization. The group and tenant are resolved from the org_id. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.inventoryAssets.list({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization |
+| `filter` | `string` | No | RSQL filter expression for filtering results. Supported operators: - `==` (equal), `!=` (not equal) - `<` or `=lt=` (less than), `>` or `=gt=` (greater than) - `<=` or `=le=` (less than or equal), `>=` or `=ge=` (greater than or equal) - `=in=(val1,val2)` (IN list), `=out=(val1,val2)` (NOT IN list) - `;` or ` and ` (logical AND), `,` or ` or ` (logical OR) - word operators are case-insensitive Wildcard pattern matching: Use `*` (asterisk) for flexible string matching with `==` and `!=` operators: - `*value*` - Contains (e.g., `registry==*docker*` matches "docker.io") - `value*` - Starts with (e.g., `registry==docker*` matches "docker.io") - `*value` - Ends with (e.g., `name==*nginx` matches "library/nginx") - `!=*value*` - Does not contain (e.g., `class!=*test*`) Note: Special SQL characters (%, _) are automatically escaped for security. Quoted values: Values can optionally be wrapped in single quotes (`'...'`) or double quotes (`"..."`). Quotes are stripped before comparison, so `registry=='docker.io'` is equivalent to `registry==docker.io`. Escaped quotes inside quoted values are supported (e.g., `name=="O\\"Reilly"`). Quoting is required when filtering for empty values (see below). Filtering for empty values: Use empty quotes (`''` or `""`) with `==` or `!=` to filter by empty fields: - `registry==''` - Matches assets where registry is empty - `registry!=''` - Matches assets where registry has a value Multi-field substring search: Use the special `q` field to search across multiple fields simultaneously using case-insensitive substring matching: - `q==<search_term>` - Searches across all searchable string fields (labels, tags, registry, repository, name, config_digest, manifest_digest, index_digest, image_tag) - Only supports the `==` operator (no wildcards needed - automatically searches for substring matches) - Uses case-insensitive pattern matching (PostgreSQL ILIKE) - Does not support linguistic features like stemming or ranking - Special characters are automatically escaped for security - Can be combined with other filters: `q==nginx;type==container_images` Supported fields: Common fields (apply to all asset types): - `q` (string) - Multi-field substring search (see above) - `id` (UUID) - Asset ID - `key` (object) - Case-sensitive match against an asset natural key, then its aliases. Requires an asset type sub-field, for example `key.repositories==github.com/843480392`. Incubating keys require a subtype path and unprefixed values, for example `key.incubating.machine==SN123`. Supports `==` and `=in=` only. Each value matches at most one asset of that type: the natural-key hit wins when the same value is also an alias of a different asset. - `type` (string) - Type of asset. Allowed values: `container_images` - `class` (string) - Class of asset (e.g., A, B) - `created_at` (timestamp) - Asset creation timestamp (ISO 8601 format) - `updated_at` (timestamp) - Asset last update timestamp (ISO 8601 format) - `name` (string) - Asset display name - `labels` (string array) - Asset labels - `tags` (object) - Asset tags. Requires a sub-field (e.g., `tags.env==production`) - `discovery_source_type` (string array) - Discovery source types the asset has within the request scope (tenant, group, or org). Allowed values: `project`, `target`, `apprisk_integration`, `api` (case-insensitive). `==` and `=in=` match assets with at least one source of the given types; `!=` and `=out=` match assets with none. Wildcards and empty values are not supported. Every source type ever recorded for the asset in the scope counts, so a removed source may still match until its scope rows are pruned. Container image fields (apply when type is `container_images`): - `registry` (string) - Container image registry (e.g., docker.io) - `repository` (string) - Container image repository path - `config_digest` (string) - Image config digest - `manifest_digest` (string) - Distribution manifest digest - `index_digest` (string) - Distribution index digest - `image_tag` (string) - Image tag from discovery source - `image_labels` (object) - OCI image config labels. Requires a sub-field (e.g., `image_labels.vendor==nginx`) Examples: - `q==nginx` - Multi-field substring search for "nginx" - `q==docker.io;type==container_images` - Search "docker.io" substring in container images only - `type==container_images` - Exact match on asset type - `registry==*docker*` - Registry contains "docker" (wildcard) - `created_at>2024-01-01` or `created_at=gt=2024-01-01` - Date comparison - `class==A;created_at=ge=2024-01-01` - AND combination - `key.repositories==github.com/843480392` - Case-sensitive. The repository whose natural key matches, or the alias when no visible repository has that natural key - `key.repositories=in=(github.com/843480392,github.com/snyk/assets-api)` - Several keys, repositories only - `labels=in=(production,staging)` - Labels IN list - `discovery_source_type==target;discovery_source_type!=project` - Assets with a target source but no project source in the request scope - `discovery_source_type=out=(target,project)` - Assets seen through neither a target nor a project, e.g. only through a group-level SCM integration - `tags.env==production` - Tag sub-field filter - `image_labels.vendor==nginx` - Image label sub-field filter - `registry=='docker.io'` - Quoted value (equivalent to `registry==docker.io`) - `registry==''` - Assets where registry is empty - `registry!=''` - Assets where registry has a value |
+| `sort` | `string` | No | Comma-separated sort fields. Prefix with `-` for descending order. |
+| `limit` | `number` | No | Number of results to return per page |
+| `starting_after` | `string` | No | Cursor for fetching the next page of results |
+| `ending_before` | `string` | No | Cursor for fetching the previous page of results |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets allow clients to request only specific fields for a given resource type. Use the format `fields[<type>]=field1,field2` where `<type>` is the JSON:API resource type. Container image fields (use with `fields[container_images]`): - `class` - Classification of the asset - `registry` - Container registry hostname - `repository` - Repository path - `config_digest` - Image config digest - `distribution_digests` - Distribution digests (manifest/index pairs) - `image_tags` - Distinct image tags across all discovery sources - `built_at` - When the image was built - `size_bytes` - Size of the image in bytes - `author` - Image author - `architecture` - CPU architecture - `os` - Operating system - `variant` - CPU architecture variant - `os_version` - Operating system version - `os_pretty_name` - Human-readable operating system name - `os_features` - OS features - `config` - Image runtime configuration (OCI config) - `root_fs` - Root filesystem information - `history` - Image build history - `inferred_base_images` - Inferred base images - `teams` - Teams associated with the asset - `labels` - Labels associated with the asset - `aliases` - Alternate identifiers for the asset - `abstract_id` - Identifier of the abstract asset this asset is a variant of - `discovery_scopes` - Groups the asset is discovered in, by discovery source type - `tags` - Key-value tags for the asset - `risk_score` - Risk score for the asset - `test_surfaces` - Test surfaces for the asset - `issues` - Issue counts by severity - `created_at` - When the asset was created - `updated_at` - When the asset was last updated - `last_scan` - When the asset was last scanned - `scan_engines` - Scan engines applied to the asset `fields[repositories]` accepts the repository attributes and the shared asset fields, including `aliases`, `abstract_id`, and `discovery_scopes`. `fields[incubating]` accepts `subtype`, `metadata` and the shared asset fields, including `aliases`. Note: `type` and `id` are always included regardless of field selection. |
+| `meta_count` | `with \| only` | No | Provide summary count in the response meta object when requested. When `with` is provided, the count will be included in the response meta object. When `only` is provided, the count will be included in the response meta object and no data will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Polymorphic array of asset objects of different types |
+| `links` | `object \| null` | No | Cursor-based pagination links |
+| `meta` | `object \| null` | No | Metadata about the response |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    abstract_id?: string | null | null,
+    aliases?: string[] | null,
+    class?: {
+      display_name?: string | null,
+      locked?: boolean | null,
+      rank?: number | null
+    } | null,
+    created_at?: string | null,
+    discovery_scopes?: {
+      group_id?: string | null,
+      source_type?: string | null
+    }[] | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null
+    } | null,
+    labels?: string[] | null,
+    last_scan?: string | null,
+    last_seen_at?: string | null,
+    name?: string | null,
+    org_ids?: string[] | null,
+    origin_timestamp?: string | null | null,
+    policy_labels?: string[] | null,
+    risk_score?: number | null,
+    scan_engines?: {
+      issues?: {
+        critical?: number | null,
+        high?: number | null,
+        low?: number | null,
+        medium?: number | null
+      } | null,
+      last_seen?: string | null,
+      link?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    tags?: Record<string, string> | null,
+    teams?: string[] | null,
+    test_surfaces?: string[] | null,
+    updated_at?: string | null,
+    architecture?: string | null,
+    author?: string | null,
+    built_at?: string | null,
+    config?: {
+      args_escaped?: boolean | null | null,
+      cmd?: string[] | null | null,
+      entry_point?: string[] | null | null,
+      env?: string[] | null | null,
+      exposed_ports?: string[] | null | null,
+      labels?: Record<string, string> | null,
+      stop_signal?: string | null | null,
+      user?: string | null | null,
+      volumes?: string[] | null | null,
+      working_dir?: string | null | null
+    } | null,
+    config_digest?: string | null,
+    distribution_digests?: {
+      index_digest?: string | null,
+      manifest_digest?: string | null
+    }[] | null,
+    history?: {
+      author?: string | null | null,
+      comment?: string | null | null,
+      created_at?: string | null | null,
+      created_by?: string | null | null,
+      empty_layer?: boolean | null | null
+    }[] | null,
+    image_tags?: string[] | null,
+    inferred_base_images?: string[] | null,
+    os?: string | null,
+    os_features?: string[] | null,
+    os_pretty_name?: string | null,
+    os_version?: string | null,
+    provenance_attestations?: {
+      build_config_commit?: string | null,
+      build_started_at?: string | null,
+      build_type?: string | null,
+      builder_id?: string | null,
+      dockerfile_metadata?: {
+        dockerfile_contents?: string | null,
+        dockerfile_name?: string | null
+      } | null,
+      manifest_digest?: string | null,
+      repository_uri?: string | null,
+      source_attestation_digest?: string | null
+    }[] | null,
+    registry?: string | null,
+    repository?: string | null,
+    root_fs?: {
+      diff_ids?: string[] | null,
+      type?: string | null
+    } | null,
+    size_bytes?: number | null,
+    total_image_tags?: number | null,
+    variant?: string | null
+  } | {
+    abstract_id?: string | null | null,
+    aliases?: string[] | null,
+    class?: {
+      display_name?: string | null,
+      locked?: boolean | null,
+      rank?: number | null
+    } | null,
+    created_at?: string | null,
+    discovery_scopes?: {
+      group_id?: string | null,
+      source_type?: string | null
+    }[] | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null
+    } | null,
+    labels?: string[] | null,
+    last_scan?: string | null,
+    last_seen_at?: string | null,
+    name?: string | null,
+    org_ids?: string[] | null,
+    origin_timestamp?: string | null | null,
+    policy_labels?: string[] | null,
+    risk_score?: number | null,
+    scan_engines?: {
+      issues?: {
+        critical?: number | null,
+        high?: number | null,
+        low?: number | null,
+        medium?: number | null
+      } | null,
+      last_seen?: string | null,
+      link?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    tags?: Record<string, string> | null,
+    teams?: string[] | null,
+    test_surfaces?: string[] | null,
+    updated_at?: string | null,
+    authors?: {
+      email?: string | null | null,
+      kind?: string | null,
+      name?: string | null,
+      uri?: string | null | null
+    }[] | null,
+    component?: {
+      count?: number | null,
+      declared_license_expression?: string | null | null,
+      description?: string | null | null,
+      licenses?: string[] | null,
+      name?: string | null,
+      purl?: string | null | null,
+      supplier?: {
+        email?: string | null | null,
+        kind?: string | null,
+        name?: string | null,
+        uri?: string | null | null
+      } | null,
+      type?: string | null | null,
+      vcs_references?: {
+        branch?: string | null | null,
+        revision?: string | null | null,
+        tag?: string | null | null,
+        url?: string | null
+      }[] | null,
+      version?: string | null | null
+    } | null,
+    document_uid?: string | null,
+    document_version?: number | null | null,
+    file_path?: string | null,
+    integrity_hash?: string | null,
+    lifecycles?: string[] | null,
+    sbom_created_at?: string | null | null,
+    sbom_standard?: string | null,
+    serialization?: string | null,
+    spec_version?: string | null,
+    tools?: {
+      name?: string | null,
+      supplier?: {
+        email?: string | null | null,
+        kind?: string | null,
+        name?: string | null,
+        uri?: string | null | null
+      } | null,
+      version?: string | null | null
+    }[] | null
+  } | {
+    abstract_id?: string | null | null,
+    aliases?: string[] | null,
+    class?: {
+      display_name?: string | null,
+      locked?: boolean | null,
+      rank?: number | null
+    } | null,
+    created_at?: string | null,
+    discovery_scopes?: {
+      group_id?: string | null,
+      source_type?: string | null
+    }[] | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null
+    } | null,
+    labels?: string[] | null,
+    last_scan?: string | null,
+    last_seen_at?: string | null,
+    name?: string | null,
+    org_ids?: string[] | null,
+    origin_timestamp?: string | null | null,
+    policy_labels?: string[] | null,
+    risk_score?: number | null,
+    scan_engines?: {
+      issues?: {
+        critical?: number | null,
+        high?: number | null,
+        low?: number | null,
+        medium?: number | null
+      } | null,
+      last_seen?: string | null,
+      link?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    tags?: Record<string, string> | null,
+    teams?: string[] | null,
+    test_surfaces?: string[] | null,
+    updated_at?: string | null,
+    archived?: boolean | null | null,
+    branch?: string | null | null,
+    default_branch_name?: string | null | null,
+    description?: string | null | null,
+    fork?: boolean | null | null,
+    is_empty?: boolean | null | null,
+    is_personal?: boolean | null | null,
+    languages?: {
+      byte_count?: number | null,
+      name?: string | null
+    }[] | null,
+    last_sync?: string | null | null,
+    org_context?: {
+      application?: string | null | null,
+      catalog_name?: string | null | null,
+      category?: string | null | null,
+      lifecycle?: string | null | null,
+      owner?: string | null | null,
+      title?: string | null | null
+    } | null | null,
+    pushed_at?: string | null | null,
+    revision?: string | null | null,
+    scm_id?: string | null | null,
+    scm_labels?: string[] | null,
+    scm_organization?: string | null | null,
+    scm_project?: string | null | null,
+    scm_source?: string | null | null,
+    scm_type?: string | null | null,
+    topics?: string[] | null,
+    url?: string | null,
+    visibility?: string | null | null
+  } | {
+    abstract_id?: string | null | null,
+    aliases?: string[] | null,
+    class?: {
+      display_name?: string | null,
+      locked?: boolean | null,
+      rank?: number | null
+    } | null,
+    created_at?: string | null,
+    discovery_scopes?: {
+      group_id?: string | null,
+      source_type?: string | null
+    }[] | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null
+    } | null,
+    labels?: string[] | null,
+    last_scan?: string | null,
+    last_seen_at?: string | null,
+    name?: string | null,
+    org_ids?: string[] | null,
+    origin_timestamp?: string | null | null,
+    policy_labels?: string[] | null,
+    risk_score?: number | null,
+    scan_engines?: {
+      issues?: {
+        critical?: number | null,
+        high?: number | null,
+        low?: number | null,
+        medium?: number | null
+      } | null,
+      last_seen?: string | null,
+      link?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    tags?: Record<string, string> | null,
+    teams?: string[] | null,
+    test_surfaces?: string[] | null,
+    updated_at?: string | null,
+    metadata?: Record<string, string | null | number | null | number | null | boolean | null | {
+    } | null | (any | null)[] | null> | null,
+    subtype?: string | null
+  } | null,
+  id?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  relationships?: {
+    projects?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    targets?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  next?: string | null,
+  prev?: string | null,
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilters
+
+`inventoryAssets.listFilters`
+
+Returns a list of valid field names that can be used for filtering assets using RSQL. Each field includes its name, data type, and which asset types it applies to. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.inventoryAssets.listFilters({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization |
+| `asset_types` | `string` | No | Comma-separated list of asset types to filter the available filter fields |
+| `limit` | `number` | No | Number of results to return |
+| `starting_after` | `string` | No | Cursor for fetching the next page of results |
+| `ending_before` | `string` | No | Cursor for fetching the previous page of results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of available filter fields |
+| `links` | `object \| null` | No | Self-referencing link |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    asset_types?: string[] | null,
+    name?: string | null,
+    type?: string | null
+  } | null,
+  id?: string | null,
+  relationships?: {
+    values?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilterValues
+
+`inventoryAssets.listFilterValues`
+
+Returns a list of distinct values for a specific filter field. Useful for building autocomplete functionality in filter UIs. Use the UUID from the filter fields list endpoint to identify which field to query. For object filter values, both the keys and values are returned. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.inventoryAssets.listFilterValues({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', filter_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization |
+| `filter_id` | `string` | Yes | The UUID of the filter field to get values for (from the filter fields list endpoint) |
+| `q` | `string` | No | Full text search term to filter the list of values. If keys_only is true, this will filter the keys of the object filter values. If key is provided, this will filter the value for the specific key of the object filter values. |
+| `limit` | `number` | No | Number of results to return |
+| `starting_after` | `string` | No | Cursor for fetching the next page of results |
+| `ending_before` | `string` | No | Cursor for fetching the previous page of results |
+| `keys_only` | `boolean` | No | Return only the keys of the object filter values |
+| `key` | `string` | No | Return only the value for a specific key of the object filter values |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of filter values |
+| `links` | `object \| null` | No | Self-referencing link |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    key?: string | null,
+    value?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroupings
+
+`inventoryAssets.listGroupings`
+
+Returns a list of valid group field names that can be used for grouping assets within an org context. Common fields such as `class` and `org_id` (the Snyk organization that discovered the asset) apply to every asset type; within a single org, grouping by `org_id` returns a single bucket. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.inventoryAssets.listGroupings({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization |
+| `asset_types` | `string` | No | Comma-separated list of asset types to filter group fields |
+| `limit` | `number` | No | Maximum number of results to return |
+| `starting_after` | `string` | No | Cursor for forward pagination |
+| `ending_before` | `string` | No | Cursor for backward pagination |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of available group fields |
+| `links` | `object \| null` | No | Self-referencing link |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    asset_types?: string[] | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  relationships?: {
+    values?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroupingValues
+
+`inventoryAssets.listGroupingValues`
+
+Returns aggregated values for a specific group field id, showing the count of assets for each distinct value. Use the UUID from the group fields list endpoint to identify which field to query. Grouping by `org_id` buckets assets by the Snyk organization that discovered them: one bucket per organization at group or tenant scope, and a single bucket at org scope. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.inventoryAssets.listGroupingValues({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', group_field_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization |
+| `group_field_id` | `string` | Yes | The UUID of the group field to get values for (from the group fields list endpoint) |
+| `asset_types` | `string` | No | Comma-separated list of asset types to filter the aggregation |
+| `filter` | `string` | No | RSQL filter expression for filtering results. Supported operators: - `==` (equal), `!=` (not equal) - `<` or `=lt=` (less than), `>` or `=gt=` (greater than) - `<=` or `=le=` (less than or equal), `>=` or `=ge=` (greater than or equal) - `=in=(val1,val2)` (IN list), `=out=(val1,val2)` (NOT IN list) - `;` or ` and ` (logical AND), `,` or ` or ` (logical OR) - word operators are case-insensitive Wildcard pattern matching: Use `*` (asterisk) for flexible string matching with `==` and `!=` operators: - `*value*` - Contains (e.g., `registry==*docker*` matches "docker.io") - `value*` - Starts with (e.g., `registry==docker*` matches "docker.io") - `*value` - Ends with (e.g., `name==*nginx` matches "library/nginx") - `!=*value*` - Does not contain (e.g., `class!=*test*`) Note: Special SQL characters (%, _) are automatically escaped for security. Quoted values: Values can optionally be wrapped in single quotes (`'...'`) or double quotes (`"..."`). Quotes are stripped before comparison, so `registry=='docker.io'` is equivalent to `registry==docker.io`. Escaped quotes inside quoted values are supported (e.g., `name=="O\\"Reilly"`). Quoting is required when filtering for empty values (see below). Filtering for empty values: Use empty quotes (`''` or `""`) with `==` or `!=` to filter by empty fields: - `registry==''` - Matches assets where registry is empty - `registry!=''` - Matches assets where registry has a value Multi-field substring search: Use the special `q` field to search across multiple fields simultaneously using case-insensitive substring matching: - `q==<search_term>` - Searches across all searchable string fields (labels, tags, registry, repository, name, config_digest, manifest_digest, index_digest, image_tag) - Only supports the `==` operator (no wildcards needed - automatically searches for substring matches) - Uses case-insensitive pattern matching (PostgreSQL ILIKE) - Does not support linguistic features like stemming or ranking - Special characters are automatically escaped for security - Can be combined with other filters: `q==nginx;type==container_images` Supported fields: Common fields (apply to all asset types): - `q` (string) - Multi-field substring search (see above) - `id` (UUID) - Asset ID - `key` (object) - Case-sensitive match against an asset natural key, then its aliases. Requires an asset type sub-field, for example `key.repositories==github.com/843480392`. Incubating keys require a subtype path and unprefixed values, for example `key.incubating.machine==SN123`. Supports `==` and `=in=` only. Each value matches at most one asset of that type: the natural-key hit wins when the same value is also an alias of a different asset. - `type` (string) - Type of asset. Allowed values: `container_images` - `class` (string) - Class of asset (e.g., A, B) - `created_at` (timestamp) - Asset creation timestamp (ISO 8601 format) - `updated_at` (timestamp) - Asset last update timestamp (ISO 8601 format) - `name` (string) - Asset display name - `labels` (string array) - Asset labels - `tags` (object) - Asset tags. Requires a sub-field (e.g., `tags.env==production`) - `discovery_source_type` (string array) - Discovery source types the asset has within the request scope (tenant, group, or org). Allowed values: `project`, `target`, `apprisk_integration`, `api` (case-insensitive). `==` and `=in=` match assets with at least one source of the given types; `!=` and `=out=` match assets with none. Wildcards and empty values are not supported. Every source type ever recorded for the asset in the scope counts, so a removed source may still match until its scope rows are pruned. Container image fields (apply when type is `container_images`): - `registry` (string) - Container image registry (e.g., docker.io) - `repository` (string) - Container image repository path - `config_digest` (string) - Image config digest - `manifest_digest` (string) - Distribution manifest digest - `index_digest` (string) - Distribution index digest - `image_tag` (string) - Image tag from discovery source - `image_labels` (object) - OCI image config labels. Requires a sub-field (e.g., `image_labels.vendor==nginx`) Examples: - `q==nginx` - Multi-field substring search for "nginx" - `q==docker.io;type==container_images` - Search "docker.io" substring in container images only - `type==container_images` - Exact match on asset type - `registry==*docker*` - Registry contains "docker" (wildcard) - `created_at>2024-01-01` or `created_at=gt=2024-01-01` - Date comparison - `class==A;created_at=ge=2024-01-01` - AND combination - `key.repositories==github.com/843480392` - Case-sensitive. The repository whose natural key matches, or the alias when no visible repository has that natural key - `key.repositories=in=(github.com/843480392,github.com/snyk/assets-api)` - Several keys, repositories only - `labels=in=(production,staging)` - Labels IN list - `discovery_source_type==target;discovery_source_type!=project` - Assets with a target source but no project source in the request scope - `discovery_source_type=out=(target,project)` - Assets seen through neither a target nor a project, e.g. only through a group-level SCM integration - `tags.env==production` - Tag sub-field filter - `image_labels.vendor==nginx` - Image label sub-field filter - `registry=='docker.io'` - Quoted value (equivalent to `registry==docker.io`) - `registry==''` - Assets where registry is empty - `registry!=''` - Assets where registry has a value |
+| `sort` | `string` | No | Comma-separated sort fields for group values. Prefix with `-` for descending order. Multiple sort fields are supported (e.g., `-issues,count`). Defaults to `created_at` (ascending) when not specified. Results are always tie-broken by `value` for deterministic ordering. Available sort fields: - `value` - Sort by the group value string (alphabetical) - `count` - Sort by the number of assets in each group - `created_at` - Sort by the aggregated created_at timestamp - `last_seen_at` - Sort by the aggregated last_seen_at timestamp - `updated_at` - Sort by the aggregated updated_at timestamp - `risk_score` - Sort by the aggregated risk score - `built_at` - Sort by the aggregated container image build timestamp - `issues` - Sort by issue severity (critical → high → medium → low) |
+| `limit` | `number` | No | Maximum number of group values to return |
+| `starting_after` | `string` | No | Cursor for forward pagination |
+| `ending_before` | `string` | No | Cursor for backward pagination |
+| `meta_fields` | `(count \| created_at \| last_seen_at \| updated_at \| risk_score \| issues \| labels \| tags \| built_at \| all)[]` | No | Meta fields to include in the response. Multiple fields can be specified. Available fields: - `count` - Number of assets with this value - `created_at` - Aggregated asset creation timestamp (default aggregation: last) - `last_seen_at` - Aggregated last_seen_at timestamp (default aggregation: last) - `updated_at` - Aggregated updated_at timestamp (default aggregation: last) - `risk_score` - Aggregated risk score from discovery sources (default aggregation: last) - `issues` - Aggregated issue counts (critical, high, medium, low, total) (default aggregation: last) - `labels` - Labels across assets (default aggregation: last) - `tags` - Tags across assets (default aggregation: last) - `built_at` - Aggregated container image build timestamp (default aggregation: last) - `all` - Include all available meta fields All fields default to the `last` aggregation function, which returns the value from the asset with the most recent updated_at in the group. Use the `aggregate` parameter to override the aggregation function per field. If not specified, the meta object is not included in the response. Note: Requesting meta fields may impact response time as aggregations require additional computation. |
+| `aggregate` | `object` | No | Per-field aggregate function override for meta fields. All fields default to `last` when not specified. `max`/`min` compute the SQL MAX/MIN across all assets in the group (scalar fields only). `first`/`last` returns the value from the single asset with the earliest/latest updated_at in the group (all field types). `sum` computes the total across all assets (numeric fields, issues, labels, tags). |
+
+<AccordionGroup>
+<Accordion title="aggregate full type">
+
+```text
+{
+  built_at?: max | min | first | last,
+  created_at?: max | min | first | last,
+  issues?: first | last | sum,
+  labels?: first | last | sum,
+  last_seen_at?: max | min | first | last,
+  risk_score?: max | min | first | last | sum,
+  tags?: first | last | sum,
+  updated_at?: max | min | first | last
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of group values with their aggregated metadata |
+| `links` | `object \| null` | No | Self-referencing link |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    value?: string | null
+  } | null,
+  id?: string | null,
+  meta?: {
+    built_at?: string | null,
+    count?: number | null,
+    created_at?: string | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null,
+      total?: number | null
+    } | null,
+    labels?: string[] | null,
+    last_seen_at?: string | null,
+    risk_score?: number | null,
+    tags?: {
+      key?: string | null,
+      value?: string | null
+    }[] | null,
+    updated_at?: string | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjects
+
+`inventoryAssets.listProjects`
+
+Retrieves a paginated list of Snyk projects linked to this asset with full attributes. Returns the `id`, `type`, and `attributes` of each related project. Scoped to the specified organization. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.inventoryAssets.listProjects({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', asset_id: 'a861f56a-a7cb-50f8-a556-7306da7faa79' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization |
+| `asset_id` | `string` | Yes | The unique identifier of the asset |
+| `starting_after` | `string` | No | Cursor for fetching the next page of results |
+| `ending_before` | `string` | No | Cursor for fetching the previous page of results |
+| `limit` | `number` | No | Maximum number of results to return per page |
+| `canonical` | `with \| only \| none` | No | Filter projects by canonical status. - `with`: Returns all projects (canonical attribute is populated). - `only`: Returns only canonical projects (those used for vulnerability counts). - `none`: Returns only non-canonical projects. When omitted, returns all projects without canonical filtering. |
+| `target_id` | `string` | No | Filter projects by target ID. When provided, returns only projects that belong to the specified target. When omitted, returns projects from all targets. |
+| `sort` | `snapshot_created_at \| -snapshot_created_at \| issues \| -issues` | No | Sort field with optional direction prefix. Prefix with `-` for descending order. Supported fields: - `snapshot_created_at` - Snapshot creation timestamp - `issues` - Issue counts by severity (critical, high, medium, low) When omitted, results are ordered by `snapshot_created_at` ascending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | Links for relationship endpoint responses (combines relationship + pagination links) |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    base_image_remediation?: {
+      base_image?: {
+        issues_by_severity?: {
+          critical?: number | null,
+          high?: number | null,
+          low?: number | null,
+          medium?: number | null
+        } | null,
+        name?: string | null,
+        repo?: string | null,
+        tag?: string | null,
+        total_issues?: number | null
+      } | null,
+      base_image_name?: string | null,
+      base_image_outdated?: boolean | null,
+      code?: string | null,
+      distro_alert?: string | null,
+      proposed_base_images?: {
+        alternative_upgrade?: {
+          issues_by_severity?: {
+            critical?: number | null,
+            high?: number | null,
+            low?: number | null,
+            medium?: number | null
+          } | null,
+          name?: string | null,
+          repo?: string | null,
+          tag?: string | null,
+          total_issues?: number | null
+        }[] | null,
+        major_upgrade?: {
+          issues_by_severity?: {
+            critical?: number | null,
+            high?: number | null,
+            low?: number | null,
+            medium?: number | null
+          } | null,
+          name?: string | null,
+          repo?: string | null,
+          tag?: string | null,
+          total_issues?: number | null
+        }[] | null,
+        minor_upgrade?: {
+          issues_by_severity?: {
+            critical?: number | null,
+            high?: number | null,
+            low?: number | null,
+            medium?: number | null
+          } | null,
+          name?: string | null,
+          repo?: string | null,
+          tag?: string | null,
+          total_issues?: number | null
+        }[] | null
+      } | null
+    } | null,
+    is_canonical?: boolean | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null
+    } | null,
+    monitor_created_at?: string | null,
+    monitor_id?: string | null,
+    org_id?: string | null,
+    project_type?: string | null,
+    risk_score?: number | null,
+    snapshot_created_at?: string | null,
+    snapshot_id?: string | null,
+    target_file?: string | null,
+    target_id?: string | null,
+    target_origin?: string | null,
+    target_ref?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  related?: string | null,
+  self?: string & string | null,
+  first?: string | null,
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSearchResults
+
+`inventoryAssets.listSearchResults`
+
+Gets paginated results for a previously initiated asset search within an org context. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.inventoryAssets.listSearchResults({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', search_id: 'd4dd846a-597b-5afc-9a79-e2ea701e6f7d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization |
+| `search_id` | `string` | Yes | The unique identifier of the search operation |
+| `sort` | `string` | No | Sort order for results (e.g., -created_at for descending) |
+| `limit` | `number` | No | Maximum number of results to return |
+| `starting_after` | `string` | No | Cursor for forward pagination |
+| `ending_before` | `string` | No | Cursor for backward pagination |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets allow clients to request only specific fields for a given resource type. Use the format `fields[<type>]=field1,field2` where `<type>` is the JSON:API resource type. Container image fields (use with `fields[container_images]`): - `class` - Classification of the asset - `registry` - Container registry hostname - `repository` - Repository path - `config_digest` - Image config digest - `distribution_digests` - Distribution digests (manifest/index pairs) - `image_tags` - Distinct image tags across all discovery sources - `built_at` - When the image was built - `size_bytes` - Size of the image in bytes - `author` - Image author - `architecture` - CPU architecture - `os` - Operating system - `variant` - CPU architecture variant - `os_version` - Operating system version - `os_pretty_name` - Human-readable operating system name - `os_features` - OS features - `config` - Image runtime configuration (OCI config) - `root_fs` - Root filesystem information - `history` - Image build history - `inferred_base_images` - Inferred base images - `teams` - Teams associated with the asset - `labels` - Labels associated with the asset - `aliases` - Alternate identifiers for the asset - `abstract_id` - Identifier of the abstract asset this asset is a variant of - `discovery_scopes` - Groups the asset is discovered in, by discovery source type - `tags` - Key-value tags for the asset - `risk_score` - Risk score for the asset - `test_surfaces` - Test surfaces for the asset - `issues` - Issue counts by severity - `created_at` - When the asset was created - `updated_at` - When the asset was last updated - `last_scan` - When the asset was last scanned - `scan_engines` - Scan engines applied to the asset `fields[repositories]` accepts the repository attributes and the shared asset fields, including `aliases`, `abstract_id`, and `discovery_scopes`. `fields[incubating]` accepts `subtype`, `metadata` and the shared asset fields, including `aliases`. Note: `type` and `id` are always included regardless of field selection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Polymorphic array of asset objects of different types |
+| `links` | `object \| null` | No | Cursor-based pagination links |
+| `meta` | `object \| null` | No | Metadata about the response |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    abstract_id?: string | null | null,
+    aliases?: string[] | null,
+    class?: {
+      display_name?: string | null,
+      locked?: boolean | null,
+      rank?: number | null
+    } | null,
+    created_at?: string | null,
+    discovery_scopes?: {
+      group_id?: string | null,
+      source_type?: string | null
+    }[] | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null
+    } | null,
+    labels?: string[] | null,
+    last_scan?: string | null,
+    last_seen_at?: string | null,
+    name?: string | null,
+    org_ids?: string[] | null,
+    origin_timestamp?: string | null | null,
+    policy_labels?: string[] | null,
+    risk_score?: number | null,
+    scan_engines?: {
+      issues?: {
+        critical?: number | null,
+        high?: number | null,
+        low?: number | null,
+        medium?: number | null
+      } | null,
+      last_seen?: string | null,
+      link?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    tags?: Record<string, string> | null,
+    teams?: string[] | null,
+    test_surfaces?: string[] | null,
+    updated_at?: string | null,
+    architecture?: string | null,
+    author?: string | null,
+    built_at?: string | null,
+    config?: {
+      args_escaped?: boolean | null | null,
+      cmd?: string[] | null | null,
+      entry_point?: string[] | null | null,
+      env?: string[] | null | null,
+      exposed_ports?: string[] | null | null,
+      labels?: Record<string, string> | null,
+      stop_signal?: string | null | null,
+      user?: string | null | null,
+      volumes?: string[] | null | null,
+      working_dir?: string | null | null
+    } | null,
+    config_digest?: string | null,
+    distribution_digests?: {
+      index_digest?: string | null,
+      manifest_digest?: string | null
+    }[] | null,
+    history?: {
+      author?: string | null | null,
+      comment?: string | null | null,
+      created_at?: string | null | null,
+      created_by?: string | null | null,
+      empty_layer?: boolean | null | null
+    }[] | null,
+    image_tags?: string[] | null,
+    inferred_base_images?: string[] | null,
+    os?: string | null,
+    os_features?: string[] | null,
+    os_pretty_name?: string | null,
+    os_version?: string | null,
+    provenance_attestations?: {
+      build_config_commit?: string | null,
+      build_started_at?: string | null,
+      build_type?: string | null,
+      builder_id?: string | null,
+      dockerfile_metadata?: {
+        dockerfile_contents?: string | null,
+        dockerfile_name?: string | null
+      } | null,
+      manifest_digest?: string | null,
+      repository_uri?: string | null,
+      source_attestation_digest?: string | null
+    }[] | null,
+    registry?: string | null,
+    repository?: string | null,
+    root_fs?: {
+      diff_ids?: string[] | null,
+      type?: string | null
+    } | null,
+    size_bytes?: number | null,
+    total_image_tags?: number | null,
+    variant?: string | null
+  } | {
+    abstract_id?: string | null | null,
+    aliases?: string[] | null,
+    class?: {
+      display_name?: string | null,
+      locked?: boolean | null,
+      rank?: number | null
+    } | null,
+    created_at?: string | null,
+    discovery_scopes?: {
+      group_id?: string | null,
+      source_type?: string | null
+    }[] | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null
+    } | null,
+    labels?: string[] | null,
+    last_scan?: string | null,
+    last_seen_at?: string | null,
+    name?: string | null,
+    org_ids?: string[] | null,
+    origin_timestamp?: string | null | null,
+    policy_labels?: string[] | null,
+    risk_score?: number | null,
+    scan_engines?: {
+      issues?: {
+        critical?: number | null,
+        high?: number | null,
+        low?: number | null,
+        medium?: number | null
+      } | null,
+      last_seen?: string | null,
+      link?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    tags?: Record<string, string> | null,
+    teams?: string[] | null,
+    test_surfaces?: string[] | null,
+    updated_at?: string | null,
+    authors?: {
+      email?: string | null | null,
+      kind?: string | null,
+      name?: string | null,
+      uri?: string | null | null
+    }[] | null,
+    component?: {
+      count?: number | null,
+      declared_license_expression?: string | null | null,
+      description?: string | null | null,
+      licenses?: string[] | null,
+      name?: string | null,
+      purl?: string | null | null,
+      supplier?: {
+        email?: string | null | null,
+        kind?: string | null,
+        name?: string | null,
+        uri?: string | null | null
+      } | null,
+      type?: string | null | null,
+      vcs_references?: {
+        branch?: string | null | null,
+        revision?: string | null | null,
+        tag?: string | null | null,
+        url?: string | null
+      }[] | null,
+      version?: string | null | null
+    } | null,
+    document_uid?: string | null,
+    document_version?: number | null | null,
+    file_path?: string | null,
+    integrity_hash?: string | null,
+    lifecycles?: string[] | null,
+    sbom_created_at?: string | null | null,
+    sbom_standard?: string | null,
+    serialization?: string | null,
+    spec_version?: string | null,
+    tools?: {
+      name?: string | null,
+      supplier?: {
+        email?: string | null | null,
+        kind?: string | null,
+        name?: string | null,
+        uri?: string | null | null
+      } | null,
+      version?: string | null | null
+    }[] | null
+  } | {
+    abstract_id?: string | null | null,
+    aliases?: string[] | null,
+    class?: {
+      display_name?: string | null,
+      locked?: boolean | null,
+      rank?: number | null
+    } | null,
+    created_at?: string | null,
+    discovery_scopes?: {
+      group_id?: string | null,
+      source_type?: string | null
+    }[] | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null
+    } | null,
+    labels?: string[] | null,
+    last_scan?: string | null,
+    last_seen_at?: string | null,
+    name?: string | null,
+    org_ids?: string[] | null,
+    origin_timestamp?: string | null | null,
+    policy_labels?: string[] | null,
+    risk_score?: number | null,
+    scan_engines?: {
+      issues?: {
+        critical?: number | null,
+        high?: number | null,
+        low?: number | null,
+        medium?: number | null
+      } | null,
+      last_seen?: string | null,
+      link?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    tags?: Record<string, string> | null,
+    teams?: string[] | null,
+    test_surfaces?: string[] | null,
+    updated_at?: string | null,
+    archived?: boolean | null | null,
+    branch?: string | null | null,
+    default_branch_name?: string | null | null,
+    description?: string | null | null,
+    fork?: boolean | null | null,
+    is_empty?: boolean | null | null,
+    is_personal?: boolean | null | null,
+    languages?: {
+      byte_count?: number | null,
+      name?: string | null
+    }[] | null,
+    last_sync?: string | null | null,
+    org_context?: {
+      application?: string | null | null,
+      catalog_name?: string | null | null,
+      category?: string | null | null,
+      lifecycle?: string | null | null,
+      owner?: string | null | null,
+      title?: string | null | null
+    } | null | null,
+    pushed_at?: string | null | null,
+    revision?: string | null | null,
+    scm_id?: string | null | null,
+    scm_labels?: string[] | null,
+    scm_organization?: string | null | null,
+    scm_project?: string | null | null,
+    scm_source?: string | null | null,
+    scm_type?: string | null | null,
+    topics?: string[] | null,
+    url?: string | null,
+    visibility?: string | null | null
+  } | {
+    abstract_id?: string | null | null,
+    aliases?: string[] | null,
+    class?: {
+      display_name?: string | null,
+      locked?: boolean | null,
+      rank?: number | null
+    } | null,
+    created_at?: string | null,
+    discovery_scopes?: {
+      group_id?: string | null,
+      source_type?: string | null
+    }[] | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null
+    } | null,
+    labels?: string[] | null,
+    last_scan?: string | null,
+    last_seen_at?: string | null,
+    name?: string | null,
+    org_ids?: string[] | null,
+    origin_timestamp?: string | null | null,
+    policy_labels?: string[] | null,
+    risk_score?: number | null,
+    scan_engines?: {
+      issues?: {
+        critical?: number | null,
+        high?: number | null,
+        low?: number | null,
+        medium?: number | null
+      } | null,
+      last_seen?: string | null,
+      link?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    tags?: Record<string, string> | null,
+    teams?: string[] | null,
+    test_surfaces?: string[] | null,
+    updated_at?: string | null,
+    metadata?: Record<string, string | null | number | null | number | null | boolean | null | {
+    } | null | (any | null)[] | null> | null,
+    subtype?: string | null
+  } | null,
+  id?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  relationships?: {
+    projects?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    targets?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  next?: string | null,
+  prev?: string | null,
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTargets
+
+`inventoryAssets.listTargets`
+
+Retrieves a paginated list of Snyk targets linked to this asset with full attributes. Returns the `id`, `type`, and `attributes` of each related target. Scoped to the specified organization. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.inventoryAssets.listTargets({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', asset_id: 'a861f56a-a7cb-50f8-a556-7306da7faa79' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization |
+| `asset_id` | `string` | Yes | The unique identifier of the asset |
+| `starting_after` | `string` | No | Cursor for fetching the next page of results |
+| `ending_before` | `string` | No | Cursor for fetching the previous page of results |
+| `limit` | `number` | No | Maximum number of results to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | Links for relationship endpoint responses (combines relationship + pagination links) |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    imported_at?: string | null,
+    integration_id?: string | null,
+    target_file?: string | null,
+    target_origin?: string | null,
+    target_ref?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  related?: string | null,
+  self?: string & string | null,
+  first?: string | null,
+  next?: string | null,
+  prev?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookup
+
+`inventoryAssets.lookup`
+
+Resolves a single asset within the org and asset type. The key is matched against the asset natural key first, then against aliases. When both match different assets, the natural key match is returned. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.inventoryAssets.lookup({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', type: 'repositories', key: 'github.com/acme/web' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization |
+| `type` | `string` | Yes | JSON:API asset type to search within, such as repositories, container_images, or sboms |
+| `subtype` | `string` | No | Required when type is incubating. |
+| `key` | `string` | Yes | Natural key or alias. A natural key match is preferred over an alias match. |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets allow clients to request only specific fields for a given resource type. Use the format `fields[<type>]=field1,field2` where `<type>` is the JSON:API resource type. Container image fields (use with `fields[container_images]`): - `class` - Classification of the asset - `registry` - Container registry hostname - `repository` - Repository path - `config_digest` - Image config digest - `distribution_digests` - Distribution digests (manifest/index pairs) - `image_tags` - Distinct image tags across all discovery sources - `built_at` - When the image was built - `size_bytes` - Size of the image in bytes - `author` - Image author - `architecture` - CPU architecture - `os` - Operating system - `variant` - CPU architecture variant - `os_version` - Operating system version - `os_pretty_name` - Human-readable operating system name - `os_features` - OS features - `config` - Image runtime configuration (OCI config) - `root_fs` - Root filesystem information - `history` - Image build history - `inferred_base_images` - Inferred base images - `teams` - Teams associated with the asset - `labels` - Labels associated with the asset - `aliases` - Alternate identifiers for the asset - `abstract_id` - Identifier of the abstract asset this asset is a variant of - `discovery_scopes` - Groups the asset is discovered in, by discovery source type - `tags` - Key-value tags for the asset - `risk_score` - Risk score for the asset - `test_surfaces` - Test surfaces for the asset - `issues` - Issue counts by severity - `created_at` - When the asset was created - `updated_at` - When the asset was last updated - `last_scan` - When the asset was last scanned - `scan_engines` - Scan engines applied to the asset `fields[repositories]` accepts the repository attributes and the shared asset fields, including `aliases`, `abstract_id`, and `discovery_scopes`. `fields[incubating]` accepts `subtype`, `metadata` and the shared asset fields, including `aliases`. Note: `type` and `id` are always included regardless of field selection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | JSON:API data for any asset type (polymorphic) |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    abstract_id?: string | null | null,
+    aliases?: string[] | null,
+    class?: {
+      display_name?: string | null,
+      locked?: boolean | null,
+      rank?: number | null
+    } | null,
+    created_at?: string | null,
+    discovery_scopes?: {
+      group_id?: string | null,
+      source_type?: string | null
+    }[] | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null
+    } | null,
+    labels?: string[] | null,
+    last_scan?: string | null,
+    last_seen_at?: string | null,
+    name?: string | null,
+    org_ids?: string[] | null,
+    origin_timestamp?: string | null | null,
+    policy_labels?: string[] | null,
+    risk_score?: number | null,
+    scan_engines?: {
+      issues?: {
+        critical?: number | null,
+        high?: number | null,
+        low?: number | null,
+        medium?: number | null
+      } | null,
+      last_seen?: string | null,
+      link?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    tags?: Record<string, string> | null,
+    teams?: string[] | null,
+    test_surfaces?: string[] | null,
+    updated_at?: string | null,
+    architecture?: string | null,
+    author?: string | null,
+    built_at?: string | null,
+    config?: {
+      args_escaped?: boolean | null | null,
+      cmd?: string[] | null | null,
+      entry_point?: string[] | null | null,
+      env?: string[] | null | null,
+      exposed_ports?: string[] | null | null,
+      labels?: Record<string, string> | null,
+      stop_signal?: string | null | null,
+      user?: string | null | null,
+      volumes?: string[] | null | null,
+      working_dir?: string | null | null
+    } | null,
+    config_digest?: string | null,
+    distribution_digests?: {
+      index_digest?: string | null,
+      manifest_digest?: string | null
+    }[] | null,
+    history?: {
+      author?: string | null | null,
+      comment?: string | null | null,
+      created_at?: string | null | null,
+      created_by?: string | null | null,
+      empty_layer?: boolean | null | null
+    }[] | null,
+    image_tags?: string[] | null,
+    inferred_base_images?: string[] | null,
+    os?: string | null,
+    os_features?: string[] | null,
+    os_pretty_name?: string | null,
+    os_version?: string | null,
+    provenance_attestations?: {
+      build_config_commit?: string | null,
+      build_started_at?: string | null,
+      build_type?: string | null,
+      builder_id?: string | null,
+      dockerfile_metadata?: {
+        dockerfile_contents?: string | null,
+        dockerfile_name?: string | null
+      } | null,
+      manifest_digest?: string | null,
+      repository_uri?: string | null,
+      source_attestation_digest?: string | null
+    }[] | null,
+    registry?: string | null,
+    repository?: string | null,
+    root_fs?: {
+      diff_ids?: string[] | null,
+      type?: string | null
+    } | null,
+    size_bytes?: number | null,
+    total_image_tags?: number | null,
+    variant?: string | null
+  } | {
+    abstract_id?: string | null | null,
+    aliases?: string[] | null,
+    class?: {
+      display_name?: string | null,
+      locked?: boolean | null,
+      rank?: number | null
+    } | null,
+    created_at?: string | null,
+    discovery_scopes?: {
+      group_id?: string | null,
+      source_type?: string | null
+    }[] | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null
+    } | null,
+    labels?: string[] | null,
+    last_scan?: string | null,
+    last_seen_at?: string | null,
+    name?: string | null,
+    org_ids?: string[] | null,
+    origin_timestamp?: string | null | null,
+    policy_labels?: string[] | null,
+    risk_score?: number | null,
+    scan_engines?: {
+      issues?: {
+        critical?: number | null,
+        high?: number | null,
+        low?: number | null,
+        medium?: number | null
+      } | null,
+      last_seen?: string | null,
+      link?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    tags?: Record<string, string> | null,
+    teams?: string[] | null,
+    test_surfaces?: string[] | null,
+    updated_at?: string | null,
+    authors?: {
+      email?: string | null | null,
+      kind?: string | null,
+      name?: string | null,
+      uri?: string | null | null
+    }[] | null,
+    component?: {
+      count?: number | null,
+      declared_license_expression?: string | null | null,
+      description?: string | null | null,
+      licenses?: string[] | null,
+      name?: string | null,
+      purl?: string | null | null,
+      supplier?: {
+        email?: string | null | null,
+        kind?: string | null,
+        name?: string | null,
+        uri?: string | null | null
+      } | null,
+      type?: string | null | null,
+      vcs_references?: {
+        branch?: string | null | null,
+        revision?: string | null | null,
+        tag?: string | null | null,
+        url?: string | null
+      }[] | null,
+      version?: string | null | null
+    } | null,
+    document_uid?: string | null,
+    document_version?: number | null | null,
+    file_path?: string | null,
+    integrity_hash?: string | null,
+    lifecycles?: string[] | null,
+    sbom_created_at?: string | null | null,
+    sbom_standard?: string | null,
+    serialization?: string | null,
+    spec_version?: string | null,
+    tools?: {
+      name?: string | null,
+      supplier?: {
+        email?: string | null | null,
+        kind?: string | null,
+        name?: string | null,
+        uri?: string | null | null
+      } | null,
+      version?: string | null | null
+    }[] | null
+  } | {
+    abstract_id?: string | null | null,
+    aliases?: string[] | null,
+    class?: {
+      display_name?: string | null,
+      locked?: boolean | null,
+      rank?: number | null
+    } | null,
+    created_at?: string | null,
+    discovery_scopes?: {
+      group_id?: string | null,
+      source_type?: string | null
+    }[] | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null
+    } | null,
+    labels?: string[] | null,
+    last_scan?: string | null,
+    last_seen_at?: string | null,
+    name?: string | null,
+    org_ids?: string[] | null,
+    origin_timestamp?: string | null | null,
+    policy_labels?: string[] | null,
+    risk_score?: number | null,
+    scan_engines?: {
+      issues?: {
+        critical?: number | null,
+        high?: number | null,
+        low?: number | null,
+        medium?: number | null
+      } | null,
+      last_seen?: string | null,
+      link?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    tags?: Record<string, string> | null,
+    teams?: string[] | null,
+    test_surfaces?: string[] | null,
+    updated_at?: string | null,
+    archived?: boolean | null | null,
+    branch?: string | null | null,
+    default_branch_name?: string | null | null,
+    description?: string | null | null,
+    fork?: boolean | null | null,
+    is_empty?: boolean | null | null,
+    is_personal?: boolean | null | null,
+    languages?: {
+      byte_count?: number | null,
+      name?: string | null
+    }[] | null,
+    last_sync?: string | null | null,
+    org_context?: {
+      application?: string | null | null,
+      catalog_name?: string | null | null,
+      category?: string | null | null,
+      lifecycle?: string | null | null,
+      owner?: string | null | null,
+      title?: string | null | null
+    } | null | null,
+    pushed_at?: string | null | null,
+    revision?: string | null | null,
+    scm_id?: string | null | null,
+    scm_labels?: string[] | null,
+    scm_organization?: string | null | null,
+    scm_project?: string | null | null,
+    scm_source?: string | null | null,
+    scm_type?: string | null | null,
+    topics?: string[] | null,
+    url?: string | null,
+    visibility?: string | null | null
+  } | {
+    abstract_id?: string | null | null,
+    aliases?: string[] | null,
+    class?: {
+      display_name?: string | null,
+      locked?: boolean | null,
+      rank?: number | null
+    } | null,
+    created_at?: string | null,
+    discovery_scopes?: {
+      group_id?: string | null,
+      source_type?: string | null
+    }[] | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null
+    } | null,
+    labels?: string[] | null,
+    last_scan?: string | null,
+    last_seen_at?: string | null,
+    name?: string | null,
+    org_ids?: string[] | null,
+    origin_timestamp?: string | null | null,
+    policy_labels?: string[] | null,
+    risk_score?: number | null,
+    scan_engines?: {
+      issues?: {
+        critical?: number | null,
+        high?: number | null,
+        low?: number | null,
+        medium?: number | null
+      } | null,
+      last_seen?: string | null,
+      link?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    tags?: Record<string, string> | null,
+    teams?: string[] | null,
+    test_surfaces?: string[] | null,
+    updated_at?: string | null,
+    metadata?: Record<string, string | null | number | null | number | null | boolean | null | {
+    } | null | (any | null)[] | null> | null,
+    subtype?: string | null
+  } | null,
+  id?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  relationships?: {
+    projects?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    targets?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`inventoryAssets.update`
+
+Partially updates an asset's attributes within an org context. Supports updating class, labels (add/remove), and tags (add/remove). (Beta: Snyk may change it without a new version.)
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.inventoryAssets.update({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	asset_id: 'a861f56a-a7cb-50f8-a556-7306da7faa79',
+	data: {
+		type: 'container_images',
+		attributes: {
+			class: { display_name: 'A' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization |
+| `asset_id` | `string` | Yes | The unique identifier of the asset |
+| `data` | `object` | Yes | The asset to patch. The asset is identified by the asset_id path parameter, so id is optional; when supplied it must match the path. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    class?: {
+      display_name?: A | B | C | D,
+      locked?: boolean,
+      rank?: 1 | 2 | 3 | 4
+    },
+    labels?: {
+      add?: string[],
+      remove?: string[]
+    } | string[],
+    tags?: {
+      add?: Record<string, string>,
+      remove?: string[]
+    } | Record<string, string>
+  },
+  id?: string,
+  type: container_images | sboms | repositories | incubating
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | JSON:API data for any asset type (polymorphic) |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | Self-referencing link |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    abstract_id?: string | null | null,
+    aliases?: string[] | null,
+    class?: {
+      display_name?: string | null,
+      locked?: boolean | null,
+      rank?: number | null
+    } | null,
+    created_at?: string | null,
+    discovery_scopes?: {
+      group_id?: string | null,
+      source_type?: string | null
+    }[] | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null
+    } | null,
+    labels?: string[] | null,
+    last_scan?: string | null,
+    last_seen_at?: string | null,
+    name?: string | null,
+    org_ids?: string[] | null,
+    origin_timestamp?: string | null | null,
+    policy_labels?: string[] | null,
+    risk_score?: number | null,
+    scan_engines?: {
+      issues?: {
+        critical?: number | null,
+        high?: number | null,
+        low?: number | null,
+        medium?: number | null
+      } | null,
+      last_seen?: string | null,
+      link?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    tags?: Record<string, string> | null,
+    teams?: string[] | null,
+    test_surfaces?: string[] | null,
+    updated_at?: string | null,
+    architecture?: string | null,
+    author?: string | null,
+    built_at?: string | null,
+    config?: {
+      args_escaped?: boolean | null | null,
+      cmd?: string[] | null | null,
+      entry_point?: string[] | null | null,
+      env?: string[] | null | null,
+      exposed_ports?: string[] | null | null,
+      labels?: Record<string, string> | null,
+      stop_signal?: string | null | null,
+      user?: string | null | null,
+      volumes?: string[] | null | null,
+      working_dir?: string | null | null
+    } | null,
+    config_digest?: string | null,
+    distribution_digests?: {
+      index_digest?: string | null,
+      manifest_digest?: string | null
+    }[] | null,
+    history?: {
+      author?: string | null | null,
+      comment?: string | null | null,
+      created_at?: string | null | null,
+      created_by?: string | null | null,
+      empty_layer?: boolean | null | null
+    }[] | null,
+    image_tags?: string[] | null,
+    inferred_base_images?: string[] | null,
+    os?: string | null,
+    os_features?: string[] | null,
+    os_pretty_name?: string | null,
+    os_version?: string | null,
+    provenance_attestations?: {
+      build_config_commit?: string | null,
+      build_started_at?: string | null,
+      build_type?: string | null,
+      builder_id?: string | null,
+      dockerfile_metadata?: {
+        dockerfile_contents?: string | null,
+        dockerfile_name?: string | null
+      } | null,
+      manifest_digest?: string | null,
+      repository_uri?: string | null,
+      source_attestation_digest?: string | null
+    }[] | null,
+    registry?: string | null,
+    repository?: string | null,
+    root_fs?: {
+      diff_ids?: string[] | null,
+      type?: string | null
+    } | null,
+    size_bytes?: number | null,
+    total_image_tags?: number | null,
+    variant?: string | null
+  } | {
+    abstract_id?: string | null | null,
+    aliases?: string[] | null,
+    class?: {
+      display_name?: string | null,
+      locked?: boolean | null,
+      rank?: number | null
+    } | null,
+    created_at?: string | null,
+    discovery_scopes?: {
+      group_id?: string | null,
+      source_type?: string | null
+    }[] | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null
+    } | null,
+    labels?: string[] | null,
+    last_scan?: string | null,
+    last_seen_at?: string | null,
+    name?: string | null,
+    org_ids?: string[] | null,
+    origin_timestamp?: string | null | null,
+    policy_labels?: string[] | null,
+    risk_score?: number | null,
+    scan_engines?: {
+      issues?: {
+        critical?: number | null,
+        high?: number | null,
+        low?: number | null,
+        medium?: number | null
+      } | null,
+      last_seen?: string | null,
+      link?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    tags?: Record<string, string> | null,
+    teams?: string[] | null,
+    test_surfaces?: string[] | null,
+    updated_at?: string | null,
+    authors?: {
+      email?: string | null | null,
+      kind?: string | null,
+      name?: string | null,
+      uri?: string | null | null
+    }[] | null,
+    component?: {
+      count?: number | null,
+      declared_license_expression?: string | null | null,
+      description?: string | null | null,
+      licenses?: string[] | null,
+      name?: string | null,
+      purl?: string | null | null,
+      supplier?: {
+        email?: string | null | null,
+        kind?: string | null,
+        name?: string | null,
+        uri?: string | null | null
+      } | null,
+      type?: string | null | null,
+      vcs_references?: {
+        branch?: string | null | null,
+        revision?: string | null | null,
+        tag?: string | null | null,
+        url?: string | null
+      }[] | null,
+      version?: string | null | null
+    } | null,
+    document_uid?: string | null,
+    document_version?: number | null | null,
+    file_path?: string | null,
+    integrity_hash?: string | null,
+    lifecycles?: string[] | null,
+    sbom_created_at?: string | null | null,
+    sbom_standard?: string | null,
+    serialization?: string | null,
+    spec_version?: string | null,
+    tools?: {
+      name?: string | null,
+      supplier?: {
+        email?: string | null | null,
+        kind?: string | null,
+        name?: string | null,
+        uri?: string | null | null
+      } | null,
+      version?: string | null | null
+    }[] | null
+  } | {
+    abstract_id?: string | null | null,
+    aliases?: string[] | null,
+    class?: {
+      display_name?: string | null,
+      locked?: boolean | null,
+      rank?: number | null
+    } | null,
+    created_at?: string | null,
+    discovery_scopes?: {
+      group_id?: string | null,
+      source_type?: string | null
+    }[] | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null
+    } | null,
+    labels?: string[] | null,
+    last_scan?: string | null,
+    last_seen_at?: string | null,
+    name?: string | null,
+    org_ids?: string[] | null,
+    origin_timestamp?: string | null | null,
+    policy_labels?: string[] | null,
+    risk_score?: number | null,
+    scan_engines?: {
+      issues?: {
+        critical?: number | null,
+        high?: number | null,
+        low?: number | null,
+        medium?: number | null
+      } | null,
+      last_seen?: string | null,
+      link?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    tags?: Record<string, string> | null,
+    teams?: string[] | null,
+    test_surfaces?: string[] | null,
+    updated_at?: string | null,
+    archived?: boolean | null | null,
+    branch?: string | null | null,
+    default_branch_name?: string | null | null,
+    description?: string | null | null,
+    fork?: boolean | null | null,
+    is_empty?: boolean | null | null,
+    is_personal?: boolean | null | null,
+    languages?: {
+      byte_count?: number | null,
+      name?: string | null
+    }[] | null,
+    last_sync?: string | null | null,
+    org_context?: {
+      application?: string | null | null,
+      catalog_name?: string | null | null,
+      category?: string | null | null,
+      lifecycle?: string | null | null,
+      owner?: string | null | null,
+      title?: string | null | null
+    } | null | null,
+    pushed_at?: string | null | null,
+    revision?: string | null | null,
+    scm_id?: string | null | null,
+    scm_labels?: string[] | null,
+    scm_organization?: string | null | null,
+    scm_project?: string | null | null,
+    scm_source?: string | null | null,
+    scm_type?: string | null | null,
+    topics?: string[] | null,
+    url?: string | null,
+    visibility?: string | null | null
+  } | {
+    abstract_id?: string | null | null,
+    aliases?: string[] | null,
+    class?: {
+      display_name?: string | null,
+      locked?: boolean | null,
+      rank?: number | null
+    } | null,
+    created_at?: string | null,
+    discovery_scopes?: {
+      group_id?: string | null,
+      source_type?: string | null
+    }[] | null,
+    issues?: {
+      critical?: number | null,
+      high?: number | null,
+      low?: number | null,
+      medium?: number | null
+    } | null,
+    labels?: string[] | null,
+    last_scan?: string | null,
+    last_seen_at?: string | null,
+    name?: string | null,
+    org_ids?: string[] | null,
+    origin_timestamp?: string | null | null,
+    policy_labels?: string[] | null,
+    risk_score?: number | null,
+    scan_engines?: {
+      issues?: {
+        critical?: number | null,
+        high?: number | null,
+        low?: number | null,
+        medium?: number | null
+      } | null,
+      last_seen?: string | null,
+      link?: string | null,
+      name?: string | null,
+      type?: string | null
+    }[] | null,
+    tags?: Record<string, string> | null,
+    teams?: string[] | null,
+    test_surfaces?: string[] | null,
+    updated_at?: string | null,
+    metadata?: Record<string, string | null | number | null | number | null | boolean | null | {
+    } | null | (any | null)[] | null> | null,
+    subtype?: string | null
+  } | null,
+  id?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  relationships?: {
+    projects?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    targets?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`inventoryAssets.updateMany`
+
+Partially updates multiple assets within an org context. Maximum of 100 assets can be updated per request. The operation is transactional - all updates succeed or all fail. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.inventoryAssets.updateMany({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	data: [{
+		id: '7b3e9c1a-4d2f-4e8b-9a6c-1f0d2e3b4c5a',
+		type: 'repositories',
+		attributes: {
+			class: { display_name: 'A' },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | The unique identifier of the organization |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    class?: {
+      display_name?: A | B | C | D,
+      locked?: boolean,
+      rank?: 1 | 2 | 3 | 4
+    },
+    labels?: {
+      add?: string[],
+      remove?: string[]
+    } | string[],
+    tags?: {
+      add?: Record<string, string>,
+      remove?: string[]
+    } | Record<string, string>
+  },
+  id: string,
+  type: container_images | sboms | repositories | incubating
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -900,6 +900,7 @@ export const BaseProviders = [
 	'smugmug',
 	'snapchat',
 	'snowflake',
+	'snyk',
 	'sourcegraph',
 	'spider',
 	'splitwise',
@@ -1997,6 +1998,7 @@ export const ProviderDisplayNames = {
 	smugmug: 'SmugMug',
 	snapchat: 'Snapchat',
 	snowflake: 'Snowflake',
+	snyk: 'Snyk',
 	sourcegraph: 'Sourcegraph',
 	spider: 'Spider',
 	splitwise: 'Splitwise',
@@ -3101,6 +3103,7 @@ export type AllProviders =
 	| 'smugmug'
 	| 'snapchat'
 	| 'snowflake'
+	| 'snyk'
 	| 'sourcegraph'
 	| 'spider'
 	| 'splitwise'

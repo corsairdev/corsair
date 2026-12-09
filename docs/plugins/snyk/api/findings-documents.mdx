@@ -1,0 +1,227 @@
+---
+title: "Snyk API: Findings Documents"
+sidebarTitle: "Findings Documents"
+description: "Snyk API reference for Findings Documents: 3 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`findingsDocuments.create`
+
+Create a new findings document using a TestID and non-required ComponentID. Provide a test ID to start the process for converting this test's findings (or a component's findings with an additional component ID)into a document of a given format (SARIF or CycloneDX). A Job ID is returned that can be used to poll for the completion of the document conversion via GetFindingsDocumentJob. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.findingsDocuments.create({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	data: {
+		type: 'findings_document_requests',
+		attributes: { format: 'sarif', test_id: 'a7c31304-eb3d-5dd9-9cb9-3d6290086875' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Snyk Org ID under which to run or query information about a Job or Test. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    component_id?: string,
+    format: sarif | cyclonedx | snyk_schema,
+    test_id: string
+  },
+  type: findings_document_requests
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `Record<string, any> \| null` | No | Free-form object that may contain non-standard information. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    component_id?: string | null,
+    created_at?: string | null,
+    error?: string | null,
+    format?: string | null,
+    status?: string | null,
+    test_id?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  related?: string | {
+    href?: string | null,
+    meta?: Record<string, any> | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: Record<string, any> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`findingsDocuments.get`
+
+Get a completed findings document. A Document returned through this endpoint is intended to be findings converted to a specified document type using the Document ID returned from the getFindingsDocumentJob endpoint. The document's raw bytes are streamed back directly in the response body. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.findingsDocuments.get({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', document_id: 'fd6c2f89-0f73-5c4f-b125-30de675a4e10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Snyk Org ID under which to run or query information about a Job or Test. |
+| `document_id` | `string` | Yes | ID of a completed Findings document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getJob
+
+`findingsDocuments.getJob`
+
+Get a Document Conversion job. The Findings API is Asynchronous, and Document conversions begun through the API are assigned a Job ID which references the in-progress document conversion. The Job ID is provided in a successful response from the CreateTestFindingsDoc or CreateComponentFindingsDoc endpoint. This endpoint is used to poll for the status of a document conversion using its associated Job ID. When the Job is Finished and the Document is ready for consumption, a Related link will be populated in the response with a link to the finished document along with its id that can be used to call the getDocument endpoint. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.findingsDocuments.getJob({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', job_id: '9f258322-7391-5f70-a2f0-483d02231642' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Snyk Org ID under which to run or query information about a Job or Test. |
+| `job_id` | `string` | Yes | Job ID returned from the Test API to query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | FindingsDocumentJobData represents a Findings-document Job resource object. |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `Record<string, any> \| null` | No | Free-form object that may contain non-standard information. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    component_id?: string | null,
+    created_at?: string | null,
+    error?: string | null,
+    format?: string | null,
+    status?: string | null,
+    test_id?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  related?: string | {
+    href?: string | null,
+    meta?: Record<string, any> | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: Record<string, any> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

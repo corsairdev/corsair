@@ -1,0 +1,152 @@
+---
+title: "Snyk plugin"
+sidebarTitle: "Overview"
+description: "Find and manage Snyk organizations, projects, issues, targets, tests, SBOMs, policies, service accounts and webhooks through the REST and v1 APIs (381 operations)."
+---
+
+Use **Snyk** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create a Snyk API token (Account settings &gt; API token, or a service account under Settings &gt; Service accounts) and pass it in `key` or store it as `api_key`. Every request is sent with `Authorization: token <key>`. The Snyk API is available on Enterprise plans (docs.snyk.io, "Snyk API": "The Snyk API is available only for Enterprise plans"); other plans get 401/403.
+
+Snyk hosts each region on its own API host. Set `region` (`SNYK-US-01`, the default, `SNYK-US-02`, `SNYK-EU-01` or `SNYK-AU-01`) on the option for the default tenant, or store `region` on each account: a named tenant always uses its stored region.
+
+Operations under `/rest` use the REST API pinned to version `2026-09-09` (beta routes send `2026-09-09~beta` and say so in their description); the rest use the v1 API, for the jobs REST does not cover (ignores, reporting, package tests, integrations, webhooks). REST lists return `{data, links: {next}}`: pass the `starting_after` value from `links.next` to read the next page.
+
+Webhooks (`ping`, `project_snapshot`) are signed with an HMAC-SHA256 of the body in `X-Hub-Signature`. Store the secret as the account's `webhook_signature` (or pass `webhookSecret` for the default tenant): `webhooks.create` sends that stored secret, so it never passes through the agent.
+
+**What you get:**
+
+- 381 typed API operations
+- 2 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/snyk better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/snyk better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/snyk better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/snyk better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { snyk } from '@corsair-dev/snyk';
+
+export const corsair = createCorsair({
+	plugins: [
+		snyk(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Snyk API key before the first call: `pnpm corsair setup --plugin=snyk --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+snyk()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'snyk',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the projects in an organization**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.snyk.api.projects.list({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', limit: 20 });
+```
+
+
+**Ignore an issue in a project**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.snyk.api.ignores.create({
+	orgId: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9',
+	issueId: 'npm:ms:20170412',
+	reason: 'No user input reaches this code path',
+	reasonType: 'not-vulnerable',
+	disregardIfFixable: false,
+});
+```
+
+
+See the full list on the [API](/plugins/snyk/api) page.
+
+## Webhooks
+
+This plugin registers **2** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/snyk/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/snyk/api">
+    Every `snyk.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/snyk/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

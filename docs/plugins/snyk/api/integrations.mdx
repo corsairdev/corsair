@@ -1,0 +1,771 @@
+---
+title: "Snyk API: Integrations"
+sidebarTitle: "Integrations"
+description: "Snyk API reference for Integrations: 12 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`integrations.clone`
+
+Clone an integration, including all of its settings and credentials from one organization to another organization in the same group. This API supports both brokered and non-brokered integrations. Use this API for when you want to share a Broker token between several Snyk organizations (integrations). Needs approval: Copies the integration with its stored credentials into another organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.integrations.clone({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', integrationId: '4a18d42f-0706-4ad0-b127-24078731fbed', destinationOrgPublicId: '9a3e5d90-b782-468a-a042-9a2073736f0b1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Source organization public ID to clone integration settings from. |
+| `integrationId` | `string` | Yes | Source integration public ID to clone. |
+| `destinationOrgPublicId` | `string` | Yes | The organization public ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `newIntegrationId` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`integrations.create`
+
+Add new integration for given organization. Needs approval: Stores SCM or registry credentials on the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.integrations.create({
+	orgId: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	type: 'acr',
+	credentials: { username: 'snyk-integration', password: 'registry-password-from-your-vault', registryBase: 'acme.jfrog.io/artifactory/api/npm/npm' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. The `API_KEY` must have admin access to this organization. |
+| `type` | `acr \| artifactory-cr \| azure-repos \| bitbucket-cloud \| bitbucket-server \| digitalocean-cr \| docker-hub \| ecr \| gcr \| github \| github-cr \| github-enterprise \| gitlab \| gitlab-cr \| google-artifact-cr \| harbor-cr \| nexus-cr \| quay-cr` | Yes | — |
+| `credentials` | `object` | No | — |
+| `broker` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+  username: string,
+  password: string,
+  registryBase: string
+} | {
+  username: string,
+  password: string,
+  registryBase: string
+} | {
+  token: string,
+  url: string
+} | {
+  username: string,
+  password: string
+} | {
+  username: string,
+  password: string,
+  url: string
+} | {
+  token: string
+} | {
+  username: string,
+  password: string
+} | {
+  region: string,
+  roleArn: string
+} | {
+  password: string,
+  registryBase: string
+} | {
+  token: string
+} | {
+  username: string,
+  password: string,
+  registryBase: string
+} | {
+  token: string,
+  url: string
+} | {
+  token: string,
+  url?: string
+} | {
+  username: string,
+  password: string,
+  registryBase: string
+} | {
+  password: string,
+  registryBase: string
+} | {
+  username: string,
+  password: string,
+  registryBase: string
+} | {
+  username: string,
+  password: string,
+  registryBase: string
+} | {
+  username: string,
+  password: string,
+  registryBase: string
+}
+```
+</Accordion>
+
+<Accordion title="broker full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteCredentials
+
+`integrations.deleteCredentials`
+
+Removes any credentials set for this integration. If this is a brokered connection the operation will have no effect.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.snyk.api.integrations.deleteCredentials({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', integrationId: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. |
+| `integrationId` | `string` | Yes | The integration ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## getByType
+
+`integrations.getByType`
+
+Get existing integration by type.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.integrations.getByType({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', type: 'github' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The `API_KEY` must have admin access to this organization. |
+| `type` | `acr \| artifactory-cr \| azure-repos \| bitbucket-cloud \| bitbucket-server \| digitalocean-cr \| docker-hub \| ecr \| gcr \| github \| github-cr \| github-enterprise \| gitlab \| gitlab-cr \| google-artifact-cr \| harbor-cr \| nexus-cr \| quay-cr` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Alphanumeric UUID including - with a limit of 36 characters |
+
+
+
+---
+
+## getImportJob
+
+`integrations.getImportJob`
+
+Get import job details.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.integrations.getImportJob({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', integrationId: '9a3e5d90-b782-468a-a042-9a2073736f0b', jobId: '1a325d9d-b782-468a-a242-9a2073734f0b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. The `API_KEY` must have admin access to this organization. |
+| `integrationId` | `string` | Yes | The unique identifier for the configured integration. This can be found on the [Integration page in the Settings area](https://app.snyk.io/manage/integrations) for all integrations that have been configured. |
+| `jobId` | `string` | Yes | The ID of the job. This can be found in the Location response header from the corresponding POST request that triggered the import job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A uuid representing the job's id |
+| `status` | `string \| null` | No | a string representing the status of a job. One of: pending, failed, aborted or complete. |
+| `created` | `string \| null` | No | the time when an import job was created represented as a [UTC (ISO-8601)](https://tools.ietf.org/html/rfc3339) string |
+| `logs` | `object[] \| null` | No | all organizations imported by the job |
+
+<AccordionGroup>
+<Accordion title="logs full type">
+
+```text
+{
+  name?: string | null,
+  created?: string | null,
+  status?: string | null,
+  truncated?: boolean | null,
+  projects?: {
+    targetFile?: string | null,
+    success?: boolean | null,
+    projectUrl?: string | null,
+    projectId?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`integrations.getSettings`
+
+Get Integration Settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.integrations.getSettings({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', integrationId: '9a3e5d90-b782-468a-a042-9a2073736f0b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. The `API_KEY` must have admin access to this organization. |
+| `integrationId` | `string` | Yes | The unique identifier for the configured integration. This can be found on the [Integration page in the Settings area](https://app.snyk.io/manage/integrations) for all integrations that have been configured. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autoDepUpgradeLimit` | `number \| null` | No | A limit on how many automatic dependency upgrade PRs can be opened simultaneously |
+| `autoDepUpgradeIgnoredDependencies` | `string[] \| null` | No | A list of strings defining what dependencies should be ignored |
+| `autoDepUpgradeEnabled` | `boolean \| null` | No | Defines if the functionality is enabled |
+| `autoDepUpgradeMinAge` | `number \| null` | No | The age (in days) that an automatic dependency check is valid for |
+| `pullRequestFailOnAnyVulns` | `boolean \| null` | No | If an opened PR should fail to be validated if any vulnerable dependencies have been detected |
+| `pullRequestFailOnlyForHighSeverity` | `boolean \| null` | No | If an opened PR only should fail its validation if any dependencies are marked as being of high severity |
+| `pullRequestTestCodeEnabled` | `boolean \| null` | No | If opened PRs should be tested with Snyk Code |
+| `pullRequestTestCodeSeverity` | `string \| null \| null` | No | Snyk severity for this issue. One of: `low`, `medium`, `high`, or `null`. |
+| `pullRequestTestSecretsEnabled` | `boolean \| null` | No | If opened PRs should be tested with Snyk Secrets |
+| `pullRequestTestSecretsSeverity` | `string \| null` | No | Snyk severity for this issue. One of: `low`, `medium`, or `high` |
+| `pullRequestTestEnabled` | `boolean \| null` | No | If opened PRs should be tested |
+| `pullRequestAssignment` | `string \| null` | No | assign Snyk pull requests |
+| `autoRemediationPrs` | `object \| null` | No | — |
+| `manualRemediationPrs` | `object \| null` | No | — |
+| `dockerfileSCMEnabled` | `boolean \| null` | No | If true, will automatically detect and scan Dockerfiles in your Git repositories, surface base image vulnerabilities and recommend possible fixes |
+
+<AccordionGroup>
+<Accordion title="autoRemediationPrs full type">
+
+```text
+{
+  backlogPrsEnabled?: boolean | null,
+  backlogPrStrategy?: string & any | null,
+  freshPrsEnabled?: boolean | null,
+  usePatchRemediation?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="manualRemediationPrs full type">
+
+```text
+{
+  usePatchRemediation?: boolean | null,
+  useManualPatchRemediation?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importTargets
+
+`integrations.importTargets`
+
+Request a target to be analyzed for supported Snyk projects via a configured integration. See the Integrations API to configure a new integration.
+
+**Risk:** `write`
+
+```ts
+await corsair.snyk.api.integrations.importTargets({
+	orgId: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	integrationId: '9a3e5d90-b782-468a-a042-9a2073736f0b',
+	target: { owner: 'org-security', name: 'goof', branch: 'main' },
+	files: [{ path: 'example/package.json' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. The `API_KEY` must have admin access to this organization. |
+| `integrationId` | `string` | Yes | The unique identifier for the configured integration. This can be found on the [Integration page in the Settings area](https://app.snyk.io/manage/integrations) for all integrations that have been configured. |
+| `target` | `object` | No | — |
+| `files` | `object[]` | No | an array of file objects |
+| `exclusionGlobs` | `string \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  owner: string,
+  name: string,
+  branch: string
+} | {
+  owner: string,
+  name: string,
+  branch: string
+} | {
+  id: number,
+  branch: string
+} | {
+  owner: string,
+  name: string
+} | {
+  projectKey: string,
+  repoSlug: string,
+  name?: string,
+  branch?: string
+} | {
+  appId: string,
+  slugId: string
+} | {
+  functionId: string
+} | {
+  appId: string
+} | {
+  name: string
+} | {
+  name: string
+} | {
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  path?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`integrations.list`
+
+List the integrations configured for an organization (GitHub, GitLab, container registries and more), by type and id.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.integrations.list({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization public ID. The `API_KEY` must have admin access to this organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `github` | `string \| null` | No | — |
+| `gitlab` | `string \| null` | No | — |
+| `bitbucket-cloud` | `string \| null` | No | — |
+
+
+
+---
+
+## provisionBrokerToken
+
+`integrations.provisionBrokerToken`
+
+Issue a new and unique provisional broker token for the brokered integration. Used for zero down-time token rotation with the Snyk Broker. Once provisioned, the token can be used to initialize a new broker client before using the switch API to update the token in use by the integration. The new provisional token will fail to be created if the integration, or any other integration in the same group, already has one provisioned. Needs approval: Returns a new broker token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.integrations.provisionBrokerToken({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', integrationId: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | — |
+| `integrationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `provisionalBrokerToken` | `string \| null` | No | — |
+
+
+
+---
+
+## switchBrokerToken
+
+`integrations.switchBrokerToken`
+
+Switch the existing broker token with the provisioned token for this integration and any other in the same group. Only perform this action when you have a Broker client running with the provisioned token. This action will fail if there is no token provisioned for this integration or any integration in the same group. Needs approval: Switches the integration to its provisioned broker token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.integrations.switchBrokerToken({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', integrationId: '4a18d42f-0706-4ad0-b127-24078731fbed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | — |
+| `integrationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Snyk accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`integrations.update`
+
+Update an integration of the organization: its credentials (only when the integration is not brokered), or turn its broker on or off (turning it off needs the credentials). Needs approval: Replaces the integration's stored credentials or broker settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.integrations.update({ orgId: '4a18d42f-0706-4ad0-b127-24078731fbed', integrationId: '9a3e5d90-b782-468a-a042-9a2073736f0b', type: 'acr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. The `API_KEY` must have admin access to this organization. |
+| `integrationId` | `string` | Yes | The unique identifier for the configured integration. This can be found on the [Integration page in the Settings area](https://app.snyk.io/manage/integrations) for all integrations that have been configured. |
+| `type` | `acr \| artifactory-cr \| azure-repos \| bitbucket-cloud \| bitbucket-server \| digitalocean-cr \| docker-hub \| ecr \| gcr \| github \| github-cr \| github-enterprise \| gitlab \| gitlab-cr \| google-artifact-cr \| harbor-cr \| nexus-cr \| quay-cr` | Yes | — |
+| `broker` | `object` | No | — |
+| `credentials` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="broker full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="credentials full type">
+
+```text
+{
+  username: string,
+  password: string,
+  registryBase: string
+} | {
+  username: string,
+  password: string,
+  registryBase: string
+} | {
+  token: string,
+  url: string
+} | {
+  username: string,
+  password: string
+} | {
+  username: string,
+  password: string,
+  url: string
+} | {
+  token: string
+} | {
+  username: string,
+  password: string
+} | {
+  region: string,
+  roleArn: string
+} | {
+  password: string,
+  registryBase: string
+} | {
+  token: string
+} | {
+  username: string,
+  password: string,
+  registryBase: string
+} | {
+  token: string,
+  url: string
+} | {
+  token: string,
+  url?: string
+} | {
+  username: string,
+  password: string,
+  registryBase: string
+} | {
+  password: string,
+  registryBase: string
+} | {
+  username: string,
+  password: string,
+  registryBase: string
+} | {
+  username: string,
+  password: string,
+  registryBase: string
+} | {
+  username: string,
+  password: string,
+  registryBase: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `brokerToken` | `string \| null` | No | — |
+
+
+
+---
+
+## updateSettings
+
+`integrations.updateSettings`
+
+Update Integration Settings. Needs approval: Can turn on automatic dependency-upgrade and fix pull requests in every repository of the integration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.snyk.api.integrations.updateSettings({
+	orgId: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	integrationId: '9a3e5d90-b782-468a-a042-9a2073736f0b',
+	autoDepUpgradeLimit: 2,
+	autoDepUpgradeIgnoredDependencies: [],
+	autoDepUpgradeEnabled: false,
+	autoDepUpgradeMinAge: 21,
+	pullRequestTestCodeEnabled: true,
+	pullRequestTestCodeSeverity: 'high',
+	pullRequestTestSecretsEnabled: true,
+	pullRequestTestSecretsSeverity: 'high',
+	pullRequestTestEnabled: true,
+	pullRequestFailOnAnyVulns: false,
+	pullRequestFailOnlyForHighSeverity: true,
+	pullRequestAssignment: '{"enabled":true,"type":"manual","assignees":["username"]}',
+	autoRemediationPrs: {
+		backlogPrsEnabled: false,
+		backlogPrStrategy: 'vuln',
+		freshPrsEnabled: true,
+		usePatchRemediation: false,
+	},
+	manualRemediationPrs: { useManualPatchRemediation: false },
+	dockerfileSCMEnabled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | The organization ID. The `API_KEY` must have admin access to this organization. |
+| `integrationId` | `string` | Yes | The unique identifier for the configured integration. This can be found on the [Integration page in the Settings area](https://app.snyk.io/manage/integrations) for all integrations that have been configured. |
+| `autoDepUpgradeLimit` | `number` | No | A limit on how many automatic dependency upgrade PRs can be opened simultaneously |
+| `autoDepUpgradeIgnoredDependencies` | `string[]` | No | A list of strings defining what dependencies should be ignored |
+| `autoDepUpgradeEnabled` | `boolean` | No | Defines if the functionality is enabled |
+| `autoDepUpgradeMinAge` | `number` | No | The age (in days) that an automatic dependency check is valid for |
+| `pullRequestFailOnAnyVulns` | `boolean` | No | If an opened PR should fail to be validated if any vulnerable dependencies have been detected |
+| `pullRequestFailOnlyForHighSeverity` | `boolean` | No | If an opened PR only should fail its validation if any dependencies are marked as being of high severity |
+| `pullRequestTestCodeEnabled` | `boolean` | No | If opened PRs should be tested with Snyk Code |
+| `pullRequestTestCodeSeverity` | `low \| medium \| high \| null` | No | Snyk severity for this issue. One of: `low`, `medium`, `high`, or `null`. |
+| `pullRequestTestSecretsEnabled` | `boolean` | No | If opened PRs should be tested with Snyk Secrets |
+| `pullRequestTestSecretsSeverity` | `low \| medium \| high` | No | Snyk severity for this issue. One of: `low`, `medium`, or `high` |
+| `pullRequestTestEnabled` | `boolean` | No | If opened PRs should be tested |
+| `pullRequestAssignment` | `string` | No | assign Snyk pull requests |
+| `autoRemediationPrs` | `object` | No | — |
+| `manualRemediationPrs` | `object` | No | — |
+| `dockerfileSCMEnabled` | `boolean` | No | If true, will automatically detect and scan Dockerfiles in your Git repositories, surface base image vulnerabilities and recommend possible fixes |
+
+<AccordionGroup>
+<Accordion title="autoRemediationPrs full type">
+
+```text
+{
+  backlogPrsEnabled?: boolean,
+  backlogPrStrategy?: (vuln | dependency)& any,
+  freshPrsEnabled?: boolean,
+  usePatchRemediation?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="manualRemediationPrs full type">
+
+```text
+{
+  usePatchRemediation?: boolean,
+  useManualPatchRemediation?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autoDepUpgradeLimit` | `number \| null` | No | A limit on how many automatic dependency upgrade PRs can be opened simultaneously |
+| `autoDepUpgradeIgnoredDependencies` | `string[] \| null` | No | A list of strings defining what dependencies should be ignored |
+| `autoDepUpgradeEnabled` | `boolean \| null` | No | Defines if the functionality is enabled |
+| `autoDepUpgradeMinAge` | `number \| null` | No | The age (in days) that an automatic dependency check is valid for |
+| `pullRequestFailOnAnyVulns` | `boolean \| null` | No | If an opened PR should fail to be validated if any vulnerable dependencies have been detected |
+| `pullRequestFailOnlyForHighSeverity` | `boolean \| null` | No | If an opened PR only should fail its validation if any dependencies are marked as being of high severity |
+| `pullRequestTestCodeEnabled` | `boolean \| null` | No | If opened PRs should be tested with Snyk Code |
+| `pullRequestTestCodeSeverity` | `string \| null \| null` | No | Snyk severity for this issue. One of: `low`, `medium`, `high`, or `null`. |
+| `pullRequestTestSecretsEnabled` | `boolean \| null` | No | If opened PRs should be tested with Snyk Secrets |
+| `pullRequestTestSecretsSeverity` | `string \| null` | No | Snyk severity for this issue. One of: `low`, `medium`, or `high` |
+| `pullRequestTestEnabled` | `boolean \| null` | No | If opened PRs should be tested |
+| `pullRequestAssignment` | `string \| null` | No | assign Snyk pull requests |
+| `autoRemediationPrs` | `object \| null` | No | — |
+| `manualRemediationPrs` | `object \| null` | No | — |
+| `dockerfileSCMEnabled` | `boolean \| null` | No | If true, will automatically detect and scan Dockerfiles in your Git repositories, surface base image vulnerabilities and recommend possible fixes |
+
+<AccordionGroup>
+<Accordion title="autoRemediationPrs full type">
+
+```text
+{
+  backlogPrsEnabled?: boolean | null,
+  backlogPrStrategy?: string & any | null,
+  freshPrsEnabled?: boolean | null,
+  usePatchRemediation?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="manualRemediationPrs full type">
+
+```text
+{
+  usePatchRemediation?: boolean | null,
+  useManualPatchRemediation?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,788 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Snyk's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Snyk
+domain: snyk.io
+category: security
+description: "Find and manage Snyk organizations, projects, issues, targets, tests, SBOMs, policies, service accounts and webhooks through the REST and v1 APIs (381 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Create a Snyk API token (Account settings > API token, or a service account under Settings > Service accounts) and pass it in `key` or store it as `api_key`. Every request is sent with `Authorization: token <key>`. The Snyk API is available on Enterprise plans (docs.snyk.io, "Snyk API": "The Snyk API is available only for Enterprise plans"); other plans get 401/403.
+
+  Snyk hosts each region on its own API host. Set `region` (`SNYK-US-01`, the default, `SNYK-US-02`, `SNYK-EU-01` or `SNYK-AU-01`) on the option for the default tenant, or store `region` on each account: a named tenant always uses its stored region.
+
+  Operations under `/rest` use the REST API pinned to version `2026-09-09` (beta routes send `2026-09-09~beta` and say so in their description); the rest use the v1 API, for the jobs REST does not cover (ignores, reporting, package tests, integrations, webhooks). REST lists return `{data, links: {next}}`: pass the `starting_after` value from `links.next` to read the next page.
+
+  Webhooks (`ping`, `project_snapshot`) are signed with an HMAC-SHA256 of the body in `X-Hub-Signature`. Store the secret as the account's `webhook_signature` (or pass `webhookSecret` for the default tenant): `webhooks.create` sends that stored secret, so it never passes through the agent.
+examples:
+  read:
+    path: projects.list
+    title: List the projects in an organization
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "limit": 20}
+  write:
+    path: ignores.create
+    title: Ignore an issue in a project
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9", "issueId": "npm:ms:20170412", "reason": "No user input reaches this code path", "reasonType": "not-vulnerable", "disregardIfFixable": false}
+apiExamples:
+  aiBoms.create:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"type": "ai_bom_file_bundle", "attributes": {"bundle_id": "9f2c4e8a1b7d3f6e0a5c9b2d8e4f1a7c3b6e9d2f5a8c1e4b7d0f3a6c9e2b5d8f"}}}
+  aiBoms.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "ai_bom_id": "f893cb52-08bc-5a20-8165-605baf2ef04e"}
+  aiBoms.getJob:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "job_id": "9f258322-7391-5f70-a2f0-483d02231642"}
+  aiBoms.upload:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"type": "ai_bom_file_bundle", "attributes": {"bundle_id": "9f2c4e8a1b7d3f6e0a5c9b2d8e4f1a7c3b6e9d2f5a8c1e4b7d0f3a6c9e2b5d8f", "repo_name": "acme/web"}}}
+  appInstalls.create:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"type": "app_install"}, "relationships": {"app": {"data": {"id": "ad46b588-69d7-5a02-b4ee-ff0a8a3e54a9", "type": "app"}}}}
+  appInstalls.delete:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec"}
+  appInstalls.list:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  appInstalls.manageSecret:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "data": {"attributes": {"mode": "replace"}, "type": "app"}}
+  apps.create:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"attributes": {"name": "Acme Security Dashboard", "redirect_uris": ["https://acme.com/callback", "https://acme.com/auth/snyk/callback"], "scopes": ["org.read"], "context": "tenant"}, "type": "app"}}
+  apps.delete:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "app_id": "2d268f0e-7b7e-596f-9a5c-ea4dca884417"}
+  apps.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "app_id": "2d268f0e-7b7e-596f-9a5c-ea4dca884417"}
+  apps.list:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  apps.manageSecret:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "app_id": "2d268f0e-7b7e-596f-9a5c-ea4dca884417", "data": {"attributes": {"mode": "replace"}, "type": "app"}}
+  apps.update:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "app_id": "2d268f0e-7b7e-596f-9a5c-ea4dca884417", "data": {"attributes": {"access_token_ttl_seconds": 3600}, "type": "app"}}
+  auditLogs.search:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  brokerConnections.list:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  cloud.environments.create:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"type": "environment", "attributes": {"kind": "aws", "options": {"role_arn": "arn:aws:iam::336447867772:role/SnykCloud1234"}}}}
+  cloud.environments.delete:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "environment_id": "052781a7-17f6-494d-0000-25c8b509abcd"}
+  cloud.environments.list:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  cloud.environments.update:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "environment_id": "052781a7-17f6-494d-0000-25c8b509abcd", "data": {"id": "052781a7-17f6-494d-0000-25c8b509abcd", "type": "environment", "attributes": {"options": {"role_arn": "arn:aws:iam::123456789012:role/SnykCloud1234"}}}}
+  cloud.permissions.generate:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"type": "permission", "attributes": {"platform": "aws", "type": "cf"}}}
+  cloud.resources.list:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  cloud.scans.create:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"type": "scan", "relationships": {"environment": {"data": {"id": "12000000-0000-0000-0000-000000000000", "type": "environment"}}}}}
+  cloud.scans.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "scan_id": "56465b1d-8764-458c-1234-0987abcd6543"}
+  cloud.scans.list:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  collections.addProjects:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "collection_id": "b9cb2750-9f15-592f-8d84-9b39876c510e", "data": [{"id": "ad46b588-69d7-5a02-b4ee-ff0a8a3e54a9", "type": "project"}]}
+  collections.create:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"type": "resource", "attributes": {"name": "Payments services"}}}
+  collections.delete:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "collection_id": "b9cb2750-9f15-592f-8d84-9b39876c510e"}
+  collections.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "collection_id": "b9cb2750-9f15-592f-8d84-9b39876c510e"}
+  collections.list:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  collections.listProjects:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "collection_id": "b9cb2750-9f15-592f-8d84-9b39876c510e"}
+  collections.removeProjects:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "collection_id": "b9cb2750-9f15-592f-8d84-9b39876c510e", "data": [{"id": "ad46b588-69d7-5a02-b4ee-ff0a8a3e54a9", "type": "project"}]}
+  collections.update:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "collection_id": "b9cb2750-9f15-592f-8d84-9b39876c510e", "data": {"type": "resource", "attributes": {"name": "Payments and billing services"}}}
+  containerImages.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "image_id": "sha256:2bd864580926b790a22c8b96fd74496fe87b3c59c0774fe144bab2788e78e676"}
+  containerImages.list:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  containerImages.listTargetRefs:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "image_id": "sha256:2bd864580926b790a22c8b96fd74496fe87b3c59c0774fe144bab2788e78e676"}
+  containerImportPolicies.create:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "integration_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c", "data": {"type": "container_registry_import_policy", "attributes": {"policy": {"name": "Production images", "import_policy": {"name": "Release tags", "type": "tag_regex", "policy": {"pattern": "^v[0-9]+"}}}}}}
+  containerImportPolicies.delete:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "integration_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c"}
+  containerImportPolicies.dryRun:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "integration_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c", "data": {"type": "container_registry_import_policy", "attributes": {"policy": {"name": "Production images", "import_policy": {"name": "Release tags", "type": "tag_regex", "policy": {"pattern": "^v[0-9]+"}}}}}}
+  containerImportPolicies.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "integration_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c"}
+  containerImportPolicies.getDryRun:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "integration_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c", "job_id": "9f258322-7391-5f70-a2f0-483d02231642"}
+  containerImportPolicies.update:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "integration_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c", "data": {"type": "container_registry_import_policy", "attributes": {"policy": {"name": "Production images", "import_policy": {"name": "Release tags", "type": "tag_regex", "policy": {"pattern": "^v[0-9]+"}}}}}}
+  customBaseImages.create:
+    args: {"data": {"type": "custom_base_image", "attributes": {"project_id": "af137b96-6966-46c1-826b-2e79ac49bbd9", "include_in_recommendations": true}}}
+  customBaseImages.delete:
+    args: {"custombaseimage_id": "6b402a5f-6d80-5d13-ba1f-e6a3482afcfe"}
+  customBaseImages.get:
+    args: {"custombaseimage_id": "6b402a5f-6d80-5d13-ba1f-e6a3482afcfe"}
+  customBaseImages.list:
+    args: {}
+  customBaseImages.update:
+    args: {"custombaseimage_id": "6b402a5f-6d80-5d13-ba1f-e6a3482afcfe", "data": {"type": "custom_base_image", "attributes": {"include_in_recommendations": true}}}
+  depGraphs.monitor:
+    args: {"depGraph": {"schemaVersion": "1.2.0", "pkgManager": {"name": "maven"}, "pkgs": [{"id": "my-maven-app@1.0.0", "info": {"name": "my-maven-app", "version": "1.0.0"}}, {"id": "ch.qos.logback:logback-core@1.0.13", "info": {"name": "ch.qos.logback:logback-core", "version": "1.0.13"}}], "graph": {"rootNodeId": "root-node", "nodes": [{"nodeId": "root-node", "pkgId": "my-maven-app@1.0.0", "deps": [{"nodeId": "ch.qos.logback:logback-core@1.0.13"}]}, {"nodeId": "ch.qos.logback:logback-core@1.0.13", "pkgId": "ch.qos.logback:logback-core@1.0.13", "deps": []}]}}}
+  depGraphs.test:
+    args: {"depGraph": {"schemaVersion": "1.2.0", "pkgManager": {"name": "maven"}, "pkgs": [{"id": "app@1.0.0", "info": {"name": "app", "version": "1.0.0"}}, {"id": "ch.qos.logback:logback-core@1.0.13", "info": {"name": "ch.qos.logback:logback-core", "version": "1.0.13"}}], "graph": {"rootNodeId": "root-node", "nodes": [{"nodeId": "root-node", "pkgId": "app@1.0.0", "deps": [{"nodeId": "ch.qos.logback:logback-core@1.0.13"}]}, {"nodeId": "ch.qos.logback:logback-core@1.0.13", "pkgId": "ch.qos.logback:logback-core@1.0.13", "deps": []}]}}}
+  dependencies.list:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "filters": {"languages": ["cpp", "dockerfile", "dotnet", "elixir", "golang", "helm", "java", "javascript", "kubernetes", "linux", "php", "python", "ruby", "scala", "swift", "terraform"], "projects": [], "dependencies": [], "licenses": [], "severity": ["critical", "high", "medium", "low"], "depStatus": ""}}
+  ecosystemPackages.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "ecosystem": "npm", "package_name": "express"}
+  ecosystemPackages.getVersion:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "ecosystem": "npm", "package_name": "express", "package_version": "4.19.2"}
+  entitlements.get:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "entitlementKey": "licenses"}
+  entitlements.list:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  exports.create:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"type": "resource", "attributes": {"columns": ["ISSUE_SEVERITY_RANK", "ISSUE_SEVERITY", "SCORE", "PROBLEM_TITLE", "CVE", "CWE", "PROJECT_NAME", "PROJECT_URL", "EXPLOIT_MATURITY", "AUTOFIXABLE", "FIRST_INTRODUCED", "PRODUCT_NAME", "ISSUE_URL", "ISSUE_STATUS", "ISSUE_TYPE"], "dataset": "issues", "filters": {"empty_project_tags": "include", "environment": ["BACKEND", "EXTERNAL"], "introduced": {"from": "2024-01-01T00:00:00Z", "to": "2024-01-31T00:00:00Z"}, "lifecycle": ["PRODUCTION"], "product_name": ["Snyk Code", "Snyk Open Source", "Snyk IaC", "Snyk Container"], "project_tags": ["scanType: CSS", "user: CLI-user"], "project_type": ["npm", "pip", "golang"]}, "formats": ["csv"], "url_expiration_seconds": 3600}}}
+  exports.getResult:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "export_id": "303a7752-08fa-5bbb-8630-910f2cdbb872"}
+  exports.getStatus:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "export_id": "303a7752-08fa-5bbb-8630-910f2cdbb872"}
+  findingsDocuments.create:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"type": "findings_document_requests", "attributes": {"format": "sarif", "test_id": "a7c31304-eb3d-5dd9-9cb9-3d6290086875"}}}
+  findingsDocuments.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "document_id": "fd6c2f89-0f73-5c4f-b125-30de675a4e10"}
+  findingsDocuments.getJob:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "job_id": "9f258322-7391-5f70-a2f0-483d02231642"}
+  groups.appInstalls.create:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "data": {"type": "app_install"}, "relationships": {"app": {"data": {"id": "ad46b588-69d7-5a02-b4ee-ff0a8a3e54a9", "type": "app"}}}}
+  groups.appInstalls.delete:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec"}
+  groups.appInstalls.list:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.appInstalls.manageSecret:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "data": {"attributes": {"mode": "replace"}, "type": "app"}}
+  groups.assets.get:
+    args: {"asset_id": "a861f56a-a7cb-50f8-a556-7306da7faa79", "group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.assets.listProjects:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "asset_id": "a861f56a-a7cb-50f8-a556-7306da7faa79"}
+  groups.assets.listRelatedAssets:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "asset_id": "a861f56a-a7cb-50f8-a556-7306da7faa79"}
+  groups.assets.search:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "query": {"attributes": {"attribute": "type", "operator": "equal", "values": ["repository"]}}}
+  groups.assets.update:
+    args: {"asset_id": "a861f56a-a7cb-50f8-a556-7306da7faa79", "group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "data": {"type": "repository", "id": "a861f56a-a7cb-50f8-a556-7306da7faa79", "attributes": {"class": {"display_name": "A"}}}}
+  groups.auditLogs.search:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.brokerSettings.create:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.brokerSettings.delete:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.brokerSettings.get:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.exports.create:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "data": {"type": "resource", "attributes": {"columns": ["ISSUE_SEVERITY_RANK", "ISSUE_SEVERITY", "SCORE", "PROBLEM_TITLE", "CVE", "CWE", "PROJECT_NAME", "PROJECT_URL", "EXPLOIT_MATURITY", "AUTOFIXABLE", "FIRST_INTRODUCED", "PRODUCT_NAME", "ISSUE_URL", "ISSUE_STATUS", "ISSUE_TYPE"], "dataset": "issues", "filters": {"empty_project_tags": "include", "environment": ["BACKEND", "EXTERNAL"], "introduced": {"from": "2024-01-01T00:00:00Z", "to": "2024-01-31T00:00:00Z"}, "lifecycle": ["PRODUCTION"], "orgs": ["985cdc6d-a88f-4af8-aa8b-37b22e2425aa", "4aa34312-7ded-4fd7-bca8-93eaab3e08d5"], "product_name": ["Snyk Code", "Snyk Open Source", "Snyk IaC", "Snyk Container"], "project_tags": ["scanType: CSS", "user: CLI-user"], "project_type": ["npm", "pip", "golang"]}, "formats": ["csv"], "url_expiration_seconds": 3600}}}
+  groups.exports.getResult:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "export_id": "303a7752-08fa-5bbb-8630-910f2cdbb872"}
+  groups.exports.getStatus:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "export_id": "303a7752-08fa-5bbb-8630-910f2cdbb872"}
+  groups.get:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.iacSettings.get:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.iacSettings.update:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "data": {"type": "iac_settings", "attributes": {"custom_rules": {"is_enabled": true}}}}
+  groups.inventoryAssets.createSearch:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "data": {"attributes": {"filter": "type==container_images;created_at>2024-01-01"}, "type": "searches"}}
+  groups.inventoryAssets.get:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "asset_id": "a861f56a-a7cb-50f8-a556-7306da7faa79"}
+  groups.inventoryAssets.getId:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "type": "repositories", "key": "github.com/acme/web"}
+  groups.inventoryAssets.list:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.inventoryAssets.listFilterValues:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "filter_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  groups.inventoryAssets.listFilters:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.inventoryAssets.listGroupingValues:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "group_field_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  groups.inventoryAssets.listGroupings:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.inventoryAssets.listProjects:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "asset_id": "a861f56a-a7cb-50f8-a556-7306da7faa79"}
+  groups.inventoryAssets.listSearchResults:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "search_id": "d4dd846a-597b-5afc-9a79-e2ea701e6f7d"}
+  groups.inventoryAssets.listTargets:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "asset_id": "a861f56a-a7cb-50f8-a556-7306da7faa79"}
+  groups.inventoryAssets.lookup:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "type": "repositories", "key": "github.com/acme/web"}
+  groups.inventoryAssets.update:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "asset_id": "a861f56a-a7cb-50f8-a556-7306da7faa79", "data": {"type": "container_images", "attributes": {"class": {"display_name": "A"}}}}
+  groups.inventoryAssets.updateMany:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "data": [{"id": "7b3e9c1a-4d2f-4e8b-9a6c-1f0d2e3b4c5a", "type": "repositories", "attributes": {"class": {"display_name": "A"}}}]}
+  groups.issues.get:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "issue_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  groups.issues.list:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.list:
+    args: {}
+  groups.memberships.create:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "data": {"relationships": {"role": {"data": {"id": "331ede0a-de94-456f-b788-166caeca58bf", "type": "group_role"}}, "user": {"data": {"id": "677d5f47-a8bf-4090-ba52-680903e7c8b5", "type": "user"}}, "group": {"data": {"id": "8aab168e-fb3b-47c0-9d87-442715788b31", "type": "group"}}}}}
+  groups.memberships.delete:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "membership_id": "f547d44f-3f57-52fe-8e8a-9009f9ab9db5"}
+  groups.memberships.list:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.memberships.update:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "membership_id": "f547d44f-3f57-52fe-8e8a-9009f9ab9db5", "data": {"id": "f547d44f-3f57-52fe-8e8a-9009f9ab9db5", "relationships": {"role": {"data": {"id": "331ede0a-de94-456f-b788-166caeca58bf", "type": "group_role"}}}, "type": "group_membership"}}
+  groups.orgMemberships.list:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "user_id": "8d50d267-2997-59bf-82af-d06a23f08cb2"}
+  groups.orgs.list:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.policies.create:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "data": {"type": "policy", "attributes": {"name": "Ignore test fixtures", "conditions_group": {"logical_operator": "and", "conditions": [{"field": "exploit-maturity", "operator": "includes", "value": ["mature"]}]}, "action_type": "ignore", "action": {"data": {"ignore_type": "wont-fix"}}}}}
+  groups.policies.delete:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "policy_id": "26534cc2-6550-5193-80dc-4c64b2b84ea3"}
+  groups.policies.list:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.policies.update:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "policy_id": "26534cc2-6550-5193-80dc-4c64b2b84ea3", "data": {"type": "policy", "attributes": {"action": {"data": {"ignore_type": "wont-fix"}}}, "id": "26534cc2-6550-5193-80dc-4c64b2b84ea3"}}
+  groups.pullRequestTemplate.create:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "data": {"type": "resource", "attributes": {"commit_message": "chore(deps): bump {{package_name}} from {{package_from}} to {{package_to}}"}}}
+  groups.pullRequestTemplate.delete:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.pullRequestTemplate.get:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.repositoryAliases.create:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "data": [{"type": "asset_aliases", "attributes": {"url": "https://hooks.corsair.dev/snyk", "new_url": "https://github.com/org/repo-renamed.git"}}]}
+  groups.repositoryAliases.deleteMany:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "data": [{"type": "asset_aliases", "id": "ad46b588-69d7-5a02-b4ee-ff0a8a3e54a9", "attributes": {"url": "https://hooks.corsair.dev/snyk", "new_url": "https://github.com/org/repo-renamed.git"}}]}
+  groups.repositoryAliases.list:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.roles.list:
+    args: {"groupId": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.ruleExtensionAssignments.create:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "data": [{"type": "assignments", "relationships": {"rule_extension": {"data": {"id": "ad46b588-69d7-5a02-b4ee-ff0a8a3e54a9", "type": "rule_extension"}}, "scope": {"data": {"id": "ad46b588-69d7-5a02-b4ee-ff0a8a3e54a9", "type": "group"}}}}]}
+  groups.ruleExtensionAssignments.deleteMany:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.ruleExtensionAssignments.list:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.sastRuleExtensions.create:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "data": {"type": "rule_extensions", "attributes": {"kind": "sast_sanitizer", "signature": {"fully_qualified_name": "com.acme.security.Sanitizer.clean"}, "status": "published", "configuration": {"type": "flows_through", "rule_keys": ["javascript/Sqli"]}}}}
+  groups.sastRuleExtensions.delete:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "rule_extension_id": "4a994d3b-d15e-45c3-bf24-6a26a02ed9ea"}
+  groups.sastRuleExtensions.get:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "rule_extension_id": "4a994d3b-d15e-45c3-bf24-6a26a02ed9ea"}
+  groups.sastRuleExtensions.getTest:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "test_id": "2e31dbe3-2f5f-432c-aab8-d7d51e1078cd"}
+  groups.sastRuleExtensions.list:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.sastRuleExtensions.listTestResults:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "test_id": "2e31dbe3-2f5f-432c-aab8-d7d51e1078cd"}
+  groups.sastRuleExtensions.runTest:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "data": {"type": "tests", "attributes": {"project_id": "af137b96-6966-46c1-826b-2e79ac49bbd9", "org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "fully_qualified_name": "com.acme.security.Sanitizer.clean", "rule_keys": ["javascript/Sqli"], "type": "flows_through_sanitizer"}}}
+  groups.sastRuleExtensions.update:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "rule_extension_id": "4a994d3b-d15e-45c3-bf24-6a26a02ed9ea", "data": {"id": "4a994d3b-d15e-45c3-bf24-6a26a02ed9ea", "type": "rule_extensions", "attributes": {"configuration": {"rule_keys": ["javascript/Sqli"], "type": "flows_through"}}}}
+  groups.secretsRuleExtensions.create:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "data": {"type": "rule_extensions", "attributes": {"kind": "secrets_regex", "signature": {"regex_pattern": "acme_live_[A-Za-z0-9]{32}"}, "status": "published", "configuration": {"type": "addition"}}}}
+  groups.secretsRuleExtensions.delete:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "rule_extension_id": "4a994d3b-d15e-45c3-bf24-6a26a02ed9ea"}
+  groups.secretsRuleExtensions.get:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "rule_extension_id": "4a994d3b-d15e-45c3-bf24-6a26a02ed9ea"}
+  groups.secretsRuleExtensions.list:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.secretsRuleExtensions.update:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "rule_extension_id": "4a994d3b-d15e-45c3-bf24-6a26a02ed9ea", "data": {"id": "4a994d3b-d15e-45c3-bf24-6a26a02ed9ea", "type": "rule_extensions", "attributes": {"signature": {"regex_pattern": "acme_live_[A-Za-z0-9]{32}"}}}}
+  groups.serviceAccounts.create:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "data": {"type": "service_account", "attributes": {"name": "ci-pipeline", "role_id": "0262c7eb-1686-5928-a89d-68201f2322cd", "auth_type": "api_key"}}}
+  groups.serviceAccounts.delete:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "serviceaccount_id": "2bd212a4-0973-5ee8-a97f-5ed9a792d15d"}
+  groups.serviceAccounts.get:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "serviceaccount_id": "2bd212a4-0973-5ee8-a97f-5ed9a792d15d"}
+  groups.serviceAccounts.list:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.serviceAccounts.manageSecret:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "serviceaccount_id": "2bd212a4-0973-5ee8-a97f-5ed9a792d15d", "data": {"attributes": {"mode": "replace"}, "type": "service_account"}}
+  groups.serviceAccounts.update:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "serviceaccount_id": "2bd212a4-0973-5ee8-a97f-5ed9a792d15d", "data": {"type": "service_account", "id": "2bd212a4-0973-5ee8-a97f-5ed9a792d15d", "attributes": {"name": "ci-pipeline-eu"}}}
+  groups.settings.get:
+    args: {"groupId": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.settings.update:
+    args: {"groupId": "a060a49f-636e-480f-9e14-38e773b2a97f", "sessionLength": 50, "requestAccess": {"enabled": true}}
+  groups.ssoConnections.deleteUser:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "sso_id": "921a70fe-22dd-5f14-b378-1aec98568e39", "user_id": "8d50d267-2997-59bf-82af-d06a23f08cb2"}
+  groups.ssoConnections.list:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.ssoConnections.listUsers:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "sso_id": "921a70fe-22dd-5f14-b378-1aec98568e39"}
+  groups.tags.delete:
+    args: {"groupId": "a060a49f-636e-480f-9e14-38e773b2a97f", "key": "", "value": "", "force": false}
+  groups.tags.list:
+    args: {"groupId": "a060a49f-636e-480f-9e14-38e773b2a97f"}
+  groups.users.update:
+    args: {"group_id": "a060a49f-636e-480f-9e14-38e773b2a97f", "id": "ad46b588-69d7-5a02-b4ee-ff0a8a3e54a9", "data": {"attributes": {"membership": null}, "id": "ad46b588-69d7-5a02-b4ee-ff0a8a3e54a9", "type": "user"}}
+  ignores.create:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9", "issueId": "npm:ms:20170412", "reason": "No user input reaches this code path", "reasonType": "not-vulnerable", "disregardIfFixable": false}
+  ignores.delete:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9", "issueId": "SNYK-JS-QS-10019"}
+  ignores.get:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9", "issueId": "SNYK-JS-QS-10019"}
+  ignores.list:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9"}
+  ignores.replace:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9", "issueId": "SNYK-JS-QS-10019", "rules": [{"ignorePath": "", "reason": "", "reasonType": "not-vulnerable", "disregardIfFixable": false, "expires": ""}]}
+  integrations.clone:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "integrationId": "4a18d42f-0706-4ad0-b127-24078731fbed", "destinationOrgPublicId": "9a3e5d90-b782-468a-a042-9a2073736f0b1"}
+  integrations.create:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "type": "acr", "credentials": {"username": "snyk-integration", "password": "registry-password-from-your-vault", "registryBase": "acme.jfrog.io/artifactory/api/npm/npm"}}
+  integrations.deleteCredentials:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "integrationId": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  integrations.getByType:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "type": "github"}
+  integrations.getImportJob:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "integrationId": "9a3e5d90-b782-468a-a042-9a2073736f0b", "jobId": "1a325d9d-b782-468a-a242-9a2073734f0b"}
+  integrations.getSettings:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "integrationId": "9a3e5d90-b782-468a-a042-9a2073736f0b"}
+  integrations.importTargets:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "integrationId": "9a3e5d90-b782-468a-a042-9a2073736f0b", "target": {"owner": "org-security", "name": "goof", "branch": "main"}, "files": [{"path": "example/package.json"}]}
+  integrations.list:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  integrations.provisionBrokerToken:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "integrationId": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  integrations.switchBrokerToken:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "integrationId": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  integrations.update:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "integrationId": "9a3e5d90-b782-468a-a042-9a2073736f0b", "type": "acr"}
+  integrations.updateSettings:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "integrationId": "9a3e5d90-b782-468a-a042-9a2073736f0b", "autoDepUpgradeLimit": 2, "autoDepUpgradeIgnoredDependencies": [], "autoDepUpgradeEnabled": false, "autoDepUpgradeMinAge": 21, "pullRequestTestCodeEnabled": true, "pullRequestTestCodeSeverity": "high", "pullRequestTestSecretsEnabled": true, "pullRequestTestSecretsSeverity": "high", "pullRequestTestEnabled": true, "pullRequestFailOnAnyVulns": false, "pullRequestFailOnlyForHighSeverity": true, "pullRequestAssignment": "{\"enabled\":true,\"type\":\"manual\",\"assignees\":[\"username\"]}", "autoRemediationPrs": {"backlogPrsEnabled": false, "backlogPrStrategy": "vuln", "freshPrsEnabled": true, "usePatchRemediation": false}, "manualRemediationPrs": {"useManualPatchRemediation": false}, "dockerfileSCMEnabled": true}
+  inventoryAssets.createSearch:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"attributes": {"filter": "type==container_images;created_at>2024-01-01"}, "type": "searches"}}
+  inventoryAssets.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "asset_id": "a861f56a-a7cb-50f8-a556-7306da7faa79"}
+  inventoryAssets.getId:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "type": "repositories", "key": "github.com/acme/web"}
+  inventoryAssets.list:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  inventoryAssets.listFilterValues:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "filter_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  inventoryAssets.listFilters:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  inventoryAssets.listGroupingValues:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "group_field_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  inventoryAssets.listGroupings:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  inventoryAssets.listProjects:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "asset_id": "a861f56a-a7cb-50f8-a556-7306da7faa79"}
+  inventoryAssets.listSearchResults:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "search_id": "d4dd846a-597b-5afc-9a79-e2ea701e6f7d"}
+  inventoryAssets.listTargets:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "asset_id": "a861f56a-a7cb-50f8-a556-7306da7faa79"}
+  inventoryAssets.lookup:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "type": "repositories", "key": "github.com/acme/web"}
+  inventoryAssets.update:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "asset_id": "a861f56a-a7cb-50f8-a556-7306da7faa79", "data": {"type": "container_images", "attributes": {"class": {"display_name": "A"}}}}
+  inventoryAssets.updateMany:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": [{"id": "7b3e9c1a-4d2f-4e8b-9a6c-1f0d2e3b4c5a", "type": "repositories", "attributes": {"class": {"display_name": "A"}}}]}
+  invites.create:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"type": "org_invitation", "attributes": {"email": "example@email.com", "role": "f1968726-1dca-42d4-a4dc-80cab99e2b6c"}}}
+  invites.delete:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "invite_id": "b4a72d16-3d04-5303-b05b-be3e79003b7f"}
+  invites.list:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  issues.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "issue_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  issues.list:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  licenses.list:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "filters": {"languages": ["node", "ruby", "java", "cpp"], "projects": [], "dependencies": [], "licenses": [], "severity": ["none", "high", "medium", "low"]}}
+  memberships.create:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"type": "org_membership", "relationships": {"role": {"data": {"type": "org_role", "id": "331ede0a-de94-456f-b788-166caeca58bf"}}, "user": {"data": {"type": "user", "id": "677d5f47-a8bf-4090-ba52-680903e7c8b5"}}, "org": {"data": {"type": "org", "id": "8aab168e-fb3b-47c0-9d87-442715788b31"}}}}}
+  memberships.delete:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "membership_id": "f547d44f-3f57-52fe-8e8a-9009f9ab9db5"}
+  memberships.list:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  memberships.update:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "membership_id": "f547d44f-3f57-52fe-8e8a-9009f9ab9db5", "data": {"type": "org_membership", "id": "f547d44f-3f57-52fe-8e8a-9009f9ab9db5", "relationships": {"role": {"data": {"type": "org_role", "id": "f60ff965-6889-4db2-8c86-0285d62f35ab"}}}}}
+  openapi.get:
+    args: {"version": "2026-09-09"}
+  openapi.listVersions:
+    args: {}
+  orgs.create:
+    args: {"name": "new-org", "groupId": "4a18d42f-0706-4ad0-b127-24078731fbed", "sourceOrgId": "6b4a3261-b68f-43a0-9218-1f082e77f879"}
+  orgs.delete:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  orgs.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  orgs.getNotificationSettings:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  orgs.getSettings:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  orgs.list:
+    args: {}
+  orgs.update:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"id": "4a18d42f-0706-4ad0-b127-24078731fbed", "type": "org", "attributes": {"name": "Acme Payments"}}}
+  orgs.updateNotificationSettings:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "new-issues-remediations": {"enabled": true, "issueSeverity": "high", "issueType": "vuln"}, "project-imported": {"enabled": true}, "test-limit": {"enabled": true}, "weekly-report": {"enabled": true}, "request-updates": {"enabled": true}, "pending-requests": {"enabled": true}}
+  orgs.updateSettings:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "requestAccess": {"enabled": true}}
+  packageTests.runComposerFile:
+    args: {"encoding": "plain", "files": {"target": {"contents": "{\"name\": \"vulnerable/project\",\"description\": \"A sample vulnerable project\",\"require\": {\"php\": \">=5.3.2\",\"symfony/symfony\": \"v2.3.1\",\"yiisoft/yii\": \"1.1.14\",\"zendframework/zendframework\": \"2.1.0\",\"aws/aws-sdk-php\": \"3.0.0\",\"doctrine/common\": \"2.5.0\"}}"}, "additional": [{"contents": "{\"_readme\":[\"This file locks the dependencies of your project to a known state\",\"Read more about it at https://getcomposer.org/doc/01-basic-usage.md#composer-lock-the-lock-file\",\"This file is @generated automatically\"],\"content-hash\":\"3a3771e545494c4c098e639bd68602ba\",\"packages\":[{\"name\":\"aws/aws-sdk-php\",\"version\":\"3.0.0\",\"source\":{\"type\":\"git\",\"url\":\"https://github.com/aws/aws-sdk-php.git\",\"reference\":\"4018c8f14a9e53003bb0417fa859c6a7ad57b53b\"},\"dist\":{\"type\":\"zip\",\"url\":\"https://api.github.com/repos/aws/aws-sdk-php/zipball/4018c8f14a9e53003bb0417fa859c6a7ad57b53b\",\"reference\":\"4018c8f14a9e53003bb0417fa859c6a7ad57b53b\",\"shasum\":\"\"},\"require\":{\"guzzlehttp/guzzle\":\"^5.3 || ^6.0.1\",\"guzzlehttp/promises\":\"^1.0.0\",\"guzzlehttp/psr7\":\"^1.0.0\",\"mtdowling/jmespath.php\":\"^2.2\",\"php\":\">=5.5\"},\"require-dev\":{\"ext-dom\":\"*\",\"ext-json\":\"*\",\"ext-openssl\":\"*\",\"ext-pcre\":\"*\",\"ext-simplexml\":\"*\",\"ext-spl\":\"*\",\"phpunit/phpunit\":\"^4.0\"},\"suggest\":{\"ext-curl\":\"To send requests using cURL\",\"ext-openssl\":\"Allows working with CloudFront private distributions and verifying received SNS messages\"},\"type\":\"library\",\"extra\":{\"branch-alias\":{\"dev-master\":\"3.0-dev\"}},\"autoload\":{\"psr-4\":{\"Aws\\\":\"src/\"},\"files\":[\"src/functions.php\"]},\"notification-url\":\"https://packagist.org/downloads/\",\"license\":[\"Apache-2.0\"],\"authors\":[{\"name\":\"Amazon Web Services\",\"homepage\":\"http://aws.amazon.com\"}],\"description\":\"AWS SDK for PHP - Use Amazon Web Services in your PHP project\",\"homepage\":\"http://aws.amazon.com/sdkforphp\",\"keywords\":[\"amazon\",\"aws\",\"cloud\",\"dynamodb\",\"ec2\",\"glacier\",\"s3\",\"sdk\"],\"time\":\"2015-05-27T20:07:42+00:00\"},{\"name\":\"doctrine/annotations\",\"version\":\"v1.5.0\",\"source\":{\"type\":\"git\",\"url\":\"https://github.com/doctrine/annotations.git\",\"reference\":\"5beebb01b025c94e93686b7a0ed3edae81fe3e7f\"},\"dist\":{\"type\":\"zip\",\"url\":\"https://api.github.com/repos/doctrine/annotations/zipball/5beebb01b025c94e93686b7a0ed3edae81fe3e7f\",\"reference\":\"5beebb01b025c94e93686b7a0ed3edae81fe3e7f\",\"shasum\":\"\"},\"require\":{\"doctrine/lexer\":\"1.*\",\"php\":\"^7.1\"},\"require-dev\":{\"doctrine/cache\":\"1.*\",\"phpunit/phpunit\":\"^5.7\"},\"type\":\"library\",\"extra\":{\"branch-alias\":{\"dev-master\":\"1.5.x-dev\"}},\"autoload\":{\"psr-4\":{\"Doctrine\\Common\\Annotations\\\":\"lib/Doctrine/Common/Annotations\"}},\"notification-url\":\"https://packagist.org/downloads/\",\"license\":[\"MIT\"],\"authors\":[{\"name\":\"Roman Borschel\",\"email\":\"roman@code-factory.org\"},{\"name\":\"Benjamin Eberlei\",\"email\":\"kontakt@beberlei.de\"},{\"name\":\"Guilherme Blanco\",\"email\":\"guilhermeblanco@gmail.com\"},{\"name\":\"Jonathan Wage\",\"email\":\"jonwage@gmail.com\"},{\"name\":\"Johannes Schmitt\",\"email\":\"schmittjoh@gmail.com\"}],\"description\":\"Docblock Annotations Parser\",\"homepage\":\"http://www.doctrine-project.org\",\"keywords\":[\"annotations\",\"docblock\",\"parser\"],\"time\":\"2017-07-22T10:58:02+00:00\"},{\"name\":\"doctrine/cache\",\"version\":\"v1.7.1\",\"source\":{\"type\":\"git\",\"url\":\"https://github.com/doctrine/cache.git\",\"reference\":\"b3217d58609e9c8e661cd41357a54d926c4a2a1a\"},\"dist\":{\"type\":\"zip\",\"url\":\"https://api.github.com/repos/doctrine/cache/zipball/b3217d58609e9c8e661cd41357a54d926c4a2a1a\",\"reference\":\"b3217d58609e9c8e661cd41357a54d926c4a2a1a\",\"shasum\":\"\"},\"require\":{\"php\":\"~7.1\"},\"conflict\":{\"doctrine/common\":\">2.2,<2.4\"},\"require-dev\":{\"alcaeus/mongo-php-adapter\":\"^1.1\",\"mongodb/mongodb\":\"^1.1\",\"phpunit/phpunit\":\"^5.7\",\"predis/predis\":\"~1.0\"},\"suggest\":{\"alcaeus/mongo-php-adapter\":\"Required to use legacy MongoDB driver\"},\"type\":\"library\",\"extra\":{\"branch-alias\":{\"dev-master\":\"1.7.x-dev\"}},\"autoload\":{\"psr-4\":{\"Doctrine\\Common\\Cache\\\":\"lib/Doctrine/Common/Cache\"}},\"notification-url\":\"https://packagist.org/downloads/\",\"license\":[\"MIT\"],\"authors\":[{\"name\":\"Roman Borschel\",\"email\":\"roman@code-factory.org\"},{\"name\":\"Benjamin Eberlei\",\"email\":\"kontakt@beberlei.de\"},{\"name\":\"Guilherme Blanco\",\"email\":\"guilhermeblanco@gmail.com\"},{\"name\":\"Jonathan Wage\",\"email\":\"jonwage@gmail.com\"},{\"name\":\"Johannes Schmitt\",\"email\":\"schmittjoh@gmail.com\"}],\"description\":\"Caching library offering an object-oriented API for many cache backends\",\"homepage\":\"http://www.doctrine-project.org\",\"keywords\":[\"cache\",\"caching\"],\"time\":\"2017-08-25T07:02:50+00:00\"},{\"name\":\"doctrine/collections\",\"version\":\"v1.5.0\",\"source\":{\"type\":\"git\",\"url\":\"https://github.com/doctrine/collections.git\",\"reference\":\"a01ee38fcd999f34d9bfbcee59dbda5105449cbf\"},\"dist\":{\"type\":\"zip\",\"url\":\"https://api.github.com/repos/doctrine/collections/zipball/a01ee38fcd999f34d9bfbcee59dbda5105449cbf\",\"reference\":\"a01ee38fcd999f34d9bfbcee59dbda5105449cbf\",\"shasum\":\"\"},\"require\":{\"php\":\"^7.1\"},\"require-dev\":{\"doctrine/coding-standard\":\"~0.1@dev\",\"phpunit/phpunit\":\"^5.7\"},\"type\":\"library\",\"extra\":{\"branch-alias\":{\"dev-master\":\"1.3.x-dev\"}},\"autoload\":{\"psr-0\":{\"Doctrine\\Common\\Collections\\\":\"lib/\"}},\"notification-url\":\"https://packagist.org/downloads/\",\"license\":[\"MIT\"],\"authors\":[{\"name\":\"Roman Borschel\",\"email\":\"roman@code-factory.org\"},{\"name\":\"Benjamin Eberlei\",\"email\":\"kontakt@beberlei.de\"},{\"name\":\"Guilherme Blanco\",\"email\":\"guilhermeblanco@gmail.com\"},{\"name\":\"Jonathan Wage\",\"email\":\"jonwage@gmail.com\"},{\"name\":\"Johannes Schmitt\",\"email\":\"schmittjoh@gmail.com\"}],\"description\":\"Collections Abstraction library\",\"homepage\":\"http://www.doctrine-project.org\",\"keywords\":[\"array\",\"collections\",\"iterator\"],\"time\":\"2017-07-22T10:37:32+00:00\"},{\"name\":\"doctrine/common\",\"version\":\"v2.5.0\",\"source\":{\"type\":\"git\",\"url\":\"https://github.com/doctrine/common.git\",\"reference\":\"cd8daf2501e10c63dced7b8b9b905844316ae9d3\"},\"dist\":{\"type\":\"zip\",\"url\":\"https://api.github.com/repos/doctrine/common/zipball/cd8daf2501e10c63dced7b8b9b905844316ae9d3\",\"reference\":\"cd8daf2501e10c63dced7b8b9b905844316ae9d3\",\"shasum\":\"\"},\"require\":{\"doctrine/annotations\":\"1.*\",\"doctrine/cache\":\"1.*\",\"doctrine/collections\":\"1.*\",\"doctrine/inflector\":\"1.*\",\"doctrine/lexer\":\"1.*\",\"php\":\">=5.3.2\"},\"require-dev\":{\"phpunit/phpunit\":\"~3.7\"},\"type\":\"library\",\"extra\":{\"branch-alias\":{\"dev-master\":\"2.6.x-dev\"}},\"autoload\":{\"psr-0\":{\"Doctrine\\Common\\\":\"lib/\"}},\"notification-url\":\"https://packagist.org/downloads/\",\"license\":[\"MIT\"],\"authors\":[{\"name\":\"Roman Borschel\",\"email\":\"roman@code-factory.org\"},{\"name\":\"Benjamin Eberlei\",\"email\":\"kontakt@beberlei.de\"},{\"name\":\"Guilherme Blanco\",\"email\":\"guilhermeblanco@gmail.com\"},{\"name\":\"Jonathan Wage\",\"email\":\"jonwage@gmail.com\"},{\"name\":\"Johannes Schmitt\",\"email\":\"schmittjoh@gmail.com\"}],\"description\":\"Common Library for Doctrine projects\",\"homepage\":\"http://www.doctrine-project.org\",\"keywords\":[\"annotations\",\"collections\",\"eventmanager\",\"persistence\",\"spl\"],\"time\":\"2015-04-02T19:55:44+00:00\"},{\"name\":\"doctrine/inflector\",\"version\":\"v1.2.0\",\"source\":{\"type\":\"git\",\"url\":\"https://github.com/doctrine/inflector.git\",\"reference\":\"e11d84c6e018beedd929cff5220969a3c6d1d462\"},\"dist\":{\"type\":\"zip\",\"url\":\"https://api.github.com/repos/doctrine/inflector/zipball/e11d84c6e018beedd929cff5220969a3c6d1d462\",\"reference\":\"e11d84c6e018beedd929cff5220969a3c6d1d462\",\"shasum\":\"\"},\"require\":{\"php\":\"^7.0\"},\"require-dev\":{\"phpunit/phpunit\":\"^6.2\"},\"type\":\"library\",\"extra\":{\"branch-alias\":{\"dev-master\":\"1.2.x-dev\"}},\"autoload\":{\"psr-4\":{\"Doctrine\\Common\\Inflector\\\":\"lib/Doctrine/Common/Inflector\"}},\"notification-url\":\"https://packagist.org/downloads/\",\"license\":[\"MIT\"],\"authors\":[{\"name\":\"Roman Borschel\",\"email\":\"roman@code-factory.org\"},{\"name\":\"Benjamin Eberlei\",\"email\":\"kontakt@beberlei.de\"},{\"name\":\"Guilherme Blanco\",\"email\":\"guilhermeblanco@gmail.com\"},{\"name\":\"Jonathan Wage\",\"email\":\"jonwage@gmail.com\"},{\"name\":\"Johannes Schmitt\",\"email\":\"schmittjoh@gmail.com\"}],\"description\":\"Common String Manipulations with regard to casing and singular/plural rules.\",\"homepage\":\"http://www.doctrine-project.org\",\"keywords\":[\"inflection\",\"pluralize\",\"singularize\",\"string\"],\"time\":\"2017-07-22T12:18:28+00:00\"},{\"name\":\"doctrine/lexer\",\"version\":\"v1.0.1\",\"source\":{\"type\":\"git\",\"url\":\"https://github.com/doctrine/lexer.git\",\"reference\":\"83893c552fd2045dd78aef794c31e694c37c0b8c\"},\"dist\":{\"type\":\"zip\",\"url\":\"https://api.github.com/repos/doctrine/lexer/zipball/83893c552fd2045dd78aef794c31e694c37c0b8c\",\"reference\":\"83893c552fd2045dd78aef794c31e694c37c0b8c\",\"shasum\":\"\"},\"require\":{\"php\":\">=5.3.2\"},\"type\":\"library\",\"extra\":{\"branch-alias\":{\"dev-master\":\"1.0.x-dev\"}},\"autoload\":{\"psr-0\":{\"Doctrine\\Common\\Lexer\\\":\"lib/\"}},\"notification-url\":\"https://packagist.org/downloads/\",\"license\":[\"MIT\"],\"authors\":[{\"name\":\"Roman Borschel\",\"email\":\"roman@code-factory.org\"},{\"name\":\"Guilherme Blanco\",\"email\":\"guilhermeblanco@gmail.com\"},{\"name\":\"Johannes Schmitt\",\"email\":\"schmittjoh@gmail.com\"}],\"description\":\"Base library for a lexer that can be used in Top-Down, Recursive Descent Parsers.\",\"homepage\":\"http://www.doctrine-project.org\",\"keywords\":[\"lexer\",\"parser\"],\"time\":\"2014-09-09T13:34:57+00:00\"},{\"name\":\"guzzlehttp/guzzle\",\"version\":\"6.3.0\",\"source\":{\"type\":\"git\",\"url\":\"https://github.com/guzzle/guzzle.git\",\"reference\":\"f4db5a78a5ea468d4831de7f0bf9d9415e348699\"},\"dist\":{\"type\":\"zip\",\"url\":\"https://api.github.com/repos/guzzle/guzzle/zipball/f4db5a78a5ea468d4831de7f0bf9d9415e348699\",\"reference\":\"f4db5a78a5ea468d4831de7f0bf9d9415e348699\",\"shasum\":\"\"},\"require\":{\"guzzlehttp/promises\":\"^1.0\",\"guzzlehttp/psr7\":\"^1.4\",\"php\":\">=5.5\"},\"require-dev\":{\"ext-curl\":\"*\",\"phpunit/phpunit\":\"^4.0 || ^5.0\",\"psr/log\":\"^1.0\"},\"suggest\":{\"psr/log\":\"Required for using the Log middleware\"},\"type\":\"library\",\"extra\":{\"branch-alias\":{\"dev-master\":\"6.2-dev\"}},\"autoload\":{\"files\":[\"src/functions_include.php\"],\"psr-4\":{\"GuzzleHttp\\\":\"src/\"}},\"notification-url\":\"https://packagist.org/downloads/\",\"license\":[\"MIT\"],\"authors\":[{\"name\":\"Michael Dowling\",\"email\":\"mtdowling@gmail.com\",\"homepage\":\"https://github.com/mtdowling\"}],\"description\":\"Guzzle is a PHP HTTP client library\",\"homepage\":\"http://guzzlephp.org/\",\"keywords\":[\"client\",\"curl\",\"framework\",\"http\",\"http client\",\"rest\",\"web service\"],\"time\":\"2017-06-22T18:50:49+00:00\"},{\"name\":\"guzzlehttp/promises\",\"version\":\"v1.3.1\",\"source\":{\"type\":\"git\",\"url\":\"https://github.com/guzzle/promises.git\",\"reference\":\"a59da6cf61d80060647ff4d3eb2c03a2bc694646\"},\"dist\":{\"type\":\"zip\",\"url\":\"https://api.github.com/repos/guzzle/promises/zipball/a59da6cf61d80060647ff4d3eb2c03a2bc694646\",\"reference\":\"a59da6cf61d80060647ff4d3eb2c03a2bc694646\",\"shasum\":\"\"},\"require\":{\"php\":\">=5.5.0\"},\"require-dev\":{\"phpunit/phpunit\":\"^4.0\"},\"type\":\"library\",\"extra\":{\"branch-alias\":{\"dev-master\":\"1.4-dev\"}},\"autoload\":{\"psr-4\":{\"GuzzleHttp\\Promise\\\":\"src/\"},\"files\":[\"src/functions_include.php\"]},\"notification-url\":\"https://packagist.org/downloads/\",\"license\":[\"MIT\"],\"authors\":[{\"name\":\"Michael Dowling\",\"email\":\"mtdowling@gmail.com\",\"homepage\":\"https://github.com/mtdowling\"}],\"description\":\"Guzzle promises library\",\"keywords\":[\"promise\"],\"time\":\"2016-12-20T10:07:11+00:00\"},{\"name\":\"guzzlehttp/psr7\",\"version\":\"1.4.2\",\"source\":{\"type\":\"git\",\"url\":\"https://github.com/guzzle/psr7.git\",\"reference\":\"f5b8a8512e2b58b0071a7280e39f14f72e05d87c\"},\"dist\":{\"type\":\"zip\",\"url\":\"https://api.github.com/repos/guzzle/psr7/zipball/f5b8a8512e2b58b0071a7280e39f14f72e05d87c\",\"reference\":\"f5b8a8512e2b58b0071a7280e39f14f72e05d87c\",\"shasum\":\"\"},\"require\":{\"php\":\">=5.4.0\",\"psr/http-message\":\"~1.0\"},\"provide\":{\"psr/http-message-implementation\":\"1.0\"},\"require-dev\":{\"phpunit/phpunit\":\"~4.0\"},\"type\":\"library\",\"extra\":{\"branch-alias\":{\"dev-master\":\"1.4-dev\"}},\"autoload\":{\"psr-4\":{\"GuzzleHttp\\Psr7\\\":\"src/\"},\"files\":[\"src/functions_include.php\"]},\"notification-url\":\"https://packagist.org/downloads/\",\"license\":[\"MIT\"],\"authors\":[{\"name\":\"Michael Dowling\",\"email\":\"mtdowling@gmail.com\",\"homepage\":\"https://github.com/mtdowling\"},{\"name\":\"Tobias Schultze\",\"homepage\":\"https://github.com/Tobion\"}],\"description\":\"PSR-7 message implementation that also provides common utility methods\",\"keywords\":[\"http\",\"message\",\"request\",\"response\",\"stream\",\"uri\",\"url\"],\"time\":\"2017-03-20T17:10:46+00:00\"},{\"name\":\"mtdowling/jmespath.php\",\"version\":\"2.4.0\",\"source\":{\"type\":\"git\",\"url\":\"https://github.com/jmespath/jmespath.php.git\",\"reference\":\"adcc9531682cf87dfda21e1fd5d0e7a41d292fac\"},\"dist\":{\"type\":\"zip\",\"url\":\"https://api.github.com/repos/jmespath/jmespath.php/zipball/adcc9531682cf87dfda21e1fd5d0e7a41d292fac\",\"reference\":\"adcc9531682cf87dfda21e1fd5d0e7a41d292fac\",\"shasum\":\"\"},\"require\":{\"php\":\">=5.4.0\"},\"require-dev\":{\"phpunit/phpunit\":\"~4.0\"},\"bin\":[\"bin/jp.php\"],\"type\":\"library\",\"extra\":{\"branch-alias\":{\"dev-master\":\"2.0-dev\"}},\"autoload\":{\"psr-4\":{\"JmesPath\\\":\"src/\"},\"files\":[\"src/JmesPath.php\"]},\"notification-url\":\"https://packagist.org/downloads/\",\"license\":[\"MIT\"],\"authors\":[{\"name\":\"Michael Dowling\",\"email\":\"mtdowling@gmail.com\",\"homepage\":\"https://github.com/mtdowling\"}],\"description\":\"Declaratively specify how to extract elements from a JSON document\",\"keywords\":[\"json\",\"jsonpath\"],\"time\":\"2016-12-03T22:08:25+00:00\"},{\"name\":\"psr/http-message\",\"version\":\"1.0.1\",\"source\":{\"type\":\"git\",\"url\":\"https://github.com/php-fig/http-message.git\",\"reference\":\"f6561bf28d520154e4b0ec72be95418abe6d9363\"},\"dist\":{\"type\":\"zip\",\"url\":\"https://api.github.com/repos/php-fig/http-message/zipball/f6561bf28d520154e4b0ec72be95418abe6d9363\",\"reference\":\"f6561bf28d520154e4b0ec72be95418abe6d9363\",\"shasum\":\"\"},\"require\":{\"php\":\">=5.3.0\"},\"type\":\"library\",\"extra\":{\"branch-alias\":{\"dev-master\":\"1.0.x-dev\"}},\"autoload\":{\"psr-4\":{\"Psr\\Http\\Message\\\":\"src/\"}},\"notification-url\":\"https://packagist.org/downloads/\",\"license\":[\"MIT\"],\"authors\":[{\"name\":\"PHP-FIG\",\"homepage\":\"http://www.php-fig.org/\"}],\"description\":\"Common interface for HTTP messages\",\"homepage\":\"https://github.com/php-fig/http-message\",\"keywords\":[\"http\",\"http-message\",\"psr\",\"psr-7\",\"request\",\"response\"],\"time\":\"2016-08-06T14:39:51+00:00\"},{\"name\":\"psr/log\",\"version\":\"1.0.2\",\"source\":{\"type\":\"git\",\"url\":\"https://github.com/php-fig/log.git\",\"reference\":\"4ebe3a8bf773a19edfe0a84b6585ba3d401b724d\"},\"dist\":{\"type\":\"zip\",\"url\":\"https://api.github.com/repos/php-fig/log/zipball/4ebe3a8bf773a19edfe0a84b6585ba3d401b724d\",\"reference\":\"4ebe3a8bf773a19edfe0a84b6585ba3d401b724d\",\"shasum\":\"\"},\"require\":{\"php\":\">=5.3.0\"},\"type\":\"library\",\"extra\":{\"branch-alias\":{\"dev-master\":\"1.0.x-dev\"}},\"autoload\":{\"psr-4\":{\"Psr\\Log\\\":\"Psr/Log/\"}},\"notification-url\":\"https://packagist.org/downloads/\",\"license\":[\"MIT\"],\"authors\":[{\"name\":\"PHP-FIG\",\"homepage\":\"http://www.php-fig.org/\"}],\"description\":\"Common interface for logging libraries\",\"homepage\":\"https://github.com/php-fig/log\",\"keywords\":[\"log\",\"psr\",\"psr-3\"],\"time\":\"2016-10-10T12:19:37+00:00\"},{\"name\":\"symfony/icu\",\"version\":\"v1.2.2\",\"target-dir\":\"Symfony/Component/Icu\",\"source\":{\"type\":\"git\",\"url\":\"https://github.com/symfony/icu.git\",\"reference\":\"d4d85d6055b87f394d941b45ddd3a9173e1e3d2a\"},\"dist\":{\"type\":\"zip\",\"url\":\"https://api.github.com/repos/symfony/icu/zipball/d4d85d6055b87f394d941b45ddd3a9173e1e3d2a\",\"reference\":\"d4d85d6055b87f394d941b45ddd3a9173e1e3d2a\",\"shasum\":\"\"},\"require\":{\"ext-intl\":\"*\",\"lib-icu\":\">=4.4\",\"php\":\">=5.3.3\",\"symfony/intl\":\"~2.3\"},\"type\":\"library\",\"autoload\":{\"psr-0\":{\"Symfony\\Component\\Icu\\\":\"\"}},\"notification-url\":\"https://packagist.org/downloads/\",\"license\":[\"MIT\"],\"authors\":[{\"name\":\"Symfony Community\",\"homepage\":\"http://symfony.com/contributors\"},{\"name\":\"Bernhard Schussek\",\"email\":\"bschussek@gmail.com\"}],\"description\":\"Contains an excerpt of the ICU data and classes to load it.\",\"homepage\":\"http://symfony.com\",\"keywords\":[\"icu\",\"intl\"],\"abandoned\":\"symfony/intl\",\"time\":\"2014-07-25T09:58:17+00:00\"},{\"name\":\"symfony/symfony\",\"version\":\"v2.3.1\",\"source\":{\"type\":\"git\",\"url\":\"https://github.com/symfony/symfony.git\",\"reference\":\"0902c606b4df1161f5b786ae89f37b71380b1f23\"},\"dist\":{\"type\":\"zip\",\"url\":\"https://api.github.com/repos/symfony/symfony/zipball/0902c606b4df1161f5b786ae89f37b71380b1f23\",\"reference\":\"0902c606b4df1161f5b786ae89f37b71380b1f23\",\"shasum\":\"\"},\"require\":{\"doctrine/common\":\"~2.2\",\"php\":\">=5.3.3\",\"psr/log\":\"~1.0\",\"symfony/icu\":\"~1.0\",\"twig/twig\":\"~1.11\"},\"replace\":{\"symfony/browser-kit\":\"self.version\",\"symfony/class-loader\":\"self.version\",\"symfony/config\":\"self.version\",\"symfony/console\":\"self.version\",\"symfony/css-selector\":\"self.version\",\"symfony/debug\":\"self.version\",\"symfony/dependency-injection\":\"self.version\",\"symfony/doctrine-bridge\":\"self.version\",\"symfony/dom-crawler\":\"self.version\",\"symfony/event-dispatcher\":\"self.version\",\"symfony/filesystem\":\"self.version\",\"symfony/finder\":\"self.version\",\"symfony/form\":\"self.version\",\"symfony/framework-bundle\":\"self.version\",\"symfony/http-foundation\":\"self.version\",\"symfony/http-kernel\":\"self.version\",\"symfony/intl\":\"self.version\",\"symfony/locale\":\"self.version\",\"symfony/monolog-bridge\":\"self.version\",\"symfony/options-resolver\":\"self.version\",\"symfony/process\":\"self.version\",\"symfony/propel1-bridge\":\"self.version\",\"symfony/property-access\":\"self.version\",\"symfony/proxy-manager-bridge\":\"self.version\",\"symfony/routing\":\"self.version\",\"symfony/security\":\"self.version\",\"symfony/security-bundle\":\"self.version\",\"symfony/serializer\":\"self.version\",\"symfony/stopwatch\":\"self.version\",\"symfony/swiftmailer-bridge\":\"self.version\",\"symfony/templating\":\"self.version\",\"symfony/translation\":\"self.version\",\"symfony/twig-bridge\":\"self.version\",\"symfony/twig-bundle\":\"self.version\",\"symfony/validator\":\"self.version\",\"symfony/web-profiler-bundle\":\"self.version\",\"symfony/yaml\":\"self.version\"},\"require-dev\":{\"doctrine/data-fixtures\":\"1.0.*\",\"doctrine/dbal\":\"~2.2\",\"doctrine/orm\":\"~2.2,>=2.2.3\",\"ircmaxell/password-compat\":\"1.0.*\",\"monolog/monolog\":\"~1.3\",\"ocramius/proxy-manager\":\">=0.3.1,<0.4-dev\",\"propel/propel1\":\"1.6.*\"},\"type\":\"library\",\"extra\":{\"branch-alias\":{\"dev-master\":\"2.3-dev\"}},\"autoload\":{\"psr-0\":{\"Symfony\\\":\"src/\"},\"classmap\":[\"src/Symfony/Component/HttpFoundation/Resources/stubs\",\"src/Symfony/Component/Intl/Resources/stubs\"],\"files\":[\"src/Symfony/Component/Intl/Resources/stubs/functions.php\"]},\"notification-url\":\"https://packagist.org/downloads/\",\"license\":[\"MIT\"],\"authors\":[{\"name\":\"Symfony Community\",\"homepage\":\"http://symfony.com/contributors\"},{\"name\":\"Fabien Potencier\",\"email\":\"fabien@symfony.com\"}],\"description\":\"The Symfony PHP framework\",\"homepage\":\"http://symfony.com\",\"keywords\":[\"framework\"],\"time\":\"2013-06-11T11:46:38+00:00\"},{\"name\":\"twig/twig\",\"version\":\"v1.35.0\",\"source\":{\"type\":\"git\",\"url\":\"https://github.com/twigphp/Twig.git\",\"reference\":\"daa657073e55b0a78cce8fdd22682fddecc6385f\"},\"dist\":{\"type\":\"zip\",\"url\":\"https://api.github.com/repos/twigphp/Twig/zipball/daa657073e55b0a78cce8fdd22682fddecc6385f\",\"reference\":\"daa657073e55b0a78cce8fdd22682fddecc6385f\",\"shasum\":\"\"},\"require\":{\"php\":\">=5.3.3\"},\"require-dev\":{\"psr/container\":\"^1.0\",\"symfony/debug\":\"~2.7\",\"symfony/phpunit-bridge\":\"~3.3@dev\"},\"type\":\"library\",\"extra\":{\"branch-alias\":{\"dev-master\":\"1.35-dev\"}},\"autoload\":{\"psr-0\":{\"Twig_\":\"lib/\"},\"psr-4\":{\"Twig\\\":\"src/\"}},\"notification-url\":\"https://packagist.org/downloads/\",\"license\":[\"BSD-3-Clause\"],\"authors\":[{\"name\":\"Fabien Potencier\",\"email\":\"fabien@symfony.com\",\"homepage\":\"http://fabien.potencier.org\",\"role\":\"Lead Developer\"},{\"name\":\"Armin Ronacher\",\"email\":\"armin.ronacher@active-4.com\",\"role\":\"Project Founder\"},{\"name\":\"Twig Team\",\"homepage\":\"http://twig.sensiolabs.org/contributors\",\"role\":\"Contributors\"}],\"description\":\"Twig, the flexible, fast, and secure template language for PHP\",\"homepage\":\"http://twig.sensiolabs.org\",\"keywords\":[\"templating\"],\"time\":\"2017-09-27T18:06:46+00:00\"},{\"name\":\"yiisoft/yii\",\"version\":\"1.1.14\",\"source\":{\"type\":\"git\",\"url\":\"https://github.com/yiisoft/yii.git\",\"reference\":\"f0fee98ee84f70f1f3652f65562c9670e919cb4e\"},\"dist\":{\"type\":\"zip\",\"url\":\"https://api.github.com/repos/yiisoft/yii/zipball/f0fee98ee84f70f1f3652f65562c9670e919cb4e\",\"reference\":\"f0fee98ee84f70f1f3652f65562c9670e919cb4e\",\"shasum\":\"\"},\"require\":{\"php\":\">=5.1.0\"},\"bin\":[\"framework/yiic\"],\"type\":\"library\",\"notification-url\":\"https://packagist.org/downloads/\",\"license\":[\"BSD-3-Clause\"],\"authors\":[{\"name\":\"Qiang Xue\",\"email\":\"qiang.xue@gmail.com\",\"homepage\":\"http://www.yiiframework.com/\",\"role\":\"Founder and project lead\"},{\"name\":\"Alexander Makarov\",\"email\":\"sam@rmcreative.ru\",\"homepage\":\"http://rmcreative.ru/\",\"role\":\"Core framework development\"},{\"name\":\"Maurizio Domba\",\"homepage\":\"http://mdomba.info/\",\"role\":\"Core framework development\"},{\"name\":\"Carsten Brandt\",\"email\":\"mail@cebe.cc\",\"homepage\":\"http://cebe.cc/\",\"role\":\"Core framework development\"},{\"name\":\"Wei Zhuo\",\"email\":\"weizhuo@gmail.com\",\"role\":\"Project site maintenance and development\"},{\"name\":\"Sebastián Thierer\",\"email\":\"sebas@artfos.com\",\"role\":\"Component development\"},{\"name\":\"Jeffrey Winesett\",\"email\":\"jefftulsa@gmail.com\",\"role\":\"Documentation and marketing\"},{\"name\":\"Timur Ruziev\",\"email\":\"resurtm@gmail.com\",\"homepage\":\"http://resurtm.com/\",\"role\":\"Core framework development\"},{\"name\":\"Paul Klimov\",\"email\":\"klimov.paul@gmail.com\",\"role\":\"Core framework development\"}],\"description\":\"Yii Web Programming Framework\",\"homepage\":\"http://www.yiiframework.com/\",\"keywords\":[\"framework\",\"yii\"],\"time\":\"2013-08-12T00:12:08+00:00\"},{\"name\":\"zendframework/zendframework\",\"version\":\"2.1.0\",\"source\":{\"type\":\"git\",\"url\":\"https://github.com/zendframework/zendframework.git\",\"reference\":\"345a8cbedbe8de8a25bf18579fe54d169ac5075a\"},\"dist\":{\"type\":\"zip\",\"url\":\"https://api.github.com/repos/zendframework/zendframework/zipball/345a8cbedbe8de8a25bf18579fe54d169ac5075a\",\"reference\":\"345a8cbedbe8de8a25bf18579fe54d169ac5075a\",\"shasum\":\"\"},\"require\":{\"php\":\">=5.3.3\"},\"replace\":{\"zendframework/zend-authentication\":\"self.version\",\"zendframework/zend-barcode\":\"self.version\",\"zendframework/zend-cache\":\"self.version\",\"zendframework/zend-captcha\":\"self.version\",\"zendframework/zend-code\":\"self.version\",\"zendframework/zend-config\":\"self.version\",\"zendframework/zend-console\":\"self.version\",\"zendframework/zend-crypt\":\"self.version\",\"zendframework/zend-db\":\"self.version\",\"zendframework/zend-debug\":\"self.version\",\"zendframework/zend-di\":\"self.version\",\"zendframework/zend-dom\":\"self.version\",\"zendframework/zend-escaper\":\"self.version\",\"zendframework/zend-eventmanager\":\"self.version\",\"zendframework/zend-feed\":\"self.version\",\"zendframework/zend-file\":\"self.version\",\"zendframework/zend-filter\":\"self.version\",\"zendframework/zend-form\":\"self.version\",\"zendframework/zend-http\":\"self.version\",\"zendframework/zend-i18n\":\"self.version\",\"zendframework/zend-inputfilter\":\"self.version\",\"zendframework/zend-json\":\"self.version\",\"zendframework/zend-ldap\":\"self.version\",\"zendframework/zend-loader\":\"self.version\",\"zendframework/zend-log\":\"self.version\",\"zendframework/zend-mail\":\"self.version\",\"zendframework/zend-math\":\"self.version\",\"zendframework/zend-memory\":\"self.version\",\"zendframework/zend-mime\":\"self.version\",\"zendframework/zend-modulemanager\":\"self.version\",\"zendframework/zend-mvc\":\"self.version\",\"zendframework/zend-navigation\":\"self.version\",\"zendframework/zend-paginator\":\"self.version\",\"zendframework/zend-permissions-acl\":\"self.version\",\"zendframework/zend-permissions-rbac\":\"self.version\",\"zendframework/zend-progressbar\":\"self.version\",\"zendframework/zend-serializer\":\"self.version\",\"zendframework/zend-server\":\"self.version\",\"zendframework/zend-servicemanager\":\"self.version\",\"zendframework/zend-session\":\"self.version\",\"zendframework/zend-soap\":\"self.version\",\"zendframework/zend-stdlib\":\"self.version\",\"zendframework/zend-tag\":\"self.version\",\"zendframework/zend-test\":\"self.version\",\"zendframework/zend-text\":\"self.version\",\"zendframework/zend-uri\":\"self.version\",\"zendframework/zend-validator\":\"self.version\",\"zendframework/zend-version\":\"self.version\",\"zendframework/zend-view\":\"self.version\",\"zendframework/zend-xmlrpc\":\"self.version\"},\"require-dev\":{\"doctrine/common\":\">=2.1\",\"phpunit/phpunit\":\"3.7.*\"},\"suggest\":{\"doctrine/common\":\"Doctrine\\Common >=2.1 for annotation features\",\"ext-intl\":\"ext/intl for i18n features\",\"pecl-weakref\":\"Implementation of weak references for Zend\\Stdlib\\CallbackHandler\",\"zendframework/zendpdf\":\"ZendPdf for creating PDF representations of barcodes\",\"zendframework/zendservice-recaptcha\":\"ZendService\\ReCaptcha for rendering ReCaptchas in Zend\\Captcha and/or Zend\\Form\"},\"bin\":[\"bin/classmap_generator.php\"],\"type\":\"library\",\"extra\":{\"branch-alias\":{\"dev-master\":\"2.1-dev\",\"dev-develop\":\"2.2-dev\"}},\"autoload\":{\"psr-0\":{\"Zend\\\":\"library/\",\"ZendTest\\\":\"tests/\"}},\"notification-url\":\"https://packagist.org/downloads/\",\"license\":[\"BSD-3-Clause\"],\"description\":\"Zend Framework 2\",\"homepage\":\"http://framework.zend.com/\",\"keywords\":[\"framework\",\"zf2\"],\"time\":\"2013-01-30T16:46:21+00:00\"}],\"packages-dev\":[],\"aliases\":[],\"minimum-stability\":\"stable\",\"stability-flags\":[],\"prefer-stable\":false,\"prefer-lowest\":false,\"platform\":{\"php\":\">=5.3.2\"},\"platform-dev\":[]}"}]}}
+  packageTests.runGolangdepFile:
+    args: {"encoding": "plain", "files": {"target": {"contents": "\"# Gopkg.toml example\\r\\n#\\r\\n# Refer to https://golang.github.io/dep/docs/Gopkg.toml.html\\r\\n# for detailed Gopkg.toml documentation.\\r\\n#\\r\\n# required = [\\\"github.com/user/thing/cmd/thing\\\"]\\r\\n# ignored = [\\\"github.com/user/project/pkgX\\\", \\\"bitbucket.org/user/project/pkgA/pkgY\\\"]\\r\\n#\\r\\n# [[constraint]]\\r\\n#   name = \\\"github.com/user/project\\\"\\r\\n#   version = \\\"1.0.0\\\"\\r\\n#\\r\\n# [[constraint]]\\r\\n#   name = \\\"github.com/user/project2\\\"\\r\\n#   branch = \\\"dev\\\"\\r\\n#   source = \\\"github.com/myfork/project2\\\"\\r\\n#\\r\\n# [[override]]\\r\\n#   name = \\\"github.com/x/y\\\"\\r\\n#   version = \\\"2.4.0\\\"\\r\\n#\\r\\n# [prune]\\r\\n#   non-go = false\\r\\n#   go-tests = true\\r\\n#   unused-packages = true\\r\\n\\r\\n\\r\\n[[constraint]]\\r\\n  branch = \\\"master\\\"\\r\\n  name = \\\"github.com/asaskevich/EventBus\\\"\\r\\n\\r\\n[[constraint]]\\r\\n  branch = \\\"master\\\"\\r\\n  name = \\\"github.com/cloudevents/sdk-go\\\"\\r\\n\\r\\n[[constraint]]\\r\\n  name = \\\"github.com/gin-gonic/gin\\\"\\r\\n  version = \\\"1.3.0\\\"\\r\\n\\r\\n[[constraint]]\\r\\n  name = \\\"github.com/golang/protobuf\\\"\\r\\n  version = \\\"1.2.0\\\"\\r\\n\\r\\n[[constraint]]\\r\\n  name = \\\"github.com/goph/emperror\\\"\\r\\n  version = \\\"0.14.0\\\"\\r\\n\\r\\n[[constraint]]\\r\\n  name = \\\"github.com/goph/logur\\\"\\r\\n  version = \\\"0.5.0\\\"\\r\\n\\r\\n[[constraint]]\\r\\n  name = \\\"github.com/patrickmn/go-cache\\\"\\r\\n  version = \\\"2.1.0\\\"\\r\\n\\r\\n[[constraint]]\\r\\n  name = \\\"github.com/pkg/errors\\\"\\r\\n  version = \\\"0.8.0\\\"\\r\\n\\r\\n[[constraint]]\\r\\n  name = \\\"github.com/satori/go.uuid\\\"\\r\\n  version = \\\"1.2.0\\\"\\r\\n\\r\\n[[constraint]]\\r\\n  name = \\\"github.com/sirupsen/logrus\\\"\\r\\n  version = \\\"1.2.0\\\"\\r\\n\\r\\n[[constraint]]\\r\\n  name = \\\"github.com/spf13/cast\\\"\\r\\n  version = \\\"1.3.0\\\"\\r\\n\\r\\n[[constraint]]\\r\\n  name = \\\"github.com/spf13/pflag\\\"\\r\\n  version = \\\"1.0.3\\\"\\r\\n\\r\\n[[constraint]]\\r\\n  name = \\\"github.com/spf13/viper\\\"\\r\\n  version = \\\"1.3.1\\\"\\r\\n\\r\\n[[constraint]]\\r\\n  branch = \\\"master\\\"\\r\\n  name = \\\"golang.org/x/net\\\"\\r\\n\\r\\n[[constraint]]\\r\\n  name = \\\"google.golang.org/grpc\\\"\\r\\n  version = \\\"1.17.0\\\"\\r\\n\\r\\n[[constraint]]\\r\\n  name = \\\"gopkg.in/go-playground/validator.v8\\\"\\r\\n  version = \\\"8.18.2\\\"\\r\\n\\r\\n[[constraint]]\\r\\n  name = \\\"gopkg.in/yaml.v2\\\"\\r\\n  version = \\\"2.2.2\\\"\\r\\n\\r\\n[prune]\\r\\n  go-tests = true\\r\\n  unused-packages = true\""}, "additional": [{"contents": "\"# This file is autogenerated, do not edit; changes may be undone by the next 'dep ensure'.\\r\\n\\r\\n\\r\\n[[projects]]\\r\\n  branch = \\\"master\\\"\\r\\n  digest = \\\"1:e2a1ff1174d564ed4b75a62757f4a9081ed3b8c99ed17e47eb252b048b4ff018\\\"\\r\\n  name = \\\"github.com/asaskevich/EventBus\\\"\\r\\n  packages = [\\\".\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"d46933a94f05c6657d7b923fcf5ac563ee37ec79\\\"\\r\\n\\r\\n[[projects]]\\r\\n  branch = \\\"master\\\"\\r\\n  digest = \\\"1:b95c3763b72359370262246870366418c1d17446195e3c73921135c2537b9655\\\"\\r\\n  name = \\\"github.com/cloudevents/sdk-go\\\"\\r\\n  packages = [\\r\\n    \\\".\\\",\\r\\n    \\\"v02\\\",\\r\\n  ]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"3a3d34a7231e937edfa20964dc25c29081c3ebea\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:abeb38ade3f32a92943e5be54f55ed6d6e3b6602761d74b4aab4c9dd45c18abd\\\"\\r\\n  name = \\\"github.com/fsnotify/fsnotify\\\"\\r\\n  packages = [\\\".\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"c2828203cd70a50dcccfb2761f8b1f8ceef9a8e9\\\"\\r\\n  version = \\\"v1.4.7\\\"\\r\\n\\r\\n[[projects]]\\r\\n  branch = \\\"master\\\"\\r\\n  digest = \\\"1:36fe9527deed01d2a317617e59304eb2c4ce9f8a24115bcc5c2e37b3aee5bae4\\\"\\r\\n  name = \\\"github.com/gin-contrib/sse\\\"\\r\\n  packages = [\\\".\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"22d885f9ecc78bf4ee5d72b937e4bbcdc58e8cae\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:d5083934eb25e45d17f72ffa86cae3814f4a9d6c073c4f16b64147169b245606\\\"\\r\\n  name = \\\"github.com/gin-gonic/gin\\\"\\r\\n  packages = [\\r\\n    \\\".\\\",\\r\\n    \\\"binding\\\",\\r\\n    \\\"json\\\",\\r\\n    \\\"render\\\",\\r\\n  ]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"b869fe1415e4b9eb52f247441830d502aece2d4d\\\"\\r\\n  version = \\\"v1.3.0\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:4c0989ca0bcd10799064318923b9bc2db6b4d6338dd75f3f2d86c3511aaaf5cf\\\"\\r\\n  name = \\\"github.com/golang/protobuf\\\"\\r\\n  packages = [\\r\\n    \\\"proto\\\",\\r\\n    \\\"ptypes\\\",\\r\\n    \\\"ptypes/any\\\",\\r\\n    \\\"ptypes/duration\\\",\\r\\n    \\\"ptypes/timestamp\\\",\\r\\n  ]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"aa810b61a9c79d51363740d207bb46cf8e620ed5\\\"\\r\\n  version = \\\"v1.2.0\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:4e0e5d786c35c402574cda1906195d9fbd76a35d2c921eb10199741faf4f0256\\\"\\r\\n  name = \\\"github.com/goph/emperror\\\"\\r\\n  packages = [\\\".\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"b1b4a9b847ebc56299eb729faa942b89e9d8a562\\\"\\r\\n  version = \\\"v0.14.0\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:dd95856542089c3e0487299d6ac92f5f2941e97625b5a5754a483c7730e8dc89\\\"\\r\\n  name = \\\"github.com/goph/logur\\\"\\r\\n  packages = [\\\".\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"111a952ccfacab0a90b9e4496da21d9f15187769\\\"\\r\\n  version = \\\"v0.5.0\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:c0d19ab64b32ce9fe5cf4ddceba78d5bc9807f0016db6b1183599da3dcc24d10\\\"\\r\\n  name = \\\"github.com/hashicorp/hcl\\\"\\r\\n  packages = [\\r\\n    \\\".\\\",\\r\\n    \\\"hcl/ast\\\",\\r\\n    \\\"hcl/parser\\\",\\r\\n    \\\"hcl/printer\\\",\\r\\n    \\\"hcl/scanner\\\",\\r\\n    \\\"hcl/strconv\\\",\\r\\n    \\\"hcl/token\\\",\\r\\n    \\\"json/parser\\\",\\r\\n    \\\"json/scanner\\\",\\r\\n    \\\"json/token\\\",\\r\\n  ]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"8cb6e5b959231cc1119e43259c4a608f9c51a241\\\"\\r\\n  version = \\\"v1.0.0\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:be97e109f627d3ba8edfef50c9c74f0d0c17cbe3a2e924a8985e4804a894f282\\\"\\r\\n  name = \\\"github.com/json-iterator/go\\\"\\r\\n  packages = [\\\".\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"36b14963da70d11297d313183d7e6388c8510e1e\\\"\\r\\n  version = \\\"1.0.0\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:0a69a1c0db3591fcefb47f115b224592c8dfa4368b7ba9fae509d5e16cdc95c8\\\"\\r\\n  name = \\\"github.com/konsorten/go-windows-terminal-sequences\\\"\\r\\n  packages = [\\\".\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"5c8c8bd35d3832f5d134ae1e1e375b69a4d25242\\\"\\r\\n  version = \\\"v1.0.1\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:c568d7727aa262c32bdf8a3f7db83614f7af0ed661474b24588de635c20024c7\\\"\\r\\n  name = \\\"github.com/magiconair/properties\\\"\\r\\n  packages = [\\\".\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"c2353362d570a7bfa228149c62842019201cfb71\\\"\\r\\n  version = \\\"v1.8.0\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:fa610f9fe6a93f4a75e64c83673dfff9bf1a34bbb21e6102021b6bc7850834a3\\\"\\r\\n  name = \\\"github.com/mattn/go-isatty\\\"\\r\\n  packages = [\\\".\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"57fdcb988a5c543893cc61bce354a6e24ab70022\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:53bc4cd4914cd7cd52139990d5170d6dc99067ae31c56530621b18b35fc30318\\\"\\r\\n  name = \\\"github.com/mitchellh/mapstructure\\\"\\r\\n  packages = [\\\".\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"3536a929edddb9a5b34bd6861dc4a9647cb459fe\\\"\\r\\n  version = \\\"v1.1.2\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:808cdddf087fb64baeae67b8dfaee2069034d9704923a3cb8bd96a995421a625\\\"\\r\\n  name = \\\"github.com/patrickmn/go-cache\\\"\\r\\n  packages = [\\\".\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"a3647f8e31d79543b2d0f0ae2fe5c379d72cedc0\\\"\\r\\n  version = \\\"v2.1.0\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:95741de3af260a92cc5c7f3f3061e85273f5a81b5db20d4bd68da74bd521675e\\\"\\r\\n  name = \\\"github.com/pelletier/go-toml\\\"\\r\\n  packages = [\\\".\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"c01d1270ff3e442a8a57cddc1c92dc1138598194\\\"\\r\\n  version = \\\"v1.2.0\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:40e195917a951a8bf867cd05de2a46aaf1806c50cf92eebf4c16f78cd196f747\\\"\\r\\n  name = \\\"github.com/pkg/errors\\\"\\r\\n  packages = [\\\".\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"645ef00459ed84a119197bfb8d8205042c6df63d\\\"\\r\\n  version = \\\"v0.8.0\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:274f67cb6fed9588ea2521ecdac05a6d62a8c51c074c1fccc6a49a40ba80e925\\\"\\r\\n  name = \\\"github.com/satori/go.uuid\\\"\\r\\n  packages = [\\\".\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"f58768cc1a7a7e77a3bd49e98cdd21419399b6a3\\\"\\r\\n  version = \\\"v1.2.0\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:69b1cc331fca23d702bd72f860c6a647afd0aa9fcbc1d0659b1365e26546dd70\\\"\\r\\n  name = \\\"github.com/sirupsen/logrus\\\"\\r\\n  packages = [\\\".\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"bcd833dfe83d3cebad139e4a29ed79cb2318bf95\\\"\\r\\n  version = \\\"v1.2.0\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:d707dbc1330c0ed177d4642d6ae102d5e2c847ebd0eb84562d0dc4f024531cfc\\\"\\r\\n  name = \\\"github.com/spf13/afero\\\"\\r\\n  packages = [\\r\\n    \\\".\\\",\\r\\n    \\\"mem\\\",\\r\\n  ]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"a5d6946387efe7d64d09dcba68cdd523dc1273a3\\\"\\r\\n  version = \\\"v1.2.0\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:08d65904057412fc0270fc4812a1c90c594186819243160dc779a402d4b6d0bc\\\"\\r\\n  name = \\\"github.com/spf13/cast\\\"\\r\\n  packages = [\\\".\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"8c9545af88b134710ab1cd196795e7f2388358d7\\\"\\r\\n  version = \\\"v1.3.0\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:68ea4e23713989dc20b1bded5d9da2c5f9be14ff9885beef481848edd18c26cb\\\"\\r\\n  name = \\\"github.com/spf13/jwalterweatherman\\\"\\r\\n  packages = [\\\".\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"4a4406e478ca629068e7768fc33f3f044173c0a6\\\"\\r\\n  version = \\\"v1.0.0\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:c1b1102241e7f645bc8e0c22ae352e8f0dc6484b6cb4d132fa9f24174e0119e2\\\"\\r\\n  name = \\\"github.com/spf13/pflag\\\"\\r\\n  packages = [\\\".\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"298182f68c66c05229eb03ac171abe6e309ee79a\\\"\\r\\n  version = \\\"v1.0.3\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:de37e343c64582d7026bf8ab6ac5b22a72eac54f3a57020db31524affed9f423\\\"\\r\\n  name = \\\"github.com/spf13/viper\\\"\\r\\n  packages = [\\\".\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"6d33b5a963d922d182c91e8a1c88d81fd150cfd4\\\"\\r\\n  version = \\\"v1.3.1\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:c268acaa4a4d94a467980e5e91452eb61c460145765293dc0aed48e5e9919cc6\\\"\\r\\n  name = \\\"github.com/ugorji/go\\\"\\r\\n  packages = [\\\"codec\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"c88ee250d0221a57af388746f5cf03768c21d6e2\\\"\\r\\n\\r\\n[[projects]]\\r\\n  branch = \\\"master\\\"\\r\\n  digest = \\\"1:38f553aff0273ad6f367cb0a0f8b6eecbaef8dc6cb8b50e57b6a81c1d5b1e332\\\"\\r\\n  name = \\\"golang.org/x/crypto\\\"\\r\\n  packages = [\\\"ssh/terminal\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"505ab145d0a99da450461ae2c1a9f6cd10d1f447\\\"\\r\\n\\r\\n[[projects]]\\r\\n  branch = \\\"master\\\"\\r\\n  digest = \\\"1:89a0cb976397aa9157a45bb2b896d0bcd07ee095ac975e0f03c53250c402265e\\\"\\r\\n  name = \\\"golang.org/x/net\\\"\\r\\n  packages = [\\r\\n    \\\"context\\\",\\r\\n    \\\"http/httpguts\\\",\\r\\n    \\\"http2\\\",\\r\\n    \\\"http2/hpack\\\",\\r\\n    \\\"idna\\\",\\r\\n    \\\"internal/timeseries\\\",\\r\\n    \\\"trace\\\",\\r\\n  ]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"e147a9138326bc0e9d4e179541ffd8af41cff8a9\\\"\\r\\n\\r\\n[[projects]]\\r\\n  branch = \\\"master\\\"\\r\\n  digest = \\\"1:ba8cbf57cfd92d5f8592b4aca1a35d92c162363d32aeabd5b12555f8896635e7\\\"\\r\\n  name = \\\"golang.org/x/sys\\\"\\r\\n  packages = [\\r\\n    \\\"unix\\\",\\r\\n    \\\"windows\\\",\\r\\n  ]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"4d1cda033e0619309c606fc686de3adcf599539e\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:a2ab62866c75542dd18d2b069fec854577a20211d7c0ea6ae746072a1dccdd18\\\"\\r\\n  name = \\\"golang.org/x/text\\\"\\r\\n  packages = [\\r\\n    \\\"collate\\\",\\r\\n    \\\"collate/build\\\",\\r\\n    \\\"internal/colltab\\\",\\r\\n    \\\"internal/gen\\\",\\r\\n    \\\"internal/tag\\\",\\r\\n    \\\"internal/triegen\\\",\\r\\n    \\\"internal/ucd\\\",\\r\\n    \\\"language\\\",\\r\\n    \\\"secure/bidirule\\\",\\r\\n    \\\"transform\\\",\\r\\n    \\\"unicode/bidi\\\",\\r\\n    \\\"unicode/cldr\\\",\\r\\n    \\\"unicode/norm\\\",\\r\\n    \\\"unicode/rangetable\\\",\\r\\n  ]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"f21a4dfb5e38f5895301dc265a8def02365cc3d0\\\"\\r\\n  version = \\\"v0.3.0\\\"\\r\\n\\r\\n[[projects]]\\r\\n  branch = \\\"master\\\"\\r\\n  digest = \\\"1:077c1c599507b3b3e9156d17d36e1e61928ee9b53a5b420f10f28ebd4a0b275c\\\"\\r\\n  name = \\\"google.golang.org/genproto\\\"\\r\\n  packages = [\\\"googleapis/rpc/status\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"bd91e49a0898e27abb88c339b432fa53d7497ac0\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:9edd250a3c46675d0679d87540b30c9ed253b19bd1fd1af08f4f5fb3c79fc487\\\"\\r\\n  name = \\\"google.golang.org/grpc\\\"\\r\\n  packages = [\\r\\n    \\\".\\\",\\r\\n    \\\"balancer\\\",\\r\\n    \\\"balancer/base\\\",\\r\\n    \\\"balancer/roundrobin\\\",\\r\\n    \\\"binarylog/grpc_binarylog_v1\\\",\\r\\n    \\\"codes\\\",\\r\\n    \\\"connectivity\\\",\\r\\n    \\\"credentials\\\",\\r\\n    \\\"credentials/internal\\\",\\r\\n    \\\"encoding\\\",\\r\\n    \\\"encoding/proto\\\",\\r\\n    \\\"grpclog\\\",\\r\\n    \\\"internal\\\",\\r\\n    \\\"internal/backoff\\\",\\r\\n    \\\"internal/binarylog\\\",\\r\\n    \\\"internal/channelz\\\",\\r\\n    \\\"internal/envconfig\\\",\\r\\n    \\\"internal/grpcrand\\\",\\r\\n    \\\"internal/grpcsync\\\",\\r\\n    \\\"internal/syscall\\\",\\r\\n    \\\"internal/transport\\\",\\r\\n    \\\"keepalive\\\",\\r\\n    \\\"metadata\\\",\\r\\n    \\\"naming\\\",\\r\\n    \\\"peer\\\",\\r\\n    \\\"resolver\\\",\\r\\n    \\\"resolver/dns\\\",\\r\\n    \\\"resolver/passthrough\\\",\\r\\n    \\\"stats\\\",\\r\\n    \\\"status\\\",\\r\\n    \\\"tap\\\",\\r\\n  ]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"df014850f6dee74ba2fc94874043a9f3f75fbfd8\\\"\\r\\n  version = \\\"v1.17.0\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:cbc72c4c4886a918d6ab4b95e347ffe259846260f99ebdd8a198c2331cf2b2e9\\\"\\r\\n  name = \\\"gopkg.in/go-playground/validator.v8\\\"\\r\\n  packages = [\\\".\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"5f1438d3fca68893a817e4a66806cea46a9e4ebf\\\"\\r\\n  version = \\\"v8.18.2\\\"\\r\\n\\r\\n[[projects]]\\r\\n  digest = \\\"1:4d2e5a73dc1500038e504a8d78b986630e3626dc027bc030ba5c75da257cdb96\\\"\\r\\n  name = \\\"gopkg.in/yaml.v2\\\"\\r\\n  packages = [\\\".\\\"]\\r\\n  pruneopts = \\\"UT\\\"\\r\\n  revision = \\\"51d6538a90f86fe93ac480b35f37b2be17fef232\\\"\\r\\n  version = \\\"v2.2.2\\\"\\r\\n\\r\\n[solve-meta]\\r\\n  analyzer-name = \\\"dep\\\"\\r\\n  analyzer-version = 1\\r\\n  input-imports = [\\r\\n    \\\"github.com/asaskevich/EventBus\\\",\\r\\n    \\\"github.com/cloudevents/sdk-go/v02\\\",\\r\\n    \\\"github.com/gin-gonic/gin\\\",\\r\\n    \\\"github.com/golang/protobuf/proto\\\",\\r\\n    \\\"github.com/goph/emperror\\\",\\r\\n    \\\"github.com/goph/logur\\\",\\r\\n    \\\"github.com/karlseguin/ccache\\\",\\r\\n    \\\"github.com/patrickmn/go-cache\\\",\\r\\n    \\\"github.com/pkg/errors\\\",\\r\\n    \\\"github.com/satori/go.uuid\\\",\\r\\n    \\\"github.com/sirupsen/logrus\\\",\\r\\n    \\\"github.com/spf13/cast\\\",\\r\\n    \\\"github.com/spf13/pflag\\\",\\r\\n    \\\"github.com/spf13/viper\\\",\\r\\n    \\\"golang.org/x/net/context\\\",\\r\\n    \\\"google.golang.org/grpc\\\",\\r\\n    \\\"gopkg.in/go-playground/validator.v8\\\",\\r\\n    \\\"gopkg.in/yaml.v2\\\",\\r\\n  ]\\r\\n  solver-name = \\\"gps-cdcl\\\"\\r\\n  solver-version = 1\""}]}}
+  packageTests.runGovendorFile:
+    args: {"encoding": "plain", "files": {"target": {"contents": "{\\\"comment\\\":\\\"\\\",\\\"ignore\\\":\\\"test\\\",\\\"package\\\":[{\\\"checksumSHA1\\\":\\\"o/3cn04KAiwC7NqNVvmfVTD+hgA=\\\",\\\"path\\\":\\\"github.com/Microsoft/go-winio\\\",\\\"revision\\\":\\\"78439966b38d69bf38227fbf57ac8a6fee70f69a\\\",\\\"revisionTime\\\":\\\"2017-08-04T20:09:54Z\\\"},{\\\"checksumSHA1\\\":\\\"GqIrOttKaO7k6HIaHQLPr3cY7rY=\\\",\\\"path\\\":\\\"github.com/containerd/continuity/pathdriver\\\",\\\"revision\\\":\\\"617902de2ab5e18974efd88a58eeef67ac82d127\\\",\\\"revisionTime\\\":\\\"2017-09-25T16:43:31Z\\\"},{\\\"checksumSHA1\\\":\\\"ndnAFCfsGC3upNQ6jAEwzxcurww=\\\",\\\"path\\\":\\\"github.com/docker/docker/pkg/longpath\\\",\\\"revision\\\":\\\"74a084162ce544fe995715ba47aa84d3d75b95c1\\\",\\\"revisionTime\\\":\\\"2017-09-26T16:09:50Z\\\"},{\\\"checksumSHA1\\\":\\\"IVWozKA/coqhti24Ss2b1nLrTSg=\\\",\\\"path\\\":\\\"github.com/docker/docker/pkg/mount\\\",\\\"revision\\\":\\\"74a084162ce544fe995715ba47aa84d3d75b95c1\\\",\\\"revisionTime\\\":\\\"2017-09-26T16:09:50Z\\\"},{\\\"checksumSHA1\\\":\\\"YdUAOhhc/C0zu+eYrJOJjDwr1/4=\\\",\\\"path\\\":\\\"github.com/docker/docker/pkg/symlink\\\",\\\"revision\\\":\\\"74a084162ce544fe995715ba47aa84d3d75b95c1\\\",\\\"revisionTime\\\":\\\"2017-09-26T16:09:50Z\\\"},{\\\"checksumSHA1\\\":\\\"UEMAKQqAyL9hs6RWxesQuYMQ3+I=\\\",\\\"path\\\":\\\"github.com/docker/docker/pkg/system\\\",\\\"revision\\\":\\\"74a084162ce544fe995715ba47aa84d3d75b95c1\\\",\\\"revisionTime\\\":\\\"2017-09-26T16:09:50Z\\\"},{\\\"checksumSHA1\\\":\\\"UmXGieuTJQOzJPspPJTVKKKMiUA=\\\",\\\"path\\\":\\\"github.com/docker/go-units\\\",\\\"revision\\\":\\\"0dadbb0345b35ec7ef35e228dabb8de89a65bf52\\\",\\\"revisionTime\\\":\\\"2017-01-27T09:51:30Z\\\"},{\\\"checksumSHA1\\\":\\\"RCARG9BoOH6jwbqnuix2Ne3K26w=\\\",\\\"path\\\":\\\"github.com/docker/libcontainer\\\",\\\"revision\\\":\\\"53eca435e63db58b06cf796d3a9326db5fd42253\\\",\\\"revisionTime\\\":\\\"2014-12-02T23:28:38Z\\\",\\\"version\\\":\\\"v1.4\\\",\\\"versionExact\\\":\\\"v1.4.0\\\"},{\\\"checksumSHA1\\\":\\\"OVGl5SGmF1HZmaG6JRmkyWiycYA=\\\",\\\"path\\\":\\\"github.com/docker/libcontainer/cgroups\\\",\\\"revision\\\":\\\"53eca435e63db58b06cf796d3a9326db5fd42253\\\",\\\"revisionTime\\\":\\\"2014-12-02T23:28:38Z\\\",\\\"version\\\":\\\"v1.4\\\",\\\"versionExact\\\":\\\"v1.4.0\\\"},{\\\"checksumSHA1\\\":\\\"q56oWh80PeIBiE/8nQ/Emz18ZZ8=\\\",\\\"path\\\":\\\"github.com/docker/libcontainer/cgroups/fs\\\",\\\"revision\\\":\\\"53eca435e63db58b06cf796d3a9326db5fd42253\\\",\\\"revisionTime\\\":\\\"2014-12-02T23:28:38Z\\\",\\\"version\\\":\\\"v1.4\\\",\\\"versionExact\\\":\\\"v1.4.0\\\"},{\\\"checksumSHA1\\\":\\\"3NQtWwKOT4BlnSWn0tTsy/N+XhU=\\\",\\\"path\\\":\\\"github.com/docker/libcontainer/console\\\",\\\"revision\\\":\\\"53eca435e63db58b06cf796d3a9326db5fd42253\\\",\\\"revisionTime\\\":\\\"2014-12-02T23:28:38Z\\\",\\\"version\\\":\\\"v1.4\\\",\\\"versionExact\\\":\\\"v1.4.0\\\"},{\\\"checksumSHA1\\\":\\\"WPIuCuWS1RkrGCHBRZuOJku7ZBc=\\\",\\\"path\\\":\\\"github.com/docker/libcontainer/devices\\\",\\\"revision\\\":\\\"53eca435e63db58b06cf796d3a9326db5fd42253\\\",\\\"revisionTime\\\":\\\"2014-12-02T23:28:38Z\\\",\\\"version\\\":\\\"v1.4\\\",\\\"versionExact\\\":\\\"v1.4.0\\\"},{\\\"checksumSHA1\\\":\\\"HLo2E8AWKNCwE2p7ndEkKc4SPnM=\\\",\\\"path\\\":\\\"github.com/docker/libcontainer/label\\\",\\\"revision\\\":\\\"53eca435e63db58b06cf796d3a9326db5fd42253\\\",\\\"revisionTime\\\":\\\"2014-12-02T23:28:38Z\\\",\\\"version\\\":\\\"v1.4\\\",\\\"versionExact\\\":\\\"v1.4.0\\\"},{\\\"checksumSHA1\\\":\\\"KYcr4bHkervvLS5wuH9w1+EhflY=\\\",\\\"path\\\":\\\"github.com/docker/libcontainer/mount\\\",\\\"revision\\\":\\\"53eca435e63db58b06cf796d3a9326db5fd42253\\\",\\\"revisionTime\\\":\\\"2014-12-02T23:28:38Z\\\",\\\"version\\\":\\\"v1.4\\\",\\\"versionExact\\\":\\\"v1.4.0\\\"},{\\\"checksumSHA1\\\":\\\"tvHnvhbm17pLR/fA2WXWYlY9aDs=\\\",\\\"path\\\":\\\"github.com/docker/libcontainer/mount/nodes\\\",\\\"revision\\\":\\\"53eca435e63db58b06cf796d3a9326db5fd42253\\\",\\\"revisionTime\\\":\\\"2014-12-02T23:28:38Z\\\",\\\"version\\\":\\\"v1.4\\\",\\\"versionExact\\\":\\\"v1.4.0\\\"},{\\\"checksumSHA1\\\":\\\"k9+kwIouq8vqmodLrGFp+9I7Jxs=\\\",\\\"path\\\":\\\"github.com/docker/libcontainer/netlink\\\",\\\"revision\\\":\\\"53eca435e63db58b06cf796d3a9326db5fd42253\\\",\\\"revisionTime\\\":\\\"2014-12-02T23:28:38Z\\\",\\\"version\\\":\\\"v1.4\\\",\\\"versionExact\\\":\\\"v1.4.0\\\"},{\\\"checksumSHA1\\\":\\\"ndpCrSi/XKZNCCrkjpQ2cgMIxKA=\\\",\\\"path\\\":\\\"github.com/docker/libcontainer/network\\\",\\\"revision\\\":\\\"53eca435e63db58b06cf796d3a9326db5fd42253\\\",\\\"revisionTime\\\":\\\"2014-12-02T23:28:38Z\\\",\\\"version\\\":\\\"v1.4\\\",\\\"versionExact\\\":\\\"v1.4.0\\\"},{\\\"checksumSHA1\\\":\\\"cfgnX7wKfSHOJ4mbhKyjAWizl+s=\\\",\\\"path\\\":\\\"github.com/docker/libcontainer/selinux\\\",\\\"revision\\\":\\\"53eca435e63db58b06cf796d3a9326db5fd42253\\\",\\\"revisionTime\\\":\\\"2014-12-02T23:28:38Z\\\",\\\"version\\\":\\\"v1.4\\\",\\\"versionExact\\\":\\\"v1.4.0\\\"},{\\\"checksumSHA1\\\":\\\"M7/2WUk1uzgdqc5Ce/k9UcSyv1M=\\\",\\\"path\\\":\\\"github.com/docker/libcontainer/system\\\",\\\"revision\\\":\\\"53eca435e63db58b06cf796d3a9326db5fd42253\\\",\\\"revisionTime\\\":\\\"2014-12-02T23:28:38Z\\\",\\\"version\\\":\\\"v1.4\\\",\\\"versionExact\\\":\\\"v1.4.0\\\"},{\\\"checksumSHA1\\\":\\\"2ZMmNaPI3TM4WyMjCw+h1jErSr0=\\\",\\\"path\\\":\\\"github.com/docker/libcontainer/utils\\\",\\\"revision\\\":\\\"53eca435e63db58b06cf796d3a9326db5fd42253\\\",\\\"revisionTime\\\":\\\"2014-12-02T23:28:38Z\\\",\\\"version\\\":\\\"v1.4\\\",\\\"versionExact\\\":\\\"v1.4.0\\\"},{\\\"checksumSHA1\\\":\\\"rJab1YdNhQooDiBWNnt7TLWPyBU=\\\",\\\"path\\\":\\\"github.com/pkg/errors\\\",\\\"revision\\\":\\\"2b3a18b5f0fb6b4f9190549597d3f962c02bc5eb\\\",\\\"revisionTime\\\":\\\"2017-09-10T13:46:14Z\\\"},{\\\"checksumSHA1\\\":\\\"BYvROBsiyAXK4sq6yhDe8RgT4LM=\\\",\\\"path\\\":\\\"github.com/sirupsen/logrus\\\",\\\"revision\\\":\\\"89742aefa4b206dcf400792f3bd35b542998eb3b\\\",\\\"revisionTime\\\":\\\"2017-08-22T13:27:46Z\\\"},{\\\"checksumSHA1\\\":\\\"nqWNlnMmVpt628zzvyo6Yv2CX5Q=\\\",\\\"path\\\":\\\"golang.org/x/crypto/ssh/terminal\\\",\\\"revision\\\":\\\"847319b7fc94cab682988f93da778204da164588\\\",\\\"revisionTime\\\":\\\"2017-08-18T09:57:21Z\\\"},{\\\"checksumSHA1\\\":\\\"uggjqMBFNJd11oNco2kbkAT641w=\\\",\\\"path\\\":\\\"golang.org/x/sys/unix\\\",\\\"revision\\\":\\\"429f518978ab01db8bb6f44b66785088e7fba58b\\\",\\\"revisionTime\\\":\\\"2017-09-20T21:38:28Z\\\"},{\\\"checksumSHA1\\\":\\\"pBPFzDGt3AVSRffB7ffiUnruFUk=\\\",\\\"path\\\":\\\"golang.org/x/sys/windows\\\",\\\"revision\\\":\\\"429f518978ab01db8bb6f44b66785088e7fba58b\\\",\\\"revisionTime\\\":\\\"2017-09-20T21:38:28Z\\\"},{\\\"checksumSHA1\\\":\\\"o5NrWoSkC+ugoK9D6ragLSrXHw0=\\\",\\\"path\\\":\\\"gopkg.in/square/go-jose.v2\\\",\\\"revision\\\":\\\"296c7f1463ec9b712176dc804dea0173d06dc728\\\",\\\"revisionTime\\\":\\\"2016-11-17T00:42:38Z\\\",\\\"version\\\":\\\"v2.0\\\",\\\"versionExact\\\":\\\"v2.0.1\\\"},{\\\"checksumSHA1\\\":\\\"j94zYNLTvPSnfnqVKJ4LUf++uX4=\\\",\\\"path\\\":\\\"gopkg.in/square/go-jose.v2/cipher\\\",\\\"revision\\\":\\\"296c7f1463ec9b712176dc804dea0173d06dc728\\\",\\\"revisionTime\\\":\\\"2016-11-17T00:42:38Z\\\",\\\"version\\\":\\\"v2.0\\\",\\\"versionExact\\\":\\\"v2.0.1\\\"},{\\\"checksumSHA1\\\":\\\"JFun0lWY9eqd80Js2iWsehu1gc4=\\\",\\\"path\\\":\\\"gopkg.in/square/go-jose.v2/json\\\",\\\"revision\\\":\\\"296c7f1463ec9b712176dc804dea0173d06dc728\\\",\\\"revisionTime\\\":\\\"2016-11-17T00:42:38Z\\\",\\\"version\\\":\\\"v2.0\\\",\\\"versionExact\\\":\\\"v2.0.1\\\"}],\\\"rootPath\\\":\\\"with-vuln\\\"}"}}}
+  packageTests.runGradle:
+    args: {"group": "org.apache.flex.blazeds", "name": "commons-lang3", "version": "4.7.2"}
+  packageTests.runGradleFile:
+    args: {"encoding": "plain", "files": {"target": {"contents": "dependencies { compile 'axis:axis:1.4' }"}}}
+  packageTests.runMaven:
+    args: {"groupId": "a060a49f-636e-480f-9e14-38e773b2a97f", "artifactId": "blazeds", "version": "4.7.2"}
+  packageTests.runMavenFile:
+    args: {"encoding": "plain", "files": {"target": {"contents": "<project xmlns=\"http://maven.apache.org/POM/4.0.0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"  xsi:schemaLocation=\"http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd\"> <modelVersion>4.0.0</modelVersion> <parent> <artifactId>io.snyk.example</artifactId> <groupId>parent</groupId> <version>1.0-SNAPSHOT</version> </parent> <artifactId>my-project</artifactId> <dependencies> <dependency> <groupId>axis</groupId> <artifactId>axis</artifactId> <version>1.4</version> </dependency> </dependencies> </project>\\n"}, "additional": [{"contents": "<project xmlns=\"http://maven.apache.org/POM/4.0.0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"  xsi:schemaLocation=\"http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd\"> <modelVersion>4.0.0</modelVersion> <artifactId>io.snyk.example</artifactId> <groupId>parent</groupId> <version>1.0-SNAPSHOT</version> <dependencies> <dependency> <groupId>org.apache.zookeeper</groupId> <artifactId>zookeeper</artifactId> <version>3.5</version> </dependency> <dependency> <groupId>org.aspectj</groupId> <artifactId>aspectjweaver</artifactId> <version>1.8.2</version> </dependency> </dependencies> </project>\\n"}]}}
+  packageTests.runNpm:
+    args: {"packageName": "ms", "version": "0.7.0"}
+  packageTests.runNpmFile:
+    args: {"encoding": "plain", "files": {"target": {"contents": "eyAibmFtZSI6ICJzaGFsbG93LWdvb2YiLCAidmVyc2lvbiI6ICIwLjAuMSIsICJkZXNjcmlwdGlvbiI6ICJBIHZ1bG5lcmFibGUgZGVtbyBhcHBsaWNhdGlvbiIsICJob21lcGFnZSI6ICJodHRwczovL3NueWsuaW8vIiwgInJlcG9zaXRvcnkiOiB7ICJ0eXBlIjogImdpdCIsICJ1cmwiOiAiaHR0cHM6Ly9naXRodWIuY29tL1NueWsvc2hhbGxvdy1nb29mIiB9LCAiZGVwZW5kZW5jaWVzIjogeyAibm9kZS11dWlkIjogIjEuNC4wIiwgInFzIjogIjAuMC42IiB9IH0K"}, "additional": [{"contents": "eyAibmFtZSI6ICJzaGFsbG93LWdvb2YiLCAidmVyc2lvbiI6ICIwLjAuMSIsICJsb2NrZmlsZVZlcnNpb24iOiAxLCAicmVxdWlyZXMiOiB0cnVlLCAiZGVwZW5kZW5jaWVzIjogeyAibm9kZS11dWlkIjogeyAidmVyc2lvbiI6ICIxLjQuMCIsICJyZXNvbHZlZCI6ICJodHRwczovL3JlZ2lzdHJ5Lm5wbWpzLm9yZy9ub2RlLXV1aWQvLS9ub2RlLXV1aWQtMS40LjAudGd6IiwgImludGVncml0eSI6ICJzaGExLUIvbXlNM1Z5LzJKMXgzWGgxSVVUODZSZGVtVT0iIH0sICJxcyI6IHsgInZlcnNpb24iOiAiMC4wLjYiLCAicmVzb2x2ZWQiOiAiaHR0cHM6Ly9yZWdpc3RyeS5ucG1qcy5vcmcvcXMvLS9xcy0wLjAuNi50Z3oiLCAiaW50ZWdyaXR5IjogInNoYTEtU0JaWnQrVy9hbDZvbUFFTjVhN1RYclJwNFNRPSIgfSB9IH0K"}]}}
+  packageTests.runPip:
+    args: {"packageName": "rsa", "version": "3.3"}
+  packageTests.runPipFile:
+    args: {"encoding": "plain", "files": {"target": {"contents": "supervisor==3.1\\noauth2==1.5.211"}}}
+  packageTests.runRubygems:
+    args: {"gemName": "rails-html-sanitizer", "version": "1.0.3"}
+  packageTests.runRubygemsFile:
+    args: {"encoding": "plain", "files": {"target": {"contents": "GEM\\n remote: http://rubygems.org/\\n specs:\\n actionpack (4.2.5)\\n actionview (= 4.2.5)\\n activesupport (= 4.2.5)\\n rack (~> 1.6)\\n rack-test (~> 0.6.2)\\n rails-dom-testing (~> 1.0, >= 1.0.5)\\n rails-html-sanitizer (~> 1.0, >= 1.0.2)\\n actionview (4.2.5)\\n activesupport (= 4.2.5)\\n builder (~> 3.1)\\n erubis (~> 2.7.0)\\n rails-dom-testing (~> 1.0, >= 1.0.5)\\n rails-html-sanitizer (~> 1.0, >= 1.0.2)\\n activesupport (4.2.5)\\n i18n (~> 0.7)\\n json (~> 1.7, >= 1.7.7)\\n minitest (~> 5.1)\\n thread_safe (~> 0.3, >= 0.3.4)\\n tzinfo (~> 1.1)\\n builder (3.2.2)\\n erubis (2.7.0)\\n haml (3.1.4)\\n httparty (0.8.1)\\n multi_json\\n multi_xml\\n i18n (0.7.0)\\n json (1.8.3)\\n loofah (2.0.3)\\n nokogiri (>= 1.5.9)\\n mini_portile2 (2.1.0)\\n minitest (5.9.1)\\n multi_json (1.12.1)\\n multi_xml (0.5.5)\\n nokogiri (1.6.8.1)\\n mini_portile2 (~> 2.1.0)\\n rack (1.6.4)\\n rack-protection (1.5.3)\\n rack\\n rack-test (0.6.3)\\n rack (>= 1.0)\\n rails-deprecated_sanitizer (1.0.3)\\n activesupport (>= 4.2.0.alpha)\\n rails-dom-testing (1.0.7)\\n activesupport (>= 4.2.0.beta, < 5.0)\\n nokogiri (~> 1.6.0)\\n rails-deprecated_sanitizer (>= 1.0.1)\\n rails-html-sanitizer (1.0.3)\\n loofah (~> 2.0)\\n sinatra (1.3.2)\\n rack (~> 1.3, >= 1.3.6)\\n rack-protection (~> 1.2)\\n tilt (~> 1.3, >= 1.3.3)\\n thread_safe (0.3.5)\\n tilt (1.4.1)\\n tzinfo (1.2.2)\\n thread_safe (~> 0.1)\\n \\n PLATFORMS\\n ruby\\n \\n DEPENDENCIES\\n actionpack\\n haml\\n httparty\\n sinatra\\n \\n BUNDLED WITH\\n 1.13.2"}}}
+  packageTests.runSbt:
+    args: {"groupId": "a060a49f-636e-480f-9e14-38e773b2a97f", "artifactId": "blazeds", "version": "4.7.2"}
+  packageTests.runSbtFile:
+    args: {"encoding": "plain", "files": {"target": {"contents": "\\nname := \\\"subsearch\\\"\\n\\nassemblyJarName in assembly := s\\\"subsearch-0.2.0.jar\\\"\\n\\nscalaVersion := \\\"2.11.8\\\"\\n\\nscalacOptions ++= Seq(\\\"-unchecked\\\", \\\"-deprecation\\\")\\n\\nresolvers += Resolver.sonatypeRepo(\\\"public\\\")\\n\\nlibraryDependencies += \\\"org.scalatest\\\" % \\\"scalatest_2.11\\\" % \\\"2.2.1\\\" % \\\"test\\\"\\nlibraryDependencies += \\\"org.scalamock\\\" %% \\\"scalamock-scalatest-support\\\" % \\\"3.2.2\\\" % \\\"test\\\"\\nlibraryDependencies += \\\"net.databinder.dispatch\\\" %% \\\"dispatch-core\\\" % \\\"0.11.2\\\"\\nlibraryDependencies += \\\"org.slf4j\\\" % \\\"slf4j-simple\\\" % \\\"1.6.6\\\"\\nlibraryDependencies += \\\"com.github.scopt\\\" %% \\\"scopt\\\" % \\\"3.4.0\\\"\\nlibraryDependencies += \\\"pl.project13.scala\\\" %% \\\"rainbow\\\" % \\\"0.2\\\"\\nlibraryDependencies += \\\"dnsjava\\\" % \\\"dnsjava\\\" % \\\"2.1.7\\\"\\nlibraryDependencies += \\\"com.typesafe.akka\\\" %% \\\"akka-actor\\\" % \\\"2.4.1\\\"\\nlibraryDependencies += \\\"org.scala-lang.modules\\\" % \\\"scala-jline\\\" % \\\"2.12.1\\\"\\nlibraryDependencies += \\\"net.ruippeixotog\\\" %% \\\"scala-scraper\\\" % \\\"1.0.0\\\""}}}
+  packageTests.runYarnFile:
+    args: {"encoding": "plain", "files": {"target": {"contents": "{ \"name\": \"shallow-goof\", \"version\": \"0.0.1\", \"description\": \"A vulnerable demo application\", \"homepage\": \"https://snyk.io/\", \"repository\": { \"type\": \"git\", \"url\": \"https://github.com/Snyk/shallow-goof\" }, \"dependencies\": { \"node-uuid\": \"1.4.0\", \"qs\": \"0.0.6\" } }"}, "additional": [{"contents": "# THIS IS AN AUTOGENERATED FILE. DO NOT EDIT THIS FILE DIRECTLY.\\r\\n# yarn lockfile v1\\r\\n\\r\\n\\r\\nnode-uuid@1.4.0:\\r\\n  version \\\"1.4.0\\\"\\r\\n  resolved \\\"https:\\/\\/registry.yarnpkg.com\\/node-uuid\\/-\\/node-uuid-1.4.0.tgz#07f9b2337572ff6275c775e1d48513f3a45d7a65\\\"\\r\\n  integrity sha1-B\\/myM3Vy\\/2J1x3Xh1IUT86RdemU=\\r\\n\\r\\nqs@0.0.6:\\r\\n  version \\\"0.0.6\\\"\\r\\n  resolved \\\"https:\\/\\/registry.yarnpkg.com\\/qs\\/-\\/qs-0.0.6.tgz#481659b7e5bf6a5ea898010de5aed35eb469e124\\\"\\r\\n  integrity sha1-SBZZt+W\\/al6omAEN5a7TXrRp4SQ=\\r\\n"}]}}
+  packages.listIssues:
+    args: {"purl": "pkg:maven/com.fasterxml.woodstox/woodstox-core@5.0.0?checksum=sha1:ad9503c3e994a4f611a4892f2e67ac82df727086", "org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  packages.listIssuesForMany:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"attributes": {"purls": ["pkg:npm/lodash@4.17.21"]}}}
+  policies.create:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"type": "policy", "attributes": {"name": "Ignore test fixtures", "conditions_group": {"logical_operator": "and", "conditions": [{"field": "snyk/asset/finding/v1", "operator": "includes", "value": "7f2a9c1e-3b4d-4e5f-8a6b-9c0d1e2f3a4b"}]}, "action": {"data": {"ignore_type": "wont-fix"}}, "action_type": "ignore"}}}
+  policies.delete:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "policy_id": "26534cc2-6550-5193-80dc-4c64b2b84ea3"}
+  policies.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "policy_id": "26534cc2-6550-5193-80dc-4c64b2b84ea3"}
+  policies.list:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  policies.listEvents:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "policy_id": "26534cc2-6550-5193-80dc-4c64b2b84ea3"}
+  policies.update:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "policy_id": "26534cc2-6550-5193-80dc-4c64b2b84ea3", "data": {"type": "policy", "attributes": {"action": {"data": {"ignore_type": "wont-fix"}}}}}
+  projects.activate:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9"}
+  projects.addTag:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9", "key": "example-tag-key", "value": "example-tag-value"}
+  projects.applyAttributes:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9", "criticality": ["high"], "environment": ["backend"], "lifecycle": ["development"]}
+  projects.createJiraIssue:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9", "issueId": "SNYK-JS-LODASH-567746", "fields": {"project": {"id": "10000"}, "issuetype": {"id": "10001"}, "summary": "Prototype pollution in lodash"}}
+  projects.deactivate:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9"}
+  projects.delete:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "project_id": "af137b96-6966-46c1-826b-2e79ac49bbd9"}
+  projects.deleteMany:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": [{"type": "project", "id": "331ba0db-5d40-486e-ac6b-8865c98a3e15"}]}
+  projects.deleteSettings:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9"}
+  projects.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "project_id": "af137b96-6966-46c1-826b-2e79ac49bbd9"}
+  projects.getDepGraph:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9"}
+  projects.getSbom:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "project_id": "af137b96-6966-46c1-826b-2e79ac49bbd9"}
+  projects.getSettings:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9"}
+  projects.list:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "limit": 20}
+  projects.listAggregatedIssues:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9", "includeDescription": false, "includeIntroducedThrough": false}
+  projects.listIssuePaths:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9", "issueId": "SNYK-JS-LODASH-590103"}
+  projects.listJiraIssues:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9"}
+  projects.listSnapshotAggregatedIssues:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9", "snapshotId": "6d5813be-7e6d-4ab8-80c2-1e3e2a454553", "includeDescription": false, "includeIntroducedThrough": false}
+  projects.listSnapshotIssuePaths:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9", "snapshotId": "6d5813be-7e6d-4ab8-80c2-1e3e2a454553", "issueId": "SNYK-JS-LODASH-590103"}
+  projects.listSnapshots:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9", "filters": {"imageId": "sha256:a368cbcfa6789bc347345f6d78902afe138b62ff5373d2aa5f37120277c90a67"}}
+  projects.move:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9", "targetOrgId": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  projects.removeTag:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9", "key": "example-tag-key", "value": "example-tag-value"}
+  projects.update:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "project_id": "af137b96-6966-46c1-826b-2e79ac49bbd9", "data": {"type": "project", "id": "af137b96-6966-46c1-826b-2e79ac49bbd9", "attributes": {"business_criticality": ["medium"]}, "relationships": {"owner": {"data": {"type": "user", "id": "331ede0a-de94-456f-b788-166caeca58bf"}}}}}
+  projects.updateSettings:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9", "autoDepUpgradeLimit": 2, "autoDepUpgradeIgnoredDependencies": ["tap", "ava"], "autoDepUpgradeEnabled": false, "autoDepUpgradeMinAge": 21, "pullRequestFailOnAnyVulns": false, "pullRequestFailOnlyForHighSeverity": true, "pullRequestTestEnabled": true, "pullRequestAssignment": "{\"enabled\":true,\"type\":\"manual\",\"assignees\":[\"username\"]}", "autoRemediationPrs": "{\"freshPrsEnabled\":true,\"backlogPrsEnabled\":false,\"usePatchRemediation\":false}"}
+  provisions.create:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "email": "example@snyk.io"}
+  provisions.delete:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  provisions.list:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  reporting.countIssues:
+    args: {"from": "2017-07-01", "to": "2017-07-03", "filters": {"orgs": [], "severity": ["critical", "high", "medium", "low"], "types": ["vuln", "license", "configuration"], "languages": ["node", "javascript", "ruby", "java", "scala", "python", "golang", "php", "dotnet", "swift-objective-c", "elixir", "docker", "linux", "dockerfile"], "projects": [], "ignored": false, "patched": false, "fixable": false, "isUpgradable": false, "isPatchable": false, "isPinnable": false, "priorityScore": {"min": 0, "max": 1000}}}
+  reporting.countLatestIssues:
+    args: {"filters": {"orgs": [], "severity": ["critical", "high", "medium", "low"], "types": ["vuln", "license", "configuration"], "languages": ["node", "javascript", "ruby", "java", "scala", "python", "golang", "php", "dotnet", "swift-objective-c", "elixir", "docker", "linux", "dockerfile"], "projects": [], "ignored": false, "patched": false, "fixable": false, "isUpgradable": false, "isPatchable": false, "isPinnable": false, "priorityScore": {"min": 0, "max": 1000}}}
+  reporting.countLatestProjects:
+    args: {"filters": {"orgs": [], "languages": ["node", "javascript", "ruby", "java", "scala", "python", "golang", "php", "dotnet", "swift-objective-c", "elixir", "docker", "linux", "dockerfile"], "projects": []}}
+  reporting.countProjects:
+    args: {"from": "2017-07-01", "to": "2017-07-03", "filters": {"orgs": [], "languages": ["node", "javascript", "ruby", "java", "scala", "python", "golang", "php", "dotnet", "swift-objective-c", "elixir", "docker", "linux", "dockerfile"], "projects": []}}
+  reporting.countTests:
+    args: {"from": "2017-07-01", "to": "2017-07-03", "filters": {"orgs": [], "isPrivate": false, "issuesPrevented": false, "projects": []}}
+  reporting.listIssues:
+    args: {"from": "2017-07-01", "to": "2017-07-07", "filters": {"orgs": [], "severity": ["critical", "high", "medium", "low"], "exploitMaturity": ["mature", "proof-of-concept", "no-known-exploit", "no-data"], "types": ["vuln", "license", "configuration"], "languages": ["node", "javascript", "ruby", "java", "scala", "python", "golang", "php", "dotnet", "swift-objective-c", "elixir", "docker", "linux", "dockerfile"], "projects": [], "issues": [], "identifier": "", "ignored": false, "patched": false, "fixable": false, "isFixed": false, "isUpgradable": false, "isPatchable": false, "isPinnable": false, "priorityScore": {"min": 0, "max": 1000}}}
+  reporting.listLatestIssues:
+    args: {"filters": {"orgs": [], "severity": ["critical", "high", "medium", "low"], "exploitMaturity": ["mature", "proof-of-concept", "no-known-exploit", "no-data"], "types": ["vuln", "license", "configuration"], "languages": ["node", "javascript", "ruby", "java", "scala", "python", "golang", "php", "dotnet", "swift-objective-c", "elixir", "docker", "linux", "dockerfile"], "projects": [], "issues": [], "identifier": "", "ignored": false, "patched": false, "fixable": false, "isFixed": false, "isUpgradable": false, "isPatchable": false, "isPinnable": false, "priorityScore": {"min": 0, "max": 1000}}}
+  repositoryAliases.create:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": [{"type": "asset_aliases", "attributes": {"url": "https://hooks.corsair.dev/snyk", "new_url": "https://github.com/org/repo-renamed.git"}}]}
+  repositoryAliases.deleteMany:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": [{"type": "asset_aliases", "id": "ad46b588-69d7-5a02-b4ee-ff0a8a3e54a9", "attributes": {"url": "https://hooks.corsair.dev/snyk", "new_url": "https://github.com/org/repo-renamed.git"}}]}
+  repositoryAliases.list:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  sbomTests.create:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"type": "sbom_test", "attributes": {"sbom": {"bomFormat": "CycloneDX", "specVersion": "1.4", "version": 1, "components": [{"type": "library", "name": "lodash", "version": "4.17.20", "purl": "pkg:npm/lodash@4.17.20"}]}}}}
+  sbomTests.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "job_id": "9f258322-7391-5f70-a2f0-483d02231642"}
+  sbomTests.listResults:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "job_id": "9f258322-7391-5f70-a2f0-483d02231642"}
+  self.appInstalls.list:
+    args: {}
+  self.appInstalls.revoke:
+    args: {"install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec"}
+  self.appSessions.list:
+    args: {"app_id": "2d268f0e-7b7e-596f-9a5c-ea4dca884417"}
+  self.appSessions.revoke:
+    args: {"app_id": "2d268f0e-7b7e-596f-9a5c-ea4dca884417", "session_id": "56f93473-fc7f-5c7e-8a67-768fdfb79b99"}
+  self.apps.list:
+    args: {}
+  self.apps.revoke:
+    args: {"app_id": "2d268f0e-7b7e-596f-9a5c-ea4dca884417"}
+  self.get:
+    args: {}
+  self.getOrgNotificationSettings:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  self.getProjectNotificationSettings:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9"}
+  self.listAccessRequests:
+    args: {}
+  self.personalAccessTokens.list:
+    args: {}
+  self.personalAccessTokens.revoke:
+    args: {"personal_access_token_id": "01HSBP9DKDK39KWZQV84PSPRHY"}
+  self.updateOrgNotificationSettings:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "new-issues-remediations": {"enabled": true, "issueSeverity": "high", "issueType": "vuln"}, "project-imported": {"enabled": true}, "test-limit": {"enabled": true}, "weekly-report": {"enabled": true}, "request-updates": {"enabled": true}, "pending-requests": {"enabled": true}}
+  self.updateProjectNotificationSettings:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "projectId": "af137b96-6966-46c1-826b-2e79ac49bbd9", "new-issues-remediations": {"enabled": true, "issueSeverity": "high", "issueType": "vuln"}}
+  serviceAccounts.create:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"attributes": {"name": "ci-pipeline", "role_id": "0262c7eb-1686-5928-a89d-68201f2322cd", "auth_type": "api_key"}}}
+  serviceAccounts.delete:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "serviceaccount_id": "2bd212a4-0973-5ee8-a97f-5ed9a792d15d"}
+  serviceAccounts.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "serviceaccount_id": "2bd212a4-0973-5ee8-a97f-5ed9a792d15d"}
+  serviceAccounts.list:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  serviceAccounts.manageSecret:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "serviceaccount_id": "2bd212a4-0973-5ee8-a97f-5ed9a792d15d", "data": {"attributes": {"mode": "replace"}, "type": "service_account"}}
+  serviceAccounts.update:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "serviceaccount_id": "2bd212a4-0973-5ee8-a97f-5ed9a792d15d", "data": {"type": "service_account", "id": "2bd212a4-0973-5ee8-a97f-5ed9a792d15d", "attributes": {"name": "ci-pipeline-eu"}}}
+  settings.broker.create:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  settings.broker.delete:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  settings.broker.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  settings.ecosystemBroker.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "ecosystem": "Dotnet"}
+  settings.ecosystemBroker.update:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "ecosystem": "Dotnet", "data": {"integrations": [{"integration_type": "artifactory"}]}}
+  settings.iac.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  settings.iac.update:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"type": "iac_settings", "attributes": {"custom_rules": {"inherit_from_parent": "group"}}}}
+  settings.openSource.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  settings.openSourceLanguages.list:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  settings.openSourceLanguages.update:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "language": "python", "data": {"type": "language_settings", "id": "4a18d42f-0706-4ad0-b127-24078731fbed", "attributes": {"package_managers": {"pip": {"python_version": "2"}}}}}
+  settings.privateRegistries.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "ecosystem": "Dotnet"}
+  settings.privateRegistries.update:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "ecosystem": "Dotnet", "data": {"integrations": [{"integration_type": "artifactory"}]}}
+  settings.sast.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  settings.sast.update:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"id": "4a18d42f-0706-4ad0-b127-24078731fbed", "type": "sast_settings", "attributes": {"dot_snyk_file_excludes_enabled": true}}}
+  settings.secrets.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  settings.secrets.update:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"id": "4a18d42f-0706-4ad0-b127-24078731fbed", "type": "secrets_settings", "attributes": {"secrets_enabled": true}}}
+  slack.createDefaultSettings:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "bot_id": "ade9eb39-4b5d-5224-858b-9c07b75fa0b2", "data": {"type": "slack", "attributes": {"target_channel_id": "slack://channel?team=team-id&id=channel-id", "severity_threshold": "high"}}}
+  slack.createProjectSettings:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "project_id": "af137b96-6966-46c1-826b-2e79ac49bbd9", "bot_id": "ade9eb39-4b5d-5224-858b-9c07b75fa0b2", "data": {"type": "slack", "attributes": {"target_channel_id": "slack://channel?team=team-id&id=channel-id", "severity_threshold": "high"}}}
+  slack.deleteDefaultSettings:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "bot_id": "ade9eb39-4b5d-5224-858b-9c07b75fa0b2"}
+  slack.deleteProjectSettings:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "project_id": "af137b96-6966-46c1-826b-2e79ac49bbd9", "bot_id": "ade9eb39-4b5d-5224-858b-9c07b75fa0b2"}
+  slack.getChannel:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "channel_id": "https://hooks.corsair.dev/events", "tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15"}
+  slack.getDefaultSettings:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "bot_id": "ade9eb39-4b5d-5224-858b-9c07b75fa0b2"}
+  slack.listChannels:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15"}
+  slack.listProjectSettings:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "bot_id": "ade9eb39-4b5d-5224-858b-9c07b75fa0b2"}
+  slack.updateProjectSettings:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "bot_id": "ade9eb39-4b5d-5224-858b-9c07b75fa0b2", "project_id": "af137b96-6966-46c1-826b-2e79ac49bbd9", "data": {"type": "slack", "attributes": {"is_active": true}, "id": "af137b96-6966-46c1-826b-2e79ac49bbd9"}}
+  targets.delete:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "target_id": "debf69ff-2959-51e3-abe6-8c4d703f6db0"}
+  targets.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "target_id": "debf69ff-2959-51e3-abe6-8c4d703f6db0"}
+  targets.list:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  tenants.appInstalls.create:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "data": {"type": "app_install"}, "relationships": {"app": {"data": {"id": "ad46b588-69d7-5a02-b4ee-ff0a8a3e54a9", "type": "app"}}}}
+  tenants.appInstalls.delete:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec"}
+  tenants.appInstalls.list:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15"}
+  tenants.appInstalls.manageSecret:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "data": {"attributes": {"mode": "replace"}, "type": "app"}}
+  tenants.brokerConnections.create:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "deployment_id": "e34c673d-52b3-54d4-abc0-96bface13c58", "data": {"attributes": {"deployment_id": "e34c673d-52b3-54d4-abc0-96bface13c58", "name": "github-enterprise-prod", "configuration": {"type": "apprisk", "required": {"checkmarx": "checkmarx.customer.com", "checkmarx_password": "a4db9791-d190-542c-a52a-2e4cfadc1c01", "checkmarx_username": "<username>"}}}, "type": "broker_connection"}}
+  tenants.brokerConnections.createIntegration:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "connection_id": "67d41b7e-1a02-56d4-bb03-e8d0acc33cdc", "org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"type": "github", "integration_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c"}}
+  tenants.brokerConnections.delete:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "deployment_id": "e34c673d-52b3-54d4-abc0-96bface13c58", "connection_id": "67d41b7e-1a02-56d4-bb03-e8d0acc33cdc"}
+  tenants.brokerConnections.deleteAll:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "deployment_id": "e34c673d-52b3-54d4-abc0-96bface13c58"}
+  tenants.brokerConnections.deleteIntegration:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "connection_id": "67d41b7e-1a02-56d4-bb03-e8d0acc33cdc", "org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "integration_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c"}
+  tenants.brokerConnections.get:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "deployment_id": "e34c673d-52b3-54d4-abc0-96bface13c58", "connection_id": "67d41b7e-1a02-56d4-bb03-e8d0acc33cdc"}
+  tenants.brokerConnections.list:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "deployment_id": "e34c673d-52b3-54d4-abc0-96bface13c58"}
+  tenants.brokerConnections.listIntegrations:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "connection_id": "67d41b7e-1a02-56d4-bb03-e8d0acc33cdc"}
+  tenants.brokerConnections.listMigrationOrgs:
+    args: {"connection_id": "67d41b7e-1a02-56d4-bb03-e8d0acc33cdc", "deployment_id": "e34c673d-52b3-54d4-abc0-96bface13c58", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15"}
+  tenants.brokerConnections.migrate:
+    args: {"connection_id": "67d41b7e-1a02-56d4-bb03-e8d0acc33cdc", "deployment_id": "e34c673d-52b3-54d4-abc0-96bface13c58", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "data": {"type": "broker_migration"}}
+  tenants.brokerConnections.update:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "deployment_id": "e34c673d-52b3-54d4-abc0-96bface13c58", "connection_id": "67d41b7e-1a02-56d4-bb03-e8d0acc33cdc", "data": {"attributes": {"deployment_id": "e34c673d-52b3-54d4-abc0-96bface13c58", "name": "github-enterprise-prod", "configuration": {"type": "apprisk", "required": {"checkmarx": "checkmarx.customer.com", "checkmarx_password": "a4db9791-d190-542c-a52a-2e4cfadc1c01", "checkmarx_username": "<username>"}}}, "id": "67d41b7e-1a02-56d4-bb03-e8d0acc33cdc", "type": "broker_connection"}}
+  tenants.brokerContexts.create:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "deployment_id": "e34c673d-52b3-54d4-abc0-96bface13c58", "data": {"attributes": {"context": {"jira_hostname": "jira.acme.com"}, "connection_id": "67d41b7e-1a02-56d4-bb03-e8d0acc33cdc"}, "type": "broker_context"}}
+  tenants.brokerContexts.delete:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "context_id": "f6f93b53-bd79-5aba-9a86-e5f1d80d4946"}
+  tenants.brokerContexts.deleteIntegration:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "context_id": "f6f93b53-bd79-5aba-9a86-e5f1d80d4946", "integration_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c"}
+  tenants.brokerContexts.get:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "context_id": "f6f93b53-bd79-5aba-9a86-e5f1d80d4946"}
+  tenants.brokerContexts.list:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "deployment_id": "e34c673d-52b3-54d4-abc0-96bface13c58"}
+  tenants.brokerContexts.listForConnection:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "connection_id": "67d41b7e-1a02-56d4-bb03-e8d0acc33cdc"}
+  tenants.brokerContexts.update:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "context_id": "f6f93b53-bd79-5aba-9a86-e5f1d80d4946", "data": {"attributes": {"context": {"jira_hostname": "jira.acme.com"}}, "type": "broker_context", "id": "f6f93b53-bd79-5aba-9a86-e5f1d80d4946"}}
+  tenants.brokerContexts.updateIntegration:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "context_id": "f6f93b53-bd79-5aba-9a86-e5f1d80d4946", "data": {"attributes": {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed"}, "type": "broker_integration", "id": "f6f93b53-bd79-5aba-9a86-e5f1d80d4946"}}
+  tenants.brokerCredentials.create:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "deployment_id": "e34c673d-52b3-54d4-abc0-96bface13c58", "data": {"attributes": [{"environment_variable_name": "GITHUB_TOKEN", "type": "github"}], "type": "deployment_credential"}}
+  tenants.brokerCredentials.delete:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "deployment_id": "e34c673d-52b3-54d4-abc0-96bface13c58", "credential_id": "673c3efd-e411-5909-ad25-b39169a17f72"}
+  tenants.brokerCredentials.get:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "deployment_id": "e34c673d-52b3-54d4-abc0-96bface13c58", "credential_id": "673c3efd-e411-5909-ad25-b39169a17f72"}
+  tenants.brokerCredentials.list:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "deployment_id": "e34c673d-52b3-54d4-abc0-96bface13c58"}
+  tenants.brokerCredentials.update:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "deployment_id": "e34c673d-52b3-54d4-abc0-96bface13c58", "credential_id": "673c3efd-e411-5909-ad25-b39169a17f72", "data": {"attributes": {"environment_variable_name": "GITHUB_TOKEN", "type": "github"}, "id": "673c3efd-e411-5909-ad25-b39169a17f72", "type": "deployment_credential"}}
+  tenants.brokerDeployments.create:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "data": {"attributes": {"broker_app_installed_in_org_id": "49e9ea43-d487-574e-b0bc-e1ee0284bb56", "metadata": {"deployment_name": "My Universal Broker Deployment", "cluster": "us-east-1-prod"}}, "type": "broker_deployment"}}
+  tenants.brokerDeployments.delete:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "deployment_id": "e34c673d-52b3-54d4-abc0-96bface13c58"}
+  tenants.brokerDeployments.list:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15"}
+  tenants.brokerDeployments.listForInstall:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec"}
+  tenants.brokerDeployments.update:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec", "deployment_id": "e34c673d-52b3-54d4-abc0-96bface13c58", "data": {"attributes": {"broker_app_installed_in_org_id": "49e9ea43-d487-574e-b0bc-e1ee0284bb56", "install_id": "3ab884f1-8415-5a1b-b076-5ce79b7543ec"}, "id": "e34c673d-52b3-54d4-abc0-96bface13c58", "type": "broker_deployment"}}
+  tenants.get:
+    args: {"tenant_id": "b667f176-df52-4b0a-9954-117af6b05ab7"}
+  tenants.inventoryAssets.createSearch:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "data": {"attributes": {"filter": "type==container_images;created_at>2024-01-01"}, "type": "searches"}}
+  tenants.inventoryAssets.get:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "asset_id": "a861f56a-a7cb-50f8-a556-7306da7faa79"}
+  tenants.inventoryAssets.getId:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "type": "repositories", "key": "github.com/acme/web"}
+  tenants.inventoryAssets.list:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15"}
+  tenants.inventoryAssets.listFilterValues:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "filter_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  tenants.inventoryAssets.listFilters:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15"}
+  tenants.inventoryAssets.listGroupingValues:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "group_field_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"}
+  tenants.inventoryAssets.listGroupings:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15"}
+  tenants.inventoryAssets.listProjects:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "asset_id": "a861f56a-a7cb-50f8-a556-7306da7faa79"}
+  tenants.inventoryAssets.listSearchResults:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "search_id": "d4dd846a-597b-5afc-9a79-e2ea701e6f7d"}
+  tenants.inventoryAssets.listTargets:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "asset_id": "a861f56a-a7cb-50f8-a556-7306da7faa79"}
+  tenants.inventoryAssets.lookup:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "type": "repositories", "key": "github.com/acme/web"}
+  tenants.inventoryAssets.update:
+    args: {"tenant_id": "fc32d4f3-c732-5639-9c54-afc0ba050c15", "asset_id": "a861f56a-a7cb-50f8-a556-7306da7faa79", "data": {"type": "container_images", "attributes": {"class": {"display_name": "A"}}}}
+  tenants.inventoryAssets.updateMany:
+    args: {"tenant_id": "5d8e1f2a-3b4c-4d5e-8f6a-7b8c9d0e1f2a", "data": [{"id": "7b3e9c1a-4d2f-4e8b-9a6c-1f0d2e3b4c5a", "type": "repositories", "attributes": {"class": {"display_name": "A"}}}]}
+  tenants.list:
+    args: {}
+  tenants.memberships.delete:
+    args: {"membership_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c", "tenant_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c"}
+  tenants.memberships.list:
+    args: {"tenant_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c"}
+  tenants.memberships.update:
+    args: {"tenant_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c", "membership_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c", "data": {"id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c", "type": "tenant_membership", "relationships": {"role": {"data": {"id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c", "type": "tenant_role"}}}}}
+  tenants.riskModels.get:
+    args: {"tenant_id": "e4a039e5-968b-4f1a-b190-caf3514243b5", "model_id": "0b7a2c1e-5d3f-4e8a-9c6b-1f2e3d4c5b6a"}
+  tenants.riskModels.list:
+    args: {"tenant_id": "e4a039e5-968b-4f1a-b190-caf3514243b5"}
+  tenants.roles.create:
+    args: {"tenant_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c", "data": {"type": "tenant_role", "attributes": {"name": "Security reviewer", "description": "Reads projects and issues across the tenant", "permissions": ["org.read"]}}}
+  tenants.roles.delete:
+    args: {"tenant_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c", "role_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c"}
+  tenants.roles.get:
+    args: {"tenant_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c", "role_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c"}
+  tenants.roles.list:
+    args: {"tenant_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c"}
+  tenants.roles.update:
+    args: {"tenant_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c", "role_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c", "data": {"type": "tenant_role", "attributes": {"description": "Reads projects and issues across the tenant"}}}
+  tenants.update:
+    args: {"tenant_id": "b667f176-df52-4b0a-9954-117af6b05ab7", "data": {"attributes": {"name": "My Tenant"}, "type": "resource"}}
+  tests.create:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"type": "tests", "attributes": {"inputs": {"resources": [{"context": {"branch": "main", "commit_ref": "8dbd1ea7201a0d49603467981075a633d91e40b9", "repo_url": "https://github.com/acme/web"}, "integration_id": "9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c", "type": "scm"}], "config": {"scan_config": {"secrets": {}}}}}}}
+  tests.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "test_id": "a7c31304-eb3d-5dd9-9cb9-3d6290086875"}
+  tests.getJob:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "job_id": "9f258322-7391-5f70-a2f0-483d02231642"}
+  tests.listComponentFindings:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "test_id": "a7c31304-eb3d-5dd9-9cb9-3d6290086875", "component_id": "pkg:npm/lodash@4.17.21"}
+  tests.listFindings:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "test_id": "a7c31304-eb3d-5dd9-9cb9-3d6290086875"}
+  uploadRevisions.create:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "data": {"type": "upload_revision", "attributes": {"revision_type": "snapshot"}}}
+  uploadRevisions.seal:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "upload_revision_id": "7d3773f7-56a3-58dd-9434-38b0799e8315", "data": {"id": "7d3773f7-56a3-58dd-9434-38b0799e8315", "type": "upload_revision", "attributes": {"sealed": true}}}
+  uploadRevisions.uploadFiles:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "upload_revision_id": "7d3773f7-56a3-58dd-9434-38b0799e8315"}
+  users.get:
+    args: {"org_id": "4a18d42f-0706-4ad0-b127-24078731fbed", "id": "ad46b588-69d7-5a02-b4ee-ff0a8a3e54a9"}
+  users.getDetails:
+    args: {"userId": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  webhooks.create:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "url": "https://my.app.com/webhook-handler/snyk123"}
+  webhooks.delete:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "webhookId": "463c1ee5-31bc-428c-b451-b79a3270db08"}
+  webhooks.get:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "webhookId": "463c1ee5-31bc-428c-b451-b79a3270db08"}
+  webhooks.list:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed"}
+  webhooks.ping:
+    args: {"orgId": "4a18d42f-0706-4ad0-b127-24078731fbed", "webhookId": "463c1ee5-31bc-428c-b451-b79a3270db08"}
