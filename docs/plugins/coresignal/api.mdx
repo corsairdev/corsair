@@ -1,0 +1,2039 @@
+---
+title: "Coresignal API reference"
+sidebarTitle: "API"
+description: "API reference for the Coresignal plugin in Corsair: every `coresignal.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Bulk Requests
+
+### download
+
+`bulkRequests.download`
+
+Download a completed bulk export in JSON.gz format. Files are available for 30 days after job submission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coresignal.api.bulkRequests.download({ data_request_id: '433869ec-0a98-4dcd-9b13-db4df58260f5', file_name: 'json/part-00000-2c3d41c2-99c2-43ff-a39c-7ad7h63h7cd9-h000.json.gz' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_request_id` | `string` | Yes | — |
+| `file_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### listFiles
+
+`bulkRequests.listFiles`
+
+List the files produced by a bulk export. A pending request can return an empty file list.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.bulkRequests.listFiles({ data_request_id: '433869ec-0a98-4dcd-9b13-db4df58260f5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_request_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data_request_files` | `string[] \| null` | No | — |
+
+
+
+---
+
+## Companies
+
+### enrich
+
+`companies.enrich`
+
+Collect a company record from its website or professional-profile URL. A full record costs 20 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.companies.enrich({ website: 'thermofisher.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `website` | `string \| null` | No | Company website (full URL, domain-only, etc.). Will be shortened to domain-only |
+| `social_url` | `string \| null` | No | Company social media full URL |
+| `fields` | `string[] \| null` | No | List of fields to return. If not specified, all fields will be returned. Fields the record does not store are left out, so a record can come back as an empty object. |
+| `bundle` | `(company_intelligence \| core_company_data \| financial_information \| growth_signals \| workforce_intelligence)[] \| null` | No | Bundles to return and be charged for. Repeatable. Omit it to receive the whole document at the standard price. Naming bundles narrows the response and lowers the charge; `core_company_data` is always included and always charged, so the smallest charge is 10. The other bundles are add-ons, priced by how many you name rather than which: the first adds 4 and each one after it adds 2, so 1, 2, 3 or 4 add-ons cost 14, 16, 18 or 20 in total. `fields` narrows within the selection but never lowers the price, and a field outside the selected bundles is rejected with 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+
+
+
+---
+
+### get
+
+`companies.get`
+
+Collect one company record by Coresignal ID. A full record costs 20 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.companies.get({ company_id: 3771705 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID as mentioned in coresignal’s database |
+| `fields` | `string[] \| null` | No | List of fields to return. If not specified, all fields will be returned. Fields the record does not store are left out, so a record can come back as an empty object. |
+| `bundle` | `(company_intelligence \| core_company_data \| financial_information \| growth_signals \| workforce_intelligence)[] \| null` | No | Bundles to return and be charged for. Repeatable. Omit it to receive the whole document at the standard price. Naming bundles narrows the response and lowers the charge; `core_company_data` is always included and always charged, so the smallest charge is 10. The other bundles are add-ons, priced by how many you name rather than which: the first adds 4 and each one after it adds 2, so 1, 2, 3 or 4 add-ons cost 14, 16, 18 or 20 in total. `fields` narrows within the selection but never lowers the price, and a field outside the selected bundles is rejected with 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+
+
+
+---
+
+### getBySlug
+
+`companies.getBySlug`
+
+Collect one company record by profile shorthand name. A full record costs 20 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.companies.getBySlug({ shorthand_name: 'thermo-fisher-scientific' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shorthand_name` | `string` | Yes | — |
+| `fields` | `string[] \| null` | No | List of fields to return. If not specified, all fields will be returned. Fields the record does not store are left out, so a record can come back as an empty object. |
+| `bundle` | `(company_intelligence \| core_company_data \| financial_information \| growth_signals \| workforce_intelligence)[] \| null` | No | Bundles to return and be charged for. Repeatable. Omit it to receive the whole document at the standard price. Naming bundles narrows the response and lowers the charge; `core_company_data` is always included and always charged, so the smallest charge is 10. The other bundles are add-ons, priced by how many you name rather than which: the first adds 4 and each one after it adds 2, so 1, 2, 3 or 4 add-ons cost 14, 16, 18 or 20 in total. `fields` narrows within the selection but never lowers the price, and a field outside the selected bundles is rejected with 400. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+
+
+
+---
+
+### preview
+
+`companies.preview`
+
+Preview up to 20 matching company records per page for 20 credits. Set snapshot on page 1 and pass the returned snapshotToken as snapshot_token on later pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.companies.preview({
+	query: {
+		query_string: { query: '3D printing', default_field: 'description' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number to return. By default, page 1 is returned. |
+| `snapshot` | `boolean` | No | Set to true on page 1 to get consistent pagination: the response includes an x-snapshot-token header to pass as snapshot_token on subsequent pages. |
+| `snapshot_token` | `string \| null` | No | Token for consistent pagination, returned in the x-snapshot-token header when snapshot=true is requested. |
+| `query` | `object` | Yes | Query written in Elasticsearch Query DSL |
+| `sort` | `string[] \| null` | No | Sort results by a field, currently accepts a list with either `_score` or `id` value |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `snapshotToken` | `string \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### previewByFilters
+
+`companies.previewByFilters`
+
+Preview up to 20 matching company records per page for 20 credits. Set snapshot on page 1 and pass the returned snapshotToken as snapshot_token on later pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.companies.previewByFilters({ industry: 'Software Development', exclude_type: 'Nonprofit', hq_country: 'Canada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number to return. By default, page 1 is returned. |
+| `snapshot` | `boolean` | No | Set to true on page 1 to get consistent pagination: the response includes an x-snapshot-token header to pass as snapshot_token on subsequent pages. |
+| `snapshot_token` | `string \| null` | No | Token for consistent pagination, returned in the x-snapshot-token header when snapshot=true is requested. |
+| `name` | `string \| string[] \| null` | No | Company name. Searches the name, its aliases and the legal name. |
+| `exact_name` | `string \| string[] \| null` | No | Company name, matched whole and case sensitive. |
+| `website` | `string \| string[] \| null` | No | Company website. Searches the URL, its domain and known aliases. |
+| `exact_website` | `string \| string[] \| null` | No | Company website, matched whole. |
+| `professional_network_url` | `string \| string[] \| null` | No | Professional network URL or shorthand name. |
+| `hq_country` | `string \| string[] \| null` | No | Headquarters country name. E.g.: 'United States'. Matches words within the name, so 'States' also matches United States; the `exact_` variant matches the whole name. |
+| `exact_hq_country` | `string \| string[] \| null` | No | Headquarters country name, matched whole and case insensitive. E.g.: 'United States'. |
+| `hq_country_iso2` | `string \| string[] \| null` | No | Two-letter ISO 3166-1 alpha-2 country code of the headquarters. E.g.: 'US', ['US', 'GB']. |
+| `hq_city` | `string \| string[] \| null` | No | Headquarters city. |
+| `hq_state` | `string \| string[] \| null` | No | Headquarters state or region. |
+| `hq_location` | `string \| string[] \| null` | No | Headquarters location as a single string. |
+| `industry` | `string \| string[] \| null` | No | Industry. E.g.: 'Software', 'Software \| Internet'. |
+| `exact_industry` | `string \| string[] \| null` | No | Industry, matched whole and case sensitive. |
+| `size_range` | `string \| string[] \| null` | No | Employee size range as stored on the record. E.g.: '51-200'. |
+| `employees_count_gte` | `number \| null` | No | Minimum employee count. |
+| `employees_count_lte` | `number \| null` | No | Maximum employee count. |
+| `founded_year_gte` | `number \| null` | No | Earliest founding year. Four digits. |
+| `founded_year_lte` | `number \| null` | No | Latest founding year. Four digits. |
+| `type` | `string \| string[] \| null` | No | Company type. E.g.: 'Privately Held'. |
+| `is_b2b` | `boolean \| null` | No | Whether the company sells to businesses. |
+| `is_public` | `boolean \| null` | No | Whether the company is publicly traded. |
+| `is_saas` | `boolean \| null` | No | Whether the company sells software as a service. |
+| `business_model` | `string \| string[] \| null` | No | Business model. |
+| `description` | `string \| string[] \| null` | No | Company description. Searches the description and its enriched variant. |
+| `categories_and_keywords` | `string \| string[] \| null` | No | Categories and keywords. |
+| `business_areas` | `string \| string[] \| null` | No | Business areas. |
+| `offerings` | `string \| string[] \| null` | No | Offerings. |
+| `technologies_used` | `string \| string[] \| null` | No | Technology used by the company. E.g.: 'Salesforce'. Matched as text, so a value contained in a longer technology name also matches. |
+| `active_job_postings_count_gte` | `number \| null` | No | Minimum number of active job postings. |
+| `active_job_postings_count_lte` | `number \| null` | No | Maximum number of active job postings. |
+| `active_job_postings_title` | `string \| string[] \| null` | No | Title of an active job posting. |
+| `revenue_gte` | `number \| null` | No | Minimum annual revenue. Matches if either revenue source is in range. |
+| `revenue_lte` | `number \| null` | No | Maximum annual revenue. Matches if either revenue source is in range. |
+| `last_funding_round_type` | `string \| string[] \| null` | No | Type of the last funding round. E.g.: 'Series A'. Matched as text, so a value contained in a longer type also matches: 'Seed' returns Pre-Seed rounds too. |
+| `last_funding_round_date_gte` | `string \| null` | No | Earliest announcement date of the last funding round. |
+| `last_funding_round_date_lte` | `string \| null` | No | Latest announcement date of the last funding round. |
+| `created_at_gte` | `string \| null` | No | Earliest record creation date. |
+| `created_at_lte` | `string \| null` | No | Latest record creation date. |
+| `last_updated_at_gte` | `string \| null` | No | Earliest record update date. |
+| `last_updated_at_lte` | `string \| null` | No | Latest record update date. |
+| `source_id` | `string \| string[] \| null` | No | External source identifier. Matched as text, so a value contained in a longer id also matches. |
+| `is_deleted` | `number \| null` | No | 1 returns only deleted companies, 0 only companies that are not deleted. Leave it out to get both. |
+| `exclude_name` | `string \| string[] \| null` | No | Company name. Searches the name, its aliases and the legal name. |
+| `exclude_exact_name` | `string \| string[] \| null` | No | Company name, matched whole and case sensitive. |
+| `exclude_website` | `string \| string[] \| null` | No | Company website. Searches the URL, its domain and known aliases. |
+| `exclude_hq_country` | `string \| string[] \| null` | No | Headquarters country name. E.g.: 'United States'. Matches words within the name, so 'States' also matches United States; the `exact_` variant matches the whole name. |
+| `exclude_exact_hq_country` | `string \| string[] \| null` | No | Headquarters country name, matched whole and case insensitive. E.g.: 'United States'. |
+| `exclude_hq_country_iso2` | `string \| string[] \| null` | No | Two-letter ISO 3166-1 alpha-2 country code of the headquarters. E.g.: 'US', ['US', 'GB']. |
+| `exclude_industry` | `string \| string[] \| null` | No | Industry. E.g.: 'Software', 'Software \| Internet'. |
+| `exclude_exact_industry` | `string \| string[] \| null` | No | Industry, matched whole and case sensitive. |
+| `exclude_type` | `string \| string[] \| null` | No | Company type. E.g.: 'Privately Held'. |
+| `exclude_description` | `string \| string[] \| null` | No | Company description. Searches the description and its enriched variant. |
+| `exclude_categories_and_keywords` | `string \| string[] \| null` | No | Categories and keywords. |
+| `exclude_business_areas` | `string \| string[] \| null` | No | Business areas. |
+| `exclude_offerings` | `string \| string[] \| null` | No | Offerings. |
+| `exclude_technologies_used` | `string \| string[] \| null` | No | Technology used by the company. E.g.: 'Salesforce'. Matched as text, so a value contained in a longer technology name also matches. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `snapshotToken` | `string \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`companies.search`
+
+Find company IDs using Elasticsearch Query DSL. Search is free. Pass nextCursor as after to advance to the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.companies.search({
+	query: {
+		query_string: { query: '3D printing', default_field: 'description' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items_per_page` | `number` | No | Limit the number of results returned per page from 1 to 1000. By default, 1000 results are returned. |
+| `after` | `string \| null` | No | Next page of IDs (see x-next-page-after in response header) |
+| `query` | `object` | Yes | Query written in Elasticsearch Query DSL |
+| `sort` | `string[] \| null` | No | Sort results by a field, currently accepts a list with either `_score` or `id` value |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `number[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+
+
+
+---
+
+### searchByFilters
+
+`companies.searchByFilters`
+
+Find company IDs using named filters. Search is free. Pass nextCursor as after to advance to the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.companies.searchByFilters({ industry: 'Software Development', exclude_type: 'Nonprofit', hq_country: 'Canada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items_per_page` | `number` | No | Limit the number of results returned per page from 1 to 1000. By default, 1000 results are returned. |
+| `after` | `string \| null` | No | Next page of IDs (see x-next-page-after in response header) |
+| `sort` | `string \| null` | No | Sort results by a field, currently accepts a list with either `id` or `last_updated` value |
+| `name` | `string \| string[] \| null` | No | Company name. Searches the name, its aliases and the legal name. |
+| `exact_name` | `string \| string[] \| null` | No | Company name, matched whole and case sensitive. |
+| `website` | `string \| string[] \| null` | No | Company website. Searches the URL, its domain and known aliases. |
+| `exact_website` | `string \| string[] \| null` | No | Company website, matched whole. |
+| `professional_network_url` | `string \| string[] \| null` | No | Professional network URL or shorthand name. |
+| `hq_country` | `string \| string[] \| null` | No | Headquarters country name. E.g.: 'United States'. Matches words within the name, so 'States' also matches United States; the `exact_` variant matches the whole name. |
+| `exact_hq_country` | `string \| string[] \| null` | No | Headquarters country name, matched whole and case insensitive. E.g.: 'United States'. |
+| `hq_country_iso2` | `string \| string[] \| null` | No | Two-letter ISO 3166-1 alpha-2 country code of the headquarters. E.g.: 'US', ['US', 'GB']. |
+| `hq_city` | `string \| string[] \| null` | No | Headquarters city. |
+| `hq_state` | `string \| string[] \| null` | No | Headquarters state or region. |
+| `hq_location` | `string \| string[] \| null` | No | Headquarters location as a single string. |
+| `industry` | `string \| string[] \| null` | No | Industry. E.g.: 'Software', 'Software \| Internet'. |
+| `exact_industry` | `string \| string[] \| null` | No | Industry, matched whole and case sensitive. |
+| `size_range` | `string \| string[] \| null` | No | Employee size range as stored on the record. E.g.: '51-200'. |
+| `employees_count_gte` | `number \| null` | No | Minimum employee count. |
+| `employees_count_lte` | `number \| null` | No | Maximum employee count. |
+| `founded_year_gte` | `number \| null` | No | Earliest founding year. Four digits. |
+| `founded_year_lte` | `number \| null` | No | Latest founding year. Four digits. |
+| `type` | `string \| string[] \| null` | No | Company type. E.g.: 'Privately Held'. |
+| `is_b2b` | `boolean \| null` | No | Whether the company sells to businesses. |
+| `is_public` | `boolean \| null` | No | Whether the company is publicly traded. |
+| `is_saas` | `boolean \| null` | No | Whether the company sells software as a service. |
+| `business_model` | `string \| string[] \| null` | No | Business model. |
+| `description` | `string \| string[] \| null` | No | Company description. Searches the description and its enriched variant. |
+| `categories_and_keywords` | `string \| string[] \| null` | No | Categories and keywords. |
+| `business_areas` | `string \| string[] \| null` | No | Business areas. |
+| `offerings` | `string \| string[] \| null` | No | Offerings. |
+| `technologies_used` | `string \| string[] \| null` | No | Technology used by the company. E.g.: 'Salesforce'. Matched as text, so a value contained in a longer technology name also matches. |
+| `active_job_postings_count_gte` | `number \| null` | No | Minimum number of active job postings. |
+| `active_job_postings_count_lte` | `number \| null` | No | Maximum number of active job postings. |
+| `active_job_postings_title` | `string \| string[] \| null` | No | Title of an active job posting. |
+| `revenue_gte` | `number \| null` | No | Minimum annual revenue. Matches if either revenue source is in range. |
+| `revenue_lte` | `number \| null` | No | Maximum annual revenue. Matches if either revenue source is in range. |
+| `last_funding_round_type` | `string \| string[] \| null` | No | Type of the last funding round. E.g.: 'Series A'. Matched as text, so a value contained in a longer type also matches: 'Seed' returns Pre-Seed rounds too. |
+| `last_funding_round_date_gte` | `string \| null` | No | Earliest announcement date of the last funding round. |
+| `last_funding_round_date_lte` | `string \| null` | No | Latest announcement date of the last funding round. |
+| `created_at_gte` | `string \| null` | No | Earliest record creation date. |
+| `created_at_lte` | `string \| null` | No | Latest record creation date. |
+| `last_updated_at_gte` | `string \| null` | No | Earliest record update date. |
+| `last_updated_at_lte` | `string \| null` | No | Latest record update date. |
+| `source_id` | `string \| string[] \| null` | No | External source identifier. Matched as text, so a value contained in a longer id also matches. |
+| `is_deleted` | `number \| null` | No | 1 returns only deleted companies, 0 only companies that are not deleted. Leave it out to get both. |
+| `exclude_name` | `string \| string[] \| null` | No | Company name. Searches the name, its aliases and the legal name. |
+| `exclude_exact_name` | `string \| string[] \| null` | No | Company name, matched whole and case sensitive. |
+| `exclude_website` | `string \| string[] \| null` | No | Company website. Searches the URL, its domain and known aliases. |
+| `exclude_hq_country` | `string \| string[] \| null` | No | Headquarters country name. E.g.: 'United States'. Matches words within the name, so 'States' also matches United States; the `exact_` variant matches the whole name. |
+| `exclude_exact_hq_country` | `string \| string[] \| null` | No | Headquarters country name, matched whole and case insensitive. E.g.: 'United States'. |
+| `exclude_hq_country_iso2` | `string \| string[] \| null` | No | Two-letter ISO 3166-1 alpha-2 country code of the headquarters. E.g.: 'US', ['US', 'GB']. |
+| `exclude_industry` | `string \| string[] \| null` | No | Industry. E.g.: 'Software', 'Software \| Internet'. |
+| `exclude_exact_industry` | `string \| string[] \| null` | No | Industry, matched whole and case sensitive. |
+| `exclude_type` | `string \| string[] \| null` | No | Company type. E.g.: 'Privately Held'. |
+| `exclude_description` | `string \| string[] \| null` | No | Company description. Searches the description and its enriched variant. |
+| `exclude_categories_and_keywords` | `string \| string[] \| null` | No | Categories and keywords. |
+| `exclude_business_areas` | `string \| string[] \| null` | No | Business areas. |
+| `exclude_offerings` | `string \| string[] \| null` | No | Offerings. |
+| `exclude_technologies_used` | `string \| string[] \| null` | No | Technology used by the company. E.g.: 'Salesforce'. Matched as text, so a value contained in a longer technology name also matches. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `number[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+
+
+
+---
+
+### searchSemantically
+
+`companies.searchSemantically`
+
+Find company IDs using semantic matching. Search is free. Pass nextCursor as after to advance to the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.companies.searchSemantically({
+	query: {
+		query_string: { query: '3D printing', default_field: 'description' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items_per_page` | `number` | No | Limit the number of results returned per page from 1 to 1000. By default, 1000 results are returned. |
+| `threshold` | `number` | No | Minimum confidence score (0-1) for a synonym inclusion. Defaults to 0.9. Synonyms for the `business_areas` and `offerings` fields score lower than for the other fields, rarely above 0.9 even on a strong match, so those queries usually need a lower threshold. Synonyms are injected only into a `match_phrase` on the field itself: a `query_string` with the field as `default_field`, or a `match_phrase` on its `.exact` subfield, is left untouched. Must be identical on every page of a paginated search. |
+| `boost` | `number` | No | Score boost (0-1) added to a synonym's confidence score when its seniority level matches the original phrase. Defaults to 0.1. Applies to `active_job_postings.job_posting_title` only: `business_areas` and `offerings` carry no seniority, so the boost is accepted and has no effect on them. Must be identical on every page of a paginated search. |
+| `after` | `string \| null` | No | Next page of IDs (see x-next-page-after in response header) |
+| `query` | `object` | Yes | Query written in Elasticsearch Query DSL |
+| `sort` | `string[] \| null` | No | Sort results by a field, currently accepts a list with either `_score` or `id` value |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `number[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+
+
+
+---
+
+### startByIds
+
+`companies.startByIds`
+
+Start a paid export of company records. Each request can collect up to 100 records at up to 20 credits apiece, for a maximum of 2000 credits. Poll bulkRequests.listFiles for completion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coresignal.api.companies.startByIds({
+	ids: [1, 222, 3456],
+	limit: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+
+
+
+---
+
+### startByQuery
+
+`companies.startByQuery`
+
+Start a paid export of company records. Each request can collect up to 100 records at up to 20 credits apiece, for a maximum of 2000 credits. Poll bulkRequests.listFiles for completion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coresignal.api.companies.startByQuery({
+	es_dsl_query: {
+		query: {
+			query_string: { query: '3D printing', default_field: 'description' },
+		},
+	},
+	limit: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `es_dsl_query` | `object` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="es_dsl_query full type">
+
+```text
+{
+  query: {
+  },
+  sort?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+
+
+
+---
+
+## Company Posts
+
+### get
+
+`companyPosts.get`
+
+Collect one company post record by Coresignal ID. A full record costs 1 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.companyPosts.get({ post_id: 11204 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `number` | Yes | Post ID in coresignal’s database |
+| `fields` | `string[] \| null` | No | List of fields to return. If not specified, all fields will be returned. Fields the record does not store are left out, so a record can come back as an empty object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+
+
+
+---
+
+### search
+
+`companyPosts.search`
+
+Find company post IDs using Elasticsearch Query DSL. Search is free. Pass nextCursor as after to advance to the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.companyPosts.search({
+	query: {
+		query_string: { query: 'newest invention', default_field: 'article_body' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items_per_page` | `number` | No | Limit the number of results returned per page from 1 to 1000. By default, 1000 results are returned. |
+| `after` | `string \| null` | No | Next page of IDs (see x-next-page-after in response header) |
+| `query` | `object` | Yes | Query written in Elasticsearch Query DSL |
+| `sort` | `string[] \| null` | No | Sort results by a field, currently accepts a list with either `_score` or `id` value |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `number[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+
+
+
+---
+
+### searchByFilters
+
+`companyPosts.searchByFilters`
+
+Find company post IDs using named filters. Search is free. Pass nextCursor as after to advance to the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.companyPosts.searchByFilters({ article_body: 'newest invention', date_published_gte: '2026-07-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items_per_page` | `number` | No | Limit the number of results returned per page from 1 to 1000. By default, 1000 results are returned. |
+| `sort` | `string \| null` | No | Sort results by a field, currently accepts a list with either `id` or `last_updated` value |
+| `after` | `string \| null` | No | Next page of IDs (see x-next-page-after in response header) |
+| `company_url` | `string \| null` | No | LinkedIn URL of the company that authored the post. E.g.: 'https://www.linkedin.com/company/tesla-motors' |
+| `article_body` | `string \| null` | No | Text in the body of the company post. E.g.: 'hiring'; '(product launch) OR announcement' |
+| `comments_profile_url` | `string \| null` | No | LinkedIn profile URL of a commenter on the post. E.g.: 'https://www.linkedin.com/in/jane-doe-5091181' |
+| `comments_body` | `string \| null` | No | Text in the body of a comment on the post. E.g.: 'congratulations'; '(great news) OR welcome' |
+| `date_published_gte` | `string \| null` | No | Date when the post was published. Greater (or equal) than &#123;value&#125;. Format: YYYY-MM-DD. E.g.: 2021-02-26 |
+| `date_published_lte` | `string \| null` | No | Date when the post was published. Less (or equal) than &#123;value&#125;. Format: YYYY-MM-DD. E.g.: 2021-02-26 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `number[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+
+
+
+---
+
+## Contacts
+
+### enrich
+
+`contacts.enrich`
+
+Find a verified work email by Coresignal member ID. A successful lookup costs 10 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.contacts.enrich({ member_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string | null,
+  email_status?: string | null,
+  email_confidence?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Employee Posts
+
+### get
+
+`employeePosts.get`
+
+Collect one employee post record by Coresignal ID. A full record costs 1 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.employeePosts.get({ post_id: 12489 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `number` | Yes | Post ID in coresignal’s database |
+| `fields` | `string[] \| null` | No | List of fields to return. If not specified, all fields will be returned. Fields the record does not store are left out, so a record can come back as an empty object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+
+
+
+---
+
+### search
+
+`employeePosts.search`
+
+Find employee post IDs using Elasticsearch Query DSL. Search is free. Pass nextCursor as after to advance to the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.employeePosts.search({
+	query: {
+		query_string: { query: 'newest invention', default_field: 'article_body' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items_per_page` | `number` | No | Limit the number of results returned per page from 1 to 1000. By default, 1000 results are returned. |
+| `after` | `string \| null` | No | Next page of IDs (see x-next-page-after in response header) |
+| `query` | `object` | Yes | Query written in Elasticsearch Query DSL |
+| `sort` | `string[] \| null` | No | Sort results by a field, currently accepts a list with either `_score` or `id` value |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `number[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+
+
+
+---
+
+### searchByFilters
+
+`employeePosts.searchByFilters`
+
+Find employee post IDs using named filters. Search is free. Pass nextCursor as after to advance to the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.employeePosts.searchByFilters({ article_body: 'newest invention', date_published_gte: '2025-07-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items_per_page` | `number` | No | Limit the number of results returned per page from 1 to 1000. By default, 1000 results are returned. |
+| `sort` | `string \| null` | No | Sort results by a field, currently accepts a list with either `id` or `last_updated` value |
+| `after` | `string \| null` | No | Next page of IDs (see x-next-page-after in response header) |
+| `author_profile_url` | `string \| null` | No | Full name (as input in Linkedin's public profile) of an employee. E.g.: 'John Doe' |
+| `article_body` | `string \| null` | No | Title (Headline field in Linkedin's public profile) of an employee. E.g.: 'Python developer' |
+| `comments_profile_url` | `string \| null` | No | Employee's location as input by the employee on Linkedin. E.g.: 'Berlin'; 'Greater Chicago Area' |
+| `comments_body` | `string \| null` | No | Employee's industry as input by the employee on Linkedin (not directly related to any particular work experience). E.g.: 'Information Technology' OR 'Internet'. For exact match search, use escaped double quotes in the query, e.g.: '"Information Technologies"' |
+| `date_published_gte` | `string \| null` | No | Text in employee’s profile summary field. E.g. 'python'; '(project manager) OR scrum' |
+| `date_published_lte` | `string \| null` | No | Date and time when the employee record was created in Coresignal's database. Greater (or equal) than &#123;value&#125;. E.g.: 2021-01-26 12:41:10 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `number[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+
+
+
+---
+
+## Employees
+
+### enrich
+
+`employees.enrich`
+
+Collect a employee record from its professional-profile URL. A full record costs 20 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.employees.enrich({ social_url: 'https://www.linkedin.com/in/john-smith' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `social_url` | `string` | Yes | Employee professional network profile URL. Must start with https://www.linkedin.com/in/ |
+| `fields` | `string[] \| null` | No | List of fields to return. If not specified, all fields will be returned. Fields the record does not store are left out, so a record can come back as an empty object. |
+| `bundle` | `(career_intelligence \| core_employee_data \| employer_information \| social_influence)[] \| null` | No | Bundles to return and be charged for. Repeatable. Omit it to receive every bundle at the standard price. Naming bundles narrows the response and lowers the charge; `core_employee_data` is always included and always charged, so the smallest charge is 10. The other bundles are add-ons, priced by how many you name rather than which: the first adds 4 and each one after it adds 3, so 1, 2 or 3 add-ons cost 14, 17 or 20 in total. `employer_information` is the employer detail inside each `experience` entry; the employer's name and links stay in `core_employee_data`. `fields` narrows within the selection but never lowers the price. A field outside the selected bundles is rejected with 400; a parent of fields you do hold narrows to those, so `fields=experience` returns the leaves your selection covers rather than an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+
+
+
+---
+
+### fetchLiveProfile
+
+`employees.fetchLiveProfile`
+
+Fetch an employee profile by professional-network URL. A successful lookup costs 12 credits. Set max_age to zero to request fresh data.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.employees.fetchLiveProfile({ url: 'https://www.linkedin.com/in/john-smith', max_age: 72 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `max_age` | `number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`employees.get`
+
+Collect one employee record by Coresignal ID. A full record costs 20 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.employees.get({ employee_id: 93866 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employee_id` | `number` | Yes | Employee ID as mentioned in coresignal’s database |
+| `fields` | `string[] \| null` | No | List of fields to return. If not specified, all fields will be returned. Fields the record does not store are left out, so a record can come back as an empty object. |
+| `bundle` | `(career_intelligence \| core_employee_data \| employer_information \| social_influence)[] \| null` | No | Bundles to return and be charged for. Repeatable. Omit it to receive every bundle at the standard price. Naming bundles narrows the response and lowers the charge; `core_employee_data` is always included and always charged, so the smallest charge is 10. The other bundles are add-ons, priced by how many you name rather than which: the first adds 4 and each one after it adds 3, so 1, 2 or 3 add-ons cost 14, 17 or 20 in total. `employer_information` is the employer detail inside each `experience` entry; the employer's name and links stay in `core_employee_data`. `fields` narrows within the selection but never lowers the price. A field outside the selected bundles is rejected with 400; a parent of fields you do hold narrows to those, so `fields=experience` returns the leaves your selection covers rather than an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+
+
+
+---
+
+### getBySlug
+
+`employees.getBySlug`
+
+Collect one employee record by profile shorthand name. A full record costs 20 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.employees.getBySlug({ shorthand_name: 'john-smith' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shorthand_name` | `string` | Yes | — |
+| `fields` | `string[] \| null` | No | List of fields to return. If not specified, all fields will be returned. Fields the record does not store are left out, so a record can come back as an empty object. |
+| `bundle` | `(career_intelligence \| core_employee_data \| employer_information \| social_influence)[] \| null` | No | Bundles to return and be charged for. Repeatable. Omit it to receive every bundle at the standard price. Naming bundles narrows the response and lowers the charge; `core_employee_data` is always included and always charged, so the smallest charge is 10. The other bundles are add-ons, priced by how many you name rather than which: the first adds 4 and each one after it adds 3, so 1, 2 or 3 add-ons cost 14, 17 or 20 in total. `employer_information` is the employer detail inside each `experience` entry; the employer's name and links stay in `core_employee_data`. `fields` narrows within the selection but never lowers the price. A field outside the selected bundles is rejected with 400; a parent of fields you do hold narrows to those, so `fields=experience` returns the leaves your selection covers rather than an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+
+
+
+---
+
+### preview
+
+`employees.preview`
+
+Preview up to 20 matching employee records per page for 20 credits. Set snapshot on page 1 and pass the returned snapshotToken as snapshot_token on later pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.employees.preview({
+	query: {
+		query_string: { query: 'John Smith', default_field: 'full_name' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number to return. By default, page 1 is returned. |
+| `snapshot` | `boolean` | No | Set to true on page 1 to get consistent pagination: the response includes an x-snapshot-token header to pass as snapshot_token on subsequent pages. |
+| `snapshot_token` | `string \| null` | No | Token for consistent pagination, returned in the x-snapshot-token header when snapshot=true is requested. |
+| `query` | `object` | Yes | Query written in Elasticsearch Query DSL |
+| `sort` | `string[] \| null` | No | Sort results by a field, currently accepts a list with either `_score` or `id` value |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `snapshotToken` | `string \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### previewByFilters
+
+`employees.previewByFilters`
+
+Preview up to 20 matching employee records per page for 20 credits. Set snapshot on page 1 and pass the returned snapshotToken as snapshot_token on later pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.employees.previewByFilters({
+	experience_company_name: ['Google', 'Amazon'],
+	location_country: 'United States',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number to return. By default, page 1 is returned. |
+| `snapshot` | `boolean` | No | Set to true on page 1 to get consistent pagination: the response includes an x-snapshot-token header to pass as snapshot_token on subsequent pages. |
+| `snapshot_token` | `string \| null` | No | Token for consistent pagination, returned in the x-snapshot-token header when snapshot=true is requested. |
+| `full_name` | `string \| string[] \| null` | No | Full name. |
+| `headline` | `string \| string[] \| null` | No | Profile headline. |
+| `summary` | `string \| string[] \| null` | No | Profile summary. |
+| `keyword` | `string \| string[] \| null` | No | Searches the summary and the description and position title of every experience; a match in any of them counts. |
+| `inferred_skills` | `string \| string[] \| null` | No | Skills inferred from the profile. E.g.: 'Python'. |
+| `professional_network_url` | `string \| string[] \| null` | No | Professional network profile URL or shorthand name. |
+| `is_working` | `boolean \| null` | No | Whether the employee has a current experience. |
+| `is_decision_maker` | `boolean \| null` | No | Whether the employee holds a decision-making position. |
+| `total_experience_duration_months_gte` | `number \| null` | No | Minimum total work experience in months. |
+| `total_experience_duration_months_lte` | `number \| null` | No | Maximum total work experience in months. |
+| `projected_total_salary_median_gte` | `number \| null` | No | Minimum median of the projected total salary, compared in the currency and period stored on the record. |
+| `projected_total_salary_median_lte` | `number \| null` | No | Maximum median of the projected total salary, compared in the currency and period stored on the record. |
+| `location_full` | `string \| string[] \| null` | No | Location as a single string. E.g.: 'Berlin, Germany'. |
+| `location_country` | `string \| string[] \| null` | No | Country name, matched whole and case insensitive. E.g.: 'United States'. A code such as 'US' does not match it; use `location_country_iso2` for codes. |
+| `location_country_iso2` | `string \| string[] \| null` | No | Two-letter ISO 3166-1 alpha-2 country code. E.g.: 'US', ['US', 'GB']. |
+| `location_city` | `string \| string[] \| null` | No | City. |
+| `active_experience_title` | `string \| string[] \| null` | No | Position title of a current experience. |
+| `active_experience_management_level` | `string \| string[] \| null` | No | Management level of the current position. E.g.: 'Senior', 'Director'. |
+| `active_experience_department` | `string \| string[] \| null` | No | Department of the current position. E.g.: 'Engineering and Technical'. |
+| `active_experience_company_id` | `number \| number[] \| null` | No | Company ID of the current employer. |
+| `active_experience_company_name` | `string \| string[] \| null` | No | Name of a current employer. |
+| `active_experience_company_industry` | `string \| string[] \| null` | No | Industry of a current employer. |
+| `active_experience_company_is_saas` | `boolean \| null` | No | Whether a current employer sells software as a service. |
+| `active_experience_company_business_model` | `string \| string[] \| null` | No | Business model of a current employer. |
+| `active_experience_company_business_areas` | `string \| string[] \| null` | No | Business areas of a current employer. |
+| `active_experience` | `boolean \| null` | No | true narrows the `experience_` parameters, the null ones included, to a current experience, false to a past one. |
+| `experience_position_title` | `string \| string[] \| null` | No | Position title of an experience. |
+| `experience_company_name` | `string \| string[] \| null` | No | Company name of an experience. |
+| `exact_experience_company_name` | `string \| string[] \| null` | No | Company name of an experience, matched whole and case sensitive. |
+| `experience_company_website` | `string \| string[] \| null` | No | Company website of an experience, matched on its domain. E.g.: 'coresignal.com'. |
+| `exact_experience_company_website` | `string \| string[] \| null` | No | Company website of an experience, matched whole. |
+| `experience_company_professional_network_url` | `string \| string[] \| null` | No | Company professional network URL of an experience. Takes the full URL; a shorthand name does not match. |
+| `experience_company_industry` | `string \| string[] \| null` | No | Company industry of an experience. |
+| `experience_company_size_range` | `string \| string[] \| null` | No | Company size range of an experience as stored on the record. E.g.: '1000-5000'. |
+| `experience_company_id` | `number \| number[] \| null` | No | Company ID of an experience. |
+| `experience_company_employees_count_gte` | `number \| null` | No | Minimum employee count of the company of an experience. |
+| `experience_company_employees_count_lte` | `number \| null` | No | Maximum employee count of the company of an experience. |
+| `experience_date_from_gte` | `string \| null` | No | Earliest start of an experience, as 'YYYY' or 'Month YYYY'. E.g.: '2020', 'January 2020'. |
+| `experience_date_to_lte` | `string \| null` | No | Latest end of an experience, as 'YYYY' or 'Month YYYY'. A current experience has no end, so it does not match. |
+| `experience_description` | `string \| string[] \| null` | No | Description of an experience. |
+| `education_institution_name` | `string \| string[] \| null` | No | Institution name of an education. |
+| `exact_education_institution_name` | `string \| string[] \| null` | No | Institution name of an education, matched whole and case sensitive. |
+| `education_institution_url` | `string \| string[] \| null` | No | Institution profile URL of an education. |
+| `education_degree` | `string \| string[] \| null` | No | Degree of an education. E.g.: 'Bachelor of Science'. |
+| `education_description` | `string \| string[] \| null` | No | Description of an education. |
+| `education_date_from_year_gte` | `number \| null` | No | Earliest start year of an education. Four digits. |
+| `education_date_to_year_lte` | `number \| null` | No | Latest end year of an education. Four digits. |
+| `certifications_title` | `string \| string[] \| null` | No | Title of a certification. |
+| `created_at_gte` | `string \| null` | No | Earliest record creation date. |
+| `created_at_lte` | `string \| null` | No | Latest record creation date. |
+| `updated_at_gte` | `string \| null` | No | Earliest record update date. |
+| `updated_at_lte` | `string \| null` | No | Latest record update date. |
+| `is_deleted` | `number \| null` | No | 1 returns only deleted profiles, 0 only profiles that are not deleted. Leave it out to get both. |
+| `exclude_headline` | `string \| string[] \| null` | No | Profile headline. |
+| `exclude_inferred_skills` | `string \| string[] \| null` | No | Skills inferred from the profile. E.g.: 'Python'. |
+| `exclude_location_country_iso2` | `string \| string[] \| null` | No | Two-letter ISO 3166-1 alpha-2 country code. E.g.: 'US', ['US', 'GB']. |
+| `exclude_location_city` | `string \| string[] \| null` | No | City. |
+| `exclude_active_experience_title` | `string \| string[] \| null` | No | Position title of a current experience. |
+| `exclude_active_experience_management_level` | `string \| string[] \| null` | No | Management level of the current position. E.g.: 'Senior', 'Director'. |
+| `exclude_active_experience_department` | `string \| string[] \| null` | No | Department of the current position. E.g.: 'Engineering and Technical'. |
+| `exclude_active_experience_company_id` | `number \| number[] \| null` | No | Company ID of the current employer. |
+| `exclude_active_experience_company_name` | `string \| string[] \| null` | No | Name of a current employer. |
+| `exclude_active_experience_company_industry` | `string \| string[] \| null` | No | Industry of a current employer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `snapshotToken` | `string \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`employees.search`
+
+Find employee IDs using Elasticsearch Query DSL. Search is free. Pass nextCursor as after to advance to the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.employees.search({
+	query: {
+		query_string: { query: 'John Smith', default_field: 'full_name' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items_per_page` | `number` | No | Limit the number of results returned per page from 1 to 1000. By default, 1000 results are returned. |
+| `after` | `string \| null` | No | Next page of IDs (see x-next-page-after in response header) |
+| `query` | `object` | Yes | Query written in Elasticsearch Query DSL |
+| `sort` | `string[] \| null` | No | Sort results by a field, currently accepts a list with either `_score` or `id` value |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `number[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+
+
+
+---
+
+### searchByFilters
+
+`employees.searchByFilters`
+
+Find employee IDs using named filters. Search is free. Pass nextCursor as after to advance to the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.employees.searchByFilters({
+	experience_company_name: ['Google', 'Amazon'],
+	location_country: 'United States',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items_per_page` | `number` | No | Limit the number of results returned per page from 1 to 1000. By default, 1000 results are returned. |
+| `after` | `string \| null` | No | Next page of IDs (see x-next-page-after in response header) |
+| `sort` | `string \| null` | No | Sort results by a field, currently accepts a list with either `id` or `last_updated` value |
+| `full_name` | `string \| string[] \| null` | No | Full name. |
+| `headline` | `string \| string[] \| null` | No | Profile headline. |
+| `summary` | `string \| string[] \| null` | No | Profile summary. |
+| `keyword` | `string \| string[] \| null` | No | Searches the summary and the description and position title of every experience; a match in any of them counts. |
+| `inferred_skills` | `string \| string[] \| null` | No | Skills inferred from the profile. E.g.: 'Python'. |
+| `professional_network_url` | `string \| string[] \| null` | No | Professional network profile URL or shorthand name. |
+| `is_working` | `boolean \| null` | No | Whether the employee has a current experience. |
+| `is_decision_maker` | `boolean \| null` | No | Whether the employee holds a decision-making position. |
+| `total_experience_duration_months_gte` | `number \| null` | No | Minimum total work experience in months. |
+| `total_experience_duration_months_lte` | `number \| null` | No | Maximum total work experience in months. |
+| `projected_total_salary_median_gte` | `number \| null` | No | Minimum median of the projected total salary, compared in the currency and period stored on the record. |
+| `projected_total_salary_median_lte` | `number \| null` | No | Maximum median of the projected total salary, compared in the currency and period stored on the record. |
+| `location_full` | `string \| string[] \| null` | No | Location as a single string. E.g.: 'Berlin, Germany'. |
+| `location_country` | `string \| string[] \| null` | No | Country name, matched whole and case insensitive. E.g.: 'United States'. A code such as 'US' does not match it; use `location_country_iso2` for codes. |
+| `location_country_iso2` | `string \| string[] \| null` | No | Two-letter ISO 3166-1 alpha-2 country code. E.g.: 'US', ['US', 'GB']. |
+| `location_city` | `string \| string[] \| null` | No | City. |
+| `active_experience_title` | `string \| string[] \| null` | No | Position title of a current experience. |
+| `active_experience_management_level` | `string \| string[] \| null` | No | Management level of the current position. E.g.: 'Senior', 'Director'. |
+| `active_experience_department` | `string \| string[] \| null` | No | Department of the current position. E.g.: 'Engineering and Technical'. |
+| `active_experience_company_id` | `number \| number[] \| null` | No | Company ID of the current employer. |
+| `active_experience_company_name` | `string \| string[] \| null` | No | Name of a current employer. |
+| `active_experience_company_industry` | `string \| string[] \| null` | No | Industry of a current employer. |
+| `active_experience_company_is_saas` | `boolean \| null` | No | Whether a current employer sells software as a service. |
+| `active_experience_company_business_model` | `string \| string[] \| null` | No | Business model of a current employer. |
+| `active_experience_company_business_areas` | `string \| string[] \| null` | No | Business areas of a current employer. |
+| `active_experience` | `boolean \| null` | No | true narrows the `experience_` parameters, the null ones included, to a current experience, false to a past one. |
+| `experience_position_title` | `string \| string[] \| null` | No | Position title of an experience. |
+| `experience_company_name` | `string \| string[] \| null` | No | Company name of an experience. |
+| `exact_experience_company_name` | `string \| string[] \| null` | No | Company name of an experience, matched whole and case sensitive. |
+| `experience_company_website` | `string \| string[] \| null` | No | Company website of an experience, matched on its domain. E.g.: 'coresignal.com'. |
+| `exact_experience_company_website` | `string \| string[] \| null` | No | Company website of an experience, matched whole. |
+| `experience_company_professional_network_url` | `string \| string[] \| null` | No | Company professional network URL of an experience. Takes the full URL; a shorthand name does not match. |
+| `experience_company_industry` | `string \| string[] \| null` | No | Company industry of an experience. |
+| `experience_company_size_range` | `string \| string[] \| null` | No | Company size range of an experience as stored on the record. E.g.: '1000-5000'. |
+| `experience_company_id` | `number \| number[] \| null` | No | Company ID of an experience. |
+| `experience_company_employees_count_gte` | `number \| null` | No | Minimum employee count of the company of an experience. |
+| `experience_company_employees_count_lte` | `number \| null` | No | Maximum employee count of the company of an experience. |
+| `experience_date_from_gte` | `string \| null` | No | Earliest start of an experience, as 'YYYY' or 'Month YYYY'. E.g.: '2020', 'January 2020'. |
+| `experience_date_to_lte` | `string \| null` | No | Latest end of an experience, as 'YYYY' or 'Month YYYY'. A current experience has no end, so it does not match. |
+| `experience_description` | `string \| string[] \| null` | No | Description of an experience. |
+| `education_institution_name` | `string \| string[] \| null` | No | Institution name of an education. |
+| `exact_education_institution_name` | `string \| string[] \| null` | No | Institution name of an education, matched whole and case sensitive. |
+| `education_institution_url` | `string \| string[] \| null` | No | Institution profile URL of an education. |
+| `education_degree` | `string \| string[] \| null` | No | Degree of an education. E.g.: 'Bachelor of Science'. |
+| `education_description` | `string \| string[] \| null` | No | Description of an education. |
+| `education_date_from_year_gte` | `number \| null` | No | Earliest start year of an education. Four digits. |
+| `education_date_to_year_lte` | `number \| null` | No | Latest end year of an education. Four digits. |
+| `certifications_title` | `string \| string[] \| null` | No | Title of a certification. |
+| `created_at_gte` | `string \| null` | No | Earliest record creation date. |
+| `created_at_lte` | `string \| null` | No | Latest record creation date. |
+| `updated_at_gte` | `string \| null` | No | Earliest record update date. |
+| `updated_at_lte` | `string \| null` | No | Latest record update date. |
+| `is_deleted` | `number \| null` | No | 1 returns only deleted profiles, 0 only profiles that are not deleted. Leave it out to get both. |
+| `exclude_headline` | `string \| string[] \| null` | No | Profile headline. |
+| `exclude_inferred_skills` | `string \| string[] \| null` | No | Skills inferred from the profile. E.g.: 'Python'. |
+| `exclude_location_country_iso2` | `string \| string[] \| null` | No | Two-letter ISO 3166-1 alpha-2 country code. E.g.: 'US', ['US', 'GB']. |
+| `exclude_location_city` | `string \| string[] \| null` | No | City. |
+| `exclude_active_experience_title` | `string \| string[] \| null` | No | Position title of a current experience. |
+| `exclude_active_experience_management_level` | `string \| string[] \| null` | No | Management level of the current position. E.g.: 'Senior', 'Director'. |
+| `exclude_active_experience_department` | `string \| string[] \| null` | No | Department of the current position. E.g.: 'Engineering and Technical'. |
+| `exclude_active_experience_company_id` | `number \| number[] \| null` | No | Company ID of the current employer. |
+| `exclude_active_experience_company_name` | `string \| string[] \| null` | No | Name of a current employer. |
+| `exclude_active_experience_company_industry` | `string \| string[] \| null` | No | Industry of a current employer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `number[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+
+
+
+---
+
+### searchSemantically
+
+`employees.searchSemantically`
+
+Find employee IDs using semantic matching. Search is free. Pass nextCursor as after to advance to the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.employees.searchSemantically({
+	query: {
+		query_string: { query: 'John Smith', default_field: 'full_name' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items_per_page` | `number` | No | Limit the number of results returned per page from 1 to 1000. By default, 1000 results are returned. |
+| `threshold` | `number` | No | Minimum confidence score (0-1) for a synonym inclusion. Defaults to 0.9. Must be identical on every page of a paginated search. |
+| `boost` | `number` | No | Score boost (0-1) added to a synonym's confidence score when its seniority level matches the original phrase. Defaults to 0.1. Must be identical on every page of a paginated search. |
+| `after` | `string \| null` | No | Next page of IDs (see x-next-page-after in response header) |
+| `query` | `object` | Yes | Query written in Elasticsearch Query DSL |
+| `sort` | `string[] \| null` | No | Sort results by a field, currently accepts a list with either `_score` or `id` value |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `number[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+
+
+
+---
+
+### startByIds
+
+`employees.startByIds`
+
+Start a paid export of employee records. Each request can collect up to 100 records at up to 20 credits apiece, for a maximum of 2000 credits. Poll bulkRequests.listFiles for completion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coresignal.api.employees.startByIds({
+	ids: [1, 222, 3456],
+	limit: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+
+
+
+---
+
+### startByQuery
+
+`employees.startByQuery`
+
+Start a paid export of employee records. Each request can collect up to 100 records at up to 20 credits apiece, for a maximum of 2000 credits. Poll bulkRequests.listFiles for completion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coresignal.api.employees.startByQuery({
+	es_dsl_query: {
+		query: {
+			query_string: { query: 'John Smith', default_field: 'full_name' },
+		},
+	},
+	limit: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `es_dsl_query` | `object` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="es_dsl_query full type">
+
+```text
+{
+  query: {
+  },
+  sort?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+
+
+
+---
+
+## Headcounts
+
+### get
+
+`headcounts.get`
+
+Collect one historical company headcount record by Coresignal ID. A full record costs 10 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.headcounts.get({ company_id: 297062 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID as mentioned in coresignal’s database |
+| `fields` | `string[] \| null` | No | List of fields to return. If not specified, all fields will be returned. Fields the record does not store are left out, so a record can come back as an empty object. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  company_id?: number | null,
+  created?: string | null,
+  headcount?: number | null,
+  follower_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getBySlug
+
+`headcounts.getBySlug`
+
+Collect one historical company headcount record by profile shorthand name. A full record costs 10 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.headcounts.getBySlug({ shorthand_name: 'adobe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shorthand_name` | `string` | Yes | — |
+| `fields` | `string[] \| null` | No | List of fields to return. If not specified, all fields will be returned. Fields the record does not store are left out, so a record can come back as an empty object. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  company_id?: number | null,
+  created?: string | null,
+  headcount?: number | null,
+  follower_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Jobs
+
+### get
+
+`jobs.get`
+
+Collect one job record by Coresignal ID. A full record costs 1 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.jobs.get({ job_id: 3232047703 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number` | Yes | Job ID in coresignal’s database |
+| `fields` | `string[] \| null` | No | List of fields to return. If not specified, all fields will be returned. Fields the record does not store are left out, so a record can come back as an empty object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+
+
+
+---
+
+### preview
+
+`jobs.preview`
+
+Preview up to 20 matching job records per page for 20 credits. Set snapshot on page 1 and pass the returned snapshotToken as snapshot_token on later pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.jobs.preview({
+	query: {
+		query_string: { query: 'New York', default_field: 'location' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number to return. By default, page 1 is returned. |
+| `snapshot` | `boolean` | No | Set to true on page 1 to get consistent pagination: the response includes an x-snapshot-token header to pass as snapshot_token on subsequent pages. |
+| `snapshot_token` | `string \| null` | No | Token for consistent pagination, returned in the x-snapshot-token header when snapshot=true is requested. |
+| `query` | `object` | Yes | Query written in Elasticsearch Query DSL |
+| `sort` | `string[] \| null` | No | Sort results by a field, currently accepts a list with either `_score` or `id` value |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `snapshotToken` | `string \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`jobs.search`
+
+Find job IDs using Elasticsearch Query DSL. Search is free. Pass nextCursor as after to advance to the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.jobs.search({
+	query: {
+		query_string: { query: 'New York', default_field: 'location' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items_per_page` | `number` | No | Limit the number of results returned per page from 1 to 1000. By default, 1000 results are returned. |
+| `after` | `string \| null` | No | Next page of IDs (see x-next-page-after in response header) |
+| `query` | `object` | Yes | Query written in Elasticsearch Query DSL |
+| `sort` | `string[] \| null` | No | Sort results by a field, currently accepts a list with either `_score` or `id` value |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `number[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+
+
+
+---
+
+### searchSemantically
+
+`jobs.searchSemantically`
+
+Find job IDs using semantic matching. Search is free. Pass nextCursor as after to advance to the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.jobs.searchSemantically({
+	query: {
+		query_string: { query: 'New York', default_field: 'location' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items_per_page` | `number` | No | Limit the number of results returned per page from 1 to 1000. By default, 1000 results are returned. |
+| `threshold` | `number` | No | Minimum confidence score (0-1) for a synonym inclusion. Defaults to 0.9. Must be identical on every page of a paginated search. |
+| `boost` | `number` | No | Score boost (0-1) added to a synonym's confidence score when its seniority level matches the original phrase. Defaults to 0.1. Must be identical on every page of a paginated search. |
+| `after` | `string \| null` | No | Next page of IDs (see x-next-page-after in response header) |
+| `query` | `object` | Yes | Query written in Elasticsearch Query DSL |
+| `sort` | `string[] \| null` | No | Sort results by a field, currently accepts a list with either `_score` or `id` value |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `number[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+| `totalResults` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+
+
+
+---
+
+### startByIds
+
+`jobs.startByIds`
+
+Start a paid export of job records. Each request can collect up to 100 records at up to 1 credits apiece, for a maximum of 100 credits. Poll bulkRequests.listFiles for completion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coresignal.api.jobs.startByIds({
+	ids: [1, 222, 3456],
+	limit: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+
+
+
+---
+
+### startByQuery
+
+`jobs.startByQuery`
+
+Start a paid export of job records. Each request can collect up to 100 records at up to 1 credits apiece, for a maximum of 100 credits. Poll bulkRequests.listFiles for completion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coresignal.api.jobs.startByQuery({
+	es_dsl_query: {
+		query: {
+			query_string: { query: 'New York', default_field: 'location' },
+		},
+	},
+	limit: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `es_dsl_query` | `object` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="es_dsl_query full type">
+
+```text
+{
+  query: {
+  },
+  sort?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+
+
+
+---
+
+## Subscriptions
+
+### delete
+
+`subscriptions.delete`
+
+Permanently delete a webhook subscription and stop its notifications.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.coresignal.api.subscriptions.delete({ subscription_id: 'c8e295c0-2f85-473d-8bef-350526e6b30a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Coresignal accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`subscriptions.get`
+
+Read an existing webhook subscription, including its status and expiry date.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.subscriptions.get({ subscription_id: 'c8e295c0-2f85-473d-8bef-350526e6b30a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `expiring_at` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`subscriptions.list`
+
+List webhook subscriptions. Use page to retrieve another page and set expired to include expired subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.subscriptions.list({ expired: false, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expired` | `boolean` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  expiring_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### renew
+
+`subscriptions.renew`
+
+Renew a webhook subscription for another 91 days, subject to the one-year renewal limit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coresignal.api.subscriptions.renew({ subscription_id: 'c8e295c0-2f85-473d-8bef-350526e6b30a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `expiring_at` | `string \| null` | No | — |
+
+
+
+---
+
+### update
+
+`subscriptions.update`
+
+Add or remove tracked profile IDs on an existing ID-list subscription. Added profiles can generate future notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.coresignal.api.subscriptions.update({
+	subscription_id: 'c8e295c0-2f85-473d-8bef-350526e6b30a',
+	add: [123, 456],
+	remove: [789],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string` | Yes | — |
+| `add` | `number[]` | No | — |
+| `remove` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `expiring_at` | `string \| null` | No | — |
+
+
+
+---
+
