@@ -1,0 +1,442 @@
+---
+title: "Polar API: Members"
+sidebarTitle: "Members"
+description: "Polar API reference for Members: 10 `polar.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Polar API reference](/plugins/polar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`members.create`
+
+Create a new member for a customer. Only B2B customers with the member management feature enabled can add members. The authenticated user or organization must have access to the customer's organization. Body: email (required), name, external_id, role. Scope: members:write. The member gets access to the customer's benefits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.members.create({
+	id: '992fae2a-2a17-4b7a-8d9e-e287cf90131b',
+	email: 'sam.cho@lumenlabs.dev',
+	name: 'Sam Cho',
+	role: 'billing_manager',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The customer ID. |
+| `email` | `string` | Yes | The email address of the member. |
+| `name` | `string \| null` | No | The name of the member. |
+| `external_id` | `string \| null` | No | The ID of the member in your system. This must be unique within the customer. |
+| `role` | `member \| billing_manager` | No | The role of the member within the customer. To assign or transfer ownership, use the member update endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the member. |
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `customer_id` | `string \| null` | No | The ID of the customer this member belongs to. |
+| `email` | `string \| null` | No | The email address of the member. |
+| `name` | `string \| null \| null` | No | The name of the member. |
+| `external_id` | `string \| null \| null` | No | The ID of the member in your system. This must be unique within the customer. |
+| `role` | `string \| null` | No | — |
+
+
+
+---
+
+## createByCustomerExternalId
+
+`members.createByCustomerExternalId`
+
+Create a new member for a customer identified by its external ID. Body: email (required), name, role. Scope: members:write. The member gets access to the customer's benefits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.members.createByCustomerExternalId({ external_id: 'usr_8f14e45f', email: 'dana.reyes@lumenlabs.dev' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | The customer external ID. |
+| `email` | `string` | Yes | The email address of the member. |
+| `name` | `string \| null` | No | The name of the member. |
+| `role` | `member \| billing_manager` | No | The role of the member within the customer. To assign or transfer ownership, use the member update endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the member. |
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `customer_id` | `string \| null` | No | The ID of the customer this member belongs to. |
+| `email` | `string \| null` | No | The email address of the member. |
+| `name` | `string \| null \| null` | No | The name of the member. |
+| `external_id` | `string \| null \| null` | No | The ID of the member in your system. This must be unique within the customer. |
+| `role` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`members.delete`
+
+Delete a member of a customer. Scope: members:write. The member loses access to the customer's benefits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.members.delete({ id: '992fae2a-2a17-4b7a-8d9e-e287cf90131b', member_id: '2f7c9a1e-6b4d-4e8f-a3c5-1d9b7e5f3a88' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The customer ID. |
+| `member_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Polar accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteByExternalId
+
+`members.deleteByExternalId`
+
+Delete a member by external ID for a customer identified by its external ID. Scope: members:write. The member loses access to the customer's benefits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.members.deleteByExternalId({ external_id: 'usr_8f14e45f', member_external_id: 'mem_2c9e71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | The customer external ID. |
+| `member_external_id` | `string` | Yes | The member external ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Polar accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`members.get`
+
+Get a member of a customer by its ID. Returns id, created_at, modified_at, customer_id, email, name, external_id, role. Scope: members:read or members:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.members.get({ id: '992fae2a-2a17-4b7a-8d9e-e287cf90131b', member_id: '2f7c9a1e-6b4d-4e8f-a3c5-1d9b7e5f3a88' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The customer ID. |
+| `member_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the member. |
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `customer_id` | `string \| null` | No | The ID of the customer this member belongs to. |
+| `email` | `string \| null` | No | The email address of the member. |
+| `name` | `string \| null \| null` | No | The name of the member. |
+| `external_id` | `string \| null \| null` | No | The ID of the member in your system. This must be unique within the customer. |
+| `role` | `string \| null` | No | — |
+
+
+
+---
+
+## getByExternalId
+
+`members.getByExternalId`
+
+Get a member by external ID for a customer identified by its external ID. Returns id, created_at, modified_at, customer_id, email, name, external_id, role. Scope: members:read or members:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.members.getByExternalId({ external_id: 'usr_8f14e45f', member_external_id: 'mem_2c9e71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | The customer external ID. |
+| `member_external_id` | `string` | Yes | The member external ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the member. |
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `customer_id` | `string \| null` | No | The ID of the customer this member belongs to. |
+| `email` | `string \| null` | No | The email address of the member. |
+| `name` | `string \| null \| null` | No | The name of the member. |
+| `external_id` | `string \| null \| null` | No | The ID of the member in your system. This must be unique within the customer. |
+| `role` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`members.list`
+
+List the members of a customer. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: role. sorting orders the results (a field name, - in front for descending). Scope: members:read or members:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.members.list({ id: '992fae2a-2a17-4b7a-8d9e-e287cf90131b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The customer ID. |
+| `role` | `owner \| billing_manager \| member \| null` | No | Filter by member role. |
+| `page` | `number` | No | Page number, defaults to 1. |
+| `limit` | `number` | No | Size of a page, defaults to 10. Maximum is 100. |
+| `sorting` | `(created_at \| -created_at)[] \| null` | No | Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  customer_id?: string | null,
+  email?: string | null,
+  name?: string | null | null,
+  external_id?: string | null | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | null,
+  max_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByCustomerExternalId
+
+`members.listByCustomerExternalId`
+
+List the members of a customer identified by its external ID. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: role. sorting orders the results (a field name, - in front for descending). Scope: members:read or members:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.members.listByCustomerExternalId({ external_id: 'usr_8f14e45f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | The customer external ID. |
+| `role` | `owner \| billing_manager \| member \| null` | No | Filter by member role. |
+| `page` | `number` | No | Page number, defaults to 1. |
+| `limit` | `number` | No | Size of a page, defaults to 10. Maximum is 100. |
+| `sorting` | `(created_at \| -created_at)[] \| null` | No | Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  customer_id?: string | null,
+  email?: string | null,
+  name?: string | null | null,
+  external_id?: string | null | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | null,
+  max_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`members.update`
+
+Update a member of a customer. Only name, email and role can be updated. Body: name, email, role. Scope: members:write. Changes the member's email or role (owner, billing_manager, member), and so what they can do.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.members.update({ id: '992fae2a-2a17-4b7a-8d9e-e287cf90131b', member_id: '2f7c9a1e-6b4d-4e8f-a3c5-1d9b7e5f3a88' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The customer ID. |
+| `member_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | The name of the member. |
+| `email` | `string \| null` | No | — |
+| `role` | `owner \| billing_manager \| member \| null` | No | The role of the member within the customer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the member. |
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `customer_id` | `string \| null` | No | The ID of the customer this member belongs to. |
+| `email` | `string \| null` | No | The email address of the member. |
+| `name` | `string \| null \| null` | No | The name of the member. |
+| `external_id` | `string \| null \| null` | No | The ID of the member in your system. This must be unique within the customer. |
+| `role` | `string \| null` | No | — |
+
+
+
+---
+
+## updateByExternalId
+
+`members.updateByExternalId`
+
+Update a member by external ID for a customer identified by its external ID. Body: name, email, role. Scope: members:write. Changes the member's email or role (owner, billing_manager, member), and so what they can do.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.members.updateByExternalId({ external_id: 'usr_8f14e45f', member_external_id: 'mem_2c9e71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | The customer external ID. |
+| `member_external_id` | `string` | Yes | The member external ID. |
+| `name` | `string \| null` | No | The name of the member. |
+| `email` | `string \| null` | No | — |
+| `role` | `owner \| billing_manager \| member \| null` | No | The role of the member within the customer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the member. |
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `customer_id` | `string \| null` | No | The ID of the customer this member belongs to. |
+| `email` | `string \| null` | No | The email address of the member. |
+| `name` | `string \| null \| null` | No | The name of the member. |
+| `external_id` | `string \| null \| null` | No | The ID of the member in your system. This must be unique within the customer. |
+| `role` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,1365 @@
+---
+title: "Polar API: Customers"
+sidebarTitle: "Customers"
+description: "Polar API reference for Customers: 12 `polar.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Polar API reference](/plugins/polar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customers.create`
+
+Create a customer. Set `external_id` to the customer's ID in your system to look it up by that ID. Body: metadata, external_id, name, billing_address, tax_id, locale, organization_id, owner, type, email. Scope: customers:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.polar.api.customers.create({
+	email: 'dana.reyes@lumenlabs.dev',
+	name: 'Dana Reyes',
+	external_id: 'usr_8f14e45f',
+	billing_address: {
+		country: 'US',
+		line1: '500 Howard St',
+		city: 'San Francisco',
+		state: 'US-CA',
+		postal_code: '94105',
+	},
+	metadata: { plan_source: 'signup-form' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, string \| number \| number \| boolean>` | No | Key-value object allowing you to store additional information. The key must be a string with a maximum length of **40 characters**. The value must be either: * A string with a maximum length of **500 characters** * An integer * A floating-point number * A boolean You can store up to **50 key-value pairs**. |
+| `external_id` | `string \| null` | No | The ID of the customer in your system. This must be unique within the organization. Once set, it can't be updated. |
+| `name` | `string \| null` | No | The name of the customer. |
+| `billing_address` | `object \| null` | No | — |
+| `tax_id` | `string \| null` | No | — |
+| `locale` | `string \| null` | No | Locale of the customer, given as an IETF BCP 47 language tag, e.g. `en`, `en-US` or `en-GB-oxendict`. If `null` or unsupported, the locale will default to `en`. |
+| `organization_id` | `string \| null` | No | The ID of the organization owning the customer. **Required unless you use an organization token.** |
+| `owner` | `object \| null` | No | Optional owner member to create with the customer. If not provided, an owner member will be automatically created using the customer's email and name. |
+| `type` | `individual \| team` | No | — |
+| `email` | `string \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billing_address full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  postal_code?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country: AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  email: string,
+  name?: string | null,
+  external_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  external_id?: string | null | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  type?: string | null,
+  name?: string | null | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  tax_id?: any[] | null | null,
+  locale?: string | null | null,
+  organization_id?: string | null,
+  default_payment_method_id?: string | null | null,
+  deleted_at?: string | null | null,
+  first_user_event_at?: string | null | null,
+  avatar_url?: string | null | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  external_id?: string | null | null,
+  email?: string | null | null,
+  email_verified?: boolean | null,
+  type?: string | null,
+  name?: string | null | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  tax_id?: any[] | null | null,
+  locale?: string | null | null,
+  organization_id?: string | null,
+  default_payment_method_id?: string | null | null,
+  deleted_at?: string | null | null,
+  first_user_event_at?: string | null | null,
+  avatar_url?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`customers.delete`
+
+Delete a customer. This action cannot be undone and will immediately: ; Cancel any active subscriptions for the customer ; Revoke all their benefits ; Clear any `external_id` Use it only in the context of deleting a user within your own service. Otherwise, use more granular API endpoints to cancel a specific subscription or revoke certain benefits. Note: The customers information will nonetheless be retained for historic orders and subscriptions. Set `anonymize=true` to also anonymize PII for GDPR compliance. Query: anonymize. Scope: customers:write. Cancels the customer's active subscriptions at once, revokes all their benefits and clears external_id; it cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.polar.api.customers.delete({ id: '992fae2a-2a17-4b7a-8d9e-e287cf90131b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The customer ID. |
+| `anonymize` | `boolean` | No | If true, also anonymize the customer's personal data for GDPR compliance. This replaces email with a hashed version, hashes name and billing name (name preserved for businesses with tax_id), clears billing address, and removes OAuth account data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Polar accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteByExternalId
+
+`customers.deleteByExternalId`
+
+Delete a customer by external ID. Immediately cancels any active subscriptions and revokes any active benefits. Set `anonymize=true` to also anonymize PII for GDPR compliance. Query: anonymize. Scope: customers:write. Cancels the customer's active subscriptions at once and revokes all their benefits; anonymize=true also erases their personal data. It cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.polar.api.customers.deleteByExternalId({ external_id: 'usr_8f14e45f', anonymize: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | The customer external ID. |
+| `anonymize` | `boolean` | No | If true, also anonymize the customer's personal data for GDPR compliance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Polar accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customers.get`
+
+Get a customer by ID. Returns id, created_at, modified_at, metadata, external_id, email, email_verified, type, name, billing_name, billing_address, tax_id…. Scope: customers:read or customers:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.customers.get({ id: '992fae2a-2a17-4b7a-8d9e-e287cf90131b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The customer ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  external_id?: string | null | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  type?: string | null,
+  name?: string | null | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  tax_id?: any[] | null | null,
+  locale?: string | null | null,
+  organization_id?: string | null,
+  default_payment_method_id?: string | null | null,
+  deleted_at?: string | null | null,
+  first_user_event_at?: string | null | null,
+  avatar_url?: string | null | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  external_id?: string | null | null,
+  email?: string | null | null,
+  email_verified?: boolean | null,
+  type?: string | null,
+  name?: string | null | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  tax_id?: any[] | null | null,
+  locale?: string | null | null,
+  organization_id?: string | null,
+  default_payment_method_id?: string | null | null,
+  deleted_at?: string | null | null,
+  first_user_event_at?: string | null | null,
+  avatar_url?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByExternalId
+
+`customers.getByExternalId`
+
+Get a customer by external ID. Returns id, created_at, modified_at, metadata, external_id, email, email_verified, type, name, billing_name, billing_address, tax_id…. Scope: customers:read or customers:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.customers.getByExternalId({ external_id: 'usr_8f14e45f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | The customer external ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  external_id?: string | null | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  type?: string | null,
+  name?: string | null | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  tax_id?: any[] | null | null,
+  locale?: string | null | null,
+  organization_id?: string | null,
+  default_payment_method_id?: string | null | null,
+  deleted_at?: string | null | null,
+  first_user_event_at?: string | null | null,
+  avatar_url?: string | null | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  external_id?: string | null | null,
+  email?: string | null | null,
+  email_verified?: boolean | null,
+  type?: string | null,
+  name?: string | null | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  tax_id?: any[] | null | null,
+  locale?: string | null | null,
+  organization_id?: string | null,
+  default_payment_method_id?: string | null | null,
+  deleted_at?: string | null | null,
+  first_user_event_at?: string | null | null,
+  avatar_url?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getState
+
+`customers.getState`
+
+Returns a customer's state: the customer with their active subscriptions, granted benefits and active meters in one object. The call to use when deciding what a customer has access to. Returns id, created_at, modified_at, metadata, external_id, email, email_verified, type, name, billing_name, billing_address, tax_id…. Scope: customers:read or customers:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.customers.getState({ id: '992fae2a-2a17-4b7a-8d9e-e287cf90131b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The customer ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  external_id?: string | null | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  type?: string | null,
+  name?: string | null | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  tax_id?: any[] | null | null,
+  locale?: string | null | null,
+  organization_id?: string | null,
+  default_payment_method_id?: string | null | null,
+  deleted_at?: string | null | null,
+  first_user_event_at?: string | null | null,
+  avatar_url?: string | null | null,
+  active_subscriptions?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    custom_field_data?: Record<string, string | number | boolean | string | null> | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    status?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    recurring_interval?: string | null,
+    current_period_start?: string | null,
+    current_period_end?: string | null,
+    trial_start?: string | null | null,
+    trial_end?: string | null | null,
+    cancel_at_period_end?: boolean | null,
+    canceled_at?: string | null | null,
+    started_at?: string | null | null,
+    ends_at?: string | null | null,
+    product_id?: string | null,
+    discount_id?: string | null | null,
+    seats?: number | null | null,
+    units?: number | null | null,
+    meters?: {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      consumed_units?: number | null,
+      credited_units?: number | null,
+      amount?: number | null,
+      meter_id?: string | null
+    }[] | null
+  }[] | null,
+  granted_benefits?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    granted_at?: string | null,
+    benefit_id?: string | null,
+    benefit_type?: string | null,
+    benefit_metadata?: Record<string, string | number | number | boolean> | null,
+    properties?: {
+      account_id?: string | null | null,
+      guild_id?: string | null,
+      role_id?: string | null,
+      granted_account_id?: string | null
+    } | {
+      account_id?: string | null | null,
+      repository_owner?: string | null,
+      repository_name?: string | null,
+      permission?: string | null,
+      granted_account_id?: string | null
+    } | {
+      files?: string[] | null
+    } | {
+      user_provided_key?: string | null,
+      license_key_id?: string | null,
+      display_key?: string | null
+    } | {
+    } | {
+    } | {
+      invited_email?: string | null,
+      channel_id?: string | null,
+      channel_name?: string | null,
+      invite_id?: string | null,
+      connected_team_id?: string | null
+    } | null
+  }[] | null,
+  active_meters?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    meter_id?: string | null,
+    consumed_units?: number | null,
+    credited_units?: number | null,
+    balance?: number | null
+  }[] | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  external_id?: string | null | null,
+  email?: string | null | null,
+  email_verified?: boolean | null,
+  type?: string | null,
+  name?: string | null | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  tax_id?: any[] | null | null,
+  locale?: string | null | null,
+  organization_id?: string | null,
+  default_payment_method_id?: string | null | null,
+  deleted_at?: string | null | null,
+  first_user_event_at?: string | null | null,
+  avatar_url?: string | null | null,
+  active_subscriptions?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    custom_field_data?: Record<string, string | number | boolean | string | null> | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    status?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    recurring_interval?: string | null,
+    current_period_start?: string | null,
+    current_period_end?: string | null,
+    trial_start?: string | null | null,
+    trial_end?: string | null | null,
+    cancel_at_period_end?: boolean | null,
+    canceled_at?: string | null | null,
+    started_at?: string | null | null,
+    ends_at?: string | null | null,
+    product_id?: string | null,
+    discount_id?: string | null | null,
+    seats?: number | null | null,
+    units?: number | null | null,
+    meters?: {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      consumed_units?: number | null,
+      credited_units?: number | null,
+      amount?: number | null,
+      meter_id?: string | null
+    }[] | null
+  }[] | null,
+  granted_benefits?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    granted_at?: string | null,
+    benefit_id?: string | null,
+    benefit_type?: string | null,
+    benefit_metadata?: Record<string, string | number | number | boolean> | null,
+    properties?: {
+      account_id?: string | null | null,
+      guild_id?: string | null,
+      role_id?: string | null,
+      granted_account_id?: string | null
+    } | {
+      account_id?: string | null | null,
+      repository_owner?: string | null,
+      repository_name?: string | null,
+      permission?: string | null,
+      granted_account_id?: string | null
+    } | {
+      files?: string[] | null
+    } | {
+      user_provided_key?: string | null,
+      license_key_id?: string | null,
+      display_key?: string | null
+    } | {
+    } | {
+    } | {
+      invited_email?: string | null,
+      channel_id?: string | null,
+      channel_name?: string | null,
+      invite_id?: string | null,
+      connected_team_id?: string | null
+    } | null
+  }[] | null,
+  active_meters?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    meter_id?: string | null,
+    consumed_units?: number | null,
+    credited_units?: number | null,
+    balance?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStateByExternalId
+
+`customers.getStateByExternalId`
+
+Returns the state of the customer with this external_id: the customer with their active subscriptions, granted benefits and active meters in one object. Returns id, created_at, modified_at, metadata, external_id, email, email_verified, type, name, billing_name, billing_address, tax_id…. Scope: customers:read or customers:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.customers.getStateByExternalId({ external_id: 'usr_8f14e45f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | The customer external ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  external_id?: string | null | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  type?: string | null,
+  name?: string | null | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  tax_id?: any[] | null | null,
+  locale?: string | null | null,
+  organization_id?: string | null,
+  default_payment_method_id?: string | null | null,
+  deleted_at?: string | null | null,
+  first_user_event_at?: string | null | null,
+  avatar_url?: string | null | null,
+  active_subscriptions?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    custom_field_data?: Record<string, string | number | boolean | string | null> | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    status?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    recurring_interval?: string | null,
+    current_period_start?: string | null,
+    current_period_end?: string | null,
+    trial_start?: string | null | null,
+    trial_end?: string | null | null,
+    cancel_at_period_end?: boolean | null,
+    canceled_at?: string | null | null,
+    started_at?: string | null | null,
+    ends_at?: string | null | null,
+    product_id?: string | null,
+    discount_id?: string | null | null,
+    seats?: number | null | null,
+    units?: number | null | null,
+    meters?: {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      consumed_units?: number | null,
+      credited_units?: number | null,
+      amount?: number | null,
+      meter_id?: string | null
+    }[] | null
+  }[] | null,
+  granted_benefits?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    granted_at?: string | null,
+    benefit_id?: string | null,
+    benefit_type?: string | null,
+    benefit_metadata?: Record<string, string | number | number | boolean> | null,
+    properties?: {
+      account_id?: string | null | null,
+      guild_id?: string | null,
+      role_id?: string | null,
+      granted_account_id?: string | null
+    } | {
+      account_id?: string | null | null,
+      repository_owner?: string | null,
+      repository_name?: string | null,
+      permission?: string | null,
+      granted_account_id?: string | null
+    } | {
+      files?: string[] | null
+    } | {
+      user_provided_key?: string | null,
+      license_key_id?: string | null,
+      display_key?: string | null
+    } | {
+    } | {
+    } | {
+      invited_email?: string | null,
+      channel_id?: string | null,
+      channel_name?: string | null,
+      invite_id?: string | null,
+      connected_team_id?: string | null
+    } | null
+  }[] | null,
+  active_meters?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    meter_id?: string | null,
+    consumed_units?: number | null,
+    credited_units?: number | null,
+    balance?: number | null
+  }[] | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  external_id?: string | null | null,
+  email?: string | null | null,
+  email_verified?: boolean | null,
+  type?: string | null,
+  name?: string | null | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  tax_id?: any[] | null | null,
+  locale?: string | null | null,
+  organization_id?: string | null,
+  default_payment_method_id?: string | null | null,
+  deleted_at?: string | null | null,
+  first_user_event_at?: string | null | null,
+  avatar_url?: string | null | null,
+  active_subscriptions?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    custom_field_data?: Record<string, string | number | boolean | string | null> | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    status?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    recurring_interval?: string | null,
+    current_period_start?: string | null,
+    current_period_end?: string | null,
+    trial_start?: string | null | null,
+    trial_end?: string | null | null,
+    cancel_at_period_end?: boolean | null,
+    canceled_at?: string | null | null,
+    started_at?: string | null | null,
+    ends_at?: string | null | null,
+    product_id?: string | null,
+    discount_id?: string | null | null,
+    seats?: number | null | null,
+    units?: number | null | null,
+    meters?: {
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      id?: string | null,
+      consumed_units?: number | null,
+      credited_units?: number | null,
+      amount?: number | null,
+      meter_id?: string | null
+    }[] | null
+  }[] | null,
+  granted_benefits?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    granted_at?: string | null,
+    benefit_id?: string | null,
+    benefit_type?: string | null,
+    benefit_metadata?: Record<string, string | number | number | boolean> | null,
+    properties?: {
+      account_id?: string | null | null,
+      guild_id?: string | null,
+      role_id?: string | null,
+      granted_account_id?: string | null
+    } | {
+      account_id?: string | null | null,
+      repository_owner?: string | null,
+      repository_name?: string | null,
+      permission?: string | null,
+      granted_account_id?: string | null
+    } | {
+      files?: string[] | null
+    } | {
+      user_provided_key?: string | null,
+      license_key_id?: string | null,
+      display_key?: string | null
+    } | {
+    } | {
+    } | {
+      invited_email?: string | null,
+      channel_id?: string | null,
+      channel_name?: string | null,
+      invite_id?: string | null,
+      connected_team_id?: string | null
+    } | null
+  }[] | null,
+  active_meters?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    meter_id?: string | null,
+    consumed_units?: number | null,
+    credited_units?: number | null,
+    balance?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`customers.list`
+
+List customers. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id, email, active. query searches by text. metadata filters by metadata keys (metadata[key]=value). sorting orders the results (a field name, - in front for descending). Scope: customers:read or customers:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.customers.list({ email: 'dana.reyes@lumenlabs.dev', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| string[] \| null` | No | Filter by organization ID. |
+| `email` | `string \| null` | No | Filter by exact email. |
+| `query` | `string \| null` | No | Filter by name, email, or external ID. |
+| `active` | `boolean \| null` | No | Filter by active customers, i.e. customers with at least one trialing, active or past_due subscription. |
+| `page` | `number` | No | Page number, defaults to 1. |
+| `limit` | `number` | No | Size of a page, defaults to 10. Maximum is 100. |
+| `sorting` | `(created_at \| -created_at \| email \| -email \| name \| -name)[] \| null` | No | Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order. |
+| `metadata` | `Record<string, string \| number \| boolean \| string[] \| number[] \| boolean[]> \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    external_id?: string | null | null,
+    email?: string | null,
+    email_verified?: boolean | null,
+    type?: string | null,
+    name?: string | null | null,
+    billing_name?: string | null | null,
+    billing_address?: {
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null
+    } | null | null,
+    tax_id?: any[] | null | null,
+    locale?: string | null | null,
+    organization_id?: string | null,
+    default_payment_method_id?: string | null | null,
+    deleted_at?: string | null | null,
+    first_user_event_at?: string | null | null,
+    avatar_url?: string | null | null
+  } | {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    external_id?: string | null | null,
+    email?: string | null | null,
+    email_verified?: boolean | null,
+    type?: string | null,
+    name?: string | null | null,
+    billing_name?: string | null | null,
+    billing_address?: {
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null
+    } | null | null,
+    tax_id?: any[] | null | null,
+    locale?: string | null | null,
+    organization_id?: string | null,
+    default_payment_method_id?: string | null | null,
+    deleted_at?: string | null | null,
+    first_user_event_at?: string | null | null,
+    avatar_url?: string | null | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | null,
+  max_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPaymentMethods
+
+`customers.listPaymentMethods`
+
+Get saved payment methods of a customer. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Scope: customers:read or customers:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.customers.listPaymentMethods({ id: '992fae2a-2a17-4b7a-8d9e-e287cf90131b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The customer ID. |
+| `page` | `number` | No | Page number, defaults to 1. |
+| `limit` | `number` | No | Size of a page, defaults to 10. Maximum is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    processor?: string | null,
+    customer_id?: string | null,
+    type?: string | null,
+    method_metadata?: {
+      brand?: string | null,
+      last4?: string | null,
+      exp_month?: number | null,
+      exp_year?: number | null,
+      wallet?: string | null | null
+    } | null,
+    is_default?: boolean | null
+  } | {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    processor?: string | null,
+    customer_id?: string | null,
+    type?: string | null,
+    method_metadata?: {
+      brand?: string | null | null,
+      last4?: string | null | null
+    } | null,
+    is_default?: boolean | null
+  } | {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    processor?: string | null,
+    customer_id?: string | null,
+    type?: string | null,
+    is_default?: boolean | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | null,
+  max_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPaymentMethodsByExternalId
+
+`customers.listPaymentMethodsByExternalId`
+
+Get saved payment methods of a customer by external ID. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Scope: customers:read or customers:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.customers.listPaymentMethodsByExternalId({ external_id: 'usr_8f14e45f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | The customer external ID. |
+| `page` | `number` | No | Page number, defaults to 1. |
+| `limit` | `number` | No | Size of a page, defaults to 10. Maximum is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    processor?: string | null,
+    customer_id?: string | null,
+    type?: string | null,
+    method_metadata?: {
+      brand?: string | null,
+      last4?: string | null,
+      exp_month?: number | null,
+      exp_year?: number | null,
+      wallet?: string | null | null
+    } | null,
+    is_default?: boolean | null
+  } | {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    processor?: string | null,
+    customer_id?: string | null,
+    type?: string | null,
+    method_metadata?: {
+      brand?: string | null | null,
+      last4?: string | null | null
+    } | null,
+    is_default?: boolean | null
+  } | {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    processor?: string | null,
+    customer_id?: string | null,
+    type?: string | null,
+    is_default?: boolean | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | null,
+  max_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customers.update`
+
+Update a customer. Body: metadata, email, name, billing_address, tax_id, locale, external_id, type. Scope: customers:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.polar.api.customers.update({
+	id: '992fae2a-2a17-4b7a-8d9e-e287cf90131b',
+	name: 'Dana Reyes-Okafor',
+	metadata: { team: 'platform' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The customer ID. |
+| `metadata` | `Record<string, string \| number \| number \| boolean>` | No | Key-value object allowing you to store additional information. The key must be a string with a maximum length of **40 characters**. The value must be either: * A string with a maximum length of **500 characters** * An integer * A floating-point number * A boolean You can store up to **50 key-value pairs**. |
+| `email` | `string \| null` | No | The email address of the customer. This must be unique within the organization. |
+| `name` | `string \| null` | No | The name of the customer. |
+| `billing_address` | `object \| null` | No | — |
+| `tax_id` | `string \| null` | No | — |
+| `locale` | `string \| null` | No | Locale of the customer, given as an IETF BCP 47 language tag, e.g. `en`, `en-US` or `en-GB-oxendict`. If `null` or unsupported, the locale will default to `en`. |
+| `external_id` | `string \| null` | No | The ID of the customer in your system. This must be unique within the organization. Once set, it can't be updated. |
+| `type` | `individual \| team \| null` | No | The customer type. Can only be upgraded from 'individual' to 'team', never downgraded. |
+
+<AccordionGroup>
+<Accordion title="billing_address full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  postal_code?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country: AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  external_id?: string | null | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  type?: string | null,
+  name?: string | null | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  tax_id?: any[] | null | null,
+  locale?: string | null | null,
+  organization_id?: string | null,
+  default_payment_method_id?: string | null | null,
+  deleted_at?: string | null | null,
+  first_user_event_at?: string | null | null,
+  avatar_url?: string | null | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  external_id?: string | null | null,
+  email?: string | null | null,
+  email_verified?: boolean | null,
+  type?: string | null,
+  name?: string | null | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  tax_id?: any[] | null | null,
+  locale?: string | null | null,
+  organization_id?: string | null,
+  default_payment_method_id?: string | null | null,
+  deleted_at?: string | null | null,
+  first_user_event_at?: string | null | null,
+  avatar_url?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateByExternalId
+
+`customers.updateByExternalId`
+
+Update a customer by external ID. Body: metadata, email, name, billing_address, tax_id, locale. Scope: customers:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.polar.api.customers.updateByExternalId({ external_id: 'usr_8f14e45f', tax_id: 'DE123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | The customer external ID. |
+| `metadata` | `Record<string, string \| number \| number \| boolean>` | No | Key-value object allowing you to store additional information. The key must be a string with a maximum length of **40 characters**. The value must be either: * A string with a maximum length of **500 characters** * An integer * A floating-point number * A boolean You can store up to **50 key-value pairs**. |
+| `email` | `string \| null` | No | The email address of the customer. This must be unique within the organization. |
+| `name` | `string \| null` | No | The name of the customer. |
+| `billing_address` | `object \| null` | No | — |
+| `tax_id` | `string \| null` | No | — |
+| `locale` | `string \| null` | No | Locale of the customer, given as an IETF BCP 47 language tag, e.g. `en`, `en-US` or `en-GB-oxendict`. If `null` or unsupported, the locale will default to `en`. |
+
+<AccordionGroup>
+<Accordion title="billing_address full type">
+
+```text
+{
+  line1?: string | null,
+  line2?: string | null,
+  postal_code?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country: AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  external_id?: string | null | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  type?: string | null,
+  name?: string | null | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  tax_id?: any[] | null | null,
+  locale?: string | null | null,
+  organization_id?: string | null,
+  default_payment_method_id?: string | null | null,
+  deleted_at?: string | null | null,
+  first_user_event_at?: string | null | null,
+  avatar_url?: string | null | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  external_id?: string | null | null,
+  email?: string | null | null,
+  email_verified?: boolean | null,
+  type?: string | null,
+  name?: string | null | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  tax_id?: any[] | null | null,
+  locale?: string | null | null,
+  organization_id?: string | null,
+  default_payment_method_id?: string | null | null,
+  deleted_at?: string | null | null,
+  first_user_event_at?: string | null | null,
+  avatar_url?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

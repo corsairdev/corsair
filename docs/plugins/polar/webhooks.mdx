@@ -1,0 +1,119 @@
+---
+title: "Polar webhooks"
+sidebarTitle: "Webhooks"
+description: "Polar incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Polar plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/polar/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `benefit`
+  - [`created`](/plugins/polar/webhooks/benefit#created) (`benefit.created`)
+  - [`updated`](/plugins/polar/webhooks/benefit#updated) (`benefit.updated`)
+- `benefitGrant`
+  - [`created`](/plugins/polar/webhooks/benefit-grant#created) (`benefitGrant.created`)
+  - [`cycled`](/plugins/polar/webhooks/benefit-grant#cycled) (`benefitGrant.cycled`)
+  - [`revoked`](/plugins/polar/webhooks/benefit-grant#revoked) (`benefitGrant.revoked`)
+  - [`updated`](/plugins/polar/webhooks/benefit-grant#updated) (`benefitGrant.updated`)
+- `checkout`
+  - [`created`](/plugins/polar/webhooks/checkout#created) (`checkout.created`)
+  - [`expired`](/plugins/polar/webhooks/checkout#expired) (`checkout.expired`)
+  - [`updated`](/plugins/polar/webhooks/checkout#updated) (`checkout.updated`)
+- `customer`
+  - [`created`](/plugins/polar/webhooks/customer#created) (`customer.created`)
+  - [`deleted`](/plugins/polar/webhooks/customer#deleted) (`customer.deleted`)
+  - [`stateChanged`](/plugins/polar/webhooks/customer#state-changed) (`customer.stateChanged`)
+  - [`updated`](/plugins/polar/webhooks/customer#updated) (`customer.updated`)
+- `customerSeat`
+  - [`assigned`](/plugins/polar/webhooks/customer-seat#assigned) (`customerSeat.assigned`)
+  - [`claimed`](/plugins/polar/webhooks/customer-seat#claimed) (`customerSeat.claimed`)
+  - [`revoked`](/plugins/polar/webhooks/customer-seat#revoked) (`customerSeat.revoked`)
+- `discount`
+  - [`created`](/plugins/polar/webhooks/discount#created) (`discount.created`)
+  - [`deleted`](/plugins/polar/webhooks/discount#deleted) (`discount.deleted`)
+  - [`updated`](/plugins/polar/webhooks/discount#updated) (`discount.updated`)
+- `dispute`
+  - [`created`](/plugins/polar/webhooks/dispute#created) (`dispute.created`)
+  - [`updated`](/plugins/polar/webhooks/dispute#updated) (`dispute.updated`)
+- `member`
+  - [`created`](/plugins/polar/webhooks/member#created) (`member.created`)
+  - [`deleted`](/plugins/polar/webhooks/member#deleted) (`member.deleted`)
+  - [`updated`](/plugins/polar/webhooks/member#updated) (`member.updated`)
+- `order`
+  - [`created`](/plugins/polar/webhooks/order#created) (`order.created`)
+  - [`paid`](/plugins/polar/webhooks/order#paid) (`order.paid`)
+  - [`refunded`](/plugins/polar/webhooks/order#refunded) (`order.refunded`)
+  - [`updated`](/plugins/polar/webhooks/order#updated) (`order.updated`)
+- `organization`
+  - [`updated`](/plugins/polar/webhooks/organization#updated) (`organization.updated`)
+- `product`
+  - [`created`](/plugins/polar/webhooks/product#created) (`product.created`)
+  - [`updated`](/plugins/polar/webhooks/product#updated) (`product.updated`)
+- `refund`
+  - [`created`](/plugins/polar/webhooks/refund#created) (`refund.created`)
+  - [`updated`](/plugins/polar/webhooks/refund#updated) (`refund.updated`)
+- `subscription`
+  - [`active`](/plugins/polar/webhooks/subscription-part-1#active) (`subscription.active`)
+  - [`canceled`](/plugins/polar/webhooks/subscription-part-1#canceled) (`subscription.canceled`)
+  - [`created`](/plugins/polar/webhooks/subscription-part-1#created) (`subscription.created`)
+  - [`cycled`](/plugins/polar/webhooks/subscription-part-1#cycled) (`subscription.cycled`)
+  - [`migrated`](/plugins/polar/webhooks/subscription-part-1#migrated) (`subscription.migrated`)
+  - [`pastDue`](/plugins/polar/webhooks/subscription-part-1#past-due) (`subscription.pastDue`)
+  - [`paused`](/plugins/polar/webhooks/subscription-part-2#paused) (`subscription.paused`)
+  - [`resumed`](/plugins/polar/webhooks/subscription-part-2#resumed) (`subscription.resumed`)
+  - [`revoked`](/plugins/polar/webhooks/subscription-part-2#revoked) (`subscription.revoked`)
+  - [`uncanceled`](/plugins/polar/webhooks/subscription-part-2#uncanceled) (`subscription.uncanceled`)
+  - [`updated`](/plugins/polar/webhooks/subscription-part-2#updated) (`subscription.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Polar has 44 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Benefit | 2 | [Benefit](/plugins/polar/webhooks/benefit) |
+| Benefit Grant | 4 | [Benefit Grant](/plugins/polar/webhooks/benefit-grant) |
+| Checkout | 3 | [Checkout](/plugins/polar/webhooks/checkout) |
+| Customer | 4 | [Customer](/plugins/polar/webhooks/customer) |
+| Customer Seat | 3 | [Customer Seat](/plugins/polar/webhooks/customer-seat) |
+| Discount | 3 | [Discount](/plugins/polar/webhooks/discount) |
+| Dispute | 2 | [Dispute](/plugins/polar/webhooks/dispute) |
+| Member | 3 | [Member](/plugins/polar/webhooks/member) |
+| Order | 4 | [Order](/plugins/polar/webhooks/order) |
+| Organization | 1 | [Organization](/plugins/polar/webhooks/organization) |
+| Product | 2 | [Product](/plugins/polar/webhooks/product) |
+| Refund | 2 | [Refund](/plugins/polar/webhooks/refund) |
+| Subscription | 11 | [part 1](/plugins/polar/webhooks/subscription-part-1), [part 2](/plugins/polar/webhooks/subscription-part-2) |

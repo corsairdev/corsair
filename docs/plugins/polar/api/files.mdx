@@ -1,0 +1,494 @@
+---
+title: "Polar API: Files"
+sidebarTitle: "Files"
+description: "Polar API reference for Files: 5 `polar.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Polar API reference](/plugins/polar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## completeUpload
+
+`files.completeUpload`
+
+Completes a file upload once its parts are uploaded: send the parts' ETags and checksums from the upload. Body: path (required), parts (required). Scope: files:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.polar.api.files.completeUpload({
+	id: 'a4c1d9e7-3b2f-4e6a-8d5c-9f0e1b2c3d44',
+	path: 'downloadable/1dbfc517/lumen-cli-2.4.0.tar.gz',
+	parts: [{ number: 1, checksum_etag: '"9b2cf535f27731c974343645a3985328"', checksum_sha256_base64: null }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The file ID. |
+| `path` | `string` | Yes | — |
+| `parts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parts full type">
+
+```text
+{
+  number: number,
+  checksum_etag: string,
+  checksum_sha256_base64: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  name?: string | null,
+  path?: string | null,
+  mime_type?: string | null,
+  size?: number | null,
+  storage_version?: string | null | null,
+  checksum_etag?: string | null | null,
+  checksum_sha256_base64?: string | null | null,
+  checksum_sha256_hex?: string | null | null,
+  last_modified_at?: string | null | null,
+  version?: string | null | null,
+  service?: string | null,
+  is_uploaded?: boolean | null,
+  created_at?: string | null,
+  flagged_malicious_at?: string | null | null,
+  size_readable?: string | null
+} | {
+  id?: string | null,
+  organization_id?: string | null,
+  name?: string | null,
+  path?: string | null,
+  mime_type?: string | null,
+  size?: number | null,
+  storage_version?: string | null | null,
+  checksum_etag?: string | null | null,
+  checksum_sha256_base64?: string | null | null,
+  checksum_sha256_hex?: string | null | null,
+  last_modified_at?: string | null | null,
+  version?: string | null | null,
+  service?: string | null,
+  is_uploaded?: boolean | null,
+  created_at?: string | null,
+  size_readable?: string | null,
+  public_url?: string | null
+} | {
+  id?: string | null,
+  organization_id?: string | null,
+  name?: string | null,
+  path?: string | null,
+  mime_type?: string | null,
+  size?: number | null,
+  storage_version?: string | null | null,
+  checksum_etag?: string | null | null,
+  checksum_sha256_base64?: string | null | null,
+  checksum_sha256_hex?: string | null | null,
+  last_modified_at?: string | null | null,
+  version?: string | null | null,
+  service?: string | null,
+  is_uploaded?: boolean | null,
+  created_at?: string | null,
+  size_readable?: string | null,
+  public_url?: string | null
+} | {
+  id?: string | null,
+  organization_id?: string | null,
+  name?: string | null,
+  path?: string | null,
+  mime_type?: string | null,
+  size?: number | null,
+  storage_version?: string | null | null,
+  checksum_etag?: string | null | null,
+  checksum_sha256_base64?: string | null | null,
+  checksum_sha256_hex?: string | null | null,
+  last_modified_at?: string | null | null,
+  version?: string | null | null,
+  service?: string | null,
+  is_uploaded?: boolean | null,
+  created_at?: string | null,
+  size_readable?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`files.create`
+
+Starts a file upload (a downloadable, product media or organization avatar): the answer has the file id and presigned upload URLs for each part. Upload the parts, then call files.completeUpload. Body: organization_id, name (required), mime_type (required), size (required), checksum_sha256_base64, upload (required), service (required), version. Scope: files:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.polar.api.files.create({
+	name: 'lumen-cli-2.4.0.tar.gz',
+	mime_type: 'application/gzip',
+	size: 18342510,
+	service: 'downloadable',
+	upload: {
+		parts: [{ number: 1, chunk_start: 0, chunk_end: 18342510 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| null` | No | The organization ID. |
+| `name` | `string` | Yes | — |
+| `mime_type` | `string \| string \| string` | Yes | — |
+| `size` | `number \| number \| number \| number` | Yes | — |
+| `checksum_sha256_base64` | `string \| null` | No | — |
+| `upload` | `object` | Yes | — |
+| `service` | `downloadable \| product_media \| organization_avatar \| support_case_attachment` | Yes | — |
+| `version` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="upload full type">
+
+```text
+{
+  parts: {
+    number: number,
+    chunk_start: number,
+    chunk_end: number,
+    checksum_sha256_base64?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the object. |
+| `organization_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `mime_type` | `string \| null` | No | — |
+| `size` | `number \| null` | No | — |
+| `storage_version` | `string \| null \| null` | No | — |
+| `checksum_etag` | `string \| null \| null` | No | — |
+| `checksum_sha256_base64` | `string \| null \| null` | No | — |
+| `checksum_sha256_hex` | `string \| null \| null` | No | — |
+| `last_modified_at` | `string \| null \| null` | No | — |
+| `upload` | `object \| null` | No | — |
+| `version` | `string \| null \| null` | No | — |
+| `is_uploaded` | `boolean \| null` | No | — |
+| `service` | `string \| null` | No | — |
+| `size_readable` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="upload full type">
+
+```text
+{
+  id?: string | null,
+  path?: string | null,
+  parts?: {
+    number?: number | null,
+    chunk_start?: number | null,
+    chunk_end?: number | null,
+    checksum_sha256_base64?: string | null | null,
+    url?: string | null,
+    expires_at?: string | null,
+    headers?: Record<string, string> | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`files.delete`
+
+Delete a file. Scope: files:write. Removes the file from the downloadable benefits that use it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.files.delete({ id: '992fae2a-2a17-4b7a-8d9e-e287cf90131b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Polar accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`files.list`
+
+List files. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id, ids. Scope: files:read or files:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.files.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| string[] \| null` | No | Filter by organization ID. |
+| `ids` | `string \| string[] \| null` | No | Filter by file ID. |
+| `page` | `number` | No | Page number, defaults to 1. |
+| `limit` | `number` | No | Size of a page, defaults to 10. Maximum is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    organization_id?: string | null,
+    name?: string | null,
+    path?: string | null,
+    mime_type?: string | null,
+    size?: number | null,
+    storage_version?: string | null | null,
+    checksum_etag?: string | null | null,
+    checksum_sha256_base64?: string | null | null,
+    checksum_sha256_hex?: string | null | null,
+    last_modified_at?: string | null | null,
+    version?: string | null | null,
+    service?: string | null,
+    is_uploaded?: boolean | null,
+    created_at?: string | null,
+    flagged_malicious_at?: string | null | null,
+    size_readable?: string | null
+  } | {
+    id?: string | null,
+    organization_id?: string | null,
+    name?: string | null,
+    path?: string | null,
+    mime_type?: string | null,
+    size?: number | null,
+    storage_version?: string | null | null,
+    checksum_etag?: string | null | null,
+    checksum_sha256_base64?: string | null | null,
+    checksum_sha256_hex?: string | null | null,
+    last_modified_at?: string | null | null,
+    version?: string | null | null,
+    service?: string | null,
+    is_uploaded?: boolean | null,
+    created_at?: string | null,
+    size_readable?: string | null,
+    public_url?: string | null
+  } | {
+    id?: string | null,
+    organization_id?: string | null,
+    name?: string | null,
+    path?: string | null,
+    mime_type?: string | null,
+    size?: number | null,
+    storage_version?: string | null | null,
+    checksum_etag?: string | null | null,
+    checksum_sha256_base64?: string | null | null,
+    checksum_sha256_hex?: string | null | null,
+    last_modified_at?: string | null | null,
+    version?: string | null | null,
+    service?: string | null,
+    is_uploaded?: boolean | null,
+    created_at?: string | null,
+    size_readable?: string | null,
+    public_url?: string | null
+  } | {
+    id?: string | null,
+    organization_id?: string | null,
+    name?: string | null,
+    path?: string | null,
+    mime_type?: string | null,
+    size?: number | null,
+    storage_version?: string | null | null,
+    checksum_etag?: string | null | null,
+    checksum_sha256_base64?: string | null | null,
+    checksum_sha256_hex?: string | null | null,
+    last_modified_at?: string | null | null,
+    version?: string | null | null,
+    service?: string | null,
+    is_uploaded?: boolean | null,
+    created_at?: string | null,
+    size_readable?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | null,
+  max_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`files.update`
+
+Update a file. Body: name, version. Scope: files:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.polar.api.files.update({ id: '992fae2a-2a17-4b7a-8d9e-e287cf90131b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The file ID. |
+| `name` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  name?: string | null,
+  path?: string | null,
+  mime_type?: string | null,
+  size?: number | null,
+  storage_version?: string | null | null,
+  checksum_etag?: string | null | null,
+  checksum_sha256_base64?: string | null | null,
+  checksum_sha256_hex?: string | null | null,
+  last_modified_at?: string | null | null,
+  version?: string | null | null,
+  service?: string | null,
+  is_uploaded?: boolean | null,
+  created_at?: string | null,
+  flagged_malicious_at?: string | null | null,
+  size_readable?: string | null
+} | {
+  id?: string | null,
+  organization_id?: string | null,
+  name?: string | null,
+  path?: string | null,
+  mime_type?: string | null,
+  size?: number | null,
+  storage_version?: string | null | null,
+  checksum_etag?: string | null | null,
+  checksum_sha256_base64?: string | null | null,
+  checksum_sha256_hex?: string | null | null,
+  last_modified_at?: string | null | null,
+  version?: string | null | null,
+  service?: string | null,
+  is_uploaded?: boolean | null,
+  created_at?: string | null,
+  size_readable?: string | null,
+  public_url?: string | null
+} | {
+  id?: string | null,
+  organization_id?: string | null,
+  name?: string | null,
+  path?: string | null,
+  mime_type?: string | null,
+  size?: number | null,
+  storage_version?: string | null | null,
+  checksum_etag?: string | null | null,
+  checksum_sha256_base64?: string | null | null,
+  checksum_sha256_hex?: string | null | null,
+  last_modified_at?: string | null | null,
+  version?: string | null | null,
+  service?: string | null,
+  is_uploaded?: boolean | null,
+  created_at?: string | null,
+  size_readable?: string | null,
+  public_url?: string | null
+} | {
+  id?: string | null,
+  organization_id?: string | null,
+  name?: string | null,
+  path?: string | null,
+  mime_type?: string | null,
+  size?: number | null,
+  storage_version?: string | null | null,
+  checksum_etag?: string | null | null,
+  checksum_sha256_base64?: string | null | null,
+  checksum_sha256_hex?: string | null | null,
+  last_modified_at?: string | null | null,
+  version?: string | null | null,
+  service?: string | null,
+  is_uploaded?: boolean | null,
+  created_at?: string | null,
+  size_readable?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

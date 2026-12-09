@@ -1,0 +1,805 @@
+---
+title: "Polar API: Discounts"
+sidebarTitle: "Discounts"
+description: "Polar API reference for Discounts: 5 `polar.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Polar API reference](/plugins/polar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`discounts.create`
+
+Create a discount. Body: metadata, name (required), code, starts_at, ends_at, max_redemptions, max_redemptions_per_customer, products, organization_id, type, and more. Scope: discounts:write. The code takes money off orders for whoever uses it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.discounts.create({
+	name: 'Launch week 20% off',
+	code: 'LAUNCH20',
+	type: 'percentage',
+	basis_points: 2000,
+	duration: 'repeating',
+	duration_in_months: 3,
+	max_redemptions: 200,
+	products: ['d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, string \| number \| number \| boolean>` | No | Key-value object allowing you to store additional information. The key must be a string with a maximum length of **40 characters**. The value must be either: * A string with a maximum length of **500 characters** * An integer * A floating-point number * A boolean You can store up to **50 key-value pairs**. |
+| `name` | `string` | Yes | Name of the discount. Will be displayed to the customer when the discount is applied. |
+| `code` | `string \| null` | No | Code customers can use to apply the discount during checkout. Must be between 3 and 256 characters long and contain only alphanumeric characters.If not provided, the discount can only be applied via the API. |
+| `starts_at` | `string \| null` | No | Optional timestamp after which the discount is redeemable. |
+| `ends_at` | `string \| null` | No | Optional timestamp after which the discount is no longer redeemable. |
+| `max_redemptions` | `number \| null` | No | Optional maximum number of times the discount can be redeemed. |
+| `max_redemptions_per_customer` | `number \| null` | No | Optional maximum number of times the discount can be redeemed by a single customer. |
+| `products` | `string[] \| null` | No | List of product IDs the discount can be applied to. |
+| `organization_id` | `string \| null` | No | The ID of the organization owning the discount. **Required unless you use an organization token.** |
+| `type` | `fixed \| percentage` | No | — |
+| `duration` | `once \| forever \| repeating` | Yes | — |
+| `duration_in_months` | `number \| null` | No | Number of months the discount should be applied. Required when `duration` is `repeating`. Must be omitted otherwise. For this to work on yearly pricing, you should multiply this by 12. For example, to apply the discount for 2 years, set this to 24. |
+| `amounts` | `Record<string, number> \| null` | No | Map of currency to fixed amount to discount from the total. This allows specifying different discount amounts for different currencies. |
+| `amount` | `number \| null` | No | Fixed amount to discount from the invoice total. |
+| `currency` | `aed \| all \| amd \| aoa \| ars \| aud \| awg \| azn \| bam \| bbd \| bdt \| bif \| bmd \| bnd \| bob \| brl \| bsd \| bwp \| bzd \| cad \| cdf \| chf \| clp \| cny \| cop \| crc \| cve \| czk \| djf \| dkk \| dop \| dzd \| egp \| etb \| eur \| fjd \| fkp \| gbp \| gel \| gip \| gmd \| gnf \| gtq \| gyd \| hkd \| hnl \| htg \| huf \| idr \| ils \| inr \| isk \| jmd \| jpy \| kes \| kgs \| khr \| kmf \| krw \| kyd \| kzt \| lak \| lkr \| lrd \| lsl \| mad \| mdl \| mga \| mkd \| mnt \| mop \| mur \| mvr \| mwk \| mxn \| myr \| mzn \| nad \| ngn \| nio \| nok \| npr \| nzd \| pab \| pen \| pgk \| php \| pkr \| pln \| pyg \| qar \| ron \| rsd \| rwf \| sar \| sbd \| scr \| sek \| sgd \| shp \| sos \| srd \| szl \| thb \| tjs \| top \| try \| ttd \| twd \| tzs \| uah \| ugx \| usd \| uyu \| uzs \| vnd \| vuv \| wst \| xaf \| xcd \| xcg \| xof \| xpf \| yer \| zar \| zmw \| null` | No | — |
+| `basis_points` | `number` | No | Discount percentage in basis points. A basis point is 1/100th of a percent. For example, to create a 25.5% discount, set this to 2550. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  duration?: string | null,
+  type?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  amounts?: Record<string, number> | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  name?: string | null,
+  code?: string | null | null,
+  starts_at?: string | null | null,
+  ends_at?: string | null | null,
+  max_redemptions?: number | null | null,
+  max_redemptions_per_customer?: number | null | null,
+  redemptions_count?: number | null,
+  organization_id?: string | null,
+  products?: {
+    metadata?: Record<string, string | number | number | boolean> | null,
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    trial_interval?: string | null | null,
+    trial_interval_count?: number | null | null,
+    name?: string | null,
+    description?: string | null | null,
+    visibility?: string | null,
+    recurring_interval?: string | null | null,
+    recurring_interval_count?: number | null | null,
+    meter_interval?: string | null | null,
+    meter_interval_count?: number | null | null,
+    is_recurring?: boolean | null,
+    is_archived?: boolean | null,
+    organization_id?: string | null
+  }[] | null
+} | {
+  duration?: string | null,
+  duration_in_months?: number | null,
+  type?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  amounts?: Record<string, number> | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  name?: string | null,
+  code?: string | null | null,
+  starts_at?: string | null | null,
+  ends_at?: string | null | null,
+  max_redemptions?: number | null | null,
+  max_redemptions_per_customer?: number | null | null,
+  redemptions_count?: number | null,
+  organization_id?: string | null,
+  products?: {
+    metadata?: Record<string, string | number | number | boolean> | null,
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    trial_interval?: string | null | null,
+    trial_interval_count?: number | null | null,
+    name?: string | null,
+    description?: string | null | null,
+    visibility?: string | null,
+    recurring_interval?: string | null | null,
+    recurring_interval_count?: number | null | null,
+    meter_interval?: string | null | null,
+    meter_interval_count?: number | null | null,
+    is_recurring?: boolean | null,
+    is_archived?: boolean | null,
+    organization_id?: string | null
+  }[] | null
+} | {
+  duration?: string | null,
+  type?: string | null,
+  basis_points?: number | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  name?: string | null,
+  code?: string | null | null,
+  starts_at?: string | null | null,
+  ends_at?: string | null | null,
+  max_redemptions?: number | null | null,
+  max_redemptions_per_customer?: number | null | null,
+  redemptions_count?: number | null,
+  organization_id?: string | null,
+  products?: {
+    metadata?: Record<string, string | number | number | boolean> | null,
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    trial_interval?: string | null | null,
+    trial_interval_count?: number | null | null,
+    name?: string | null,
+    description?: string | null | null,
+    visibility?: string | null,
+    recurring_interval?: string | null | null,
+    recurring_interval_count?: number | null | null,
+    meter_interval?: string | null | null,
+    meter_interval_count?: number | null | null,
+    is_recurring?: boolean | null,
+    is_archived?: boolean | null,
+    organization_id?: string | null
+  }[] | null
+} | {
+  duration?: string | null,
+  duration_in_months?: number | null,
+  type?: string | null,
+  basis_points?: number | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  name?: string | null,
+  code?: string | null | null,
+  starts_at?: string | null | null,
+  ends_at?: string | null | null,
+  max_redemptions?: number | null | null,
+  max_redemptions_per_customer?: number | null | null,
+  redemptions_count?: number | null,
+  organization_id?: string | null,
+  products?: {
+    metadata?: Record<string, string | number | number | boolean> | null,
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    trial_interval?: string | null | null,
+    trial_interval_count?: number | null | null,
+    name?: string | null,
+    description?: string | null | null,
+    visibility?: string | null,
+    recurring_interval?: string | null | null,
+    recurring_interval_count?: number | null | null,
+    meter_interval?: string | null | null,
+    meter_interval_count?: number | null | null,
+    is_recurring?: boolean | null,
+    is_archived?: boolean | null,
+    organization_id?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`discounts.delete`
+
+Delete a discount. Scope: discounts:write. The code stops working on new checkouts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.discounts.delete({ id: '992fae2a-2a17-4b7a-8d9e-e287cf90131b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The discount ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Polar accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`discounts.get`
+
+Get a discount by ID. Returns duration, type, amount, currency, amounts, created_at, modified_at, id, metadata, name, code, starts_at…. Scope: discounts:read or discounts:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.discounts.get({ id: '992fae2a-2a17-4b7a-8d9e-e287cf90131b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The discount ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  duration?: string | null,
+  type?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  amounts?: Record<string, number> | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  name?: string | null,
+  code?: string | null | null,
+  starts_at?: string | null | null,
+  ends_at?: string | null | null,
+  max_redemptions?: number | null | null,
+  max_redemptions_per_customer?: number | null | null,
+  redemptions_count?: number | null,
+  organization_id?: string | null,
+  products?: {
+    metadata?: Record<string, string | number | number | boolean> | null,
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    trial_interval?: string | null | null,
+    trial_interval_count?: number | null | null,
+    name?: string | null,
+    description?: string | null | null,
+    visibility?: string | null,
+    recurring_interval?: string | null | null,
+    recurring_interval_count?: number | null | null,
+    meter_interval?: string | null | null,
+    meter_interval_count?: number | null | null,
+    is_recurring?: boolean | null,
+    is_archived?: boolean | null,
+    organization_id?: string | null
+  }[] | null
+} | {
+  duration?: string | null,
+  duration_in_months?: number | null,
+  type?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  amounts?: Record<string, number> | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  name?: string | null,
+  code?: string | null | null,
+  starts_at?: string | null | null,
+  ends_at?: string | null | null,
+  max_redemptions?: number | null | null,
+  max_redemptions_per_customer?: number | null | null,
+  redemptions_count?: number | null,
+  organization_id?: string | null,
+  products?: {
+    metadata?: Record<string, string | number | number | boolean> | null,
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    trial_interval?: string | null | null,
+    trial_interval_count?: number | null | null,
+    name?: string | null,
+    description?: string | null | null,
+    visibility?: string | null,
+    recurring_interval?: string | null | null,
+    recurring_interval_count?: number | null | null,
+    meter_interval?: string | null | null,
+    meter_interval_count?: number | null | null,
+    is_recurring?: boolean | null,
+    is_archived?: boolean | null,
+    organization_id?: string | null
+  }[] | null
+} | {
+  duration?: string | null,
+  type?: string | null,
+  basis_points?: number | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  name?: string | null,
+  code?: string | null | null,
+  starts_at?: string | null | null,
+  ends_at?: string | null | null,
+  max_redemptions?: number | null | null,
+  max_redemptions_per_customer?: number | null | null,
+  redemptions_count?: number | null,
+  organization_id?: string | null,
+  products?: {
+    metadata?: Record<string, string | number | number | boolean> | null,
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    trial_interval?: string | null | null,
+    trial_interval_count?: number | null | null,
+    name?: string | null,
+    description?: string | null | null,
+    visibility?: string | null,
+    recurring_interval?: string | null | null,
+    recurring_interval_count?: number | null | null,
+    meter_interval?: string | null | null,
+    meter_interval_count?: number | null | null,
+    is_recurring?: boolean | null,
+    is_archived?: boolean | null,
+    organization_id?: string | null
+  }[] | null
+} | {
+  duration?: string | null,
+  duration_in_months?: number | null,
+  type?: string | null,
+  basis_points?: number | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  name?: string | null,
+  code?: string | null | null,
+  starts_at?: string | null | null,
+  ends_at?: string | null | null,
+  max_redemptions?: number | null | null,
+  max_redemptions_per_customer?: number | null | null,
+  redemptions_count?: number | null,
+  organization_id?: string | null,
+  products?: {
+    metadata?: Record<string, string | number | number | boolean> | null,
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    trial_interval?: string | null | null,
+    trial_interval_count?: number | null | null,
+    name?: string | null,
+    description?: string | null | null,
+    visibility?: string | null,
+    recurring_interval?: string | null | null,
+    recurring_interval_count?: number | null | null,
+    meter_interval?: string | null | null,
+    meter_interval_count?: number | null | null,
+    is_recurring?: boolean | null,
+    is_archived?: boolean | null,
+    organization_id?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`discounts.list`
+
+List discounts. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id. query searches by text. sorting orders the results (a field name, - in front for descending). Scope: discounts:read or discounts:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.discounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| string[] \| null` | No | Filter by organization ID. |
+| `query` | `string \| null` | No | Filter by name. |
+| `page` | `number` | No | Page number, defaults to 1. |
+| `limit` | `number` | No | Size of a page, defaults to 10. Maximum is 100. |
+| `sorting` | `(created_at \| -created_at \| name \| -name \| code \| -code \| redemptions_count \| -redemptions_count \| ends_at \| -ends_at)[] \| null` | No | Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    duration?: string | null,
+    type?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    amounts?: Record<string, number> | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    name?: string | null,
+    code?: string | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    max_redemptions?: number | null | null,
+    max_redemptions_per_customer?: number | null | null,
+    redemptions_count?: number | null,
+    organization_id?: string | null,
+    products?: {
+      metadata?: Record<string, string | number | number | boolean> | null,
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      trial_interval?: string | null | null,
+      trial_interval_count?: number | null | null,
+      name?: string | null,
+      description?: string | null | null,
+      visibility?: string | null,
+      recurring_interval?: string | null | null,
+      recurring_interval_count?: number | null | null,
+      meter_interval?: string | null | null,
+      meter_interval_count?: number | null | null,
+      is_recurring?: boolean | null,
+      is_archived?: boolean | null,
+      organization_id?: string | null
+    }[] | null
+  } | {
+    duration?: string | null,
+    duration_in_months?: number | null,
+    type?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    amounts?: Record<string, number> | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    name?: string | null,
+    code?: string | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    max_redemptions?: number | null | null,
+    max_redemptions_per_customer?: number | null | null,
+    redemptions_count?: number | null,
+    organization_id?: string | null,
+    products?: {
+      metadata?: Record<string, string | number | number | boolean> | null,
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      trial_interval?: string | null | null,
+      trial_interval_count?: number | null | null,
+      name?: string | null,
+      description?: string | null | null,
+      visibility?: string | null,
+      recurring_interval?: string | null | null,
+      recurring_interval_count?: number | null | null,
+      meter_interval?: string | null | null,
+      meter_interval_count?: number | null | null,
+      is_recurring?: boolean | null,
+      is_archived?: boolean | null,
+      organization_id?: string | null
+    }[] | null
+  } | {
+    duration?: string | null,
+    type?: string | null,
+    basis_points?: number | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    name?: string | null,
+    code?: string | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    max_redemptions?: number | null | null,
+    max_redemptions_per_customer?: number | null | null,
+    redemptions_count?: number | null,
+    organization_id?: string | null,
+    products?: {
+      metadata?: Record<string, string | number | number | boolean> | null,
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      trial_interval?: string | null | null,
+      trial_interval_count?: number | null | null,
+      name?: string | null,
+      description?: string | null | null,
+      visibility?: string | null,
+      recurring_interval?: string | null | null,
+      recurring_interval_count?: number | null | null,
+      meter_interval?: string | null | null,
+      meter_interval_count?: number | null | null,
+      is_recurring?: boolean | null,
+      is_archived?: boolean | null,
+      organization_id?: string | null
+    }[] | null
+  } | {
+    duration?: string | null,
+    duration_in_months?: number | null,
+    type?: string | null,
+    basis_points?: number | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    name?: string | null,
+    code?: string | null | null,
+    starts_at?: string | null | null,
+    ends_at?: string | null | null,
+    max_redemptions?: number | null | null,
+    max_redemptions_per_customer?: number | null | null,
+    redemptions_count?: number | null,
+    organization_id?: string | null,
+    products?: {
+      metadata?: Record<string, string | number | number | boolean> | null,
+      id?: string | null,
+      created_at?: string | null,
+      modified_at?: string | null | null,
+      trial_interval?: string | null | null,
+      trial_interval_count?: number | null | null,
+      name?: string | null,
+      description?: string | null | null,
+      visibility?: string | null,
+      recurring_interval?: string | null | null,
+      recurring_interval_count?: number | null | null,
+      meter_interval?: string | null | null,
+      meter_interval_count?: number | null | null,
+      is_recurring?: boolean | null,
+      is_archived?: boolean | null,
+      organization_id?: string | null
+    }[] | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | null,
+  max_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`discounts.update`
+
+Update a discount. Body: metadata, name, code, starts_at, ends_at, max_redemptions, max_redemptions_per_customer, duration, duration_in_months, type, and more. Scope: discounts:write. Changes the amount, code, products or redemption limits of a discount customers may be using.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.discounts.update({ id: 'c0a2f6c4-58b5-4e44-bb28-4ad93a0e4f51', max_redemptions: 300 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The discount ID. |
+| `metadata` | `Record<string, string \| number \| number \| boolean>` | No | Key-value object allowing you to store additional information. The key must be a string with a maximum length of **40 characters**. The value must be either: * A string with a maximum length of **500 characters** * An integer * A floating-point number * A boolean You can store up to **50 key-value pairs**. |
+| `name` | `string \| null` | No | Name of the discount. Will be displayed to the customer when the discount is applied. |
+| `code` | `string \| null` | No | Code customers can use to apply the discount during checkout. Must be between 3 and 256 characters long and contain only alphanumeric characters.If not provided, the discount can only be applied via the API. |
+| `starts_at` | `string \| null` | No | Optional timestamp after which the discount is redeemable. |
+| `ends_at` | `string \| null` | No | Optional timestamp after which the discount is no longer redeemable. |
+| `max_redemptions` | `number \| null` | No | Optional maximum number of times the discount can be redeemed. |
+| `max_redemptions_per_customer` | `number \| null` | No | Optional maximum number of times the discount can be redeemed by a single customer. |
+| `duration` | `once \| forever \| repeating \| null` | No | — |
+| `duration_in_months` | `number \| null` | No | Number of months the discount should be applied. For this to work on yearly pricing, you should multiply this by 12. For example, to apply the discount for 2 years, set this to 24. |
+| `type` | `fixed \| percentage \| null` | No | — |
+| `amounts` | `Record<string, number> \| null` | No | Map of currency to fixed amount to discount from the total. This allows specifying different discount amounts for different currencies. |
+| `basis_points` | `number \| null` | No | Discount percentage in basis points. A basis point is 1/100th of a percent. For example, to create a 25.5% discount, set this to 2550. |
+| `products` | `string[] \| null` | No | List of product IDs the discount can be applied to. |
+| `amount` | `number \| null` | No | Fixed amount to discount from the invoice total. |
+| `currency` | `aed \| all \| amd \| aoa \| ars \| aud \| awg \| azn \| bam \| bbd \| bdt \| bif \| bmd \| bnd \| bob \| brl \| bsd \| bwp \| bzd \| cad \| cdf \| chf \| clp \| cny \| cop \| crc \| cve \| czk \| djf \| dkk \| dop \| dzd \| egp \| etb \| eur \| fjd \| fkp \| gbp \| gel \| gip \| gmd \| gnf \| gtq \| gyd \| hkd \| hnl \| htg \| huf \| idr \| ils \| inr \| isk \| jmd \| jpy \| kes \| kgs \| khr \| kmf \| krw \| kyd \| kzt \| lak \| lkr \| lrd \| lsl \| mad \| mdl \| mga \| mkd \| mnt \| mop \| mur \| mvr \| mwk \| mxn \| myr \| mzn \| nad \| ngn \| nio \| nok \| npr \| nzd \| pab \| pen \| pgk \| php \| pkr \| pln \| pyg \| qar \| ron \| rsd \| rwf \| sar \| sbd \| scr \| sek \| sgd \| shp \| sos \| srd \| szl \| thb \| tjs \| top \| try \| ttd \| twd \| tzs \| uah \| ugx \| usd \| uyu \| uzs \| vnd \| vuv \| wst \| xaf \| xcd \| xcg \| xof \| xpf \| yer \| zar \| zmw \| null` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  duration?: string | null,
+  type?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  amounts?: Record<string, number> | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  name?: string | null,
+  code?: string | null | null,
+  starts_at?: string | null | null,
+  ends_at?: string | null | null,
+  max_redemptions?: number | null | null,
+  max_redemptions_per_customer?: number | null | null,
+  redemptions_count?: number | null,
+  organization_id?: string | null,
+  products?: {
+    metadata?: Record<string, string | number | number | boolean> | null,
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    trial_interval?: string | null | null,
+    trial_interval_count?: number | null | null,
+    name?: string | null,
+    description?: string | null | null,
+    visibility?: string | null,
+    recurring_interval?: string | null | null,
+    recurring_interval_count?: number | null | null,
+    meter_interval?: string | null | null,
+    meter_interval_count?: number | null | null,
+    is_recurring?: boolean | null,
+    is_archived?: boolean | null,
+    organization_id?: string | null
+  }[] | null
+} | {
+  duration?: string | null,
+  duration_in_months?: number | null,
+  type?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  amounts?: Record<string, number> | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  name?: string | null,
+  code?: string | null | null,
+  starts_at?: string | null | null,
+  ends_at?: string | null | null,
+  max_redemptions?: number | null | null,
+  max_redemptions_per_customer?: number | null | null,
+  redemptions_count?: number | null,
+  organization_id?: string | null,
+  products?: {
+    metadata?: Record<string, string | number | number | boolean> | null,
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    trial_interval?: string | null | null,
+    trial_interval_count?: number | null | null,
+    name?: string | null,
+    description?: string | null | null,
+    visibility?: string | null,
+    recurring_interval?: string | null | null,
+    recurring_interval_count?: number | null | null,
+    meter_interval?: string | null | null,
+    meter_interval_count?: number | null | null,
+    is_recurring?: boolean | null,
+    is_archived?: boolean | null,
+    organization_id?: string | null
+  }[] | null
+} | {
+  duration?: string | null,
+  type?: string | null,
+  basis_points?: number | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  name?: string | null,
+  code?: string | null | null,
+  starts_at?: string | null | null,
+  ends_at?: string | null | null,
+  max_redemptions?: number | null | null,
+  max_redemptions_per_customer?: number | null | null,
+  redemptions_count?: number | null,
+  organization_id?: string | null,
+  products?: {
+    metadata?: Record<string, string | number | number | boolean> | null,
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    trial_interval?: string | null | null,
+    trial_interval_count?: number | null | null,
+    name?: string | null,
+    description?: string | null | null,
+    visibility?: string | null,
+    recurring_interval?: string | null | null,
+    recurring_interval_count?: number | null | null,
+    meter_interval?: string | null | null,
+    meter_interval_count?: number | null | null,
+    is_recurring?: boolean | null,
+    is_archived?: boolean | null,
+    organization_id?: string | null
+  }[] | null
+} | {
+  duration?: string | null,
+  duration_in_months?: number | null,
+  type?: string | null,
+  basis_points?: number | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  name?: string | null,
+  code?: string | null | null,
+  starts_at?: string | null | null,
+  ends_at?: string | null | null,
+  max_redemptions?: number | null | null,
+  max_redemptions_per_customer?: number | null | null,
+  redemptions_count?: number | null,
+  organization_id?: string | null,
+  products?: {
+    metadata?: Record<string, string | number | number | boolean> | null,
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    trial_interval?: string | null | null,
+    trial_interval_count?: number | null | null,
+    name?: string | null,
+    description?: string | null | null,
+    visibility?: string | null,
+    recurring_interval?: string | null | null,
+    recurring_interval_count?: number | null | null,
+    meter_interval?: string | null | null,
+    meter_interval_count?: number | null | null,
+    is_recurring?: boolean | null,
+    is_archived?: boolean | null,
+    organization_id?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

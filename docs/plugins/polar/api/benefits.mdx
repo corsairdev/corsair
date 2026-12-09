@@ -1,0 +1,1284 @@
+---
+title: "Polar API: Benefits"
+sidebarTitle: "Benefits"
+description: "Polar API reference for Benefits: 7 `polar.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Polar API reference](/plugins/polar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`benefits.create`
+
+Create a benefit, for example license keys, file downloads or Discord access. Body: metadata, type (required), description (required), organization_id, visibility, properties (required). Scope: benefits:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.polar.api.benefits.create({
+	type: 'license_keys',
+	description: 'Lumen CLI Pro license',
+	properties: {
+		prefix: 'LUMEN',
+		activations: { limit: 3, enable_customer_admin: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, string \| number \| number \| boolean>` | No | Key-value object allowing you to store additional information. The key must be a string with a maximum length of **40 characters**. The value must be either: * A string with a maximum length of **500 characters** * An integer * A floating-point number * A boolean You can store up to **50 key-value pairs**. |
+| `type` | `custom \| discord \| github_repository \| downloadables \| license_keys \| meter_credit \| feature_flag \| slack_shared_channel` | Yes | — |
+| `description` | `string` | Yes | The description of the benefit. Will be displayed on products having this benefit. |
+| `organization_id` | `string \| null` | No | The ID of the organization owning the benefit. **Required unless you use an organization token.** |
+| `visibility` | `draft \| private \| public \| null` | No | The visibility of the benefit in the customer portal. |
+| `properties` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  note?: string | null | null
+} | {
+  guild_id: string,
+  role_id: string,
+  kick_member: boolean
+} | {
+  repository_owner: string,
+  repository_name: string,
+  permission: pull | triage | push | maintain | admin
+} | {
+  archived?: Record<string, boolean>,
+  files: string[]
+} | {
+  prefix?: string | null,
+  expires?: {
+    ttl: number,
+    timeframe: year | month | day
+  } | null,
+  activations?: {
+    limit: number,
+    enable_customer_admin: boolean
+  } | null,
+  limit_usage?: number | null
+} | {
+  units: number,
+  rollover: boolean,
+  meter_id: string
+} | {
+} | {
+  slack_integration_id: string,
+  channel_name_template: string,
+  private?: boolean,
+  welcome_message?: string | null,
+  archive_on_revoke?: boolean,
+  team_invitees?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+    note?: string | null | null | null
+  } | null,
+  visibility_configurable?: boolean | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+    guild_id?: string | null,
+    role_id?: string | null,
+    kick_member?: boolean | null
+  } | null,
+  visibility_configurable?: boolean | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+    repository_owner?: string | null,
+    repository_name?: string | null,
+    permission?: string | null
+  } | null,
+  visibility_configurable?: boolean | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+    archived?: Record<string, boolean> | null,
+    files?: string[] | null
+  } | null,
+  visibility_configurable?: boolean | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+    prefix?: string | null | null,
+    expires?: {
+      ttl?: number | null,
+      timeframe?: string | null
+    } | null | null,
+    activations?: {
+      limit?: number | null,
+      enable_customer_admin?: boolean | null
+    } | null | null,
+    limit_usage?: number | null | null
+  } | null,
+  visibility_configurable?: boolean | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+    units?: number | null,
+    rollover?: boolean | null,
+    meter_id?: string | null
+  } | null,
+  visibility_configurable?: boolean | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+  } | null,
+  visibility_configurable?: boolean | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+    slack_integration_id?: string | null,
+    channel_name_template?: string | null,
+    private?: boolean | null,
+    welcome_message?: string | null | null,
+    archive_on_revoke?: boolean | null,
+    team_invitees?: string[] | null
+  } | null,
+  visibility_configurable?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`benefits.delete`
+
+Delete a benefit. Every grants associated with the benefit will be revoked. Users will lose access to the benefit. Scope: benefits:write. Revokes every grant of the benefit: customers lose access.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.polar.api.benefits.delete({ id: '992fae2a-2a17-4b7a-8d9e-e287cf90131b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The benefit ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Polar accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`benefits.get`
+
+Get a benefit by ID. Returns id, created_at, modified_at, type, description, selectable, deletable, is_deleted, organization_id, metadata, visibility, properties…. Scope: benefits:read or benefits:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.benefits.get({ id: '992fae2a-2a17-4b7a-8d9e-e287cf90131b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The benefit ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+    note?: string | null | null | null
+  } | null,
+  visibility_configurable?: boolean | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+    guild_id?: string | null,
+    role_id?: string | null,
+    kick_member?: boolean | null
+  } | null,
+  visibility_configurable?: boolean | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+    repository_owner?: string | null,
+    repository_name?: string | null,
+    permission?: string | null
+  } | null,
+  visibility_configurable?: boolean | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+    archived?: Record<string, boolean> | null,
+    files?: string[] | null
+  } | null,
+  visibility_configurable?: boolean | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+    prefix?: string | null | null,
+    expires?: {
+      ttl?: number | null,
+      timeframe?: string | null
+    } | null | null,
+    activations?: {
+      limit?: number | null,
+      enable_customer_admin?: boolean | null
+    } | null | null,
+    limit_usage?: number | null | null
+  } | null,
+  visibility_configurable?: boolean | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+    units?: number | null,
+    rollover?: boolean | null,
+    meter_id?: string | null
+  } | null,
+  visibility_configurable?: boolean | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+  } | null,
+  visibility_configurable?: boolean | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+    slack_integration_id?: string | null,
+    channel_name_template?: string | null,
+    private?: boolean | null,
+    welcome_message?: string | null | null,
+    archive_on_revoke?: boolean | null,
+    team_invitees?: string[] | null
+  } | null,
+  visibility_configurable?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`benefits.list`
+
+List benefits. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: organization_id, type, id, exclude_id. query searches by text. metadata filters by metadata keys (metadata[key]=value). sorting orders the results (a field name, - in front for descending). Scope: benefits:read or benefits:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.benefits.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| string[] \| null` | No | Filter by organization ID. |
+| `type` | `custom \| discord \| github_repository \| downloadables \| license_keys \| meter_credit \| feature_flag \| slack_shared_channel \| (custom \| discord \| github_repository \| downloadables \| license_keys \| meter_credit \| feature_flag \| slack_shared_channel)[] \| null` | No | Filter by benefit type. |
+| `id` | `string \| string[] \| null` | No | Filter by benefit IDs. |
+| `exclude_id` | `string \| string[] \| null` | No | Exclude benefits with these IDs. |
+| `query` | `string \| null` | No | Filter by description. |
+| `page` | `number` | No | Page number, defaults to 1. |
+| `limit` | `number` | No | Size of a page, defaults to 10. Maximum is 100. |
+| `sorting` | `(created_at \| -created_at \| description \| -description \| type \| -type \| user_order \| -user_order)[] \| null` | No | Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order. |
+| `metadata` | `Record<string, string \| number \| boolean \| string[] \| number[] \| boolean[]> \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    type?: string | null,
+    description?: string | null,
+    selectable?: boolean | null,
+    deletable?: boolean | null,
+    is_deleted?: boolean | null,
+    organization_id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    visibility?: string | null,
+    properties?: {
+      note?: string | null | null | null
+    } | null,
+    visibility_configurable?: boolean | null
+  } | {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    type?: string | null,
+    description?: string | null,
+    selectable?: boolean | null,
+    deletable?: boolean | null,
+    is_deleted?: boolean | null,
+    organization_id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    visibility?: string | null,
+    properties?: {
+      guild_id?: string | null,
+      role_id?: string | null,
+      kick_member?: boolean | null
+    } | null,
+    visibility_configurable?: boolean | null
+  } | {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    type?: string | null,
+    description?: string | null,
+    selectable?: boolean | null,
+    deletable?: boolean | null,
+    is_deleted?: boolean | null,
+    organization_id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    visibility?: string | null,
+    properties?: {
+      repository_owner?: string | null,
+      repository_name?: string | null,
+      permission?: string | null
+    } | null,
+    visibility_configurable?: boolean | null
+  } | {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    type?: string | null,
+    description?: string | null,
+    selectable?: boolean | null,
+    deletable?: boolean | null,
+    is_deleted?: boolean | null,
+    organization_id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    visibility?: string | null,
+    properties?: {
+      archived?: Record<string, boolean> | null,
+      files?: string[] | null
+    } | null,
+    visibility_configurable?: boolean | null
+  } | {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    type?: string | null,
+    description?: string | null,
+    selectable?: boolean | null,
+    deletable?: boolean | null,
+    is_deleted?: boolean | null,
+    organization_id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    visibility?: string | null,
+    properties?: {
+      prefix?: string | null | null,
+      expires?: {
+        ttl?: number | null,
+        timeframe?: string | null
+      } | null | null,
+      activations?: {
+        limit?: number | null,
+        enable_customer_admin?: boolean | null
+      } | null | null,
+      limit_usage?: number | null | null
+    } | null,
+    visibility_configurable?: boolean | null
+  } | {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    type?: string | null,
+    description?: string | null,
+    selectable?: boolean | null,
+    deletable?: boolean | null,
+    is_deleted?: boolean | null,
+    organization_id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    visibility?: string | null,
+    properties?: {
+      units?: number | null,
+      rollover?: boolean | null,
+      meter_id?: string | null
+    } | null,
+    visibility_configurable?: boolean | null
+  } | {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    type?: string | null,
+    description?: string | null,
+    selectable?: boolean | null,
+    deletable?: boolean | null,
+    is_deleted?: boolean | null,
+    organization_id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    visibility?: string | null,
+    properties?: {
+    } | null,
+    visibility_configurable?: boolean | null
+  } | {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    type?: string | null,
+    description?: string | null,
+    selectable?: boolean | null,
+    deletable?: boolean | null,
+    is_deleted?: boolean | null,
+    organization_id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    visibility?: string | null,
+    properties?: {
+      slack_integration_id?: string | null,
+      channel_name_template?: string | null,
+      private?: boolean | null,
+      welcome_message?: string | null | null,
+      archive_on_revoke?: boolean | null,
+      team_invitees?: string[] | null
+    } | null,
+    visibility_configurable?: boolean | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | null,
+  max_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`benefits.listFiles`
+
+List the downloadable files for a benefit with their download statistics. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Scope: benefits:read or benefits:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.benefits.listFiles({ id: '992fae2a-2a17-4b7a-8d9e-e287cf90131b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The benefit ID. |
+| `page` | `number` | No | Page number, defaults to 1. |
+| `limit` | `number` | No | Size of a page, defaults to 10. Maximum is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  name?: string | null,
+  path?: string | null,
+  mime_type?: string | null,
+  size?: number | null,
+  storage_version?: string | null | null,
+  checksum_etag?: string | null | null,
+  checksum_sha256_base64?: string | null | null,
+  checksum_sha256_hex?: string | null | null,
+  last_modified_at?: string | null | null,
+  version?: string | null | null,
+  service?: string | null,
+  is_uploaded?: boolean | null,
+  created_at?: string | null,
+  flagged_malicious_at?: string | null | null,
+  downloaders?: number | null,
+  downloads?: number | null,
+  size_readable?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | null,
+  max_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGrants
+
+`benefits.listGrants`
+
+List the individual grants for a benefit. It's especially useful to check if a user has been granted a benefit. Pages with page (from 1) and limit (default 10, at most 100); the answer's pagination carries total_count and max_page. Filters: is_granted, customer_id, member_id. Scope: benefits:read or benefits:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.polar.api.benefits.listGrants({ id: '992fae2a-2a17-4b7a-8d9e-e287cf90131b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The benefit ID. |
+| `is_granted` | `boolean \| null` | No | Filter by granted status. If `true`, only granted benefits will be returned. If `false`, only revoked benefits will be returned. |
+| `customer_id` | `string \| string[] \| null` | No | Filter by customer. |
+| `member_id` | `string \| string[] \| null` | No | Filter by member. |
+| `page` | `number` | No | Page number, defaults to 1. |
+| `limit` | `number` | No | Size of a page, defaults to 10. Maximum is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  id?: string | null,
+  granted_at?: string | null | null,
+  is_granted?: boolean | null,
+  revoked_at?: string | null | null,
+  is_revoked?: boolean | null,
+  subscription_id?: string | null | null,
+  order_id?: string | null | null,
+  customer_id?: string | null,
+  member_id?: string | null | null,
+  benefit_id?: string | null,
+  error?: {
+    message?: string | null,
+    type?: string | null,
+    timestamp?: string | null
+  } | null | null,
+  customer?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    external_id?: string | null | null,
+    email?: string | null,
+    email_verified?: boolean | null,
+    type?: string | null,
+    name?: string | null | null,
+    billing_name?: string | null | null,
+    billing_address?: {
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null
+    } | null | null,
+    tax_id?: any[] | null | null,
+    locale?: string | null | null,
+    organization_id?: string | null,
+    default_payment_method_id?: string | null | null,
+    deleted_at?: string | null | null,
+    first_user_event_at?: string | null | null,
+    avatar_url?: string | null | null
+  } | {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    external_id?: string | null | null,
+    email?: string | null | null,
+    email_verified?: boolean | null,
+    type?: string | null,
+    name?: string | null | null,
+    billing_name?: string | null | null,
+    billing_address?: {
+      line1?: string | null | null,
+      line2?: string | null | null,
+      postal_code?: string | null | null,
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null
+    } | null | null,
+    tax_id?: any[] | null | null,
+    locale?: string | null | null,
+    organization_id?: string | null,
+    default_payment_method_id?: string | null | null,
+    deleted_at?: string | null | null,
+    first_user_event_at?: string | null | null,
+    avatar_url?: string | null | null
+  } | null,
+  member?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    customer_id?: string | null,
+    email?: string | null,
+    name?: string | null | null,
+    external_id?: string | null | null,
+    role?: string | null
+  } | null | null,
+  benefit?: {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    type?: string | null,
+    description?: string | null,
+    selectable?: boolean | null,
+    deletable?: boolean | null,
+    is_deleted?: boolean | null,
+    organization_id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    visibility?: string | null,
+    properties?: {
+      note?: string | null | null | null
+    } | null,
+    visibility_configurable?: boolean | null
+  } | {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    type?: string | null,
+    description?: string | null,
+    selectable?: boolean | null,
+    deletable?: boolean | null,
+    is_deleted?: boolean | null,
+    organization_id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    visibility?: string | null,
+    properties?: {
+      guild_id?: string | null,
+      role_id?: string | null,
+      kick_member?: boolean | null
+    } | null,
+    visibility_configurable?: boolean | null
+  } | {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    type?: string | null,
+    description?: string | null,
+    selectable?: boolean | null,
+    deletable?: boolean | null,
+    is_deleted?: boolean | null,
+    organization_id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    visibility?: string | null,
+    properties?: {
+      repository_owner?: string | null,
+      repository_name?: string | null,
+      permission?: string | null
+    } | null,
+    visibility_configurable?: boolean | null
+  } | {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    type?: string | null,
+    description?: string | null,
+    selectable?: boolean | null,
+    deletable?: boolean | null,
+    is_deleted?: boolean | null,
+    organization_id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    visibility?: string | null,
+    properties?: {
+      archived?: Record<string, boolean> | null,
+      files?: string[] | null
+    } | null,
+    visibility_configurable?: boolean | null
+  } | {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    type?: string | null,
+    description?: string | null,
+    selectable?: boolean | null,
+    deletable?: boolean | null,
+    is_deleted?: boolean | null,
+    organization_id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    visibility?: string | null,
+    properties?: {
+      prefix?: string | null | null,
+      expires?: {
+        ttl?: number | null,
+        timeframe?: string | null
+      } | null | null,
+      activations?: {
+        limit?: number | null,
+        enable_customer_admin?: boolean | null
+      } | null | null,
+      limit_usage?: number | null | null
+    } | null,
+    visibility_configurable?: boolean | null
+  } | {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    type?: string | null,
+    description?: string | null,
+    selectable?: boolean | null,
+    deletable?: boolean | null,
+    is_deleted?: boolean | null,
+    organization_id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    visibility?: string | null,
+    properties?: {
+      units?: number | null,
+      rollover?: boolean | null,
+      meter_id?: string | null
+    } | null,
+    visibility_configurable?: boolean | null
+  } | {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    type?: string | null,
+    description?: string | null,
+    selectable?: boolean | null,
+    deletable?: boolean | null,
+    is_deleted?: boolean | null,
+    organization_id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    visibility?: string | null,
+    properties?: {
+    } | null,
+    visibility_configurable?: boolean | null
+  } | {
+    id?: string | null,
+    created_at?: string | null,
+    modified_at?: string | null | null,
+    type?: string | null,
+    description?: string | null,
+    selectable?: boolean | null,
+    deletable?: boolean | null,
+    is_deleted?: boolean | null,
+    organization_id?: string | null,
+    metadata?: Record<string, string | number | number | boolean> | null,
+    visibility?: string | null,
+    properties?: {
+      slack_integration_id?: string | null,
+      channel_name_template?: string | null,
+      private?: boolean | null,
+      welcome_message?: string | null | null,
+      archive_on_revoke?: boolean | null,
+      team_invitees?: string[] | null
+    } | null,
+    visibility_configurable?: boolean | null
+  } | null,
+  properties?: {
+    account_id?: string | null | null,
+    guild_id?: string | null,
+    role_id?: string | null,
+    granted_account_id?: string | null
+  } | {
+    account_id?: string | null | null,
+    repository_owner?: string | null,
+    repository_name?: string | null,
+    permission?: string | null,
+    granted_account_id?: string | null
+  } | {
+    files?: string[] | null
+  } | {
+    user_provided_key?: string | null,
+    license_key_id?: string | null,
+    display_key?: string | null
+  } | {
+  } | {
+  } | {
+    invited_email?: string | null,
+    channel_id?: string | null,
+    channel_name?: string | null,
+    invite_id?: string | null,
+    connected_team_id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | null,
+  max_page?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`benefits.update`
+
+Update a benefit. Body: metadata, description, visibility, type (required), properties. Scope: benefits:write. Applies to every customer already granted the benefit (Discord role, GitHub repository access, files, license key settings).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.benefits.update({ id: '7b1f4f38-6a3c-4f0d-a5f6-3c2b2d8a9e10', type: 'license_keys', description: 'Lumen CLI Pro license (3 machines)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The benefit ID. |
+| `metadata` | `Record<string, string \| number \| number \| boolean>` | No | Key-value object allowing you to store additional information. The key must be a string with a maximum length of **40 characters**. The value must be either: * A string with a maximum length of **500 characters** * An integer * A floating-point number * A boolean You can store up to **50 key-value pairs**. |
+| `description` | `string \| null` | No | The description of the benefit. Will be displayed on products having this benefit. |
+| `visibility` | `draft \| private \| public \| null` | No | The visibility of the benefit in the customer portal. |
+| `type` | `custom \| discord \| github_repository \| downloadables \| license_keys \| meter_credit \| feature_flag \| slack_shared_channel` | Yes | — |
+| `properties` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  note: string | null | null
+} | {
+  guild_id: string,
+  role_id: string,
+  kick_member: boolean
+} | null | {
+  repository_owner: string,
+  repository_name: string,
+  permission: pull | triage | push | maintain | admin
+} | null | {
+  archived?: Record<string, boolean>,
+  files: string[]
+} | null | {
+  prefix?: string | null,
+  expires?: {
+    ttl: number,
+    timeframe: year | month | day
+  } | null,
+  activations?: {
+    limit: number,
+    enable_customer_admin: boolean
+  } | null,
+  limit_usage?: number | null
+} | null | {
+  units: number,
+  rollover: boolean,
+  meter_id: string
+} | null | {
+} | null | {
+  slack_integration_id: string,
+  channel_name_template: string,
+  private?: boolean,
+  welcome_message?: string | null,
+  archive_on_revoke?: boolean,
+  team_invitees?: string[]
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+    note?: string | null | null | null
+  } | null,
+  visibility_configurable?: boolean | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+    guild_id?: string | null,
+    role_id?: string | null,
+    kick_member?: boolean | null
+  } | null,
+  visibility_configurable?: boolean | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+    repository_owner?: string | null,
+    repository_name?: string | null,
+    permission?: string | null
+  } | null,
+  visibility_configurable?: boolean | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+    archived?: Record<string, boolean> | null,
+    files?: string[] | null
+  } | null,
+  visibility_configurable?: boolean | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+    prefix?: string | null | null,
+    expires?: {
+      ttl?: number | null,
+      timeframe?: string | null
+    } | null | null,
+    activations?: {
+      limit?: number | null,
+      enable_customer_admin?: boolean | null
+    } | null | null,
+    limit_usage?: number | null | null
+  } | null,
+  visibility_configurable?: boolean | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+    units?: number | null,
+    rollover?: boolean | null,
+    meter_id?: string | null
+  } | null,
+  visibility_configurable?: boolean | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+  } | null,
+  visibility_configurable?: boolean | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  type?: string | null,
+  description?: string | null,
+  selectable?: boolean | null,
+  deletable?: boolean | null,
+  is_deleted?: boolean | null,
+  organization_id?: string | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  visibility?: string | null,
+  properties?: {
+    slack_integration_id?: string | null,
+    channel_name_template?: string | null,
+    private?: boolean | null,
+    welcome_message?: string | null | null,
+    archive_on_revoke?: boolean | null,
+    team_invitees?: string[] | null
+  } | null,
+  visibility_configurable?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

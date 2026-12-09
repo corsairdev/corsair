@@ -1,0 +1,167 @@
+---
+title: "Polar plugin"
+sidebarTitle: "Overview"
+description: "Sell digital products and subscriptions with Polar: products, checkouts, customers, subscriptions, orders, refunds, benefits, license keys, usage meters and webhooks (121 operations)."
+---
+
+Use **Polar** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Polar authenticates with an **organization access token** (`polar_oat_…`, Settings &gt; Access Tokens in Polar, one organization, the scopes you pick) sent as a Bearer token, or with **OAuth 2.0** (`oauth_2`, your own Polar OAuth app; tokens act for the user who signs in, across the organizations they allow). Every call pins `Polar-Version: 2026-10`, the Current API version on 2026-12-09.
+
+Production is `api.polar.sh` and the sandbox is `sandbox-api.polar.sh`: each has its own accounts, organizations and tokens, and nothing in the sandbox moves money. Store `environment=sandbox` on a token account to send its calls to the sandbox; without a stored value the `environment` plugin option (`production` by default) applies. That option also picks the OAuth sign-in and token URLs (`polar.sh` or `sandbox.polar.sh`), so an OAuth app made in the sandbox needs `environment: 'sandbox'`.
+
+Lists take `page` (from 1) and `limit` (default 10, at most 100), and answer `{ items, pagination: { total_count, max_page } }`. Polar allows 500 requests a minute per organization in production (100 in the sandbox) and answers 429 with `Retry-After` above that.
+
+Refunds, finalizing an order (an off-session charge), accepting a dispute, revoking a subscription, changing prices or visibility, discounts, deleting customers or benefits, rotating license keys, assigning seats (it emails an invitation), ingesting usage events and creating customer sessions need approval. License key reads need approval too: the answers hold the keys. Checkout and checkout link answers leave out their client secret (the `url` stays: it is the page to send the customer), webhook endpoint answers leave out the signing secret (copy it from the dashboard, also after `webhookEndpoints.resetSecret`), and Slack shared-channel grants leave out their invite link; the event payloads `webhookDeliveries.list` returns are cleaned the same way.
+
+Left out: the Customer Portal API (`/v1/customer-portal/*`, 47 routes: they take a customer session token minted per customer), the OAuth 2.0 routes (`/v1/oauth2/*`, 9: the sign-in flow and client registration), the browser-side checkout routes keyed by a checkout's client secret (`/v1/checkouts/client/*`, 3) and the seat-claim routes for an invited member's browser (`/v1/customer-seats/claim*`, 2).
+
+Webhooks: Polar signs each delivery with Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature: v1,<base64 HMAC-SHA256>`). Store the endpoint's secret (`whsec_…`) as the tenant's `webhook_signature`; several secrets (one per endpoint, or the old and new one while rotating) can be stored separated by spaces or commas. Secrets created before 2026-09-08 use Polar's original key (the UTF-8 bytes of the whole `whsec_…` string) and newer ones the Standard Webhooks key: both are tried, as Polar's SDKs do. Most deliveries name the organization (`data.organization_id`; `data.customer.organization_id` for orders, subscriptions, disputes and benefit grants; `data.id` for `organization.updated`), so store each tenant's `organization_id`: core routes a delivery to the tenant with that organization. Member and customer seat events name none; with several tenants they need the tenant in the webhook URL (`?tenantId=`). Create the endpoint with API version `2026-10`, the version the payload schemas follow. This works with `processWebhook` (self-hosted); delivery through Hub needs Hub support.
+
+**What you get:**
+
+- 121 typed API operations
+- 44 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/polar better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/polar better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/polar better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/polar better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { polar } from '@corsair-dev/polar';
+
+export const corsair = createCorsair({
+	plugins: [
+		polar(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Polar API key before the first call: `pnpm corsair setup --plugin=polar --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+polar()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Polar OAuth app.
+
+```ts
+polar({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'polar',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Check what a customer has access to**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.polar.api.customers.getStateByExternalId({ external_id: 'usr_8f14e45f' });
+```
+
+
+**Create a checkout for a product**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.polar.api.checkouts.create({
+	products: ['d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23'],
+	customer_email: 'dana.reyes@lumenlabs.dev',
+	external_customer_id: 'usr_8f14e45f',
+	success_url: 'https://app.lumenlabs.dev/billing/success?checkout_id={CHECKOUT_ID}',
+});
+```
+
+
+See the full list on the [API](/plugins/polar/api) page.
+
+## Webhooks
+
+This plugin registers **44** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/polar/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/polar/api">
+    Every `polar.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/polar/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

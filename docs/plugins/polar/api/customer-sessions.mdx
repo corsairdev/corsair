@@ -1,0 +1,113 @@
+---
+title: "Polar API: Customer Sessions"
+sidebarTitle: "Customer Sessions"
+description: "Polar API reference for Customer Sessions: 1 `polar.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Polar API reference](/plugins/polar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customerSessions.create`
+
+Create a customer session. For organizations with `member_model_enabled`, this will automatically create a member session for the owner member of the customer. Body: member_id, external_member_id, return_url, customer_id, external_customer_id. Scope: customer_sessions:write. The answer holds a customer access token and portal link that act as the customer for whoever has them, so the call needs approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.polar.api.customerSessions.create({ external_customer_id: 'usr_8f14e45f', return_url: 'https://app.lumenlabs.dev/settings/billing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member_id` | `string \| null` | No | ID of the member to create a session for. When not provided and the organization has `member_model_enabled`, the owner member of the customer will be used for individual customers. |
+| `external_member_id` | `string \| null` | No | External ID of the member to create a session for. Alternative to `member_id`. |
+| `return_url` | `string \| null` | No | When set, a back button will be shown in the customer portal to return to this URL. |
+| `customer_id` | `string` | No | ID of the customer to create a session for. |
+| `external_customer_id` | `string` | No | External ID of the customer to create a session for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | Creation timestamp of the object. |
+| `modified_at` | `string \| null \| null` | No | Last modification timestamp of the object. |
+| `id` | `string \| null` | No | The ID of the object. |
+| `token` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `return_url` | `string \| null \| null` | No | — |
+| `customer_portal_url` | `string \| null` | No | — |
+| `customer_id` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  external_id?: string | null | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  type?: string | null,
+  name?: string | null | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  tax_id?: any[] | null | null,
+  locale?: string | null | null,
+  organization_id?: string | null,
+  default_payment_method_id?: string | null | null,
+  deleted_at?: string | null | null,
+  first_user_event_at?: string | null | null,
+  avatar_url?: string | null | null
+} | {
+  id?: string | null,
+  created_at?: string | null,
+  modified_at?: string | null | null,
+  metadata?: Record<string, string | number | number | boolean> | null,
+  external_id?: string | null | null,
+  email?: string | null | null,
+  email_verified?: boolean | null,
+  type?: string | null,
+  name?: string | null | null,
+  billing_name?: string | null | null,
+  billing_address?: {
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null
+  } | null | null,
+  tax_id?: any[] | null | null,
+  locale?: string | null | null,
+  organization_id?: string | null,
+  default_payment_method_id?: string | null | null,
+  deleted_at?: string | null | null,
+  first_user_event_at?: string | null | null,
+  avatar_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
