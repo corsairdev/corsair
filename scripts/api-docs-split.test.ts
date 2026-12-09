@@ -223,10 +223,24 @@ test('syncPluginReferenceTab adds a hidden searchable tab after the other tabs',
 		tab: 'Stripe reference',
 		hidden: true,
 		searchable: true,
-		groups: [
+		anchors: [
 			{
-				group: 'API',
-				pages: ['plugins/stripe/api/charges', 'plugins/stripe/api/invoices'],
+				anchor: 'Back to Stripe',
+				icon: 'arrow-left',
+				href: '/plugins/stripe/overview',
+			},
+			{
+				anchor: 'Stripe reference',
+				icon: 'book-open',
+				groups: [
+					{
+						group: 'API',
+						pages: [
+							'plugins/stripe/api/charges',
+							'plugins/stripe/api/invoices',
+						],
+					},
+				],
 			},
 		],
 	});
@@ -241,7 +255,7 @@ test('syncPluginReferenceTab puts webhook pages in their own group', () => {
 		ref(['repos'], ['branch', 'push']),
 		navInsertIndex,
 	);
-	assert.deepEqual(doc.navigation.tabs[2]!.groups, [
+	assert.deepEqual(doc.navigation.tabs[2]!.anchors![1]!.groups, [
 		{ group: 'API', pages: ['plugins/github/api/repos'] },
 		{
 			group: 'Webhooks',
@@ -256,7 +270,7 @@ test('syncPluginReferenceTab puts webhook pages in their own group', () => {
 		ref([], ['push']),
 		navInsertIndex,
 	);
-	assert.deepEqual(doc.navigation.tabs[2]!.groups, [
+	assert.deepEqual(doc.navigation.tabs[2]!.anchors![1]!.groups, [
 		{ group: 'Webhooks', pages: ['plugins/github/webhooks/push'] },
 	]);
 	assert.equal(doc.navigation.tabs.length, 3);
@@ -288,6 +302,20 @@ test('syncPluginReferenceTab replaces a plugin tab in place and removes it when 
 		doc.navigation.tabs.map((t) => t.tab),
 		['Docs', 'Plugins', 'Stripe reference'],
 	);
+});
+
+test('syncPluginReferenceTab replaces a tab written before the back link', () => {
+	const doc = navDoc();
+	doc.navigation.tabs.push({
+		tab: 'AWS reference',
+		hidden: true,
+		searchable: true,
+		groups: [{ group: 'API', pages: ['plugins/aws/api/ec2'] }],
+	});
+	syncPluginReferenceTab(doc, 'aws', 'AWS', ref(['ec2']), navInsertIndex);
+	assert.equal(doc.navigation.tabs.length, 3);
+	assert.equal(doc.navigation.tabs[2]!.groups, undefined);
+	assert.equal(doc.navigation.tabs[2]!.anchors![0]!.anchor, 'Back to AWS');
 });
 
 test('syncPluginReferenceTab leaves a hidden tab with other pages alone', () => {

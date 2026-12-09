@@ -2322,7 +2322,7 @@ function syncPluginDocsJson(
 	const doc = JSON.parse(raw) as DocsJson;
 
 	const pluginsTab = doc.navigation.tabs.find((t) => t.tab === 'Plugins');
-	const pluginsGroup = pluginsTab?.groups.find((g) => g.group === 'Plugins');
+	const pluginsGroup = pluginsTab?.groups?.find((g) => g.group === 'Plugins');
 	if (!pluginsGroup?.pages) {
 		console.warn(
 			'Could not find navigation.tabs → Plugins → group "Plugins"; skipping docs.json.',

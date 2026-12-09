@@ -255,11 +255,23 @@ export function capTypeBlock(
 /** A `docs.json` navigation entry: a page path or a group of entries. */
 export type DocsNavEntry = string | { group: string; pages: DocsNavEntry[] };
 
+export type DocsGroup = { group: string; pages: DocsNavEntry[] };
+
+/** A sidebar section, or with `href` only, a link at the top of the sidebar. */
+export type DocsAnchor = {
+	anchor: string;
+	icon?: string;
+	href?: string;
+	groups?: DocsGroup[];
+};
+
+/** A tab holds groups or anchors, not both. */
 export type DocsTab = {
 	tab: string;
 	hidden?: boolean;
 	searchable?: boolean;
-	groups: { group: string; pages: DocsNavEntry[] }[];
+	groups?: DocsGroup[];
+	anchors?: DocsAnchor[];
 };
 
 export type DocsJson = { navigation: { tabs: DocsTab[] } };
@@ -274,9 +286,11 @@ export function navEntryPages(entry: DocsNavEntry): string[] {
 }
 
 function tabPages(tab: DocsTab): string[] {
-	return (tab.groups ?? []).flatMap((g) =>
-		(g.pages ?? []).flatMap(navEntryPages),
-	);
+	const groups = [
+		...(tab.groups ?? []),
+		...(tab.anchors ?? []).flatMap((a) => a.groups ?? []),
+	];
+	return groups.flatMap((g) => (g.pages ?? []).flatMap(navEntryPages));
 }
 
 /** The hidden tab that holds a plugin's `api/<slug>` and `webhooks/<slug>` pages. */
@@ -300,8 +314,9 @@ export type ReferenceSubpages = { api: string[]; webhooks: string[] };
  * the Plugins tab: Mintlify renders that tab's whole sidebar (~1 MB of HTML on
  * 12-09) before the content of every page in it, and Googlebot reads only the
  * first 2 MB. A page in the plugin's own tab gets a sidebar of just these
- * pages. Plugin reference tabs come after the other tabs, in alphabetical
- * order; an existing one keeps its place. No pages removes the plugin's tab.
+ * pages, under a link back to the plugin's overview. Plugin reference tabs
+ * come after the other tabs, in alphabetical order; an existing one keeps its
+ * place. No pages removes the plugin's tab.
  */
 export function syncPluginReferenceTab(
 	doc: DocsJson,
@@ -314,7 +329,7 @@ export function syncPluginReferenceTab(
 	const existing = tabs.findIndex((t) => isPluginReferenceTab(t, pluginId));
 	if (existing !== -1) tabs.splice(existing, 1);
 
-	const groups: DocsTab['groups'] = [];
+	const groups: DocsGroup[] = [];
 	if (subpages.api.length > 0) {
 		groups.push({
 			group: 'API',
@@ -333,7 +348,14 @@ export function syncPluginReferenceTab(
 		tab: `${displayTitle} reference`,
 		hidden: true,
 		searchable: true,
-		groups,
+		anchors: [
+			{
+				anchor: `Back to ${displayTitle}`,
+				icon: 'arrow-left',
+				href: `/plugins/${pluginId}/overview`,
+			},
+			{ anchor: `${displayTitle} reference`, icon: 'book-open', groups },
+		],
 	};
 	let at = existing;
 	if (at === -1) {
