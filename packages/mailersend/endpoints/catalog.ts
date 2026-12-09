@@ -835,9 +835,10 @@ export const mailersendEndpointMeta = {
 			'Get a list of SMS phone numbers information. Returns a list of items (`id`, `telephone_number`, `paused`, `created_at`) with `links` and `meta` for paging.',
 	},
 	'smsNumbers.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			'Update a specific SMS phone number. Returns the record: `id`, `telephone_number`, `paused`, `created_at`.',
+			'Update a specific SMS phone number. Returns the record: `id`, `telephone_number`, `paused`, `created_at`. `paused: false` resumes sending from the number, and `paused: true` holds every SMS it would send.',
 	},
 	'smsRecipients.get': {
 		riskLevel: 'read',
@@ -849,9 +850,10 @@ export const mailersendEndpointMeta = {
 			'Get a list of SMS recipients information. Returns a list of items (`id`, `number`, `status`, `opted_out_at`, `opt_out_source`, `created_at`) with `links` and `meta` for paging.',
 	},
 	'smsRecipients.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			'Update a specific SMS recipient. Returns the record: `id`, `number`, `status`, `opted_out_at`, `opt_out_source`, `created_at`.',
+			'Update a specific SMS recipient. Returns the record: `id`, `number`, `status`, `opted_out_at`, `opt_out_source`, `created_at`. `status: active` lets SMS reach a recipient who opted out again, as removing an unsubscribe does for email.',
 	},
 	'smsWebhooks.create': {
 		riskLevel: 'destructive',

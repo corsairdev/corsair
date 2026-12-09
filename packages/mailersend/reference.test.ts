@@ -598,8 +598,13 @@ describe('MailerSend risk levels', () => {
 		// A new token, or a revived one, can act for the account.
 		['tokens.create', 'destructive'],
 		['tokens.updateStatus', 'destructive'],
-		// Removing an unsubscribe lets email reach someone who opted out.
+		// Removing an unsubscribe lets email reach someone who opted out; an
+		// SMS recipient set back to active does the same for SMS.
 		['suppressions.deleteUnsubscribes', 'destructive'],
+		['smsRecipients.update', 'destructive'],
+		// Pausing or resuming a number or domain stops or restarts its sending.
+		['smsNumbers.update', 'destructive'],
+		['domains.updateSettings', 'destructive'],
 		['suppressions.addBlocklist', 'destructive'],
 	])('%s is %s', (path, risk) => {
 		const meta = mailersend().endpointMeta as unknown as Record<

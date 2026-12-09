@@ -93,10 +93,10 @@ pnpm add @corsair-dev/mailersend
 | `smsNumbers.delete` | `mailersend.api.smsNumbers.delete` | `destructive` | Delete an SMS phone number. Answers 204 with no body. |
 | `smsNumbers.get` | `mailersend.api.smsNumbers.get` | `read` | Get information about a specific SMS phone number. |
 | `smsNumbers.list` | `mailersend.api.smsNumbers.list` | `read` | Get a list of SMS phone numbers information. Returns a list of items (`id`, `telephone_number`, `paused`, `created_at`) with `links` and `meta` for paging. |
-| `smsNumbers.update` | `mailersend.api.smsNumbers.update` | `write` | Update a specific SMS phone number. Returns the record: `id`, `telephone_number`, `paused`, `created_at`. |
+| `smsNumbers.update` | `mailersend.api.smsNumbers.update` | `destructive` | Update a specific SMS phone number. Returns the record: `id`, `telephone_number`, `paused`, `created_at`. `paused: false` resumes sending from the number, and `paused: true` holds every SMS it would send. |
 | `smsRecipients.get` | `mailersend.api.smsRecipients.get` | `read` | Get information about a specific SMS recipient. |
 | `smsRecipients.list` | `mailersend.api.smsRecipients.list` | `read` | Get a list of SMS recipients information. Returns a list of items (`id`, `number`, `status`, `opted_out_at`, `opt_out_source`, `created_at`) with `links` and `meta` for paging. |
-| `smsRecipients.update` | `mailersend.api.smsRecipients.update` | `write` | Update a specific SMS recipient. Returns the record: `id`, `number`, `status`, `opted_out_at`, `opt_out_source`, `created_at`. |
+| `smsRecipients.update` | `mailersend.api.smsRecipients.update` | `destructive` | Update a specific SMS recipient. Returns the record: `id`, `number`, `status`, `opted_out_at`, `opt_out_source`, `created_at`. `status: active` lets SMS reach a recipient who opted out again, as removing an unsubscribe does for email. |
 | `smsWebhooks.create` | `mailersend.api.smsWebhooks.create` | `destructive` | Create a SMS webhook. Requires `url`, `name`, `events`, `sms_number_id` in the body; returns the record: `id`, `url`, `events`, `name`, `enabled`, `created_at` and more. |
 | `smsWebhooks.delete` | `mailersend.api.smsWebhooks.delete` | `destructive` | Delete a SMS webhook. Answers 204 with no body. |
 | `smsWebhooks.get` | `mailersend.api.smsWebhooks.get` | `read` | Retrieve information about a single SMS webhook. |
