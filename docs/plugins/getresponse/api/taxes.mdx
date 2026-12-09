@@ -1,0 +1,206 @@
+---
+title: "GetResponse API: Taxes"
+sidebarTitle: "Taxes"
+description: "GetResponse API reference for Taxes: 5 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taxes.create`
+
+Sending a POST request to this URL will create a new tax resource. In order to create a new tax, you need to send a tax resource in the body of the request (remember that you need to serialize the body into a JSON string)
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.taxes.create({ shopId: 'pf3', name: 'VAT', rate: 23 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `name` | `string` | Yes | The tax name |
+| `rate` | `number` | Yes | The rate value |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxId` | `string \| null` | No | The tax ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The tax name |
+| `rate` | `number \| null` | No | The rate value |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+
+
+---
+
+## delete
+
+`taxes.delete`
+
+Delete tax by ID. The deletion is permanent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.taxes.delete({ shopId: 'pf3', taxId: 'Sk' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `taxId` | `string` | Yes | The tax ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`taxes.get`
+
+This method returns tax with a given `taxId` in the context of a given `shopId`
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.taxes.get({ shopId: 'pf3', taxId: 'Sk' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `shopId` | `string` | Yes | The shop ID |
+| `taxId` | `string` | Yes | The tax ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxId` | `string \| null` | No | The tax ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The tax name |
+| `rate` | `number \| null` | No | The rate value |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+
+
+---
+
+## list
+
+`taxes.list`
+
+Sending GET request to this URL returns a collection of tax resources that belong to the given shop. You can narrow down the list of resources by passing proper query parameters (the list of which you can find below, in the request params section). You can basically search by: * name * createdOn You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.taxes.list({ shopId: 'pf3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[name]` | `string` | No | Search tax by name |
+| `query[createdOn][from]` | `string \| string` | No | — |
+| `query[createdOn][to]` | `string \| string` | No | — |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+| `shopId` | `string` | Yes | The shop ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  taxId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  rate?: number | null,
+  createdOn?: string | null,
+  updatedOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`taxes.update`
+
+Update the properties of the shop tax. You should only send the fields that need to be changed. The rest of the properties will stay the same.
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.taxes.update({
+	shopId: 'pf3',
+	taxId: 'Sk',
+	name: 'VAT',
+	rate: 23,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `taxId` | `string` | Yes | The tax ID |
+| `name` | `string` | No | The tax name |
+| `rate` | `number` | No | The rate value |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxId` | `string \| null` | No | The tax ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The tax name |
+| `rate` | `number \| null` | No | The rate value |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+
+
+---
+

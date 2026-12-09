@@ -1,0 +1,201 @@
+---
+title: "GetResponse API: Split Tests"
+sidebarTitle: "Split Tests"
+description: "GetResponse API reference for Split Tests: 2 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`splitTests.get`
+
+Get a single A/B test by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.splitTests.get({ splittestId: '9I' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `splittestId` | `string` | Yes | The send settings for the A/B test |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `splittestId` | `string \| null` | No | A/B test ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | A/B test name |
+| `campaign` | `object \| null` | No | A/B test campaign |
+| `status` | `string \| null` | No | A/B test status |
+| `winningCriteria` | `string \| null \| null` | No | A/B test winning criteria |
+| `winningTarget` | `string \| null` | No | A/B test wining target |
+| `stage` | `string \| null` | No | A/B test stage |
+| `type` | `string \| null` | No | A/B test type |
+| `samplingPercentage` | `string \| null \| null` | No | A/B test sample percentage |
+| `samplingTime` | `string \| null \| null` | No | A/B test sampling time in seconds |
+| `chooseWinning` | `string \| null \| null` | No | The method of choosing the winning A/B test |
+| `winningScoreOpens` | `string \| null` | No | The open rate of the winning A/B test |
+| `winningScoreClicks` | `string \| null` | No | The click rate of the winning A/B test |
+| `winningDelivered` | `string \| null` | No | The delivery rate of the winning A/B test |
+| `winningScheduleOn` | `string \| null \| null` | No | The date for wchich the winning A/B test was scheduled |
+| `nextStepOn` | `string \| null \| null` | No | The date of the next step in the A/B test |
+| `evaluationSkippedOn` | `string \| null \| null` | No | The date when the A/B test was skipped |
+| `canceledOn` | `string \| null \| null` | No | The date when the A/B test was canceled |
+| `createdOn` | `string \| null \| null` | No | The date when the A/B test was created |
+| `newsletters` | `object[] \| null` | No | The newsletters that are associated with the A/B test |
+| `sendSettings` | `object \| null` | No | The send settings for the A/B test |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  campaignId?: string | null,
+  href?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="newsletters full type">
+
+```text
+{
+  newsletterId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  subject?: string | null,
+  fromField?: {
+    fromFieldId?: string | null,
+    href?: string | null
+  } | null,
+  status?: string | null,
+  sendOn?: string | null,
+  samplingTargets?: string | null,
+  samplingDelivered?: string | null,
+  scoreOpens?: string | null,
+  scoreClicks?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sendSettings full type">
+
+```text
+{
+  selectedCampaigns?: string[] | null,
+  selectedSegments?: string[] | null,
+  selectedSupressions?: string[] | null,
+  excludedCampaigns?: string[] | null,
+  excludedSegments?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`splitTests.list`
+
+The list of A/B tests. You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.splitTests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[name]` | `string` | No | Search A/B tests by name |
+| `query[type]` | `string` | No | Search A/B tests by type |
+| `query[status]` | `active \| inactive` | No | Search A/B tests by status |
+| `query[createdOn][from]` | `string \| string` | No | — |
+| `query[createdOn][to]` | `string \| string` | No | — |
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  splittestId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  campaign?: {
+    campaignId?: string | null,
+    href?: string | null,
+    name?: string | null | null
+  } | null,
+  status?: string | null,
+  winningCriteria?: string | null | null,
+  winningTarget?: string | null,
+  stage?: string | null,
+  type?: string | null,
+  samplingPercentage?: string | null | null,
+  samplingTime?: string | null | null,
+  chooseWinning?: string | null | null,
+  winningScoreOpens?: string | null,
+  winningScoreClicks?: string | null,
+  winningDelivered?: string | null,
+  winningScheduleOn?: string | null | null,
+  nextStepOn?: string | null | null,
+  evaluationSkippedOn?: string | null | null,
+  canceledOn?: string | null | null,
+  createdOn?: string | null | null,
+  newsletters?: {
+    newsletterId?: string | null,
+    href?: string | null,
+    name?: string | null,
+    subject?: string | null,
+    fromField?: {
+      fromFieldId?: string | null,
+      href?: string | null
+    } | null,
+    status?: string | null,
+    sendOn?: string | null,
+    samplingTargets?: string | null,
+    samplingDelivered?: string | null,
+    scoreOpens?: string | null,
+    scoreClicks?: string | null
+  }[] | null,
+  sendSettings?: {
+    selectedCampaigns?: string[] | null,
+    selectedSegments?: string[] | null,
+    selectedSupressions?: string[] | null,
+    excludedCampaigns?: string[] | null,
+    excludedSegments?: string[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

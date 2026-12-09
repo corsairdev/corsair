@@ -1,0 +1,230 @@
+---
+title: "GetResponse API: From Fields"
+sidebarTitle: "From Fields"
+description: "GetResponse API reference for From Fields: 5 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fromFields.create`
+
+Create 'From' address. Takes `email`, `name` GetResponse emails the new address a confirmation link before it can be used.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.fromFields.create({ email: 'jsmith@acme.com', name: 'John Smith' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address |
+| `name` | `string` | Yes | The name connected to the email address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromFieldId` | `string \| null` | No | The 'From' address ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `email` | `string \| null` | No | The email address |
+| `rewrittenEmail` | `string \| null \| null` | No | Email address used to send message. |
+| `name` | `string \| null` | No | The name connected to the email address |
+| `isActive` | `string \| null` | No | Flag if the 'From' address is active |
+| `isDefault` | `string \| null` | No | Flag if the 'From' address is default for the account |
+| `createdOn` | `string \| null` | No | The creation date |
+| `domain` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  status?: string | null | null,
+  DKIMWarning?: string | null | null,
+  hasDMARCWarning?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`fromFields.delete`
+
+Delete 'From' address. The deletion is permanent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.fromFields.delete({ fromFieldId: 'TTzW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromFieldIdToReplaceWith` | `string` | No | The 'From' address ID that should replace the deleted 'From' address |
+| `fromFieldId` | `string` | Yes | The 'From' address ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`fromFields.get`
+
+Get a single 'From' address by ID. `fields` limits the answer to the fields you name (the ID always comes back).
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.fromFields.get({ fromFieldId: 'TTzW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `fromFieldId` | `string` | Yes | The 'From' address ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromFieldId` | `string \| null` | No | The 'From' address ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `email` | `string \| null` | No | The email address |
+| `rewrittenEmail` | `string \| null \| null` | No | Email address used to send message. |
+| `name` | `string \| null` | No | The name connected to the email address |
+| `isActive` | `string \| null` | No | Flag if the 'From' address is active |
+| `isDefault` | `string \| null` | No | Flag if the 'From' address is default for the account |
+| `createdOn` | `string \| null` | No | The creation date |
+| `domain` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  status?: string | null | null,
+  DKIMWarning?: string | null | null,
+  hasDMARCWarning?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`fromFields.list`
+
+You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.fromFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[email]` | `string` | No | Search 'From' address by email |
+| `query[name]` | `string` | No | Search 'From' address by name |
+| `query[isDefault]` | `boolean` | No | Search only default 'From' address |
+| `query[isActive]` | `boolean` | No | Search only active 'From' addresses |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null,
+  email?: string | null,
+  rewrittenEmail?: string | null | null,
+  name?: string | null,
+  isActive?: string | null,
+  isDefault?: string | null,
+  createdOn?: string | null,
+  domain?: {
+    status?: string | null | null,
+    DKIMWarning?: string | null | null,
+    hasDMARCWarning?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setDefault
+
+`fromFields.setDefault`
+
+Set a 'From' address as default.
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.fromFields.setDefault({ fromFieldId: 'TTzW' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromFieldId` | `string` | Yes | The 'From' address ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+

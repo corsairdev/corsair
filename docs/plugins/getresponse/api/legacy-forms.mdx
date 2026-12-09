@@ -1,0 +1,128 @@
+---
+title: "GetResponse API: Legacy Forms"
+sidebarTitle: "Legacy Forms"
+description: "GetResponse API reference for Legacy Forms: 2 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`legacyForms.get`
+
+Get Legacy Form by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.legacyForms.get({ webformId: '3Va2e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `webformId` | `string` | Yes | The webform (Legacy Form) ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webformId` | `string \| null` | No | The webform (Legacy Form) ID |
+| `name` | `string \| null` | No | — |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `scriptUrl` | `string \| null` | No | The URL of the script that displays the Legacy Form |
+| `status` | `string \| null` | No | — |
+| `modifiedOn` | `string \| null` | No | The modification date |
+| `statistics` | `object \| null` | No | — |
+| `campaign` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="statistics full type">
+
+```text
+{
+  opened?: number | null,
+  subscribed?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  campaignId?: string | null,
+  href?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`legacyForms.list`
+
+Get the list of Legacy Forms. You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.legacyForms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[name]` | `string` | No | Search Legacy Forms by name |
+| `query[modifiedOn][from]` | `string` | No | Search Legacy Forms modified from this date |
+| `query[modifiedOn][to]` | `string` | No | Search Legacy Forms modified to this date |
+| `query[campaignId]` | `string` | No | Search Legacy Forms by campaignId. Accepts multiple IDs separated with a comma |
+| `sort[modifiedOn]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webformId?: string | null,
+  name?: string | null,
+  href?: string | null,
+  scriptUrl?: string | null,
+  status?: string | null,
+  modifiedOn?: string | null,
+  statistics?: {
+    opened?: number | null,
+    subscribed?: number | null
+  } | null,
+  campaign?: {
+    campaignId?: string | null,
+    href?: string | null,
+    name?: string | null | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,896 @@
+---
+title: "GetResponse API: Autoresponders"
+sidebarTitle: "Autoresponders"
+description: "GetResponse API reference for Autoresponders: 8 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`autoresponders.create`
+
+The action-based autoresponder feature has been migrated over to marketing automation. Your existing autoresponders are now converted into workflows. You can no longer create and update action-based autoresponders using our API. This request allows you to create an autoresponder. Remember to select the proper `sendSettings` - depending on `type` you need to fill corresponding setting (eg. if you selected type `delay`, then you MUST fill `delayInHours` field). An enabled autoresponder emails every contact that reaches its cycle day.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.autoresponders.create({
+	name: 'Welcome day 1',
+	subject: 'Welcome to Monster market',
+	campaignId: '3Va2e',
+	status: 'enabled',
+	fromField: { fromFieldId: 'TTzW' },
+	content: { html: '<h1>Spring sale</h1><p>Our spring collection is here.</p>', plain: 'Spring sale. Our spring collection is here.' },
+	sendSettings: { type: 'delay', timeTravel: 'false' },
+	triggerSettings: {
+		dayOfCycle: 1,
+		selectedCampaigns: ['3Va2e'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sendSettings` | `object` | Yes | How the message will be delivered to the subscriber |
+| `name` | `string` | No | The autoresponder name |
+| `subject` | `string` | Yes | The autoresponder message subject |
+| `campaignId` | `string` | No | The campaign ID. The system will assign the autoresponder to a default campaign if you don't provide a specific campaign ID. |
+| `status` | `enabled \| disabled` | Yes | The autoresponder status |
+| `fromField` | `object` | No | The from email address used for the message |
+| `replyTo` | `object` | No | The email that will be used as a reply-to address |
+| `content` | `object` | Yes | The message content. |
+| `flags` | `(clicktrack \| google_analytics)[]` | No | The message flags. |
+| `trackOpens` | `true \| false` | No | Enables open tracking for the autoresponder message. When true, message opens are tracked; when false, they are not. Defaults to true when omitted. |
+| `triggerSettings` | `object` | Yes | The conditions that will trigger the autoresponder |
+
+<AccordionGroup>
+<Accordion title="sendSettings full type">
+
+```text
+{
+  type: signup | immediately | delay | custom,
+  timeTravel?: true | false,
+  excludedDaysOfWeek?: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[],
+  externalLexpad?: {
+    dataSourceUrl: string,
+    dataSourceToken?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="fromField full type">
+
+```text
+{
+  fromFieldId: string
+}
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  fromFieldId: string
+}
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  html?: string,
+  plain?: string
+}
+```
+</Accordion>
+
+<Accordion title="triggerSettings full type">
+
+```text
+{
+  type?: onday,
+  dayOfCycle?: number,
+  selectedCampaigns?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clickTracks` | `object[] \| null` | No | The list of tracked links |
+| `campaign` | `object \| null` | No | The autoresponder campaign (list) |
+| `editor` | `string \| null` | No | How the message was created: `editor_v3` - created by GetResponse editor, `text` means plain text content, `html` means custom HTML content, `getresponse` is a deprecated, legacy GetResponse editor. |
+| `sendSettings` | `object \| null` | No | — |
+| `autoresponderId` | `string \| null` | No | The autoresponder ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The autoresponder name |
+| `subject` | `string \| null` | No | The autoresponder message subject |
+| `campaignId` | `string \| null` | No | The campaign ID. The system will assign the autoresponder to a default campaign if you don't provide a specific campaign ID. |
+| `status` | `string \| null` | No | The autoresponder status |
+| `fromField` | `object \| null` | No | The from email address used for the message |
+| `replyTo` | `object \| null` | No | The email that will be used as a reply-to address |
+| `content` | `object \| null` | No | The message content. |
+| `flags` | `string[] \| null` | No | The message flags. |
+| `trackOpens` | `string \| null` | No | Enables open tracking for the autoresponder message. When true, message opens are tracked; when false, they are not. Defaults to true when omitted. |
+| `triggerSettings` | `object \| null` | No | The conditions that will trigger the autoresponder |
+| `statistics` | `object \| null` | No | The autoresponder statistics summary |
+| `createdOn` | `string \| null` | No | The creation date |
+
+<AccordionGroup>
+<Accordion title="clickTracks full type">
+
+```text
+{
+  clickTrackId?: string | null,
+  url?: string | null,
+  name?: string | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  id?: string | null,
+  href?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sendSettings full type">
+
+```text
+{
+  externalLexpad?: {
+    dataSourceUrl?: string | null,
+    dataSourceToken?: string | null | null
+  } | null,
+  type?: string | null,
+  timeTravel?: string | null,
+  excludedDaysOfWeek?: string[] | null,
+  delayInHours?: number | null,
+  sendAtHour?: number | null,
+  recurrence?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fromField full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  html?: string | null,
+  plain?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="triggerSettings full type">
+
+```text
+{
+  type?: string | null,
+  dayOfCycle?: number | null,
+  autoresponder?: string | null | null,
+  newsletter?: string | null | null,
+  clickTrackId?: string | null | null,
+  goal?: string | null | null,
+  custom?: string | null | null,
+  newCustomValue?: string | null | null,
+  action?: string | null | null,
+  selectedCampaigns?: string[] | null,
+  selectedSegments?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  delivered?: number | null,
+  openRate?: number | null,
+  clickRate?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`autoresponders.delete`
+
+Delete autoresponder. The deletion is permanent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.autoresponders.delete({ autoresponderId: 'Q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autoresponderId` | `string` | Yes | The autoresponder ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`autoresponders.get`
+
+Get a single autoresponder by its ID. `fields` limits the answer to the fields you name (the ID always comes back).
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.autoresponders.get({ autoresponderId: 'Q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `autoresponderId` | `string` | Yes | The autoresponder ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clickTracks` | `object[] \| null` | No | The list of tracked links |
+| `campaign` | `object \| null` | No | The autoresponder campaign (list) |
+| `editor` | `string \| null` | No | How the message was created: `editor_v3` - created by GetResponse editor, `text` means plain text content, `html` means custom HTML content, `getresponse` is a deprecated, legacy GetResponse editor. |
+| `sendSettings` | `object \| null` | No | — |
+| `autoresponderId` | `string \| null` | No | The autoresponder ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The autoresponder name |
+| `subject` | `string \| null` | No | The autoresponder message subject |
+| `campaignId` | `string \| null` | No | The campaign ID. The system will assign the autoresponder to a default campaign if you don't provide a specific campaign ID. |
+| `status` | `string \| null` | No | The autoresponder status |
+| `fromField` | `object \| null` | No | The from email address used for the message |
+| `replyTo` | `object \| null` | No | The email that will be used as a reply-to address |
+| `content` | `object \| null` | No | The message content. |
+| `flags` | `string[] \| null` | No | The message flags. |
+| `trackOpens` | `string \| null` | No | Enables open tracking for the autoresponder message. When true, message opens are tracked; when false, they are not. Defaults to true when omitted. |
+| `triggerSettings` | `object \| null` | No | The conditions that will trigger the autoresponder |
+| `statistics` | `object \| null` | No | The autoresponder statistics summary |
+| `createdOn` | `string \| null` | No | The creation date |
+
+<AccordionGroup>
+<Accordion title="clickTracks full type">
+
+```text
+{
+  clickTrackId?: string | null,
+  url?: string | null,
+  name?: string | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  id?: string | null,
+  href?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sendSettings full type">
+
+```text
+{
+  externalLexpad?: {
+    dataSourceUrl?: string | null,
+    dataSourceToken?: string | null | null
+  } | null,
+  type?: string | null,
+  timeTravel?: string | null,
+  excludedDaysOfWeek?: string[] | null,
+  delayInHours?: number | null,
+  sendAtHour?: number | null,
+  recurrence?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fromField full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  html?: string | null,
+  plain?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="triggerSettings full type">
+
+```text
+{
+  type?: string | null,
+  dayOfCycle?: number | null,
+  autoresponder?: string | null | null,
+  newsletter?: string | null | null,
+  clickTrackId?: string | null | null,
+  goal?: string | null | null,
+  custom?: string | null | null,
+  newCustomValue?: string | null | null,
+  action?: string | null | null,
+  selectedCampaigns?: string[] | null,
+  selectedSegments?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  delivered?: number | null,
+  openRate?: number | null,
+  clickRate?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatistics
+
+`autoresponders.getStatistics`
+
+This requst returns the statistics summary for a single given autoresponder. As in all statistics, you can change the date and time range (hourly daily monthly or total). Keep in mind that all statistics date ranges are given in standard UTC period type objects. (See ISO 8601 standard) (https://app.getresponse.com/statistics.html?t=followup#total). You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.autoresponders.getStatistics({ autoresponderId: 'Q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[groupBy]` | `total \| hour \| day \| month` | No | Group results by time interval |
+| `query[createdOn][from]` | `string \| string` | No | — |
+| `query[createdOn][to]` | `string \| string` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+| `autoresponderId` | `string` | Yes | The autoresponder ID. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  timeInterval?: string | null,
+  sent?: number | null,
+  totalOpened?: number | null,
+  totalHumanOpened?: number | null,
+  uniqueOpened?: number | null,
+  uniqueHumanOpened?: number | null,
+  totalClicked?: number | null,
+  totalHumanClicked?: number | null,
+  uniqueClicked?: number | null,
+  uniqueHumanClicked?: number | null,
+  goals?: number | null,
+  uniqueGoals?: number | null,
+  forwarded?: number | null,
+  unsubscribed?: number | null,
+  bounced?: number | null,
+  complaints?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getThumbnail
+
+`autoresponders.getThumbnail`
+
+Get the autoresponder thumbnail.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.autoresponders.getThumbnail({ autoresponderId: 'Q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `size` | `default \| small` | No | The size of the autoresponder thumbnail |
+| `autoresponderId` | `string` | Yes | The autoresponder ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`autoresponders.list`
+
+You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.autoresponders.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[subject]` | `string` | No | Search autoresponder by subject |
+| `query[name]` | `string` | No | Search autoresponder by name |
+| `query[status]` | `enabled \| disabled` | No | Search autoresponder by status |
+| `query[createdOn][from]` | `string \| string` | No | — |
+| `query[createdOn][to]` | `string \| string` | No | — |
+| `query[campaignId]` | `string` | No | Search autoresponder by campaign ID |
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `sort[subject]` | `ASC \| DESC` | No | — |
+| `sort[dayOfCycle]` | `ASC \| DESC` | No | — |
+| `sort[delivered]` | `ASC \| DESC` | No | — |
+| `sort[openRate]` | `ASC \| DESC` | No | — |
+| `sort[clickRate]` | `ASC \| DESC` | No | — |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  campaign?: {
+    campaignId?: string | null,
+    href?: string | null,
+    name?: string | null | null
+  } | null,
+  sendSettings?: {
+    type?: string | null,
+    timeTravel?: string | null,
+    excludedDaysOfWeek?: string[] | null,
+    delayInHours?: number | null,
+    sendAtHour?: number | null,
+    recurrence?: any | null
+  } | null,
+  autoresponderId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  subject?: string | null,
+  campaignId?: string | null,
+  status?: string | null,
+  fromField?: {
+    fromFieldId?: string | null,
+    href?: string | null
+  } | null,
+  replyTo?: {
+    fromFieldId?: string | null,
+    href?: string | null
+  } | null,
+  content?: {
+    html?: string | null,
+    plain?: string | null
+  } | null,
+  flags?: string[] | null,
+  trackOpens?: string | null,
+  triggerSettings?: {
+    type?: string | null,
+    dayOfCycle?: number | null,
+    autoresponder?: string | null | null,
+    newsletter?: string | null | null,
+    clickTrackId?: string | null | null,
+    goal?: string | null | null,
+    custom?: string | null | null,
+    newCustomValue?: string | null | null,
+    action?: string | null | null,
+    selectedCampaigns?: string[] | null,
+    selectedSegments?: any | null
+  } | null,
+  statistics?: {
+    delivered?: number | null,
+    openRate?: number | null,
+    clickRate?: number | null
+  } | null,
+  createdOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listStatistics
+
+`autoresponders.listStatistics`
+
+This returns the statistics summary for selected autoresponders. You can select them by specifying the autoresponder or campaign IDs. As in all statistics, you can change the date and time range (hourly daily monthly or total). Keep in mind that all statistics date ranges are given in standard UTC period type objects. (See ISO 8601 standard) (https://app.getresponse.com/statistics.html?t=followup#total). You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.autoresponders.listStatistics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[groupBy]` | `total \| hour \| day \| month` | No | Group results by time interval |
+| `query[autoreponderId]` | `string` | No | The list of autoresponder resource IDs (string separated with '') |
+| `query[campaignId]` | `string` | No | The list of campaign resource IDs (string separated with '') |
+| `query[createdOn][from]` | `string \| string` | No | — |
+| `query[createdOn][to]` | `string \| string` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  timeInterval?: string | null,
+  sent?: number | null,
+  totalOpened?: number | null,
+  totalHumanOpened?: number | null,
+  uniqueOpened?: number | null,
+  uniqueHumanOpened?: number | null,
+  totalClicked?: number | null,
+  totalHumanClicked?: number | null,
+  uniqueClicked?: number | null,
+  uniqueHumanClicked?: number | null,
+  goals?: number | null,
+  uniqueGoals?: number | null,
+  forwarded?: number | null,
+  unsubscribed?: number | null,
+  bounced?: number | null,
+  complaints?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`autoresponders.update`
+
+The action-based autoresponder feature has been migrated over to marketing automation. Your existing autoresponders are now converted into workflows. You can no longer create and update action-based autoresponders using our API. This method allows you to update an autoresponder. The same rules as in creating an autoresponder apply. Can enable an autoresponder or change what it sends to contacts on its cycle day.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.autoresponders.update({
+	autoresponderId: 'Q',
+	name: 'Message 2',
+	subject: 'test12',
+	campaignId: '3Va2e',
+	status: 'enabled',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `autoresponderId` | `string` | Yes | The autoresponder ID. |
+| `sendSettings` | `object` | No | How the message will be delivered to the subscriber |
+| `name` | `string` | No | The autoresponder name |
+| `subject` | `string` | No | The autoresponder message subject |
+| `campaignId` | `string` | No | The campaign ID. The system will assign the autoresponder to a default campaign if you don't provide a specific campaign ID. |
+| `status` | `enabled \| disabled` | No | The autoresponder status |
+| `fromField` | `object` | No | The from email address used for the message |
+| `replyTo` | `object` | No | The email that will be used as a reply-to address |
+| `content` | `object` | No | The message content. |
+| `flags` | `(clicktrack \| google_analytics)[]` | No | The message flags. |
+| `trackOpens` | `true \| false` | No | Enables open tracking for the autoresponder message. When true, message opens are tracked; when false, they are not. Defaults to true when omitted. |
+| `triggerSettings` | `object` | No | The conditions that will trigger the autoresponder |
+
+<AccordionGroup>
+<Accordion title="sendSettings full type">
+
+```text
+{
+  type: signup | immediately | delay | custom,
+  timeTravel?: true | false,
+  excludedDaysOfWeek?: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[],
+  externalLexpad?: {
+    dataSourceUrl: string,
+    dataSourceToken?: string | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="fromField full type">
+
+```text
+{
+  fromFieldId: string
+}
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  fromFieldId: string
+}
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  html?: string,
+  plain?: string
+}
+```
+</Accordion>
+
+<Accordion title="triggerSettings full type">
+
+```text
+{
+  type?: onday,
+  dayOfCycle?: number,
+  selectedCampaigns?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clickTracks` | `object[] \| null` | No | The list of tracked links |
+| `campaign` | `object \| null` | No | The autoresponder campaign (list) |
+| `editor` | `string \| null` | No | How the message was created: `editor_v3` - created by GetResponse editor, `text` means plain text content, `html` means custom HTML content, `getresponse` is a deprecated, legacy GetResponse editor. |
+| `sendSettings` | `object \| null` | No | — |
+| `autoresponderId` | `string \| null` | No | The autoresponder ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The autoresponder name |
+| `subject` | `string \| null` | No | The autoresponder message subject |
+| `campaignId` | `string \| null` | No | The campaign ID. The system will assign the autoresponder to a default campaign if you don't provide a specific campaign ID. |
+| `status` | `string \| null` | No | The autoresponder status |
+| `fromField` | `object \| null` | No | The from email address used for the message |
+| `replyTo` | `object \| null` | No | The email that will be used as a reply-to address |
+| `content` | `object \| null` | No | The message content. |
+| `flags` | `string[] \| null` | No | The message flags. |
+| `trackOpens` | `string \| null` | No | Enables open tracking for the autoresponder message. When true, message opens are tracked; when false, they are not. Defaults to true when omitted. |
+| `triggerSettings` | `object \| null` | No | The conditions that will trigger the autoresponder |
+| `statistics` | `object \| null` | No | The autoresponder statistics summary |
+| `createdOn` | `string \| null` | No | The creation date |
+
+<AccordionGroup>
+<Accordion title="clickTracks full type">
+
+```text
+{
+  clickTrackId?: string | null,
+  url?: string | null,
+  name?: string | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  id?: string | null,
+  href?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sendSettings full type">
+
+```text
+{
+  externalLexpad?: {
+    dataSourceUrl?: string | null,
+    dataSourceToken?: string | null | null
+  } | null,
+  type?: string | null,
+  timeTravel?: string | null,
+  excludedDaysOfWeek?: string[] | null,
+  delayInHours?: number | null,
+  sendAtHour?: number | null,
+  recurrence?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fromField full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  html?: string | null,
+  plain?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="triggerSettings full type">
+
+```text
+{
+  type?: string | null,
+  dayOfCycle?: number | null,
+  autoresponder?: string | null | null,
+  newsletter?: string | null | null,
+  clickTrackId?: string | null | null,
+  goal?: string | null | null,
+  custom?: string | null | null,
+  newCustomValue?: string | null | null,
+  action?: string | null | null,
+  selectedCampaigns?: string[] | null,
+  selectedSegments?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  delivered?: number | null,
+  openRate?: number | null,
+  clickRate?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

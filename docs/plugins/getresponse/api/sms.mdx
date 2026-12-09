@@ -1,0 +1,484 @@
+---
+title: "GetResponse API: Sms"
+sidebarTitle: "Sms"
+description: "GetResponse API reference for Sms: 5 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`sms.get`
+
+Get a single SMS message by its ID. `fields` limits the answer to the fields you name (the ID always comes back).
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.sms.get({ smsId: 'N' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `smsId` | `string` | Yes | The SMS message ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sendSettings` | `object \| null` | No | How the message will be delivered to the subscriber |
+| `clickTracks` | `object[] \| null` | No | Details of links attached to SMS message. Maximum 20 links will be returned. |
+| `smsId` | `string \| null` | No | The SMS message ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The SMS message name |
+| `campaign` | `object \| null` | No | The SMS message campaign |
+| `modifiedOn` | `string \| null` | No | The date the SMS message was last modified on, shown in `ISO 8601` date and time format. e.g. `2022-04-10T10:02:57+0000` |
+| `type` | `string \| null` | No | The SMS message type |
+| `sendOn` | `object \| null` | No | SMS message send date details |
+| `recipientsType` | `string \| null` | No | Type of SMS message recipients |
+| `senderName` | `string \| null` | No | The SMS message sender name |
+| `content` | `string \| null` | No | The SMS message content |
+| `sendMetrics` | `object \| null` | No | Information about sending process |
+| `statistics` | `object \| null` | No | Message statistics |
+
+<AccordionGroup>
+<Accordion title="sendSettings full type">
+
+```text
+{
+  contacts?: {
+    selectedCampaigns?: string[] | null,
+    selectedSegments?: string[] | null,
+    excludedCampaigns?: string[] | null,
+    excludedSegments?: string[] | null,
+    selectedContacts?: string[] | null,
+    phoneNumberCustomFieldId?: string | null
+  } | null | null,
+  importedNumbers?: {
+    count?: number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="clickTracks full type">
+
+```text
+{
+  clickTrackId?: string | null,
+  href?: string | null,
+  url?: string | null,
+  label?: string | null,
+  amount?: number | null,
+  uniqueAmount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  campaignId?: string | null,
+  href?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sendOn full type">
+
+```text
+{
+  date?: string | null,
+  timeZone?: {
+    timeZoneId?: number | null,
+    timeZoneName?: string | null,
+    timeZoneOffset?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="sendMetrics full type">
+
+```text
+{
+  progress?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  sent?: number | null,
+  delivered?: number | null,
+  clicks?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatistics
+
+`sms.getStatistics`
+
+Get details for the SMS message statistics. `fields` limits the answer to the fields you name (the ID always comes back).
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.sms.getStatistics({ smsId: 'N' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[createdOn][from]` | `string` | No | Get statistics for a single SMS from this date |
+| `query[createdOn][to]` | `string` | No | Get statistics for a single SMS to this date |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `smsId` | `string` | Yes | The SMS message ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `smsId` | `string \| null` | No | The SMS message ID |
+| `totalSms` | `number \| null` | No | The number of SMS messages sent |
+| `totalRecipients` | `number \| null` | No | The number of recipients |
+| `totalClicks` | `number \| null` | No | The number of link clicks from an SMS message |
+| `totalUniqueClicks` | `number \| null` | No | The number of total unique link clicks from an SMS message |
+| `totalUnsubscribes` | `number \| null` | No | The number of opt-outs from an SMS message |
+| `totalDelivered` | `number \| null` | No | The number of delivered SMS messages |
+| `totalPrice` | `object \| null` | No | Cost details of a specific SMS |
+| `link` | `object \| null` | No | Link details |
+| `countryStatistics` | `object \| null` | No | SMS message statistics per country |
+
+<AccordionGroup>
+<Accordion title="totalPrice full type">
+
+```text
+{
+  amount?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="link full type">
+
+```text
+{
+  url?: string | null,
+  clicks?: number | null,
+  uniqueClicks?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="countryStatistics full type">
+
+```text
+{
+  countryCode?: string | null,
+  recipients?: number | null,
+  smsCount?: number | null,
+  price?: {
+    price?: string | null,
+    currency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sms.list`
+
+You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.sms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[type]` | `sms \| draft` | No | Search SMS messages by type |
+| `query[name]` | `string` | No | Search SMS messages by name |
+| `query[sendingStatus]` | `scheduled \| sending \| sent` | No | Search SMS messages by status |
+| `query[campaignId]` | `string` | No | Search SMS messages by campaign (list) ID |
+| `query[hasLinks]` | `boolean` | No | Search for SMS messages with links |
+| `sort[sendingStatus]` | `ASC \| DESC` | No | — |
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `sort[sendOn]` | `ASC \| DESC` | No | — |
+| `sort[modifiedOn]` | `ASC \| DESC` | No | — |
+| `sort[delivered]` | `ASC \| DESC` | No | — |
+| `sort[sent]` | `ASC \| DESC` | No | — |
+| `sort[clicks]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `smsId` | `string \| null` | No | The SMS message ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The SMS message name |
+| `campaign` | `object \| null` | No | The SMS message campaign |
+| `modifiedOn` | `string \| null` | No | The date the SMS message was last modified on, shown in `ISO 8601` date and time format. e.g. `2022-04-10T10:02:57+0000` |
+| `type` | `string \| null` | No | The SMS message type |
+| `sendOn` | `object \| null` | No | SMS message send date details |
+| `recipientsType` | `string \| null` | No | Type of SMS message recipients |
+| `senderName` | `string \| null` | No | The SMS message sender name |
+| `content` | `string \| null` | No | The SMS message content |
+| `sendMetrics` | `object \| null` | No | Information about sending process |
+| `statistics` | `object \| null` | No | Message statistics |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  campaignId?: string | null,
+  href?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sendOn full type">
+
+```text
+{
+  date?: string | null,
+  timeZone?: {
+    timeZoneId?: number | null,
+    timeZoneName?: string | null,
+    timeZoneOffset?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="sendMetrics full type">
+
+```text
+{
+  progress?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  sent?: number | null,
+  delivered?: number | null,
+  clicks?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSenderNames
+
+`sms.listSenderNames`
+
+You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.sms.listSenderNames({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[status]` | `string` | No | Search sender names by status |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  senderNameId?: string | null,
+  name?: string | null,
+  status?: string | null,
+  isDefault?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## send
+
+`sms.send`
+
+Sends a new SMS (text) message to a list of recipients Sends a text message to the recipients right away (paid SMS add-on).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.sms.send({ name: 'New message', content: 'Sample SMS content', recipientsType: 'contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The SMS message name |
+| `content` | `string` | Yes | The SMS message content |
+| `recipientsType` | `contacts \| importedNumbers` | Yes | The recipient type. To send a text message to contacts in your list, select `contacts`. To message contacts who are not in any of your lists, select `importedNumbers` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sendSettings` | `object \| null` | No | How the message will be delivered to the subscriber |
+| `clickTracks` | `object[] \| null` | No | Details of links attached to SMS message. Maximum 20 links will be returned. |
+| `smsId` | `string \| null` | No | The SMS message ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The SMS message name |
+| `campaign` | `object \| null` | No | The SMS message campaign |
+| `modifiedOn` | `string \| null` | No | The date the SMS message was last modified on, shown in `ISO 8601` date and time format. e.g. `2022-04-10T10:02:57+0000` |
+| `type` | `string \| null` | No | The SMS message type |
+| `sendOn` | `object \| null` | No | SMS message send date details |
+| `recipientsType` | `string \| null` | No | Type of SMS message recipients |
+| `senderName` | `string \| null` | No | The SMS message sender name |
+| `content` | `string \| null` | No | The SMS message content |
+| `sendMetrics` | `object \| null` | No | Information about sending process |
+| `statistics` | `object \| null` | No | Message statistics |
+
+<AccordionGroup>
+<Accordion title="sendSettings full type">
+
+```text
+{
+  contacts?: {
+    selectedCampaigns?: string[] | null,
+    selectedSegments?: string[] | null,
+    excludedCampaigns?: string[] | null,
+    excludedSegments?: string[] | null,
+    selectedContacts?: string[] | null,
+    phoneNumberCustomFieldId?: string | null
+  } | null | null,
+  importedNumbers?: {
+    count?: number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="clickTracks full type">
+
+```text
+{
+  clickTrackId?: string | null,
+  href?: string | null,
+  url?: string | null,
+  label?: string | null,
+  amount?: number | null,
+  uniqueAmount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  campaignId?: string | null,
+  href?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sendOn full type">
+
+```text
+{
+  date?: string | null,
+  timeZone?: {
+    timeZoneId?: number | null,
+    timeZoneName?: string | null,
+    timeZoneOffset?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="sendMetrics full type">
+
+```text
+{
+  progress?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  sent?: number | null,
+  delivered?: number | null,
+  clicks?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,284 @@
+---
+title: "GetResponse API: Addresses"
+sidebarTitle: "Addresses"
+description: "GetResponse API reference for Addresses: 5 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`addresses.create`
+
+Create address. Takes `countryCode`, `name`, `firstName`, `lastName`, `address1`, `address2`, `city`, `zip` and more
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.addresses.create({
+	countryCode: 'POL',
+	name: 'some_shipping_address',
+	firstName: 'John',
+	lastName: 'Doe',
+	address1: 'Arkonska 6',
+	city: 'Gdansk',
+	zip: '80-387',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countryCode` | `string` | Yes | The country code (ISO 3166-1 alpha-3) |
+| `name` | `string` | Yes | — |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `address1` | `string` | No | Address line 1 |
+| `address2` | `string` | No | Address line 2 |
+| `city` | `string` | No | — |
+| `zip` | `string` | No | The ZIP/postal code, free text |
+| `province` | `string` | No | — |
+| `provinceCode` | `string` | No | The province code, free text |
+| `phone` | `string` | No | The phone number, free text |
+| `company` | `string` | No | The company name, free text |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addressId` | `string \| null` | No | — |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `countryCode` | `string \| null` | No | The country code (ISO 3166-1 alpha-3) |
+| `countryName` | `string \| null` | No | The country name, based on `countryCode` |
+| `name` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `address1` | `string \| null` | No | Address line 1 |
+| `address2` | `string \| null` | No | Address line 2 |
+| `city` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | The ZIP/postal code, free text |
+| `province` | `string \| null` | No | — |
+| `provinceCode` | `string \| null` | No | The province code, free text |
+| `phone` | `string \| null` | No | The phone number, free text |
+| `company` | `string \| null` | No | The company name, free text |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+
+
+---
+
+## delete
+
+`addresses.delete`
+
+Delete address. The deletion is permanent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.addresses.delete({ addressId: 'k9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addressId` | `string` | Yes | The address ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`addresses.get`
+
+Get an address by ID. `fields` limits the answer to the fields you name (the ID always comes back).
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.addresses.get({ addressId: 'k9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `addressId` | `string` | Yes | The address ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addressId` | `string \| null` | No | — |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `countryCode` | `string \| null` | No | The country code (ISO 3166-1 alpha-3) |
+| `countryName` | `string \| null` | No | The country name, based on `countryCode` |
+| `name` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `address1` | `string \| null` | No | Address line 1 |
+| `address2` | `string \| null` | No | Address line 2 |
+| `city` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | The ZIP/postal code, free text |
+| `province` | `string \| null` | No | — |
+| `provinceCode` | `string \| null` | No | The province code, free text |
+| `phone` | `string \| null` | No | The phone number, free text |
+| `company` | `string \| null` | No | The company name, free text |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+
+
+---
+
+## list
+
+`addresses.list`
+
+Sending a GET request to this URL returns collection of address resources. You can narrow down the list of resources by passing proper query parameters (the list of which you can find below in the request params section). You can basically search by: * name * firstName * lastName * address1 * address2 * city * zip * province * provinceCode * phone * company * createdOn The `name` field can be a pattern and we'll try to match this phrase. You can specify which page of the results you want and how many results per page to display. You can also specify the sort-order using one or more of the allowed fields (listed below in the request params section).
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.addresses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[name]` | `string` | No | Search addresses by name |
+| `query[firstName]` | `string` | No | Search addresses by first name |
+| `query[lastName]` | `string` | No | Search addresses by last name |
+| `query[address1]` | `string` | No | Search addresses by address1 field |
+| `query[address2]` | `string` | No | Search addresses by address2 field |
+| `query[city]` | `string` | No | Search addresses by city |
+| `query[zip]` | `string` | No | Search addresses by ZIP |
+| `query[province]` | `string` | No | Search addresses by province |
+| `query[provinceCode]` | `string` | No | Search addresses by province code |
+| `query[phone]` | `string` | No | Search addresses by phone |
+| `query[company]` | `string` | No | Search addresses by company |
+| `query[createdOn][from]` | `string` | No | Search addresses created from this date |
+| `query[createdOn][to]` | `string` | No | Search addresses created to this date |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  addressId?: string | null,
+  href?: string | null,
+  countryCode?: string | null,
+  countryName?: string | null,
+  name?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  zip?: string | null,
+  province?: string | null,
+  provinceCode?: string | null,
+  phone?: string | null,
+  company?: string | null,
+  createdOn?: string | null,
+  updatedOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`addresses.update`
+
+Update an existing address. You should send only those fields that need to be changed. The rest of the properties will stay the same.
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.addresses.update({
+	addressId: 'k9',
+	countryCode: 'POL',
+	name: 'some_shipping_address',
+	city: 'Gdansk',
+	zip: '80-387',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addressId` | `string` | Yes | The address ID |
+| `countryCode` | `string` | No | The country code (ISO 3166-1 alpha-3) |
+| `name` | `string` | No | — |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `address1` | `string` | No | Address line 1 |
+| `address2` | `string` | No | Address line 2 |
+| `city` | `string` | No | — |
+| `zip` | `string` | No | The ZIP/postal code, free text |
+| `province` | `string` | No | — |
+| `provinceCode` | `string` | No | The province code, free text |
+| `phone` | `string` | No | The phone number, free text |
+| `company` | `string` | No | The company name, free text |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addressId` | `string \| null` | No | — |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `countryCode` | `string \| null` | No | The country code (ISO 3166-1 alpha-3) |
+| `countryName` | `string \| null` | No | The country name, based on `countryCode` |
+| `name` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `address1` | `string \| null` | No | Address line 1 |
+| `address2` | `string \| null` | No | Address line 2 |
+| `city` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | The ZIP/postal code, free text |
+| `province` | `string \| null` | No | — |
+| `provinceCode` | `string \| null` | No | The province code, free text |
+| `phone` | `string \| null` | No | The phone number, free text |
+| `company` | `string \| null` | No | The company name, free text |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+
+
+---
+

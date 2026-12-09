@@ -1,0 +1,2195 @@
+---
+title: "GetResponse webhooks"
+sidebarTitle: "Webhooks"
+description: "GetResponse incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The GetResponse plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/getresponse/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `contacts`
+  - `added` (`contacts.added`)
+  - `bounceRemoved` (`contacts.bounceRemoved`)
+  - `copied` (`contacts.copied`)
+  - `customFieldChanged` (`contacts.customFieldChanged`)
+  - `emailChanged` (`contacts.emailChanged`)
+  - `moved` (`contacts.moved`)
+  - `rejected` (`contacts.rejected`)
+  - `unsubscribed` (`contacts.unsubscribed`)
+- `customReports`
+  - `fileStatusChanged` (`customReports.fileStatusChanged`)
+- `deliveries`
+  - `batch` (`deliveries.batch`)
+- `imports`
+  - `finished` (`imports.finished`)
+- `messages`
+  - `linkClicked` (`messages.linkClicked`)
+  - `opened` (`messages.opened`)
+- `sms`
+  - `linkClicked` (`sms.linkClicked`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Contacts
+
+### Added
+
+`contacts.added`
+
+A contact was added to a list: `contact_added`, with its IP and origin. Imports do not send it. The plugin refuses a delivery whose `secret` URL parameter matches none of the secrets stored for the tenant and answers `{"status": "OK"}` as GetResponse requires. Works with processWebhook in your own app; Hub delivery needs Hub support.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `contact_added` | Yes | — |
+| `account` | `object` | Yes | — |
+| `contact` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  accountId: string
+}
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  href?: string | null,
+  contactId: string,
+  email?: string | null,
+  name?: string | null,
+  campaign?: {
+    href?: string | null,
+    campaignId: string,
+    name?: string | null,
+    campaignName?: string | null
+  } | null,
+  ip?: string | null,
+  origin?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  occurredAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: contact_added,
+  account: {
+    accountId: string
+  },
+  contact: {
+    href?: string | null,
+    contactId: string,
+    email?: string | null,
+    name?: string | null,
+    campaign?: {
+      href?: string | null,
+      campaignId: string,
+      name?: string | null,
+      campaignName?: string | null
+    } | null,
+    ip?: string | null,
+    origin?: string | null
+  },
+  event: {
+    occurredAt: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+getresponse({
+    webhookHooks: {
+        contacts: {
+            added: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Bounce Removed
+
+`contacts.bounceRemoved`
+
+A bounced contact was removed from a list: `contact_removed_bounce`. The plugin refuses a delivery whose `secret` URL parameter matches none of the secrets stored for the tenant and answers `{"status": "OK"}` as GetResponse requires. Works with processWebhook in your own app; Hub delivery needs Hub support.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `contact_removed_bounce` | Yes | — |
+| `account` | `object` | Yes | — |
+| `contact` | `object` | Yes | — |
+| `campaign` | `object \| null` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  accountId: string
+}
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  contactId: string,
+  email?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  href?: string | null,
+  campaignId: string,
+  name?: string | null,
+  campaignName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  occurredAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: contact_removed_bounce,
+  account: {
+    accountId: string
+  },
+  contact: {
+    contactId: string,
+    email?: string | null
+  },
+  campaign?: {
+    href?: string | null,
+    campaignId: string,
+    name?: string | null,
+    campaignName?: string | null
+  } | null,
+  event: {
+    occurredAt: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+getresponse({
+    webhookHooks: {
+        contacts: {
+            bounceRemoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Copied
+
+`contacts.copied`
+
+A contact was copied to another list: `contact_copied`, with the source list. `contactId` is the new copy. The plugin refuses a delivery whose `secret` URL parameter matches none of the secrets stored for the tenant and answers `{"status": "OK"}` as GetResponse requires. Works with processWebhook in your own app; Hub delivery needs Hub support.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `contact_copied` | Yes | — |
+| `account` | `object` | Yes | — |
+| `contact` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  accountId: string
+}
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  href?: string | null,
+  contactId: string,
+  email?: string | null,
+  name?: string | null,
+  campaign?: {
+    href?: string | null,
+    campaignId: string,
+    name?: string | null,
+    campaignName?: string | null
+  } | null,
+  sourceCampaign?: {
+    href?: string | null,
+    campaignId: string,
+    name?: string | null,
+    campaignName?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  occurredAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: contact_copied,
+  account: {
+    accountId: string
+  },
+  contact: {
+    href?: string | null,
+    contactId: string,
+    email?: string | null,
+    name?: string | null,
+    campaign?: {
+      href?: string | null,
+      campaignId: string,
+      name?: string | null,
+      campaignName?: string | null
+    } | null,
+    sourceCampaign?: {
+      href?: string | null,
+      campaignId: string,
+      name?: string | null,
+      campaignName?: string | null
+    } | null
+  },
+  event: {
+    occurredAt: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+getresponse({
+    webhookHooks: {
+        contacts: {
+            copied: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Custom Field Changed
+
+`contacts.customFieldChanged`
+
+An existing contact had a custom field assigned, changed or removed: `contact_custom_field_changed`, with `action` and the added and removed values. Imports, automation and new contacts do not send it. The plugin refuses a delivery whose `secret` URL parameter matches none of the secrets stored for the tenant and answers `{"status": "OK"}` as GetResponse requires. Works with processWebhook in your own app; Hub delivery needs Hub support.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `contact_custom_field_changed` | Yes | — |
+| `account` | `object` | Yes | — |
+| `contact` | `object` | Yes | — |
+| `customField` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  accountId: string
+}
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  href?: string | null,
+  contactId: string
+}
+```
+</Accordion>
+
+<Accordion title="customField full type">
+
+```text
+{
+  href?: string | null,
+  customFieldId: string,
+  action: string,
+  addedValues?: string[] | null,
+  removedValues?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  occurredAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: contact_custom_field_changed,
+  account: {
+    accountId: string
+  },
+  contact: {
+    href?: string | null,
+    contactId: string
+  },
+  customField: {
+    href?: string | null,
+    customFieldId: string,
+    action: string,
+    addedValues?: string[] | null,
+    removedValues?: string[] | null
+  },
+  event: {
+    occurredAt: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+getresponse({
+    webhookHooks: {
+        contacts: {
+            customFieldChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Email Changed
+
+`contacts.emailChanged`
+
+A contact's email address changed: `contact_email_changed`, with every contact record (one per list) that has the new address. The plugin refuses a delivery whose `secret` URL parameter matches none of the secrets stored for the tenant and answers `{"status": "OK"}` as GetResponse requires. Works with processWebhook in your own app; Hub delivery needs Hub support.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `contact_email_changed` | Yes | — |
+| `account` | `object` | Yes | — |
+| `contacts` | `object[]` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  accountId: string
+}
+```
+</Accordion>
+
+<Accordion title="contacts full type">
+
+```text
+{
+  href?: string | null,
+  contactId: string,
+  email?: string | null,
+  name?: string | null,
+  campaign?: {
+    href?: string | null,
+    campaignId: string,
+    name?: string | null,
+    campaignName?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  occurredAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: contact_email_changed,
+  account: {
+    accountId: string
+  },
+  contacts: {
+    href?: string | null,
+    contactId: string,
+    email?: string | null,
+    name?: string | null,
+    campaign?: {
+      href?: string | null,
+      campaignId: string,
+      name?: string | null,
+      campaignName?: string | null
+    } | null
+  }[],
+  event: {
+    occurredAt: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+getresponse({
+    webhookHooks: {
+        contacts: {
+            emailChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Moved
+
+`contacts.moved`
+
+A contact was moved to another list: `contact_moved`, with the source list. The plugin refuses a delivery whose `secret` URL parameter matches none of the secrets stored for the tenant and answers `{"status": "OK"}` as GetResponse requires. Works with processWebhook in your own app; Hub delivery needs Hub support.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `contact_moved` | Yes | — |
+| `account` | `object` | Yes | — |
+| `contact` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  accountId: string
+}
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  href?: string | null,
+  contactId: string,
+  email?: string | null,
+  name?: string | null,
+  campaign?: {
+    href?: string | null,
+    campaignId: string,
+    name?: string | null,
+    campaignName?: string | null
+  } | null,
+  sourceCampaign?: {
+    href?: string | null,
+    campaignId: string,
+    name?: string | null,
+    campaignName?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  occurredAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: contact_moved,
+  account: {
+    accountId: string
+  },
+  contact: {
+    href?: string | null,
+    contactId: string,
+    email?: string | null,
+    name?: string | null,
+    campaign?: {
+      href?: string | null,
+      campaignId: string,
+      name?: string | null,
+      campaignName?: string | null
+    } | null,
+    sourceCampaign?: {
+      href?: string | null,
+      campaignId: string,
+      name?: string | null,
+      campaignName?: string | null
+    } | null
+  },
+  event: {
+    occurredAt: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+getresponse({
+    webhookHooks: {
+        contacts: {
+            moved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Rejected
+
+`contacts.rejected`
+
+A contact was rejected when added (for example blocked locally): `contact_rejected`, with the reason. GetResponse says reasons can change at any time. Imports do not send it. The plugin refuses a delivery whose `secret` URL parameter matches none of the secrets stored for the tenant and answers `{"status": "OK"}` as GetResponse requires. Works with processWebhook in your own app; Hub delivery needs Hub support.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `contact_rejected` | Yes | — |
+| `account` | `object` | Yes | — |
+| `contact` | `object` | Yes | — |
+| `campaign` | `object \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  accountId: string
+}
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  email?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  href?: string | null,
+  campaignId: string,
+  name?: string | null,
+  campaignName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  occurredAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: contact_rejected,
+  account: {
+    accountId: string
+  },
+  contact: {
+    email?: string | null
+  },
+  campaign?: {
+    href?: string | null,
+    campaignId: string,
+    name?: string | null,
+    campaignName?: string | null
+  } | null,
+  reason?: string | null,
+  event: {
+    occurredAt: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+getresponse({
+    webhookHooks: {
+        contacts: {
+            rejected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unsubscribed
+
+`contacts.unsubscribed`
+
+A contact unsubscribed with an email's unsubscribe link: `contact_removed_link`. The plugin refuses a delivery whose `secret` URL parameter matches none of the secrets stored for the tenant and answers `{"status": "OK"}` as GetResponse requires. Works with processWebhook in your own app; Hub delivery needs Hub support.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `contact_removed_link` | Yes | — |
+| `account` | `object` | Yes | — |
+| `contact` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  accountId: string
+}
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  href?: string | null,
+  contactId: string,
+  email?: string | null,
+  name?: string | null,
+  campaign?: {
+    href?: string | null,
+    campaignId: string,
+    name?: string | null,
+    campaignName?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  occurredAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: contact_removed_link,
+  account: {
+    accountId: string
+  },
+  contact: {
+    href?: string | null,
+    contactId: string,
+    email?: string | null,
+    name?: string | null,
+    campaign?: {
+      href?: string | null,
+      campaignId: string,
+      name?: string | null,
+      campaignName?: string | null
+    } | null
+  },
+  event: {
+    occurredAt: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+getresponse({
+    webhookHooks: {
+        contacts: {
+            unsubscribed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Custom Reports
+
+### File Status Changed
+
+`customReports.fileStatusChanged`
+
+A custom report's file is `ready` to download or failed with `error`: `custom_reports_file_status_changed`. The plugin refuses a delivery whose `secret` URL parameter matches none of the secrets stored for the tenant and answers `{"status": "OK"}` as GetResponse requires. Works with processWebhook in your own app; Hub delivery needs Hub support.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `custom_reports_file_status_changed` | Yes | — |
+| `account` | `object` | Yes | — |
+| `customReport` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  accountId: string
+}
+```
+</Accordion>
+
+<Accordion title="customReport full type">
+
+```text
+{
+  href?: string | null,
+  customReportId: string,
+  file: {
+    customReportFileId: string,
+    status: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  occurredAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: custom_reports_file_status_changed,
+  account: {
+    accountId: string
+  },
+  customReport: {
+    href?: string | null,
+    customReportId: string,
+    file: {
+      customReportFileId: string,
+      status: string
+    }
+  },
+  event: {
+    occurredAt: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+getresponse({
+    webhookHooks: {
+        customReports: {
+            fileStatusChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Deliveries
+
+### Batch
+
+`deliveries.batch`
+
+A batched delivery (webhook batching on): a JSON array of up to 100 events of any of the types above, returned as `events`. The plugin refuses a delivery whose `secret` URL parameter matches none of the secrets stored for the tenant and answers `{"status": "OK"}` as GetResponse requires. Works with processWebhook in your own app; Hub delivery needs Hub support.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+(
+  {
+    type: contact_opened_message,
+    account: {
+      accountId: string
+    },
+    contact: {
+      href?: string | null,
+      contactId: string,
+      email?: string | null,
+      name?: string | null,
+      campaign?: {
+        href?: string | null,
+        campaignId: string,
+        name?: string | null,
+        campaignName?: string | null
+      } | null
+    },
+    message: {
+      href?: string | null,
+      resourceType: string,
+      resourceId: string,
+      name?: string | null,
+      subject?: string | null
+    },
+    event: {
+      occurredAt: string
+    }
+  } | {
+    type: contact_clicked_message_link,
+    account: {
+      accountId: string
+    },
+    contact: {
+      href?: string | null,
+      contactId: string,
+      email?: string | null,
+      name?: string | null,
+      campaign?: {
+        href?: string | null,
+        campaignId: string,
+        name?: string | null,
+        campaignName?: string | null
+      } | null
+    },
+    message: {
+      href?: string | null,
+      resourceType: string,
+      resourceId: string,
+      name?: string | null,
+      subject?: string | null
+    },
+    clickTrack: {
+      href?: string | null,
+      clickTrackId: string,
+      name?: string | null,
+      url?: string | null
+    },
+    event: {
+      occurredAt: string
+    }
+  } | {
+    type: contact_clicked_sms_link,
+    account: {
+      accountId: string
+    },
+    contact: {
+      href?: string | null,
+      contactId: string,
+      email?: string | null,
+      name?: string | null,
+      campaign?: {
+        href?: string | null,
+        campaignId: string,
+        name?: string | null,
+        campaignName?: string | null
+      } | null,
+      phoneNumber?: {
+        href?: string | null,
+        customFieldId: string
+      } | null
+    },
+    sms: {
+      href?: string | null,
+      smsId: string,
+      name?: string | null
+    },
+    clickTrack: {
+      href?: string | null,
+      clickTrackId: string,
+      name?: string | null,
+      url?: string | null
+    },
+    event: {
+      occurredAt: string
+    }
+  } | {
+    type: contact_added,
+    account: {
+      accountId: string
+    },
+    contact: {
+      href?: string | null,
+      contactId: string,
+      email?: string | null,
+      name?: string | null,
+      campaign?: {
+        href?: string | null,
+        campaignId: string,
+        name?: string | null,
+        campaignName?: string | null
+      } | null,
+      ip?: string | null,
+      origin?: string | null
+    },
+    event: {
+      occurredAt: string
+    }
+  } | {
+    type: contact_copied,
+    account: {
+      accountId: string
+    },
+    contact: {
+      href?: string | null,
+      contactId: string,
+      email?: string | null,
+      name?: string | null,
+      campaign?: {
+        href?: string | null,
+        campaignId: string,
+        name?: string | null,
+        campaignName?: string | null
+      } | null,
+      sourceCampaign?: {
+        href?: string | null,
+        campaignId: string,
+        name?: string | null,
+        campaignName?: string | null
+      } | null
+    },
+    event: {
+      occurredAt: string
+    }
+  } | {
+    type: contact_moved,
+    account: {
+      accountId: string
+    },
+    contact: {
+      href?: string | null,
+      contactId: string,
+      email?: string | null,
+      name?: string | null,
+      campaign?: {
+        href?: string | null,
+        campaignId: string,
+        name?: string | null,
+        campaignName?: string | null
+      } | null,
+      sourceCampaign?: {
+        href?: string | null,
+        campaignId: string,
+        name?: string | null,
+        campaignName?: string | null
+      } | null
+    },
+    event: {
+      occurredAt: string
+    }
+  } | {
+    type: contact_removed_link,
+    account: {
+      accountId: string
+    },
+    contact: {
+      href?: string | null,
+      contactId: string,
+      email?: string | null,
+      name?: string | null,
+      campaign?: {
+        href?: string | null,
+        campaignId: string,
+        name?: string | null,
+        campaignName?: string | null
+      } | null
+    },
+    event: {
+      occurredAt: string
+    }
+  } | {
+    type: contact_removed_bounce,
+    account: {
+      accountId: string
+    },
+    contact: {
+      contactId: string,
+      email?: string | null
+    },
+    campaign?: {
+      href?: string | null,
+      campaignId: string,
+      name?: string | null,
+      campaignName?: string | null
+    } | null,
+    event: {
+      occurredAt: string
+    }
+  } | {
+    type: contact_custom_field_changed,
+    account: {
+      accountId: string
+    },
+    contact: {
+      href?: string | null,
+      contactId: string
+    },
+    customField: {
+      href?: string | null,
+      customFieldId: string,
+      action: string,
+      addedValues?: string[] | null,
+      removedValues?: string[] | null
+    },
+    event: {
+      occurredAt: string
+    }
+  } | {
+    type: contact_email_changed,
+    account: {
+      accountId: string
+    },
+    contacts: {
+      href?: string | null,
+      contactId: string,
+      email?: string | null,
+      name?: string | null,
+      campaign?: {
+        href?: string | null,
+        campaignId: string,
+        name?: string | null,
+        campaignName?: string | null
+      } | null
+    }[],
+    event: {
+      occurredAt: string
+    }
+  } | {
+    type: contact_rejected,
+    account: {
+      accountId: string
+    },
+    contact: {
+      email?: string | null
+    },
+    campaign?: {
+      href?: string | null,
+      campaignId: string,
+      name?: string | null,
+      campaignName?: string | null
+    } | null,
+    reason?: string | null,
+    event: {
+      occurredAt: string
+    }
+  } | {
+    type: contacts_import_finished,
+    account: {
+      accountId: string
+    },
+    status: string,
+    import: {
+      href?: string | null,
+      importId: string
+    },
+    event?: {
+      occurredAt: string
+    } | null
+  } | {
+    type: custom_reports_file_status_changed,
+    account: {
+      accountId: string
+    },
+    customReport: {
+      href?: string | null,
+      customReportId: string,
+      file: {
+        customReportFileId: string,
+        status: string
+      }
+    },
+    event: {
+      occurredAt: string
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  events: (
+    {
+      type: contact_opened_message,
+      account: {
+        accountId: string
+      },
+      contact: {
+        href?: string | null,
+        contactId: string,
+        email?: string | null,
+        name?: string | null,
+        campaign?: {
+          href?: string | null,
+          campaignId: string,
+          name?: string | null,
+          campaignName?: string | null
+        } | null
+      },
+      message: {
+        href?: string | null,
+        resourceType: string,
+        resourceId: string,
+        name?: string | null,
+        subject?: string | null
+      },
+      event: {
+        occurredAt: string
+      }
+    } | {
+      type: contact_clicked_message_link,
+      account: {
+        accountId: string
+      },
+      contact: {
+        href?: string | null,
+        contactId: string,
+        email?: string | null,
+        name?: string | null,
+        campaign?: {
+          href?: string | null,
+          campaignId: string,
+          name?: string | null,
+          campaignName?: string | null
+        } | null
+      },
+      message: {
+        href?: string | null,
+        resourceType: string,
+        resourceId: string,
+        name?: string | null,
+        subject?: string | null
+      },
+      clickTrack: {
+        href?: string | null,
+        clickTrackId: string,
+        name?: string | null,
+        url?: string | null
+      },
+      event: {
+        occurredAt: string
+      }
+    } | {
+      type: contact_clicked_sms_link,
+      account: {
+        accountId: string
+      },
+      contact: {
+        href?: string | null,
+        contactId: string,
+        email?: string | null,
+        name?: string | null,
+        campaign?: {
+          href?: string | null,
+          campaignId: string,
+          name?: string | null,
+          campaignName?: string | null
+        } | null,
+        phoneNumber?: {
+          href?: string | null,
+          customFieldId: string
+        } | null
+      },
+      sms: {
+        href?: string | null,
+        smsId: string,
+        name?: string | null
+      },
+      clickTrack: {
+        href?: string | null,
+        clickTrackId: string,
+        name?: string | null,
+        url?: string | null
+      },
+      event: {
+        occurredAt: string
+      }
+    } | {
+      type: contact_added,
+      account: {
+        accountId: string
+      },
+      contact: {
+        href?: string | null,
+        contactId: string,
+        email?: string | null,
+        name?: string | null,
+        campaign?: {
+          href?: string | null,
+          campaignId: string,
+          name?: string | null,
+          campaignName?: string | null
+        } | null,
+        ip?: string | null,
+        origin?: string | null
+      },
+      event: {
+        occurredAt: string
+      }
+    } | {
+      type: contact_copied,
+      account: {
+        accountId: string
+      },
+      contact: {
+        href?: string | null,
+        contactId: string,
+        email?: string | null,
+        name?: string | null,
+        campaign?: {
+          href?: string | null,
+          campaignId: string,
+          name?: string | null,
+          campaignName?: string | null
+        } | null,
+        sourceCampaign?: {
+          href?: string | null,
+          campaignId: string,
+          name?: string | null,
+          campaignName?: string | null
+        } | null
+      },
+      event: {
+        occurredAt: string
+      }
+    } | {
+      type: contact_moved,
+      account: {
+        accountId: string
+      },
+      contact: {
+        href?: string | null,
+        contactId: string,
+        email?: string | null,
+        name?: string | null,
+        campaign?: {
+          href?: string | null,
+          campaignId: string,
+          name?: string | null,
+          campaignName?: string | null
+        } | null,
+        sourceCampaign?: {
+          href?: string | null,
+          campaignId: string,
+          name?: string | null,
+          campaignName?: string | null
+        } | null
+      },
+      event: {
+        occurredAt: string
+      }
+    } | {
+      type: contact_removed_link,
+      account: {
+        accountId: string
+      },
+      contact: {
+        href?: string | null,
+        contactId: string,
+        email?: string | null,
+        name?: string | null,
+        campaign?: {
+          href?: string | null,
+          campaignId: string,
+          name?: string | null,
+          campaignName?: string | null
+        } | null
+      },
+      event: {
+        occurredAt: string
+      }
+    } | {
+      type: contact_removed_bounce,
+      account: {
+        accountId: string
+      },
+      contact: {
+        contactId: string,
+        email?: string | null
+      },
+      campaign?: {
+        href?: string | null,
+        campaignId: string,
+        name?: string | null,
+        campaignName?: string | null
+      } | null,
+      event: {
+        occurredAt: string
+      }
+    } | {
+      type: contact_custom_field_changed,
+      account: {
+        accountId: string
+      },
+      contact: {
+        href?: string | null,
+        contactId: string
+      },
+      customField: {
+        href?: string | null,
+        customFieldId: string,
+        action: string,
+        addedValues?: string[] | null,
+        removedValues?: string[] | null
+      },
+      event: {
+        occurredAt: string
+      }
+    } | {
+      type: contact_email_changed,
+      account: {
+        accountId: string
+      },
+      contacts: {
+        href?: string | null,
+        contactId: string,
+        email?: string | null,
+        name?: string | null,
+        campaign?: {
+          href?: string | null,
+          campaignId: string,
+          name?: string | null,
+          campaignName?: string | null
+        } | null
+      }[],
+      event: {
+        occurredAt: string
+      }
+    } | {
+      type: contact_rejected,
+      account: {
+        accountId: string
+      },
+      contact: {
+        email?: string | null
+      },
+      campaign?: {
+        href?: string | null,
+        campaignId: string,
+        name?: string | null,
+        campaignName?: string | null
+      } | null,
+      reason?: string | null,
+      event: {
+        occurredAt: string
+      }
+    } | {
+      type: contacts_import_finished,
+      account: {
+        accountId: string
+      },
+      status: string,
+      import: {
+        href?: string | null,
+        importId: string
+      },
+      event?: {
+        occurredAt: string
+      } | null
+    } | {
+      type: custom_reports_file_status_changed,
+      account: {
+        accountId: string
+      },
+      customReport: {
+        href?: string | null,
+        customReportId: string,
+        file: {
+          customReportFileId: string,
+          status: string
+        }
+      },
+      event: {
+        occurredAt: string
+      }
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+getresponse({
+    webhookHooks: {
+        deliveries: {
+            batch: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Imports
+
+### Finished
+
+`imports.finished`
+
+A contact import finished: `contacts_import_finished`, with its `status` and import ID (read it with imports.get). The plugin refuses a delivery whose `secret` URL parameter matches none of the secrets stored for the tenant and answers `{"status": "OK"}` as GetResponse requires. Works with processWebhook in your own app; Hub delivery needs Hub support.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `contacts_import_finished` | Yes | — |
+| `account` | `object` | Yes | — |
+| `status` | `string` | Yes | — |
+| `import` | `object` | Yes | — |
+| `event` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  accountId: string
+}
+```
+</Accordion>
+
+<Accordion title="import full type">
+
+```text
+{
+  href?: string | null,
+  importId: string
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  occurredAt: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: contacts_import_finished,
+  account: {
+    accountId: string
+  },
+  status: string,
+  import: {
+    href?: string | null,
+    importId: string
+  },
+  event?: {
+    occurredAt: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+getresponse({
+    webhookHooks: {
+        imports: {
+            finished: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Messages
+
+### Link Clicked
+
+`messages.linkClicked`
+
+A contact clicked a link in an email: `contact_clicked_message_link`, sent every time, with the click-tracked link. The plugin refuses a delivery whose `secret` URL parameter matches none of the secrets stored for the tenant and answers `{"status": "OK"}` as GetResponse requires. Works with processWebhook in your own app; Hub delivery needs Hub support.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `contact_clicked_message_link` | Yes | — |
+| `account` | `object` | Yes | — |
+| `contact` | `object` | Yes | — |
+| `message` | `object` | Yes | — |
+| `clickTrack` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  accountId: string
+}
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  href?: string | null,
+  contactId: string,
+  email?: string | null,
+  name?: string | null,
+  campaign?: {
+    href?: string | null,
+    campaignId: string,
+    name?: string | null,
+    campaignName?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  href?: string | null,
+  resourceType: string,
+  resourceId: string,
+  name?: string | null,
+  subject?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="clickTrack full type">
+
+```text
+{
+  href?: string | null,
+  clickTrackId: string,
+  name?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  occurredAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: contact_clicked_message_link,
+  account: {
+    accountId: string
+  },
+  contact: {
+    href?: string | null,
+    contactId: string,
+    email?: string | null,
+    name?: string | null,
+    campaign?: {
+      href?: string | null,
+      campaignId: string,
+      name?: string | null,
+      campaignName?: string | null
+    } | null
+  },
+  message: {
+    href?: string | null,
+    resourceType: string,
+    resourceId: string,
+    name?: string | null,
+    subject?: string | null
+  },
+  clickTrack: {
+    href?: string | null,
+    clickTrackId: string,
+    name?: string | null,
+    url?: string | null
+  },
+  event: {
+    occurredAt: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+getresponse({
+    webhookHooks: {
+        messages: {
+            linkClicked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Opened
+
+`messages.opened`
+
+A contact opened an email (newsletter, autoresponder or RSS newsletter): `contact_opened_message`, sent every time. The plugin refuses a delivery whose `secret` URL parameter matches none of the secrets stored for the tenant and answers `{"status": "OK"}` as GetResponse requires. Works with processWebhook in your own app; Hub delivery needs Hub support.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `contact_opened_message` | Yes | — |
+| `account` | `object` | Yes | — |
+| `contact` | `object` | Yes | — |
+| `message` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  accountId: string
+}
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  href?: string | null,
+  contactId: string,
+  email?: string | null,
+  name?: string | null,
+  campaign?: {
+    href?: string | null,
+    campaignId: string,
+    name?: string | null,
+    campaignName?: string | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  href?: string | null,
+  resourceType: string,
+  resourceId: string,
+  name?: string | null,
+  subject?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  occurredAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: contact_opened_message,
+  account: {
+    accountId: string
+  },
+  contact: {
+    href?: string | null,
+    contactId: string,
+    email?: string | null,
+    name?: string | null,
+    campaign?: {
+      href?: string | null,
+      campaignId: string,
+      name?: string | null,
+      campaignName?: string | null
+    } | null
+  },
+  message: {
+    href?: string | null,
+    resourceType: string,
+    resourceId: string,
+    name?: string | null,
+    subject?: string | null
+  },
+  event: {
+    occurredAt: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+getresponse({
+    webhookHooks: {
+        messages: {
+            opened: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Sms
+
+### Link Clicked
+
+`sms.linkClicked`
+
+A contact clicked a link in a text message: `contact_clicked_sms_link` (needs the SMS add-on). The plugin refuses a delivery whose `secret` URL parameter matches none of the secrets stored for the tenant and answers `{"status": "OK"}` as GetResponse requires. Works with processWebhook in your own app; Hub delivery needs Hub support.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `contact_clicked_sms_link` | Yes | — |
+| `account` | `object` | Yes | — |
+| `contact` | `object` | Yes | — |
+| `sms` | `object` | Yes | — |
+| `clickTrack` | `object` | Yes | — |
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  accountId: string
+}
+```
+</Accordion>
+
+<Accordion title="contact full type">
+
+```text
+{
+  href?: string | null,
+  contactId: string,
+  email?: string | null,
+  name?: string | null,
+  campaign?: {
+    href?: string | null,
+    campaignId: string,
+    name?: string | null,
+    campaignName?: string | null
+  } | null,
+  phoneNumber?: {
+    href?: string | null,
+    customFieldId: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="sms full type">
+
+```text
+{
+  href?: string | null,
+  smsId: string,
+  name?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="clickTrack full type">
+
+```text
+{
+  href?: string | null,
+  clickTrackId: string,
+  name?: string | null,
+  url?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  occurredAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  type: contact_clicked_sms_link,
+  account: {
+    accountId: string
+  },
+  contact: {
+    href?: string | null,
+    contactId: string,
+    email?: string | null,
+    name?: string | null,
+    campaign?: {
+      href?: string | null,
+      campaignId: string,
+      name?: string | null,
+      campaignName?: string | null
+    } | null,
+    phoneNumber?: {
+      href?: string | null,
+      customFieldId: string
+    } | null
+  },
+  sms: {
+    href?: string | null,
+    smsId: string,
+    name?: string | null
+  },
+  clickTrack: {
+    href?: string | null,
+    clickTrackId: string,
+    name?: string | null,
+    url?: string | null
+  },
+  event: {
+    occurredAt: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+getresponse({
+    webhookHooks: {
+        sms: {
+            linkClicked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

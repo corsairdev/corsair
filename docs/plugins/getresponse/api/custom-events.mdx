@@ -1,0 +1,302 @@
+---
+title: "GetResponse API: Custom Events"
+sidebarTitle: "Custom Events"
+description: "GetResponse API reference for Custom Events: 6 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customEvents.create`
+
+Create custom event. Takes `name`, `attributes`
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.customEvents.create({ name: 'sample_custom_event' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Unique name of custom event |
+| `attributes` | `object[]` | No | Optional collection of attributes |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string,
+  type: string | number | datetime | boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customEventId` | `string \| null` | No | The custom event ID |
+| `createdOn` | `string \| null` | No | Date of creation custom event definition |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | Unique name of custom event |
+| `attributes` | `object[] \| null` | No | Optional collection of attributes |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  customEventAttributeId?: string | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customEvents.delete`
+
+Delete a custom event by custom event ID. The deletion is permanent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.customEvents.delete({ customEventId: 'hp2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customEventId` | `string` | Yes | The custom event ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customEvents.get`
+
+Get custom events by custom event ID. `fields` limits the answer to the fields you name (the ID always comes back).
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.customEvents.get({ customEventId: 'hp2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customEventId` | `string` | Yes | The custom event ID |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customEventId` | `string \| null` | No | The custom event ID |
+| `createdOn` | `string \| null` | No | Date of creation custom event definition |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | Unique name of custom event |
+| `attributes` | `object[] \| null` | No | Optional collection of attributes |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  customEventAttributeId?: string | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customEvents.list`
+
+You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.customEvents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[name]` | `string` | No | Search custom events by name |
+| `query[hasAttributes]` | `true \| false` | No | — |
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  customEventId?: string | null,
+  createdOn?: string | null,
+  href?: string | null,
+  name?: string | null,
+  attributes?: {
+    customEventAttributeId?: string | null,
+    name?: string | null,
+    type?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## trigger
+
+`customEvents.trigger`
+
+Trigger a custom event. Takes `name`, `attributes` Triggers the custom event for a contact, which starts the workflows that listen for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.customEvents.trigger({ name: 'lesson_finished', contactId: 'pV3r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of custom event. Custom event with this name must already exist |
+| `contactId` | `string` | Yes | The contact ID |
+| `attributes` | `object[]` | No | The attributes for the trigger |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string,
+  value: string | true | false | boolean | string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`customEvents.update`
+
+Update custom event details. Takes `name`, `attributes`; fields you leave out keep their values.
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.customEvents.update({ customEventId: 'hp2', name: 'sample_custom_event' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customEventId` | `string` | Yes | The custom event ID |
+| `name` | `string` | Yes | Unique name of custom event |
+| `attributes` | `object[]` | No | Optional collection of attributes |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string,
+  type: string | number | datetime | boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customEventId` | `string \| null` | No | The custom event ID |
+| `createdOn` | `string \| null` | No | Date of creation custom event definition |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | Unique name of custom event |
+| `attributes` | `object[] \| null` | No | Optional collection of attributes |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  customEventAttributeId?: string | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

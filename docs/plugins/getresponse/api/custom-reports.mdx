@@ -1,0 +1,197 @@
+---
+title: "GetResponse API: Custom Reports"
+sidebarTitle: "Custom Reports"
+description: "GetResponse API reference for Custom Reports: 3 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customReports.create`
+
+The endpoint allows scheduling a custom report of a specific type for a given time period. Depending on the report type, you can also narrow down the data using appropriate filters. Important: The reports you can generate depend on your pricing plan. More information about using the endpoint, along with examples, can be found in the Case Study section of the API documentation.
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.customReports.create({
+	name: 'My new custom report',
+	type: 'subscription_rejections',
+	scheduling: { frequency: 'one_time', startDate: '2024-01-01', endDate: '2024-01-15' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The custom report name |
+| `type` | `subscription_rejections \| message_stats \| unsubscribe_contacts_lists_report \| standard_subscriber_activity_report \| bounces \| account_summary_report \| user_activity \| list_summary_report \| isp_message_stats_report \| webinar_participants_report \| import_error_report \| message_clicks_report \| unconfirmed_contacts_stats_report \| transactional_email_bounce_report \| message_activity_report` | Yes | The custom report type |
+| `scheduling` | `object` | Yes | Parameters responsible for defining the reporting period |
+
+<AccordionGroup>
+<Accordion title="scheduling full type">
+
+```text
+{
+  frequency: one_time,
+  startDate: string,
+  endDate: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customReportId` | `string \| null` | No | The custom report ID |
+| `name` | `string \| null` | No | The custom report name |
+| `href` | `string \| null` | No | The direct hyperlink to a resource |
+| `type` | `string \| null` | No | The custom report type |
+| `scheduling` | `object \| null` | No | Parameters responsible for defining the reporting period |
+| `files` | `object[] \| null` | No | Files that have been generated for the given report |
+| `createdAt` | `string \| null` | No | Custom report creation date |
+| `generatedAt` | `string \| null` | No | Custom report generation date |
+
+<AccordionGroup>
+<Accordion title="scheduling full type">
+
+```text
+{
+  frequency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  customReportFileId?: string | null,
+  downloadUrl?: string | null,
+  status?: string | null,
+  expiresAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`customReports.get`
+
+The endpoint allows retrieving detailed information about a custom report based on the provided `customReportId`. It returns report data, including: * details about the report, * generation statuses of the report files, * URLs from which the report files can be downloaded. More information on using custom reports can be found in the Case Study section of the API documentation.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.customReports.get({ customReportId: 'r7Kd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customReportId` | `string` | Yes | The custom report ID |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customReportId` | `string \| null` | No | The custom report ID |
+| `name` | `string \| null` | No | The custom report name |
+| `href` | `string \| null` | No | The direct hyperlink to a resource |
+| `type` | `string \| null` | No | The custom report type |
+| `scheduling` | `object \| null` | No | Parameters responsible for defining the reporting period |
+| `files` | `object[] \| null` | No | Files that have been generated for the given report |
+| `createdAt` | `string \| null` | No | Custom report creation date |
+| `generatedAt` | `string \| null` | No | Custom report generation date |
+
+<AccordionGroup>
+<Accordion title="scheduling full type">
+
+```text
+{
+  frequency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  customReportFileId?: string | null,
+  downloadUrl?: string | null,
+  status?: string | null,
+  expiresAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customReports.list`
+
+You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.customReports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[name]` | `string` | No | Search custom reports by name |
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `sort[frequency]` | `ASC \| DESC` | No | — |
+| `sort[generatedAt]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  customReportId?: string | null,
+  name?: string | null,
+  href?: string | null,
+  frequency?: string | null,
+  createdAt?: string | null,
+  generatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

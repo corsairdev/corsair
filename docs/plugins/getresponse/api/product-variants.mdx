@@ -1,0 +1,506 @@
+---
+title: "GetResponse API: Product Variants"
+sidebarTitle: "Product Variants"
+description: "GetResponse API reference for Product Variants: 5 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`productVariants.create`
+
+Sending a POST request to this URL will create a new product variant resource. In order to create a new product variant, you need to send a product variant resource in the body of the request (remember that you need to serialize the body into a JSON string) There is no need to create every element (like: image, meta field, tax) one by one by their own endpoints. All these elements can be created during this method.
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.productVariants.create({
+	shopId: 'pf3',
+	productId: '9I',
+	name: 'Red Monster Cap',
+	url: 'https://somedomain.com/products-variants/986',
+	sku: 'SKU-1254-56-457-5689',
+	price: 20,
+	priceTax: 27.5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `productId` | `string` | Yes | The product ID |
+| `name` | `string` | Yes | The product name |
+| `url` | `string` | No | The external URL to the product variant |
+| `sku` | `string` | Yes | The stock-keeping unit of a variant. Must be unique within the product |
+| `price` | `number` | Yes | The price |
+| `priceTax` | `number` | Yes | The price including tax |
+| `previousPrice` | `number \| null` | No | The price before the change |
+| `previousPriceTax` | `number \| null` | No | The price before the change including tax |
+| `quantity` | `number` | No | The quantity of variant items |
+| `position` | `number` | No | The position of a variant |
+| `barcode` | `string` | No | The barcode of a variant |
+| `externalId` | `string` | No | The external ID is the identifying string or number of the variant given by another software |
+| `description` | `string` | No | The description of a variant |
+| `images` | `object[]` | No | — |
+| `metaFields` | `object[]` | No | — |
+| `taxes` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  src: string,
+  position: number
+}[]
+```
+</Accordion>
+
+<Accordion title="metaFields full type">
+
+```text
+{
+  name?: string,
+  value?: string,
+  valueType?: string | integer,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+{
+  name?: string,
+  rate?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variantId` | `string \| null` | No | The product ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The product name |
+| `url` | `string \| null` | No | The external URL to the product variant |
+| `sku` | `string \| null` | No | The stock-keeping unit of a variant. Must be unique within the product |
+| `price` | `number \| null` | No | The price |
+| `priceTax` | `number \| null` | No | The price including tax |
+| `previousPrice` | `number \| null \| null` | No | The price before the change |
+| `previousPriceTax` | `number \| null \| null` | No | The price before the change including tax |
+| `quantity` | `number \| null` | No | The quantity of variant items |
+| `position` | `number \| null` | No | The position of a variant |
+| `barcode` | `string \| null` | No | The barcode of a variant |
+| `externalId` | `string \| null` | No | The external ID is the identifying string or number of the variant given by another software |
+| `description` | `string \| null` | No | The description of a variant |
+| `images` | `object[] \| null` | No | — |
+| `metaFields` | `object[] \| null` | No | — |
+| `taxes` | `object[] \| null` | No | — |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  imageId?: string | null,
+  href?: string | null,
+  src?: string | null,
+  position?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metaFields full type">
+
+```text
+{
+  href?: string | null,
+  metaFieldId?: string | null,
+  name?: string | null,
+  value?: string | null,
+  valueType?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+{
+  taxId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  rate?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`productVariants.delete`
+
+Delete product variant. The deletion is permanent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.productVariants.delete({ shopId: 'pf3', productId: '9I', variantId: 'VTB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `productId` | `string` | Yes | The product ID |
+| `variantId` | `string` | Yes | The variant ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`productVariants.get`
+
+This method returns product variant according to the given `variantId` in the context of a given `shopId` and `productId`
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.productVariants.get({ shopId: 'pf3', productId: '9I', variantId: 'VTB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `shopId` | `string` | Yes | The shop ID |
+| `productId` | `string` | Yes | The product ID |
+| `variantId` | `string` | Yes | The variant ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variantId` | `string \| null` | No | The product ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The product name |
+| `url` | `string \| null` | No | The external URL to the product variant |
+| `sku` | `string \| null` | No | The stock-keeping unit of a variant. Must be unique within the product |
+| `price` | `number \| null` | No | The price |
+| `priceTax` | `number \| null` | No | The price including tax |
+| `previousPrice` | `number \| null \| null` | No | The price before the change |
+| `previousPriceTax` | `number \| null \| null` | No | The price before the change including tax |
+| `quantity` | `number \| null` | No | The quantity of variant items |
+| `position` | `number \| null` | No | The position of a variant |
+| `barcode` | `string \| null` | No | The barcode of a variant |
+| `externalId` | `string \| null` | No | The external ID is the identifying string or number of the variant given by another software |
+| `description` | `string \| null` | No | The description of a variant |
+| `images` | `object[] \| null` | No | — |
+| `metaFields` | `object[] \| null` | No | — |
+| `taxes` | `object[] \| null` | No | — |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  imageId?: string | null,
+  href?: string | null,
+  src?: string | null,
+  position?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metaFields full type">
+
+```text
+{
+  href?: string | null,
+  metaFieldId?: string | null,
+  name?: string | null,
+  value?: string | null,
+  valueType?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+{
+  taxId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  rate?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`productVariants.list`
+
+Sending a GET request to this URL returns a collection of product variant resources that belong to the given shop and product. You can narrow down the list of resources by passing proper query parameters (the list of which you can find below in the request params section). You can basically search by: * name * sku * description The `description` fields can be a pattern and we'll try to match this phrase.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.productVariants.list({ shopId: 'pf3', productId: '9I' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[name]` | `string` | No | Search variant by name |
+| `query[sku]` | `string` | No | Search variant by SKU |
+| `query[description]` | `string` | No | Search variant by description |
+| `query[externalId]` | `string` | No | Search variant by external ID |
+| `query[createdAt][from]` | `string` | No | Show variants starting from this date |
+| `query[createdAt][to]` | `string` | No | Show variants starting to this date |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+| `shopId` | `string` | Yes | The shop ID |
+| `productId` | `string` | Yes | The product ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  variantId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  url?: string | null,
+  sku?: string | null,
+  price?: number | null,
+  priceTax?: number | null,
+  previousPrice?: number | null | null,
+  previousPriceTax?: number | null | null,
+  quantity?: number | null,
+  position?: number | null,
+  barcode?: string | null,
+  externalId?: string | null,
+  description?: string | null,
+  images?: {
+    imageId?: string | null,
+    href?: string | null,
+    src?: string | null,
+    position?: number | null
+  }[] | null,
+  metaFields?: {
+    href?: string | null,
+    metaFieldId?: string | null,
+    name?: string | null,
+    value?: string | null,
+    valueType?: string | null,
+    description?: string | null
+  }[] | null,
+  taxes?: {
+    taxId?: string | null,
+    href?: string | null,
+    name?: string | null,
+    rate?: number | null
+  }[] | null,
+  createdOn?: string | null,
+  updatedOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`productVariants.update`
+
+Update properties of a product variant. You should send only those fields that need to be changed. The remaining properties will stay the same. However, when updating metafields, images, and taxes, you need to send entire collections. Individual fields can't be updated. If you want to update particular metafields or tax resources, you can do so using their particular endpoints, i.e: * taxes - `POST /v3/shops/{shopId}/taxes/{taxId}` * metaFields - `POST /v3/shops/{shopId}/meta-fields/{metaFieldId}`
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.productVariants.update({
+	shopId: 'pf3',
+	productId: '9I',
+	variantId: 'VTB',
+	price: 18,
+	priceTax: 22.14,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `productId` | `string` | Yes | The product ID |
+| `variantId` | `string` | Yes | The variant ID |
+| `name` | `string` | No | The product name |
+| `url` | `string` | No | The external URL to the product variant |
+| `sku` | `string` | No | The stock-keeping unit of a variant. Must be unique within the product |
+| `price` | `number` | No | The price |
+| `priceTax` | `number` | No | The price including tax |
+| `previousPrice` | `number \| null` | No | The price before the change |
+| `previousPriceTax` | `number \| null` | No | The price before the change including tax |
+| `quantity` | `number` | No | The quantity of variant items |
+| `position` | `number` | No | The position of a variant |
+| `barcode` | `string` | No | The barcode of a variant |
+| `externalId` | `string` | No | The external ID is the identifying string or number of the variant given by another software |
+| `description` | `string` | No | The description of a variant |
+| `images` | `object[]` | No | — |
+| `metaFields` | `object[]` | No | — |
+| `taxes` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  src: string,
+  position: number
+}[]
+```
+</Accordion>
+
+<Accordion title="metaFields full type">
+
+```text
+{
+  name?: string,
+  value?: string,
+  valueType?: string | integer,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+{
+  name?: string,
+  rate?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variantId` | `string \| null` | No | The product ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The product name |
+| `url` | `string \| null` | No | The external URL to the product variant |
+| `sku` | `string \| null` | No | The stock-keeping unit of a variant. Must be unique within the product |
+| `price` | `number \| null` | No | The price |
+| `priceTax` | `number \| null` | No | The price including tax |
+| `previousPrice` | `number \| null \| null` | No | The price before the change |
+| `previousPriceTax` | `number \| null \| null` | No | The price before the change including tax |
+| `quantity` | `number \| null` | No | The quantity of variant items |
+| `position` | `number \| null` | No | The position of a variant |
+| `barcode` | `string \| null` | No | The barcode of a variant |
+| `externalId` | `string \| null` | No | The external ID is the identifying string or number of the variant given by another software |
+| `description` | `string \| null` | No | The description of a variant |
+| `images` | `object[] \| null` | No | — |
+| `metaFields` | `object[] \| null` | No | — |
+| `taxes` | `object[] \| null` | No | — |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  imageId?: string | null,
+  href?: string | null,
+  src?: string | null,
+  position?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metaFields full type">
+
+```text
+{
+  href?: string | null,
+  metaFieldId?: string | null,
+  name?: string | null,
+  value?: string | null,
+  valueType?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+{
+  taxId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  rate?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

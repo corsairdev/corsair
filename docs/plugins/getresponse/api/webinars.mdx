@@ -1,0 +1,149 @@
+---
+title: "GetResponse API: Webinars"
+sidebarTitle: "Webinars"
+description: "GetResponse API reference for Webinars: 2 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`webinars.get`
+
+Get a webinar by ID. `fields` limits the answer to the fields you name (the ID always comes back).
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.webinars.get({ webinarId: 'yK6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `webinarId` | `string` | Yes | The webinar ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webinarId` | `string \| null` | No | — |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `createdOn` | `string \| null` | No | — |
+| `startsOn` | `string \| null` | No | — |
+| `webinarUrl` | `string \| null` | No | The URL to the webinar room |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | The webinar type |
+| `campaigns` | `object[] \| null` | No | — |
+| `newsletters` | `object[] \| null` | No | The list of invitation messages |
+| `statistics` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaigns full type">
+
+```text
+{
+  campaignId?: string | null,
+  href?: string | null,
+  name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="newsletters full type">
+
+```text
+{
+  newsletterId?: string | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  registrants?: number | null,
+  visitors?: number | null,
+  attendees?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webinars.list`
+
+You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.webinars.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[name]` | `string` | No | Search webinars by name |
+| `query[campaignId]` | `string` | No | The list of campaign resource IDs (string separated with ',') |
+| `query[status]` | `upcoming \| finished \| published \| unpublished` | No | Search webinars by status |
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `sort[startsOn]` | `ASC \| DESC` | No | — |
+| `query[type]` | `all \| live \| on_demand` | No | Search webinars by type |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webinarId?: string | null,
+  href?: string | null,
+  createdOn?: string | null,
+  startsOn?: string | null,
+  webinarUrl?: string | null,
+  status?: string | null,
+  type?: string | null,
+  campaigns?: {
+    campaignId?: string | null,
+    href?: string | null,
+    name?: string | null | null
+  }[] | null,
+  newsletters?: {
+    newsletterId?: string | null,
+    href?: string | null
+  }[] | null,
+  statistics?: {
+    registrants?: number | null,
+    visitors?: number | null,
+    attendees?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,331 @@
+---
+title: "GetResponse API: Carts"
+sidebarTitle: "Carts"
+description: "GetResponse API reference for Carts: 5 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`carts.create`
+
+Sending a POST request to this URL will create a new cart resource. In order to create a new cart, you need to send the cart resource in the body of the request (remember that you need to serialize the body into a JSON string) A cart can start abandoned-cart workflows that email the shopper.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.carts.create({
+	shopId: 'pf3',
+	contactId: 'pV3r',
+	totalPrice: 59.99,
+	currency: 'USD',
+	selectedVariants: [{
+		variantId: 'VTB',
+		quantity: 1,
+		price: 49.99,
+		priceTax: 59.99,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `contactId` | `string` | Yes | The ID of the contact that the cart belongs to. You must first create the contact using POST /v3/contacts, or if it already exists, using GET /v3/contacts |
+| `totalPrice` | `number` | Yes | The total cart price, tax excluded |
+| `totalTaxPrice` | `number` | No | The total cart price, tax included |
+| `currency` | `string` | Yes | The currency code (ISO 4217) |
+| `selectedVariants` | `object[]` | Yes | — |
+| `externalId` | `string` | No | The external ID is the identifying string or number of the cart, given by another software |
+| `cartUrl` | `string` | No | The external cart URL |
+
+<AccordionGroup>
+<Accordion title="selectedVariants full type">
+
+```text
+{
+  variantId: string,
+  quantity: number,
+  price: number,
+  priceTax: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `string \| null` | No | The contact ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `contactId` | `string \| null` | No | The ID of the contact that the cart belongs to. You must first create the contact using POST /v3/contacts, or if it already exists, using GET /v3/contacts |
+| `totalPrice` | `number \| null` | No | The total cart price, tax excluded |
+| `totalTaxPrice` | `number \| null` | No | The total cart price, tax included |
+| `currency` | `string \| null` | No | The currency code (ISO 4217) |
+| `selectedVariants` | `object[] \| null` | No | — |
+| `externalId` | `string \| null` | No | The external ID is the identifying string or number of the cart, given by another software |
+| `cartUrl` | `string \| null` | No | The external cart URL |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+<AccordionGroup>
+<Accordion title="selectedVariants full type">
+
+```text
+{
+  variantId?: string | null,
+  quantity?: number | null,
+  price?: number | null,
+  priceTax?: number | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`carts.delete`
+
+Delete cart. The deletion is permanent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.carts.delete({ shopId: 'pf3', cartId: 'V' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `cartId` | `string` | Yes | The cart ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`carts.get`
+
+This method returns cart with the given `cartId` in the context of a given `shopId`
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.carts.get({ shopId: 'pf3', cartId: 'V' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `shopId` | `string` | Yes | The shop ID |
+| `cartId` | `string` | Yes | The cart ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `string \| null` | No | The contact ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `contactId` | `string \| null` | No | The ID of the contact that the cart belongs to. You must first create the contact using POST /v3/contacts, or if it already exists, using GET /v3/contacts |
+| `totalPrice` | `number \| null` | No | The total cart price, tax excluded |
+| `totalTaxPrice` | `number \| null` | No | The total cart price, tax included |
+| `currency` | `string \| null` | No | The currency code (ISO 4217) |
+| `selectedVariants` | `object[] \| null` | No | — |
+| `externalId` | `string \| null` | No | The external ID is the identifying string or number of the cart, given by another software |
+| `cartUrl` | `string \| null` | No | The external cart URL |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+<AccordionGroup>
+<Accordion title="selectedVariants full type">
+
+```text
+{
+  variantId?: string | null,
+  quantity?: number | null,
+  price?: number | null,
+  priceTax?: number | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`carts.list`
+
+Sending a GET request to this URL returns a collection of cart resources that belong to the given shop. You can narrow down the list of resources by passing proper query parameters (the list of which you can find below in the request params section). You can basically search by: * externalId * createdOn You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.carts.list({ shopId: 'pf3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[createdOn][from]` | `string \| string` | No | — |
+| `query[createdOn][to]` | `string \| string` | No | — |
+| `query[externalId]` | `string` | No | Search cart by external ID |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+| `shopId` | `string` | Yes | The shop ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  cartId?: string | null,
+  href?: string | null,
+  contactId?: string | null,
+  totalPrice?: number | null,
+  totalTaxPrice?: number | null,
+  currency?: string | null,
+  selectedVariants?: {
+    variantId?: string | null,
+    quantity?: number | null,
+    price?: number | null,
+    priceTax?: number | null,
+    href?: string | null
+  }[] | null,
+  externalId?: string | null,
+  cartUrl?: string | null,
+  createdOn?: string | null,
+  updatedOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`carts.update`
+
+Update properties of the shop cart. You should send only those fields that need to be changed. The rest of the properties will stay the same. In case of selectedVariants, when the collection is updated, the old one is completely removed. A cart change can start abandoned-cart workflows that email the shopper.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.carts.update({
+	shopId: 'pf3',
+	cartId: 'V',
+	totalPrice: 119.98,
+	selectedVariants: [{
+		variantId: 'VTB',
+		quantity: 2,
+		price: 99.98,
+		priceTax: 119.98,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `cartId` | `string` | Yes | The cart ID |
+| `contactId` | `string` | No | The ID of the contact that the cart belongs to. You must first create the contact using POST /v3/contacts, or if it already exists, using GET /v3/contacts |
+| `totalPrice` | `number` | No | The total cart price, tax excluded |
+| `totalTaxPrice` | `number` | No | The total cart price, tax included |
+| `currency` | `string` | No | The currency code (ISO 4217) |
+| `selectedVariants` | `object[]` | No | — |
+| `externalId` | `string` | No | The external ID is the identifying string or number of the cart, given by another software |
+| `cartUrl` | `string` | No | The external cart URL |
+
+<AccordionGroup>
+<Accordion title="selectedVariants full type">
+
+```text
+{
+  variantId: string,
+  quantity: number,
+  price: number,
+  priceTax: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `string \| null` | No | The contact ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `contactId` | `string \| null` | No | The ID of the contact that the cart belongs to. You must first create the contact using POST /v3/contacts, or if it already exists, using GET /v3/contacts |
+| `totalPrice` | `number \| null` | No | The total cart price, tax excluded |
+| `totalTaxPrice` | `number \| null` | No | The total cart price, tax included |
+| `currency` | `string \| null` | No | The currency code (ISO 4217) |
+| `selectedVariants` | `object[] \| null` | No | — |
+| `externalId` | `string \| null` | No | The external ID is the identifying string or number of the cart, given by another software |
+| `cartUrl` | `string \| null` | No | The external cart URL |
+| `createdOn` | `string \| null` | No | The creation date |
+| `updatedOn` | `string \| null` | No | The date of the last update |
+
+<AccordionGroup>
+<Accordion title="selectedVariants full type">
+
+```text
+{
+  variantId?: string | null,
+  quantity?: number | null,
+  price?: number | null,
+  priceTax?: number | null,
+  href?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

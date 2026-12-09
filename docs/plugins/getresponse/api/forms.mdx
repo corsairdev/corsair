@@ -1,0 +1,232 @@
+---
+title: "GetResponse API: Forms"
+sidebarTitle: "Forms"
+description: "GetResponse API reference for Forms: 3 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`forms.get`
+
+Get form by ID. `fields` limits the answer to the fields you name (the ID always comes back).
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.forms.get({ formId: 'pL4e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `formId` | `string` | Yes | The form ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settings` | `object \| null` | No | — |
+| `variants` | `object[] \| null` | No | — |
+| `formId` | `string \| null` | No | — |
+| `webformId` | `string \| null` | No | Same as `formId` |
+| `name` | `string \| null` | No | — |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `hasVariants` | `boolean \| null` | No | Indicates if the form has variants (A/B tests) |
+| `scriptUrl` | `string \| null` | No | The URL to a JavaScript file of the form. This is used to embed the form within a web page. |
+| `status` | `string \| null` | No | — |
+| `createdOn` | `string \| null` | No | — |
+| `statistics` | `object \| null` | No | — |
+| `campaign` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  optin?: string | null,
+  phase?: number | null | null,
+  thankYouType?: string | null,
+  thankYouUrl?: string | null | null,
+  alreadySubscribedType?: string | null,
+  alreadySubscribedUrl?: string | null | null,
+  secondStageCaptcha?: string | null,
+  forwardDataRequestType?: string | null | null,
+  trackingCustomField?: {
+    customFieldId?: string | null,
+    name?: string | null,
+    values?: string[] | null
+  } | null | null,
+  trackingCustomFieldValue?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  variant?: string | null,
+  variantName?: string | null,
+  winner?: string | null,
+  status?: string | null,
+  createdOn?: string | null,
+  statistics?: {
+    visitors?: number | null,
+    uniqueVisitors?: number | null,
+    subscribed?: number | null,
+    subscriptionRate?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statistics full type">
+
+```text
+{
+  visitors?: number | null,
+  uniqueVisitors?: number | null,
+  subscribed?: number | null,
+  subscriptionRate?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  campaignId?: string | null,
+  href?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`forms.list`
+
+You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.forms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[name]` | `string` | No | Search forms by name |
+| `query[createdOn][from]` | `string \| string` | No | — |
+| `query[createdOn][to]` | `string \| string` | No | — |
+| `query[campaignId]` | `string` | No | Search forms assigned to this list (campaign). You can pass multiple comma-separated values, eg. `Xd1P,sC7r` |
+| `query[status]` | `enabled \| disabled \| published \| unpublished \| draft` | No | Search by status. **Note:** `disabled` includes both `unpublished` and `draft` and `enabled` equals `published` |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `sort[visitors]` | `ASC \| DESC` | No | — |
+| `sort[uniqueVisitors]` | `ASC \| DESC` | No | — |
+| `sort[subscribed]` | `ASC \| DESC` | No | — |
+| `sort[subscriptionRate]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  formId?: string | null,
+  webformId?: string | null,
+  name?: string | null,
+  href?: string | null,
+  hasVariants?: boolean | null,
+  scriptUrl?: string | null,
+  status?: string | null,
+  createdOn?: string | null,
+  statistics?: {
+    visitors?: number | null,
+    uniqueVisitors?: number | null,
+    subscribed?: number | null,
+    subscriptionRate?: number | null
+  } | null,
+  campaign?: {
+    campaignId?: string | null,
+    href?: string | null,
+    name?: string | null | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listVariants
+
+`forms.listVariants`
+
+Get the list of form variants (A/B tests). `fields` limits the answer to the fields you name (the ID always comes back).
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.forms.listVariants({ formId: 'pL4e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `formId` | `string` | Yes | The form ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  formId?: string | null,
+  webformId?: string | null,
+  variant?: string | null,
+  variantName?: string | null,
+  winner?: string | null,
+  status?: string | null,
+  createdOn?: string | null,
+  numberOfVisitors?: number | null,
+  numberOfUniqueVisitors?: number | null,
+  numberOfSubscribers?: number | null,
+  subscriptionRate?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

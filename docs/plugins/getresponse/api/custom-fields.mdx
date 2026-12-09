@@ -1,0 +1,219 @@
+---
+title: "GetResponse API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "GetResponse API reference for Custom Fields: 5 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFields.create`
+
+Create a custom field. Takes `name`, `type`, `format`, `hidden`, `values`
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.customFields.create({
+	name: 'office_phone_number',
+	type: 'phone',
+	format: 'text',
+	hidden: 'false',
+	values: ['+48600100200'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the custom field. It must meet the following requirements: * be unique * use only lowercase letters, underscores and digits * not be equal to one of the merge words used in messages, i.e. `name, email, twitter, facebook, buzz, myspace, linkedin, digg, googleplus, pinterest, responder, campaign, change`. |
+| `type` | `string \| number \| date \| datetime \| country \| currency \| phone \| gender \| ip \| url` | Yes | The custom field `type` accepts the following values: * `string` - input for a string value * `number` - input for a numeric value * `date` - input for a date * `datetime` - input for date and time * `country` - input for a country * `currency` - input for a currency, allows all ISO 4217 currency codes * `phone` - input for a phone number * `gender` - input for gender, allows `Male`, `Female` or `Prefer not to say` * `ip` - input for an IP address * `url` - input for a URL. |
+| `format` | `text \| textarea \| radio \| checkbox \| single_select \| multi_select` | Yes | The custom field `format` accepts following values: * `text` - text input (doesn't require values in the `values` field, you can pass empty array) * `textarea` - textarea input (doesn't require values in the `values` field, you can pass empty array) * `radio` - radio input (requires at least 2 values in the `values` field) * `checkbox` - checkbox input (doesn't require values in the `values` field, you can pass empty array) * `single_select` - single select input (requires at least 2 values in the `values` field) * `multi_select` - multi select input (requires at least 2 values in the `values` field). |
+| `hidden` | `true \| false` | Yes | Whether the custom field is visible to contacts |
+| `values` | `string[]` | Yes | The list of assigned default values, starting from zero depending on the custom field format. (Please see description). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customFieldId` | `string \| null` | No | Custom field ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The name of the custom field |
+| `type` | `string \| null` | No | — |
+| `valueType` | `string \| null` | No | Type of returning value, it returns `type` options extended by a `string` option if the `format` was not defined |
+| `format` | `string \| null` | No | — |
+| `fieldType` | `string \| null` | No | Returns the same as `format` |
+| `hidden` | `string \| null` | No | Whether the custom field is visible to contacts |
+| `values` | `string[] \| null` | No | The list of assigned default values, starting from zero depending on the custom field format. (Please see description). |
+
+
+
+---
+
+## delete
+
+`customFields.delete`
+
+Delete a single custom field definition. The deletion is permanent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.customFields.delete({ customFieldId: 'pas' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customFieldId` | `string` | Yes | Unique identifier of the custom field. You can retrieve this ID from the [list of custom fields](https://apireference.getresponse.com/#operation/getCustomFieldList) field: `customFieldId`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customFields.get`
+
+Returns a list of custom fields
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.customFields.get({ customFieldId: 'pas' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `customFieldId` | `string` | Yes | Unique identifier of the custom field. You can retrieve this ID from the [list of custom fields](https://apireference.getresponse.com/#operation/getCustomFieldList) field: `customFieldId`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customFieldId` | `string \| null` | No | Custom field ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The name of the custom field |
+| `type` | `string \| null` | No | — |
+| `valueType` | `string \| null` | No | Type of returning value, it returns `type` options extended by a `string` option if the `format` was not defined |
+| `format` | `string \| null` | No | — |
+| `fieldType` | `string \| null` | No | Returns the same as `format` |
+| `hidden` | `string \| null` | No | Whether the custom field is visible to contacts |
+| `values` | `string[] \| null` | No | The list of assigned default values, starting from zero depending on the custom field format. (Please see description). |
+
+
+
+---
+
+## list
+
+`customFields.list`
+
+You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.customFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[name]` | `string` | No | Search custom fields by name |
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  customFieldId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  type?: string | null,
+  valueType?: string | null,
+  format?: string | null,
+  fieldType?: string | null,
+  hidden?: string | null,
+  values?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`customFields.update`
+
+Update the custom field definition. Takes `hidden`, `values`; fields you leave out keep their values.
+
+**Risk:** `write`
+
+```ts
+await corsair.getresponse.api.customFields.update({
+	customFieldId: 'pas',
+	hidden: 'false',
+	values: ['+48600100200'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customFieldId` | `string` | Yes | Unique identifier of the custom field. You can retrieve this ID from the [list of custom fields](https://apireference.getresponse.com/#operation/getCustomFieldList) field: `customFieldId`. |
+| `hidden` | `true \| false` | Yes | Whether the custom field is visible to contacts |
+| `values` | `string[]` | Yes | The list of assigned values (zero or more - depending on the custom field type. Please see description) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customFieldId` | `string \| null` | No | Custom field ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The name of the custom field |
+| `type` | `string \| null` | No | — |
+| `valueType` | `string \| null` | No | Type of returning value, it returns `type` options extended by a `string` option if the `format` was not defined |
+| `format` | `string \| null` | No | — |
+| `fieldType` | `string \| null` | No | Returns the same as `format` |
+| `hidden` | `string \| null` | No | Whether the custom field is visible to contacts |
+| `values` | `string[] \| null` | No | The list of assigned default values, starting from zero depending on the custom field format. (Please see description). |
+
+
+
+---
+

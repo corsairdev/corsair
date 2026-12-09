@@ -1,0 +1,1023 @@
+---
+title: "GetResponse API: Newsletters"
+sidebarTitle: "Newsletters"
+description: "GetResponse API reference for Newsletters: 9 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`newsletters.cancel`
+
+Using this method, you can cancel the sending of the newsletter. It will also turn the newsletter into a draft. Stops a queued newsletter for good; it can't be resumed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.newsletters.cancel({ newsletterId: 'N' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `newsletterId` | `string` | Yes | The newsletter ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| null` | No | The message content. |
+| `clickTracks` | `object[] \| null` | No | The list of tracked links |
+| `flags` | `string[] \| null` | No | The message flags. |
+| `newsletterId` | `string \| null` | No | The newsletter ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The newsletter name |
+| `type` | `string \| null` | No | The newsletter type |
+| `status` | `string \| null` | No | The newsletter status |
+| `editor` | `string \| null` | No | This describes how the content of the message was created |
+| `subject` | `string \| null` | No | The message subject |
+| `fromField` | `object \| null` | No | The 'From' email address used for the message |
+| `replyTo` | `object \| null` | No | The email that will be used as the reply-to address |
+| `campaign` | `object \| null` | No | The newsletter must be assigned to a campaign |
+| `sendOn` | `string \| null` | No | The scheduled send date and time for the newsletter in the ISO 8601 format. |
+| `attachments` | `object[] \| null` | No | The newsletter attachments. The size of all attachments combined can't exceed 400KB |
+| `sendSettings` | `object \| null` | No | How the message will be delivered to the subscriber. You can specify multiple parameters. Then the system uses AND logic. |
+| `sendMetrics` | `object \| null` | No | The sending metrics |
+| `createdOn` | `string \| null` | No | The creation date |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  html?: string | null,
+  plain?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="clickTracks full type">
+
+```text
+{
+  clickTrackId?: string | null,
+  url?: string | null,
+  name?: string | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fromField full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  campaignId?: string | null,
+  href?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  fileName?: string | null,
+  content?: string | null,
+  mimeType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sendSettings full type">
+
+```text
+{
+  selectedCampaigns?: string[] | null,
+  selectedSegments?: string[] | null,
+  selectedSuppressions?: string[] | null,
+  excludedCampaigns?: string[] | null,
+  excludedSegments?: string[] | null,
+  selectedContacts?: string[] | null,
+  timeTravel?: string | null,
+  perfectTiming?: string | null,
+  externalLexpad?: {
+    dataSourceUrl?: string | null,
+    dataSourceToken?: string | null | null
+  } | null | null,
+  sendOn?: {
+    date?: string | null,
+    timeZone?: {
+      timeZoneId?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sendMetrics full type">
+
+```text
+{
+  status?: string | null,
+  sent?: string | null,
+  total?: string | null,
+  delivered?: string | null,
+  openRate?: string | null,
+  clickRate?: string | null,
+  humanOpenRate?: string | null,
+  humanClickRate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`newsletters.create`
+
+This method creates a new newsletter and puts it in a queue to send. NOTE: This method has a limit of 256 calls per day. Creates a newsletter and puts it in the sending queue (a `draft` type only saves it).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.newsletters.create({
+	name: 'Spring sale',
+	subject: 'Spring sale starts today',
+	fromField: { fromFieldId: 'TTzW' },
+	campaign: { campaignId: '3Va2e' },
+	content: { html: '<h1>Spring sale</h1><p>Our spring collection is here.</p>', plain: 'Spring sale. Our spring collection is here.' },
+	sendSettings: {
+		selectedCampaigns: ['3Va2e'],
+		timeTravel: 'false',
+		perfectTiming: 'false',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object` | Yes | The message content. |
+| `flags` | `(clicktrack \| google_analytics)[]` | No | The message flags. |
+| `trackOpens` | `true \| false` | No | Enables open tracking for the message. When true, message opens are tracked; when false, they are not. Defaults to true when omitted. |
+| `name` | `string` | No | The newsletter name |
+| `type` | `broadcast \| draft` | No | The newsletter type |
+| `subject` | `string` | Yes | The message subject |
+| `fromField` | `object` | Yes | The 'From' email address used for the message |
+| `replyTo` | `object` | No | The email that will be used as the reply-to address |
+| `campaign` | `object` | Yes | The newsletter must be assigned to a campaign |
+| `attachments` | `object[]` | No | The newsletter attachments. The size of all attachments combined can't exceed 400KB |
+| `sendSettings` | `object` | Yes | How the message will be delivered to the subscriber. You can specify multiple parameters. Then the system uses AND logic. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  html?: string,
+  plain?: string
+}
+```
+</Accordion>
+
+<Accordion title="fromField full type">
+
+```text
+{
+  fromFieldId: string
+}
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  fromFieldId: string
+}
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  campaignId: string
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  fileName?: string,
+  content?: string,
+  mimeType?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="sendSettings full type">
+
+```text
+{
+  selectedCampaigns?: string[],
+  selectedSegments?: string[],
+  selectedSuppressions?: string[],
+  excludedCampaigns?: string[],
+  excludedSegments?: string[],
+  selectedContacts?: string[],
+  timeTravel?: true | false,
+  perfectTiming?: true | false,
+  externalLexpad?: {
+    dataSourceUrl: string,
+    dataSourceToken?: string | null
+  } | null,
+  sendOn?: {
+    date: string,
+    timeZone: {
+      timeZoneId: number
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| null` | No | The message content. |
+| `clickTracks` | `object[] \| null` | No | The list of tracked links |
+| `flags` | `string[] \| null` | No | The message flags. |
+| `newsletterId` | `string \| null` | No | The newsletter ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The newsletter name |
+| `type` | `string \| null` | No | The newsletter type |
+| `status` | `string \| null` | No | The newsletter status |
+| `editor` | `string \| null` | No | This describes how the content of the message was created |
+| `subject` | `string \| null` | No | The message subject |
+| `fromField` | `object \| null` | No | The 'From' email address used for the message |
+| `replyTo` | `object \| null` | No | The email that will be used as the reply-to address |
+| `campaign` | `object \| null` | No | The newsletter must be assigned to a campaign |
+| `sendOn` | `string \| null` | No | The scheduled send date and time for the newsletter in the ISO 8601 format. |
+| `attachments` | `object[] \| null` | No | The newsletter attachments. The size of all attachments combined can't exceed 400KB |
+| `sendSettings` | `object \| null` | No | How the message will be delivered to the subscriber. You can specify multiple parameters. Then the system uses AND logic. |
+| `sendMetrics` | `object \| null` | No | The sending metrics |
+| `createdOn` | `string \| null` | No | The creation date |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  html?: string | null,
+  plain?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="clickTracks full type">
+
+```text
+{
+  clickTrackId?: string | null,
+  url?: string | null,
+  name?: string | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fromField full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  campaignId?: string | null,
+  href?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  fileName?: string | null,
+  content?: string | null,
+  mimeType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sendSettings full type">
+
+```text
+{
+  selectedCampaigns?: string[] | null,
+  selectedSegments?: string[] | null,
+  selectedSuppressions?: string[] | null,
+  excludedCampaigns?: string[] | null,
+  excludedSegments?: string[] | null,
+  selectedContacts?: string[] | null,
+  timeTravel?: string | null,
+  perfectTiming?: string | null,
+  externalLexpad?: {
+    dataSourceUrl?: string | null,
+    dataSourceToken?: string | null | null
+  } | null | null,
+  sendOn?: {
+    date?: string | null,
+    timeZone?: {
+      timeZoneId?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sendMetrics full type">
+
+```text
+{
+  status?: string | null,
+  sent?: string | null,
+  total?: string | null,
+  delivered?: string | null,
+  openRate?: string | null,
+  clickRate?: string | null,
+  humanOpenRate?: string | null,
+  humanClickRate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`newsletters.delete`
+
+Delete newsletter. The deletion is permanent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.newsletters.delete({ newsletterId: 'N' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `newsletterId` | `string` | Yes | The newsletter ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`newsletters.get`
+
+Get a single newsletter by its ID. `fields` limits the answer to the fields you name (the ID always comes back).
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.newsletters.get({ newsletterId: 'N' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `newsletterId` | `string` | Yes | The newsletter ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| null` | No | The message content. |
+| `clickTracks` | `object[] \| null` | No | The list of tracked links |
+| `flags` | `string[] \| null` | No | The message flags. |
+| `newsletterId` | `string \| null` | No | The newsletter ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The newsletter name |
+| `type` | `string \| null` | No | The newsletter type |
+| `status` | `string \| null` | No | The newsletter status |
+| `editor` | `string \| null` | No | This describes how the content of the message was created |
+| `subject` | `string \| null` | No | The message subject |
+| `fromField` | `object \| null` | No | The 'From' email address used for the message |
+| `replyTo` | `object \| null` | No | The email that will be used as the reply-to address |
+| `campaign` | `object \| null` | No | The newsletter must be assigned to a campaign |
+| `sendOn` | `string \| null` | No | The scheduled send date and time for the newsletter in the ISO 8601 format. |
+| `attachments` | `object[] \| null` | No | The newsletter attachments. The size of all attachments combined can't exceed 400KB |
+| `sendSettings` | `object \| null` | No | How the message will be delivered to the subscriber. You can specify multiple parameters. Then the system uses AND logic. |
+| `sendMetrics` | `object \| null` | No | The sending metrics |
+| `createdOn` | `string \| null` | No | The creation date |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  html?: string | null,
+  plain?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="clickTracks full type">
+
+```text
+{
+  clickTrackId?: string | null,
+  url?: string | null,
+  name?: string | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fromField full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  campaignId?: string | null,
+  href?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  fileName?: string | null,
+  content?: string | null,
+  mimeType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sendSettings full type">
+
+```text
+{
+  selectedCampaigns?: string[] | null,
+  selectedSegments?: string[] | null,
+  selectedSuppressions?: string[] | null,
+  excludedCampaigns?: string[] | null,
+  excludedSegments?: string[] | null,
+  selectedContacts?: string[] | null,
+  timeTravel?: string | null,
+  perfectTiming?: string | null,
+  externalLexpad?: {
+    dataSourceUrl?: string | null,
+    dataSourceToken?: string | null | null
+  } | null | null,
+  sendOn?: {
+    date?: string | null,
+    timeZone?: {
+      timeZoneId?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sendMetrics full type">
+
+```text
+{
+  status?: string | null,
+  sent?: string | null,
+  total?: string | null,
+  delivered?: string | null,
+  openRate?: string | null,
+  clickRate?: string | null,
+  humanOpenRate?: string | null,
+  humanClickRate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatistics
+
+`newsletters.getStatistics`
+
+This makes it possible to easily fetch statistics for a single newsletter. You can group the data hourly, daily, monthly and as a total sum. Remember that all statistics date ranges are given in standard UTC period type objects. (See ISO 8601 standard). You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.newsletters.getStatistics({ newsletterId: 'N' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[groupBy]` | `total \| hour \| day \| month` | No | Group results by time interval |
+| `query[createdOn][from]` | `string \| string` | No | — |
+| `query[createdOn][to]` | `string \| string` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+| `newsletterId` | `string` | Yes | The newsletter ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  timeInterval?: string | null,
+  sent?: number | null,
+  totalOpened?: number | null,
+  totalHumanOpened?: number | null,
+  uniqueOpened?: number | null,
+  uniqueHumanOpened?: number | null,
+  totalClicked?: number | null,
+  totalHumanClicked?: number | null,
+  uniqueClicked?: number | null,
+  uniqueHumanClicked?: number | null,
+  goals?: number | null,
+  uniqueGoals?: number | null,
+  forwarded?: number | null,
+  unsubscribed?: number | null,
+  bounced?: number | null,
+  complaints?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getThumbnail
+
+`newsletters.getThumbnail`
+
+Get newsletter thumbnail.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.newsletters.getThumbnail({ newsletterId: 'N' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `size` | `default \| small` | No | The size of the thumbnail |
+| `newsletterId` | `string` | Yes | The newsletter ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`newsletters.list`
+
+You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.newsletters.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[subject]` | `string` | No | Search newsletters by subject |
+| `query[name]` | `string` | No | Search newsletters by name |
+| `query[status]` | `enabled \| disabled` | No | Search newsletters by status |
+| `query[createdOn][from]` | `string \| string` | No | — |
+| `query[createdOn][to]` | `string \| string` | No | — |
+| `query[sendOn][from]` | `string` | No | Search for newsletters sent from this date |
+| `query[sendOn][to]` | `string` | No | Search for newsletters sent to this date |
+| `query[type]` | `draft \| broadcast \| splittest \| automation` | No | Search newsletters by type |
+| `query[campaignId]` | `string` | No | Search newsletters by campaign ID |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `sort[sendOn]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  newsletterId?: string | null,
+  href?: string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  editor?: string | null,
+  subject?: string | null,
+  campaign?: {
+    campaignId?: string | null,
+    href?: string | null,
+    name?: string | null | null
+  } | null,
+  sendOn?: string | null,
+  sendSettings?: {
+    timeTravel?: string | null,
+    perfectTiming?: string | null
+  } | null,
+  sendMetrics?: {
+    status?: string | null,
+    sent?: string | null,
+    total?: string | null,
+    delivered?: string | null,
+    openRate?: string | null,
+    clickRate?: string | null,
+    humanOpenRate?: string | null,
+    humanClickRate?: string | null
+  } | null,
+  createdOn?: string | null,
+  flags?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listStatistics
+
+`newsletters.listStatistics`
+
+This makes it possible to fetch newsletter statistics based on the list of campaign or newsletter IDs (you can pass them in the query parameter - see the description below). Remember that all the statistics date ranges are returned in standard UTC period type objects. (See ISO 8601 standard). You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.newsletters.listStatistics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[groupBy]` | `total \| hour \| day \| month` | No | Group results by time interval |
+| `query[newsletterId]` | `string` | No | The list of newsletter resource IDs (string separated with '') |
+| `query[campaignId]` | `string` | No | The list of campaign resource IDs (string separated with '') |
+| `query[createdOn][from]` | `string \| string` | No | — |
+| `query[createdOn][to]` | `string \| string` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  timeInterval?: string | null,
+  sent?: number | null,
+  totalOpened?: number | null,
+  totalHumanOpened?: number | null,
+  uniqueOpened?: number | null,
+  uniqueHumanOpened?: number | null,
+  totalClicked?: number | null,
+  totalHumanClicked?: number | null,
+  uniqueClicked?: number | null,
+  uniqueHumanClicked?: number | null,
+  goals?: number | null,
+  uniqueGoals?: number | null,
+  forwarded?: number | null,
+  unsubscribed?: number | null,
+  bounced?: number | null,
+  complaints?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendDraft
+
+`newsletters.sendDraft`
+
+Send the newsletter draft. Takes `sendSettings` Sends a saved draft newsletter to its recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.newsletters.sendDraft({
+	messageId: 'N',
+	sendSettings: {
+		selectedCampaigns: ['3Va2e'],
+		timeTravel: 'false',
+		perfectTiming: 'false',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | The message identifier (equals to newsletterId) |
+| `sendSettings` | `object` | Yes | How the message will be delivered to the subscriber |
+
+<AccordionGroup>
+<Accordion title="sendSettings full type">
+
+```text
+{
+  selectedCampaigns?: string[],
+  selectedSegments?: string[],
+  selectedSuppressions?: string[],
+  excludedCampaigns?: string[],
+  excludedSegments?: string[],
+  selectedContacts?: string[],
+  timeTravel?: true | false,
+  perfectTiming?: true | false,
+  externalLexpad?: {
+    dataSourceUrl: string,
+    dataSourceToken?: string | null
+  } | null,
+  sendOn?: {
+    date: string,
+    timeZone: {
+      timeZoneId: number
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `object \| null` | No | The message content. |
+| `clickTracks` | `object[] \| null` | No | The list of tracked links |
+| `flags` | `string[] \| null` | No | The message flags. |
+| `newsletterId` | `string \| null` | No | The newsletter ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `name` | `string \| null` | No | The newsletter name |
+| `type` | `string \| null` | No | The newsletter type |
+| `status` | `string \| null` | No | The newsletter status |
+| `editor` | `string \| null` | No | This describes how the content of the message was created |
+| `subject` | `string \| null` | No | The message subject |
+| `fromField` | `object \| null` | No | The 'From' email address used for the message |
+| `replyTo` | `object \| null` | No | The email that will be used as the reply-to address |
+| `campaign` | `object \| null` | No | The newsletter must be assigned to a campaign |
+| `sendOn` | `string \| null` | No | The scheduled send date and time for the newsletter in the ISO 8601 format. |
+| `attachments` | `object[] \| null` | No | The newsletter attachments. The size of all attachments combined can't exceed 400KB |
+| `sendSettings` | `object \| null` | No | How the message will be delivered to the subscriber. You can specify multiple parameters. Then the system uses AND logic. |
+| `sendMetrics` | `object \| null` | No | The sending metrics |
+| `createdOn` | `string \| null` | No | The creation date |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  html?: string | null,
+  plain?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="clickTracks full type">
+
+```text
+{
+  clickTrackId?: string | null,
+  url?: string | null,
+  name?: string | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fromField full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  campaignId?: string | null,
+  href?: string | null,
+  name?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  fileName?: string | null,
+  content?: string | null,
+  mimeType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sendSettings full type">
+
+```text
+{
+  selectedCampaigns?: string[] | null,
+  selectedSegments?: string[] | null,
+  selectedSuppressions?: string[] | null,
+  excludedCampaigns?: string[] | null,
+  excludedSegments?: string[] | null,
+  selectedContacts?: string[] | null,
+  timeTravel?: string | null,
+  perfectTiming?: string | null,
+  externalLexpad?: {
+    dataSourceUrl?: string | null,
+    dataSourceToken?: string | null | null
+  } | null | null,
+  sendOn?: {
+    date?: string | null,
+    timeZone?: {
+      timeZoneId?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sendMetrics full type">
+
+```text
+{
+  status?: string | null,
+  sent?: string | null,
+  total?: string | null,
+  delivered?: string | null,
+  openRate?: string | null,
+  clickRate?: string | null,
+  humanOpenRate?: string | null,
+  humanClickRate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

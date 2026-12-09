@@ -1,0 +1,748 @@
+---
+title: "GetResponse API: Orders"
+sidebarTitle: "Orders"
+description: "GetResponse API reference for Orders: 5 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`orders.create`
+
+Sending a POST request to this URL will create a new order resource. In order to create a new order, you need to send the order resource in the body of the request (remember that you need to serialize the body into a JSON string). Unless `additionalFlags=skipAutomation`, a new order can start purchase workflows that email the buyer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.orders.create({
+	shopId: 'pf3',
+	contactId: 'pV3r',
+	orderUrl: 'https://somedomain.com/orders/order446',
+	externalId: 'DH71239',
+	totalPrice: 716,
+	currency: 'PLN',
+	selectedVariants: [{
+		variantId: 'VTB',
+		price: 840,
+		priceTax: 428,
+		quantity: 2,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additionalFlags` | `string` | No | The additional flags parameter with the value `skipAutomation` will skip the triggering `Make a purchase` element in an automated workflow |
+| `shopId` | `string` | Yes | The shop ID |
+| `selectedVariants` | `object[]` | Yes | — |
+| `contactId` | `string` | Yes | Create a contact by using `POST /v3/contacts`. Or, if the contact already exists, using `GET /v3/contacts` |
+| `orderUrl` | `string` | No | The external URL for an order |
+| `externalId` | `string` | No | The external ID is the identifying string or number of the order given by another software |
+| `totalPrice` | `number` | Yes | The total price of an order |
+| `totalPriceTax` | `number` | No | The total price tax of an order |
+| `currency` | `string` | Yes | The order currency code (ISO 4217) |
+| `status` | `string` | No | The status value |
+| `cartId` | `string` | No | Create a cart by using `POST /v3/shops/{shopId}/carts` |
+| `description` | `string` | No | The order description |
+| `shippingPrice` | `number` | No | The shipping price for an order |
+| `shippingAddress` | `object` | No | The shipping address for an order |
+| `billingStatus` | `string` | No | The billing status of an order |
+| `billingAddress` | `object` | No | The billing address for an order |
+| `processedAt` | `string` | No | The exact time an order was made |
+| `metaFields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="selectedVariants full type">
+
+```text
+{
+  variantId: string,
+  price: number,
+  priceTax?: number,
+  quantity: number,
+  taxes?: {
+    name?: string,
+    rate?: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  countryCode?: string,
+  name?: string,
+  firstName?: string,
+  lastName?: string,
+  address1?: string,
+  address2?: string,
+  city?: string,
+  zip?: string,
+  province?: string,
+  provinceCode?: string,
+  phone?: string,
+  company?: string
+}
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  countryCode?: string,
+  name?: string,
+  firstName?: string,
+  lastName?: string,
+  address1?: string,
+  address2?: string,
+  city?: string,
+  zip?: string,
+  province?: string,
+  provinceCode?: string,
+  phone?: string,
+  company?: string
+}
+```
+</Accordion>
+
+<Accordion title="metaFields full type">
+
+```text
+{
+  name?: string,
+  value?: string,
+  valueType?: string | integer,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `selectedVariants` | `object[] \| null` | No | — |
+| `orderId` | `string \| null` | No | The order ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `contactId` | `string \| null` | No | Create a contact by using `POST /v3/contacts`. Or, if the contact already exists, using `GET /v3/contacts` |
+| `orderUrl` | `string \| null` | No | The external URL for an order |
+| `externalId` | `string \| null` | No | The external ID is the identifying string or number of the order given by another software |
+| `totalPrice` | `number \| null` | No | The total price of an order |
+| `totalPriceTax` | `number \| null` | No | The total price tax of an order |
+| `currency` | `string \| null` | No | The order currency code (ISO 4217) |
+| `status` | `string \| null` | No | The status value |
+| `cartId` | `string \| null` | No | Create a cart by using `POST /v3/shops/{shopId}/carts` |
+| `description` | `string \| null` | No | The order description |
+| `shippingPrice` | `number \| null` | No | The shipping price for an order |
+| `shippingAddress` | `object \| null` | No | The shipping address for an order |
+| `billingStatus` | `string \| null` | No | The billing status of an order |
+| `billingAddress` | `object \| null` | No | The billing address for an order |
+| `processedAt` | `string \| null` | No | The exact time an order was made |
+| `metaFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="selectedVariants full type">
+
+```text
+{
+  categories?: {
+    categoryId?: string | null,
+    href?: string | null,
+    name?: string | null,
+    parentId?: string | null,
+    isDefault?: boolean | null,
+    url?: string | null,
+    externalId?: string | null
+  }[] | null,
+  href?: string | null,
+  variantId?: string | null,
+  price?: number | null,
+  priceTax?: number | null,
+  quantity?: number | null,
+  taxes?: {
+    taxId?: string | null,
+    href?: string | null,
+    name?: string | null,
+    rate?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  addressId?: string | null,
+  href?: string | null,
+  countryCode?: string | null,
+  countryName?: string | null,
+  name?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  zip?: string | null,
+  province?: string | null,
+  provinceCode?: string | null,
+  phone?: string | null,
+  company?: string | null,
+  createdOn?: string | null,
+  updatedOn?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  addressId?: string | null,
+  href?: string | null,
+  countryCode?: string | null,
+  countryName?: string | null,
+  name?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  zip?: string | null,
+  province?: string | null,
+  provinceCode?: string | null,
+  phone?: string | null,
+  company?: string | null,
+  createdOn?: string | null,
+  updatedOn?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metaFields full type">
+
+```text
+{
+  href?: string | null,
+  metaFieldId?: string | null,
+  name?: string | null,
+  value?: string | null,
+  valueType?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`orders.delete`
+
+Delete order. The deletion is permanent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.orders.delete({ shopId: 'pf3', orderId: 'fOh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | The shop ID |
+| `orderId` | `string` | Yes | The order ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`orders.get`
+
+This method returns the order according to the given `orderId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.orders.get({ shopId: 'pf3', orderId: 'fOh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `shopId` | `string` | Yes | The shop ID |
+| `orderId` | `string` | Yes | The order ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `selectedVariants` | `object[] \| null` | No | — |
+| `orderId` | `string \| null` | No | The order ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `contactId` | `string \| null` | No | Create a contact by using `POST /v3/contacts`. Or, if the contact already exists, using `GET /v3/contacts` |
+| `orderUrl` | `string \| null` | No | The external URL for an order |
+| `externalId` | `string \| null` | No | The external ID is the identifying string or number of the order given by another software |
+| `totalPrice` | `number \| null` | No | The total price of an order |
+| `totalPriceTax` | `number \| null` | No | The total price tax of an order |
+| `currency` | `string \| null` | No | The order currency code (ISO 4217) |
+| `status` | `string \| null` | No | The status value |
+| `cartId` | `string \| null` | No | Create a cart by using `POST /v3/shops/{shopId}/carts` |
+| `description` | `string \| null` | No | The order description |
+| `shippingPrice` | `number \| null` | No | The shipping price for an order |
+| `shippingAddress` | `object \| null` | No | The shipping address for an order |
+| `billingStatus` | `string \| null` | No | The billing status of an order |
+| `billingAddress` | `object \| null` | No | The billing address for an order |
+| `processedAt` | `string \| null` | No | The exact time an order was made |
+| `metaFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="selectedVariants full type">
+
+```text
+{
+  categories?: {
+    categoryId?: string | null,
+    href?: string | null,
+    name?: string | null,
+    parentId?: string | null,
+    isDefault?: boolean | null,
+    url?: string | null,
+    externalId?: string | null
+  }[] | null,
+  href?: string | null,
+  variantId?: string | null,
+  price?: number | null,
+  priceTax?: number | null,
+  quantity?: number | null,
+  taxes?: {
+    taxId?: string | null,
+    href?: string | null,
+    name?: string | null,
+    rate?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  addressId?: string | null,
+  href?: string | null,
+  countryCode?: string | null,
+  countryName?: string | null,
+  name?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  zip?: string | null,
+  province?: string | null,
+  provinceCode?: string | null,
+  phone?: string | null,
+  company?: string | null,
+  createdOn?: string | null,
+  updatedOn?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  addressId?: string | null,
+  href?: string | null,
+  countryCode?: string | null,
+  countryName?: string | null,
+  name?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  zip?: string | null,
+  province?: string | null,
+  provinceCode?: string | null,
+  phone?: string | null,
+  company?: string | null,
+  createdOn?: string | null,
+  updatedOn?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metaFields full type">
+
+```text
+{
+  href?: string | null,
+  metaFieldId?: string | null,
+  name?: string | null,
+  value?: string | null,
+  valueType?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+Sending a GET request to this URL returns a collection of order resources that belong to the given shop. You can narrow down the list of resources by passing proper query parameters (the list of which you can find below in the request params section). You can basically search by: * description * status * externalId * processedAt The `description` fields can be a pattern and we'll try to match this phrase. You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.orders.list({ shopId: 'pf3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[description]` | `string` | No | Search order by description |
+| `query[status]` | `string` | No | Search order by status |
+| `query[externalId]` | `string` | No | Search order by external ID |
+| `query[processedAt][from]` | `string` | No | Show orders processed from this date |
+| `query[processedAt][to]` | `string` | No | Show orders processed to this date |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+| `shopId` | `string` | Yes | The shop ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  orderId?: string | null,
+  href?: string | null,
+  contactId?: string | null,
+  orderUrl?: string | null,
+  externalId?: string | null,
+  totalPrice?: number | null,
+  totalPriceTax?: number | null,
+  currency?: string | null,
+  status?: string | null,
+  cartId?: string | null,
+  description?: string | null,
+  shippingPrice?: number | null,
+  shippingAddress?: {
+    addressId?: string | null,
+    href?: string | null,
+    countryCode?: string | null,
+    countryName?: string | null,
+    name?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    zip?: string | null,
+    province?: string | null,
+    provinceCode?: string | null,
+    phone?: string | null,
+    company?: string | null,
+    createdOn?: string | null,
+    updatedOn?: string | null
+  } | null,
+  billingStatus?: string | null,
+  billingAddress?: {
+    addressId?: string | null,
+    href?: string | null,
+    countryCode?: string | null,
+    countryName?: string | null,
+    name?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    zip?: string | null,
+    province?: string | null,
+    provinceCode?: string | null,
+    phone?: string | null,
+    company?: string | null,
+    createdOn?: string | null,
+    updatedOn?: string | null
+  } | null,
+  processedAt?: string | null,
+  metaFields?: {
+    href?: string | null,
+    metaFieldId?: string | null,
+    name?: string | null,
+    value?: string | null,
+    valueType?: string | null,
+    description?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`orders.update`
+
+Update the properties of a shop's order. You should send only those fields that need to be changed. The rest of the properties will stay the same. However, in case of `billingAddress` and `shippingAddress`, you must send the entire representation. Individual fields can't be updated. If you want to update individual fields of an address, you can do so using `POST /v3/addresses/{addressId}`. In case of `selectedVariants`, when the collection is updated, the old collection is completely removed. The same goes for meta fields. Individual fields can't be updated either. The full representations of `selectedVariants` and `metaFields` must be sent instead. Unless `additionalFlags=skipAutomation`, an order change can start purchase workflows that email the buyer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.orders.update({
+	shopId: 'pf3',
+	orderId: 'fOh',
+	contactId: 'pV3r',
+	orderUrl: 'https://somedomain.com/orders/order446',
+	externalId: 'DH71239',
+	totalPrice: 716,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `additionalFlags` | `string` | No | The additional flags parameter with the value `skipAutomation` will skip the triggering `Make a purchase` element in an automated workflow |
+| `shopId` | `string` | Yes | The shop ID |
+| `orderId` | `string` | Yes | The order ID |
+| `contactId` | `string` | No | Create a contact by using `POST /v3/contacts`. Or, if the contact already exists, using `GET /v3/contacts` |
+| `orderUrl` | `string` | No | The external URL for an order |
+| `externalId` | `string` | No | The external ID is the identifying string or number of the order given by another software |
+| `totalPrice` | `number` | No | The total price of an order |
+| `totalPriceTax` | `number` | No | The total price tax of an order |
+| `currency` | `string` | No | The order currency code (ISO 4217) |
+| `status` | `string` | No | The status value |
+| `cartId` | `string` | No | Create a cart by using `POST /v3/shops/{shopId}/carts` |
+| `description` | `string` | No | The order description |
+| `shippingPrice` | `number` | No | The shipping price for an order |
+| `shippingAddress` | `object` | No | The shipping address for an order |
+| `billingStatus` | `string` | No | The billing status of an order |
+| `billingAddress` | `object` | No | The billing address for an order |
+| `processedAt` | `string` | No | The exact time an order was made |
+| `metaFields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  countryCode?: string,
+  name?: string,
+  firstName?: string,
+  lastName?: string,
+  address1?: string,
+  address2?: string,
+  city?: string,
+  zip?: string,
+  province?: string,
+  provinceCode?: string,
+  phone?: string,
+  company?: string
+}
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  countryCode?: string,
+  name?: string,
+  firstName?: string,
+  lastName?: string,
+  address1?: string,
+  address2?: string,
+  city?: string,
+  zip?: string,
+  province?: string,
+  provinceCode?: string,
+  phone?: string,
+  company?: string
+}
+```
+</Accordion>
+
+<Accordion title="metaFields full type">
+
+```text
+{
+  name?: string,
+  value?: string,
+  valueType?: string | integer,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `selectedVariants` | `object[] \| null` | No | — |
+| `orderId` | `string \| null` | No | The order ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `contactId` | `string \| null` | No | Create a contact by using `POST /v3/contacts`. Or, if the contact already exists, using `GET /v3/contacts` |
+| `orderUrl` | `string \| null` | No | The external URL for an order |
+| `externalId` | `string \| null` | No | The external ID is the identifying string or number of the order given by another software |
+| `totalPrice` | `number \| null` | No | The total price of an order |
+| `totalPriceTax` | `number \| null` | No | The total price tax of an order |
+| `currency` | `string \| null` | No | The order currency code (ISO 4217) |
+| `status` | `string \| null` | No | The status value |
+| `cartId` | `string \| null` | No | Create a cart by using `POST /v3/shops/{shopId}/carts` |
+| `description` | `string \| null` | No | The order description |
+| `shippingPrice` | `number \| null` | No | The shipping price for an order |
+| `shippingAddress` | `object \| null` | No | The shipping address for an order |
+| `billingStatus` | `string \| null` | No | The billing status of an order |
+| `billingAddress` | `object \| null` | No | The billing address for an order |
+| `processedAt` | `string \| null` | No | The exact time an order was made |
+| `metaFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="selectedVariants full type">
+
+```text
+{
+  categories?: {
+    categoryId?: string | null,
+    href?: string | null,
+    name?: string | null,
+    parentId?: string | null,
+    isDefault?: boolean | null,
+    url?: string | null,
+    externalId?: string | null
+  }[] | null,
+  href?: string | null,
+  variantId?: string | null,
+  price?: number | null,
+  priceTax?: number | null,
+  quantity?: number | null,
+  taxes?: {
+    taxId?: string | null,
+    href?: string | null,
+    name?: string | null,
+    rate?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  addressId?: string | null,
+  href?: string | null,
+  countryCode?: string | null,
+  countryName?: string | null,
+  name?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  zip?: string | null,
+  province?: string | null,
+  provinceCode?: string | null,
+  phone?: string | null,
+  company?: string | null,
+  createdOn?: string | null,
+  updatedOn?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  addressId?: string | null,
+  href?: string | null,
+  countryCode?: string | null,
+  countryName?: string | null,
+  name?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  zip?: string | null,
+  province?: string | null,
+  provinceCode?: string | null,
+  phone?: string | null,
+  company?: string | null,
+  createdOn?: string | null,
+  updatedOn?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metaFields full type">
+
+```text
+{
+  href?: string | null,
+  metaFieldId?: string | null,
+  name?: string | null,
+  value?: string | null,
+  valueType?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

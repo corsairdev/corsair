@@ -1,0 +1,667 @@
+---
+title: "GetResponse API: Rss Newsletters"
+sidebarTitle: "Rss Newsletters"
+description: "GetResponse API reference for Rss Newsletters: 7 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`rssNewsletters.create`
+
+Create RSS newsletter. Takes `flags`, `rssFeedUrl`, `subject`, `name`, `status`, `editor`, `fromField`, `replyTo` and more An enabled RSS newsletter emails the list whenever the feed has new items.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.rssNewsletters.create({
+	rssFeedUrl: 'http://blog.getresponse.com',
+	subject: 'New on our blog',
+	name: 'blog_digest',
+	status: 'enabled',
+	fromField: { fromFieldId: 'TTzW' },
+	content: { html: '<h1>Spring sale</h1><p>Our spring collection is here.</p>', plain: 'Spring sale. Our spring collection is here.' },
+	sendSettings: {
+		frequency: 'asap',
+		filter: 'recent',
+		selectedCampaigns: ['3Va2e'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flags` | `(clicktrack \| google_analytics)[]` | No | The message flags. |
+| `rssFeedUrl` | `string` | Yes | The URL for the RSS Feed |
+| `subject` | `string` | Yes | The RSS message subject |
+| `name` | `string` | No | How your newsletters will be seen inside the application |
+| `status` | `enabled \| disabled` | Yes | The status of the RSS newsletter |
+| `editor` | `custom \| text \| getresponse \| legacy \| html2` | No | Indicates how the message was created: `custom` means a custom-made message, `text` means plain text content, `getresponse` means that the message was created using the GetResponse editor. |
+| `fromField` | `object` | Yes | The 'From' email address used for the message |
+| `replyTo` | `object` | No | The email that will be used as a reply-to address |
+| `content` | `object` | Yes | The message content. |
+| `sendSettings` | `object` | Yes | How the message will be delivered to the subscriber |
+
+<AccordionGroup>
+<Accordion title="fromField full type">
+
+```text
+{
+  fromFieldId: string
+}
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  fromFieldId: string
+}
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  html?: string,
+  plain?: string
+}
+```
+</Accordion>
+
+<Accordion title="sendSettings full type">
+
+```text
+{
+  frequency: string,
+  filter: recent | engaged | shared | commented,
+  maxArticles?: number,
+  selectedCampaigns?: string[],
+  selectedSegments?: string[],
+  selectedSuppressions?: string[],
+  excludedCampaigns?: string[],
+  excludedSegments?: string[],
+  selectedContacts?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clickTracks` | `object[] \| null` | No | The list of tracked links |
+| `flags` | `string[] \| null` | No | The message flags. |
+| `rssNewsletterId` | `string \| null` | No | The RSS newsletter ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `rssFeedUrl` | `string \| null` | No | The URL for the RSS Feed |
+| `subject` | `string \| null` | No | The RSS message subject |
+| `name` | `string \| null` | No | How your newsletters will be seen inside the application |
+| `status` | `string \| null` | No | The status of the RSS newsletter |
+| `editor` | `string \| null` | No | Indicates how the message was created: `custom` means a custom-made message, `text` means plain text content, `getresponse` means that the message was created using the GetResponse editor. |
+| `fromField` | `object \| null` | No | The 'From' email address used for the message |
+| `replyTo` | `object \| null` | No | The email that will be used as a reply-to address |
+| `content` | `object \| null` | No | The message content. |
+| `sendSettings` | `object \| null` | No | How the message will be delivered to the subscriber |
+| `createdOn` | `string \| null` | No | The creation date |
+
+<AccordionGroup>
+<Accordion title="clickTracks full type">
+
+```text
+{
+  clickTrackId?: string | null,
+  url?: string | null,
+  name?: string | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fromField full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  html?: string | null,
+  plain?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sendSettings full type">
+
+```text
+{
+  frequency?: string | null,
+  filter?: string | null,
+  maxArticles?: number | null,
+  selectedCampaigns?: string[] | null,
+  selectedSegments?: string[] | null,
+  selectedSuppressions?: string[] | null,
+  excludedCampaigns?: string[] | null,
+  excludedSegments?: string[] | null,
+  selectedContacts?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`rssNewsletters.delete`
+
+Delete RSS newsletter. The deletion is permanent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.rssNewsletters.delete({ rssNewsletterId: 'dGer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rssNewsletterId` | `string` | Yes | The RSS newsletter ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`rssNewsletters.get`
+
+Get RSS newsletter by ID. `fields` limits the answer to the fields you name (the ID always comes back).
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.rssNewsletters.get({ rssNewsletterId: 'dGer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `rssNewsletterId` | `string` | Yes | The RSS newsletter ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clickTracks` | `object[] \| null` | No | The list of tracked links |
+| `flags` | `string[] \| null` | No | The message flags. |
+| `rssNewsletterId` | `string \| null` | No | The RSS newsletter ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `rssFeedUrl` | `string \| null` | No | The URL for the RSS Feed |
+| `subject` | `string \| null` | No | The RSS message subject |
+| `name` | `string \| null` | No | How your newsletters will be seen inside the application |
+| `status` | `string \| null` | No | The status of the RSS newsletter |
+| `editor` | `string \| null` | No | Indicates how the message was created: `custom` means a custom-made message, `text` means plain text content, `getresponse` means that the message was created using the GetResponse editor. |
+| `fromField` | `object \| null` | No | The 'From' email address used for the message |
+| `replyTo` | `object \| null` | No | The email that will be used as a reply-to address |
+| `content` | `object \| null` | No | The message content. |
+| `sendSettings` | `object \| null` | No | How the message will be delivered to the subscriber |
+| `createdOn` | `string \| null` | No | The creation date |
+
+<AccordionGroup>
+<Accordion title="clickTracks full type">
+
+```text
+{
+  clickTrackId?: string | null,
+  url?: string | null,
+  name?: string | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fromField full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  html?: string | null,
+  plain?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sendSettings full type">
+
+```text
+{
+  frequency?: string | null,
+  filter?: string | null,
+  maxArticles?: number | null,
+  selectedCampaigns?: string[] | null,
+  selectedSegments?: string[] | null,
+  selectedSuppressions?: string[] | null,
+  excludedCampaigns?: string[] | null,
+  excludedSegments?: string[] | null,
+  selectedContacts?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatistics
+
+`rssNewsletters.getStatistics`
+
+You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.rssNewsletters.getStatistics({ rssNewsletterId: 'dGer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[groupBy]` | `total \| hour \| day \| month` | No | Group results by time interval |
+| `query[createdOn][from]` | `string \| string` | No | — |
+| `query[createdOn][to]` | `string \| string` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+| `rssNewsletterId` | `string` | Yes | The RSS newsletter ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  timeInterval?: string | null,
+  sent?: number | null,
+  totalOpened?: number | null,
+  totalHumanOpened?: number | null,
+  uniqueOpened?: number | null,
+  uniqueHumanOpened?: number | null,
+  totalClicked?: number | null,
+  totalHumanClicked?: number | null,
+  uniqueClicked?: number | null,
+  uniqueHumanClicked?: number | null,
+  goals?: number | null,
+  uniqueGoals?: number | null,
+  forwarded?: number | null,
+  unsubscribed?: number | null,
+  bounced?: number | null,
+  complaints?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`rssNewsletters.list`
+
+You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.rssNewsletters.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[subject]` | `string` | No | Search RSS newsletters by subject |
+| `query[status]` | `enabled \| disabled` | No | Search RSS newsletters by status |
+| `query[createdOn][from]` | `string \| string` | No | — |
+| `query[createdOn][to]` | `string \| string` | No | — |
+| `query[campaignId]` | `string` | No | Search RSS newsletters by campaign ID |
+| `sort[createdOn]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  flags?: string | null,
+  rssNewsletterId?: string | null,
+  href?: string | null,
+  rssFeedUrl?: string | null,
+  subject?: string | null,
+  name?: string | null,
+  status?: string | null,
+  editor?: string | null,
+  fromField?: {
+    fromFieldId?: string | null,
+    href?: string | null
+  } | null,
+  replyTo?: {
+    fromFieldId?: string | null,
+    href?: string | null
+  } | null,
+  content?: {
+    html?: string | null,
+    plain?: string | null
+  } | null,
+  sendSettings?: {
+    frequency?: string | null,
+    filter?: string | null,
+    maxArticles?: number | null,
+    selectedCampaigns?: string[] | null,
+    selectedSegments?: string[] | null,
+    selectedSuppressions?: string[] | null,
+    excludedCampaigns?: string[] | null,
+    excludedSegments?: string[] | null
+  } | null,
+  createdOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listStatistics
+
+`rssNewsletters.listStatistics`
+
+You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.rssNewsletters.listStatistics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[groupBy]` | `total \| hour \| day \| month` | No | Group results by time interval |
+| `query[rssNewsletterId]` | `string` | No | The list of RSS newsletter resource IDs (string separated with ',') |
+| `query[campaignId]` | `string` | No | The list of campaign resource IDs (string separated with ',') |
+| `query[createdOn][from]` | `string \| string` | No | — |
+| `query[createdOn][to]` | `string \| string` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  timeInterval?: string | null,
+  sent?: number | null,
+  totalOpened?: number | null,
+  totalHumanOpened?: number | null,
+  uniqueOpened?: number | null,
+  uniqueHumanOpened?: number | null,
+  totalClicked?: number | null,
+  totalHumanClicked?: number | null,
+  uniqueClicked?: number | null,
+  uniqueHumanClicked?: number | null,
+  goals?: number | null,
+  uniqueGoals?: number | null,
+  forwarded?: number | null,
+  unsubscribed?: number | null,
+  bounced?: number | null,
+  complaints?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`rssNewsletters.update`
+
+Update RSS newsletter. Takes `flags`, `rssFeedUrl`, `subject`, `name`, `status`, `editor`, `fromField`, `replyTo` and more; fields you leave out keep their values. Can enable an RSS newsletter or change what it sends to the list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.rssNewsletters.update({ rssNewsletterId: 'dGer', status: 'disabled' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rssNewsletterId` | `string` | Yes | The RSS newsletter ID |
+| `flags` | `(clicktrack \| google_analytics)[]` | No | The message flags. |
+| `rssFeedUrl` | `string` | No | The URL for the RSS Feed |
+| `subject` | `string` | No | The RSS message subject |
+| `name` | `string` | No | How your newsletters will be seen inside the application |
+| `status` | `enabled \| disabled` | No | The status of the RSS newsletter |
+| `editor` | `custom \| text \| getresponse \| legacy \| html2` | No | Indicates how the message was created: `custom` means a custom-made message, `text` means plain text content, `getresponse` means that the message was created using the GetResponse editor. |
+| `fromField` | `object` | No | The 'From' email address used for the message |
+| `replyTo` | `object` | No | The email that will be used as a reply-to address |
+| `content` | `object` | No | The message content. |
+| `sendSettings` | `object` | No | How the message will be delivered to the subscriber |
+
+<AccordionGroup>
+<Accordion title="fromField full type">
+
+```text
+{
+  fromFieldId: string
+}
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  fromFieldId: string
+}
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  html?: string,
+  plain?: string
+}
+```
+</Accordion>
+
+<Accordion title="sendSettings full type">
+
+```text
+{
+  frequency: string,
+  filter: recent | engaged | shared | commented,
+  maxArticles?: number,
+  selectedCampaigns?: string[],
+  selectedSegments?: string[],
+  selectedSuppressions?: string[],
+  excludedCampaigns?: string[],
+  excludedSegments?: string[],
+  selectedContacts?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clickTracks` | `object[] \| null` | No | The list of tracked links |
+| `flags` | `string[] \| null` | No | The message flags. |
+| `rssNewsletterId` | `string \| null` | No | The RSS newsletter ID |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `rssFeedUrl` | `string \| null` | No | The URL for the RSS Feed |
+| `subject` | `string \| null` | No | The RSS message subject |
+| `name` | `string \| null` | No | How your newsletters will be seen inside the application |
+| `status` | `string \| null` | No | The status of the RSS newsletter |
+| `editor` | `string \| null` | No | Indicates how the message was created: `custom` means a custom-made message, `text` means plain text content, `getresponse` means that the message was created using the GetResponse editor. |
+| `fromField` | `object \| null` | No | The 'From' email address used for the message |
+| `replyTo` | `object \| null` | No | The email that will be used as a reply-to address |
+| `content` | `object \| null` | No | The message content. |
+| `sendSettings` | `object \| null` | No | How the message will be delivered to the subscriber |
+| `createdOn` | `string \| null` | No | The creation date |
+
+<AccordionGroup>
+<Accordion title="clickTracks full type">
+
+```text
+{
+  clickTrackId?: string | null,
+  url?: string | null,
+  name?: string | null,
+  amount?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fromField full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  html?: string | null,
+  plain?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sendSettings full type">
+
+```text
+{
+  frequency?: string | null,
+  filter?: string | null,
+  maxArticles?: number | null,
+  selectedCampaigns?: string[] | null,
+  selectedSegments?: string[] | null,
+  selectedSuppressions?: string[] | null,
+  excludedCampaigns?: string[] | null,
+  excludedSegments?: string[] | null,
+  selectedContacts?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

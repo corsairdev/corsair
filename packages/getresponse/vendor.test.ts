@@ -1,0 +1,390 @@
+// Literal requests and responses from GetResponse's API v3 reference
+// (apireference.getresponse.com, OpenAPI 3.2026-10-19): URLs, bodies,
+// field examples and the documented error bodies, copied from the docs.
+import { ApiError } from 'corsair/http';
+import { bindGetResponseCredential } from './client';
+import { createGetResponseOperation } from './endpoints';
+import type { GetResponseContext } from './index';
+
+const KEY = 'gr-test-key-4b9e1d';
+
+type Sent = { url: URL; method: string; headers: Headers; body: unknown };
+let sent: Sent[] = [];
+
+function context(key = KEY): GetResponseContext {
+	return {
+		key,
+		options: {},
+		db: {},
+		$getAccountId: async () => '',
+	} as unknown as GetResponseContext;
+}
+
+function respond(
+	...replies: Array<[number, unknown, Record<string, string>?]>
+) {
+	let call = 0;
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		const request = input instanceof Request ? input : undefined;
+		sent.push({
+			url: new URL(String(request?.url ?? input)),
+			method: String(init?.method ?? request?.method ?? 'GET'),
+			headers: new Headers(init?.headers ?? request?.headers),
+			body: init?.body,
+		});
+		const [status, body, headers = {}] = replies[
+			Math.min(call++, replies.length - 1)
+		] ?? [204, undefined];
+		return body === undefined
+			? new Response(null, { status, headers })
+			: new Response(JSON.stringify(body), {
+					status,
+					headers: { 'content-type': 'application/json', ...headers },
+				});
+	});
+}
+
+beforeEach(() => {
+	sent = [];
+});
+afterEach(() => jest.restoreAllMocks());
+
+// The account in the docs' "Get account information" example.
+const ACCOUNT = {
+	accountId: 'VfEy1',
+	email: 'john.smith@test.com',
+	firstName: 'John',
+	lastName: 'Smith',
+	companyName: 'MyBigCompany',
+	phone: '+00155555555',
+	state: 'Oklahoma',
+	city: 'Alderson',
+	street: 'Sunset blv.',
+	zipCode: '81-611',
+	countryCode: { countryCodeId: '175', countryCode: 'PL' },
+	industryTag: { industryTagId: '1' },
+	numberOfEmployees: '500',
+	timeFormat: '24h',
+	timeZone: { name: 'Europe/Warsaw', offset: '+01:00' },
+	href: 'https://api.getresponse.com/v3/accounts',
+};
+
+// One contact from the docs' "Get contact list" example.
+const CONTACT = {
+	contactId: 'pV3r',
+	href: 'https://api.getresponse.com/v3/contacts/pV3r',
+	name: 'John Doe',
+	email: 'john.doe@contoso.com',
+	note: null,
+	origin: 'api',
+	dayOfCycle: '42',
+	changedOn: '2017-12-19T13:11:48+0000',
+	timeZone: 'Europe/Warsaw',
+	ipAddress: '1.2.3.4',
+	activities: 'https://api.getresponse.com/v3/contacts/pV3r/activities',
+	campaign: {
+		campaignId: 'C',
+		href: 'https://api.getresponse.com/v3/campaigns/C',
+		name: 'Promo campaign',
+	},
+	createdOn: '2017-03-02T07:30:49+0000',
+	scoring: 8,
+	engagementScore: 3,
+};
+
+// The documented error bodies (every route lists these).
+const NOT_FOUND = {
+	httpStatus: 404,
+	code: 1013,
+	codeDescription: 'The requested resource was not found',
+	message: 'Resource not found',
+	moreInfo: 'https://apidocs.getresponse.com/en/v3/errors/1013',
+	context: { contactId: 'pVyRW' },
+	uuid: '87b90a96-5ee5-4ca4-8180-ac00adcf62c7',
+};
+const VALIDATION = {
+	httpStatus: 400,
+	code: 1000,
+	codeDescription:
+		'General error of validation process, more details should be in context section',
+	message: 'Validation error, see context section for more information',
+	moreInfo: 'https://apidocs.getresponse.com/en/v3/errors/1000',
+	context: {
+		validationType: 'searchFilter[query]',
+		fieldName: 'name',
+		originalName: 'lorem-ipsum',
+		errorDescription: 'Not allowed search field',
+	},
+	uuid: '77dabfd1-1fa7-4f9f-8d3f-487b4403e3aa',
+};
+const TOO_MANY = {
+	httpStatus: 429,
+	code: 1015,
+	codeDescription:
+		'Too many request to API, quota reached, please wait till next quota window',
+	message:
+		'You have reached your requests limit for this time window, please wait...',
+	moreInfo: 'https://apidocs.getresponse.com/en/v3/errors/1015',
+	context: { currentLimit: 30000, timeToReset: '100 seconds' },
+	uuid: '510c6726-7f65-46b7-a798-ca403133924f',
+};
+
+async function failure(promise: Promise<unknown>): Promise<ApiError> {
+	const error = await promise.then(
+		() => undefined,
+		(caught: unknown) => caught,
+	);
+	expect(error).toBeInstanceOf(ApiError);
+	return error as ApiError;
+}
+
+describe('GetResponse API v3, literal docs examples', () => {
+	it('sends the API key as `X-Auth-Token: api-key <key>` to api.getresponse.com', async () => {
+		respond([200, ACCOUNT]);
+		const account = await createGetResponseOperation('accounts.get')(
+			context(),
+			{},
+		);
+		expect(account).toMatchObject({ accountId: 'VfEy1', city: 'Alderson' });
+		expect(sent).toHaveLength(1);
+		expect(sent[0]?.method).toBe('GET');
+		expect(sent[0]?.url.href).toBe('https://api.getresponse.com/v3/accounts');
+		expect(sent[0]?.headers.get('x-auth-token')).toBe(`api-key ${KEY}`);
+		expect(sent[0]?.headers.get('authorization')).toBeNull();
+		expect(sent[0]?.headers.get('x-domain')).toBeNull();
+	});
+
+	it('pages the contact list with page/perPage and a `query[email]` filter', async () => {
+		respond([200, [CONTACT]], [200, []]);
+		const list = createGetResponseOperation('contacts.list');
+		const first = await list(context(), {
+			'query[email]': 'john.doe@contoso.com',
+			page: 1,
+			perPage: 100,
+		});
+		expect(first).toEqual([expect.objectContaining({ contactId: 'pV3r' })]);
+		// A page past the last one is an empty list, not an error.
+		const past = await list(context(), {
+			'query[email]': 'john.doe@contoso.com',
+			page: 2,
+			perPage: 100,
+		});
+		expect(past).toEqual([]);
+		expect(sent.map((call) => call.url.pathname)).toEqual([
+			'/v3/contacts',
+			'/v3/contacts',
+		]);
+		expect(sent[0]?.url.searchParams.get('query[email]')).toBe(
+			'john.doe@contoso.com',
+		);
+		expect(sent[0]?.url.searchParams.get('page')).toBe('1');
+		expect(sent[1]?.url.searchParams.get('page')).toBe('2');
+		expect(sent[1]?.url.searchParams.get('perPage')).toBe('100');
+	});
+
+	it('creates a tag with exactly the documented body', async () => {
+		respond([
+			201,
+			{
+				tagId: 'vBd5',
+				href: 'https://api.getresponse.com/v3/tags/vBd5',
+				name: 'webinar_attendee',
+				color: '',
+				createdAt: '2024-07-20T06:24:14+0000',
+			},
+		]);
+		const tag = await createGetResponseOperation('tags.create')(context(), {
+			name: 'webinar_attendee',
+		});
+		expect(tag).toMatchObject({ tagId: 'vBd5', name: 'webinar_attendee' });
+		expect(sent[0]?.method).toBe('POST');
+		expect(sent[0]?.url.href).toBe('https://api.getresponse.com/v3/tags');
+		expect(sent[0]?.headers.get('content-type')).toBe('application/json');
+		expect(JSON.parse(String(sent[0]?.body))).toEqual({
+			name: 'webinar_attendee',
+		});
+	});
+
+	it('adds a contact to a list: 202 Accepted with no body', async () => {
+		respond([202, undefined]);
+		await createGetResponseOperation('contacts.create')(context(), {
+			email: 'john.doe@contoso.com',
+			name: 'John Doe',
+			campaign: { campaignId: 'V3J' },
+			dayOfCycle: '42',
+		});
+		expect(sent[0]?.method).toBe('POST');
+		expect(sent[0]?.url.href).toBe('https://api.getresponse.com/v3/contacts');
+		expect(JSON.parse(String(sent[0]?.body))).toEqual({
+			email: 'john.doe@contoso.com',
+			name: 'John Doe',
+			campaign: { campaignId: 'V3J' },
+			dayOfCycle: '42',
+		});
+	});
+
+	it('deletes a contact as an unsubscribe from a message (204)', async () => {
+		respond([204, undefined]);
+		await createGetResponseOperation('contacts.delete')(context(), {
+			contactId: 'pV3r',
+			messageId: 'N',
+			ipAddress: '1.2.3.4',
+		});
+		expect(sent[0]?.method).toBe('DELETE');
+		expect(sent[0]?.url.pathname).toBe('/v3/contacts/pV3r');
+		expect(sent[0]?.url.searchParams.get('messageId')).toBe('N');
+		expect(sent[0]?.url.searchParams.get('ipAddress')).toBe('1.2.3.4');
+		expect(sent[0]?.body ?? null).toBeNull();
+	});
+
+	it("raises GetResponse's 404 reason and code, not a bare status text", async () => {
+		respond([404, NOT_FOUND]);
+		const error = await failure(
+			createGetResponseOperation('contacts.get')(context(), {
+				contactId: 'pVyRW',
+			}),
+		);
+		expect(error.status).toBe(404);
+		expect(error.message).toBe(
+			'GetResponse 404: Resource not found [code 1013]',
+		);
+		expect(sent).toHaveLength(1);
+	});
+
+	it('names the field a 400 validation error points at', async () => {
+		respond([400, VALIDATION]);
+		const error = await failure(
+			createGetResponseOperation('contacts.list')(context(), {
+				'query[name]': 'lorem-ipsum',
+			}),
+		);
+		expect(error.status).toBe(400);
+		expect(error.message).toContain(
+			'Validation error, see context section for more information (name: Not allowed search field) [code 1000]',
+		);
+	});
+
+	it('retries a 429 after the X-RateLimit-Reset seconds, then succeeds', async () => {
+		respond(
+			[
+				429,
+				TOO_MANY,
+				{ 'X-RateLimit-Reset': '1', 'X-RateLimit-Limit': '30000' },
+			],
+			[200, [CONTACT]],
+		);
+		const started = Date.now();
+		const contacts = await createGetResponseOperation('contacts.list')(
+			context(),
+			{},
+		);
+		expect(contacts).toHaveLength(1);
+		expect(sent).toHaveLength(2);
+		expect(Date.now() - started).toBeGreaterThanOrEqual(900);
+	});
+
+	it('fails a 429 at once when the window resets in 100 seconds (over a minute)', async () => {
+		respond([429, TOO_MANY, { 'X-RateLimit-Reset': '100' }]);
+		const error = await failure(
+			createGetResponseOperation('campaigns.list')(context(), {}),
+		);
+		expect(error.status).toBe(429);
+		expect(error.retryAfter).toBe(100_000);
+		expect(sent).toHaveLength(1);
+	});
+
+	it('sends a newsletter create once: its 256-calls-a-day quota is never retried', async () => {
+		respond([429, TOO_MANY, { 'X-RateLimit-Reset': '1' }]);
+		await failure(
+			createGetResponseOperation('newsletters.create')(context(), {
+				name: 'Spring sale',
+				subject: 'Spring sale starts today',
+				fromField: { fromFieldId: 'TTzW' },
+				campaign: { campaignId: '3Va2e' },
+				content: {
+					html: '<h1>Spring sale</h1><p>Our spring collection is here.</p>',
+					plain: 'Spring sale. Our spring collection is here.',
+				},
+				sendSettings: {
+					selectedCampaigns: ['3Va2e'],
+					timeTravel: 'false',
+					perfectTiming: 'false',
+				},
+			}),
+		);
+		expect(sent).toHaveLength(1);
+	});
+});
+
+describe('GetResponse MAX and OAuth credentials', () => {
+	it('sends MAX US calls to api3.getresponse360.com with the X-Domain header', async () => {
+		respond([200, ACCOUNT]);
+		await createGetResponseOperation('accounts.get')(
+			context(
+				bindGetResponseCredential({
+					key: KEY,
+					auth: 'api_key',
+					environment: 'max-us',
+					domain: 'news.contoso.com',
+				}),
+			),
+			{},
+		);
+		expect(sent[0]?.url.href).toBe(
+			'https://api3.getresponse360.com/v3/accounts',
+		);
+		expect(sent[0]?.headers.get('x-domain')).toBe('news.contoso.com');
+		expect(sent[0]?.headers.get('x-auth-token')).toBe(`api-key ${KEY}`);
+	});
+
+	it('sends MAX PL calls to api3.getresponse360.pl', async () => {
+		respond([200, [CONTACT]]);
+		await createGetResponseOperation('contacts.list')(
+			context(
+				bindGetResponseCredential({
+					key: KEY,
+					auth: 'api_key',
+					environment: 'max-pl',
+					domain: 'news.contoso.pl',
+				}),
+			),
+			{},
+		);
+		expect(sent[0]?.url.href).toBe(
+			'https://api3.getresponse360.pl/v3/contacts',
+		);
+		expect(sent[0]?.headers.get('x-domain')).toBe('news.contoso.pl');
+	});
+
+	it('refuses a MAX credential without its domain before sending anything', async () => {
+		respond([200, ACCOUNT]);
+		await expect(
+			createGetResponseOperation('accounts.get')(
+				context(
+					JSON.stringify({ key: KEY, auth: 'api_key', environment: 'max-us' }),
+				),
+				{},
+			),
+		).rejects.toThrow(/domain/i);
+		expect(sent).toHaveLength(0);
+	});
+
+	it('sends an OAuth access token as a Bearer token, without X-Auth-Token', async () => {
+		respond([200, ACCOUNT]);
+		await createGetResponseOperation('accounts.get')(
+			context(
+				bindGetResponseCredential({
+					key: 'oauth-access-token-1f9',
+					auth: 'oauth_2',
+					environment: 'getresponse',
+				}),
+			),
+			{},
+		);
+		expect(sent[0]?.url.href).toBe('https://api.getresponse.com/v3/accounts');
+		expect(sent[0]?.headers.get('authorization')).toBe(
+			'Bearer oauth-access-token-1f9',
+		);
+		expect(sent[0]?.headers.get('x-auth-token')).toBeNull();
+	});
+});
