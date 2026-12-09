@@ -190,11 +190,43 @@ export async function makeBitlyRequest(
 				options.query,
 			);
 		}
-		throw error;
+		throw withoutSecrets(error, [ctx.key, ...(options.sensitive ?? [])]);
 	}
 }
 
 const REDACTED = '[REDACTED]';
+
+/**
+ * A failure that isn't an API answer (core refusing a header value, a network
+ * error) can quote what was sent, the key included: its message loses the key
+ * and the call's sensitive values. Anything else is rethrown as it is.
+ */
+// `unknown` because anything can be thrown.
+function withoutSecrets(
+	error: unknown,
+	secrets: readonly (string | undefined)[],
+): unknown {
+	// Checked by shape: an error raised by the runtime's own fetch or Headers
+	// may come from another realm, where `instanceof Error` is false.
+	if (
+		typeof error !== 'object' ||
+		error === null ||
+		typeof (error as { message?: unknown }).message !== 'string'
+	) {
+		return error;
+	}
+	const original = error as { message: string; name?: unknown };
+	let message = original.message;
+	for (const secret of secrets) {
+		if (secret && secret.length >= 4) {
+			message = message.split(secret).join(REDACTED);
+		}
+	}
+	if (message === original.message) return error;
+	const safe = new Error(message);
+	if (typeof original.name === 'string') safe.name = original.name;
+	return safe;
+}
 
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
@@ -230,10 +262,13 @@ function maskEmails(value: unknown, depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is masked by its own type.
 		const result: Record<string, unknown> = {};
+		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
 			const name = maskText(key);
-			result[name === key ? key : `${name}#${Object.keys(result).length}`] =
-				maskEmails(inner, depth + 1);
+			result[name === key ? key : `${name}#${renamed++}`] = maskEmails(
+				inner,
+				depth + 1,
+			);
 		}
 		return result;
 	}
@@ -295,6 +330,19 @@ export function withoutRequestData(
 	);
 }
 
+/**
+ * A validation entry's location (`loc` or `path` segments), or undefined when a
+ * segment isn't a string or number.
+ */
+// `unknown` because the segments come from untrusted provider JSON.
+function locationText(parts: unknown[]): string | undefined {
+	return parts.every(
+		(part) => typeof part === 'string' || typeof part === 'number',
+	)
+		? parts.join('.')
+		: undefined;
+}
+
 // `unknown` because error bodies are untrusted provider JSON, narrowed below.
 function textOf(value: unknown): string | undefined {
 	if (typeof value === 'string' && value.trim().length > 0) return value.trim();
@@ -312,11 +360,11 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? locationText(entry.loc.filter((part) => part !== 'body'))
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? locationText(entry.path)
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
@@ -427,7 +475,19 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 		}
 	};
-	visit(request.body, 0, false);
+	if (
+		typeof request.body === 'string' &&
+		request.mediaType === 'application/x-www-form-urlencoded'
+	) {
+		for (const [key, value] of new URLSearchParams(request.body)) {
+			const secret = SECRET_KEY.test(key);
+			visit(value, 1, secret);
+			// A list is sent as one comma-separated value.
+			if (value.includes(',')) visit(value.split(','), 1, secret);
+		}
+	} else {
+		visit(request.body, 0, false);
+	}
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
 	return [...found]
@@ -465,11 +525,15 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is scrubbed by its own type.
 		const result: Record<string, unknown> = {};
+		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
 			const name = scrubSent(key, sent, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
-				scrubSent(inner, sent, depth + 1);
+			result[name === key ? key : `${REDACTED}#${renamed++}`] = scrubSent(
+				inner,
+				sent,
+				depth + 1,
+			);
 		}
 		return result;
 	}

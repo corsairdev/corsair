@@ -193,6 +193,70 @@ describe('Bitly requests', () => {
 		expect(url.searchParams.get('unit')).toBe('day');
 		expect(url.searchParams.get('units')).toBe('7');
 	});
+
+	it('sends unit_reference as given, encoded once', async () => {
+		const calls = record(() => Response.json({ link_clicks: [] }));
+		await api().bitlinks.getClicks({
+			bitlink: 'bit.ly/12a4b6c',
+			unit: 'day',
+			units: 7,
+			unit_reference: '2022-02-02T15:53:02+0000',
+		});
+		expect(calls[0]?.url).toContain(
+			'unit_reference=2022-02-02T15%3A53%3A02%2B0000',
+		);
+		expect(
+			new URL(calls[0]?.url ?? '').searchParams.get('unit_reference'),
+		).toBe('2022-02-02T15:53:02+0000');
+	});
+
+	it('creates a link from long_url or adds a keyword by bitlink_id, never both', async () => {
+		const calls = record(() => Response.json(bitlink));
+		await api().bitlinks.create({ long_url: 'https://dev.bitly.com' });
+		await api().bitlinks.create({
+			bitlink_id: 'bit.ly/12a4b6c',
+			keyword: 'spring',
+		});
+		expect(calls).toHaveLength(2);
+		const both = await failure(
+			api().bitlinks.create({
+				long_url: 'https://dev.bitly.com',
+				bitlink_id: 'bit.ly/12a4b6c',
+			}),
+		);
+		expect(both?.message).toMatch(/not both/);
+		await expect(
+			api().bitlinks.create({ title: 'Spring sale' }),
+		).rejects.toThrow(/not both/);
+		expect(calls).toHaveLength(2);
+	});
+
+	it.each([
+		['bitlinks.updateMany', 'links', (n: number) => `bit.ly/${n}`],
+		['qrCodes.updateMany', 'qr_code_ids', (n: number) => `Qo9id25Ux${n}`],
+	] as const)('sends at most 100 ids in %s', async (id, field, idFor) => {
+		const calls = record(() => Response.json({ links: [] }));
+		const ids = (count: number) =>
+			Array.from({ length: count }, (_, n) => idFor(n));
+		const update = (count: number) =>
+			id === 'bitlinks.updateMany'
+				? api().bitlinks.updateMany({
+						group_guid: 'Ba1bc23dE4F',
+						action: 'archive',
+						archive: true,
+						links: ids(count),
+					})
+				: api().qrCodes.updateMany({
+						group_guid: 'Ba1bc23dE4F',
+						action: 'archive',
+						archive: true,
+						qr_code_ids: ids(count),
+					});
+		await update(100);
+		expect(JSON.parse(calls[0]?.body ?? '{}')[field]).toHaveLength(100);
+		await expect(update(101)).rejects.toThrow();
+		expect(calls).toHaveLength(1);
+	});
 });
 
 // Answers from the live sweep on a Bitly Free account (12-08), trimmed: Bitly's
@@ -252,6 +316,17 @@ describe('Bitly answers that differ from the spec', () => {
 				units: 1,
 			}),
 		).resolves.toEqual({ success: true });
+	});
+
+	it('refuses a JSON link performance answer that carries the empty marker', async () => {
+		record(() => Response.json({ success: false }));
+		await expect(
+			api().sites.getLinkPerformance({
+				site_id: 'M0123456789',
+				unit: 'month',
+				units: 1,
+			}),
+		).rejects.toThrow();
 	});
 
 	it('reads a deleted link (410 LINK_IS_DELETED) as not found', async () => {
@@ -345,6 +420,37 @@ describe('Bitly errors', () => {
 		expect(error?.message).toContain('FORBIDDEN');
 		expect(JSON.stringify(error)).not.toContain(token);
 		expect(error?.message).not.toContain(token);
+	});
+
+	it('keeps a token that core refuses as a header value out of the error', async () => {
+		const calls = record(() => Response.json({}));
+		const broken = `${token}\nline-break-tail`;
+		const error = await failure(
+			createCorsair({ plugins: [bitly({ key: broken })] }).bitly.api.user.get(
+				{},
+			),
+		);
+		expect(calls).toHaveLength(0);
+		expect(error).toBeInstanceOf(Error);
+		expect(error?.message).toContain('[REDACTED]');
+		expect(error?.message).not.toContain('line-break-tail');
+		expect(error?.message).not.toContain(token);
+	});
+
+	it('keeps a bitlink id out of the error in the form the caller gave it', async () => {
+		const id = 'brand.example/spring sale';
+		record(() =>
+			Response.json(
+				{ message: 'NOT_FOUND', description: `No link ${id} in this group.` },
+				{ status: 404 },
+			),
+		);
+		const error = await failure(api().bitlinks.get({ bitlink: id }));
+		expect(error?.message).toContain('NOT_FOUND');
+		expect(error?.message).not.toContain('spring sale');
+		expect(JSON.stringify((error as ApiError | undefined)?.body)).not.toContain(
+			'spring sale',
+		);
 	});
 });
 

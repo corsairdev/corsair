@@ -506,7 +506,7 @@ export const bitlyEndpointMeta = {
 	'bulkUploads.create': {
 		riskLevel: 'write',
 		description:
-			'Creates a bulk upload in a group of the organization and returns a signed URL and headers for the file upload. To complete a bulk upload: 1. Call this endpoint with the `group_guid` for the new links. Set `domain` to a custom domain of the group. Set `upload_type` to the item that each row creates: `link` for a link, `qr_code` for a QR code, or `coupled_link` for a link and its QR code. For `qr_code` and `coupled_link`, also set `template_id`. 2.',
+			"Creates a bulk upload in a group of the organization and returns its `id`, a signed `upload_url` and the `headers` to send with it. This call doesn't send the file.",
 	},
 	'bulkUploads.get': {
 		riskLevel: 'read',
@@ -746,7 +746,7 @@ export const bitlyEndpointMeta = {
 	'groups.getTopLinksAndQrCodes': {
 		riskLevel: 'read',
 		description:
-			"Returns the bitlinks and decoupled QR codes in a group with the most engagements over the requested time window, ranked together in descending order by engagement count. Bitlinks and decoupled QR codes are returned in separate lists; `sorted_links` preserves the unified descending-by-count ordering across both, with each entry's id referencing either a bitlink or a QR code guid.",
+			"Returns the bitlinks and decoupled QR codes in a group with the most engagements over the requested time window. `links` and `qr_codes` are separate lists; `sorted_engagements` is the combined ranking across both, in descending order by engagement count, each entry's id naming a bitlink or a QR code guid. A coupled QR code is listed by its bitlink id.",
 	},
 	'groups.getTopLinksByClicks': {
 		riskLevel: 'read',

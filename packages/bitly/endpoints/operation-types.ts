@@ -1982,7 +1982,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'bitlinks.getClicks': {
@@ -1992,7 +1992,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'bitlinks.getClicksSummary': {
@@ -2002,7 +2002,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'bitlinks.getEngagements': {
@@ -2012,7 +2012,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'bitlinks.getEngagementsSummary': {
@@ -2022,7 +2022,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'bitlinks.getMetricsByCity': {
@@ -2034,7 +2034,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'bitlinks.getMetricsByCountry': {
@@ -2046,7 +2046,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'bitlinks.getMetricsByDevice': {
@@ -2058,7 +2058,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'bitlinks.getMetricsByReferrer': {
@@ -2070,7 +2070,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'bitlinks.getMetricsByReferrerName': {
@@ -2082,7 +2082,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'bitlinks.getMetricsByReferringDomain': {
@@ -2094,7 +2094,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'bitlinks.getReferrersByDomain': {
@@ -2106,7 +2106,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'bitlinks.list': {
@@ -2159,7 +2159,7 @@ export type BitlyOperationInputs = {
 		unit?: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time. */
 		units?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 		/** The quantity of items to be be returned */
 		size?: number;
@@ -2300,7 +2300,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'customBitlinks.getClicksByDestination': {
@@ -2310,7 +2310,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'customBitlinks.update': {
@@ -2399,7 +2399,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'groups.getEngagementsOverTime': {
@@ -2409,7 +2409,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'groups.getFeatureUsage': {
@@ -2439,7 +2439,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'groups.getLinkClicksByCountry': {
@@ -2451,7 +2451,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'groups.getLinkClicksByDevice': {
@@ -2463,7 +2463,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'groups.getLinkClicksByReferrer': {
@@ -2475,7 +2475,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'groups.getLinkClicksOverTime': {
@@ -2485,7 +2485,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'groups.getMetricsByCity': {
@@ -2497,7 +2497,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'groups.getMetricsByCountry': {
@@ -2509,7 +2509,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'groups.getMetricsByDevice': {
@@ -2521,7 +2521,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'groups.getMetricsByReferrer': {
@@ -2533,7 +2533,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'groups.getMetricsByReferringNetwork': {
@@ -2545,7 +2545,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'groups.getPreferences': {
@@ -2559,7 +2559,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'groups.getScansByCountry': {
@@ -2569,7 +2569,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'groups.getScansOverTime': {
@@ -2579,7 +2579,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'groups.getShortenCounts': {
@@ -2589,7 +2589,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'groups.getTopLinksAndQrCodes': {
@@ -2599,7 +2599,7 @@ export type BitlyOperationInputs = {
 		unit?: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time. */
 		units?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 		/** The quantity of items to be be returned */
 		size?: number;
@@ -2613,7 +2613,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'groups.getTopLinksByEngagement': {
@@ -2625,7 +2625,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'groups.getTopQrCodesByScans': {
@@ -2635,7 +2635,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 		/** When true, ranks results by decoupled QR scan count and returns a TopLinksAndQRCodes response with links and QR codes partitioned into separate lists and a unified sorted_engagements ordering. */
 		decoupled?: boolean;
@@ -2681,7 +2681,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'organizations.getShortenCountsByGroup': {
@@ -2731,7 +2731,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'qrCodes.getScansByBrowser': {
@@ -2743,7 +2743,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'qrCodes.getScansByCity': {
@@ -2755,7 +2755,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'qrCodes.getScansByCountry': {
@@ -2767,7 +2767,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'qrCodes.getScansByDeviceOs': {
@@ -2779,7 +2779,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'qrCodes.getScansSummary': {
@@ -2789,7 +2789,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'qrCodes.list': {
@@ -2864,7 +2864,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 		report_guid?: string;
 	};
@@ -2875,7 +2875,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 		report_guid?: string;
 	};
@@ -2886,7 +2886,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 		report_guid?: string;
 	};
@@ -2897,7 +2897,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 		report_guid?: string;
 	};
@@ -2908,7 +2908,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 		report_guid?: string;
 	};
@@ -2919,7 +2919,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 		report_guid?: string;
 	};
@@ -2930,7 +2930,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 		brand_guid?: string;
 		report_guid?: string;
@@ -2942,7 +2942,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 		report_guid?: string;
 	};
@@ -2953,7 +2953,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 		report_guid?: string;
 	};
@@ -2964,7 +2964,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 		report_guid?: string;
 	};
@@ -2975,7 +2975,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 		report_guid?: string;
 	};
@@ -2986,7 +2986,7 @@ export type BitlyOperationInputs = {
 		unit: BitlyTimeUnitInput;
 		/** An integer representing the time units to query data for. pass -1 to return all units of time */
 		units: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 		report_guid?: string;
 	};
@@ -3075,7 +3075,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 		/** Integer specifying the numbered result at which to start */
 		page?: number;
@@ -3089,7 +3089,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'sites.getMetricsByCountry': {
@@ -3101,7 +3101,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'sites.getMetricsByDevice': {
@@ -3113,7 +3113,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'sites.getMetricsByReferrer': {
@@ -3125,7 +3125,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'sites.getViews': {
@@ -3137,7 +3137,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'sites.getViewsSummary': {
@@ -3149,7 +3149,7 @@ export type BitlyOperationInputs = {
 		units: number;
 		/** The quantity of items to be be returned */
 		size?: number;
-		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Timestamp values should be url encoded (i.e. replace '+' with '%2B' and ':' with '%3A'; 2022-02-02T15:53:02+0000 becomes 2022-02-02T15%3A53%3A02%2B0000) */
+		/** An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. */
 		unit_reference?: string;
 	};
 	'sites.list': {

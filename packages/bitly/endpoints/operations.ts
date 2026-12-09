@@ -193,9 +193,11 @@ export function createBitlyOperation<Id extends BitlyOperationId>(
 		// Slash-keeping values are encoded here, segment by segment, and sent
 		// as they are; the route keeps its placeholder for error URLs.
 		const rawPathValues = new Set<string>();
+		const givenPathValues: string[] = [];
 		for (const field of fields) {
 			const value = pathParameters[field.wire];
 			if (!field.slashes || value === undefined) continue;
+			givenPathValues.push(String(value));
 			pathParameters[field.wire] = encodeSlashPath(value);
 			rawPathValues.add(pathParameters[field.wire] as string);
 		}
@@ -214,7 +216,10 @@ export function createBitlyOperation<Id extends BitlyOperationId>(
 				? { responseType: 'binary' as const }
 				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
-			sensitive: customerMapKeys(operation.input, parsedInput.data),
+			sensitive: [
+				...customerMapKeys(operation.input, parsedInput.data),
+				...givenPathValues,
+			],
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];

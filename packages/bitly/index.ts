@@ -96,7 +96,8 @@ export type ExternalBitlyPlugin<T extends BitlyPluginOptions> =
 
 /**
  * The auth type a `key` option picks: `api_key` for a non-empty key, the
- * default for an empty one, and either for a key typed only as `string`.
+ * default for an empty one, and either for a key typed only as `string` or
+ * one that may be left out.
  */
 type BitlyKeyAuthType<T> = T extends { key: infer Key }
 	? Key extends ''
@@ -106,25 +107,30 @@ type BitlyKeyAuthType<T> = T extends { key: infer Key }
 			: Key extends string
 				? 'api_key'
 				: typeof defaultAuthType
-	: typeof defaultAuthType;
+	: 'key' extends keyof T
+		? 'api_key' | typeof defaultAuthType
+		: typeof defaultAuthType;
 
 /**
  * The auth type the factory picks: the one passed, `api_key` when a non-empty
  * `key` is passed, otherwise {@link defaultAuthType}. An `authType` that may be
- * left out keeps both of its outcomes; one no narrower than the options type
- * (nothing passed, or an explicit `undefined`) counts as unset.
+ * left out keeps every outcome (options typed as the plugin's options type
+ * keep them all); an explicit `undefined` counts as unset.
  */
 export type BitlyAuthTypeFor<T extends BitlyPluginOptions> = T extends {
 	authType: infer Chosen extends NonNullable<BitlyPluginOptions['authType']>;
 }
 	? Chosen
-	: BitlyPluginOptions['authType'] extends T['authType']
-		? BitlyKeyAuthType<T>
-		: NonNullable<T['authType']> | BitlyKeyAuthType<T>;
+	: 'authType' extends keyof T
+		? NonNullable<T['authType']> | BitlyKeyAuthType<T>
+		: BitlyKeyAuthType<T>;
 
-export function bitly<const T extends BitlyPluginOptions>(
+export function bitly<
+	// No options passed: nothing to infer, so nothing is picked but the default.
+	const T extends BitlyPluginOptions = Record<never, never>,
+>(
 	// Safe: every BitlyPluginOptions field is optional, so an empty object satisfies it.
-	incomingOptions: BitlyPluginOptions & T = {} as BitlyPluginOptions & T,
+	incomingOptions: T = {} as T,
 ): ExternalBitlyPlugin<
 	Omit<T, 'authType'> & { authType: BitlyAuthTypeFor<T> }
 > {

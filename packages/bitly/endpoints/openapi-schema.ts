@@ -432,6 +432,28 @@ function schemaFromOpenApi(
 					}
 				});
 			}
+			// Bitly's shorten body takes `long_url` (a new link) or `bitlink_id`
+			// (a keyword on an existing link): exactly one of them.
+			if (
+				strict &&
+				isRecord(value.properties) &&
+				'long_url' in value.properties &&
+				'bitlink_id' in value.properties
+			) {
+				objectSchema = objectSchema.superRefine((input, ctx) => {
+					const given = input as Record<string, unknown>;
+					const count = ['long_url', 'bitlink_id'].filter(
+						(name) => given[name] !== undefined && given[name] !== null,
+					).length;
+					if (count !== 1) {
+						ctx.addIssue({
+							code: 'custom',
+							message:
+								'Bitly needs either long_url (a new link) or bitlink_id (an existing link), not both',
+						});
+					}
+				});
+			}
 			// An open object would keep a server-set field a caller passes back
 			// (an object it read): it is dropped, unknown keys are kept.
 			if (readOnlyNames.length > 0 && value.additionalProperties !== false) {
@@ -534,7 +556,18 @@ function buildOutputSchema(operation: BitlyOperationDefinition): z.ZodType {
 		});
 	}
 	return operation.emptyOk
-		? z.union([schema, BitlyEmptyResponseSchema])
+		? z.union([
+				schema.refine(
+					(value) =>
+						!(
+							typeof value === 'object' &&
+							value !== null &&
+							'success' in value
+						),
+					{ message: 'A Bitly JSON answer here carries no success field' },
+				),
+				BitlyEmptyResponseSchema,
+			])
 		: schema;
 }
 
