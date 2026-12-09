@@ -726,6 +726,7 @@ export const BaseProviders = [
 	'pdfco',
 	'pdfless',
 	'pdfmonkey',
+	'pdfvector',
 	'pdl',
 	'perplexityai',
 	'personio',
@@ -1823,6 +1824,7 @@ export const ProviderDisplayNames = {
 	pdfco: 'PDF.co',
 	pdfless: 'PDFLess',
 	pdfmonkey: 'PDFMonkey',
+	pdfvector: 'PDF Vector',
 	pdl: 'People Data Labs',
 	perplexityai: 'Perplexity AI',
 	personio: 'Personio',
@@ -2927,6 +2929,7 @@ export type AllProviders =
 	| 'pdfco'
 	| 'pdfless'
 	| 'pdfmonkey'
+	| 'pdfvector'
 	| 'pdl'
 	| 'perplexityai'
 	| 'personio'

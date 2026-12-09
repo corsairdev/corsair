@@ -1,0 +1,1073 @@
+---
+title: "PDF Vector API reference"
+sidebarTitle: "API"
+description: "API reference for the PDF Vector plugin in Corsair: every `pdfvector.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Academic
+
+### fetch
+
+`academic.fetch`
+
+Fetch metadata for up to 100 publications by mixed IDs. The entire batch costs 2 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.pdfvector.api.academic.fetch({
+	ids: ['10.1038/nature12373'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | Publication identifiers to fetch. Supports DOI, PubMed ID, ArXiv ID, Semantic Scholar ID, ERIC ID, Europe PMC ID, OpenAlex ID. |
+| `fields` | `(doi \| title \| url \| providerURL \| authors \| date \| year \| totalCitations \| totalReferences \| abstract \| pdfURL \| provider \| providerData)[] \| null` | No | Specific publication fields to return. If omitted, returns all fields except providerData. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `requestId` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  detectedProvider?: string | null | null,
+  doi?: string | null | null,
+  title?: string | null | null,
+  url?: string | null | null,
+  providerURL?: string | null | null,
+  authors?: {
+    name?: string | null,
+    url?: string | null | null
+  }[] | null | null,
+  date?: string | null | null,
+  year?: number | null | null,
+  totalCitations?: number | null | null,
+  totalReferences?: number | null | null,
+  abstract?: string | null | null,
+  pdfURL?: string | null | null,
+  provider?: string | null | null,
+  providerData?: Record<string, any> | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  id?: string | null,
+  error?: string | null,
+  code?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### findCitations
+
+`academic.findCitations`
+
+Find academic citations for each sentence in a paragraph. PDF Vector charges 2 credits per sentence. The input is capped at 800 characters, with an upper bound of 1,600 credits if each character is a separate sentence.
+
+**Risk:** `read`
+
+```ts
+await corsair.pdfvector.api.academic.findCitations({ paragraph: 'Deep learning has revolutionized computer vision and natural language processing. Transformer architectures have become the dominant approach for sequence modeling tasks. Recent large language models demonstrate emergent capabilities not seen in smaller models.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paragraph` | `string` | Yes | Text paragraph to find relevant academic citations for |
+| `providers` | `(semantic-scholar \| pubmed \| arxiv \| google-scholar \| eric \| europe-pmc \| openalex \| crossref)[]` | No | Academic databases to search for citations |
+| `fields` | `(doi \| title \| url \| providerURL \| authors \| date \| year \| totalCitations \| totalReferences \| abstract \| pdfURL \| provider \| providerData)[] \| null` | No | Specific citation fields to return. If omitted, returns all fields except providerData. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `sentenceCount` | `number \| null` | No | — |
+| `totalCitations` | `number \| null` | No | — |
+| `errors` | `string[] \| null \| null` | No | — |
+| `requestId` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  sentence?: string | null,
+  citations?: {
+    score?: number | null,
+    doi?: string | null | null,
+    title?: string | null | null,
+    url?: string | null | null,
+    providerURL?: string | null | null,
+    authors?: {
+      name?: string | null,
+      url?: string | null | null
+    }[] | null | null,
+    date?: string | null | null,
+    year?: number | null | null,
+    totalCitations?: number | null | null,
+    totalReferences?: number | null | null,
+    abstract?: string | null | null,
+    pdfURL?: string | null | null,
+    provider?: string | null | null,
+    providerData?: Record<string, any> | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### paperGraph
+
+`academic.paperGraph`
+
+Fetch the papers that cite a publication and the publications it references. Each side is capped at 100 results, for a maximum cost of 4 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.pdfvector.api.academic.paperGraph({ id: '10.1038/nature12373', citationsLimit: 20, referencesLimit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Paper identifier. Supports DOI, Semantic Scholar ID, ArXiv ID, PubMed ID, OpenAlex ID, or URL. |
+| `citationsLimit` | `number` | No | Maximum number of citing papers to return |
+| `referencesLimit` | `number` | No | Maximum number of referenced papers to return |
+| `citationsOffset` | `number` | No | Pagination offset for citations |
+| `referencesOffset` | `number` | No | Pagination offset for references |
+| `fields` | `(doi \| title \| url \| providerURL \| authors \| date \| year \| totalCitations \| totalReferences \| abstract \| pdfURL \| provider \| providerData)[] \| null` | No | Specific publication fields to return. If omitted, returns all fields except providerData. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paper` | `object \| null` | No | — |
+| `citations` | `object[] \| null` | No | — |
+| `references` | `object[] \| null` | No | — |
+| `totalCitations` | `number \| null \| null` | No | — |
+| `totalReferences` | `number \| null \| null` | No | — |
+| `requestId` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paper full type">
+
+```text
+{
+  doi?: string | null | null,
+  title?: string | null | null,
+  url?: string | null | null,
+  providerURL?: string | null | null,
+  authors?: {
+    name?: string | null,
+    url?: string | null | null
+  }[] | null | null,
+  date?: string | null | null,
+  year?: number | null | null,
+  totalCitations?: number | null | null,
+  totalReferences?: number | null | null,
+  abstract?: string | null | null,
+  pdfURL?: string | null | null,
+  provider?: string | null | null,
+  providerData?: Record<string, any> | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="citations full type">
+
+```text
+{
+  doi?: string | null | null,
+  title?: string | null | null,
+  url?: string | null | null,
+  providerURL?: string | null | null,
+  authors?: {
+    name?: string | null,
+    url?: string | null | null
+  }[] | null | null,
+  date?: string | null | null,
+  year?: number | null | null,
+  totalCitations?: number | null | null,
+  totalReferences?: number | null | null,
+  abstract?: string | null | null,
+  pdfURL?: string | null | null,
+  provider?: string | null | null,
+  providerData?: Record<string, any> | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="references full type">
+
+```text
+{
+  doi?: string | null | null,
+  title?: string | null | null,
+  url?: string | null | null,
+  providerURL?: string | null | null,
+  authors?: {
+    name?: string | null,
+    url?: string | null | null
+  }[] | null | null,
+  date?: string | null | null,
+  year?: number | null | null,
+  totalCitations?: number | null | null,
+  totalReferences?: number | null | null,
+  abstract?: string | null | null,
+  pdfURL?: string | null | null,
+  provider?: string | null | null,
+  providerData?: Record<string, any> | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### parse
+
+`academic.parse`
+
+Resolve an academic paper URL or identifier to a public PDF URL, parse the PDF, and return markdown using the same model tiers as document.parse. When the first copy cannot be downloaded (for example a publisher that blocks automated downloads), other open-access copies are tried: arXiv, PubMed Central, and repository copies listed by OpenAlex; pdfURL in the response is the copy that was parsed. Returns NOT_FOUND when the paper cannot be found or no public PDF is available. PDF Vector charges up to 8 credits per page at the highest model tier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pdfvector.api.academic.parse({ id: '1706.03762', model: 'auto' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | Publication identifier to resolve and parse. Supports DOI, PubMed ID, ArXiv ID, Semantic Scholar ID, ERIC ID, Europe PMC ID, OpenAlex ID. |
+| `url` | `string` | No | Publication URL to resolve and parse. Supports known provider URLs such as DOI, ArXiv, PubMed, Semantic Scholar, ERIC, Europe PMC, OpenAlex, Springer, Nature, bioRxiv, and medRxiv. A URL without a scheme is fetched over https. |
+| `model` | `auto \| nano \| mini \| pro \| max` | No | Model tier for parsing. - auto (default): Intelligent fallback — credits based on the tier selected automatically. Up to 2000 pages, 500MB. - nano: 1 credit/page. Simple plain text documents. Up to 30 pages, 40MB. - mini: 2 credits/page. Documents with tables and structured content. Up to 30 pages, 40MB. - pro: 4 credits/page. Tables, handwritten text, figures, math, Arabic, image support. Up to 30 pages, 40MB. - max: 8 credits/page. Full Pro capabilities + enhanced multilingual. Up to 2000 pages, 500MB. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran. |
+| `includePages` | `boolean` | No | Set to true to include page-separated markdown in the pages array. Existing markdown output is still returned as the full paper text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Original input identifier or URL |
+| `title` | `string \| null \| null` | No | Publication title, if available |
+| `doi` | `string \| null \| null` | No | Publication DOI, if available |
+| `url` | `string \| null \| null` | No | PDF Vector publication URL, if available |
+| `providerURL` | `string \| null \| null` | No | Provider publication page URL, if available |
+| `pdfURL` | `string \| null` | No | Resolved public PDF URL used for parsing |
+| `detectedProvider` | `string \| null \| null` | No | Provider detected from the input identifier or URL |
+| `markdown` | `string \| null` | No | Extracted markdown content from the paper PDF |
+| `pageCount` | `number \| null` | No | Total number of pages in the paper PDF |
+| `model` | `string \| null` | No | Model tier used to parse the document. - nano: Fastest, best for simple documents. - mini: Balanced speed and accuracy. - pro: High accuracy for complex documents. - max: Maximum accuracy with deep reasoning. |
+| `credits` | `number \| null` | No | Number of credits consumed by this API call. Cost per page: nano=1, mini=2, pro=4, max=8. |
+| `requestId` | `number \| null` | No | Unique request identifier for this API call |
+| `html` | `string \| null` | No | Full HTML representation of the paper content. Only available when using the 'max' model. |
+| `pages` | `object[] \| null` | No | Page-separated markdown content. Returned only when includePages is true. |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  pageNumber?: number | null,
+  markdown?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`academic.search`
+
+Search for academic publications across multiple databases with relevance ranking. Costs 2 credits per request, also when no papers match. If every provider fails, it returns HTTP 503 and charges nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.pdfvector.api.academic.search({ query: 'deep learning for natural language processing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search query string for academic papers |
+| `providers` | `(semantic-scholar \| pubmed \| arxiv \| google-scholar \| eric \| europe-pmc \| openalex \| crossref)[]` | No | Academic databases to search |
+| `offset` | `number` | No | Results offset |
+| `limit` | `number` | No | Results per provider |
+| `yearFrom` | `number \| null` | No | Filter papers published from this year |
+| `yearTo` | `number \| null` | No | Filter papers published up to this year |
+| `fields` | `(doi \| title \| url \| providerURL \| authors \| date \| year \| totalCitations \| totalReferences \| abstract \| pdfURL \| provider \| providerData)[] \| null` | No | Specific publication fields to return. If omitted, returns all fields except providerData. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimatedTotalResults` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | Providers that failed for this request (for example rate limited or unavailable). When present, `results` only contain papers from the providers that succeeded, so treat the response as partial; it is billed like any successful search. If every requested provider fails and they include `europe-pmc` but not `pubmed`, the search falls back to `pubmed` with the time left: `results` then come from PubMed (each result's `provider` says so) and each failed provider's entry here has `details.fallbackProvider` `pubmed`; it is billed like any successful search. If every provider fails (including that fallback, whose entry then has `details.fallback` `true`), the request fails with HTTP 503 (`SERVICE_UNAVAILABLE`, `data.code` `ALL_PROVIDERS_FAILED`, per-provider `data.errors`) and is not charged. |
+| `requestId` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  doi?: string | null | null,
+  title?: string | null | null,
+  url?: string | null | null,
+  providerURL?: string | null | null,
+  authors?: {
+    name?: string | null,
+    url?: string | null | null
+  }[] | null | null,
+  date?: string | null | null,
+  year?: number | null | null,
+  totalCitations?: number | null | null,
+  totalReferences?: number | null | null,
+  abstract?: string | null | null,
+  pdfURL?: string | null | null,
+  provider?: string | null | null,
+  providerData?: Record<string, any> | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  provider?: string | null,
+  message?: string | null,
+  code?: string | null | null,
+  details?: Record<string, any> | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### searchGrants
+
+`academic.searchGrants`
+
+Search for research grants and funding opportunities across multiple databases (Grants.gov, NIH RePORTER, CORDIS, UKRI) with unified results, relevance ranking, and filtering by deadline and funding amount. Costs 2 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.pdfvector.api.academic.searchGrants({ query: 'machine learning healthcare' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search query string for grants |
+| `providers` | `(grants-gov \| nih-reporter \| cordis \| ukri)[]` | No | Grant databases to search. Defaults to all providers. |
+| `offset` | `number` | No | Results offset for pagination |
+| `limit` | `number` | No | Maximum results per provider |
+| `deadlineFrom` | `string \| null` | No | Filter grants with deadlines from this date (ISO format, e.g. 2026-01-01) |
+| `deadlineTo` | `string \| null` | No | Filter grants with deadlines up to this date (ISO format, e.g. 2026-12-31) |
+| `fundingMin` | `number \| null` | No | Minimum funding amount filter |
+| `fundingMax` | `number \| null` | No | Maximum funding amount filter |
+| `fields` | `(sourceId \| title \| url \| agency \| program \| description \| eligibility \| fundingAmountMin \| fundingAmountMax \| currency \| deadlineDate \| openDate \| closeDate \| grantType \| region \| keywords \| piName \| organizationName \| provider \| providerData)[] \| null` | No | Specific grant fields to return. If omitted, returns all fields except providerData. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimatedTotalResults` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `requestId` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  sourceId?: string | null | null,
+  title?: string | null | null,
+  url?: string | null | null,
+  agency?: string | null | null,
+  program?: string | null | null,
+  description?: string | null | null,
+  eligibility?: string | null | null,
+  fundingAmountMin?: number | null | null,
+  fundingAmountMax?: number | null | null,
+  currency?: string | null | null,
+  deadlineDate?: string | null | null,
+  openDate?: string | null | null,
+  closeDate?: string | null | null,
+  grantType?: string | null | null,
+  region?: string | null | null,
+  keywords?: string[] | null | null,
+  piName?: string | null | null,
+  organizationName?: string | null | null,
+  provider?: string | null | null,
+  providerData?: Record<string, any> | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  provider?: string | null,
+  message?: string | null,
+  code?: string | null | null,
+  details?: Record<string, any> | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### similarPapers
+
+`academic.similarPapers`
+
+Find papers similar to a seed paper using citation network analysis. Returns papers ranked by similarity with optional graph edge data for visualization. Costs 3 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.pdfvector.api.academic.similarPapers({ id: '10.1038/nature12373', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Seed paper identifier. Supports DOI, Semantic Scholar ID, ArXiv ID, PubMed ID, OpenAlex ID, or URL. |
+| `limit` | `number` | No | Maximum number of similar papers to return |
+| `includeEdges` | `boolean` | No | Whether to include citing/cited_by edge data for graph construction |
+| `fields` | `(doi \| title \| url \| providerURL \| authors \| date \| year \| totalCitations \| totalReferences \| abstract \| pdfURL \| provider \| providerData)[] \| null` | No | Specific publication fields to return. If omitted, returns all fields except providerData. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `seed` | `object \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `requestId` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="seed full type">
+
+```text
+{
+  doi?: string | null | null,
+  title?: string | null | null,
+  url?: string | null | null,
+  providerURL?: string | null | null,
+  authors?: {
+    name?: string | null,
+    url?: string | null | null
+  }[] | null | null,
+  date?: string | null | null,
+  year?: number | null | null,
+  totalCitations?: number | null | null,
+  totalReferences?: number | null | null,
+  abstract?: string | null | null,
+  pdfURL?: string | null | null,
+  provider?: string | null | null,
+  providerData?: Record<string, any> | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  publication?: {
+    doi?: string | null | null,
+    title?: string | null | null,
+    url?: string | null | null,
+    providerURL?: string | null | null,
+    authors?: {
+      name?: string | null,
+      url?: string | null | null
+    }[] | null | null,
+    date?: string | null | null,
+    year?: number | null | null,
+    totalCitations?: number | null | null,
+    totalReferences?: number | null | null,
+    abstract?: string | null | null,
+    pdfURL?: string | null | null,
+    provider?: string | null | null,
+    providerData?: Record<string, any> | null | null
+  } | null,
+  similarity?: number | null,
+  pageRank?: number | null | null,
+  distance?: number | null | null,
+  citingIds?: string[] | null | null,
+  citedByIds?: string[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Bank Statements
+
+### ask
+
+`bankStatements.ask`
+
+Parse a bank statement and answer a question about its content using AI. PDF Vector charges up to 18 credits per page at the highest model tier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pdfvector.api.bankStatements.ask({ url: 'https://example.com/bank-statement.pdf', question: 'What is the ending balance?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
+| `url` | `string` | No | URL of the bank statement file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `base64` | `string` | No | Base64-encoded bank statement file content |
+| `question` | `string` | Yes | The question to answer about the bank statement |
+| `model` | `auto \| nano \| mini \| pro \| max` | No | Model tier for answering the question. - auto (default): Automatically selects the best tier — credits based on the tier selected. - nano: 6 credits/page. Fastest. Best for simple questions about straightforward documents. - mini: 10 credits/page. Balanced speed and accuracy. Moderately complex questions. - pro: 14 credits/page. High accuracy for nuanced questions about complex documents. - max: 18 credits/page. Maximum accuracy. Best for difficult questions requiring deep reasoning. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `markdown` | `string \| null` | No | The answer to the question |
+| `pageCount` | `number \| null` | No | Total number of pages in the document |
+| `model` | `string \| null` | No | Model tier used to answer the question. - nano: Fastest, best for simple questions. - mini: Balanced speed and accuracy. - pro: High accuracy for complex questions. - max: Maximum accuracy with deep reasoning. |
+| `credits` | `number \| null` | No | Number of credits consumed by this API call. Cost per page: nano=6, mini=10, pro=14, max=18. |
+| `requestId` | `number \| null` | No | Unique request identifier for this API call |
+| `documentId` | `string \| null` | No | Document ID if provided via x-pdfvector-document-id header or request body |
+
+
+
+---
+
+### extract
+
+`bankStatements.extract`
+
+Parse a bank statement and extract structured data matching a provided JSON Schema using AI. PDF Vector charges up to 18 credits per page at the highest model tier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pdfvector.api.bankStatements.extract({ url: 'https://example.com/bank-statement.pdf', prompt: 'Extract the account number, statement period, and transactions', schema: '{"type":"object","properties":{"accountNumber":{"type":"string"},"statementPeriod":{"type":"string"},"transactions":{"type":"array","items":{"type":"object","properties":{"date":{"type":"string"},"description":{"type":"string"},"amount":{"type":"number"}}}}},"required":["accountNumber","statementPeriod"]}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
+| `url` | `string` | No | URL of the bank statement file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `base64` | `string` | No | Base64-encoded bank statement file content |
+| `prompt` | `string` | Yes | The prompt instructing the AI how to extract data from the bank statement |
+| `schema` | `Record<string, any> \| string` | Yes | JSON Schema describing the structure of the data to extract from the bank statement. Can be a JSON object or a JSON string. |
+| `model` | `auto \| nano \| mini \| pro \| max` | No | Model tier for extracting structured data. - auto (default): Automatically selects the best tier — credits based on the tier selected. - nano: 6 credits/page. Fastest. Best for simple documents with straightforward schemas. - mini: 10 credits/page. Balanced speed and accuracy. Moderately complex schemas. - pro: 14 credits/page. High accuracy for complex documents with large or nested schemas. - max: 18 credits/page. Maximum accuracy. Best for difficult extractions requiring deep reasoning. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any \| null` | No | Extracted structured data matching the provided JSON Schema |
+| `pageCount` | `number \| null` | No | Total number of pages in the document |
+| `model` | `string \| null` | No | Model tier used to extract the data. - nano: Fastest, best for simple documents. - mini: Balanced speed and accuracy. - pro: High accuracy for complex documents. - max: Maximum accuracy with deep reasoning. |
+| `credits` | `number \| null` | No | Number of credits consumed by this API call. Cost per page: nano=6, mini=10, pro=14, max=18. |
+| `requestId` | `number \| null` | No | Unique request identifier for this API call |
+| `documentId` | `string \| null` | No | Document ID if provided via x-pdfvector-document-id header or request body |
+
+
+
+---
+
+### parse
+
+`bankStatements.parse`
+
+Extract text and structured data from a bank statement. PDF Vector charges up to 10 credits per page at the highest model tier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pdfvector.api.bankStatements.parse({ url: 'https://example.com/bank-statement.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
+| `url` | `string` | No | URL of the bank statement file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `base64` | `string` | No | Base64-encoded bank statement file content |
+| `model` | `pro \| max \| auto` | No | Model tier for parsing. - auto (default): Intelligent fallback — credits based on the tier selected. - pro: 6 credits/page. Extracts structured bank statement fields with standard accuracy. - max: 10 credits/page. Extracts structured bank statement fields with highest accuracy and fallback. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `markdown` | `string \| null` | No | Extracted text content from the bank statement |
+| `pageCount` | `number \| null` | No | Total number of pages in the document |
+| `model` | `string \| null` | No | Model tier used to parse the bank statement |
+| `credits` | `number \| null` | No | Number of credits consumed by this API call. Cost per page: pro=6, max=10. |
+| `requestId` | `number \| null` | No | Unique request identifier for this API call |
+| `html` | `string \| null` | No | Full HTML representation of the document content. Only available when using the 'max' model. Preserves rich formatting, tables, selection marks, and visual layout that cannot be fully represented in markdown. |
+| `documentId` | `string \| null` | No | Document ID if provided via x-pdfvector-document-id header or request body |
+
+
+
+---
+
+## Documents
+
+### ask
+
+`documents.ask`
+
+Parse a document and answer a question about its content using AI. PDF Vector charges up to 16 credits per page at the highest model tier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pdfvector.api.documents.ask({ url: 'https://example.com/annual-report.pdf', question: 'What are the main findings of this study?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
+| `url` | `string` | No | URL of the document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `base64` | `string` | No | Base64-encoded document file content |
+| `question` | `string` | Yes | The question to answer about the document |
+| `model` | `auto \| nano \| mini \| pro \| max` | No | Model tier for answering the question. - auto (default): Automatically selects the best tier — credits based on the tier selected. - nano: 2 credits/page. Fastest. Best for simple questions about straightforward documents. - mini: 4 credits/page. Balanced speed and accuracy. Moderately complex questions. - pro: 8 credits/page. High accuracy for nuanced questions about complex documents. - max: 16 credits/page. Maximum accuracy. Best for difficult questions requiring deep reasoning. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `markdown` | `string \| null` | No | The answer to the question |
+| `pageCount` | `number \| null` | No | Total number of pages in the document |
+| `model` | `string \| null` | No | Model tier used to answer the question. - nano: Fastest, best for simple questions. - mini: Balanced speed and accuracy. - pro: High accuracy for complex questions. - max: Maximum accuracy with deep reasoning. |
+| `credits` | `number \| null` | No | Number of credits consumed by this API call. Cost per page: nano=2, mini=4, pro=8, max=16. |
+| `requestId` | `number \| null` | No | Unique request identifier for this API call |
+| `documentId` | `string \| null` | No | Document ID if provided via x-pdfvector-document-id header or request body |
+
+
+
+---
+
+### extract
+
+`documents.extract`
+
+Parse a document and extract structured data matching a provided JSON Schema using AI. PDF Vector charges up to 16 credits per page at the highest model tier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pdfvector.api.documents.extract({ url: 'https://example.com/annual-report.pdf', prompt: 'Extract the title, authors, and publication year from this research paper', schema: '{"type":"object","properties":{"title":{"type":"string"},"authors":{"type":"array","items":{"type":"string"}},"year":{"type":"number"}},"required":["title","authors","year"]}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
+| `url` | `string` | No | URL of the document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `base64` | `string` | No | Base64-encoded document file content |
+| `prompt` | `string` | Yes | The prompt instructing the AI how to extract data from the document |
+| `schema` | `Record<string, any> \| string` | Yes | JSON Schema describing the structure of the data to extract from the document. Can be a JSON object or a JSON string. |
+| `model` | `auto \| nano \| mini \| pro \| max` | No | Model tier for extracting structured data. - auto (default): Automatically selects the best tier — credits based on the tier selected. - nano: 2 credits/page. Fastest. Best for simple documents with straightforward schemas. - mini: 4 credits/page. Balanced speed and accuracy. Moderately complex schemas. - pro: 8 credits/page. High accuracy for complex documents with large or nested schemas. - max: 16 credits/page. Maximum accuracy. Best for difficult extractions requiring deep reasoning. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any \| null` | No | Extracted structured data matching the provided JSON Schema |
+| `pageCount` | `number \| null` | No | Total number of pages in the document |
+| `model` | `string \| null` | No | Model tier used to extract the data. - nano: Fastest, best for simple documents. - mini: Balanced speed and accuracy. - pro: High accuracy for complex documents. - max: Maximum accuracy with deep reasoning. |
+| `credits` | `number \| null` | No | Number of credits consumed by this API call. Cost per page: nano=2, mini=4, pro=8, max=16. |
+| `requestId` | `number \| null` | No | Unique request identifier for this API call |
+| `documentId` | `string \| null` | No | Document ID if provided via x-pdfvector-document-id header or request body |
+
+
+
+---
+
+### parse
+
+`documents.parse`
+
+Extract text and page count from a document. PDF Vector charges up to 8 credits per page at the highest model tier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pdfvector.api.documents.parse({ url: 'https://example.com/annual-report.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
+| `url` | `string` | No | URL of the document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `base64` | `string` | No | Base64-encoded document file content |
+| `model` | `auto \| nano \| mini \| pro \| max` | No | Model tier for parsing. - auto (default): Intelligent fallback — credits based on the tier selected automatically. Up to 2000 pages, 500MB. - nano: 1 credit/page. Simple plain text documents. Up to 30 pages, 40MB. - mini: 2 credits/page. Documents with tables and structured content. Up to 30 pages, 40MB. - pro: 4 credits/page. Tables, handwritten text, figures, math, Arabic, image support. Up to 30 pages, 40MB. - max: 8 credits/page. Full Pro capabilities + enhanced multilingual. Up to 2000 pages, 500MB. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran. |
+| `includePages` | `boolean \| true \| false` | No | Set to true to include page-separated markdown in the pages array. Existing markdown output is still returned as the full document text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentFormat` | `string \| null` | No | Detected native document format when supplied by the parser. |
+| `pageUnit` | `string \| null` | No | Billing/output unit: physical PDF page, worksheet, slide, or logical text chunk of at most 4000 Unicode characters; not a rendered Office page. |
+| `warnings` | `string[] \| null` | No | Extraction limitations and best-effort accuracy warnings when supplied by the parser. |
+| `markdown` | `string \| null` | No | Extracted text content from the document |
+| `pageCount` | `number \| null` | No | Total number of pages in the document |
+| `model` | `string \| null` | No | Model tier used to parse the document. - nano: Fastest, best for simple documents. - mini: Balanced speed and accuracy. - pro: High accuracy for complex documents. - max: Maximum accuracy with deep reasoning. |
+| `credits` | `number \| null` | No | Number of credits consumed by this API call. Cost per page: nano=1, mini=2, pro=4, max=8. |
+| `requestId` | `number \| null` | No | Unique request identifier for this API call |
+| `html` | `string \| null` | No | Full HTML representation of the document content. Only available when using the 'max' model. Preserves rich formatting, tables, selection marks, and visual layout that cannot be fully represented in markdown. |
+| `documentId` | `string \| null` | No | Document ID if provided via x-pdfvector-document-id header or request body |
+| `pages` | `object[] \| null` | No | Page-separated markdown content. Returned only when includePages is true. |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  pageNumber?: number | null,
+  markdown?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Identity
+
+### ask
+
+`identity.ask`
+
+Parse an identity document and answer a question about its content using AI. PDF Vector charges up to 18 credits per page at the highest model tier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pdfvector.api.identity.ask({ url: 'https://example.com/identity-document.pdf', question: 'What is the name on this identity document?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
+| `url` | `string` | No | URL of the identity document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `base64` | `string` | No | Base64-encoded identity document file content |
+| `question` | `string` | Yes | The question to answer about the identity document |
+| `model` | `auto \| nano \| mini \| pro \| max` | No | Model tier for answering the question. - auto (default): Automatically selects the best tier — credits based on the tier selected. - nano: 6 credits/page. Fastest. Best for simple questions about straightforward documents. - mini: 10 credits/page. Balanced speed and accuracy. Moderately complex questions. - pro: 14 credits/page. High accuracy for nuanced questions about complex documents. - max: 18 credits/page. Maximum accuracy. Best for difficult questions requiring deep reasoning. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `markdown` | `string \| null` | No | The answer to the question |
+| `pageCount` | `number \| null` | No | Total number of pages in the document |
+| `model` | `string \| null` | No | Model tier used to answer the question. - nano: Fastest, best for simple questions. - mini: Balanced speed and accuracy. - pro: High accuracy for complex questions. - max: Maximum accuracy with deep reasoning. |
+| `credits` | `number \| null` | No | Number of credits consumed by this API call. Cost per page: nano=6, mini=10, pro=14, max=18. |
+| `requestId` | `number \| null` | No | Unique request identifier for this API call |
+| `documentId` | `string \| null` | No | Document ID if provided via x-pdfvector-document-id header or request body |
+
+
+
+---
+
+### extract
+
+`identity.extract`
+
+Parse an identity document and extract structured data matching a provided JSON Schema using AI. PDF Vector charges up to 18 credits per page at the highest model tier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pdfvector.api.identity.extract({ url: 'https://example.com/identity-document.pdf', prompt: 'Extract the name, date of birth, and document number', schema: '{"type":"object","properties":{"name":{"type":"string"},"dateOfBirth":{"type":"string"},"documentNumber":{"type":"string"}},"required":["name","dateOfBirth","documentNumber"]}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
+| `url` | `string` | No | URL of the identity document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `base64` | `string` | No | Base64-encoded identity document file content |
+| `prompt` | `string` | Yes | The prompt instructing the AI how to extract data from the identity document |
+| `schema` | `Record<string, any> \| string` | Yes | JSON Schema describing the structure of the data to extract from the identity document. Can be a JSON object or a JSON string. |
+| `model` | `auto \| nano \| mini \| pro \| max` | No | Model tier for extracting structured data. - auto (default): Automatically selects the best tier — credits based on the tier selected. - nano: 6 credits/page. Fastest. Best for simple documents with straightforward schemas. - mini: 10 credits/page. Balanced speed and accuracy. Moderately complex schemas. - pro: 14 credits/page. High accuracy for complex documents with large or nested schemas. - max: 18 credits/page. Maximum accuracy. Best for difficult extractions requiring deep reasoning. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any \| null` | No | Extracted structured data matching the provided JSON Schema |
+| `pageCount` | `number \| null` | No | Total number of pages in the document |
+| `model` | `string \| null` | No | Model tier used to extract the data. - nano: Fastest, best for simple documents. - mini: Balanced speed and accuracy. - pro: High accuracy for complex documents. - max: Maximum accuracy with deep reasoning. |
+| `credits` | `number \| null` | No | Number of credits consumed by this API call. Cost per page: nano=6, mini=10, pro=14, max=18. |
+| `requestId` | `number \| null` | No | Unique request identifier for this API call |
+| `documentId` | `string \| null` | No | Document ID if provided via x-pdfvector-document-id header or request body |
+
+
+
+---
+
+### parse
+
+`identity.parse`
+
+Extract text and structured data from an identity document. PDF Vector charges up to 10 credits per page at the highest model tier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pdfvector.api.identity.parse({ url: 'https://example.com/identity-document.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
+| `url` | `string` | No | URL of the identity document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `base64` | `string` | No | Base64-encoded identity document file content |
+| `model` | `pro \| max \| auto` | No | Model tier for parsing. - auto (default): Intelligent fallback — credits based on the tier selected. - pro: 6 credits/page. Extracts structured identity document fields with standard accuracy. - max: 10 credits/page. Extracts structured identity document fields with highest accuracy and fallback. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `markdown` | `string \| null` | No | Extracted text content from the identity document |
+| `pageCount` | `number \| null` | No | Total number of pages in the document |
+| `model` | `string \| null` | No | Model tier used to parse the identity document |
+| `documentType` | `string \| null` | No | Detected identity document type (e.g., passport, driver's license) |
+| `html` | `string \| null` | No | Full HTML representation of the document content. Only available when using the 'max' model. Preserves rich formatting, tables, selection marks, and visual layout that cannot be fully represented in markdown. |
+| `credits` | `number \| null` | No | Number of credits consumed by this API call. Cost per page: pro=6, max=10. |
+| `requestId` | `number \| null` | No | Unique request identifier for this API call |
+| `documentId` | `string \| null` | No | Document ID if provided via x-pdfvector-document-id header or request body |
+
+
+
+---
+
+## Invoices
+
+### ask
+
+`invoices.ask`
+
+Parse an invoice and answer a question about its content using AI. PDF Vector charges up to 18 credits per page at the highest model tier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pdfvector.api.invoices.ask({ url: 'https://example.com/invoice.pdf', question: 'What is the total amount on this invoice?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
+| `url` | `string` | No | URL of the invoice file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `base64` | `string` | No | Base64-encoded invoice file content |
+| `question` | `string` | Yes | The question to answer about the invoice |
+| `model` | `auto \| nano \| mini \| pro \| max` | No | Model tier for answering the question. - auto (default): Automatically selects the best tier — credits based on the tier selected. - nano: 6 credits/page. Fastest. Best for simple questions about straightforward documents. - mini: 10 credits/page. Balanced speed and accuracy. Moderately complex questions. - pro: 14 credits/page. High accuracy for nuanced questions about complex documents. - max: 18 credits/page. Maximum accuracy. Best for difficult questions requiring deep reasoning. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `markdown` | `string \| null` | No | The answer to the question |
+| `pageCount` | `number \| null` | No | Total number of pages in the document |
+| `model` | `string \| null` | No | Model tier used to answer the question. - nano: Fastest, best for simple questions. - mini: Balanced speed and accuracy. - pro: High accuracy for complex questions. - max: Maximum accuracy with deep reasoning. |
+| `credits` | `number \| null` | No | Number of credits consumed by this API call. Cost per page: nano=6, mini=10, pro=14, max=18. |
+| `requestId` | `number \| null` | No | Unique request identifier for this API call |
+| `documentId` | `string \| null` | No | Document ID if provided via x-pdfvector-document-id header or request body |
+
+
+
+---
+
+### extract
+
+`invoices.extract`
+
+Parse an invoice and extract structured data matching a provided JSON Schema using AI. PDF Vector charges up to 18 credits per page at the highest model tier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pdfvector.api.invoices.extract({ url: 'https://example.com/invoice.pdf', prompt: 'Extract the vendor name, total amount, and line items', schema: '{"type":"object","properties":{"vendorName":{"type":"string"},"totalAmount":{"type":"number"},"lineItems":{"type":"array","items":{"type":"object","properties":{"description":{"type":"string"},"amount":{"type":"number"}}}}},"required":["vendorName","totalAmount"]}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
+| `url` | `string` | No | URL of the invoice file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `base64` | `string` | No | Base64-encoded invoice file content |
+| `prompt` | `string` | Yes | The prompt instructing the AI how to extract data from the invoice |
+| `schema` | `Record<string, any> \| string` | Yes | JSON Schema describing the structure of the data to extract from the invoice. Can be a JSON object or a JSON string. |
+| `model` | `auto \| nano \| mini \| pro \| max` | No | Model tier for extracting structured data. - auto (default): Automatically selects the best tier — credits based on the tier selected. - nano: 6 credits/page. Fastest. Best for simple documents with straightforward schemas. - mini: 10 credits/page. Balanced speed and accuracy. Moderately complex schemas. - pro: 14 credits/page. High accuracy for complex documents with large or nested schemas. - max: 18 credits/page. Maximum accuracy. Best for difficult extractions requiring deep reasoning. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any \| null` | No | Extracted structured data matching the provided JSON Schema |
+| `pageCount` | `number \| null` | No | Total number of pages in the document |
+| `model` | `string \| null` | No | Model tier used to extract the data. - nano: Fastest, best for simple documents. - mini: Balanced speed and accuracy. - pro: High accuracy for complex documents. - max: Maximum accuracy with deep reasoning. |
+| `credits` | `number \| null` | No | Number of credits consumed by this API call. Cost per page: nano=6, mini=10, pro=14, max=18. |
+| `requestId` | `number \| null` | No | Unique request identifier for this API call |
+| `documentId` | `string \| null` | No | Document ID if provided via x-pdfvector-document-id header or request body |
+
+
+
+---
+
+### parse
+
+`invoices.parse`
+
+Extract text and structured data from an invoice. PDF Vector charges up to 10 credits per page at the highest model tier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pdfvector.api.invoices.parse({ url: 'https://example.com/invoice.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
+| `url` | `string` | No | URL of the invoice file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `base64` | `string` | No | Base64-encoded invoice file content |
+| `model` | `pro \| max \| auto` | No | Model tier for parsing. - auto (default): Intelligent fallback — credits based on the tier selected. - pro: 6 credits/page. Extracts structured invoice fields with standard accuracy. - max: 10 credits/page. Extracts structured invoice fields with highest accuracy and fallback. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `markdown` | `string \| null` | No | Extracted text content from the invoice |
+| `pageCount` | `number \| null` | No | Total number of pages in the document |
+| `model` | `string \| null` | No | Model tier used to parse the invoice |
+| `credits` | `number \| null` | No | Number of credits consumed by this API call. Cost per page: pro=6, max=10. |
+| `requestId` | `number \| null` | No | Unique request identifier for this API call |
+| `html` | `string \| null` | No | Full HTML representation of the document content. Only available when using the 'max' model. Preserves rich formatting, tables, selection marks, and visual layout that cannot be fully represented in markdown. |
+| `documentId` | `string \| null` | No | Document ID if provided via x-pdfvector-document-id header or request body |
+
+
+
+---
