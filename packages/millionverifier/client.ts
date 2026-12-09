@@ -237,6 +237,20 @@ export function uploadFileFrom(input: {
 export const MAX_UPLOAD_EMAILS = 10_000;
 
 /**
+ * A cell without its leading and trailing quotes, found by index scans: a
+ * regex anchored at the end would retry from every quote of a long run
+ * inside the cell. Quotes inside are kept.
+ */
+function withoutOuterQuotes(text: string): string {
+	const quote = (char: string | undefined) => char === '"' || char === "'";
+	let start = 0;
+	let end = text.length;
+	while (start < end && quote(text[start])) start++;
+	while (end > start && quote(text[end - 1])) end--;
+	return text.slice(start, end);
+}
+
+/**
  * Every cell of an upload's text, each counted as a sent value for the error
  * scrub: a name or company in another CSV column is as private as the
  * email. Quotes around a cell are dropped, and an email inside a longer cell
@@ -245,10 +259,7 @@ export const MAX_UPLOAD_EMAILS = 10_000;
 export function uploadCells(text: string): string[] {
 	const cells = new Set<string>();
 	for (const raw of text.split(/[\r\n,;\t]+/)) {
-		const cell = raw
-			.trim()
-			.replace(/^["']+|["']+$/g, '')
-			.trim();
+		const cell = withoutOuterQuotes(raw.trim()).trim();
 		if (cell.length < 2) continue;
 		cells.add(cell);
 		if (cell.includes('@')) {

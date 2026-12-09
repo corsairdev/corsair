@@ -100,9 +100,9 @@ export type MillionVerifierOperationInputs = {
 	'files.upload': {
 		/** The name the file gets in MillionVerifier, ending in .txt or .csv. */
 		file_name: string;
-		/** The emails to verify (at most 10,000), sent as a .txt file with one email per line. */
+		/** The emails to verify (at most 10,000), sent as a .txt file with one email per line. Give exactly one of emails or content. */
 		emails?: Array<string>;
-		/** The text of a .txt or .csv file holding the emails: at most 10,000 rows with an email and 5,000,000 characters. Other CSV columns are kept in the report. */
+		/** The text of a .txt or .csv file holding the emails: at most 10,000 rows with an email and 5,000,000 characters. Other CSV columns are kept in the report. Give exactly one of emails or content. */
 		content?: string;
 	} & (
 		| { emails: NonNullable<unknown>; content?: never }

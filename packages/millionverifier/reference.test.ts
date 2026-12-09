@@ -3,7 +3,11 @@
 // (developer.millionverifier.com, 2026-12-08) and its documented demo keys.
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { makeMillionVerifierRequest, withoutRequestData } from './client';
+import {
+	makeMillionVerifierRequest,
+	uploadCells,
+	withoutRequestData,
+} from './client';
 import { millionverifierOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import { millionverifier } from './index';
@@ -494,6 +498,16 @@ describe('errors in 200 answers', () => {
 		expect(error.message).toBe(
 			'MillionVerifier 400: row 2: [REDACTED] at [REDACTED] has no [REDACTED]',
 		);
+	});
+
+	it('strips the quotes around a cell in linear time and keeps the ones inside', () => {
+		const cell = `a${"'".repeat(200_000)}b`;
+		const started = Date.now();
+		expect(uploadCells(`"${cell}",'lead@millionverifier.com'`)).toEqual([
+			cell,
+			'lead@millionverifier.com',
+		]);
+		expect(Date.now() - started).toBeLessThan(1000);
 	});
 
 	it('masks an email the call never sent in an error', async () => {
