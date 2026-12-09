@@ -4,7 +4,6 @@ import type { PromptLayerRequest } from '../client';
 import { makePromptLayerRequest } from '../client';
 import type { PromptLayerContext } from '../index';
 import {
-	customerMapKeys,
 	getPromptLayerInputSchema,
 	getPromptLayerOutputSchema,
 	MASKED_KEY,
@@ -99,29 +98,7 @@ function isBinaryResponse(value: unknown): value is BinaryResponse {
 	);
 }
 
-/**
- * Query values: lists repeat the key (or go out as one joined value where
- * the spec says `explode: false`), maps go out as `name[key]=value`.
- */
-// `unknown` because query values are validated scalars, lists or maps.
-export function queryValue(value: unknown, join?: string): unknown {
-	if (Array.isArray(value) && join !== undefined) {
-		return value.map(String).join(join);
-	}
-	if (Array.isArray(value)) {
-		return value.map((item) =>
-			typeof item === 'object' && item !== null ? JSON.stringify(item) : item,
-		);
-	}
-	// A map goes through as is: core writes it as `name[key]=value` (deepObject).
-	return value;
-}
-
-/**
- * One endpoint per manifest operation. The caller passes one flat object;
- * each named field goes to the path, query string or a header as the spec
- * says, and everything else is the request body.
- */
+/** Bind the validated path, query and JSON body fields to a documented route. */
 export function createPromptLayerOperation<Id extends PromptLayerOperationId>(
 	id: Id,
 ): PromptLayerOperationEndpoint<Id> {
@@ -137,37 +114,29 @@ export function createPromptLayerOperation<Id extends PromptLayerOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		if (
+			(id === 'folders.resolveId' || id === 'folderEntities.list') &&
+			valid.workspace_id === undefined
+		) {
+			const workspace = await ctx.keys?.get_workspace_id();
+			const workspaceId = Number(workspace);
+			if (!Number.isSafeInteger(workspaceId) || workspaceId <= 0) {
+				throw new Error(
+					'Supply workspace_id or store it on the connected PromptLayer account',
+				);
+			}
+			valid.workspace_id = workspaceId;
+		}
 		const fields = promptlayerInputFields(id);
-		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
-		const wire = (name: string) => wireNames.get(name) ?? name;
-
 		const pathParameters: Record<string, string> = {};
-		// `unknown` because query values are validated scalars or lists.
 		const query: Record<string, unknown> = {};
-		const headers: Record<string, string> = {};
-		// `unknown` because a raw body is a validated JSON value or a file.
-		let rawBody: unknown;
-		for (const field of fields) {
-			if (field.in === 'body') continue;
-			const value = valid[field.name];
-			delete valid[field.name];
-			if (value === undefined) continue;
-			if (field.in === 'rawBody') {
-				rawBody = value;
-				continue;
-			}
-			if (value === null) continue;
-			switch (field.in) {
-				case 'path':
-					pathParameters[field.wire] = String(value);
-					break;
-				case 'header':
-					headers[field.header ?? field.wire] = String(value);
-					break;
-				case 'query':
-					query[field.wire] = queryValue(value, field.join);
-					break;
-			}
+		for (const { name, in: location } of fields) {
+			if (location === 'body') continue;
+			const value = valid[name];
+			delete valid[name];
+			if (value == null) continue;
+			if (location === 'path') pathParameters[name] = String(value);
+			else query[name] = value;
 		}
 
 		const request: PromptLayerRequest = {
@@ -175,27 +144,15 @@ export function createPromptLayerOperation<Id extends PromptLayerOperationId>(
 			path: operation.path,
 			pathParameters,
 			query,
-			headers,
 			// A route documented without a body is read as bytes: core turns both
 			// an empty body and JSON it can't decode into `undefined`, and only
 			// the second is an error.
 			...(operation.response === 'empty'
 				? { responseType: 'binary' as const }
 				: {}),
-			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 			...(operation.singleAttempt ? { singleAttempt: true } : {}),
-			sensitive: customerMapKeys(operation.input, parsedInput.data),
 		};
-		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
-		for (const name of operation.serverSetFields ?? []) delete valid[name];
-		// `unknown` because each body field keeps its validated type.
-		const body: Record<string, unknown> = {};
-		for (const [name, value] of Object.entries(valid)) {
-			if (value !== undefined) body[wire(name)] = value;
-		}
-		if (operation.request === 'json') {
-			request.body = operation.bodyField ? rawBody : body;
-		}
+		if (operation.request === 'json') request.body = valid;
 
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;

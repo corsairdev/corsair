@@ -8,8 +8,7 @@ import type {
 	PromptLayerOperationOutputs,
 } from './operation-types';
 
-// Inputs and outputs of every operation, keyed by its Corsair name
-// (`folderExternalIds.attach.create`, `invoices.list`).
+// Inputs and outputs indexed by operation name.
 
 export type PromptLayerEndpointInputs = PromptLayerOperationInputs;
 export type PromptLayerEndpointOutputs = PromptLayerOperationOutputs;

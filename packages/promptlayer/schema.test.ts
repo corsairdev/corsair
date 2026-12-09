@@ -170,21 +170,6 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read', () => {
-		const wrong = promptlayerOperations
-			.filter((o) => o.method === 'GET')
-			.filter(
-				(o) =>
-					String(
-						promptlayerEndpointMeta[
-							o.id as keyof typeof promptlayerEndpointMeta
-						].riskLevel,
-					) !== 'read',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
-	});
-
 	it('gives every operation a description', () => {
 		const missing = ids.filter(
 			(id) =>

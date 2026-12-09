@@ -107,7 +107,7 @@ export const PROMPTLAYER_OPERATION_IDS = [
 	'tools.createVersion',
 	'tools.get',
 	'tools.list',
-	'tools.testExecution',
+	'tools.testExecute',
 	'traces.close',
 	'traces.get',
 	'traces.ingestOtlp',
@@ -3112,7 +3112,7 @@ export type PromptLayerOperationInputs = {
 	};
 	'folderEntities.list': {
 		/** The ID of the workspace to list entities from. */
-		workspace_id: number;
+		workspace_id?: number;
 		/** The ID of the folder to list entities from. If not provided, lists entities at the workspace root level. */
 		folder_id?: number;
 		/** Filter entities by type. Can be a single type or a list of types. If not provided, all entity types are returned. */
@@ -3205,7 +3205,7 @@ export type PromptLayerOperationInputs = {
 	};
 	'folders.resolveId': {
 		/** The ID of the workspace containing the folder. */
-		workspace_id: number;
+		workspace_id?: number;
 		/** Dot-separated folder path to resolve (e.g., "My Folder.Subfolder"). */
 		path: string;
 	};
@@ -3251,8 +3251,7 @@ export type PromptLayerOperationInputs = {
 	'prompts.get': {
 		/** The identifier can be either the prompt name or the prompt id. */
 		identifier: string;
-		body?: PromptLayerGetPromptTemplateInput | null;
-	};
+	} & PromptLayerGetPromptTemplateInput;
 	'prompts.getRaw': {
 		/** The identifier can be either the prompt name or the prompt id. */
 		identifier: string;
@@ -4112,7 +4111,7 @@ export type PromptLayerOperationInputs = {
 		/** Sort direction. */
 		sort_order?: 'asc' | 'desc';
 	};
-	'tools.testExecution': {
+	'tools.testExecute': {
 		/** Tool ID (numeric) or name */
 		identifier: string;
 		/** Resolve version by label name (e.g. production). Falls back to latest if neither label nor version supplied. */
@@ -4615,7 +4614,7 @@ export type PromptLayerOperationOutputs = {
 			external_ids?: Array<PromptLayerExternalId> | null;
 		}> | null;
 	};
-	'tools.testExecution': {
+	'tools.testExecute': {
 		success?: boolean | null;
 		message?: string | null;
 		result?: {

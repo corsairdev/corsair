@@ -150,7 +150,7 @@ export const promptlayerEndpointsNested = {
 		createVersion: op('tools.createVersion'),
 		get: op('tools.get'),
 		list: op('tools.list'),
-		testExecution: op('tools.testExecution'),
+		testExecute: op('tools.testExecute'),
 	},
 	traces: {
 		close: op('traces.close'),
@@ -310,7 +310,7 @@ export const promptlayerEndpointSchemas = {
 	'tools.createVersion': promptlayerSchemaEntry('tools.createVersion'),
 	'tools.get': promptlayerSchemaEntry('tools.get'),
 	'tools.list': promptlayerSchemaEntry('tools.list'),
-	'tools.testExecution': promptlayerSchemaEntry('tools.testExecution'),
+	'tools.testExecute': promptlayerSchemaEntry('tools.testExecute'),
 	'traces.close': promptlayerSchemaEntry('traces.close'),
 	'traces.get': promptlayerSchemaEntry('traces.get'),
 	'traces.ingestOtlp': promptlayerSchemaEntry('traces.ingestOtlp'),
@@ -358,7 +358,7 @@ export const promptlayerEndpointMeta = {
 	'folderEntities.move': {
 		riskLevel: 'destructive',
 		description:
-			'Moves one or more entities into a target folder, or to the workspace root if no folder\\_id is provided. Supports moving folders, prompts, snippets, workflows, datasets, evaluations, AB tests, and input variable sets. Requires appropriate edit permissions for each entity type.',
+			'Moves one or more entities into a target folder, or to the workspace root if no folder_id is provided. Supports moving folders, prompts, snippets, workflows, datasets, evaluations, AB tests, and input variable sets. Requires appropriate edit permissions for each entity type.',
 	},
 	'folderExternalIds.attach': {
 		riskLevel: 'write',
@@ -376,7 +376,7 @@ export const promptlayerEndpointMeta = {
 	'folders.create': {
 		riskLevel: 'write',
 		description:
-			'Creates a new folder in the workspace. Folders can be nested within other folders by providing a parent\\_id. The folder name must be unique within its parent folder (or at the root level if no parent is specified).',
+			'Creates a new folder in the workspace. Folders can be nested within other folders by providing a parent_id. The folder name must be unique within its parent folder (or at the root level if no parent is specified).',
 	},
 	'folders.resolveId': {
 		riskLevel: 'read',
@@ -384,7 +384,7 @@ export const promptlayerEndpointMeta = {
 			'Resolves a folder\'s ID from its dot-separated path (e.g., `"My Folder.Subfolder"`). Useful for programmatically navigating the folder hierarchy when you know the folder names but not the IDs.',
 	},
 	'folders.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Renames an existing folder. The new name must be unique within the folder's parent (or at root level). The folder must belong to a workspace accessible by the authenticated user.",
 	},
@@ -540,147 +540,137 @@ export const promptlayerEndpointMeta = {
 	'sheetCells.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieve a single cell by ID. For prompt-template column cells, the response includes a `request_metrics` object with price, latency, and token usage when available. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+			'Retrieve a single cell by ID. For prompt-template column cells, the response includes a `request_metrics` object with price, latency, and token usage when available.',
 	},
 	'sheetCells.recalculate': {
 		riskLevel: 'destructive',
-		description:
-			'Trigger recalculation for a single cell. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+		description: 'Trigger recalculation for a single cell.',
 	},
 	'sheetCells.recalculateMany': {
 		riskLevel: 'destructive',
-		description:
-			'Trigger recalculation for a batch of cells identified by ID. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+		description: 'Trigger recalculation for a batch of cells identified by ID.',
 	},
 	'sheetCells.update': {
 		riskLevel: 'destructive',
 		description:
-			'Edit the value of a text column cell. Only cells in `text` type columns can be edited directly; computed cells are recalculated automatically. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+			'Edit the value of a text column cell. Only cells in `text` type columns can be edited directly; computed cells are recalculated automatically.',
 	},
 	'sheetColumns.create': {
 		riskLevel: 'destructive',
 		description:
-			'Add a new column to a sheet. Non-text columns will generate cells for all existing rows. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+			'Add a new column to a sheet. Non-text columns will generate cells for all existing rows.',
 	},
 	'sheetColumns.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete a column and its cells. The operation creates a new sheet version and may mark downstream dependent cells as stale. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+			'Delete a column and its cells. The operation creates a new sheet version and may mark downstream dependent cells as stale.',
 	},
 	'sheetColumns.list': {
 		riskLevel: 'read',
 		description:
-			'List columns in a sheet, ordered by position rank. By default, system-managed metadata columns such as price and latency columns are excluded; pass `include_system_columns=true` to include them. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+			'List columns in a sheet, ordered by position rank. By default, system-managed metadata columns such as price and latency columns are excluded; pass `include_system_columns=true` to include them.',
 	},
 	'sheetColumns.update': {
 		riskLevel: 'destructive',
 		description:
-			"Update a column's title, config, or dependencies. Returns `requires_recalculation: true` when the change invalidates existing cell values. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.",
+			"Update a column's title, config, or dependencies. Returns `requires_recalculation: true` when the change invalidates existing cell values.",
 	},
 	'sheetImports.get': {
 		riskLevel: 'read',
-		description:
-			'Poll the status of an asynchronous sheet import operation. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+		description: 'Poll the status of an asynchronous sheet import operation.',
 	},
 	'sheetImports.importFile': {
 		riskLevel: 'destructive',
 		description:
-			'Start an asynchronous CSV import into an existing Table sheet. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+			'Start an asynchronous CSV import into an existing Table sheet.',
 	},
 	'sheetImports.importRequests': {
 		riskLevel: 'destructive',
 		description:
-			'Start an asynchronous request-history import into an existing Table sheet. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+			'Start an asynchronous request-history import into an existing Table sheet.',
 	},
 	'sheetOperations.cancel': {
 		riskLevel: 'destructive',
-		description:
-			'Cancel an active Table sheet recalculation operation. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+		description: 'Cancel an active Table sheet recalculation operation.',
 	},
 	'sheetOperations.create': {
 		riskLevel: 'destructive',
 		description:
-			'Queue a recalculation operation for selected columns, rows, and cell statuses. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+			'Queue a recalculation operation for selected columns, rows, and cell statuses.',
 	},
 	'sheetOperations.get': {
 		riskLevel: 'read',
-		description:
-			'Poll a Table sheet recalculation operation by operation ID. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+		description: 'Poll a Table sheet recalculation operation by operation ID.',
 	},
 	'sheetOperations.list': {
 		riskLevel: 'read',
 		description:
-			'List active recalculation operations and cell status counts for a Table sheet. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+			'List active recalculation operations and cell status counts for a Table sheet.',
 	},
 	'sheetRows.append': {
 		riskLevel: 'destructive',
 		description:
-			'Append one or more rows to a sheet. Text column values can be set immediately; non-text column cells are created with `stale` status and must be triggered via a recalculation. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+			'Append one or more rows to a sheet. Text column values can be set immediately; non-text column cells are created with `stale` status and must be triggered via a recalculation.',
 	},
 	'sheetRows.list': {
 		riskLevel: 'read',
 		description:
-			'List rows in a sheet, each containing a map of column_id to cell. For prompt-template column cells, each cell can include a `request_metrics` object with price, latency, and token usage when available. Pass `include_columns=true` on the first page to receive column metadata alongside rows. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+			'List rows in a sheet, each containing a map of column_id to cell. For prompt-template column cells, each cell can include a `request_metrics` object with price, latency, and token usage when available. Pass `include_columns=true` on the first page to receive column metadata alongside rows.',
 	},
 	'sheetScores.configure': {
 		riskLevel: 'destructive',
 		description:
-			'Configure scoring for a Table sheet. This endpoint updates the configuration and returns whether recalculation is required; it does not queue score calculation. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+			'Configure scoring for a Table sheet. This endpoint updates the configuration and returns whether recalculation is required; it does not queue score calculation.',
 	},
 	'sheetScores.get': {
 		riskLevel: 'read',
-		description:
-			'Retrieve the current score payload for a Table sheet. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+		description: 'Retrieve the current score payload for a Table sheet.',
 	},
 	'sheetScores.recalculate': {
 		riskLevel: 'destructive',
 		description:
-			'Queue recalculation for an existing Table sheet score configuration. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+			'Queue recalculation for an existing Table sheet score configuration.',
 	},
 	'sheetVersions.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a named Table sheet version, or restore from an existing version while creating a new version. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+			'Create a named Table sheet version, or restore from an existing version while creating a new version.',
 	},
 	'sheetVersions.get': {
 		riskLevel: 'read',
-		description:
-			'Retrieve one Table sheet version, including its snapshot. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+		description: 'Retrieve one Table sheet version, including its snapshot.',
 	},
 	'sheetVersions.list': {
 		riskLevel: 'read',
-		description:
-			'List saved versions for a Table sheet. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+		description: 'List saved versions for a Table sheet.',
 	},
 	'sheetVersions.listScoreHistory': {
 		riskLevel: 'read',
-		description:
-			'Retrieve score-history points across Table sheet versions. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+		description: 'Retrieve score-history points across Table sheet versions.',
 	},
 	'sheets.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new sheet in a table. Omit source to create a blank sheet with a default Column A scaffold (returns 201), or import data from a file (CSV or JSON, base64-encoded) or from request log history (returns 202). Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+			'Create a new sheet in a table. Omit source to create a blank sheet with a default Column A scaffold (returns 201), or import data from a file (CSV or JSON, base64-encoded) or from request log history (returns 202).',
 	},
 	'sheets.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete a sheet. This soft deletes the sheet and removes it from active sheet list responses. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+			'Delete a sheet. This soft deletes the sheet and removes it from active sheet list responses.',
 	},
 	'sheets.get': {
 		riskLevel: 'read',
 		description:
-			'Get Sheet. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+			'Get a sheet by ID, including its position and saved version count.',
 	},
 	'sheets.list': {
 		riskLevel: 'read',
-		description:
-			'List all sheets in a table, ordered by their index. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+		description: 'List all sheets in a table, ordered by their index.',
 	},
 	'sheets.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update Sheet. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+			'Change a sheet name or move it to a different position within its table.',
 	},
 	'skillCollectionExternalIds.attach': {
 		riskLevel: 'write',
@@ -721,27 +711,25 @@ export const promptlayerEndpointMeta = {
 	'tables.create': {
 		riskLevel: 'write',
 		description:
-			'Create a new Table. By default, an empty Sheet 1 with a Column A text column and one empty row is created. Pass create_default_sheet: false to create a table without a default sheet. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+			'Create a new Table. By default, an empty Sheet 1 with a Column A text column and one empty row is created. Pass create_default_sheet: false to create a table without a default sheet.',
 	},
 	'tables.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete a Table. This soft deletes the table and removes it from active list responses. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+			'Delete a Table. This soft deletes the table and removes it from active list responses.',
 	},
 	'tables.get': {
 		riskLevel: 'read',
-		description:
-			'Get Table. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+		description: 'Get the table metadata and its sheets using a table ID.',
 	},
 	'tables.list': {
 		riskLevel: 'read',
 		description:
-			'List Tables in the workspace. Supports cursor-based pagination and optional filtering by folder or prompt column. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+			'List Tables in the workspace. Supports cursor-based pagination and optional filtering by folder or prompt column.',
 	},
 	'tables.update': {
-		riskLevel: 'write',
-		description:
-			'Update Table. Requests are scoped to the workspace associated with the API key; table, sheet, column, cell, operation, and version IDs must belong to that workspace.',
+		riskLevel: 'destructive',
+		description: 'Change a table title or move it to another folder.',
 	},
 	'toolExternalIds.attach': {
 		riskLevel: 'write',
@@ -777,9 +765,9 @@ export const promptlayerEndpointMeta = {
 			'Update the value of a tool-scoped environment variable. The new value must be non-empty.',
 	},
 	'tools.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a new tool in the Tool Registry with an initial version. The tool definition should be in OpenAI function-calling format.',
+			'Create a tool registry entry. PromptLayer automatically runs a configured execution body between LLM turns.',
 	},
 	'tools.createVersion': {
 		riskLevel: 'destructive',
@@ -796,7 +784,7 @@ export const promptlayerEndpointMeta = {
 		description:
 			'List all tools in the Tool Registry for the workspace. Returns tool names, IDs, and metadata ordered by most recently updated.',
 	},
-	'tools.testExecution': {
+	'tools.testExecute': {
 		riskLevel: 'destructive',
 		description:
 			"Run a tool's execution body (https://docs.promptlayer.com/features/tool-registry/auto-execution.md) in the sandbox against test inputs. This is what the editor's Test Run button calls behind the scenes; useful for verifying a body works as expected before promoting the version.",

@@ -71,17 +71,8 @@ export type PromptLayerRequest = {
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
 	timeoutMs?: number;
-	/**
-	 * One attempt only, even on a 429: a route whose 429 means a daily quota
-	 * is spent (R8), where waiting out Retry-After would hold the call for hours.
-	 */
+	/** Do not wait out the documented server quota window. */
 	singleAttempt?: boolean;
-	/**
-	 * Caller strings that aren't values the transport can see: map keys
-	 * (metadata keys). Scrubbed from error bodies like the
-	 * values sent.
-	 */
-	sensitive?: string[];
 };
 
 /** The API base: the plugin's `baseUrl` option (a proxy), else PromptLayer's own. */
@@ -128,7 +119,7 @@ function configFor(base: string, key: string, timeoutMs?: number) {
 }
 
 /**
- * A 429 is retried three times by withCappedRateLimitWaits: after `Retry-After` in seconds when it is a minute or less, with a backoff of 1, 2 and 4 seconds when the header is missing; a longer `Retry-After` fails at once.
+ * Outside request search and suggestions, a 429 is retried up to three times: after `Retry-After` in seconds when it is a minute or less, with a backoff of 1, 2 and 4 seconds when the header is missing; a longer `Retry-After` fails at once.
  */
 export const PROMPTLAYER_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -180,7 +171,7 @@ export async function makePromptLayerRequest(
 		);
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base, options.sensitive);
+			throw withoutRequestData(error, ctx.key, base);
 		}
 		throw error;
 	}
@@ -333,13 +324,9 @@ export function withoutRequestData(
 	error: ApiError,
 	key?: string,
 	base: string = PROMPTLAYER_API_BASE,
-	sensitive: readonly string[] = [],
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
-		...sensitive
-			.filter((text) => text.length >= 2)
-			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
@@ -426,7 +413,8 @@ export function promptlayerErrorMessage(
 		textOf(fields.error) ??
 		textOf(fields.detail) ??
 		textOf(fields.errors) ??
-		textOf(fields.details);
+		textOf(fields.details) ??
+		textOf(fields.description);
 	if (!reason && typeof body === 'string') {
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
@@ -518,17 +506,14 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
-		// `unknown` because each field is scrubbed by its own type.
-		const result: Record<string, unknown> = {};
-		let renamed = 0;
-		for (const [key, inner] of Object.entries(value)) {
-			// A key can be caller data too (a field error keyed by an email).
-			const name = scrubSent(key, sent, depth + 1) as string;
-			result[
-				name === key ? key : replacementKey(result, value, () => renamed++)
-			] = scrubSent(inner, sent, depth + 1);
-		}
-		return result;
+		return Object.fromEntries(
+			Object.entries(value).map(([field, child]) => [
+				field,
+				field === 'loc' || field === 'type'
+					? child
+					: scrubSent(child, sent, depth + 1),
+			]),
+		);
 	}
 	return value;
 }
@@ -563,7 +548,14 @@ export function withoutQuery(url: string): string {
 }
 
 /** Fields an error body may use to echo back what was sent. */
-const ECHO_KEYS = new Set(['value', 'values', 'input', 'received', 'params']);
+const ECHO_KEYS = new Set([
+	'value',
+	'values',
+	'input',
+	'received',
+	'params',
+	'ctx',
+]);
 
 /** Drops fields a validation error may use to echo back what was sent. */
 // `unknown` because the error body is untrusted provider JSON.

@@ -66,7 +66,8 @@ function quoted(value: string): string {
 }
 
 // PromptLayer's signing guide hashes Python json.dumps(payload, sort_keys=True).
-// A recursive serializer preserves its separators without rewriting string contents.
+// JSON.parse cannot preserve Python number spelling (for example 2.0 or 1e-07)
+// or integers beyond JavaScript safe precision. Those signatures may fail.
 function canonicalJson(value: unknown): string {
 	if (typeof value === 'string') return quoted(value);
 	if (Array.isArray(value)) return `[${value.map(canonicalJson).join(', ')}]`;

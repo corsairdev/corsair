@@ -12,14 +12,26 @@ Part of the [PromptLayer API reference](/plugins/promptlayer/api), which lists e
 
 `tools.create`
 
-Create a new tool in the Tool Registry with an initial version. The tool definition should be in OpenAI function-calling format.
+Create a tool registry entry. PromptLayer automatically runs a configured execution body between LLM turns.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.promptlayer.api.tools.create({
-	name: 'production',
-	tool_definition: {},
+	name: 'get_customer_tier',
+	tool_definition: {
+		type: 'function',
+		function: {
+			name: 'get_customer_tier',
+			parameters: {
+				type: 'object',
+				properties: {
+					customer_id: { type: 'string' },
+				},
+				required: ['customer_id'],
+			},
+		},
+	},
 });
 ```
 
@@ -292,16 +304,16 @@ await corsair.promptlayer.api.tools.list({});
 
 ---
 
-## testExecution
+## testExecute
 
-`tools.testExecution`
+`tools.testExecute`
 
 Run a tool's execution body (https://docs.promptlayer.com/features/tool-registry/auto-execution.md) in the sandbox against test inputs. This is what the editor's Test Run button calls behind the scenes; useful for verifying a body works as expected before promoting the version.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.promptlayer.api.tools.testExecution({ identifier: 'support-reply' });
+await corsair.promptlayer.api.tools.testExecute({ identifier: 'support-reply' });
 ```
 
 **Input**

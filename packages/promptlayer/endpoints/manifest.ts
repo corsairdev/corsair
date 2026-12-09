@@ -4,7 +4,7 @@ import promptlayerManifestJson from '../promptlayer-manifest.json';
 /**
  * promptlayer-manifest.json is PromptLayer's published OpenAPI spec (https://docs.promptlayer.com/openapi.json)
  * cut down to what this plugin uses: one entry per operation with a flat
- * input schema (path, query, header and body fields in one object, each
+ * input schema (path, query and body fields in one object, each
  * property marked with `x-corsair-in`), the request and response kind and the
  * response schema, plus the component schemas they reference in
  * `definitions`. Each operation's `id` is its Corsair name.
@@ -28,16 +28,8 @@ const OperationSchema = z
 		request: z.enum(['json', 'none']),
 		/** `json`: a JSON body. `empty`: a 2xx with no body. */
 		response: z.enum(['json', 'empty']),
-		/** The input field that holds the whole body (a JSON array, a file). */
-		bodyField: z.string().optional(),
-		/** Body fields the vendor sets itself (readOnly): dropped before sending. */
-		serverSetFields: z.array(z.string()).optional(),
-		/** A route the vendor is slow to answer: its own request timeout. */
-		timeoutMs: z.number().int().positive().optional(),
-		/** A route whose 429 means a daily quota is spent: sent once, never retried. */
+		/** The search and suggestions limits reset after a minute. */
 		singleAttempt: z.literal(true).optional(),
-		/** A route the vendor marks deprecated but still serves. */
-		deprecated: z.literal(true).optional(),
 		input: OpenApiSchemaDocument,
 		output: OpenApiSchemaDocument.optional(),
 	})
