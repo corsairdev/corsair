@@ -1,0 +1,190 @@
+---
+title: "Skyvern API: Folders"
+sidebarTitle: "Folders"
+description: "Skyvern API reference for Folders: 5 `skyvern.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Skyvern API reference](/plugins/skyvern/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`folders.create`
+
+Create a folder that can hold workflows. Supply a title and optionally a description.
+
+**Risk:** `write`
+
+```ts
+await corsair.skyvern.api.folders.create({ title: 'Invoice Processing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Folder title |
+| `description` | `string \| null` | No | Folder description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| null` | No | Folder title |
+| `description` | `string \| null \| null` | No | Folder description |
+| `folder_id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `workflow_count` | `number \| null` | No | Number of workflows in this folder |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`folders.delete`
+
+Delete the specified folder. Set delete_workflows only when its workflows should also be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.folders.delete({ folder_id: 'fld_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | Folder ID |
+| `delete_workflows` | `boolean` | No | If true, also delete all workflows in this folder |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`folders.get`
+
+Get a specific folder by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.skyvern.api.folders.get({ folder_id: 'fld_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | Folder ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| null` | No | Folder title |
+| `description` | `string \| null \| null` | No | Folder description |
+| `folder_id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `workflow_count` | `number \| null` | No | Number of workflows in this folder |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`folders.list`
+
+List folders for the current organization so workflows can be organized by folder ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.skyvern.api.folders.list({ page: 1, page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `page_size` | `number` | No | Number of folders per page |
+| `search` | `string \| null` | No | Search folders by title or description |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  title?: string | null,
+  description?: string | null | null,
+  folder_id?: string | null,
+  organization_id?: string | null,
+  workflow_count?: number | null,
+  created_at?: string | null,
+  modified_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`folders.update`
+
+Update a folder's title or description.
+
+**Risk:** `write`
+
+```ts
+await corsair.skyvern.api.folders.update({ folder_id: 'fld_123', title: 'Invoice processing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | Folder ID |
+| `title` | `string \| null` | No | Folder title |
+| `description` | `string \| null` | No | Folder description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| null` | No | Folder title |
+| `description` | `string \| null \| null` | No | Folder description |
+| `folder_id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `workflow_count` | `number \| null` | No | Number of workflows in this folder |
+| `created_at` | `string \| null` | No | — |
+| `modified_at` | `string \| null` | No | — |
+
+
+
+---

@@ -1,0 +1,176 @@
+---
+title: "Skyvern API: Job Applications"
+sidebarTitle: "Job Applications"
+description: "Skyvern API reference for Job Applications: 3 `skyvern.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Skyvern API reference](/plugins/skyvern/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## extract
+
+`jobApplications.extract`
+
+Start a workflow run that extracts structured details from a job posting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.jobApplications.extract({ job_url: 'https://www.skyvern.com/careers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_steps_override` | `number \| null` | No | Maximum steps each task in the run may take. Overrides the organization limit. |
+| `webhook_url` | `string \| null` | No | After a run is finished, send an update to this URL. Refer to https://www.skyvern.com/docs/running-tasks/webhooks-faq for more details. |
+| `proxy_location` | `RESIDENTIAL \| US-CA \| US-NY \| US-TX \| US-FL \| US-WA \| RESIDENTIAL_ES \| RESIDENTIAL_IE \| RESIDENTIAL_GB \| RESIDENTIAL_IN \| RESIDENTIAL_JP \| RESIDENTIAL_FR \| RESIDENTIAL_DE \| RESIDENTIAL_NZ \| RESIDENTIAL_ZA \| RESIDENTIAL_AR \| RESIDENTIAL_AU \| RESIDENTIAL_BR \| RESIDENTIAL_TR \| RESIDENTIAL_CA \| RESIDENTIAL_MX \| RESIDENTIAL_IT \| RESIDENTIAL_NL \| RESIDENTIAL_PH \| RESIDENTIAL_KR \| RESIDENTIAL_SA \| RESIDENTIAL_ISP \| NONE \| object \| null` | No | Geographic Proxy location to route the browser traffic through. This is only available in Skyvern Cloud. Available geotargeting options: - RESIDENTIAL: the default value. Skyvern Cloud uses a random US residential proxy. - RESIDENTIAL_ES: Spain - RESIDENTIAL_IE: Ireland - RESIDENTIAL_GB: United Kingdom - RESIDENTIAL_IN: India - RESIDENTIAL_JP: Japan - RESIDENTIAL_FR: France - RESIDENTIAL_DE: Germany - RESIDENTIAL_NZ: New Zealand - RESIDENTIAL_PH: Philippines - RESIDENTIAL_KR: South Korea - RESIDENTIAL_SA: Saudi Arabia - RESIDENTIAL_ZA: South Africa - RESIDENTIAL_AR: Argentina - RESIDENTIAL_AU: Australia - RESIDENTIAL_BR: Brazil - RESIDENTIAL_TR: Turkey - RESIDENTIAL_CA: Canada - RESIDENTIAL_MX: Mexico - RESIDENTIAL_IT: Italy - RESIDENTIAL_NL: Netherlands - RESIDENTIAL_ISP: ISP proxy - US-CA: California (deprecated, routes through RESIDENTIAL_ISP) - US-NY: New York (deprecated, routes through RESIDENTIAL_ISP) - US-TX: Texas (deprecated, routes through RESIDENTIAL_ISP) - US-FL: Florida (deprecated, routes through RESIDENTIAL_ISP) - US-WA: Washington (deprecated, routes through RESIDENTIAL_ISP) - NONE: No proxy For self-hosted deployments, you can pass a custom proxy URL as a dict: &#123;"url": "http://user:password@proxy.example.com:8080"&#125;. This routes the browser through your own proxy server and takes precedence over any globally configured proxy pool. Can also be a GeoTarget object for granular city/state targeting: &#123;"country": "US", "subdivision": "CA", "city": "San Francisco"&#125;. Omit it or send null to use the default; Skyvern Cloud then uses RESIDENTIAL. |
+| `job_url` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="proxy_location full type">
+
+```text
+RESIDENTIAL | US-CA | US-NY | US-TX | US-FL | US-WA | RESIDENTIAL_ES | RESIDENTIAL_IE | RESIDENTIAL_GB | RESIDENTIAL_IN | RESIDENTIAL_JP | RESIDENTIAL_FR | RESIDENTIAL_DE | RESIDENTIAL_NZ | RESIDENTIAL_ZA | RESIDENTIAL_AR | RESIDENTIAL_AU | RESIDENTIAL_BR | RESIDENTIAL_TR | RESIDENTIAL_CA | RESIDENTIAL_MX | RESIDENTIAL_IT | RESIDENTIAL_NL | RESIDENTIAL_PH | RESIDENTIAL_KR | RESIDENTIAL_SA | RESIDENTIAL_ISP | NONE | {
+  country: string,
+  subdivision?: string | null,
+  city?: string | null,
+  isISP?: boolean
+} | {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_run_id` | `string \| null` | No | — |
+
+
+
+---
+
+## listRuns
+
+`jobApplications.listRuns`
+
+List workflow runs started by job recipe requests.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.jobApplications.listRuns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. |
+| `page_size` | `number` | No | Number of runs per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runs` | `object[] \| null` | No | — |
+| `page` | `number \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `has_next` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  workflow_run_id?: string | null,
+  workflow_permanent_id?: string | null,
+  recipe?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  job_url?: string | null | null,
+  failure_reason?: string | null | null,
+  outcome?: string | null | null,
+  next_step?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`jobApplications.submit`
+
+Start a workflow run that applies to a job with a résumé and optional credentials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.jobApplications.submit({ job_url: 'https://www.skyvern.com/careers', custom_prompt: 'Use the résumé to fill in the application.', resume_url: 'https://www.ietf.org/rfc/rfc9110.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max_steps_override` | `number \| null` | No | Maximum steps each task in the run may take. Overrides the organization limit. |
+| `webhook_url` | `string \| null` | No | After a run is finished, send an update to this URL. Refer to https://www.skyvern.com/docs/running-tasks/webhooks-faq for more details. |
+| `proxy_location` | `RESIDENTIAL \| US-CA \| US-NY \| US-TX \| US-FL \| US-WA \| RESIDENTIAL_ES \| RESIDENTIAL_IE \| RESIDENTIAL_GB \| RESIDENTIAL_IN \| RESIDENTIAL_JP \| RESIDENTIAL_FR \| RESIDENTIAL_DE \| RESIDENTIAL_NZ \| RESIDENTIAL_ZA \| RESIDENTIAL_AR \| RESIDENTIAL_AU \| RESIDENTIAL_BR \| RESIDENTIAL_TR \| RESIDENTIAL_CA \| RESIDENTIAL_MX \| RESIDENTIAL_IT \| RESIDENTIAL_NL \| RESIDENTIAL_PH \| RESIDENTIAL_KR \| RESIDENTIAL_SA \| RESIDENTIAL_ISP \| NONE \| object \| null` | No | Geographic Proxy location to route the browser traffic through. This is only available in Skyvern Cloud. Available geotargeting options: - RESIDENTIAL: the default value. Skyvern Cloud uses a random US residential proxy. - RESIDENTIAL_ES: Spain - RESIDENTIAL_IE: Ireland - RESIDENTIAL_GB: United Kingdom - RESIDENTIAL_IN: India - RESIDENTIAL_JP: Japan - RESIDENTIAL_FR: France - RESIDENTIAL_DE: Germany - RESIDENTIAL_NZ: New Zealand - RESIDENTIAL_PH: Philippines - RESIDENTIAL_KR: South Korea - RESIDENTIAL_SA: Saudi Arabia - RESIDENTIAL_ZA: South Africa - RESIDENTIAL_AR: Argentina - RESIDENTIAL_AU: Australia - RESIDENTIAL_BR: Brazil - RESIDENTIAL_TR: Turkey - RESIDENTIAL_CA: Canada - RESIDENTIAL_MX: Mexico - RESIDENTIAL_IT: Italy - RESIDENTIAL_NL: Netherlands - RESIDENTIAL_ISP: ISP proxy - US-CA: California (deprecated, routes through RESIDENTIAL_ISP) - US-NY: New York (deprecated, routes through RESIDENTIAL_ISP) - US-TX: Texas (deprecated, routes through RESIDENTIAL_ISP) - US-FL: Florida (deprecated, routes through RESIDENTIAL_ISP) - US-WA: Washington (deprecated, routes through RESIDENTIAL_ISP) - NONE: No proxy For self-hosted deployments, you can pass a custom proxy URL as a dict: &#123;"url": "http://user:password@proxy.example.com:8080"&#125;. This routes the browser through your own proxy server and takes precedence over any globally configured proxy pool. Can also be a GeoTarget object for granular city/state targeting: &#123;"country": "US", "subdivision": "CA", "city": "San Francisco"&#125;. Omit it or send null to use the default; Skyvern Cloud then uses RESIDENTIAL. |
+| `job_url` | `string` | Yes | — |
+| `custom_prompt` | `string` | Yes | — |
+| `resume_url` | `string` | Yes | — |
+| `other_information` | `object \| any[] \| null` | No | Extra applicant details as a JSON object or array, for example &#123;"location": "New York, NY", "salary_expectation": "120000"&#125;. Plain text is rejected. |
+| `terminate_criterion` | `string \| null` | No | Condition that stops Apply. Omit to use the recipe default; null or empty text disables it. |
+| `error_code_mapping` | `Record<string, string> \| null` | No | Error codes and descriptions. Omit for the recipe default; null or &#123;&#125; disables mapping. A supplied mapping replaces the default independently of terminate_criterion. |
+| `username` | `string \| null` | No | — |
+| `password` | `string \| null` | No | — |
+| `persist_credentials` | `boolean \| null` | No | — |
+| `2fa_identifier` | `string \| null` | No | — |
+| `credential_id` | `string \| null` | No | ID of a password credential saved in your organization, such as one an earlier Apply call saved with persist_credentials. Use it in place of username, password, and persist_credentials. The job_url must be on a website saved on the credential (its tested_url or one of its extra_site_urls). Before the run types the credential's password, or a one-time code made from it, it checks that the receiving page is on one of those websites. Change a credential's saved websites in the Skyvern app's credential editor. |
+
+<AccordionGroup>
+<Accordion title="proxy_location full type">
+
+```text
+RESIDENTIAL | US-CA | US-NY | US-TX | US-FL | US-WA | RESIDENTIAL_ES | RESIDENTIAL_IE | RESIDENTIAL_GB | RESIDENTIAL_IN | RESIDENTIAL_JP | RESIDENTIAL_FR | RESIDENTIAL_DE | RESIDENTIAL_NZ | RESIDENTIAL_ZA | RESIDENTIAL_AR | RESIDENTIAL_AU | RESIDENTIAL_BR | RESIDENTIAL_TR | RESIDENTIAL_CA | RESIDENTIAL_MX | RESIDENTIAL_IT | RESIDENTIAL_NL | RESIDENTIAL_PH | RESIDENTIAL_KR | RESIDENTIAL_SA | RESIDENTIAL_ISP | NONE | {
+  country: string,
+  subdivision?: string | null,
+  city?: string | null,
+  isISP?: boolean
+} | {
+} | null
+```
+</Accordion>
+
+<Accordion title="other_information full type">
+
+```text
+{
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_run_id` | `string \| null` | No | — |
+
+
+
+---

@@ -1,0 +1,266 @@
+---
+title: "Skyvern API: Agent Runs"
+sidebarTitle: "Agent Runs"
+description: "Skyvern API reference for Agent Runs: 2 `skyvern.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Skyvern API reference](/plugins/skyvern/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`agentRuns.list`
+
+List workflow runs across all workflows for the current organization. Results are paginated and can be filtered by status, search_key, and error_code. All filters are combined with AND logic — a run must match every supplied filter to be returned. ### search_key A case-insensitive substring search that matches against any of the following fields: | Searched field | Description | |---|---| | `workflow_run_id` | The unique run identifier (e.g. `wr_123…`) | | `workflow_permanent_id` | The permanent ID of the workflow that ran (e.g. `wpid_123…`) | | Workflow title | The title of the workflow that ran | | Parameter key | The `key` of any workflow parameter definition associated with the run | | Parameter description | The `description` of any workflow parameter definition | | Run parameter value | The actual value supplied for any parameter when the run was created | | `extra_http_headers` | Extra HTTP headers attached to the run (header names, and values that are a bare `{{ parameter }}` reference) | | `webhook_callback_url` | The webhook URL the run posts its result to | Soft-deleted parameter definitions are excluded from key/description matching. A run is returned if any of the fields above contain the search term. A complete identifier also matches the run that used it, by exact equality: | Identifier | Description | |---|---| | `browser_profile_id` | The browser profile the run used (e.g. `bp_123…`) | | `browser_session_id` | The browser session the run used (e.g. `pbs_123…`) | | Credential id | A credential the run used (e.g. `cred_123…`) | | `workflow_run_id` | The run itself (e.g. `wr_123…`) | | Task id | The workflow run the task ran in, when that run is top-level (e.g. `tsk_123…`) | A complete browser profile, browser session, workflow run or task id is matched against those identifiers only, not the text fields above. A credential id matches a run when it is the run's sequential credential, the credential the run selected from a pool or fell back to, or the credential bound by a credential parameter on the run's workflow version when the run was created and the run recorded no selection for that parameter. Other pool and fallback members the run did not use do not match. ### Default search window A `search_key` other than a complete browser profile, browser session, workflow run or task id is matched only against runs created in the 30 days before `created_at_end` (or before now) unless the request supplies `created_at_start`. This includes complete credential ids. Supply `created_at_start` (and optionally `created_at_end`) to search a different range. Explicit bounds apply to every search, complete ids included. Listings without `search_key` are not windowed. To fetch one run by its id, use `GET /v1/runs/{run_id}`. ### created_at_start / created_at_end Optional ISO 8601 bounds on the run's creation time: `created_at_start` is inclusive and `created_at_end` is exclusive. A timestamp without an offset is read as UTC. ### error_code An exact-match filter against the `error_code` field inside each task's `errors` JSON array. A run matches if any of its tasks contains an error object with a matching `error_code` value. Error codes are user-defined strings set during workflow execution (e.g. `INVALID_CREDENTIALS`, `LOGIN_FAILED`, `CAPTCHA_DETECTED`). ### Combining filters All query parameters use AND logic: - `?status=failed` — only failed runs - `?status=failed&error_code=LOGIN_FAILED` — failed runs and have a LOGIN_FAILED error - `?status=failed&error_code=LOGIN_FAILED&search_key=prod_credential` — all three conditions must match (searched over the last 30 days) - `?search_key=prod_credential&created_at_start=2026-01-01T00:00:00Z&created_at_end=2026-02-01T00:00:00Z` — search one explicit month.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.agentRuns.list({ page: 1, page_size: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number for pagination. |
+| `page_size` | `number` | No | Number of runs to return per page. |
+| `status` | `(created \| queued \| running \| failed \| terminated \| canceled \| timed_out \| completed \| paused)[] \| null` | No | Filter by one or more run statuses. |
+| `search_key` | `string \| null` | No | Case-insensitive substring search across: workflow run ID, parameter key, parameter description, run parameter value, extra HTTP headers and webhook callback URL. A run is returned if any of these fields match. Soft-deleted parameter definitions are excluded from key/description matching. A complete browser profile ID, browser session ID or credential ID matches the run that used it exactly (no substring match). A complete workflow run ID matches that run. A complete task ID matches the workflow run the task ran in, when this list includes that run, or the standalone task itself where standalone tasks are listed. A complete browser profile, browser session, workflow run or task ID is matched against those identifiers only, not the text fields. A credential ID matches when it is the run's sequential credential, the credential the run selected from a pool or fell back to, or the credential bound by a credential parameter on the run's workflow version when the run was created and the run recorded no selection for it. The workflow title and workflow permanent ID are matched as well. Without created_at_start, a search other than a complete browser profile, browser session, workflow run or task ID covers only runs created in the 30 days before created_at_end (or before now). |
+| `error_code` | `string \| null` | No | Exact-match filter on the error_code field inside each task's errors JSON array. A run matches if any of its tasks contains an error with a matching error_code. Error codes are user-defined strings set during workflow execution. |
+| `created_at_start` | `string \| null` | No | Only include runs created at or after this timestamp (ISO 8601; a value without an offset is read as UTC). Supplying it replaces the 30-day default window of a free-text search_key. |
+| `created_at_end` | `string \| null` | No | Only include runs created strictly before this timestamp (ISO 8601; a value without an offset is read as UTC). Without created_at_start, a free-text search_key covers the 30 days before this timestamp. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workflow_run_id?: string | null,
+  workflow_id?: string | null,
+  workflow_permanent_id?: string | null,
+  organization_id?: string | null,
+  browser_session_id?: string | null | null,
+  browser_profile_id?: string | null | null,
+  browser_seed_source?: string | null | null,
+  browser_sink_profile_id?: string | null | null,
+  start_fresh_browser?: boolean | null | null,
+  reuse_browser_session?: boolean | null | null,
+  debug_session_id?: string | null | null,
+  status?: string | null,
+  attempt?: number | null,
+  retry_pending?: boolean | null,
+  next_attempt_at?: string | null | null,
+  attempts?: {
+    attempt_number?: number | null,
+    status?: string | null,
+    failure_reason?: string | null | null,
+    error_codes?: string[] | null,
+    started_at?: string | null | null,
+    finished_at?: string | null | null,
+    retry_decision?: string | null | null,
+    decision_reason?: string | null | null,
+    next_attempt_at?: string | null | null,
+    webhook_sent_at?: string | null | null
+  }[] | null,
+  extra_http_headers?: Record<string, string> | null | null,
+  cdp_connect_headers?: Record<string, string> | null | null,
+  proxy_location?: string | {
+    country?: string | null,
+    subdivision?: string | null | null,
+    city?: string | null | null,
+    isISP?: boolean | null
+  } | {
+  } | null | null,
+  webhook_callback_url?: string | null | null,
+  webhook_failure_reason?: string | null | null,
+  totp_verification_url?: string | null | null,
+  totp_identifier?: string | null | null,
+  failure_reason?: string | null | null,
+  failure_category?: {
+  }[] | null | null,
+  retried_from_workflow_run_id?: string | null | null,
+  fallback_attempt?: number | null | null,
+  parent_workflow_run_id?: string | null | null,
+  workflow_title?: string | null | null,
+  max_screenshot_scrolls?: number | null | null,
+  max_elapsed_time_minutes?: number | null | null,
+  browser_address?: string | null | null,
+  run_with?: string | null | null,
+  browser_type?: string | null | null,
+  browser_settings?: {
+    timezone_id?: string | null | null
+  } | null | null,
+  browser_settings_receipt?: {
+    requested_timezone_id?: string | null,
+    actual_timezone_id?: string | null | null,
+    source?: string | null,
+    status?: string | null,
+    warning?: string | null | null
+  } | null | null,
+  script_run?: {
+    ai_fallback_triggered?: boolean | null,
+    script_id?: string | null | null,
+    script_revision_id?: string | null | null
+  } | null | null,
+  job_id?: string | null | null,
+  depends_on_workflow_run_id?: string | null | null,
+  sequential_key?: string | null | null,
+  sequential_credential_id?: string | null | null,
+  ai_fallback?: boolean | null | null,
+  code_gen?: boolean | null | null,
+  trigger_type?: string | null | null,
+  workflow_schedule_id?: string | null | null,
+  ignore_inherited_workflow_system_prompt?: boolean | null,
+  copilot_session_id?: string | null | null,
+  created_by?: string | null | null,
+  credits_used?: number | null,
+  cached_credits_used?: number | null,
+  queued_at?: string | null | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  ember_session_id?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByAgent
+
+`agentRuns.listByAgent`
+
+List runs for a specific workflow. Supports filtering by status, search_key, and error_code. All filters are combined with AND logic. Unindexed free-text searches can paginate only through the first 1,000 matching runs. Split larger exports into narrower `created_at_start`/`created_at_end` windows or use a complete run/task ID. ### search_key Case-insensitive substring search across: workflow run ID, parameter key, parameter description, run parameter value, extra HTTP headers and webhook callback URL. A run is returned if any of these fields match. Soft-deleted parameter definitions are excluded from key/description matching. A complete browser profile ID, browser session ID or credential ID matches the run that used it exactly (no substring match). A complete workflow run ID matches that run. A complete task ID matches the workflow run the task ran in, when this list includes that run, or the standalone task itself where standalone tasks are listed. A complete browser profile, browser session, workflow run or task ID is matched against those identifiers only, not the text fields. A credential ID matches when it is the run's sequential credential, the credential the run selected from a pool or fell back to, or the credential bound by a credential parameter on the run's workflow version when the run was created and the run recorded no selection for it. The workflow title and workflow permanent ID are matched as well. ### error_code Exact-match filter on the `error_code` field inside each task's `errors` JSON array. A run matches if any of its tasks contains an error with a matching `error_code`. ### include_child_runs Child runs — runs this workflow started from inside another workflow run — are excluded by default, so the history shows only top-level runs. Pass `include_child_runs=true` to list them as well; every run carries a `parent_workflow_run_id` that is `null` for top-level runs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.agentRuns.listByAgent({ workflow_id: 'wpid_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string` | Yes | — |
+| `page` | `number` | No | Page number for pagination. |
+| `page_size` | `number` | No | Number of runs to return per page. |
+| `status` | `(created \| queued \| running \| failed \| terminated \| canceled \| timed_out \| completed \| paused)[] \| null` | No | Filter by one or more run statuses. |
+| `search_key` | `string \| null` | No | Case-insensitive substring search across: workflow run ID, parameter key, parameter description, run parameter value, extra HTTP headers and webhook callback URL. A run is returned if any of these fields match. Soft-deleted parameter definitions are excluded from key/description matching. A complete browser profile ID, browser session ID or credential ID matches the run that used it exactly (no substring match). A complete workflow run ID matches that run. A complete task ID matches the workflow run the task ran in, when this list includes that run, or the standalone task itself where standalone tasks are listed. A complete browser profile, browser session, workflow run or task ID is matched against those identifiers only, not the text fields. A credential ID matches when it is the run's sequential credential, the credential the run selected from a pool or fell back to, or the credential bound by a credential parameter on the run's workflow version when the run was created and the run recorded no selection for it. The workflow title and workflow permanent ID are matched as well. |
+| `error_code` | `string \| null` | No | Exact-match filter on the error_code field inside each task's errors JSON array. A run matches if any of its tasks contains an error with a matching error_code. Error codes are user-defined strings set during workflow execution. |
+| `created_at_start` | `string \| null` | No | Only include runs created at or after this UTC timestamp (ISO 8601). |
+| `created_at_end` | `string \| null` | No | Only include runs created strictly before this UTC timestamp (ISO 8601). |
+| `tags` | `string[] \| null` | No | Filter by run tags. Each term is a label (`production`), a group (`env:*`), or a group:label (`env:prod`). Repeat the param or comma-separate (`?tags=env:prod,env:staging`). AND across distinct terms, OR within a group's labels (`?tags=customer:acme,env:prod,env:staging` -&gt; customer=acme AND env in (prod, staging)). A label term matches the value across any/no group. Matches current tag values only. |
+| `include_child_runs` | `boolean` | No | Include child workflow runs — runs started from inside another workflow run. Excluded by default so the history shows only top-level runs. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  workflow_run_id?: string | null,
+  workflow_id?: string | null,
+  workflow_permanent_id?: string | null,
+  organization_id?: string | null,
+  browser_session_id?: string | null | null,
+  browser_profile_id?: string | null | null,
+  browser_seed_source?: string | null | null,
+  browser_sink_profile_id?: string | null | null,
+  start_fresh_browser?: boolean | null | null,
+  reuse_browser_session?: boolean | null | null,
+  debug_session_id?: string | null | null,
+  status?: string | null,
+  attempt?: number | null,
+  retry_pending?: boolean | null,
+  next_attempt_at?: string | null | null,
+  attempts?: {
+    attempt_number?: number | null,
+    status?: string | null,
+    failure_reason?: string | null | null,
+    error_codes?: string[] | null,
+    started_at?: string | null | null,
+    finished_at?: string | null | null,
+    retry_decision?: string | null | null,
+    decision_reason?: string | null | null,
+    next_attempt_at?: string | null | null,
+    webhook_sent_at?: string | null | null
+  }[] | null,
+  extra_http_headers?: Record<string, string> | null | null,
+  cdp_connect_headers?: Record<string, string> | null | null,
+  proxy_location?: string | {
+    country?: string | null,
+    subdivision?: string | null | null,
+    city?: string | null | null,
+    isISP?: boolean | null
+  } | {
+  } | null | null,
+  webhook_callback_url?: string | null | null,
+  webhook_failure_reason?: string | null | null,
+  totp_verification_url?: string | null | null,
+  totp_identifier?: string | null | null,
+  failure_reason?: string | null | null,
+  failure_category?: {
+  }[] | null | null,
+  retried_from_workflow_run_id?: string | null | null,
+  fallback_attempt?: number | null | null,
+  parent_workflow_run_id?: string | null | null,
+  workflow_title?: string | null | null,
+  max_screenshot_scrolls?: number | null | null,
+  max_elapsed_time_minutes?: number | null | null,
+  browser_address?: string | null | null,
+  run_with?: string | null | null,
+  browser_type?: string | null | null,
+  browser_settings?: {
+    timezone_id?: string | null | null
+  } | null | null,
+  browser_settings_receipt?: {
+    requested_timezone_id?: string | null,
+    actual_timezone_id?: string | null | null,
+    source?: string | null,
+    status?: string | null,
+    warning?: string | null | null
+  } | null | null,
+  script_run?: {
+    ai_fallback_triggered?: boolean | null,
+    script_id?: string | null | null,
+    script_revision_id?: string | null | null
+  } | null | null,
+  job_id?: string | null | null,
+  depends_on_workflow_run_id?: string | null | null,
+  sequential_key?: string | null | null,
+  sequential_credential_id?: string | null | null,
+  ai_fallback?: boolean | null | null,
+  code_gen?: boolean | null | null,
+  trigger_type?: string | null | null,
+  workflow_schedule_id?: string | null | null,
+  ignore_inherited_workflow_system_prompt?: boolean | null,
+  copilot_session_id?: string | null | null,
+  created_by?: string | null | null,
+  credits_used?: number | null,
+  cached_credits_used?: number | null,
+  queued_at?: string | null | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  created_at?: string | null,
+  modified_at?: string | null,
+  ember_session_id?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

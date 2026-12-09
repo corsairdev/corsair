@@ -1,0 +1,123 @@
+---
+title: "Skyvern API: Audit Events"
+sidebarTitle: "Audit Events"
+description: "Skyvern API reference for Audit Events: 2 `skyvern.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Skyvern API reference](/plugins/skyvern/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## export
+
+`auditEvents.export`
+
+Export audit events for the authenticated organization as JSON. Only organization admins and full API keys may export. The default window is the last 90 days, with timezone-aware since/until bounds, newest-first keyset pagination, and a maximum page size of 500.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.auditEvents.export({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string \| null` | No | — |
+| `until` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `actor_user_id` | `string \| null` | No | — |
+| `resource_type` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `format` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[] \| null` | No | — |
+| `next` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  audit_event_id?: string | null,
+  created_at?: string | null,
+  organization_id?: string | null,
+  actor_user_id?: string | null | null,
+  impersonated_by?: string | null | null,
+  auth_kind?: string | null,
+  org_role?: string | null | null,
+  action?: string | null,
+  resource_type?: string | null,
+  resource_id?: string | null | null,
+  request_id?: string | null | null,
+  details?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportRunActivity
+
+`auditEvents.exportRunActivity`
+
+Export top-level workflow runs for the authenticated organization as JSON. Only organization admins and full API keys may export. The default window is the last 90 days, with timezone-aware since/until bounds, newest-first keyset pagination, and a maximum page size of 500.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.auditEvents.exportRunActivity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string \| null` | No | — |
+| `until` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `format` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[] \| null` | No | — |
+| `next` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  workflow_run_id?: string | null,
+  created_at?: string | null,
+  workflow_permanent_id?: string | null,
+  trigger_type?: string | null | null,
+  created_by?: string | null | null,
+  requested_by?: string | null | null,
+  workflow_schedule_id?: string | null | null,
+  retried_from_workflow_run_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
