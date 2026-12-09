@@ -1,0 +1,144 @@
+---
+title: "MailerSend plugin"
+sidebarTitle: "Overview"
+description: "Send transactional email, bulk email, SMS and WhatsApp messages through MailerSend, and manage its domains, sender identities, templates, inbound routes, suppression lists, webhooks, API tokens, users, email verification and analytics through the MailerSend API v1."
+---
+
+Use **MailerSend** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Covers the MailerSend API v1 for the account whose API token connects: email (send, bulk send, scheduled messages, activity, analytics), SMS and WhatsApp, domains and their settings, sender identities, templates, inbound routes, recipients and suppression lists, webhooks, API tokens, SMTP users, account users and invites, email verification, and blocklist and DMARC monitoring. Each token carries its own scopes, so a call outside them answers 403. Free accounts have a daily request quota (100 on Sandbox, reset at midnight UTC) and a per-minute rate limit; a daily-quota 429 is not retried. emails.send and sms.send return the new message's id (`message_id`, `sms_message_id`) from MailerSend's response headers. Webhooks (email activity, sender identity, maintenance, inbound, verification, bulk email, on-hold and reputation events, inbound route forwards and SMS events) belong to the account's domains, not to an app: each tenant adds its own with `?tenantId=<tenant>` in the URL, because a delivery names a domain, inbound route or SMS number, never the account. Then store the signing secret MailerSend generated for it for the same tenant with `corsair.withTenant(tenantId).mailersend.keys.set_webhook_signature(secret)` (several webhooks: their secrets separated by spaces); a tenant without one gets 401 for every delivery except MailerSend's `webhook.test` URL check, which is signed with MailerSend's published test secret. The `webhookSecret` plugin option is read for the default tenant only.
+
+**What you get:**
+
+- 142 typed API operations
+- 32 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/mailersend better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/mailersend better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/mailersend better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/mailersend better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { mailersend } from '@corsair-dev/mailersend';
+
+export const corsair = createCorsair({
+	plugins: [
+		mailersend(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the MailerSend API key before the first call: `pnpm corsair setup --plugin=mailersend --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+mailersend()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'mailersend',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List domains**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mailersend.api.domains.list({ limit: 10 });
+```
+
+
+**Send an email**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mailersend.api.emails.send({
+	from: { email: 'hello@example.com', name: 'Corsair' },
+	to: [{ email: 'corsair-tests@inkboxmail.com', name: 'Corsair Test' }],
+	subject: 'corsair-plugin-test',
+	text: 'corsair-plugin-test',
+});
+```
+
+
+See the full list on the [API](/plugins/mailersend/api) page.
+
+## Webhooks
+
+This plugin registers **32** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/mailersend/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/mailersend/api">
+    Every `mailersend.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/mailersend/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

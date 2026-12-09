@@ -1,0 +1,303 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from MailerSend's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: MailerSend
+domain: mailersend.com
+description: "Send transactional email, bulk email, SMS and WhatsApp messages through MailerSend, and manage its domains, sender identities, templates, inbound routes, suppression lists, webhooks, API tokens, users, email verification and analytics through the MailerSend API v1."
+recommendedAuth: api_key
+overviewNote: |
+  Covers the MailerSend API v1 for the account whose API token connects: email (send, bulk send, scheduled messages, activity, analytics), SMS and WhatsApp, domains and their settings, sender identities, templates, inbound routes, recipients and suppression lists, webhooks, API tokens, SMTP users, account users and invites, email verification, and blocklist and DMARC monitoring. Each token carries its own scopes, so a call outside them answers 403. Free accounts have a daily request quota (100 on Sandbox, reset at midnight UTC) and a per-minute rate limit; a daily-quota 429 is not retried. emails.send and sms.send return the new message's id (`message_id`, `sms_message_id`) from MailerSend's response headers. Webhooks (email activity, sender identity, maintenance, inbound, verification, bulk email, on-hold and reputation events, inbound route forwards and SMS events) belong to the account's domains, not to an app: each tenant adds its own with `?tenantId=<tenant>` in the URL, because a delivery names a domain, inbound route or SMS number, never the account. Then store the signing secret MailerSend generated for it for the same tenant with `corsair.withTenant(tenantId).mailersend.keys.set_webhook_signature(secret)` (several webhooks: their secrets separated by spaces); a tenant without one gets 401 for every delivery except MailerSend's `webhook.test` URL check, which is signed with MailerSend's published test secret. The `webhookSecret` plugin option is read for the default tenant only.
+examples:
+  read:
+    path: domains.list
+    title: List domains
+    args: {"limit": 10}
+  write:
+    path: emails.send
+    title: Send an email
+    args: {"from": {"email": "hello@example.com", "name": "Corsair"}, "to": [{"email": "corsair-tests@inkboxmail.com", "name": "Corsair Test"}], "subject": "corsair-plugin-test", "text": "corsair-plugin-test"}
+apiExamples:
+  account.get:
+    args: {}
+  activity.get:
+    args: {"activity_id": "5ee0b166b251345e407c9207"}
+  activity.list:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "date_from": "northwind-datefrom", "date_to": "northwind-dateto"}
+  analytics.byDate:
+    args: {"date_from": "northwind-datefrom", "date_to": "northwind-dateto"}
+  analytics.opensByCountry:
+    args: {"date_from": "northwind-datefrom", "date_to": "northwind-dateto"}
+  analytics.opensByReadingEnvironment:
+    args: {"date_from": "northwind-datefrom", "date_to": "northwind-dateto"}
+  analytics.opensByUserAgent:
+    args: {"date_from": "northwind-datefrom", "date_to": "northwind-dateto"}
+  apiQuota.get:
+    args: {}
+  blocklistMonitors.create:
+    args: {"address": "northwind-address"}
+  blocklistMonitors.delete:
+    args: {"monitor_id": "9dnxr7qvdqg6pm0e"}
+  blocklistMonitors.get:
+    args: {"monitor_id": "9dnxr7qvdqg6pm0e"}
+  blocklistMonitors.list:
+    args: {}
+  blocklistMonitors.update:
+    args: {"monitor_id": "9dnxr7qvdqg6pm0e"}
+  bulkEmails.getStatus:
+    args: {"bulk_email_id": "614470d1588b866d0454f3e2"}
+  bulkEmails.send:
+    args: {"emails": [{"to": [{"email": "corsair-tests@inkboxmail.com"}]}]}
+  dmarcMonitors.addFavoriteIp:
+    args: {"monitor_id": "9dnxr7qvdqg6pm0e", "ip": "192.0.2.1"}
+  dmarcMonitors.create:
+    args: {"domain_id": "7nxe3yjmeq28vp0k"}
+  dmarcMonitors.delete:
+    args: {"monitor_id": "9dnxr7qvdqg6pm0e"}
+  dmarcMonitors.getIpReport:
+    args: {"monitor_id": "9dnxr7qvdqg6pm0e", "ip": "192.0.2.1"}
+  dmarcMonitors.getReport:
+    args: {"monitor_id": "9dnxr7qvdqg6pm0e"}
+  dmarcMonitors.list:
+    args: {}
+  dmarcMonitors.listReportSources:
+    args: {"monitor_id": "9dnxr7qvdqg6pm0e", "date_from": "northwind-datefrom", "date_to": "northwind-dateto"}
+  dmarcMonitors.removeFavoriteIp:
+    args: {"monitor_id": "9dnxr7qvdqg6pm0e", "ip": "192.0.2.1"}
+  dmarcMonitors.update:
+    args: {"monitor_id": "9dnxr7qvdqg6pm0e", "wanted_dmarc_record": "northwind-wanteddmarcrecord"}
+  domains.create:
+    args: {"name": "Summer collection"}
+  domains.delete:
+    args: {"domain_id": "7nxe3yjmeq28vp0k"}
+  domains.get:
+    args: {"domain_id": "7nxe3yjmeq28vp0k"}
+  domains.getDnsRecords:
+    args: {"domain_id": "7nxe3yjmeq28vp0k"}
+  domains.getVerificationStatus:
+    args: {"domain_id": "7nxe3yjmeq28vp0k"}
+  domains.list:
+    args: {}
+  domains.listRecipients:
+    args: {"domain_id": "7nxe3yjmeq28vp0k"}
+  domains.updateSettings:
+    args: {"domain_id": "7nxe3yjmeq28vp0k"}
+  emailVerification.createList:
+    args: {"emails": ["corsair-tests@inkboxmail.com"]}
+  emailVerification.getAsyncStatus:
+    args: {"email_verification_id": "ynrw7gy1r0jgk02x"}
+  emailVerification.getList:
+    args: {"email_verification_id": "ynrw7gy1r0jgk02x"}
+  emailVerification.getListResults:
+    args: {"email_verification_id": "ynrw7gy1r0jgk02x"}
+  emailVerification.listLists:
+    args: {}
+  emailVerification.verify:
+    args: {"email": "corsair-tests@inkboxmail.com"}
+  emailVerification.verifyAsync:
+    args: {"email": "corsair-tests@inkboxmail.com"}
+  emailVerification.verifyList:
+    args: {"email_verification_id": "ynrw7gy1r0jgk02x"}
+  emails.get:
+    args: {"email_id": "5ee0b183b251345e407c936a"}
+  emails.list:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "date_from": "northwind-datefrom", "date_to": "northwind-dateto"}
+  emails.send:
+    args: {"to": [{"email": "corsair-tests@inkboxmail.com"}]}
+  inboundRoutes.create:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "name": "Summer collection", "domain_enabled": true, "match_filter": {"type": "match_all"}, "forwards": [{"type": "northwind-type", "value": "organic cotton"}]}
+  inboundRoutes.delete:
+    args: {"inbound_id": "pq3enl6rjqw2vwrz"}
+  inboundRoutes.get:
+    args: {"inbound_id": "pq3enl6rjqw2vwrz"}
+  inboundRoutes.list:
+    args: {}
+  inboundRoutes.update:
+    args: {"inbound_id": "pq3enl6rjqw2vwrz", "name": "Summer collection", "domain_enabled": true, "match_filter": {"type": "match_all"}, "forwards": [{"type": "northwind-type", "value": "organic cotton"}]}
+  invites.delete:
+    args: {"invite_id": "1jrx7xm4v24pd6m0"}
+  invites.get:
+    args: {"invite_id": "1jrx7xm4v24pd6m0"}
+  invites.list:
+    args: {}
+  invites.resend:
+    args: {"invite_id": "1jrx7xm4v24pd6m0"}
+  messages.get:
+    args: {"message_id": "5ee0b166b251345e407c9207"}
+  messages.list:
+    args: {}
+  recipients.delete:
+    args: {"recipient_id": "5ee0b166b251345e407c9201"}
+  recipients.get:
+    args: {"recipient_id": "5ee0b166b251345e407c9201"}
+  recipients.list:
+    args: {}
+  scheduledMessages.delete:
+    args: {"message_id": "5ee0b166b251345e407c9207"}
+  scheduledMessages.get:
+    args: {"message_id": "5ee0b166b251345e407c9207"}
+  scheduledMessages.list:
+    args: {}
+  senderIdentities.create:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "email": "corsair-tests@inkboxmail.com"}
+  senderIdentities.delete:
+    args: {"identity_id": "7nxe3yjmeq28vp0k"}
+  senderIdentities.deleteByEmail:
+    args: {"email": "corsair-tests@inkboxmail.com"}
+  senderIdentities.get:
+    args: {"identity_id": "7nxe3yjmeq28vp0k"}
+  senderIdentities.getByEmail:
+    args: {"email": "corsair-tests@inkboxmail.com"}
+  senderIdentities.list:
+    args: {}
+  senderIdentities.resendVerification:
+    args: {"identity_id": "7nxe3yjmeq28vp0k"}
+  senderIdentities.update:
+    args: {"identity_id": "7nxe3yjmeq28vp0k"}
+  senderIdentities.updateByEmail:
+    args: {"email": "corsair-tests@inkboxmail.com"}
+  sms.send:
+    args: {"from": "northwind-from", "to": ["northwind-to"], "text": "Spring products are available now."}
+  smsActivity.list:
+    args: {}
+  smsInboundRoutes.create:
+    args: {"sms_number_id": "7z3m5jgrogdpyo6n", "name": "Summer collection", "forward_url": "https://www.northwind-outfitters.com/products/canvas-tote"}
+  smsInboundRoutes.delete:
+    args: {"sms_inbound_id": "7z3m5jgrogdpyo6n"}
+  smsInboundRoutes.get:
+    args: {"sms_inbound_id": "7z3m5jgrogdpyo6n"}
+  smsInboundRoutes.list:
+    args: {}
+  smsInboundRoutes.update:
+    args: {"sms_inbound_id": "7z3m5jgrogdpyo6n"}
+  smsMessages.get:
+    args: {"sms_message_id": "62134a2d7de3253bf10d6642"}
+  smsMessages.list:
+    args: {}
+  smsNumbers.delete:
+    args: {"sms_number_id": "7z3m5jgrogdpyo6n"}
+  smsNumbers.get:
+    args: {"sms_number_id": "7z3m5jgrogdpyo6n"}
+  smsNumbers.list:
+    args: {}
+  smsNumbers.update:
+    args: {"sms_number_id": "7z3m5jgrogdpyo6n"}
+  smsRecipients.get:
+    args: {"sms_recipient_id": "7z3m5jgrogdpyo6n"}
+  smsRecipients.list:
+    args: {}
+  smsRecipients.update:
+    args: {"sms_recipient_id": "7z3m5jgrogdpyo6n", "status": "active"}
+  smsWebhooks.create:
+    args: {"url": "https://www.northwind-outfitters.com/products/canvas-tote", "name": "Summer collection", "events": ["northwind-events"], "sms_number_id": "7z3m5jgrogdpyo6n"}
+  smsWebhooks.delete:
+    args: {"sms_webhook_id": "aaui13enl12f2vzn"}
+  smsWebhooks.get:
+    args: {"sms_webhook_id": "aaui13enl12f2vzn"}
+  smsWebhooks.list:
+    args: {"sms_number_id": "7z3m5jgrogdpyo6n"}
+  smsWebhooks.update:
+    args: {"sms_webhook_id": "aaui13enl12f2vzn"}
+  smtpUsers.create:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "name": "Summer collection"}
+  smtpUsers.delete:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "smtp_user_id": "7z3m5jgrogdpyo6n"}
+  smtpUsers.get:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "smtp_user_id": "7z3m5jgrogdpyo6n"}
+  smtpUsers.list:
+    args: {"domain_id": "7nxe3yjmeq28vp0k"}
+  smtpUsers.update:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "smtp_user_id": "7z3m5jgrogdpyo6n"}
+  suppressions.addBlocklist:
+    args: {}
+  suppressions.addHardBounces:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "recipients": ["northwind-recipients"]}
+  suppressions.addSpamComplaints:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "recipients": ["northwind-recipients"]}
+  suppressions.addUnsubscribes:
+    args: {"domain_id": "7nxe3yjmeq28vp0k", "recipients": ["northwind-recipients"]}
+  suppressions.deleteBlocklist:
+    args: {}
+  suppressions.deleteHardBounces:
+    args: {}
+  suppressions.deleteOnHoldList:
+    args: {}
+  suppressions.deleteSpamComplaints:
+    args: {}
+  suppressions.deleteUnsubscribes:
+    args: {}
+  suppressions.listBlocklist:
+    args: {}
+  suppressions.listHardBounces:
+    args: {}
+  suppressions.listOnHoldList:
+    args: {}
+  suppressions.listSpamComplaints:
+    args: {}
+  suppressions.listUnsubscribes:
+    args: {}
+  templates.create:
+    args: {"html": "northwind-html", "text": "Spring products are available now."}
+  templates.delete:
+    args: {"template_id": "x8emy5o5world01w"}
+  templates.get:
+    args: {"template_id": "x8emy5o5world01w"}
+  templates.list:
+    args: {}
+  templates.update:
+    args: {"template_id": "x8emy5o5world01w"}
+  tokens.create:
+    args: {"name": "Summer collection", "scopes": ["northwind-scopes"]}
+  tokens.delete:
+    args: {"token_id": "4243a8ace27a2fd3e3a6c3e7ac"}
+  tokens.get:
+    args: {"token_id": "4243a8ace27a2fd3e3a6c3e7ac"}
+  tokens.list:
+    args: {}
+  tokens.rename:
+    args: {"token_id": "4243a8ace27a2fd3e3a6c3e7ac"}
+  tokens.updateStatus:
+    args: {"token_id": "4243a8ace27a2fd3e3a6c3e7ac"}
+  users.create:
+    args: {"email": "corsair-tests@inkboxmail.com", "role": "northwind-role"}
+  users.delete:
+    args: {"user_id": "1jrx7xm4v24pd6m0"}
+  users.get:
+    args: {"user_id": "1jrx7xm4v24pd6m0"}
+  users.list:
+    args: {}
+  users.update:
+    args: {"user_id": "1jrx7xm4v24pd6m0", "role": "northwind-role"}
+  webhooks.create:
+    args: {"url": "https://www.northwind-outfitters.com/products/canvas-tote", "name": "Summer collection", "events": ["northwind-events"], "domain_id": "7nxe3yjmeq28vp0k"}
+  webhooks.delete:
+    args: {"webhook_id": "2351ndgwr4zqx8ko"}
+  webhooks.get:
+    args: {"webhook_id": "2351ndgwr4zqx8ko"}
+  webhooks.list:
+    args: {"domain_id": "7nxe3yjmeq28vp0k"}
+  webhooks.update:
+    args: {"webhook_id": "2351ndgwr4zqx8ko"}
+  whatsapp.getInboundMessage:
+    args: {"inbound_message_id": "67f91abd69f79df391e9d78d"}
+  whatsapp.getItem:
+    args: {"item_id": "67f91abd69f79df391e9d78d"}
+  whatsapp.getMessage:
+    args: {"message_id": "5ee0b166b251345e407c9207"}
+  whatsapp.getRecipient:
+    args: {"recipient_id": "5ee0b166b251345e407c9201"}
+  whatsapp.getTemplate:
+    args: {"template_id": "x8emy5o5world01w"}
+  whatsapp.listActivities:
+    args: {}
+  whatsapp.listInboundMessages:
+    args: {}
+  whatsapp.listItems:
+    args: {}
+  whatsapp.listMessages:
+    args: {}
+  whatsapp.listRecipients:
+    args: {}
+  whatsapp.listTemplates:
+    args: {}
+  whatsapp.send:
+    args: {"from": "northwind-from", "to": ["northwind-to"], "template_id": "x8emy5o5world01w"}

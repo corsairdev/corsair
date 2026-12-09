@@ -564,6 +564,7 @@ export const BaseProviders = [
 	'mailcheck',
 	'mailchimp',
 	'mailcoach',
+	'mailersend',
 	'mailgun',
 	'mailsso',
 	'mailtrap',
@@ -1582,6 +1583,7 @@ export const ProviderDisplayNames = {
 	mailcheck: 'Mailcheck',
 	mailchimp: 'Mailchimp',
 	mailcoach: 'Mailcoach',
+	mailersend: 'MailerSend',
 	mailgun: 'Mailgun',
 	mailsso: 'Mails.so',
 	mailtrap: 'Mailtrap',
@@ -2607,6 +2609,7 @@ export type AllProviders =
 	| 'mailcheck'
 	| 'mailchimp'
 	| 'mailcoach'
+	| 'mailersend'
 	| 'mailgun'
 	| 'mailsso'
 	| 'mailtrap'
