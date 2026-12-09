@@ -728,6 +728,7 @@ export const BaseProviders = [
 	'qdrant',
 	'quaderno',
 	'quickbooks',
+	'quicknode',
 	'radar',
 	'ragie',
 	'ragic',
@@ -1746,6 +1747,7 @@ export const ProviderDisplayNames = {
 	qdrant: 'Qdrant',
 	quaderno: 'Quaderno',
 	quickbooks: 'QuickBooks',
+	quicknode: 'QuickNode',
 	radar: 'Radar',
 	ragie: 'Ragie',
 	ragic: 'Ragic',
@@ -2771,6 +2773,7 @@ export type AllProviders =
 	| 'qdrant'
 	| 'quaderno'
 	| 'quickbooks'
+	| 'quicknode'
 	| 'radar'
 	| 'ragie'
 	| 'ragic'
