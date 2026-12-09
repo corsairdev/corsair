@@ -84,6 +84,8 @@ export const PullRequestSchema = z.object({
 	changed_files: z.number(),
 	active_lock_reason: z.string().nullable().optional(),
 	merged_by: UserSchema.nullable().optional(),
+	head: z.object({ ref: z.string(), sha: z.string().optional() }).optional(),
+	base: z.object({ ref: z.string(), sha: z.string().optional() }).optional(),
 });
 export type PullRequest = z.infer<typeof PullRequestSchema>;
 

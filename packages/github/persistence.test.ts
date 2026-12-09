@@ -4,6 +4,7 @@ import {
 	issueRecordFromWebhook,
 	pullRequestRecordFromWebhook,
 } from './persistence';
+import { GithubPullRequest } from './schema/database';
 import type { Comment, Issue, PullRequest } from './webhooks/types';
 
 describe('github persistence', () => {
@@ -176,5 +177,38 @@ describe('github persistence', () => {
 		} satisfies PullRequest);
 
 		expect(record.user).toMatchObject({ login: 'dev' });
+	});
+
+	it('pullRequestRecordFromWebhook keeps the head and base branch names', () => {
+		const record = pullRequestRecordFromWebhook({
+			id: 1,
+			number: 3007,
+			head: { ref: 'feat/slack-webhook-events', sha: 'abc123' },
+			base: { ref: 'main', sha: 'def456' },
+		} as unknown as PullRequest);
+
+		expect(record.head).toEqual({
+			ref: 'feat/slack-webhook-events',
+			sha: 'abc123',
+		});
+		expect(record.base).toEqual({ ref: 'main', sha: 'def456' });
+	});
+
+	it('the stored pull request schema keeps the head and base branch names', () => {
+		const stored = GithubPullRequest.parse({
+			id: 1,
+			number: 3007,
+			state: 'closed',
+			title: 'feat: slack webhook events',
+			head: {
+				ref: 'feat/slack-webhook-events',
+				sha: 'abc123',
+				label: 'o:feat',
+			},
+			base: { ref: 'main', sha: 'def456' },
+		});
+
+		expect(stored.head?.ref).toBe('feat/slack-webhook-events');
+		expect(stored.base?.ref).toBe('main');
 	});
 });
