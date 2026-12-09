@@ -413,6 +413,18 @@ function sentStrings(request: ApiError['request']): SentString[] {
  */
 const PASS_COST = 32;
 
+/** Each sent list's texts, to match a number in an error body exactly. */
+const sentTextSets = new WeakMap<SentString[], Set<string>>();
+
+function sentTexts(sent: SentString[]): Set<string> {
+	let texts = sentTextSets.get(sent);
+	if (!texts) {
+		texts = new Set(sent.map((item) => item.text));
+		sentTextSets.set(sent, texts);
+	}
+	return texts;
+}
+
 /** Each short sent string's whole-word pattern, built once per sent list. */
 const wholeWordPatterns = new WeakMap<SentString, RegExp>();
 
@@ -449,6 +461,11 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 				: text.split(item.text).join(REDACTED);
 		}
 		return text;
+	}
+	// A sent number (a coordinate, a phone number) can come back as a JSON
+	// number; only an exact match is replaced.
+	if (typeof value === 'number' && sentTexts(sent).has(String(value))) {
+		return REDACTED;
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
