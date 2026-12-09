@@ -71,10 +71,18 @@ describe('zerobounce error handlers', () => {
 		expect(await retries(apiError(524, '/v2/getcredits'))).toBe(2);
 		expect(await retries(apiError(500, '/v2/validate'))).toBe(0);
 		expect(await retries(apiError(500, '/v2/sendfile'))).toBe(0);
+		// Filter add and delete are free writes: a lost response is not replayed.
+		expect(await retries(apiError(500, '/v2/filters/add'))).toBe(0);
+		expect(await retries(apiError(500, '/v2/filters/delete'))).toBe(0);
+		expect(await retries(apiError(500, '/v2/filters/list'))).toBe(2);
 	});
 
 	it('replays a dropped free call but not a dropped paid one', async () => {
-		const free = new ZeroBounceAPIError('x', { transport: true, paid: false });
+		const free = new ZeroBounceAPIError('x', {
+			transport: true,
+			paid: false,
+			replayable: true,
+		});
 		const paid = new ZeroBounceAPIError('x', { transport: true, paid: true });
 		expect(pick(free)).toBe('NETWORK_ERROR');
 		expect(await retries(free)).toBe(2);

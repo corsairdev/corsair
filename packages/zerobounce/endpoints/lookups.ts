@@ -68,7 +68,7 @@ export const findEmail: ZeroBounceEndpoints['emailFinderFind'] = (ctx, input) =>
 				},
 			}),
 		(parsed, result) => ({
-			domain: parsed.domain ?? result.domain ?? undefined,
+			domain: domainOf(parsed.domain ?? result.domain),
 			found: Boolean(result.email),
 			failure_reason: result.failure_reason || undefined,
 		}),
@@ -95,7 +95,7 @@ export const searchDomain: ZeroBounceEndpoints['domainSearchSearch'] = (
 				params: { domain: parsed.domain, company_name: parsed.company_name },
 			}),
 		(parsed, result) => ({
-			domain: parsed.domain ?? result.domain ?? undefined,
+			domain: domainOf(parsed.domain ?? result.domain),
 			format: result.format ?? undefined,
 			failure_reason: result.failure_reason || undefined,
 		}),

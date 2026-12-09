@@ -572,6 +572,7 @@ export type { ZeroBounceErrorCode, ZeroBounceRegion } from './client';
 export {
 	httpErrorText,
 	isPaidZeroBounceRequest,
+	isReplayableZeroBounceRequest,
 	isZeroBounceAuthOrCreditsError,
 	readFailure,
 	ZeroBounceAPIError,

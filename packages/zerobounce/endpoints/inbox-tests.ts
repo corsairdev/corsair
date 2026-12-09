@@ -1,5 +1,9 @@
 import type { ZeroBounceEndpoints } from '..';
-import { makeZeroBounceRequest, ZEROBOUNCE_BULK_BASE } from '../client';
+import {
+	makeZeroBounceRequest,
+	ZEROBOUNCE_BULK_BASE,
+	ZeroBounceAPIError,
+} from '../client';
 import { call } from './call';
 import {
 	ZeroBounceEndpointInputSchemas as Inputs,
@@ -86,7 +90,27 @@ export const list: ZeroBounceEndpoints['inboxTestsList'] = (ctx, input) =>
 	);
 
 // Only a finished test can be deleted. ZeroBounce answers either
-// `{"id", "status": "deleted"}` or an empty 204.
+// `{"id", "status": "deleted"}` or an empty 204. Bearer requests require a JSON
+// body unless the status is 204, so undefined here means a real 204; a JSON
+// `null` is not a confirmation and fails.
+async function deleteTest(apiKey: string, id: string): Promise<unknown> {
+	const body = await makeZeroBounceRequest(apiKey, {
+		kind: 'bearer',
+		method: 'DELETE',
+		base: ZEROBOUNCE_BULK_BASE,
+		path: path(`test/${encodeURIComponent(id)}`),
+	});
+	if (body === undefined) return { id, status: 'deleted' };
+	if (body === null) {
+		throw new ZeroBounceAPIError('ZeroBounce: the delete response was empty', {
+			status: 200,
+			code: 'REQUEST_FAILED',
+			method: 'DELETE',
+		});
+	}
+	return body;
+}
+
 export const remove: ZeroBounceEndpoints['inboxTestsDelete'] = (ctx, input) =>
 	call(
 		ctx,
@@ -96,13 +120,7 @@ export const remove: ZeroBounceEndpoints['inboxTestsDelete'] = (ctx, input) =>
 			output: Outputs.deleteInboxTest,
 		},
 		input,
-		async ({ id }) =>
-			(await makeZeroBounceRequest(ctx.key, {
-				kind: 'bearer',
-				method: 'DELETE',
-				base: ZEROBOUNCE_BULK_BASE,
-				path: path(`test/${encodeURIComponent(id)}`),
-			})) ?? { id, status: 'deleted' },
+		({ id }) => deleteTest(ctx.key, id),
 		({ id }) => ({ id }),
 	);
 

@@ -386,6 +386,21 @@ describe('lookups', () => {
 	});
 });
 
+describe('lookup event logging', () => {
+	it('logs only the domain when a caller passes an address as the domain', async () => {
+		respond({
+			...F.domainFormats,
+			domain: 'alice@example.com',
+			format: null,
+			failure_reason: 'DOMAIN_SYNTAX_ERROR',
+		});
+		await invoke(Lookups.searchDomain, { domain: 'alice@example.com' });
+		const payload = mockLog.mock.calls.at(-1)?.[2] as Record<string, unknown>;
+		expect(payload.domain).toBe('example.com');
+		expect(JSON.stringify(payload)).not.toContain('alice');
+	});
+});
+
 describe('filters', () => {
 	it('lists rules (a bare array)', async () => {
 		respond(F.filters);
@@ -427,6 +442,19 @@ describe('filters', () => {
 			success: false,
 			message: 'Filter already exists',
 		});
+	});
+
+	it('refuses a 200 with no Message instead of reporting a no-op', async () => {
+		respond({});
+		const error = await caught(
+			invoke(Filters.add, {
+				rule: 'block',
+				target: 'domain',
+				value: 'example.com',
+			}),
+		);
+		expect(error).toBeInstanceOf(ZeroBounceAPIError);
+		expect((error as ZeroBounceAPIError).code).toBe('REQUEST_FAILED');
 	});
 
 	it('deletes a rule', async () => {
@@ -784,6 +812,23 @@ describe('inbox placement tests', () => {
 		});
 	});
 
+	it('does not read a null or truncated 200 as a deleted test', async () => {
+		respond(null);
+		expect(
+			await caught(invoke(InboxTests.remove, { id: '125' })),
+		).toBeInstanceOf(ZeroBounceAPIError);
+
+		fetchMock.mockResolvedValueOnce(
+			new Response('{"id": "12', {
+				status: 200,
+				headers: { 'Content-Type': 'application/json' },
+			}),
+		);
+		expect(
+			await caught(invoke(InboxTests.remove, { id: '126' })),
+		).toBeInstanceOf(Error);
+	});
+
 	it('keeps the reason when a running test cannot be deleted', async () => {
 		respond(['In-progress tests cannot be deleted.'], 400);
 		const error = await caught(invoke(InboxTests.remove, { id: '123' }));
@@ -832,5 +877,15 @@ describe('transport and firewall errors', () => {
 		fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
 		const error = await caught(invoke(Account.getCredits, {}));
 		expect((error as ZeroBounceAPIError).paid).toBe(false);
+		expect((error as ZeroBounceAPIError).replayable).toBe(true);
+	});
+
+	it('marks a dropped filter write as free but not replayable', async () => {
+		fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
+		const error = await caught(
+			invoke(Filters.add, { rule: 'block', target: 'domain', value: 'a.com' }),
+		);
+		expect((error as ZeroBounceAPIError).paid).toBe(false);
+		expect((error as ZeroBounceAPIError).replayable).toBe(false);
 	});
 });

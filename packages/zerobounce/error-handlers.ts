@@ -1,6 +1,6 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import {
-	isPaidZeroBounceRequest,
+	isReplayableZeroBounceRequest,
 	isZeroBounceAuthOrCreditsError,
 	ZeroBounceAPIError,
 	zeroBounceErrorCode,
@@ -47,24 +47,25 @@ export const errorHandlers = {
 		handler: async () => ({ maxRetries: 0 }),
 	},
 	// 500, 520 and 524 are ZeroBounce's own failures ("retry at your earliest
-	// convenience"). A free call is replayed. A paid one is not: ZeroBounce
+	// convenience"). A free read is replayed. A paid call is not: ZeroBounce
 	// does not say whether a 5xx was charged, and a replay could spend credits
-	// twice.
+	// twice. Filter add and delete are free but are writes, so they are not
+	// replayed either.
 	SERVER_ERROR: {
 		match: (error: Error) => (zeroBounceErrorStatus(error) ?? 0) >= 500,
 		handler: async (error: Error) => ({
-			maxRetries: isPaidZeroBounceRequest(error) ? 0 : 2,
+			maxRetries: isReplayableZeroBounceRequest(error) ? 2 : 0,
 			retryStrategy: 'exponential_backoff' as const,
 		}),
 	},
 	// A timeout or dropped connection does not prove the request never reached
-	// ZeroBounce, so only a free call is replayed. TIMEOUT sits before NETWORK
+	// ZeroBounce, so only a free read is replayed. TIMEOUT sits before NETWORK
 	// because a timeout is also a transport failure.
 	TIMEOUT_ERROR: {
 		match: (error: Error) =>
 			error instanceof ZeroBounceAPIError && error.timedOut,
 		handler: async (error: Error) => ({
-			maxRetries: isPaidZeroBounceRequest(error) ? 0 : 1,
+			maxRetries: isReplayableZeroBounceRequest(error) ? 1 : 0,
 			retryStrategy: 'linear_2s' as const,
 		}),
 	},
@@ -72,7 +73,7 @@ export const errorHandlers = {
 		match: (error: Error) =>
 			error instanceof ZeroBounceAPIError && error.transport,
 		handler: async (error: Error) => ({
-			maxRetries: isPaidZeroBounceRequest(error) ? 0 : 2,
+			maxRetries: isReplayableZeroBounceRequest(error) ? 2 : 0,
 			retryStrategy: 'exponential_backoff' as const,
 		}),
 	},

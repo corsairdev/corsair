@@ -1,6 +1,6 @@
 import { asRecord } from 'corsair/core';
 import type { ZeroBounceEndpoints } from '..';
-import { mainBase, makeZeroBounceRequest } from '../client';
+import { mainBase, makeZeroBounceRequest, ZeroBounceAPIError } from '../client';
 import { call } from './call';
 import {
 	ZeroBounceEndpointInputSchemas as Inputs,
@@ -19,8 +19,14 @@ import {
 // unknown: the raw body, shaped into the output here.
 function changeResult(body: unknown): { success: boolean; message: string } {
 	const message = asRecord(body)?.Message;
-	const text = typeof message === 'string' ? message : '';
-	return { success: /successfully/i.test(text), message: text };
+	if (typeof message !== 'string' || !message) {
+		// A 200 without a Message is not a result we can report either way.
+		throw new ZeroBounceAPIError(
+			'ZeroBounce: the filter response had no Message',
+			{ status: 200, code: 'REQUEST_FAILED', method: 'POST' },
+		);
+	}
+	return { success: /successfully/i.test(message), message };
 }
 
 export const list: ZeroBounceEndpoints['filtersList'] = (ctx, input) =>

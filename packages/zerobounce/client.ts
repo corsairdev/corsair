@@ -176,6 +176,11 @@ export class ZeroBounceAPIError extends Error {
 	 * still have been charged, so it is never replayed.
 	 */
 	readonly paid: boolean;
+	/**
+	 * True when the call is free and changes nothing, so a transport failure or
+	 * 5xx can be replayed. Filter add and delete are free but are writes.
+	 */
+	readonly replayable: boolean;
 
 	constructor(
 		message: string,
@@ -187,6 +192,7 @@ export class ZeroBounceAPIError extends Error {
 			transport?: boolean;
 			timedOut?: boolean;
 			paid?: boolean;
+			replayable?: boolean;
 		} = {},
 	) {
 		super(message, options.cause ? { cause: options.cause } : undefined);
@@ -197,6 +203,7 @@ export class ZeroBounceAPIError extends Error {
 		this.transport = options.transport ?? false;
 		this.timedOut = options.timedOut ?? false;
 		this.paid = options.paid ?? false;
+		this.replayable = options.replayable ?? false;
 	}
 
 	get isAuthOrCreditsError(): boolean {
@@ -213,8 +220,9 @@ export class ZeroBounceAPIError extends Error {
 }
 
 /**
- * Paths that never spend credits. A transport failure or 5xx on one of them is
- * safe to replay; anything else may already have been charged.
+ * Paths that never spend credits. Anything else may already have been charged
+ * when its response is lost. Free is not the same as safe to replay: filter
+ * add and delete are free writes (see WRITE_PATHS).
  */
 const FREE_PATHS = new Set([
 	'/v2/getcredits',
@@ -234,6 +242,14 @@ const FREE_PATHS = new Set([
 	'/api/ipt/providers',
 	'/api/ipt/test-types',
 ]);
+
+/** Free paths that change account state, so they are never replayed. */
+const WRITE_PATHS = new Set(['/v2/filters/add', '/v2/filters/delete']);
+
+/** True when a lost response on this request can be retried safely. */
+export function isReplayablePath(method: string, path: string): boolean {
+	return !isPaidPath(method, path) && !WRITE_PATHS.has(path);
+}
 
 /** True when a request to this path and method may spend credits. */
 export function isPaidPath(method: string, path: string): boolean {
@@ -273,13 +289,27 @@ export function isZeroBounceAuthOrCreditsError(error: unknown): boolean {
 	);
 }
 
-/** True when the failed request may have spent credits, so it is not replayed. */
+/** True when the failed request may have spent credits. */
 // unknown: error handlers pass the raw thrown value.
 export function isPaidZeroBounceRequest(error: unknown): boolean {
 	if (error instanceof ZeroBounceAPIError) return error.paid;
 	if (error instanceof ApiError) {
 		const path = error.request.url.split('?')[0] ?? '';
 		return isPaidPath(error.request.method, path);
+	}
+	return false;
+}
+
+/**
+ * True when the failed request was a free read, so a 5xx, timeout or dropped
+ * connection can be replayed. Paid calls and writes are not.
+ */
+// unknown: error handlers pass the raw thrown value.
+export function isReplayableZeroBounceRequest(error: unknown): boolean {
+	if (error instanceof ZeroBounceAPIError) return error.replayable;
+	if (error instanceof ApiError) {
+		const path = error.request.url.split('?')[0] ?? '';
+		return isReplayablePath(error.request.method, path);
 	}
 	return false;
 }
@@ -452,6 +482,9 @@ function toRequestOptions(
 				options: {
 					method: req.method,
 					url: req.path,
+					// The tester always answers JSON or 204, so a truncated 200
+					// fails instead of reading as an empty success.
+					requireJsonResponse: true,
 					...(req.query ? { query: defined(req.query) } : {}),
 					...(req.body
 						? { body: req.body, mediaType: 'application/json' }
@@ -478,6 +511,7 @@ async function send<T>(
 	};
 	const method = methodOf(req);
 	const paid = isPaidPath(method, req.path);
+	const replayable = isReplayablePath(method, req.path);
 	try {
 		return await request<T>(config, options, {
 			rateLimitConfig: ZEROBOUNCE_RATE_LIMIT_CONFIG,
@@ -493,12 +527,14 @@ async function send<T>(
 				transport: true,
 				timedOut: error.name === 'TimeoutError',
 				paid,
+				replayable,
 			});
 		}
 		throw new ZeroBounceAPIError('ZeroBounce: unknown error', {
 			method,
 			transport: true,
 			paid,
+			replayable,
 		});
 	}
 }

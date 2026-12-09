@@ -69,16 +69,22 @@ describeIfKey('ZeroBounce live API', () => {
 	}, 120_000);
 
 	it('adds and deletes a block rule', async () => {
+		// A per-run domain, so the test never touches a rule it did not make.
 		const rule = {
 			rule: 'block',
 			target: 'domain',
-			value: 'corsairplugintest.com',
+			value: `run-${Date.now().toString(36)}.corsairplugintest.com`,
 		} as const;
 		const added = Outputs.addFilter.parse(await api.filters.add(rule));
-		expect(added.message).toMatch(/Filter/);
-		Outputs.listFilters.parse(await api.filters.list({}));
-		const deleted = Outputs.deleteFilter.parse(await api.filters.delete(rule));
-		expect(deleted.success).toBe(true);
+		expect(added.success).toBe(true);
+		try {
+			Outputs.listFilters.parse(await api.filters.list({}));
+		} finally {
+			const deleted = Outputs.deleteFilter.parse(
+				await api.filters.delete(rule),
+			);
+			expect(deleted.success).toBe(true);
+		}
 	}, 60_000);
 
 	it('reads inbox test types, providers and tests', async () => {
