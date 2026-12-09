@@ -510,20 +510,37 @@ export function createKyselyEntityClient<DataSchema extends ZodTypeAny>(
 				? offset + options.limit
 				: Number.POSITIVE_INFINITY;
 		const matches: TypedEntity<DataSchema>[] = [];
+		// Filters read the document as stored, as SQL does; only a match is parsed,
+		// so a schema transform cannot make the two paths disagree.
+		// accountDek reads the account row on every call, so each account's key is loaded once per search.
+		const deks = new Map<string, Promise<string>>();
+		const dekOf = (accountId: string) => {
+			let dek = deks.get(accountId);
+			if (!dek) deks.set(accountId, (dek = accountDek(accountId)));
+			return dek;
+		};
 		const take = async (rows: CorsairEntity[]) => {
-			for (const row of await parseRows(rows, labels)) {
-				if (matchesDataFilter(row.data, dataFilters, dataFieldTypes))
-					matches.push(row);
+			for (const row of rows) {
+				const stored = openJson(
+					parseJsonLike(row.data),
+					await dekOf(row.account_id),
+				);
+				if (!matchesDataFilter(stored, dataFilters, dataFieldTypes)) continue;
+				const account = labels?.get(row.account_id);
+				const entity = {
+					...row,
+					data: dataSchema.parse(stored),
+				} as TypedEntity<DataSchema>;
+				matches.push(account ? { ...entity, account } : entity);
 				if (matches.length >= want) return true;
 			}
 			return false;
 		};
 		const done = () => matches.slice(offset, want);
-		// Newest first, so a limited search stops early; this replaces the fan-out's created_at order.
-		const ordered = q
-			.clearOrderBy()
-			.orderBy('updated_at', 'desc')
-			.orderBy('id', 'desc');
+		// Newest first by id: ids are UUIDv7, so creation order, and an update never
+		// moves a row, so the batches below neither skip nor repeat one. This also
+		// replaces the fan-out's created_at order.
+		const ordered = q.clearOrderBy().orderBy('id', 'desc');
 
 		const prefilter = atRest?.search?.prefilter;
 		const candidates = prefilter
@@ -535,25 +552,29 @@ export function createKyselyEntityClient<DataSchema extends ZodTypeAny>(
 				})
 			: null;
 		if (candidates) {
-			for (let i = 0; i < candidates.length; i += SEALED_BATCH) {
-				const chunk = candidates.slice(i, i + SEALED_BATCH);
+			const unique = [...new Set(candidates)];
+			for (let i = 0; i < unique.length; i += SEALED_BATCH) {
+				const chunk = unique.slice(i, i + SEALED_BATCH);
 				if (await take(await ordered.where('id', 'in', chunk).execute())) break;
 			}
 			return done();
 		}
 
 		const cap = atRest?.search?.maxScanRows ?? DEFAULT_MAX_SCAN_ROWS;
+		let after: string | undefined;
 		for (let read = 0; ; ) {
+			const from =
+				after === undefined ? ordered : ordered.where('id', '<', after);
 			if (read >= cap) {
-				const more = await ordered.limit(1).offset(read).execute();
-				if (more.length === 0) break;
+				if ((await from.limit(1).execute()).length === 0) break;
 				throw new Error(
 					`Entity search on sealed ${entityTypeName} opened ${read} rows (maxScanRows) without finishing. Narrow it with entity_id, a smaller limit, or a search prefilter.`,
 				);
 			}
 			const size = Math.min(SEALED_BATCH, cap - read);
-			const rows = await ordered.limit(size).offset(read).execute();
+			const rows = await from.limit(size).execute();
 			read += rows.length;
+			after = rows.at(-1)?.id;
 			if ((await take(rows)) || rows.length < size) break;
 		}
 		return done();

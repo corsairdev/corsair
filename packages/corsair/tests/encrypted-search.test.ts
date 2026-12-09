@@ -144,14 +144,9 @@ async function seeded(
 		encryptedSearch: options.encryptedSearch,
 	});
 	await setupCorsair(corsair, { silent: true });
-	for (const [i, [id, data]] of PULLS.entries()) {
+	// Written in order, so their UUIDv7 row ids run newest-first from entity 5 down to 1.
+	for (const [id, data] of PULLS) {
 		await corsair.github.db.pullRequests.upsertByEntityId(id, data);
-		// Distinct times, so newest-first is entity 5 down to 1 rather than a same-millisecond tie.
-		await db
-			.updateTable('corsair_entities')
-			.set({ updated_at: new Date(Date.UTC(2026, 11, 8, 0, i)) })
-			.where('entity_id', '=', id)
-			.execute();
 	}
 	return corsair;
 }
@@ -246,6 +241,46 @@ describe('search on sealed rows', () => {
 		expect(page.map((r) => r.entity_id)).toEqual(['2']);
 	});
 
+	it('keeps a row in place when it is updated', async () => {
+		const corsair = await seeded(testDb.db, { encrypt: true });
+		await corsair.github.db.pullRequests.upsertByEntityId('1', {
+			...PULLS[0]![1],
+			title: 'Add OneSignal plugin, revised',
+		});
+		const open = await corsair.github.db.pullRequests.search({
+			data: { state: 'open' },
+		});
+		expect(open.map((r) => r.entity_id)).toEqual(['4', '2', '1']);
+	});
+
+	it('filters the stored document, not a re-parse of it', async () => {
+		const shouting = {
+			id: 'github' as const,
+			options: { authType: 'api_key' as const },
+			schema: {
+				version: '1',
+				entities: {
+					pullRequests: z.object({
+						title: z.string().transform((t) => `${t}!`),
+					}),
+				},
+			},
+		};
+		const corsair = createCorsair({
+			kek: KEK,
+			plugins: [shouting],
+			database: testDb.db,
+			encryptDataAtRest: true,
+		});
+		await setupCorsair(corsair, { silent: true });
+		// Stored as 'a!'; SQL on a plaintext row would match 'a!', so the sealed search must too.
+		await corsair.github.db.pullRequests.upsertByEntityId('1', { title: 'a' });
+		const found = await corsair.github.db.pullRequests.search({
+			data: { title: 'a!' },
+		});
+		expect(found.map((r) => r.entity_id)).toEqual(['1']);
+	});
+
 	it('keeps entity column filters beside data filters', async () => {
 		const corsair = await seeded(testDb.db, { encrypt: true });
 		const rows = await corsair.github.db.pullRequests.search({
@@ -260,8 +295,8 @@ describe('search on sealed rows', () => {
 		let rowIds: Record<string, string> = {};
 		const prefilter: EncryptedSearchPrefilter = async (input) => {
 			calls.push(input);
-			// A candidate list with one non-match (3, closed) that the exact check drops.
-			return [rowIds['1']!, rowIds['3']!];
+			// One non-match (3, closed) that the exact check drops, and a repeated id that must not repeat a result.
+			return [rowIds['1']!, rowIds['3']!, rowIds['1']!];
 		};
 		const corsair = await seeded(testDb.db, {
 			encrypt: true,
