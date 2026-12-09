@@ -23,6 +23,7 @@ const BaseRespSchema = z
 export const MINIMAX_TEXT_MODELS = [
 	'MiniMax-M3.1-Flash',
 	'MiniMax-M3',
+	'MiniMax-M4',
 	'MiniMax-M2.7',
 	'MiniMax-M2.7-highspeed',
 	'MiniMax-M2.5',

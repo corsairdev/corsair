@@ -281,6 +281,29 @@ describe('ordinary text model defaults at the request boundary', () => {
 		);
 	});
 
+	it('advertises M4 for text models and forwards it to chat completions', async () => {
+		for (const endpoint of [
+			'chat.completion',
+			'chat.createResponse',
+			'chat.estimateInputTokens',
+		] as const) {
+			const model = minimaxEndpointSchemas[endpoint].input.shape.model;
+			expect(model.description).toContain('MiniMax-M4');
+		}
+
+		const input = {
+			model: 'MiniMax-M4',
+			messages: [{ role: 'user' as const, content: 'hi' }],
+		};
+		mockedRequest.mockResolvedValue({ id: 'chat-m4' });
+		await Chat.completion(ctx, input);
+		expect(mockedRequest).toHaveBeenCalledWith(
+			'/v1/text/chatcompletion_v2',
+			'test-api-key',
+			{ method: 'POST', body: input },
+		);
+	});
+
 	it('preserves explicit M3, legacy, and custom model IDs', async () => {
 		mockedRequest.mockResolvedValue({ id: 'chat-explicit' });
 
