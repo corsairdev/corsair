@@ -9,6 +9,11 @@ import { coresignalSchemaEntry } from './openapi-schema';
 import { createCoresignalOperation as op } from './operations';
 
 export const coresignalEndpointsNested = {
+	agenticSearch: {
+		search: op('agenticSearch.search'),
+		searchAdvanced: op('agenticSearch.searchAdvanced'),
+		searchWithClarification: op('agenticSearch.searchWithClarification'),
+	},
 	bulkRequests: {
 		download: op('bulkRequests.download'),
 		listFiles: op('bulkRequests.listFiles'),
@@ -67,12 +72,20 @@ export const coresignalEndpointsNested = {
 		delete: op('subscriptions.delete'),
 		get: op('subscriptions.get'),
 		list: op('subscriptions.list'),
+		listAttempts: op('subscriptions.listAttempts'),
 		renew: op('subscriptions.renew'),
 		update: op('subscriptions.update'),
 	},
 } as const;
 
 export const coresignalEndpointSchemas = {
+	'agenticSearch.search': coresignalSchemaEntry('agenticSearch.search'),
+	'agenticSearch.searchAdvanced': coresignalSchemaEntry(
+		'agenticSearch.searchAdvanced',
+	),
+	'agenticSearch.searchWithClarification': coresignalSchemaEntry(
+		'agenticSearch.searchWithClarification',
+	),
 	'bulkRequests.download': coresignalSchemaEntry('bulkRequests.download'),
 	'bulkRequests.listFiles': coresignalSchemaEntry('bulkRequests.listFiles'),
 	'companies.enrich': coresignalSchemaEntry('companies.enrich'),
@@ -132,11 +145,29 @@ export const coresignalEndpointSchemas = {
 	'subscriptions.delete': coresignalSchemaEntry('subscriptions.delete'),
 	'subscriptions.get': coresignalSchemaEntry('subscriptions.get'),
 	'subscriptions.list': coresignalSchemaEntry('subscriptions.list'),
+	'subscriptions.listAttempts': coresignalSchemaEntry(
+		'subscriptions.listAttempts',
+	),
 	'subscriptions.renew': coresignalSchemaEntry('subscriptions.renew'),
 	'subscriptions.update': coresignalSchemaEntry('subscriptions.update'),
 } satisfies RequiredPluginEndpointSchemas<typeof coresignalEndpointsNested>;
 
 export const coresignalEndpointMeta = {
+	'agenticSearch.search': {
+		riskLevel: 'read',
+		description:
+			'Build an Elasticsearch query from a natural-language prompt. A successful request costs 20 credits. Set return_data to also return up to 20 matches.',
+	},
+	'agenticSearch.searchAdvanced': {
+		riskLevel: 'read',
+		description:
+			'Build an Elasticsearch query from a natural-language prompt. A successful request costs 20 credits. Set return_data to also return up to 20 matches.',
+	},
+	'agenticSearch.searchWithClarification': {
+		riskLevel: 'read',
+		description:
+			'Build an Elasticsearch query from a natural-language prompt. A successful request costs 100 credits. Set return_data to also return up to 20 matches. The reasoning endpoint allows 10 requests per hour. Use the returned session_id to continue a clarification.',
+	},
 	'bulkRequests.download': {
 		riskLevel: 'destructive',
 		description:
@@ -150,17 +181,17 @@ export const coresignalEndpointMeta = {
 	'companies.enrich': {
 		riskLevel: 'read',
 		description:
-			'Collect a company record from its website or professional-profile URL. A full record costs 20 credits.',
+			'Collect company data from website or professional-profile URL. A full record costs 20 credits.',
 	},
 	'companies.get': {
 		riskLevel: 'read',
 		description:
-			'Collect one company record by Coresignal ID. A full record costs 20 credits.',
+			'Collect a company record by Coresignal ID. A full record costs 20 credits.',
 	},
 	'companies.getBySlug': {
 		riskLevel: 'read',
 		description:
-			'Collect one company record by profile shorthand name. A full record costs 20 credits.',
+			'Collect a company record by profile shorthand name. A full record costs 20 credits.',
 	},
 	'companies.preview': {
 		riskLevel: 'read',
@@ -190,17 +221,17 @@ export const coresignalEndpointMeta = {
 	'companies.startByIds': {
 		riskLevel: 'destructive',
 		description:
-			'Start a paid export of company records. Each request can collect up to 100 records at up to 20 credits apiece, for a maximum of 2000 credits. Poll bulkRequests.listFiles for completion.',
+			'Start a paid export of company records. Each request can collect up to 100 records at up to 20 credits apiece, for a maximum of 2000 credits. An identical request returns 409 while the first is running. Submitting again after completion starts a new paid job. Poll bulkRequests.listFiles for completion.',
 	},
 	'companies.startByQuery': {
 		riskLevel: 'destructive',
 		description:
-			'Start a paid export of company records. Each request can collect up to 100 records at up to 20 credits apiece, for a maximum of 2000 credits. Poll bulkRequests.listFiles for completion.',
+			'Start a paid export of company records. Each request can collect up to 100 records at up to 20 credits apiece, for a maximum of 2000 credits. An identical request returns 409 while the first is running. Submitting again after completion starts a new paid job. Poll bulkRequests.listFiles for completion.',
 	},
 	'companyPosts.get': {
 		riskLevel: 'read',
 		description:
-			'Collect one company post record by Coresignal ID. A full record costs 1 credits.',
+			'Collect a company post record by Coresignal ID. A full record costs 1 credit.',
 	},
 	'companyPosts.search': {
 		riskLevel: 'read',
@@ -215,12 +246,12 @@ export const coresignalEndpointMeta = {
 	'contacts.enrich': {
 		riskLevel: 'read',
 		description:
-			'Find a verified work email by Coresignal member ID. A successful lookup costs 10 credits.',
+			'Find work contact information by Coresignal member ID. A successful lookup costs 10 credits. Matches can be verified or catch-all. Code 1 means no match and code 2 means the contact is unavailable under local privacy restrictions.',
 	},
 	'employeePosts.get': {
 		riskLevel: 'read',
 		description:
-			'Collect one employee post record by Coresignal ID. A full record costs 1 credits.',
+			'Collect a employee post record by Coresignal ID. A full record costs 1 credit.',
 	},
 	'employeePosts.search': {
 		riskLevel: 'read',
@@ -235,22 +266,22 @@ export const coresignalEndpointMeta = {
 	'employees.enrich': {
 		riskLevel: 'read',
 		description:
-			'Collect a employee record from its professional-profile URL. A full record costs 20 credits.',
+			'Collect employee data from professional-profile URL. A full record costs 20 credits.',
 	},
 	'employees.fetchLiveProfile': {
 		riskLevel: 'read',
 		description:
-			'Fetch an employee profile by professional-network URL. A successful lookup costs 12 credits. Set max_age to zero to request fresh data.',
+			'Fetch an employee profile by professional-network URL. A successful lookup costs 12 credits. Set max_age to zero to request fresh data. A blocked URL returns 453. A missing or private profile returns 454 without charge.',
 	},
 	'employees.get': {
 		riskLevel: 'read',
 		description:
-			'Collect one employee record by Coresignal ID. A full record costs 20 credits.',
+			'Collect a employee record by Coresignal ID. A full record costs 20 credits.',
 	},
 	'employees.getBySlug': {
 		riskLevel: 'read',
 		description:
-			'Collect one employee record by profile shorthand name. A full record costs 20 credits.',
+			'Collect a employee record by profile shorthand name. A full record costs 20 credits.',
 	},
 	'employees.preview': {
 		riskLevel: 'read',
@@ -280,27 +311,27 @@ export const coresignalEndpointMeta = {
 	'employees.startByIds': {
 		riskLevel: 'destructive',
 		description:
-			'Start a paid export of employee records. Each request can collect up to 100 records at up to 20 credits apiece, for a maximum of 2000 credits. Poll bulkRequests.listFiles for completion.',
+			'Start a paid export of employee records. Each request can collect up to 100 records at up to 20 credits apiece, for a maximum of 2000 credits. An identical request returns 409 while the first is running. Submitting again after completion starts a new paid job. Poll bulkRequests.listFiles for completion.',
 	},
 	'employees.startByQuery': {
 		riskLevel: 'destructive',
 		description:
-			'Start a paid export of employee records. Each request can collect up to 100 records at up to 20 credits apiece, for a maximum of 2000 credits. Poll bulkRequests.listFiles for completion.',
+			'Start a paid export of employee records. Each request can collect up to 100 records at up to 20 credits apiece, for a maximum of 2000 credits. An identical request returns 409 while the first is running. Submitting again after completion starts a new paid job. Poll bulkRequests.listFiles for completion.',
 	},
 	'headcounts.get': {
 		riskLevel: 'read',
 		description:
-			'Collect one historical company headcount record by Coresignal ID. A full record costs 10 credits.',
+			'Collect the monthly historical company headcount series by Coresignal ID. A full record costs 10 credits.',
 	},
 	'headcounts.getBySlug': {
 		riskLevel: 'read',
 		description:
-			'Collect one historical company headcount record by profile shorthand name. A full record costs 10 credits.',
+			'Collect the monthly historical company headcount series by profile shorthand name. A full record costs 10 credits.',
 	},
 	'jobs.get': {
 		riskLevel: 'read',
 		description:
-			'Collect one job record by Coresignal ID. A full record costs 1 credits.',
+			'Collect a job record by Coresignal ID. A full record costs 1 credit.',
 	},
 	'jobs.preview': {
 		riskLevel: 'read',
@@ -320,18 +351,18 @@ export const coresignalEndpointMeta = {
 	'jobs.startByIds': {
 		riskLevel: 'destructive',
 		description:
-			'Start a paid export of job records. Each request can collect up to 100 records at up to 1 credits apiece, for a maximum of 100 credits. Poll bulkRequests.listFiles for completion.',
+			'Start a paid export of job records. Each request can collect up to 100 records at up to 1 credits apiece, for a maximum of 100 credits. An identical request returns 409 while the first is running. Submitting again after completion starts a new paid job. Poll bulkRequests.listFiles for completion.',
 	},
 	'jobs.startByQuery': {
 		riskLevel: 'destructive',
 		description:
-			'Start a paid export of job records. Each request can collect up to 100 records at up to 1 credits apiece, for a maximum of 100 credits. Poll bulkRequests.listFiles for completion.',
+			'Start a paid export of job records. Each request can collect up to 100 records at up to 1 credits apiece, for a maximum of 100 credits. An identical request returns 409 while the first is running. Submitting again after completion starts a new paid job. Poll bulkRequests.listFiles for completion.',
 	},
 	'subscriptions.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Permanently delete a webhook subscription and stop its notifications.',
+			'Deactivate a webhook subscription and stop its notifications.',
 	},
 	'subscriptions.get': {
 		riskLevel: 'read',
@@ -342,6 +373,11 @@ export const coresignalEndpointMeta = {
 		riskLevel: 'read',
 		description:
 			'List webhook subscriptions. Use page to retrieve another page and set expired to include expired subscriptions.',
+	},
+	'subscriptions.listAttempts': {
+		riskLevel: 'read',
+		description:
+			'List recent delivery attempts for an existing webhook subscription. Use next_cursor to continue. target callback URLs are removed.',
 	},
 	'subscriptions.renew': {
 		riskLevel: 'destructive',

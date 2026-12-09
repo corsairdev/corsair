@@ -32,20 +32,7 @@ it.each(fixtures)('sends $method for $id', async (fixture) => {
 			expect(init?.method).toBe(fixture.method);
 			const headers = new Headers(init?.headers);
 			expect(headers.get('apikey')).toBe(key);
-			if (fixture.form) {
-				expect(init?.body).toBeInstanceOf(FormData);
-				const form = init?.body as FormData;
-				const entries = Object.entries(fixture.form).flatMap(([name, value]) =>
-					value === undefined
-						? []
-						: (Array.isArray(value) ? value : [value]).map((item) => [
-								name,
-								String(item),
-							]),
-				);
-				expect(Array.from(form.entries())).toEqual(entries);
-				expect(headers.has('Content-Type')).toBe(false);
-			} else if (fixture.body) {
+			if (fixture.body) {
 				expect(headers.get('Content-Type')).toBe('application/json');
 				expect(JSON.parse(String(init?.body))).toEqual(fixture.body);
 			} else {
@@ -77,6 +64,13 @@ it.each(fixtures)('sends $method for $id', async (fixture) => {
 			items: fixture.response,
 			totalResults: null,
 		});
+	} else if (fixture.id === 'subscriptions.list') {
+		expect(result).toEqual({
+			items: fixture.response,
+			totalSubscriptions: null,
+		});
+	} else if (fixture.id.startsWith('headcounts.')) {
+		expect(result).toEqual({ items: fixture.response });
 	} else {
 		expect(result).toEqual(fixture.response);
 	}

@@ -8,6 +8,211 @@ description: "API reference for the Coresignal plugin in Corsair: every `coresig
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## Agentic Search
+
+### search
+
+`agenticSearch.search`
+
+Build an Elasticsearch query from a natural-language prompt. A successful request costs 20 credits. Set return_data to also return up to 20 matches.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.agenticSearch.search({ prompt: 'Find heads of engineering or CTOs at fintech companies who have US work experience.', return_data: false, entity: 'employee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | — |
+| `entity` | `employee \| company \| job \| auto` | No | — |
+| `return_data` | `boolean` | No | — |
+| `threshold` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `string \| null` | No | — |
+| `query` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `session_id` | `string \| null` | No | — |
+| `clarification` | `object \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  creditsRemaining?: number | null,
+  creditsCharged?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="clarification full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### searchAdvanced
+
+`agenticSearch.searchAdvanced`
+
+Build an Elasticsearch query from a natural-language prompt. A successful request costs 20 credits. Set return_data to also return up to 20 matches.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.agenticSearch.searchAdvanced({ prompt: 'Find heads of engineering or CTOs at fintech companies who have US work experience.', return_data: false, entity: 'employee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | — |
+| `entity` | `employee \| company \| job \| auto` | No | — |
+| `return_data` | `boolean` | No | — |
+| `threshold` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `string \| null` | No | — |
+| `query` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `session_id` | `string \| null` | No | — |
+| `clarification` | `object \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  creditsRemaining?: number | null,
+  creditsCharged?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="clarification full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### searchWithClarification
+
+`agenticSearch.searchWithClarification`
+
+Build an Elasticsearch query from a natural-language prompt. A successful request costs 100 credits. Set return_data to also return up to 20 matches. The reasoning endpoint allows 10 requests per hour. Use the returned session_id to continue a clarification.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.agenticSearch.searchWithClarification({ prompt: 'Find heads of engineering or CTOs at fintech companies who have US work experience.', return_data: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | — |
+| `entity` | `employee \| company \| job \| auto` | No | — |
+| `return_data` | `boolean` | No | — |
+| `threshold` | `number` | No | — |
+| `session_id` | `string` | No | — |
+| `allow_clarification` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `string \| null` | No | — |
+| `query` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `session_id` | `string \| null` | No | — |
+| `clarification` | `object \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  creditsRemaining?: number | null,
+  creditsCharged?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="clarification full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Bulk Requests
 
 ### download
@@ -83,7 +288,7 @@ await corsair.coresignal.api.bulkRequests.listFiles({ data_request_id: '433869ec
 
 `companies.enrich`
 
-Collect a company record from its website or professional-profile URL. A full record costs 20 credits.
+Collect company data from website or professional-profile URL. A full record costs 20 credits.
 
 **Risk:** `read`
 
@@ -107,6 +312,8 @@ await corsair.coresignal.api.companies.enrich({ website: 'thermofisher.com' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
 
 
 
@@ -116,7 +323,7 @@ await corsair.coresignal.api.companies.enrich({ website: 'thermofisher.com' });
 
 `companies.get`
 
-Collect one company record by Coresignal ID. A full record costs 20 credits.
+Collect a company record by Coresignal ID. A full record costs 20 credits.
 
 **Risk:** `read`
 
@@ -139,6 +346,8 @@ await corsair.coresignal.api.companies.get({ company_id: 3771705 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
 
 
 
@@ -148,7 +357,7 @@ await corsair.coresignal.api.companies.get({ company_id: 3771705 });
 
 `companies.getBySlug`
 
-Collect one company record by profile shorthand name. A full record costs 20 credits.
+Collect a company record by profile shorthand name. A full record costs 20 credits.
 
 **Risk:** `read`
 
@@ -171,6 +380,8 @@ await corsair.coresignal.api.companies.getBySlug({ shorthand_name: 'thermo-fishe
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
 
 
 
@@ -228,6 +439,8 @@ await corsair.coresignal.api.companies.preview({
 
 ```text
 {
+  creditsRemaining?: number | null,
+  creditsCharged?: number | null
 }[] | null
 ```
 </Accordion>
@@ -329,6 +542,8 @@ await corsair.coresignal.api.companies.previewByFilters({ industry: 'Software De
 
 ```text
 {
+  creditsRemaining?: number | null,
+  creditsCharged?: number | null
 }[] | null
 ```
 </Accordion>
@@ -535,14 +750,13 @@ await corsair.coresignal.api.companies.searchSemantically({
 
 `companies.startByIds`
 
-Start a paid export of company records. Each request can collect up to 100 records at up to 20 credits apiece, for a maximum of 2000 credits. Poll bulkRequests.listFiles for completion.
+Start a paid export of company records. Each request can collect up to 100 records at up to 20 credits apiece, for a maximum of 2000 credits. An identical request returns 409 while the first is running. Submitting again after completion starts a new paid job. Poll bulkRequests.listFiles for completion.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.coresignal.api.companies.startByIds({
 	ids: [1, 222, 3456],
-	limit: 3,
 });
 ```
 
@@ -551,7 +765,6 @@ await corsair.coresignal.api.companies.startByIds({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ids` | `number[]` | Yes | — |
-| `limit` | `number` | No | — |
 
 
 
@@ -560,6 +773,8 @@ await corsair.coresignal.api.companies.startByIds({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `request_id` | `string \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
 
 
 
@@ -569,7 +784,7 @@ await corsair.coresignal.api.companies.startByIds({
 
 `companies.startByQuery`
 
-Start a paid export of company records. Each request can collect up to 100 records at up to 20 credits apiece, for a maximum of 2000 credits. Poll bulkRequests.listFiles for completion.
+Start a paid export of company records. Each request can collect up to 100 records at up to 20 credits apiece, for a maximum of 2000 credits. An identical request returns 409 while the first is running. Submitting again after completion starts a new paid job. Poll bulkRequests.listFiles for completion.
 
 **Risk:** `destructive`
 
@@ -611,6 +826,8 @@ await corsair.coresignal.api.companies.startByQuery({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `request_id` | `string \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
 
 
 
@@ -622,7 +839,7 @@ await corsair.coresignal.api.companies.startByQuery({
 
 `companyPosts.get`
 
-Collect one company post record by Coresignal ID. A full record costs 1 credits.
+Collect a company post record by Coresignal ID. A full record costs 1 credit.
 
 **Risk:** `read`
 
@@ -644,6 +861,8 @@ await corsair.coresignal.api.companyPosts.get({ post_id: 11204 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
 
 
 
@@ -746,7 +965,7 @@ await corsair.coresignal.api.companyPosts.searchByFilters({ article_body: 'newes
 
 `contacts.enrich`
 
-Find a verified work email by Coresignal member ID. A successful lookup costs 10 credits.
+Find work contact information by Coresignal member ID. A successful lookup costs 10 credits. Matches can be verified or catch-all. Code 1 means no match and code 2 means the contact is unavailable under local privacy restrictions.
 
 **Risk:** `read`
 
@@ -769,6 +988,8 @@ await corsair.coresignal.api.contacts.enrich({ member_id: 123 });
 | `code` | `number \| null` | No | — |
 | `message` | `string \| null` | No | — |
 | `data` | `object \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -793,7 +1014,7 @@ await corsair.coresignal.api.contacts.enrich({ member_id: 123 });
 
 `employeePosts.get`
 
-Collect one employee post record by Coresignal ID. A full record costs 1 credits.
+Collect a employee post record by Coresignal ID. A full record costs 1 credit.
 
 **Risk:** `read`
 
@@ -815,6 +1036,8 @@ await corsair.coresignal.api.employeePosts.get({ post_id: 12489 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
 
 
 
@@ -917,12 +1140,12 @@ await corsair.coresignal.api.employeePosts.searchByFilters({ article_body: 'newe
 
 `employees.enrich`
 
-Collect a employee record from its professional-profile URL. A full record costs 20 credits.
+Collect employee data from professional-profile URL. A full record costs 20 credits.
 
 **Risk:** `read`
 
 ```ts
-await corsair.coresignal.api.employees.enrich({ social_url: 'https://www.linkedin.com/in/john-smith' });
+await corsair.coresignal.api.employees.enrich({ social_url: 'https://www.professional-network.com/john-doe' });
 ```
 
 **Input**
@@ -940,6 +1163,8 @@ await corsair.coresignal.api.employees.enrich({ social_url: 'https://www.linkedi
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
 
 
 
@@ -949,12 +1174,12 @@ await corsair.coresignal.api.employees.enrich({ social_url: 'https://www.linkedi
 
 `employees.fetchLiveProfile`
 
-Fetch an employee profile by professional-network URL. A successful lookup costs 12 credits. Set max_age to zero to request fresh data.
+Fetch an employee profile by professional-network URL. A successful lookup costs 12 credits. Set max_age to zero to request fresh data. A blocked URL returns 453. A missing or private profile returns 454 without charge.
 
 **Risk:** `read`
 
 ```ts
-await corsair.coresignal.api.employees.fetchLiveProfile({ url: 'https://www.linkedin.com/in/john-smith', max_age: 72 });
+await corsair.coresignal.api.employees.fetchLiveProfile({ url: 'https://www.professional-network.com/john-doe', max_age: 72 });
 ```
 
 **Input**
@@ -966,7 +1191,13 @@ await corsair.coresignal.api.employees.fetchLiveProfile({ url: 'https://www.link
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
+
 
 
 ---
@@ -975,7 +1206,7 @@ await corsair.coresignal.api.employees.fetchLiveProfile({ url: 'https://www.link
 
 `employees.get`
 
-Collect one employee record by Coresignal ID. A full record costs 20 credits.
+Collect a employee record by Coresignal ID. A full record costs 20 credits.
 
 **Risk:** `read`
 
@@ -998,6 +1229,8 @@ await corsair.coresignal.api.employees.get({ employee_id: 93866 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
 
 
 
@@ -1007,7 +1240,7 @@ await corsair.coresignal.api.employees.get({ employee_id: 93866 });
 
 `employees.getBySlug`
 
-Collect one employee record by profile shorthand name. A full record costs 20 credits.
+Collect a employee record by profile shorthand name. A full record costs 20 credits.
 
 **Risk:** `read`
 
@@ -1030,6 +1263,8 @@ await corsair.coresignal.api.employees.getBySlug({ shorthand_name: 'john-smith' 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
 
 
 
@@ -1087,6 +1322,8 @@ await corsair.coresignal.api.employees.preview({
 
 ```text
 {
+  creditsRemaining?: number | null,
+  creditsCharged?: number | null
 }[] | null
 ```
 </Accordion>
@@ -1198,6 +1435,8 @@ await corsair.coresignal.api.employees.previewByFilters({
 
 ```text
 {
+  creditsRemaining?: number | null,
+  creditsCharged?: number | null
 }[] | null
 ```
 </Accordion>
@@ -1414,14 +1653,13 @@ await corsair.coresignal.api.employees.searchSemantically({
 
 `employees.startByIds`
 
-Start a paid export of employee records. Each request can collect up to 100 records at up to 20 credits apiece, for a maximum of 2000 credits. Poll bulkRequests.listFiles for completion.
+Start a paid export of employee records. Each request can collect up to 100 records at up to 20 credits apiece, for a maximum of 2000 credits. An identical request returns 409 while the first is running. Submitting again after completion starts a new paid job. Poll bulkRequests.listFiles for completion.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.coresignal.api.employees.startByIds({
 	ids: [1, 222, 3456],
-	limit: 3,
 });
 ```
 
@@ -1430,7 +1668,6 @@ await corsair.coresignal.api.employees.startByIds({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ids` | `number[]` | Yes | — |
-| `limit` | `number` | No | — |
 
 
 
@@ -1439,6 +1676,8 @@ await corsair.coresignal.api.employees.startByIds({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `request_id` | `string \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
 
 
 
@@ -1448,7 +1687,7 @@ await corsair.coresignal.api.employees.startByIds({
 
 `employees.startByQuery`
 
-Start a paid export of employee records. Each request can collect up to 100 records at up to 20 credits apiece, for a maximum of 2000 credits. Poll bulkRequests.listFiles for completion.
+Start a paid export of employee records. Each request can collect up to 100 records at up to 20 credits apiece, for a maximum of 2000 credits. An identical request returns 409 while the first is running. Submitting again after completion starts a new paid job. Poll bulkRequests.listFiles for completion.
 
 **Risk:** `destructive`
 
@@ -1490,6 +1729,8 @@ await corsair.coresignal.api.employees.startByQuery({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `request_id` | `string \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
 
 
 
@@ -1501,7 +1742,7 @@ await corsair.coresignal.api.employees.startByQuery({
 
 `headcounts.get`
 
-Collect one historical company headcount record by Coresignal ID. A full record costs 10 credits.
+Collect the monthly historical company headcount series by Coresignal ID. A full record costs 10 credits.
 
 **Risk:** `read`
 
@@ -1518,10 +1759,16 @@ await corsair.coresignal.api.headcounts.get({ company_id: 297062 });
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -1530,10 +1777,11 @@ await corsair.coresignal.api.headcounts.get({ company_id: 297062 });
   created?: string | null,
   headcount?: number | null,
   follower_count?: number | null
-}[]
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -1542,7 +1790,7 @@ await corsair.coresignal.api.headcounts.get({ company_id: 297062 });
 
 `headcounts.getBySlug`
 
-Collect one historical company headcount record by profile shorthand name. A full record costs 10 credits.
+Collect the monthly historical company headcount series by profile shorthand name. A full record costs 10 credits.
 
 **Risk:** `read`
 
@@ -1559,10 +1807,16 @@ await corsair.coresignal.api.headcounts.getBySlug({ shorthand_name: 'adobe' });
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -1571,10 +1825,11 @@ await corsair.coresignal.api.headcounts.getBySlug({ shorthand_name: 'adobe' });
   created?: string | null,
   headcount?: number | null,
   follower_count?: number | null
-}[]
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -1585,7 +1840,7 @@ await corsair.coresignal.api.headcounts.getBySlug({ shorthand_name: 'adobe' });
 
 `jobs.get`
 
-Collect one job record by Coresignal ID. A full record costs 1 credits.
+Collect a job record by Coresignal ID. A full record costs 1 credit.
 
 **Risk:** `read`
 
@@ -1607,6 +1862,8 @@ await corsair.coresignal.api.jobs.get({ job_id: 3232047703 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
 
 
 
@@ -1664,6 +1921,8 @@ await corsair.coresignal.api.jobs.preview({
 
 ```text
 {
+  creditsRemaining?: number | null,
+  creditsCharged?: number | null
 }[] | null
 ```
 </Accordion>
@@ -1779,14 +2038,13 @@ await corsair.coresignal.api.jobs.searchSemantically({
 
 `jobs.startByIds`
 
-Start a paid export of job records. Each request can collect up to 100 records at up to 1 credits apiece, for a maximum of 100 credits. Poll bulkRequests.listFiles for completion.
+Start a paid export of job records. Each request can collect up to 100 records at up to 1 credits apiece, for a maximum of 100 credits. An identical request returns 409 while the first is running. Submitting again after completion starts a new paid job. Poll bulkRequests.listFiles for completion.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.coresignal.api.jobs.startByIds({
 	ids: [1, 222, 3456],
-	limit: 3,
 });
 ```
 
@@ -1795,7 +2053,6 @@ await corsair.coresignal.api.jobs.startByIds({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `ids` | `number[]` | Yes | — |
-| `limit` | `number` | No | — |
 
 
 
@@ -1804,6 +2061,8 @@ await corsair.coresignal.api.jobs.startByIds({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `request_id` | `string \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
 
 
 
@@ -1813,7 +2072,7 @@ await corsair.coresignal.api.jobs.startByIds({
 
 `jobs.startByQuery`
 
-Start a paid export of job records. Each request can collect up to 100 records at up to 1 credits apiece, for a maximum of 100 credits. Poll bulkRequests.listFiles for completion.
+Start a paid export of job records. Each request can collect up to 100 records at up to 1 credits apiece, for a maximum of 100 credits. An identical request returns 409 while the first is running. Submitting again after completion starts a new paid job. Poll bulkRequests.listFiles for completion.
 
 **Risk:** `destructive`
 
@@ -1855,6 +2114,8 @@ await corsair.coresignal.api.jobs.startByQuery({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `request_id` | `string \| null` | No | — |
+| `creditsRemaining` | `number \| null` | No | — |
+| `creditsCharged` | `number \| null` | No | — |
 
 
 
@@ -1866,7 +2127,7 @@ await corsair.coresignal.api.jobs.startByQuery({
 
 `subscriptions.delete`
 
-Permanently delete a webhook subscription and stop its notifications.
+Deactivate a webhook subscription and stop its notifications.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1920,6 +2181,42 @@ await corsair.coresignal.api.subscriptions.get({ subscription_id: 'c8e295c0-2f85
 | `status` | `string \| null` | No | — |
 | `created_at` | `string \| null` | No | — |
 | `expiring_at` | `string \| null` | No | — |
+| `entity` | `string \| null` | No | — |
+| `es_dsl_query` | `object \| null` | No | — |
+| `filters` | `object \| null` | No | — |
+| `last_webhook_sent` | `string \| null` | No | — |
+| `tracked_ids_count` | `number \| null` | No | — |
+| `added` | `number[] \| null` | No | — |
+| `removed` | `number[] \| null` | No | — |
+| `skipped` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="es_dsl_query full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="skipped full type">
+
+```text
+{
+  already_tracked?: number[] | null,
+  not_tracked?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -1946,21 +2243,96 @@ await corsair.coresignal.api.subscriptions.list({ expired: false, page: 1 });
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `totalSubscriptions` | `number \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
   id?: string | null,
   status?: string | null,
   created_at?: string | null,
-  expiring_at?: string | null
-}[]
+  expiring_at?: string | null,
+  entity?: string | null,
+  es_dsl_query?: {
+  } | null,
+  filters?: {
+  } | null,
+  last_webhook_sent?: string | null,
+  tracked_ids_count?: number | null,
+  added?: number[] | null,
+  removed?: number[] | null,
+  skipped?: {
+    already_tracked?: number[] | null,
+    not_tracked?: number[] | null
+  } | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+### listAttempts
+
+`subscriptions.listAttempts`
+
+List recent delivery attempts for an existing webhook subscription. Use next_cursor to continue. target callback URLs are removed.
+
+**Risk:** `read`
+
+```ts
+await corsair.coresignal.api.subscriptions.listAttempts({ subscription_id: 'c8e295c0-2f85-473d-8bef-350526e6b30a', successful: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sent_from` | `string` | No | — |
+| `sent_to` | `string` | No | — |
+| `subscription_id` | `string` | No | — |
+| `webhook_id` | `string` | No | — |
+| `member_id` | `number` | No | — |
+| `company_id` | `number` | No | — |
+| `successful` | `boolean` | No | — |
+| `result` | `sent \| timeout \| connection_failed \| error` | No | — |
+| `http_status` | `number` | No | — |
+| `change_type` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+| `sent_to` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  creditsRemaining?: number | null,
+  creditsCharged?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -1993,6 +2365,42 @@ await corsair.coresignal.api.subscriptions.renew({ subscription_id: 'c8e295c0-2f
 | `status` | `string \| null` | No | — |
 | `created_at` | `string \| null` | No | — |
 | `expiring_at` | `string \| null` | No | — |
+| `entity` | `string \| null` | No | — |
+| `es_dsl_query` | `object \| null` | No | — |
+| `filters` | `object \| null` | No | — |
+| `last_webhook_sent` | `string \| null` | No | — |
+| `tracked_ids_count` | `number \| null` | No | — |
+| `added` | `number[] \| null` | No | — |
+| `removed` | `number[] \| null` | No | — |
+| `skipped` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="es_dsl_query full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="skipped full type">
+
+```text
+{
+  already_tracked?: number[] | null,
+  not_tracked?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -2032,6 +2440,42 @@ await corsair.coresignal.api.subscriptions.update({
 | `status` | `string \| null` | No | — |
 | `created_at` | `string \| null` | No | — |
 | `expiring_at` | `string \| null` | No | — |
+| `entity` | `string \| null` | No | — |
+| `es_dsl_query` | `object \| null` | No | — |
+| `filters` | `object \| null` | No | — |
+| `last_webhook_sent` | `string \| null` | No | — |
+| `tracked_ids_count` | `number \| null` | No | — |
+| `added` | `number[] \| null` | No | — |
+| `removed` | `number[] \| null` | No | — |
+| `skipped` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="es_dsl_query full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="skipped full type">
+
+```text
+{
+  already_tracked?: number[] | null,
+  not_tracked?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 

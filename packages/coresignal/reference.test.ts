@@ -1,3 +1,4 @@
+import { gzipSync } from 'node:zlib';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { errorHandlers } from './error-handlers';
@@ -190,4 +191,201 @@ it('uses a named tenant’s stored key ahead of the default tenant’s factory k
 	await expect(plugin.keyBuilder?.(ctx, 'endpoint')).resolves.toBe(
 		'mock-research-key',
 	);
+});
+
+it.each([
+	[
+		'company',
+		'https://api.coresignal.com/cdapi/v2/data_requests/company_multi_source/ids',
+		api.companies.startByIds,
+	],
+	[
+		'employee',
+		'https://api.coresignal.com/cdapi/v2/data_requests/employee_multi_source/ids',
+		api.employees.startByIds,
+	],
+	[
+		'job',
+		'https://api.coresignal.com/cdapi/v2/data_requests/job_multi_source/ids',
+		api.jobs.startByIds,
+	],
+] as const)(
+	'uses the official SDK JSON body for a %s ID-list export',
+	async (_, url, start) => {
+		const requestId = '433869ec-0a98-4dcd-9b13-db4df58260f5';
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementationOnce(
+				mockWire(
+					'POST',
+					url,
+					Response.json(
+						{ request_id: requestId },
+						{ status: 201, headers: { 'x-credits-remaining': '9973' } },
+					),
+					{ ids: [1, 222, 3456] },
+				),
+			);
+		await expect(start({ ids: [1, 222, 3456] })).resolves.toEqual({
+			request_id: requestId,
+			creditsRemaining: 9973,
+		});
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+);
+
+it('returns an empty file list from a pending export', async () => {
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(
+			mockWire(
+				'GET',
+				'https://api.coresignal.com/cdapi/v2/data_requests/433869ec-0a98-4dcd-9b13-db4df58260f5/files',
+				new Response(null, { status: 202 }),
+			),
+		);
+	await expect(
+		api.bulkRequests.listFiles({
+			data_request_id: '433869ec-0a98-4dcd-9b13-db4df58260f5',
+		}),
+	).resolves.toEqual({ data_request_files: [] });
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('passes the preview snapshot token through to the next page', async () => {
+	const body = {
+		query: { match_phrase: { company_name: 'Thermo Fisher Scientific' } },
+	};
+	const first =
+		'https://api.coresignal.com/cdapi/v2/company_multi_source/search/es_dsl/preview?page=1&snapshot=true';
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(
+			mockWire(
+				'POST',
+				first,
+				Response.json([{ id: 3771705 }], {
+					headers: {
+						'x-snapshot-token': 'k4jWm1A',
+						'x-credits-remaining': '9973',
+					},
+				}),
+				body,
+			),
+		)
+		.mockImplementationOnce(
+			mockWire(
+				'POST',
+				'https://api.coresignal.com/cdapi/v2/company_multi_source/search/es_dsl/preview?page=2&snapshot_token=k4jWm1A',
+				Response.json([{ id: 6428995 }]),
+				body,
+			),
+		);
+	const page = await api.companies.preview({
+		...body,
+		page: 1,
+		snapshot: true,
+	});
+	expect(page.snapshotToken).toBe('k4jWm1A');
+	expect(page.creditsRemaining).toBe(9973);
+	await expect(
+		api.companies.preview({
+			...body,
+			page: 2,
+			snapshot_token: page.snapshotToken,
+		}),
+	).resolves.toMatchObject({ items: [{ id: 6428995 }] });
+	expect(mock).toHaveBeenCalledTimes(2);
+});
+
+it('preserves the FastAPI validation reason without echoing inputs', async () => {
+	const query = {
+		query_string: { query: '3D printing', default_field: 'description' },
+	};
+	const detail = [
+		{
+			loc: ['body', 'query', 'query_string'],
+			msg: 'Invalid expression in query: 3D printing',
+			type: 'value_error',
+			input: query,
+			ctx: { value: '3D printing' },
+		},
+	];
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(
+			mockWire(
+				'POST',
+				'https://api.coresignal.com/cdapi/v2/company_multi_source/search/es_dsl?items_per_page=1',
+				Response.json({ detail }, { status: 422 }),
+				{ query },
+			),
+		);
+	await expect(
+		api.companies.search({ query, items_per_page: 1 }),
+	).rejects.toMatchObject({
+		status: 422,
+		body: {
+			detail: [
+				{
+					loc: ['body', 'query', 'query_string'],
+					msg: 'Invalid expression in query: [REDACTED]',
+					type: 'value_error',
+				},
+			],
+		},
+	});
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it(
+	'does not retry over the reasoning endpoint’s hourly quota',
+	async () => {
+		const body = {
+			prompt: 'Find software engineers in New York with Kubernetes experience.',
+			return_data: true,
+		};
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementationOnce(
+				mockWire(
+					'POST',
+					'https://api.coresignal.com/asapi/v1/reasoning',
+					Response.json({ detail: 'Too many requests' }, { status: 429 }),
+					body,
+				),
+			);
+		await expect(
+			api.agenticSearch.searchWithClarification(body),
+		).rejects.toMatchObject({ status: 429 });
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+	process.env.CI ? 10_000 : 1000,
+);
+
+it('retains the documented json/ file prefix in export downloads', async () => {
+	const file =
+		'json/part-00000-2c3d41c2-99c2-43ff-a39c-7ad7h63h7cd9-h000.json.gz';
+	const bytes = gzipSync(Buffer.from('[]'));
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(
+			mockWire(
+				'GET',
+				'https://api.coresignal.com/cdapi/v2/data_requests/433869ec-0a98-4dcd-9b13-db4df58260f5/files/json/part-00000-2c3d41c2-99c2-43ff-a39c-7ad7h63h7cd9-h000.json.gz',
+				new Response(new Uint8Array(bytes), {
+					headers: { 'Content-Type': 'application/gzip' },
+				}),
+			),
+		);
+	await expect(
+		api.bulkRequests.download({
+			data_request_id: '433869ec-0a98-4dcd-9b13-db4df58260f5',
+			file_name: file,
+		}),
+	).resolves.toMatchObject({
+		contentType: 'application/gzip',
+		contentBase64: bytes.toString('base64'),
+	});
+	expect(mock).toHaveBeenCalledTimes(1);
 });

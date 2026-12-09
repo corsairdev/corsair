@@ -70,26 +70,15 @@ export function createCoresignalOperation<Id extends CoresignalOperationId>(
 			}
 		}
 
-		let body: FormData | Record<string, unknown> | undefined;
-		if (operation.request === 'json') body = json;
-		if (operation.request === 'multipart') {
-			const form = new FormData();
-			for (const [name, value] of Object.entries(json)) {
-				for (const item of Array.isArray(value) ? value : [value]) {
-					form.append(name, String(item));
-				}
-			}
-			body = form;
-		}
-
 		const response = await sendCoresignal(ctx.key, {
 			method: operation.method,
 			route: operation.path,
 			path,
 			query,
-			body,
+			body: operation.request === 'json' ? json : undefined,
 			sentValues: values,
 			read: coresignalEndpointMeta[id].riskLevel === 'read',
+			singleAttempt: operation.singleAttempt,
 		});
 
 		let output: unknown;
@@ -128,6 +117,46 @@ export function createCoresignalOperation<Id extends CoresignalOperationId>(
 				};
 			}
 		}
+		if (id === 'subscriptions.list') {
+			output = {
+				items: output,
+				totalSubscriptions: headerCount(response, 'x-total-subscriptions'),
+			};
+		}
+		if (
+			id === 'subscriptions.listAttempts' &&
+			output &&
+			typeof output === 'object' &&
+			'data' in output &&
+			Array.isArray(output.data)
+		) {
+			output = {
+				...output,
+				data: output.data.map((row: unknown) => {
+					if (typeof row !== 'object' || row === null || !('url' in row))
+						return row;
+					const { url: _url, ...safe } = row;
+					return safe;
+				}),
+			};
+		}
+		if (id.startsWith('headcounts.')) output = { items: output };
+		if (
+			output &&
+			typeof output === 'object' &&
+			!Array.isArray(output) &&
+			operation.output?.properties &&
+			Object.hasOwn(operation.output.properties, 'creditsRemaining')
+		) {
+			const creditsRemaining = headerCount(response, 'x-credits-remaining');
+			const creditsCharged = headerCount(response, 'x-credits-charged');
+			output = {
+				...output,
+				...(creditsRemaining !== null ? { creditsRemaining } : {}),
+				...(creditsCharged !== null ? { creditsCharged } : {}),
+			};
+		}
+
 		const result = getCoresignalOutputSchema(id).safeParse(output);
 		if (!result.success) {
 			const fields = result.error.issues.map(

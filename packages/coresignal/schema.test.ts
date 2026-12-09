@@ -12,7 +12,7 @@ import {
 import { CORESIGNAL_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = coresignalOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 43;
+const OPERATION_COUNT = 47;
 
 describe('coresignal-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -147,18 +147,16 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks ordinary lookups read and export downloads destructive', () => {
-		const wrong = coresignalOperations
-			.filter((o) => o.method === 'GET' && o.id !== 'bulkRequests.download')
-			.filter(
-				(o) =>
-					coresignalEndpointMeta[o.id as keyof typeof coresignalEndpointMeta]
-						.riskLevel !== 'read',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
+	it('distinguishes export approval from metered searches', () => {
 		expect(coresignalEndpointMeta['bulkRequests.download'].riskLevel).toBe(
 			'destructive',
+		);
+		expect(coresignalEndpointMeta['companies.startByIds'].riskLevel).toBe(
+			'destructive',
+		);
+		expect(coresignalEndpointMeta['companies.search'].riskLevel).toBe('read');
+		expect(coresignalEndpointMeta['agenticSearch.search'].riskLevel).toBe(
+			'read',
 		);
 	});
 

@@ -1,6 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { asErrorRecord, redactProviderText } from './error-detail';
 
 const BASE_URL = 'https://api.coresignal.com';
 const MAX_RETRY_WAIT_MS = 60_000;
@@ -21,9 +22,10 @@ type Request = {
 	route: string;
 	path: Record<string, string>;
 	query: URLSearchParams;
-	body: FormData | Record<string, unknown> | undefined;
+	body: Record<string, unknown> | undefined;
 	sentValues: Record<string, unknown>;
 	read: boolean;
+	singleAttempt?: boolean;
 };
 
 function pathSegment(value: string): string {
@@ -39,55 +41,36 @@ function retryAfterMs(value: string | null): number | undefined {
 	return Number.isFinite(date) ? Math.max(date - Date.now(), 0) : undefined;
 }
 
-function safeDetail(
-	body: unknown,
+function providerDetail(
+	data: unknown,
 	key: string,
 	sent: Record<string, unknown>,
-): string | undefined {
-	if (typeof body !== 'object' || body === null || !('detail' in body))
-		return undefined;
-	const detail = body.detail;
-	if (Array.isArray(detail)) {
-		// FastAPI's validation errors wrap untrusted request values under input and ctx.
-		return 'Request validation failed (see the operation input schema)';
-	}
-	if (typeof detail !== 'string') return undefined;
-	const values = new Set<string>([key]);
-	function add(value: unknown) {
-		if (typeof value === 'string' || typeof value === 'number') {
-			const str = String(value);
-			if (str) {
-				values.add(str);
-				values.add(encodeURIComponent(str));
-			}
-		} else if (Array.isArray(value)) {
-			value.forEach(add);
-		} else if (typeof value === 'object' && value !== null) {
-			for (const [name, inner] of Object.entries(value)) {
-				add(name);
-				add(inner);
-			}
-		}
-	}
-	Object.values(sent).forEach(add);
-	let cleaned = detail.split(key).join('[REDACTED]');
-	for (const value of [...values].sort((a, b) => b.length - a.length)) {
-		if (value.length < 6) {
-			const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-			cleaned = cleaned.replace(
-				new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'gu'),
-				'[REDACTED]',
-			);
-		} else {
-			cleaned = cleaned.split(value).join('[REDACTED]');
-		}
-	}
-	return cleaned
-		.replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, '[REDACTED]')
-		.replace(
-			/(?:\+\d{1,3}[-. ]?)?(?:\(\d{3}\)|\d{3})[-. ]?\d{3}[-. ]?\d{4}\b/g,
-			'[REDACTED]',
-		);
+) {
+	const { detail } = asErrorRecord(data);
+	const scrub = redactProviderText(key, sent);
+	if (typeof detail === 'string')
+		return { message: scrub(detail), detail: scrub(detail) };
+	if (!Array.isArray(detail)) return { message: undefined, detail: undefined };
+	const issues = detail.map(asErrorRecord).map(({ loc, msg, type }) => ({
+		loc: Array.isArray(loc)
+			? loc.flatMap<string | number>((part: unknown) =>
+					typeof part === 'string'
+						? [scrub(part)]
+						: typeof part === 'number'
+							? [part]
+							: [],
+				)
+			: [],
+		msg: typeof msg === 'string' ? scrub(msg) : undefined,
+		type: typeof type === 'string' ? scrub(type) : undefined,
+	}));
+	const message = issues
+		.map(({ loc, msg, type }) =>
+			[loc.join('.'), msg ?? type].filter(Boolean).join(': '),
+		)
+		.filter(Boolean)
+		.join('; ');
+	return { message, detail: issues };
 }
 
 /** Uses fetch because search responses carry both records and paging headers. */
@@ -110,8 +93,7 @@ export async function sendCoresignal(
 	const headers = new Headers({ Accept: 'application/json', apikey: key });
 	const payload = options.body;
 	let body: RequestInit['body'];
-	if (payload instanceof FormData) body = payload;
-	else if (payload !== undefined) {
+	if (payload !== undefined) {
 		headers.set('Content-Type', 'application/json');
 		body = JSON.stringify(payload);
 	}
@@ -130,7 +112,7 @@ export async function sendCoresignal(
 		// 429 refuses the call before it runs. Coresignal recommends one retry for
 		// read queries rejected with 503 and Retry-After.
 		const canRetry =
-			(response.status === 429 && attempt < 3) ||
+			(response.status === 429 && attempt < 3 && !options.singleAttempt) ||
 			(response.status === 503 &&
 				options.read &&
 				retryAfter !== undefined &&
@@ -142,7 +124,11 @@ export async function sendCoresignal(
 		}
 
 		const errorBody: unknown = await response.json().catch(() => undefined);
-		const detail = safeDetail(errorBody, key, options.sentValues);
+		const { message, detail } = providerDetail(
+			errorBody,
+			key,
+			options.sentValues,
+		);
 		throw new ApiError(
 			{ method: options.method, url: options.route },
 			{
@@ -150,9 +136,9 @@ export async function sendCoresignal(
 				ok: false,
 				status: response.status,
 				statusText: '',
-				body: detail ? { detail } : undefined,
+				body: detail !== undefined ? { detail } : undefined,
 			},
-			`Coresignal HTTP ${response.status}${detail ? `: ${detail}` : ''}`,
+			`Coresignal HTTP ${response.status}${message ? `: ${message}` : ''}`,
 			{ retryAfter },
 		);
 	}

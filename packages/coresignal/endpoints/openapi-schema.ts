@@ -1,4 +1,4 @@
-import { FileInputSchema, FileOutputSchema } from 'corsair/http';
+import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 import type {
 	CoresignalOpenApiSchema,
@@ -28,11 +28,6 @@ function isRecord(value: unknown): value is OpenApiDocument {
  */
 type SchemaMode = 'request' | 'response';
 
-/** A file field: a public URL, `{ url }`, `{ base64 }`, or (in TypeScript) a Blob. */
-export const CoresignalFileInputSchema = z
-	.union([FileInputSchema, z.instanceof(Blob)])
-	.describe(FileInputSchema.description ?? 'A file');
-
 function unionOf(options: z.ZodType[]): z.ZodType {
 	const [first, second, ...rest] = options;
 	if (!first) return z.never();
@@ -41,7 +36,7 @@ function unionOf(options: z.ZodType[]): z.ZodType {
 }
 
 /**
- * The spec's `pattern` as a RegExp (an E.164 number, a hex hash, a handle).
+ * The spec's pattern as a JavaScript regular expression.
  * A pattern JavaScript can't compile is skipped rather than failing the whole
  * schema: Coresignal still checks it.
  */
@@ -276,9 +271,7 @@ function schemaFromOpenApi(
 	}
 
 	let schema: z.ZodType;
-	if (value.format === 'binary') {
-		schema = strict ? CoresignalFileInputSchema : z.string();
-	} else if ('const' in value) {
+	if ('const' in value) {
 		schema = strict
 			? z.literal(value.const as string | number | boolean)
 			: openScalarSchema(type, [value.const]);
@@ -429,17 +422,6 @@ function schemaFromOpenApi(
 	return withDescription(nullable ? schema.nullable() : schema, value);
 }
 
-/** What a route that answers with text (Markdown, plain text) returns. */
-export const CoresignalTextResponseSchema = z
-	.object({
-		text: z.string().describe('The response body as text.'),
-		contentType: z
-			.string()
-			.nullable()
-			.describe('The content type Coresignal answered with.'),
-	})
-	.strict();
-
 /** What a call that answers 2xx with no body returns. */
 export const CoresignalEmptyResponseSchema = z
 	.object({
@@ -496,29 +478,7 @@ function buildOutputSchema(
 ): z.ZodType {
 	if (operation.response === 'empty') return CoresignalEmptyResponseSchema;
 	if (operation.response === 'file') return FileOutputSchema;
-	// The top-level response stays non-null: a null or empty body is malformed,
-	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
-	if (operation.response === 'text') return CoresignalTextResponseSchema;
-	const schema = schemaFromOpenApi(
-		operation.output,
-		'response',
-		definitionCache,
-	);
-	const paging = operation.headerCursor;
-	if (paging) {
-		return z.object({
-			[paging.items]: schema.describe('This page of results.'),
-			nextCursor: z
-				.string()
-				.nullable()
-				.describe(
-					`Pass as ${paging.input} to read the next page; null on the last page.`,
-				),
-		});
-	}
-	return operation.emptyOk
-		? z.union([schema, CoresignalEmptyResponseSchema])
-		: schema;
+	return schemaFromOpenApi(operation.output, 'response', definitionCache);
 }
 
 export function getCoresignalOutputSchema(id: string): z.ZodType {
@@ -562,103 +522,29 @@ function lazyRecord(
 export const coresignalInputSchemas = lazyRecord(getCoresignalInputSchema);
 export const coresignalOutputSchemas = lazyRecord(getCoresignalOutputSchema);
 
-/**
- * - `path`, `query`, `header`: the named parameter.
- * - `body`: one field of the JSON body (the default).
- * - `rawBody`: the whole body (a JSON array or a file the route takes as-is).
- */
-export type CoresignalFieldLocation =
-	| 'path'
-	| 'query'
-	| 'header'
-	| 'body'
-	| 'rawBody';
+type FieldLocation = 'body' | 'path' | 'query';
+type InputField = { name: string; in: FieldLocation; wire: string };
+const fieldCache = new Map<string, readonly InputField[]>();
 
-export type CoresignalInputField = {
-	name: string;
-	in: CoresignalFieldLocation;
-	/** The name on the wire when the input renames it (a body field that clashes with a path id). */
-	wire: string;
-	/** The HTTP header a header field is sent as. */
-	header?: string;
-	/** A query list sent as one joined value (`include=chunks,memories`). */
-	join?: string;
-	/** A path value that may hold slashes (a file path): each segment is encoded on its own. */
-	slashes?: boolean;
-};
-
-const fieldCache = new Map<string, readonly CoresignalInputField[]>();
-
-/** Where each named input goes. Body fields are whatever is left over. */
-export function coresignalInputFields(
-	id: string,
-): readonly CoresignalInputField[] {
-	let fields = fieldCache.get(id);
-	if (fields) return fields;
+export function coresignalInputFields(id: string): readonly InputField[] {
+	const cached = fieldCache.get(id);
+	if (cached) return cached;
 	const operation = coresignalOperationFor(id);
 	const properties = isRecord(operation.input.properties)
 		? operation.input.properties
 		: {};
-	fields = Object.entries(properties).map(([name, property]) => {
-		const record = isRecord(property) ? property : {};
-		const location =
-			typeof record['x-corsair-in'] === 'string'
-				? (record['x-corsair-in'] as CoresignalFieldLocation)
+	const fields = Object.entries(properties).map(
+		([name, property]): InputField => {
+			const location = isRecord(property)
+				? (property['x-corsair-in'] ?? 'body')
 				: 'body';
-		return {
-			name,
-			in: location,
-			wire:
-				typeof record['x-corsair-name'] === 'string'
-					? record['x-corsair-name']
-					: name,
-			...(typeof record['x-corsair-header'] === 'string'
-				? { header: record['x-corsair-header'] }
-				: {}),
-			...(typeof record['x-corsair-join'] === 'string'
-				? { join: record['x-corsair-join'] }
-				: {}),
-			...(record['x-corsair-slashes'] === true ? { slashes: true } : {}),
-		};
-	});
+			if (location !== 'body' && location !== 'path' && location !== 'query')
+				throw new Error('Unsupported input location for ' + id + '.' + name);
+			return { name, in: location, wire: name };
+		},
+	);
 	fieldCache.set(id, fields);
 	return fields;
-}
-
-/**
- * The keys a caller chose inside map-shaped fields (metadata, filters by
- * key): customer data the transport can't tell from field names, so the
- * client scrubs them from error bodies too. Declared field names are not
- * collected.
- */
-// `unknown` because the walk pairs a validated value with its raw JSON Schema.
-export function customerMapKeys(
-	schema: unknown,
-	value: unknown,
-	depth = 0,
-): string[] {
-	if (depth > 10 || value === null || typeof value !== 'object') return [];
-	const options = alternatives(schema);
-	if (Array.isArray(value)) {
-		const items = options.find((option) => option.items !== undefined)?.items;
-		return value.flatMap((item) => customerMapKeys(items, item, depth + 1));
-	}
-	const keys: string[] = [];
-	for (const [key, inner] of Object.entries(value)) {
-		const declared = options.find(
-			(option) => isRecord(option.properties) && key in option.properties,
-		);
-		if (declared && isRecord(declared.properties)) {
-			keys.push(...customerMapKeys(declared.properties[key], inner, depth + 1));
-			continue;
-		}
-		keys.push(key);
-		const map = options.find((option) =>
-			isRecord(option.additionalProperties),
-		)?.additionalProperties;
-		keys.push(...customerMapKeys(map, inner, depth + 1));
-	}
-	return keys;
 }
 
 /** Shown in place of a map key (a metadata key, a header name) in an issue path. */
@@ -693,15 +579,7 @@ export function maskedIssuePath(
 	// `unknown` is necessary because the walk covers raw JSON Schema documents.
 	let current: unknown = mode === 'input' ? operation.input : operation.output;
 	const parts: string[] = [];
-	let rest = path;
-	// A header-paged output wraps the documented list in `{ <items>, nextCursor }`.
-	const paging = mode === 'output' ? operation.headerCursor : undefined;
-	if (paging && (path[0] === paging.items || path[0] === 'nextCursor')) {
-		parts.push(String(path[0]));
-		if (path[0] === 'nextCursor') return parts.join('.');
-		rest = path.slice(1);
-	}
-	for (const segment of rest) {
+	for (const segment of path) {
 		const options = alternatives(current);
 		if (typeof segment === 'number') {
 			parts.push(String(segment));

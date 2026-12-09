@@ -15,6 +15,9 @@ export type CoresignalJsonValue =
 	| { [key: string]: CoresignalJsonValue | undefined };
 
 export const CORESIGNAL_OPERATION_IDS = [
+	'agenticSearch.search',
+	'agenticSearch.searchAdvanced',
+	'agenticSearch.searchWithClarification',
 	'bulkRequests.download',
 	'bulkRequests.listFiles',
 	'companies.enrich',
@@ -56,6 +59,7 @@ export const CORESIGNAL_OPERATION_IDS = [
 	'subscriptions.delete',
 	'subscriptions.get',
 	'subscriptions.list',
+	'subscriptions.listAttempts',
 	'subscriptions.renew',
 	'subscriptions.update',
 ] as const;
@@ -63,6 +67,26 @@ export const CORESIGNAL_OPERATION_IDS = [
 export type CoresignalOperationId = (typeof CORESIGNAL_OPERATION_IDS)[number];
 
 export type CoresignalOperationInputs = {
+	'agenticSearch.search': {
+		prompt: string;
+		entity?: 'employee' | 'company' | 'job' | 'auto';
+		return_data?: boolean;
+		threshold?: number;
+	};
+	'agenticSearch.searchAdvanced': {
+		prompt: string;
+		entity?: 'employee' | 'company' | 'job' | 'auto';
+		return_data?: boolean;
+		threshold?: number;
+	};
+	'agenticSearch.searchWithClarification': {
+		prompt: string;
+		entity?: 'employee' | 'company' | 'job' | 'auto';
+		return_data?: boolean;
+		threshold?: number;
+		session_id?: string;
+		allow_clarification?: boolean;
+	};
 	'bulkRequests.download': {
 		data_request_id: string;
 		file_name: string;
@@ -391,7 +415,6 @@ export type CoresignalOperationInputs = {
 	};
 	'companies.startByIds': {
 		ids: Array<number>;
-		limit?: number;
 	};
 	'companies.startByQuery': {
 		es_dsl_query: {
@@ -835,7 +858,6 @@ export type CoresignalOperationInputs = {
 	};
 	'employees.startByIds': {
 		ids: Array<number>;
-		limit?: number;
 	};
 	'employees.startByQuery': {
 		es_dsl_query: {
@@ -899,7 +921,6 @@ export type CoresignalOperationInputs = {
 	};
 	'jobs.startByIds': {
 		ids: Array<number>;
-		limit?: number;
 	};
 	'jobs.startByQuery': {
 		es_dsl_query: {
@@ -918,6 +939,20 @@ export type CoresignalOperationInputs = {
 		expired?: boolean;
 		page?: number;
 	};
+	'subscriptions.listAttempts': {
+		sent_from?: string;
+		sent_to?: string;
+		subscription_id?: string;
+		webhook_id?: string;
+		member_id?: number;
+		company_id?: number;
+		successful?: boolean;
+		result?: 'sent' | 'timeout' | 'connection_failed' | 'error';
+		http_status?: number;
+		change_type?: string;
+		limit?: number;
+		cursor?: string;
+	};
 	'subscriptions.renew': {
 		subscription_id: string;
 	};
@@ -929,27 +964,75 @@ export type CoresignalOperationInputs = {
 };
 
 export type CoresignalOperationOutputs = {
+	'agenticSearch.search': {
+		entity?: string | null;
+		query?: Record<string, CoresignalJsonValue> | null;
+		data?: Array<{
+			creditsRemaining?: number | null;
+			creditsCharged?: number | null;
+		}> | null;
+		session_id?: string | null;
+		clarification?: Record<string, CoresignalJsonValue> | null;
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
+	};
+	'agenticSearch.searchAdvanced': {
+		entity?: string | null;
+		query?: Record<string, CoresignalJsonValue> | null;
+		data?: Array<{
+			creditsRemaining?: number | null;
+			creditsCharged?: number | null;
+		}> | null;
+		session_id?: string | null;
+		clarification?: Record<string, CoresignalJsonValue> | null;
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
+	};
+	'agenticSearch.searchWithClarification': {
+		entity?: string | null;
+		query?: Record<string, CoresignalJsonValue> | null;
+		data?: Array<{
+			creditsRemaining?: number | null;
+			creditsCharged?: number | null;
+		}> | null;
+		session_id?: string | null;
+		clarification?: Record<string, CoresignalJsonValue> | null;
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
+	};
 	'bulkRequests.download': FileOutput;
 	'bulkRequests.listFiles': {
 		data_request_files?: Array<string> | null;
 	};
 	'companies.enrich': {
 		id?: number | null;
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
 	};
 	'companies.get': {
 		id?: number | null;
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
 	};
 	'companies.getBySlug': {
 		id?: number | null;
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
 	};
 	'companies.preview': {
-		items?: Array<Record<string, CoresignalJsonValue>> | null;
+		items?: Array<{
+			creditsRemaining?: number | null;
+			creditsCharged?: number | null;
+		}> | null;
 		snapshotToken?: string | null;
 		totalResults?: number | null;
 		creditsRemaining?: number | null;
 	};
 	'companies.previewByFilters': {
-		items?: Array<Record<string, CoresignalJsonValue>> | null;
+		items?: Array<{
+			creditsRemaining?: number | null;
+			creditsCharged?: number | null;
+		}> | null;
 		snapshotToken?: string | null;
 		totalResults?: number | null;
 		creditsRemaining?: number | null;
@@ -974,12 +1057,18 @@ export type CoresignalOperationOutputs = {
 	};
 	'companies.startByIds': {
 		request_id?: string | null;
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
 	};
 	'companies.startByQuery': {
 		request_id?: string | null;
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
 	};
 	'companyPosts.get': {
 		id?: number | null;
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
 	};
 	'companyPosts.search': {
 		items?: Array<number> | null;
@@ -1001,9 +1090,13 @@ export type CoresignalOperationOutputs = {
 			email_status?: string | null;
 			email_confidence?: number | null;
 		} | null;
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
 	};
 	'employeePosts.get': {
 		id?: number | null;
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
 	};
 	'employeePosts.search': {
 		items?: Array<number> | null;
@@ -1019,22 +1112,37 @@ export type CoresignalOperationOutputs = {
 	};
 	'employees.enrich': {
 		id?: number | null;
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
 	};
-	'employees.fetchLiveProfile': Record<string, CoresignalJsonValue>;
+	'employees.fetchLiveProfile': {
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
+	};
 	'employees.get': {
 		id?: number | null;
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
 	};
 	'employees.getBySlug': {
 		id?: number | null;
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
 	};
 	'employees.preview': {
-		items?: Array<Record<string, CoresignalJsonValue>> | null;
+		items?: Array<{
+			creditsRemaining?: number | null;
+			creditsCharged?: number | null;
+		}> | null;
 		snapshotToken?: string | null;
 		totalResults?: number | null;
 		creditsRemaining?: number | null;
 	};
 	'employees.previewByFilters': {
-		items?: Array<Record<string, CoresignalJsonValue>> | null;
+		items?: Array<{
+			creditsRemaining?: number | null;
+			creditsCharged?: number | null;
+		}> | null;
 		snapshotToken?: string | null;
 		totalResults?: number | null;
 		creditsRemaining?: number | null;
@@ -1059,29 +1167,46 @@ export type CoresignalOperationOutputs = {
 	};
 	'employees.startByIds': {
 		request_id?: string | null;
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
 	};
 	'employees.startByQuery': {
 		request_id?: string | null;
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
 	};
-	'headcounts.get': Array<{
-		id?: string | null;
-		company_id?: number | null;
-		created?: string | null;
-		headcount?: number | null;
-		follower_count?: number | null;
-	}>;
-	'headcounts.getBySlug': Array<{
-		id?: string | null;
-		company_id?: number | null;
-		created?: string | null;
-		headcount?: number | null;
-		follower_count?: number | null;
-	}>;
+	'headcounts.get': {
+		items?: Array<{
+			id?: string | null;
+			company_id?: number | null;
+			created?: string | null;
+			headcount?: number | null;
+			follower_count?: number | null;
+		}> | null;
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
+	};
+	'headcounts.getBySlug': {
+		items?: Array<{
+			id?: string | null;
+			company_id?: number | null;
+			created?: string | null;
+			headcount?: number | null;
+			follower_count?: number | null;
+		}> | null;
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
+	};
 	'jobs.get': {
 		id?: number | null;
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
 	};
 	'jobs.preview': {
-		items?: Array<Record<string, CoresignalJsonValue>> | null;
+		items?: Array<{
+			creditsRemaining?: number | null;
+			creditsCharged?: number | null;
+		}> | null;
 		snapshotToken?: string | null;
 		totalResults?: number | null;
 		creditsRemaining?: number | null;
@@ -1100,9 +1225,13 @@ export type CoresignalOperationOutputs = {
 	};
 	'jobs.startByIds': {
 		request_id?: string | null;
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
 	};
 	'jobs.startByQuery': {
 		request_id?: string | null;
+		creditsRemaining?: number | null;
+		creditsCharged?: number | null;
 	};
 	'subscriptions.delete': {
 		/** Coresignal accepted the call; it answered with no body. */
@@ -1113,23 +1242,79 @@ export type CoresignalOperationOutputs = {
 		status?: string | null;
 		created_at?: string | null;
 		expiring_at?: string | null;
+		entity?: string | null;
+		es_dsl_query?: Record<string, CoresignalJsonValue> | null;
+		filters?: Record<string, CoresignalJsonValue> | null;
+		last_webhook_sent?: string | null;
+		tracked_ids_count?: number | null;
+		added?: Array<number> | null;
+		removed?: Array<number> | null;
+		skipped?: {
+			already_tracked?: Array<number> | null;
+			not_tracked?: Array<number> | null;
+		} | null;
 	};
-	'subscriptions.list': Array<{
-		id?: string | null;
-		status?: string | null;
-		created_at?: string | null;
-		expiring_at?: string | null;
-	}>;
+	'subscriptions.list': {
+		items?: Array<{
+			id?: string | null;
+			status?: string | null;
+			created_at?: string | null;
+			expiring_at?: string | null;
+			entity?: string | null;
+			es_dsl_query?: Record<string, CoresignalJsonValue> | null;
+			filters?: Record<string, CoresignalJsonValue> | null;
+			last_webhook_sent?: string | null;
+			tracked_ids_count?: number | null;
+			added?: Array<number> | null;
+			removed?: Array<number> | null;
+			skipped?: {
+				already_tracked?: Array<number> | null;
+				not_tracked?: Array<number> | null;
+			} | null;
+		}> | null;
+		totalSubscriptions?: number | null;
+	};
+	'subscriptions.listAttempts': {
+		data?: Array<{
+			creditsRemaining?: number | null;
+			creditsCharged?: number | null;
+		}> | null;
+		next_cursor?: string | null;
+		sent_to?: string | null;
+		has_more?: boolean | null;
+	};
 	'subscriptions.renew': {
 		id?: string | null;
 		status?: string | null;
 		created_at?: string | null;
 		expiring_at?: string | null;
+		entity?: string | null;
+		es_dsl_query?: Record<string, CoresignalJsonValue> | null;
+		filters?: Record<string, CoresignalJsonValue> | null;
+		last_webhook_sent?: string | null;
+		tracked_ids_count?: number | null;
+		added?: Array<number> | null;
+		removed?: Array<number> | null;
+		skipped?: {
+			already_tracked?: Array<number> | null;
+			not_tracked?: Array<number> | null;
+		} | null;
 	};
 	'subscriptions.update': {
 		id?: string | null;
 		status?: string | null;
 		created_at?: string | null;
 		expiring_at?: string | null;
+		entity?: string | null;
+		es_dsl_query?: Record<string, CoresignalJsonValue> | null;
+		filters?: Record<string, CoresignalJsonValue> | null;
+		last_webhook_sent?: string | null;
+		tracked_ids_count?: number | null;
+		added?: Array<number> | null;
+		removed?: Array<number> | null;
+		skipped?: {
+			already_tracked?: Array<number> | null;
+			not_tracked?: Array<number> | null;
+		} | null;
 	};
 };
