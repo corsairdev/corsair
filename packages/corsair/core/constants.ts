@@ -204,6 +204,7 @@ export const BaseProviders = [
 	'cloudflarebrowserrendering',
 	'cloudinary',
 	'cloudlayer',
+	'cloudsmith',
 	'clover',
 	'coassemble',
 	'coda',
@@ -1282,6 +1283,7 @@ export const ProviderDisplayNames = {
 	cloudflarebrowserrendering: 'Cloudflare Browser Run',
 	cloudinary: 'Cloudinary',
 	cloudlayer: 'Cloudlayer',
+	cloudsmith: 'Cloudsmith',
 	clover: 'Clover',
 	coassemble: 'Coassemble',
 	coda: 'Coda',
@@ -2367,6 +2369,7 @@ export type AllProviders =
 	| 'cloudflarebrowserrendering'
 	| 'cloudinary'
 	| 'cloudlayer'
+	| 'cloudsmith'
 	| 'clover'
 	| 'coassemble'
 	| 'coda'
