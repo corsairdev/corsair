@@ -1,0 +1,226 @@
+---
+title: "Mistral AI API: Files"
+sidebarTitle: "Files"
+description: "Mistral AI API reference for Files: 5 `mistralai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mistral AI API reference](/plugins/mistralai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`files.delete`
+
+Delete an uploaded file; cannot be undone
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mistralai.api.files.delete({ file_id: '<file id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | File id (uuid), from files.upload or files.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`files.get`
+
+Get a file's details
+
+**Risk:** `read`
+
+```ts
+await corsair.mistralai.api.files.get({ file_id: '<file id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | File id (uuid), from files.upload or files.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string` | Yes | — |
+| `bytes` | `number` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `filename` | `string` | Yes | — |
+| `purpose` | `string` | Yes | — |
+| `sample_type` | `string \| null` | No | — |
+| `num_lines` | `number \| null` | No | — |
+| `mimetype` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `signature` | `string \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getSignedUrl
+
+`files.getSignedUrl`
+
+A temporary download URL for a file's content, such as a batch job's output_file
+
+**Risk:** `read`
+
+```ts
+await corsair.mistralai.api.files.getSignedUrl({ file_id: '<file id>', expiry: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | File id (uuid), from files.upload or files.list. |
+| `expiry` | `number` | No | Hours the URL stays valid (Mistral default 24). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+
+
+
+---
+
+## list
+
+`files.list`
+
+List uploaded files, filtered by purpose or name; page with page and page_size
+
+**Risk:** `read`
+
+```ts
+await corsair.mistralai.api.files.list({ purpose: 'batch', page: 0, page_size: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `include_total` | `boolean` | No | — |
+| `purpose` | `fine-tune \| batch \| ocr \| agentic_safety \| audio` | No | — |
+| `search` | `string` | No | — |
+| `sample_type` | `(pretrain \| instruct \| batch_request \| batch_result \| batch_error)[]` | No | — |
+| `source` | `(upload \| repository \| mistral)[]` | No | — |
+| `mimetypes` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `object` | `string` | Yes | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object: string,
+  bytes: number,
+  created_at: number,
+  filename: string,
+  purpose: string,
+  sample_type?: string | null,
+  num_lines?: number | null,
+  mimetype?: string | null,
+  source?: string | null,
+  signature?: string | null,
+  expires_at?: number | null,
+  visibility?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Upload a file (base64, up to 512 MB) for batch jobs, fine-tuning or OCR; returns its id
+
+**Risk:** `write`
+
+```ts
+await corsair.mistralai.api.files.upload({ filename: 'requests.jsonl', content_base64: '<base64 .jsonl>', purpose: 'batch' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | Yes | Name to store the file under, for example requests.jsonl. |
+| `content_base64` | `string` | Yes | File content, base64 (a data: URL prefix is accepted). |
+| `purpose` | `fine-tune \| batch \| ocr \| agentic_safety \| audio` | No | fine-tune, batch (a .jsonl of requests for batch.create), ocr or agentic_safety. |
+| `visibility` | `workspace \| user` | No | — |
+| `expiry` | `number` | No | Hours until Mistral deletes the file. |
+
+`content_base64` is the file content; a `data:` URL prefix is accepted. Use purpose `batch` for batch input, `fine-tune` for training data, `ocr` for documents.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string` | Yes | — |
+| `bytes` | `number` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `filename` | `string` | Yes | — |
+| `purpose` | `string` | Yes | — |
+| `sample_type` | `string \| null` | No | — |
+| `num_lines` | `number \| null` | No | — |
+| `mimetype` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `signature` | `string \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+
+
+
+---
+

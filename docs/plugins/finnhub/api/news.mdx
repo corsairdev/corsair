@@ -1,0 +1,207 @@
+---
+title: "Finnhub API: News"
+sidebarTitle: "News"
+description: "Finnhub API reference for News: 4 `finnhub.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finnhub API reference](/plugins/finnhub/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSentiment
+
+`news.getSentiment`
+
+News Sentiment. Get company's news sentiment and statistics. Some datasets require a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.news.getSentiment({ symbol: 'AAPL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | Company symbol. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buzz` | `object \| null` | No | — |
+| `companyNewsScore` | `number \| null` | No | News score. |
+| `sectorAverageBullishPercent` | `number \| null` | No | Sector average bullish percent. |
+| `sectorAverageNewsScore` | `number \| null` | No | Sectore average score. |
+| `sentiment` | `object \| null` | No | — |
+| `symbol` | `string \| null` | No | Requested symbol. |
+
+<AccordionGroup>
+<Accordion title="buzz full type">
+
+```text
+{
+  articlesInLastWeek?: number | null,
+  buzz?: number | null,
+  weeklyAverage?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sentiment full type">
+
+```text
+{
+  bearishPercent?: number | null,
+  bullishPercent?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompany
+
+`news.listCompany`
+
+Company News. List latest company news by symbol.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.news.listCompany({ symbol: 'AAPL', from: '2025-05-15', to: '2025-06-20' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | Company symbol. |
+| `from` | `string` | Yes | From date &lt;code&gt;YYYY-MM-DD&lt;/code&gt;. |
+| `to` | `string` | Yes | To date &lt;code&gt;YYYY-MM-DD&lt;/code&gt;. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  category?: string | null,
+  datetime?: number | null,
+  headline?: string | null,
+  id?: number | null,
+  image?: string | null,
+  related?: string | null,
+  source?: string | null,
+  summary?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMarket
+
+`news.listMarket`
+
+Market News. Get latest market news.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.news.listMarket({ category: 'general' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string` | Yes | This parameter can be 1 of the following values &lt;code&gt;general, forex, crypto, merger&lt;/code&gt;. |
+| `minId` | `number` | No | Use this field to get only news after this ID. Default to 0 |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  category?: string | null,
+  datetime?: number | null,
+  headline?: string | null,
+  id?: number | null,
+  image?: string | null,
+  related?: string | null,
+  source?: string | null,
+  summary?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPressReleases
+
+`news.listPressReleases`
+
+Major Press Releases. Get latest major press releases of a company. Some datasets require a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.news.listPressReleases({ symbol: 'AAPL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | Company symbol. |
+| `from` | `string` | No | From time: 2020-01-01. |
+| `to` | `string` | No | To time: 2020-01-05. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string \| null` | No | Company symbol. |
+| `majorDevelopment` | `object[] \| null` | No | Array of major developments. |
+
+<AccordionGroup>
+<Accordion title="majorDevelopment full type">
+
+```text
+{
+  symbol?: string | null,
+  datetime?: string | null,
+  headline?: string | null,
+  description?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

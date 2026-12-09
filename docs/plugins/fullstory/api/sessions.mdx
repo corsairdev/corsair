@@ -1,0 +1,878 @@
+---
+title: "Fullstory API: Sessions"
+sidebarTitle: "Sessions"
+description: "Fullstory API reference for Sessions: 10 `fullstory.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fullstory API reference](/plugins/fullstory/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createProfile
+
+`sessions.createProfile`
+
+Create Profile (POST /v2/visit_profile).
+
+**Risk:** `write`
+
+```ts
+await corsair.fullstory.api.sessions.createProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slice` | `object` | No | — |
+| `context` | `object` | No | — |
+| `events` | `object` | No | — |
+| `cache` | `object` | No | — |
+| `llm` | `object` | No | Configuration used to select the LLM model and related prompt and inference options. |
+| `name` | `string` | No | The display name of the profile. |
+
+<AccordionGroup>
+<Accordion title="slice full type">
+
+```text
+{
+  mode?: UNSPECIFIED | FIRST | LAST,
+  event_limit?: number,
+  duration_limit_ms?: string,
+  start_timestamp?: string,
+  end_timestamp?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[],
+  exclude_org_context?: boolean,
+  exclude_user_context?: boolean,
+  exclude_location?: boolean,
+  exclude_device?: boolean,
+  exclude_descriptions?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  exclude_types?: string[],
+  include_types?: string[],
+  exclude_defined_events?: boolean,
+  exclude_api_events?: boolean,
+  exclude_event_timestamps?: boolean,
+  exclude_selectors?: boolean,
+  include_selector_tags?: boolean,
+  trim_to_last_n_selectors?: number,
+  include_tab_index?: boolean,
+  include_descriptions?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="cache full type">
+
+```text
+{
+  enable_event_cache?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="llm full type">
+
+```text
+{
+  pre_prompt?: string,
+  post_prompt?: string,
+  temperature?: number,
+  response_schema?: {
+    type?: OPENAPI_TYPE_UNSPECIFIED | STRING | NUMBER | INTEGER | BOOLEAN | ARRAY | OBJECT,
+    title?: string,
+    description?: string,
+    items?: {
+    },
+    properties?: Record<string, {
+    }>,
+    required?: string[],
+    nullable?: boolean,
+    enum?: string[],
+    format?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Client defined ID representing this profile to be used in profile management API calls and to specify when performing session analysis. |
+
+
+
+---
+
+## delete
+
+`sessions.delete`
+
+Delete Profile (DELETE /v2/visit_profile/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fullstory.api.sessions.delete({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Client defined ID representing this profile to be used in profile management API calls and to specify when performing session analysis. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## generateContext
+
+`sessions.generateContext`
+
+Generate Context (POST /v2/sessions/&#123;session_id&#125;/context).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fullstory.api.sessions.generateContext({ session_id: '987654321' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | The UTF-8 encoded ID of the session for which to generate context data. To retrieve the Session ID you may use the appropriate Get Session Details API for [Web](/browser/get-session-details/), [iOS](/mobile/ios/get-session-details/), or [Android](/mobile/android/get-session-details/). As Session IDs include `:` separators the ID must be URL encoded using the `%3A` substitution. [Learn more](https://help.fullstory.com/hc/en-us/articles/34050890025111-Working-with-session-ID-values-for-use-with-the-server-API). |
+| `slice` | `object` | No | — |
+| `context` | `object` | No | — |
+| `events` | `object` | No | — |
+| `cache` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="slice full type">
+
+```text
+{
+  mode?: UNSPECIFIED | FIRST | LAST,
+  event_limit?: number,
+  duration_limit_ms?: string,
+  start_timestamp?: string,
+  end_timestamp?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[],
+  exclude_org_context?: boolean,
+  exclude_user_context?: boolean,
+  exclude_location?: boolean,
+  exclude_device?: boolean,
+  exclude_descriptions?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  exclude_types?: string[],
+  include_types?: string[],
+  exclude_defined_events?: boolean,
+  exclude_api_events?: boolean,
+  exclude_event_timestamps?: boolean,
+  exclude_selectors?: boolean,
+  include_selector_tags?: boolean,
+  trim_to_last_n_selectors?: number,
+  include_tab_index?: boolean,
+  include_descriptions?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="cache full type">
+
+```text
+{
+  enable_event_cache?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context_data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="context_data full type">
+
+```text
+{
+  context?: {
+    session_id?: string | null,
+    session_url?: string | null,
+    org_context?: {
+      org_id?: string | null,
+      name?: string | null,
+      industry?: string | null,
+      domain?: string | null,
+      country?: string | null
+    } | null,
+    user_context?: {
+      user_uid?: string | null,
+      display_name?: string | null,
+      email?: string | null,
+      properties?: Record<string, string> | null
+    } | null,
+    location_context?: {
+      country?: string | null,
+      region?: string | null,
+      city?: string | null
+    } | null,
+    device_context?: {
+      browser?: string | null,
+      operating_system?: string | null,
+      screen_size?: {
+        height_pixels?: number | null,
+        width_pixels?: number | null
+      } | null,
+      viewport_size?: {
+        height_pixels?: number | null,
+        width_pixels?: number | null
+      } | null
+    } | null,
+    session_created_at?: string | null
+  } | null,
+  pages?: {
+    url?: string | null,
+    title?: string | null,
+    events?: {
+      type?: string | null,
+      description?: string | null,
+      timestamp?: string | null,
+      screenshot_url?: string | null,
+      content?: string | null,
+      properties?: {
+      } | null
+    }[] | null,
+    tab?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateSummary
+
+`sessions.generateSummary`
+
+Generate Summary (GET /v2/sessions/&#123;session_id&#125;/summary).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fullstory.api.sessions.generateSummary({ session_id: '987654321' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | The UTF-8 encoded ID of the session for which to generate context data. To retrieve the Session ID you may use the appropriate Get Session Details API for [Web](/browser/get-session-details/), [iOS](/mobile/ios/get-session-details/), or [Android](/mobile/android/get-session-details/). As Session IDs include `:` separators the ID must be URL encoded using the `%3A` substitution. [Learn more](https://help.fullstory.com/hc/en-us/articles/34050890025111-Working-with-session-ID-values-for-use-with-the-server-API). |
+| `config_profile` | `string` | No | The `id` value returned from [Create Profile](/server/sessions/create-profile/). If no `config_profile` is provided, a simple synopsis of the user's experience will be returned. |
+| `end_timestamp` | `string` | No | If specified, only events before this timestamp will be included in the context. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `string \| null` | No | — |
+| `response` | `Record<string, any> \| null` | No | The structured LLM response as key-value pairs, populated when a response_schema is configured. Each key corresponds to a property defined in the schema, and values conform to the schema's type constraints. |
+| `response_schema` | `object \| null` | No | Echoes the structured response schema used, enabling clients to validate/interpret the dynamic response map. |
+
+<AccordionGroup>
+<Accordion title="response_schema full type">
+
+```text
+{
+  type?: string | null,
+  title?: string | null,
+  description?: string | null,
+  items?: {
+  } | null,
+  properties?: Record<string, {
+  }> | null,
+  required?: string[] | null,
+  nullable?: boolean | null,
+  enum?: string[] | null,
+  format?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateSummaryWithOverrides
+
+`sessions.generateSummaryWithOverrides`
+
+Generate Summary With Overrides.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fullstory.api.sessions.generateSummaryWithOverrides({ session_id: '987654321' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | The UTF-8 encoded ID of the session for which to generate context data. To retrieve the Session ID you may use the appropriate Get Session Details API for [Web](/browser/get-session-details/), [iOS](/mobile/ios/get-session-details/), or [Android](/mobile/android/get-session-details/). As Session IDs include `:` separators the ID must be URL encoded using the `%3A` substitution. [Learn more](https://help.fullstory.com/hc/en-us/articles/34050890025111-Working-with-session-ID-values-for-use-with-the-server-API). |
+| `config_profile` | `string` | No | The `id` value returned from [Create Profile](/server/sessions/create-profile/). If no `config_profile` is provided, a simple synopsis of the user's experience will be returned. |
+| `slice` | `object` | No | Optional override for session event slicing. Fields set here are merged on top of the existing profile's slice configuration. |
+| `context` | `object` | No | Optional override for session context inclusion/exclusion. Fields set here are merged on top of the existing profile's context configuration. |
+| `events` | `object` | No | Optional override for event type filtering. Fields set here are merged on top of the existing profile's events configuration. |
+| `cache` | `object` | No | Optional override for event caching behavior. Fields set here are merged on top of the existing profile's cache configuration. |
+| `llm` | `object` | No | Optional override for LLM model selection, prompts, temperature, and response schema. Fields set here are merged on top of the existing profile's LLM configuration. |
+
+<AccordionGroup>
+<Accordion title="slice full type">
+
+```text
+{
+  mode?: UNSPECIFIED | FIRST | LAST,
+  event_limit?: number,
+  duration_limit_ms?: string,
+  start_timestamp?: string,
+  end_timestamp?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[],
+  exclude_org_context?: boolean,
+  exclude_user_context?: boolean,
+  exclude_location?: boolean,
+  exclude_device?: boolean,
+  exclude_descriptions?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  exclude_types?: string[],
+  include_types?: string[],
+  exclude_defined_events?: boolean,
+  exclude_api_events?: boolean,
+  exclude_event_timestamps?: boolean,
+  exclude_selectors?: boolean,
+  include_selector_tags?: boolean,
+  trim_to_last_n_selectors?: number,
+  include_tab_index?: boolean,
+  include_descriptions?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="cache full type">
+
+```text
+{
+  enable_event_cache?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="llm full type">
+
+```text
+{
+  pre_prompt?: string,
+  post_prompt?: string,
+  temperature?: number,
+  response_schema?: {
+    type?: OPENAPI_TYPE_UNSPECIFIED | STRING | NUMBER | INTEGER | BOOLEAN | ARRAY | OBJECT,
+    title?: string,
+    description?: string,
+    items?: {
+    },
+    properties?: Record<string, {
+    }>,
+    required?: string[],
+    nullable?: boolean,
+    enum?: string[],
+    format?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `string \| null` | No | — |
+| `response` | `Record<string, any> \| null` | No | The structured LLM response as key-value pairs, populated when a response_schema is configured. Each key corresponds to a property defined in the schema, and values conform to the schema's type constraints. |
+| `response_schema` | `object \| null` | No | Echoes the structured response schema used, enabling clients to validate/interpret the dynamic response map. |
+
+<AccordionGroup>
+<Accordion title="response_schema full type">
+
+```text
+{
+  type?: string | null,
+  title?: string | null,
+  description?: string | null,
+  items?: {
+  } | null,
+  properties?: Record<string, {
+  }> | null,
+  required?: string[] | null,
+  nullable?: boolean | null,
+  enum?: string[] | null,
+  format?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`sessions.get`
+
+Get Profile (GET /v2/visit_profile/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.sessions.get({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Client defined ID representing this profile to be used in profile management API calls and to specify when performing session analysis. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Client defined ID representing this profile to be used in profile management API calls and to specify when performing session analysis. |
+| `name` | `string \| null` | No | The profile's display name |
+| `configuration` | `object \| null` | No | Configuration used to customize session context presented to Generative AI for analysis. |
+| `llm` | `object \| null` | No | Configuration used to select the LLM model and related prompt and inference options. |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  slice?: {
+    mode?: string | null,
+    event_limit?: number | null,
+    duration_limit_ms?: string | null,
+    start_timestamp?: string | null,
+    end_timestamp?: string | null
+  } | null,
+  context?: {
+    include?: string[] | null,
+    exclude?: string[] | null,
+    exclude_org_context?: boolean | null,
+    exclude_user_context?: boolean | null,
+    exclude_location?: boolean | null,
+    exclude_device?: boolean | null,
+    exclude_descriptions?: boolean | null
+  } | null,
+  events?: {
+    exclude_types?: string[] | null,
+    include_types?: string[] | null,
+    exclude_defined_events?: boolean | null,
+    exclude_api_events?: boolean | null,
+    exclude_event_timestamps?: boolean | null,
+    exclude_selectors?: boolean | null,
+    include_selector_tags?: boolean | null,
+    trim_to_last_n_selectors?: number | null,
+    include_tab_index?: boolean | null,
+    include_descriptions?: boolean | null
+  } | null,
+  cache?: {
+    enable_event_cache?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="llm full type">
+
+```text
+{
+  pre_prompt?: string | null,
+  post_prompt?: string | null,
+  temperature?: number | null,
+  response_schema?: {
+    type?: string | null,
+    title?: string | null,
+    description?: string | null,
+    items?: {
+    } | null,
+    properties?: Record<string, {
+    }> | null,
+    required?: string[] | null,
+    nullable?: boolean | null,
+    enum?: string[] | null,
+    format?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sessions.list`
+
+List Sessions (GET /v2/sessions).
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.sessions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | No | The application-specific ID you have assigned to the user (the value passed to `FS('setIdentity')`). Required if neither `email` nor `session_uid` is provided. |
+| `email` | `string` | No | The email address associated with the user. Required if neither `uid` nor `session_uid` is provided. |
+| `limit` | `string` | No | The maximum number of sessions to return. Defaults to 20 when unset. |
+| `session_uid` | `string` | No | A customer-defined session identifier (the value passed as `uid` when starting a session via the Fullstory SDK or server API). Returns a single matching session. Mutually exclusive with `uid` and `email`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | The list of sessions that match the input filter criteria, ordered from most recent to oldest. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  app_url?: string | null,
+  created_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`sessions.listEvents`
+
+Get Session Events (GET /v2/sessions/&#123;session_id&#125;/events).
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.sessions.listEvents({ session_id: '987654321' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | The UTF-8 encoded ID of the session for which to generate context data. To retrieve the Session ID you may use the appropriate Get Session Details API for [Web](/browser/get-session-details/), [iOS](/mobile/ios/get-session-details/), or [Android](/mobile/android/get-session-details/). As Session IDs include `:` separators the ID must be URL encoded using the `%3A` substitution. [Learn more](https://help.fullstory.com/hc/en-us/articles/34050890025111-Working-with-session-ID-values-for-use-with-the-server-API). |
+| `enable_event_cache` | `boolean` | No | Deprecated. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## listProfiles
+
+`sessions.listProfiles`
+
+List Profiles (GET /v2/visit_profile).
+
+**Risk:** `read`
+
+```ts
+await corsair.fullstory.api.sessions.listProfiles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Optionally limit the number of profiles returned. Defaults to 20. The max limit for a single request is 100. |
+| `page_token` | `string` | No | The token indicating the page of profiles to fetch. This value should not be specified when requesting the first page of profiles. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profiles` | `object[] \| null` | No | List of profile objects. |
+| `next_page_token` | `string \| null` | No | The token that can be used in a subsequent request to fetch the next page of profiles. An empty value indicates that no more pages are available. |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  configuration?: {
+    slice?: {
+      mode?: string | null,
+      event_limit?: number | null,
+      duration_limit_ms?: string | null,
+      start_timestamp?: string | null,
+      end_timestamp?: string | null
+    } | null,
+    context?: {
+      include?: string[] | null,
+      exclude?: string[] | null,
+      exclude_org_context?: boolean | null,
+      exclude_user_context?: boolean | null,
+      exclude_location?: boolean | null,
+      exclude_device?: boolean | null,
+      exclude_descriptions?: boolean | null
+    } | null,
+    events?: {
+      exclude_types?: string[] | null,
+      include_types?: string[] | null,
+      exclude_defined_events?: boolean | null,
+      exclude_api_events?: boolean | null,
+      exclude_event_timestamps?: boolean | null,
+      exclude_selectors?: boolean | null,
+      include_selector_tags?: boolean | null,
+      trim_to_last_n_selectors?: number | null,
+      include_tab_index?: boolean | null,
+      include_descriptions?: boolean | null
+    } | null,
+    cache?: {
+      enable_event_cache?: boolean | null
+    } | null
+  } | null,
+  llm?: {
+    pre_prompt?: string | null,
+    post_prompt?: string | null,
+    temperature?: number | null,
+    response_schema?: {
+      type?: string | null,
+      title?: string | null,
+      description?: string | null,
+      items?: {
+      } | null,
+      properties?: Record<string, {
+      }> | null,
+      required?: string[] | null,
+      nullable?: boolean | null,
+      enum?: string[] | null,
+      format?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`sessions.update`
+
+Update Profile (POST /v2/visit_profile/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.fullstory.api.sessions.update({ id: 'aHR0cHM6Ly9leGFtcGxlLmNvbS9mdWxsc3Rvcnktd2ViaG9va3M' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Client defined ID representing this profile to be used in profile management API calls and to specify when performing session analysis. |
+| `slice` | `object` | No | — |
+| `context` | `object` | No | — |
+| `events` | `object` | No | — |
+| `cache` | `object` | No | — |
+| `llm` | `object` | No | Configuration used to select the LLM model and related prompt and inference options. |
+| `name` | `string` | No | The display name of the profile. |
+
+<AccordionGroup>
+<Accordion title="slice full type">
+
+```text
+{
+  mode?: UNSPECIFIED | FIRST | LAST,
+  event_limit?: number,
+  duration_limit_ms?: string,
+  start_timestamp?: string,
+  end_timestamp?: string
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[],
+  exclude_org_context?: boolean,
+  exclude_user_context?: boolean,
+  exclude_location?: boolean,
+  exclude_device?: boolean,
+  exclude_descriptions?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  exclude_types?: string[],
+  include_types?: string[],
+  exclude_defined_events?: boolean,
+  exclude_api_events?: boolean,
+  exclude_event_timestamps?: boolean,
+  exclude_selectors?: boolean,
+  include_selector_tags?: boolean,
+  trim_to_last_n_selectors?: number,
+  include_tab_index?: boolean,
+  include_descriptions?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="cache full type">
+
+```text
+{
+  enable_event_cache?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="llm full type">
+
+```text
+{
+  pre_prompt?: string,
+  post_prompt?: string,
+  temperature?: number,
+  response_schema?: {
+    type?: OPENAPI_TYPE_UNSPECIFIED | STRING | NUMBER | INTEGER | BOOLEAN | ARRAY | OBJECT,
+    title?: string,
+    description?: string,
+    items?: {
+    },
+    properties?: Record<string, {
+    }>,
+    required?: string[],
+    nullable?: boolean,
+    enum?: string[],
+    format?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Client defined ID representing this profile to be used in profile management API calls and to specify when performing session analysis. |
+
+
+
+---
+

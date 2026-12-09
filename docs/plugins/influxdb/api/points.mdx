@@ -1,0 +1,92 @@
+---
+title: "InfluxDB API: Points"
+sidebarTitle: "Points"
+description: "InfluxDB API reference for Points: 2 `influxdb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InfluxDB API reference](/plugins/influxdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteMany
+
+`points.deleteMany`
+
+Delete data in the connected InfluxDB instance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.influxdb.api.points.deleteMany({
+	org: 'demo-org',
+	bucket: 'get-started',
+	start: '2022-01-01T00:00:00Z',
+	stop: '2022-01-02T00:00:00Z',
+	predicate: '_measurement="home"',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | No | An organization name or ID. #### InfluxDB Cloud - Doesn't use the `org` parameter or `orgID` parameter. - Deletes data from the bucket in the organization associated with the authorization (API token). #### InfluxDB OSS - Requires either the `org` parameter or the `orgID` parameter. - Deletes data from the bucket in the specified organization. - If you pass both `orgID` and `org`, they must both be valid. |
+| `bucket` | `string` | No | A bucket name or ID. Specifies the bucket to delete data from. If you pass both `bucket` and `bucketID`, `bucketID` takes precedence. |
+| `orgID` | `string` | No | An organization ID. #### InfluxDB Cloud - Doesn't use the `org` parameter or `orgID` parameter. - Deletes data from the bucket in the organization associated with the authorization (API token). #### InfluxDB OSS - Requires either the `org` parameter or the `orgID` parameter. - Deletes data from the bucket in the specified organization. - If you pass both `orgID` and `org`, they must both be valid. |
+| `bucketID` | `string` | No | A bucket ID. Specifies the bucket to delete data from. If you pass both `bucket` and `bucketID`, `bucketID` takes precedence. |
+| `start` | `string` | Yes | A timestamp ([RFC3339 date/time format](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#rfc3339-timestamp)). The earliest time to delete from. |
+| `stop` | `string` | Yes | A timestamp ([RFC3339 date/time format](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/glossary/#rfc3339-timestamp)). The latest time to delete from. |
+| `predicate` | `string` | No | An expression in [delete predicate syntax](&#123;&#123;% INFLUXDB_DOCS_URL %&#125;&#125;/reference/syntax/delete-predicate/). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+
+## write
+
+`points.write`
+
+Write data in the connected InfluxDB instance.
+
+**Risk:** `write`
+
+```ts
+await corsair.influxdb.api.points.write({
+	org: 'demo-org',
+	bucket: 'get-started',
+	precision: 's',
+	lineProtocol: 'home,room=Kitchen temp=21.0 1641024000',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentEncoding` | `gzip \| identity` | No | The compression applied to the line protocol in the request payload. To send a GZIP payload, pass `Content-Encoding: gzip` header. |
+| `org` | `string` | No | An organization name or ID. #### InfluxDB Cloud - Doesn't use the `org` parameter or `orgID` parameter. - Writes data to the bucket in the organization associated with the authorization (API token). #### InfluxDB OSS - Requires either the `org` parameter or the `orgID` parameter. - If you pass both `orgID` and `org`, they must both be valid. - Writes data to the bucket in the specified organization. |
+| `orgID` | `string` | No | An organization ID. #### InfluxDB Cloud - Doesn't use the `org` parameter or `orgID` parameter. - Writes data to the bucket in the organization associated with the authorization (API token). #### InfluxDB OSS - Requires either the `org` parameter or the `orgID` parameter. - If you pass both `orgID` and `org`, they must both be valid. - Writes data to the bucket in the specified organization. |
+| `bucket` | `string` | Yes | A bucket name or ID. InfluxDB writes all points in the batch to the specified bucket. |
+| `precision` | `ms \| s \| us \| ns` | No | — |
+| `lineProtocol` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | InfluxDB accepted the call; it answered with no body. |
+
+
+
+---
+

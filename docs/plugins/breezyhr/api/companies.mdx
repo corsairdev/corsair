@@ -1,0 +1,187 @@
+---
+title: "Breezy HR API: Companies"
+sidebarTitle: "Companies"
+description: "Breezy HR API reference for Companies: 4 `breezyhr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Breezy HR API reference](/plugins/breezyhr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`companies.get`
+
+Retrieves the company identified by `companyId` and returns its public profile: `_id`, `name`, `friendly_id`, `member_count`, `initial`, `creation_date`, and `updated_date`, plus `verified` and, while the company is on a free trial, `trial`. `verified` is true when the company can message candidates: Breezy has verified it, or it was created before Jan. 1, 2024. `trial` appears only during a trial or after one ends without a paid plan: `status` is `active` or `ended`, and `ends` is when the trial ends or ended. Access requires the company's plan to have the Developer API feature enabled; if it doesn't, the request is rejected with a 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.breezyhr.api.companies.get({ companyId: 'example-company' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `friendly_id` | `string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `updated_date` | `string \| null` | No | — |
+| `member_count` | `number \| null` | No | — |
+| `initial` | `string \| null` | No | — |
+| `verified` | `boolean \| null` | No | True when the company can message candidates |
+| `trial` | `object \| null` | No | Present only during a free trial, or after one ends without a paid plan |
+
+<AccordionGroup>
+<Accordion title="trial full type">
+
+```text
+{
+  status?: string | null,
+  ends?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomAttributes
+
+`companies.getCustomAttributes`
+
+Returns the custom attribute definitions configured for the company, filtered by entity `type` (`candidate` or `position`). Each item includes its `id`, `name`, and whether it is `secure`.
+
+**Risk:** `read`
+
+```ts
+await corsair.breezyhr.api.companies.getCustomAttributes({ companyId: 'example-company', type: 'candidate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `type` | `candidate \| position` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  secure?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCustomFields
+
+`companies.getCustomFields`
+
+Returns the company's custom field definitions for the given `type` (`candidate` or `position`) — the field metadata (name, data type, options, etc.) configured at the company level, not the values recorded on any specific candidate or position. Each definition's `_id` is the `company_custom_field_id` used when reading or setting that field's value on an individual candidate or position record.
+
+**Risk:** `read`
+
+```ts
+await corsair.breezyhr.api.companies.getCustomFields({ companyId: 'example-company', type: 'candidate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | — |
+| `type` | `candidate \| position` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  data_type?: string | null,
+  value?: any | null,
+  secure?: boolean | null,
+  options?: {
+    values?: string[] | null
+  } | null,
+  company_custom_field_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`companies.list`
+
+Returns the companies the authenticated user belongs to, as an array of company summary objects (`_id`, `name`, `friendly_id`, `member_count`, `initial`, `creation_date`, `updated_date`).
+
+**Risk:** `read`
+
+```ts
+await corsair.breezyhr.api.companies.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  friendly_id?: string | null,
+  creation_date?: string | null,
+  updated_date?: string | null,
+  member_count?: number | null,
+  initial?: string | null,
+  verified?: boolean | null,
+  trial?: {
+    status?: string | null,
+    ends?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

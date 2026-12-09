@@ -1,0 +1,86 @@
+---
+title: "Fish Audio API: Audit Logs"
+sidebarTitle: "Audit Logs"
+description: "Fish Audio API reference for Audit Logs: 1 `fishaudio.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Fish Audio API reference](/plugins/fishaudio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`auditLogs.list`
+
+List audit events on the Fish Audio account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fishaudio.api.auditLogs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | The `next_cursor` of the previous call. Omit on the first call; mutually exclusive with `since`. |
+| `since` | `string \| null` | No | First call only: ISO-8601 instant to start from (inclusive), at most 90 days ago. Defaults to 24 hours ago. |
+| `limit` | `number` | No | Events per page (1-1000). |
+| `category` | `string \| null` | No | Comma-separated categories, e.g. `auth,api_key`. |
+| `action` | `string \| null` | No | Comma-separated actions, e.g. `auth.sign_in`. |
+| `outcome` | `success \| failure \| null` | No | — |
+| `team_id` | `string \| null` | No | Optional: the team you expect the key to belong to. A key always reads its own team; a different value is refused. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema_version` | `string \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | More events are ready now: call again with `next_cursor`. |
+| `next_cursor` | `string \| null` | No | Always set. Store it and pass it as `cursor` on the next call, even when this page is empty. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  schema_version?: string | null,
+  id?: string | null,
+  team_id?: string | null,
+  occurred_at?: string | null,
+  published_at?: string | null,
+  category?: string | null,
+  action?: string | null,
+  outcome?: string | null,
+  error_code?: string | null | null,
+  http_status?: number | null | null,
+  actor?: {
+    type?: string | null,
+    id?: string | null | null,
+    label?: string | null | null,
+    user_id?: string | null | null
+  } | null,
+  target?: {
+    type?: string | null | null,
+    id?: string | null | null,
+    label?: string | null | null
+  } | null | null,
+  source_ip?: string | null | null,
+  user_agent?: string | null | null,
+  country?: string | null | null,
+  request_id?: string | null | null,
+  metadata?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

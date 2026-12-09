@@ -1,0 +1,461 @@
+---
+title: "Segment API: Transformations"
+sidebarTitle: "Transformations"
+description: "Segment API reference for Transformations: 5 `segment.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Segment API reference](/plugins/segment/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`transformations.create`
+
+Create Transformation. Creates a new Transformation. In order to successfully call this endpoint, the specified Workspace needs to have the Protocols feature enabled.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.transformations.create({
+	name: 'example',
+	sourceId: 'qQEHquLrjRDN9j1ByrChyn',
+	enabled: true,
+	if: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the Transformation. |
+| `sourceId` | `string` | Yes | The Source to be associated with the Transformation. |
+| `destinationMetadataId` | `string` | No | The optional Destination metadata id to be associated with the Transformation. |
+| `enabled` | `boolean` | Yes | If the Transformation should be enabled. |
+| `if` | `string` | Yes | If statement ([FQL](https://segment.com/docs/config-api/fql/)) to match events. For standard event matchers, use the following: Track -\\&gt; "event='\\&lt;eventName\\&gt;'" Identify -\\&gt; "type='identify'" Group -\\&gt; "type='group'" |
+| `drop` | `boolean` | No | Optional boolean value if the Transformation should drop the event entirely when the if statement matches, ignores all other transforms. |
+| `newEventName` | `string` | No | Optional new event name for renaming events. Works only for 'track' event type. |
+| `propertyRenames` | `object[]` | No | Optional array for renaming properties collected by your events. |
+| `propertyValueTransformations` | `object[]` | No | Optional array for transforming properties and values collected by your events. Limited to 10 properties. |
+| `fqlDefinedProperties` | `object[]` | No | Optional array for defining new properties in [FQL](https://segment.com/docs/config-api/fql/). Currently limited to 1 property. |
+| `allowProperties` | `string[]` | No | Optional array for allowing properties from your events. |
+| `hashPropertiesConfiguration` | `object` | No | Optional object for hashing properties within an event. |
+
+<AccordionGroup>
+<Accordion title="propertyRenames full type">
+
+```text
+{
+  oldName: string,
+  newName: string
+}[]
+```
+</Accordion>
+
+<Accordion title="propertyValueTransformations full type">
+
+```text
+{
+  propertyPaths: string[],
+  propertyValue: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fqlDefinedProperties full type">
+
+```text
+{
+  fql: string,
+  propertyName: string
+}[]
+```
+</Accordion>
+
+<Accordion title="hashPropertiesConfiguration full type">
+
+```text
+{
+  algorithm: string,
+  key?: string,
+  encoding?: BASE16 | BASE64 | BASE64URL | HEX,
+  paths: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The output of a created Transformation. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  transformation?: {
+    id?: string | null,
+    name?: string | null,
+    sourceId?: string | null,
+    destinationMetadataId?: string | null,
+    enabled?: boolean | null,
+    if?: string | null,
+    drop?: boolean | null,
+    newEventName?: string | null,
+    propertyRenames?: {
+      oldName?: string | null,
+      newName?: string | null
+    }[] | null,
+    propertyValueTransformations?: {
+      propertyPaths?: string[] | null,
+      propertyValue?: string | null
+    }[] | null,
+    fqlDefinedProperties?: {
+      fql?: string | null,
+      propertyName?: string | null
+    }[] | null,
+    allowProperties?: string[] | null,
+    hashPropertiesConfiguration?: {
+      algorithm?: string | null,
+      key?: string | null,
+      encoding?: string | null,
+      paths?: string[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`transformations.delete`
+
+Delete Transformation. Deletes a Transformation. In order to successfully call this endpoint, the specified Workspace needs to have the Protocols feature enabled. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.segment.api.transformations.delete({ transformationId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transformationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The output of delete Transformation. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`transformations.get`
+
+Get Transformation. Gets a Transformation. In order to successfully call this endpoint, the specified Workspace needs to have the Protocols feature enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.transformations.get({ transformationId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transformationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The output of Transformation retrieval. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  transformation?: {
+    id?: string | null,
+    name?: string | null,
+    sourceId?: string | null,
+    destinationMetadataId?: string | null,
+    enabled?: boolean | null,
+    if?: string | null,
+    drop?: boolean | null,
+    newEventName?: string | null,
+    propertyRenames?: {
+      oldName?: string | null,
+      newName?: string | null
+    }[] | null,
+    propertyValueTransformations?: {
+      propertyPaths?: string[] | null,
+      propertyValue?: string | null
+    }[] | null,
+    fqlDefinedProperties?: {
+      fql?: string | null,
+      propertyName?: string | null
+    }[] | null,
+    allowProperties?: string[] | null,
+    hashPropertiesConfiguration?: {
+      algorithm?: string | null,
+      key?: string | null,
+      encoding?: string | null,
+      paths?: string[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transformations.list`
+
+List Transformations. Lists all Transformations in the Workspace. In order to successfully call this endpoint, the specified Workspace needs to have the Protocols feature enabled.
+
+**Risk:** `read`
+
+```ts
+await corsair.segment.api.transformations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object` | No | Pagination parameters. Every resource that returns a list of items in its `Output` object may contain a `PaginationInput` in its `Input` object. Required, though some of its fields are optional. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string,
+  count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Lists the Transformations associated with the current Workspace. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  transformations?: {
+    id?: string | null,
+    name?: string | null,
+    sourceId?: string | null,
+    destinationMetadataId?: string | null,
+    enabled?: boolean | null,
+    if?: string | null,
+    drop?: boolean | null,
+    newEventName?: string | null,
+    propertyRenames?: {
+      oldName?: string | null,
+      newName?: string | null
+    }[] | null,
+    propertyValueTransformations?: {
+      propertyPaths?: string[] | null,
+      propertyValue?: string | null
+    }[] | null,
+    fqlDefinedProperties?: {
+      fql?: string | null,
+      propertyName?: string | null
+    }[] | null,
+    allowProperties?: string[] | null,
+    hashPropertiesConfiguration?: {
+      algorithm?: string | null,
+      key?: string | null,
+      encoding?: string | null,
+      paths?: string[] | null
+    } | null
+  }[] | null,
+  pagination?: {
+    current?: string | null,
+    next?: string | null | null,
+    previous?: string | null | null,
+    totalEntries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`transformations.update`
+
+Update Transformation. Updates an existing Transformation. In order to successfully call this endpoint, the specified Workspace needs to have the Protocols feature enabled.
+
+**Risk:** `write`
+
+```ts
+await corsair.segment.api.transformations.update({ transformationId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transformationId` | `string` | Yes | — |
+| `name` | `string` | No | The name of the Transformation. |
+| `sourceId` | `string` | No | The optional Source to be associated with the Transformation. |
+| `destinationMetadataId` | `string` | No | The optional Destination metadata to be associated with the Transformation. |
+| `enabled` | `boolean` | No | If the Transformation should be enabled. |
+| `if` | `string` | No | If statement ([FQL](https://segment.com/docs/config-api/fql/)) to match events. For standard event matchers, use the following: Track -\\&gt; "event='\\&lt;eventName\\&gt;'" Identify -\\&gt; "type='identify'" Group -\\&gt; "type='group'" |
+| `drop` | `boolean` | No | Optional boolean value if the Transformation should drop the event entirely when the if statement matches, ignores all other transforms. |
+| `newEventName` | `string` | No | Optional new event name for renaming events. Works only for 'track' event type. |
+| `propertyRenames` | `object[]` | No | Optional array for renaming properties collected by your events. |
+| `propertyValueTransformations` | `object[]` | No | Optional array for transforming properties and values collected by your events. Limited to 10 properties. |
+| `fqlDefinedProperties` | `object[]` | No | Optional array for updating properties defined in [FQL](https://segment.com/docs/config-api/fql/). Currently limited to 1 property. |
+| `allowProperties` | `string[]` | No | Optional array for allowing properties from your events. |
+| `hashPropertiesConfiguration` | `object` | No | Optional object for hashing properties within an event. |
+
+<AccordionGroup>
+<Accordion title="propertyRenames full type">
+
+```text
+{
+  oldName: string,
+  newName: string
+}[]
+```
+</Accordion>
+
+<Accordion title="propertyValueTransformations full type">
+
+```text
+{
+  propertyPaths: string[],
+  propertyValue: string
+}[]
+```
+</Accordion>
+
+<Accordion title="fqlDefinedProperties full type">
+
+```text
+{
+  fql: string,
+  propertyName: string
+}[]
+```
+</Accordion>
+
+<Accordion title="hashPropertiesConfiguration full type">
+
+```text
+{
+  algorithm: string,
+  key?: string,
+  encoding?: BASE16 | BASE64 | BASE64URL | HEX,
+  paths: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The output of an updated Transformation. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  transformation?: {
+    id?: string | null,
+    name?: string | null,
+    sourceId?: string | null,
+    destinationMetadataId?: string | null,
+    enabled?: boolean | null,
+    if?: string | null,
+    drop?: boolean | null,
+    newEventName?: string | null,
+    propertyRenames?: {
+      oldName?: string | null,
+      newName?: string | null
+    }[] | null,
+    propertyValueTransformations?: {
+      propertyPaths?: string[] | null,
+      propertyValue?: string | null
+    }[] | null,
+    fqlDefinedProperties?: {
+      fql?: string | null,
+      propertyName?: string | null
+    }[] | null,
+    allowProperties?: string[] | null,
+    hashPropertiesConfiguration?: {
+      algorithm?: string | null,
+      key?: string | null,
+      encoding?: string | null,
+      paths?: string[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

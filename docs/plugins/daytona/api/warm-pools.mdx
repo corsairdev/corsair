@@ -1,0 +1,181 @@
+---
+title: "Daytona API: Warm Pools"
+sidebarTitle: "Warm Pools"
+description: "Daytona API reference for Warm Pools: 4 `daytona.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Daytona API reference](/plugins/daytona/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`warmPools.create`
+
+Create a warm pool
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daytona.api.warmPools.create({ pool: 1, snapshot: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `snapshot` | `string` | Yes | The snapshot (id or name) to keep warm sandboxes for. A pool only serves sandbox creates that use this snapshot with the default OS user and no custom env, volumes or secrets. |
+| `pool` | `number` | Yes | Number of warm sandboxes to keep ready (capped by the organization quota) |
+| `target` | `string` | No | Target region for the warm pool. Defaults to the organization default region. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organizationId` | `string \| null` | No | — |
+| `snapshot` | `string \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `pool` | `number \| null` | No | Desired number of warm sandboxes |
+| `currentSize` | `number \| null` | No | Current number of ready warm sandboxes in the pool |
+| `cpu` | `number \| null` | No | — |
+| `mem` | `number \| null` | No | — |
+| `disk` | `number \| null` | No | — |
+| `osUser` | `string \| null` | No | — |
+| `env` | `Record<string, string> \| null` | No | — |
+| `errorReason` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`warmPools.delete`
+
+Delete a warm pool
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.warmPools.delete({ id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `id` | `string` | Yes | Warm pool ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`warmPools.list`
+
+List warm pools for the organization
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.warmPools.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  organizationId?: string | null,
+  snapshot?: string | null,
+  target?: string | null,
+  pool?: number | null,
+  currentSize?: number | null,
+  cpu?: number | null,
+  mem?: number | null,
+  disk?: number | null,
+  osUser?: string | null,
+  env?: Record<string, string> | null,
+  errorReason?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`warmPools.update`
+
+Update a warm pool size
+
+**Risk:** `destructive`
+
+```ts
+await corsair.daytona.api.warmPools.update({ id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b', pool: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `id` | `string` | Yes | Warm pool ID |
+| `pool` | `number` | Yes | New desired number of warm sandboxes (0 drains the pool) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organizationId` | `string \| null` | No | — |
+| `snapshot` | `string \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `pool` | `number \| null` | No | Desired number of warm sandboxes |
+| `currentSize` | `number \| null` | No | Current number of ready warm sandboxes in the pool |
+| `cpu` | `number \| null` | No | — |
+| `mem` | `number \| null` | No | — |
+| `disk` | `number \| null` | No | — |
+| `osUser` | `string \| null` | No | — |
+| `env` | `Record<string, string> \| null` | No | — |
+| `errorReason` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+

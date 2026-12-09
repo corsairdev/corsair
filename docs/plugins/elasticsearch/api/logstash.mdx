@@ -1,0 +1,153 @@
+---
+title: "Elasticsearch API: Logstash"
+sidebarTitle: "Logstash"
+description: "Elasticsearch API reference for Logstash: 3 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## pipeline.delete
+
+`logstash.pipeline.delete`
+
+Delete a Logstash pipeline.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.logstash.pipeline.delete({ id: 'checkout-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## pipeline.get
+
+`logstash.pipeline.get`
+
+Get Logstash pipelines.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.logstash.pipeline.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  description?: string | null,
+  last_modified?: string | number | null,
+  pipeline?: string | null,
+  pipeline_metadata?: {
+    type?: string | null,
+    version?: string | null
+  } | null,
+  pipeline_settings?: {
+    pipeline.workers?: number | null,
+    pipeline.batch.size?: number | null,
+    pipeline.batch.delay?: number | null,
+    queue.type?: string | null,
+    queue.max_bytes?: string | null,
+    queue.checkpoint.writes?: number | null
+  } | null,
+  username?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pipeline.replace
+
+`logstash.pipeline.replace`
+
+Create or update a Logstash pipeline.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.logstash.pipeline.replace({
+	id: 'checkout-17',
+	description: 'Search checkout event logs.',
+	last_modified: '2026-12-08T05:00:00Z',
+	pipeline: 'checkout-enrichment',
+	pipeline_metadata: { type: 's3', version: '8.16.0' },
+	pipeline_settings: {
+		'pipeline.workers': 1,
+		'pipeline.batch.size': 1,
+		'pipeline.batch.delay': 1,
+		'queue.type': 'persisted',
+		'queue.max_bytes': '1gb',
+		'queue.checkpoint.writes': 1,
+	},
+	username: 'checkout_reader',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `description` | `string` | Yes | A description of the pipeline. This description is not used by Elasticsearch or Logstash. |
+| `last_modified` | `string \| number` | Yes | The date the pipeline was last updated. It must be in the `yyyy-MM-dd'T'HH:mm:ss.SSSZZ` strict_date_time format. |
+| `pipeline` | `string` | Yes | The configuration for the pipeline. |
+| `pipeline_metadata` | `object` | Yes | Optional metadata about the pipeline, which can have any contents. This metadata is not generated or used by Elasticsearch or Logstash. |
+| `pipeline_settings` | `object` | Yes | Settings for the pipeline. It supports only flat keys in dot notation. |
+| `username` | `string` | Yes | The user who last updated the pipeline. |
+
+<AccordionGroup>
+<Accordion title="pipeline_metadata full type">
+
+```text
+{
+  type: string,
+  version: string
+}
+```
+</Accordion>
+
+<Accordion title="pipeline_settings full type">
+
+```text
+{
+  pipeline.workers: number,
+  pipeline.batch.size: number,
+  pipeline.batch.delay: number,
+  queue.type: string,
+  queue.max_bytes: string,
+  queue.checkpoint.writes: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+

@@ -1,0 +1,164 @@
+---
+title: "Deputy API: Area Rates"
+sidebarTitle: "Area Rates"
+description: "Deputy API reference for Area Rates: 2 `deputy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deputy API reference](/plugins/deputy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchSave
+
+`areaRates.batchSave`
+
+Batch save area rate for multiple employees. It sets pay rates by area (baseRate), which changes what employees are paid.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.areaRates.batchSave({
+	requests: [{
+		employeeId: 7,
+		areaRate: {
+			areaId: 3,
+			baseRate: 27.5,
+			contractId: '2',
+			levelId: '4',
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requests` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  employeeId?: number,
+  areaRateId?: number,
+  areaRate?: {
+    areaId?: number,
+    baseRate?: number,
+    contractId?: string,
+    levelId?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  employeeId?: number | null,
+  areaRateId?: number | null,
+  areaId?: number | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`areaRates.get`
+
+Retrieve area rate by given Employee Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.areaRates.get({ employeeId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | — |
+| `effectiveDate` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `areaRates` | `object[] \| null` | No | — |
+| `contracts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="areaRates full type">
+
+```text
+{
+  areaIds?: number[] | null,
+  baseRate?: number | null,
+  contractId?: number | null,
+  payRuleOverrides?: {
+    payRuleId?: number | null,
+    value?: number | null
+  }[] | null,
+  levelId?: number | null,
+  effectiveDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="contracts full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  payRules?: {
+    id?: number | null,
+    payTitle?: string | null,
+    hourlyRate?: number | null,
+    isMultiplier?: boolean | null,
+    multiplierValue?: number | null,
+    multiplierBaseRate?: number | null,
+    unitValue?: number | null,
+    remunerationType?: number | null,
+    levelIds?: number[] | null,
+    levelAssnType?: number | null,
+    config?: string | null
+  }[] | null,
+  levels?: {
+    id?: number | null,
+    title?: string | null,
+    baseRate?: number | null,
+    levelKsuid?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,252 @@
+---
+title: "HiBob API: Changes"
+sidebarTitle: "Changes"
+description: "HiBob API reference for Changes: 1 `hibob.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`changes.list`
+
+Returns an array of all changes made to time off requests within a specified date range. Each item in the array includes: the time off request details at the time of the change, and the type of change, such as `created` or `deleted`. Optionally, requests that were changed to status `pending` can also be included. &lt;br /&gt;&lt;br /&gt; **Notes:** &lt;p&gt; &lt;ul&gt; &lt;li&gt;The results are filtered by **the date the change has occurred** (when the request was created or updated), not the start/end date of the time off request itself. &lt;/li&gt; &lt;li&gt;Each change reflects a snapshot of the time off request's status **at the time of the change**, and may not reflect the current status. &lt;/li&gt; &lt;/ul&gt;&lt;/p&gt; &lt;p&gt;&lt;strong&gt;Durations and cost:&lt;/strong&gt;&lt;/p&gt; &lt;ul&gt; &lt;li&gt; This endpoint returns daily durations only for requests that use day-by-day duration configurations, including: &lt;code&gt;DifferentDayDurations&lt;/code&gt;, &lt;code&gt;specificHoursDayDurations&lt;/code&gt;, &lt;code&gt;differentSpecificHoursDayDurations&lt;/code&gt;. &lt;/li&gt; &lt;li&gt;These durations do not
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.changes.list({ since: '2025-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string` | Yes | The starting date for retrieving time off request changes. If the to parameter is missing, only changes from the last 6 months are included. Requests with a date older than 6 months will return an error. Must be in ISO 8601 format, e.g., 2050-04-05T14:30:24.345Z or 2050-04-05T12:30-02:00. |
+| `to` | `string` | No | Defines the end of the date range for retrieving time off request changes. Must be later than the since timestamp and cannot extend more than 6 months beyond it. Requests with a later date range will return an error. If omitted, the date range extends from the since timestamp to the present. Must be in ISO 8601 format, e.g., 2050-04-05T14:30:24.345Z or 2050-04-05T12:30-02:00. |
+| `includePending` | `boolean` | No | Optional parameter. Indicates whether to include pending requests in the results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+(
+  {
+    employeeId?: string | null,
+    employeeDisplayName?: string | null,
+    employeeEmail?: string | null,
+    policyTypeDisplayName?: string | null,
+    changeType?: string | null,
+    requestId?: number | null,
+    originalRequestId?: number | null | null,
+    previousRequestId?: number | null | null,
+    createdOn?: string | null,
+    durationUnit?: string | null,
+    totalDuration?: number | null,
+    totalCost?: number | null,
+    changeReason?: string | null,
+    visibility?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    startPortion?: string | null,
+    endPortion?: string | null,
+    type?: string | null
+  } | {
+    employeeId?: string | null,
+    employeeDisplayName?: string | null,
+    employeeEmail?: string | null,
+    policyTypeDisplayName?: string | null,
+    changeType?: string | null,
+    requestId?: number | null,
+    originalRequestId?: number | null | null,
+    previousRequestId?: number | null | null,
+    createdOn?: string | null,
+    durationUnit?: string | null,
+    totalDuration?: number | null,
+    totalCost?: number | null,
+    changeReason?: string | null,
+    visibility?: string | null,
+    date?: string | null,
+    hoursOnDate?: number | null,
+    type?: string | null
+  } | {
+    employeeId?: string | null,
+    employeeDisplayName?: string | null,
+    employeeEmail?: string | null,
+    policyTypeDisplayName?: string | null,
+    changeType?: string | null,
+    requestId?: number | null,
+    originalRequestId?: number | null | null,
+    previousRequestId?: number | null | null,
+    createdOn?: string | null,
+    durationUnit?: string | null,
+    totalDuration?: number | null,
+    totalCost?: number | null,
+    changeReason?: string | null,
+    visibility?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    dayPortion?: string | null,
+    type?: string | null
+  } | {
+    employeeId?: string | null,
+    employeeDisplayName?: string | null,
+    employeeEmail?: string | null,
+    policyTypeDisplayName?: string | null,
+    changeType?: string | null,
+    requestId?: number | null,
+    originalRequestId?: number | null | null,
+    previousRequestId?: number | null | null,
+    createdOn?: string | null,
+    durationUnit?: string | null,
+    totalDuration?: number | null,
+    totalCost?: number | null,
+    changeReason?: string | null,
+    visibility?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    dailyHours?: number | null,
+    type?: string | null
+  } | {
+    employeeId?: string | null,
+    employeeDisplayName?: string | null,
+    employeeEmail?: string | null,
+    policyTypeDisplayName?: string | null,
+    changeType?: string | null,
+    requestId?: number | null,
+    originalRequestId?: number | null | null,
+    previousRequestId?: number | null | null,
+    createdOn?: string | null,
+    durationUnit?: string | null,
+    totalDuration?: number | null,
+    totalCost?: number | null,
+    changeReason?: string | null,
+    visibility?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    durations?: {
+      date?: string | null,
+      dayDuration?: {
+        hours?: number | null,
+        minutes?: number | null,
+        dayDurationType?: string | null
+      } | null
+    }[] | null,
+    type?: string | null
+  } | {
+    employeeId?: string | null,
+    employeeDisplayName?: string | null,
+    employeeEmail?: string | null,
+    policyTypeDisplayName?: string | null,
+    changeType?: string | null,
+    requestId?: number | null,
+    originalRequestId?: number | null | null,
+    previousRequestId?: number | null | null,
+    createdOn?: string | null,
+    durationUnit?: string | null,
+    totalDuration?: number | null,
+    totalCost?: number | null,
+    changeReason?: string | null,
+    visibility?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    timeZone?: string | null | null,
+    durations?: {
+      date?: string | null,
+      dayDuration?: {
+        localStartTime?: string | null,
+        localEndTime?: string | null,
+        dayDurationType?: string | null
+      } | null
+    }[] | null,
+    type?: string | null
+  } | {
+    employeeId?: string | null,
+    employeeDisplayName?: string | null,
+    employeeEmail?: string | null,
+    policyTypeDisplayName?: string | null,
+    changeType?: string | null,
+    requestId?: number | null,
+    originalRequestId?: number | null | null,
+    previousRequestId?: number | null | null,
+    createdOn?: string | null,
+    durationUnit?: string | null,
+    totalDuration?: number | null,
+    totalCost?: number | null,
+    changeReason?: string | null,
+    visibility?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    timeZone?: string | null,
+    durations?: {
+      date?: string | null,
+      dayDuration?: {
+        dayDurationType?: string | null,
+        localStartTime?: string | null,
+        localEndTime?: string | null
+      } | {
+        dayDurationType?: string | null,
+        portion?: string | null
+      } | null
+    }[] | null,
+    type?: string | null
+  } | {
+    employeeId?: string | null,
+    employeeDisplayName?: string | null,
+    employeeEmail?: string | null,
+    policyTypeDisplayName?: string | null,
+    changeType?: string | null,
+    requestId?: number | null,
+    originalRequestId?: number | null | null,
+    previousRequestId?: number | null | null,
+    createdOn?: string | null,
+    durationUnit?: string | null,
+    totalDuration?: number | null,
+    totalCost?: number | null,
+    changeReason?: string | null,
+    visibility?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    percentageOfDay?: number | null,
+    type?: string | null
+  } | {
+    employeeId?: string | null,
+    employeeDisplayName?: string | null,
+    employeeEmail?: string | null,
+    policyTypeDisplayName?: string | null,
+    changeType?: string | null,
+    requestId?: number | null,
+    originalRequestId?: number | null | null,
+    previousRequestId?: number | null | null,
+    createdOn?: string | null,
+    durationUnit?: string | null,
+    totalDuration?: number | null,
+    totalCost?: number | null,
+    changeReason?: string | null,
+    visibility?: string | null,
+    startDate?: string | null,
+    endDate?: string | null | null,
+    startPortion?: string | null,
+    endPortion?: string | null | null,
+    timeZone?: string | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

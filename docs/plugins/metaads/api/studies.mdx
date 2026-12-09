@@ -1,0 +1,310 @@
+---
+title: "Meta Ads API: Studies"
+sidebarTitle: "Studies"
+description: "Meta Ads API reference for Studies: 5 `metaads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Meta Ads API reference](/plugins/metaads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`studies.create`
+
+Create a split test with ad-set cells and specified treatment percentages
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.studies.create({
+  businessId: "1234567890",
+  name: "Spring split test",
+  startTime: 1800000000,
+  endTime: 1800086400,
+  type: "SPLIT_TEST",
+  cells: [
+    { name: "Control", treatmentPercentage: 50, adSetIds: ["120000000000002"] },
+    { name: "Variant", treatmentPercentage: 50, adSetIds: ["120000000000006"] },
+  ],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `startTime` | `number` | Yes | — |
+| `endTime` | `number` | Yes | — |
+| `type` | `SPLIT_TEST` | Yes | — |
+| `cells` | `object[]` | Yes | — |
+
+Creates only a simple SPLIT_TEST using ad-set cells. Each cell needs at least 10% treatment, treatment percentages must total at most 100%, and each cell must include an ad set. This non-idempotent operation is not automatically retried.
+
+<AccordionGroup>
+<Accordion title="cells full type">
+
+```text
+{
+  name: string,
+  treatmentPercentage: number,
+  controlPercentage?: number,
+  adSetIds: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `cell_ids` | `string[]` | No | — |
+| `objective_ids` | `string[]` | No | — |
+
+
+
+---
+
+## get
+
+`studies.get`
+
+Retrieve a documented ad study by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.studies.get({ studyId: '120000000000030' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `studyId` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+
+Reads a single documented ad study by ID.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `business` | `object \| null` | No | — |
+| `canceled_time` | `string \| null` | No | — |
+| `cooldown_start_time` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `end_time` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `observation_end_time` | `string \| null` | No | — |
+| `results_first_available_date` | `string \| null` | No | — |
+| `start_time` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `updated_time` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="business full type">
+
+```text
+{
+  id: string,
+  name?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id: string,
+  name?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  id: string,
+  name?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## relatedAccountsList
+
+`studies.relatedAccountsList`
+
+List ad accounts related to an ad study
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.studies.relatedAccountsList({ studyId: '120000000000030' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `studyId` | `string` | Yes | — |
+
+Lists ad accounts related to the study.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  account_id?: string,
+  name?: string | null,
+  status?: string | null,
+  configured_status?: string | null,
+  effective_status?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`studies.update`
+
+Change documented ad study metadata or extend its end time
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.studies.update({ studyId: '120000000000030', endTime: 1800172800 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `studyId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `endTime` | `number` | No | — |
+
+Only name, description, and endTime are exposed. Meta limits changes after the study starts; extending the end time changes the experiment.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `cell_ids` | `string[]` | No | — |
+| `objective_ids` | `string[]` | No | — |
+
+
+
+---
+
+## viewersList
+
+`studies.viewersList`
+
+List users who can view an ad study
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.studies.viewersList({ studyId: '120000000000030' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `studyId` | `string` | Yes | — |
+
+Lists users who can view the study.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

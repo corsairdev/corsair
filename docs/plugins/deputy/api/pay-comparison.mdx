@@ -1,0 +1,485 @@
+---
+title: "Deputy API: Pay Comparison"
+sidebarTitle: "Pay Comparison"
+description: "Deputy API reference for Pay Comparison: 7 `deputy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deputy API reference](/plugins/deputy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelReports
+
+`payComparison.cancelReports`
+
+Cancel Pay Comparison reports. Cancels one or more reports while they are in the PENDING state. Additional results will not be calculated and the Excel spreadsheet will not be created. Reports which can't be found are ignored. Reports which are not PENDING are ignored.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.payComparison.cancelReports({
+	reportIds: ['5'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportIds` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteReports
+
+`payComparison.deleteReports`
+
+Delete Pay Comparison reports.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.payComparison.deleteReports({
+	reportIds: ['5'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportIds` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## downloadReport
+
+`payComparison.downloadReport`
+
+Download Pay Comparison reports.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.payComparison.downloadReport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportIds` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `downloadURLs` | `string[] \| null` | No | — |
+
+
+
+---
+
+## listEmployees
+
+`payComparison.listEmployees`
+
+Gets Pay Comparison Employees. Returns a list of employees matching the criteria. It is better to use the new employeeQuery field, which can match against contract ID and employee ID. NB: It is impossible to retrieve an employee if they have no contract.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.payComparison.listEmployees({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Deprecated. Limit the result set returned after applying filters. Ignored when using `employeeQuery`. |
+| `offset` | `number` | No | Deprecated. Offset (from the first result) the result set returned after applying filters. Ignored when using `employeeQuery`. |
+| `contractIds` | `number[]` | No | Deprecated. Filter the employees based on main contract. Ignored when using `employeeQuery`. |
+| `employeeQuery` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="employeeQuery full type">
+
+```text
+{
+  limit?: number,
+  offset?: number,
+  filter?: {
+    contractIds?: number[],
+    includeEmployeeIds?: number[],
+    includeCompanyIds?: number[],
+    includeTrainingModuleIds?: number[],
+    includeJobPositions?: string[],
+    includeEmployeesWithNameLike?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employees` | `object[] \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  profilePictureURL?: string | null,
+  contractId?: number | null,
+  payrollId?: string | null,
+  mainLocation?: string | null,
+  contractName?: string | null,
+  basePayRate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReports
+
+`payComparison.listReports`
+
+Find a list of Pay Comparison reports.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.payComparison.listReports({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of results to return. |
+| `offset` | `number` | No | The first N results will be excluded. |
+| `nameContains` | `string` | No | Filter for reports where the `name` contains a substring. Leave as empty string to match all reports. |
+| `createdAfter` | `string` | No | `yyyy-mm-dd` date to return only reports created on or after. |
+| `createdBefore` | `string` | No | `yyyy-mm-dd` date to return only reports created before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reports` | `object[] \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reports full type">
+
+```text
+{
+  name?: string | null,
+  reportId?: string | null,
+  creatorEmail?: string | null,
+  status?: string | null,
+  start?: string | null,
+  end?: string | null,
+  employeeFilter?: {
+    limit?: number | null,
+    offset?: number | null,
+    contractIds?: number[] | null
+  } | null,
+  expectedResultCount?: number | null,
+  employeeIds?: number[] | null,
+  awardOverride?: string | null,
+  baseRateOverride?: number | null,
+  comparisonContractId?: number | null,
+  created?: string | null,
+  doneResultCount?: number | null,
+  outerLimitOvertime?: number | null,
+  outerLimitPenalty?: number | null,
+  includeOuterLimitOvertime?: boolean | null,
+  includeOuterLimitPenalty?: boolean | null,
+  workPeriodCycle?: {
+    cycleStart?: string | null,
+    daysInCycle?: number | null
+  } | null,
+  employeeQuery?: {
+    limit?: number | null,
+    offset?: number | null,
+    filter?: {
+      contractIds?: number[] | null,
+      includeEmployeeIds?: number[] | null,
+      includeCompanyIds?: number[] | null,
+      includeTrainingModuleIds?: number[] | null,
+      includeJobPositions?: string[] | null,
+      includeEmployeesWithNameLike?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resubmitReports
+
+`payComparison.resubmitReports`
+
+Resubmit Pay Comparison reports.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.payComparison.resubmitReports({
+	reportIds: ['5'],
+	startDate: '2026-12-08',
+	endDate: '2026-12-14',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportIds` | `string[]` | No | — |
+| `startDate` | `string` | No | `yyyy-mm-dd` optional start date override for the re-run reports. If provided, `endDate` must also be provided, and `startDate` must be earlier than or equal to `endDate`. |
+| `endDate` | `string` | No | `yyyy-mm-dd` optional end date override for the re-run reports. If provided, `startDate` must also be provided, and `startDate` must be earlier than or equal to `endDate`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reports` | `object[] \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reports full type">
+
+```text
+{
+  name?: string | null,
+  reportId?: string | null,
+  creatorEmail?: string | null,
+  status?: string | null,
+  start?: string | null,
+  end?: string | null,
+  employeeFilter?: {
+    limit?: number | null,
+    offset?: number | null,
+    contractIds?: number[] | null
+  } | null,
+  expectedResultCount?: number | null,
+  employeeIds?: number[] | null,
+  awardOverride?: string | null,
+  baseRateOverride?: number | null,
+  comparisonContractId?: number | null,
+  created?: string | null,
+  doneResultCount?: number | null,
+  outerLimitOvertime?: number | null,
+  outerLimitPenalty?: number | null,
+  includeOuterLimitOvertime?: boolean | null,
+  includeOuterLimitPenalty?: boolean | null,
+  workPeriodCycle?: {
+    cycleStart?: string | null,
+    daysInCycle?: number | null
+  } | null,
+  employeeQuery?: {
+    limit?: number | null,
+    offset?: number | null,
+    filter?: {
+      contractIds?: number[] | null,
+      includeEmployeeIds?: number[] | null,
+      includeCompanyIds?: number[] | null,
+      includeTrainingModuleIds?: number[] | null,
+      includeJobPositions?: string[] | null,
+      includeEmployeesWithNameLike?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitReport
+
+`payComparison.submitReport`
+
+Submit a Pay Comparison report. Use this endpoint to submit a new pay comparison report. Note that you may specify comparisonContractId or awardOverride but not both. If specifying awardOverride, you must also specify baseRateOverride. baseRateOverride must not be specified with comparisonContractId.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.payComparison.submitReport({
+	name: 'December award check',
+	creatorEmail: 'jamie.patel@northwindcafe.example',
+	start: '2026-12-01',
+	end: '2026-12-14',
+	comparisonContractId: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | A user-defined name for the report. |
+| `creatorEmail` | `string` | No | The email address of the report creator. This email address will receive an email notification when the report has completed. |
+| `start` | `string` | No | `yyyy-mm-dd` start date of the report time period. |
+| `end` | `string` | No | `yyyy-mm-dd` end date of the report time period. |
+| `comparisonContractId` | `number` | No | ID of the EmploymentContract to use for comparison. Set this to empty string if using awardOverride. |
+| `awardOverride` | `string` | No | Name of the award to use for comparison, e.g. `au/casual-2022-01-01-teachersa-earlychildhood-1` |
+| `awardBaseRateOverride` | `number` | No | The base hourly rate to use for comparison with an award. |
+| `outerLimitOvertime` | `number` | No | Outer limit value for overtime pay, in hours. Optional, default 0. |
+| `outerLimitPenalty` | `number` | No | Outer limit value for penalty pay, in hours. Optional, default 0. |
+| `includeOuterLimitOvertime` | `boolean` | No | Whether outer limit should be used for overtime. Optional, default false. |
+| `includeOuterLimitPenalty` | `boolean` | No | Whether outer limit should be used for penalty. Optional, default false. |
+| `workPeriodCycle` | `object` | No | — |
+| `employeeFilter` | `object` | No | — |
+| `employeeQuery` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="workPeriodCycle full type">
+
+```text
+{
+  cycleStart?: string,
+  daysInCycle?: number
+}
+```
+</Accordion>
+
+<Accordion title="employeeFilter full type">
+
+```text
+{
+  limit?: number,
+  offset?: number,
+  contractIds?: number[]
+}
+```
+</Accordion>
+
+<Accordion title="employeeQuery full type">
+
+```text
+{
+  limit?: number,
+  offset?: number,
+  filter?: {
+    contractIds?: number[],
+    includeEmployeeIds?: number[],
+    includeCompanyIds?: number[],
+    includeTrainingModuleIds?: number[],
+    includeJobPositions?: string[],
+    includeEmployeesWithNameLike?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report` | `object \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="report full type">
+
+```text
+{
+  name?: string | null,
+  reportId?: string | null,
+  creatorEmail?: string | null,
+  status?: string | null,
+  start?: string | null,
+  end?: string | null,
+  employeeFilter?: {
+    limit?: number | null,
+    offset?: number | null,
+    contractIds?: number[] | null
+  } | null,
+  expectedResultCount?: number | null,
+  employeeIds?: number[] | null,
+  awardOverride?: string | null,
+  baseRateOverride?: number | null,
+  comparisonContractId?: number | null,
+  created?: string | null,
+  doneResultCount?: number | null,
+  outerLimitOvertime?: number | null,
+  outerLimitPenalty?: number | null,
+  includeOuterLimitOvertime?: boolean | null,
+  includeOuterLimitPenalty?: boolean | null,
+  workPeriodCycle?: {
+    cycleStart?: string | null,
+    daysInCycle?: number | null
+  } | null,
+  employeeQuery?: {
+    limit?: number | null,
+    offset?: number | null,
+    filter?: {
+      contractIds?: number[] | null,
+      includeEmployeeIds?: number[] | null,
+      includeCompanyIds?: number[] | null,
+      includeTrainingModuleIds?: number[] | null,
+      includeJobPositions?: string[] | null,
+      includeEmployeesWithNameLike?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

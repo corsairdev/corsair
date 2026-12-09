@@ -1,0 +1,326 @@
+---
+title: "SmartRecruiters API: Candidate Properties"
+sidebarTitle: "Candidate Properties"
+description: "SmartRecruiters API reference for Candidate Properties: 7 `smartrecruiters.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SmartRecruiters API reference](/plugins/smartrecruiters/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createValue
+
+`candidateProperties.createValue`
+
+Create candidate property value for selection type property types (SINGLE_SELECT and MULTI_SELECT). [ALPHA] MULTI_SELECT is available to a limited set of customers under early access.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartrecruiters.api.candidateProperties.createValue({ id: 'clearance-level', valueId: 'secret-clearance', label: 'Secret clearance' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Candidate property id (uuid or key) |
+| `valueId` | `string` | No | — |
+| `label` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteValue
+
+`candidateProperties.deleteValue`
+
+Remove candidate property value label. [ALPHA] MULTI_SELECT is available to a limited set of customers under early access.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartrecruiters.api.candidateProperties.deleteValue({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f', valueId: 'senior' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Candidate property id (uuid or key) |
+| `valueId` | `string` | Yes | candidate property's value identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`candidateProperties.get`
+
+Get candidate property details and its configuration by id. [ALPHA] MULTI_SELECT is available to a limited set of customers under early access.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.candidateProperties.get({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Candidate property id (uuid or key) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `key` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `type` | `string \| null` | No | Type of a candidate property. **[ALPHA]** `MULTI_SELECT` is available to a limited set of customers under early access. |
+| `availability` | `object \| null` | No | — |
+| `reference` | `object \| null` | No | Reference to an external source system. Read-only — not modifiable through SmartRecruiters. |
+| `actions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="availability full type">
+
+```text
+{
+  toUsers?: string | null,
+  context?: string[] | null,
+  forOrgFields?: {
+    id?: string | null,
+    values?: {
+      all?: boolean | null,
+      content?: string[] | null
+    } | null,
+    actions?: Record<string, {
+      url?: string | null,
+      method?: string | null
+    }> | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reference full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+Record<string, {
+  url?: string | null,
+  method?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getValue
+
+`candidateProperties.getValue`
+
+Get Candidate Property value by its id. [ALPHA] MULTI_SELECT is available to a limited set of customers under early access.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.candidateProperties.getValue({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f', valueId: 'senior' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Candidate property id (uuid or key) |
+| `valueId` | `string` | Yes | candidate property's value identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `externalCode` | `string \| null` | No | Stable external identifier assigned by the source system (e.g. SuccessFactors), used to correlate values across system boundaries. Read-only — not modifiable through SmartRecruiters. |
+
+
+
+---
+
+## list
+
+`candidateProperties.list`
+
+Get a list of available candidate properties. Get all candidate properties and their configuration for a company. [ALPHA] MULTI_SELECT is available to a limited set of customers under early access.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.candidateProperties.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalFound` | `number \| null` | No | — |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  label?: string | null,
+  type?: string | null,
+  availability?: {
+    toUsers?: string | null,
+    context?: string[] | null,
+    forOrgFields?: {
+      id?: string | null,
+      values?: {
+        all?: boolean | null,
+        content?: string[] | null
+      } | null,
+      actions?: Record<string, {
+        url?: string | null,
+        method?: string | null
+      }> | null
+    }[] | null
+  } | null,
+  reference?: {
+    type?: string | null,
+    code?: string | null
+  } | null,
+  actions?: Record<string, {
+    url?: string | null,
+    method?: string | null
+  }> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listValues
+
+`candidateProperties.listValues`
+
+Get Candidate Property values. Lists all available values for given candidate property id. This endpoint is available only for selection-type candidate property types (SINGLE_SELECT and MULTI_SELECT). [ALPHA] MULTI_SELECT is available to a limited set of customers under early access.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.candidateProperties.listValues({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Candidate property id (uuid or key) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalFound` | `number \| null` | No | — |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  externalCode?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateValue
+
+`candidateProperties.updateValue`
+
+Update candidate property value label. [ALPHA] MULTI_SELECT is available to a limited set of customers under early access.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartrecruiters.api.candidateProperties.updateValue({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f', valueId: 'senior', label: 'Senior' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Candidate property id (uuid or key) |
+| `valueId` | `string` | Yes | candidate property's value identifier |
+| `label` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+
+
+
+---
+

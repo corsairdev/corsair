@@ -1,0 +1,636 @@
+---
+title: "Cal.com API: Org Team Routing Forms"
+sidebarTitle: "Org Team Routing Forms"
+description: "Cal.com API reference for Org Team Routing Forms: 6 `cal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cal.com API reference](/plugins/cal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`orgTeamRoutingForms.create`
+
+Create team routing form. The form is created with no questions and a fallback route.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.orgTeamRoutingForms.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | — |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  disabled?: boolean | null,
+  teamId?: number | null,
+  updatedAt?: string | null,
+  questions?: (
+    {
+      id?: string | null,
+      label?: string | null,
+      identifier?: string | null,
+      type?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      options?: (
+        {
+          id?: string | null | null,
+          label?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  routes?: (
+    {
+      id?: string | null,
+      name?: string | null | null,
+      kind?: route | router | fallback | string | null,
+      action?: {
+        type?: customPageMessage | externalRedirectUrl | eventTypeRedirectUrl | string | null,
+        value?: string | null,
+        eventTypeId?: number | null | null
+      } | null | null,
+      conditions?: string | null | null
+    } | null
+  )[] | null,
+  summary?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`orgTeamRoutingForms.get`
+
+Get team routing form.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.orgTeamRoutingForms.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | — |
+| `routingFormId` | `string` | Yes | — |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  disabled?: boolean | null,
+  teamId?: number | null,
+  updatedAt?: string | null,
+  questions?: (
+    {
+      id?: string | null,
+      label?: string | null,
+      identifier?: string | null,
+      type?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      options?: (
+        {
+          id?: string | null | null,
+          label?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  routes?: (
+    {
+      id?: string | null,
+      name?: string | null | null,
+      kind?: route | router | fallback | string | null,
+      action?: {
+        type?: customPageMessage | externalRedirectUrl | eventTypeRedirectUrl | string | null,
+        value?: string | null,
+        eventTypeId?: number | null | null
+      } | null | null,
+      conditions?: string | null | null
+    } | null
+  )[] | null,
+  summary?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHistory
+
+`orgTeamRoutingForms.getHistory`
+
+Get team routing form history. Returns the form's change history, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.orgTeamRoutingForms.getHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | — |
+| `routingFormId` | `string` | Yes | — |
+| `limit` | `number` | No | Number of history entries to return. |
+| `cursor` | `string` | No | Pass `pagination.nextCursor` from the previous response to fetch older entries. |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | Newest first |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    timestamp?: string | null,
+    actor?: {
+      name?: string | null | null
+    } | null,
+    changes?: (
+      {
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextCursor?: string | null | null,
+  hasMore?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orgTeamRoutingForms.list`
+
+Get team routing forms.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.orgTeamRoutingForms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | — |
+| `skip` | `number` | No | Number of responses to skip |
+| `take` | `number` | No | Number of responses to take |
+| `sortCreatedAt` | `asc \| desc` | No | Sort by creation time |
+| `sortUpdatedAt` | `asc \| desc` | No | Sort by update time |
+| `afterCreatedAt` | `string` | No | Filter by responses created after this date |
+| `beforeCreatedAt` | `string` | No | Filter by responses created before this date |
+| `afterUpdatedAt` | `string` | No | Filter by responses created after this date |
+| `beforeUpdatedAt` | `string` | No | Filter by responses updated before this date |
+| `routedToBookingUid` | `string` | No | Filter by responses routed to a specific booking |
+| `disabled` | `boolean` | No | Filter by disabled status |
+| `name` | `string` | No | Filter by name |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    name?: string | null,
+    description?: string | null | null,
+    position?: number | null,
+    routes?: {
+    } | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    fields?: {
+    } | null | null,
+    userId?: number | null,
+    teamId?: number | null | null,
+    disabled?: boolean | null,
+    settings?: {
+    } | null | null,
+    id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFields
+
+`orgTeamRoutingForms.updateFields`
+
+Edit team routing form fields. Previews by default (`dryRun` defaults to true); send `dryRun: false` with `expectedUpdatedAt` to save.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.orgTeamRoutingForms.updateFields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | — |
+| `routingFormId` | `string` | Yes | — |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `operations` | `object[]` | Yes | — |
+| `dryRun` | `boolean` | No | Preview changes without saving. Defaults to true. |
+| `expectedUpdatedAt` | `string` | No | Required when dryRun is false: the updatedAt from the preview or from get_routing_form. |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    type: add,
+    field: {
+      label: string,
+      type: text | number | textarea | select | multiselect | phone | email,
+      required?: boolean,
+      hidden?: boolean,
+      identifier?: string,
+      options?: string[]
+    },
+    position?: number
+  } | {
+    type: update,
+    fieldId: string,
+    field: {
+      label?: string,
+      identifier?: string,
+      required?: boolean,
+      hidden?: boolean,
+      options?: {
+        id?: string | null,
+        label: string
+      }[]
+    }
+  } | {
+    type: remove,
+    fieldId: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  formId?: string | null,
+  dryRun?: boolean | null,
+  changes?: (
+    {
+      type?: add | update | remove | string | null,
+      fieldId?: string | null,
+      description?: string | null
+    } | null
+  )[] | null,
+  warnings?: (string | null)[] | null,
+  before?: (
+    {
+      id?: string | null,
+      label?: string | null,
+      identifier?: string | null,
+      type?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      options?: (
+        {
+          id?: string | null | null,
+          label?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  after?: (
+    {
+      id?: string | null,
+      label?: string | null,
+      identifier?: string | null,
+      type?: string | null,
+      required?: boolean | null,
+      hidden?: boolean | null,
+      options?: (
+        {
+          id?: string | null | null,
+          label?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRoutes
+
+`orgTeamRoutingForms.updateRoutes`
+
+Edit team routing form routes. Previews by default (`dryRun` defaults to true); send `dryRun: false` with `expectedUpdatedAt` to save.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.orgTeamRoutingForms.updateRoutes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | — |
+| `routingFormId` | `string` | Yes | — |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `operations` | `object[]` | Yes | — |
+| `examples` | `object[]` | No | — |
+| `dryRun` | `boolean` | No | Preview changes without saving. Defaults to true. |
+| `expectedUpdatedAt` | `string` | No | Required when dryRun is false: the updatedAt from the preview or from get_routing_form. |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    type: add,
+    route: {
+      name?: string,
+      match?: all | any,
+      conditions: {
+        field: string,
+        operator: equals | not_equals | contains | not_contains | starts_with | ends_with | is_empty | is_not_empty | greater_than | less_than | greater_or_equal | less_or_equal | between | all_in | not_all_in,
+        value?: string | number | (string | number)[]
+      }[],
+      action: {
+        type: eventTypeRedirectUrl,
+        eventTypeSlug: string
+      } | {
+        type: customPageMessage,
+        message: string
+      } | {
+        type: externalRedirectUrl,
+        url: string
+      },
+      memberFilter?: {
+        match?: all | any,
+        conditions: {
+          attribute: string,
+          operator: equals | not_equals | contains | not_contains | starts_with | ends_with | is_empty | is_not_empty | greater_than | less_than | greater_or_equal | less_or_equal | between | all_in | not_all_in,
+          value?: string | number | (string | number)[]
+        }[]
+      },
+      fallbackMemberFilter?: {
+        match?: all | any,
+        conditions: {
+          attribute: string,
+          operator: equals | not_equals | contains | not_contains | starts_with | ends_with | is_empty | is_not_empty | greater_than | less_than | greater_or_equal | less_or_equal | between | all_in | not_all_in,
+          value?: string | number | (string | number)[]
+        }[]
+      }
+    },
+    position?: number
+  } | {
+    type: replace,
+    routeId: string,
+    route: {
+      name?: string,
+      match?: all | any,
+      conditions: {
+        field: string,
+        operator: equals | not_equals | contains | not_contains | starts_with | ends_with | is_empty | is_not_empty | greater_than | less_than | greater_or_equal | less_or_equal | between | all_in | not_all_in,
+        value?: string | number | (string | number)[]
+      }[],
+      action: {
+        type: eventTypeRedirectUrl,
+        eventTypeSlug: string
+      } | {
+        type: customPageMessage,
+        message: string
+      } | {
+        type: externalRedirectUrl,
+        url: string
+      },
+      memberFilter?: {
+        match?: all | any,
+        conditions: {
+          attribute: string,
+          operator: equals | not_equals | contains | not_contains | starts_with | ends_with | is_empty | is_not_empty | greater_than | less_than | greater_or_equal | less_or_equal | between | all_in | not_all_in,
+          value?: string | number | (string | number)[]
+        }[]
+      },
+      fallbackMemberFilter?: {
+        match?: all | any,
+        conditions: {
+          attribute: string,
+          operator: equals | not_equals | contains | not_contains | starts_with | ends_with | is_empty | is_not_empty | greater_than | less_than | greater_or_equal | less_or_equal | between | all_in | not_all_in,
+          value?: string | number | (string | number)[]
+        }[]
+      }
+    }
+  } | {
+    type: remove,
+    routeId: string
+  } | {
+    type: move,
+    routeId: string,
+    position: number
+  } | {
+    type: setFallback,
+    action: {
+      type: eventTypeRedirectUrl,
+      eventTypeSlug: string
+    } | {
+      type: customPageMessage,
+      message: string
+    } | {
+      type: externalRedirectUrl,
+      url: string
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="examples full type">
+
+```text
+{
+  answers: {
+  },
+  expectedRoute: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  formId?: string | null,
+  dryRun?: boolean | null,
+  changes?: (
+    {
+      type?: add | replace | remove | move | setFallback | addMissingFallback | string | null,
+      routeId?: string | null,
+      description?: string | null
+    } | null
+  )[] | null,
+  warnings?: (string | null)[] | null,
+  before?: (
+    {
+      id?: string | null,
+      name?: string | null | null,
+      kind?: route | router | fallback | string | null,
+      action?: {
+        type?: customPageMessage | externalRedirectUrl | eventTypeRedirectUrl | string | null,
+        value?: string | null,
+        eventTypeId?: number | null | null
+      } | null | null,
+      conditions?: string | null | null,
+      advancedRouting?: (string | null)[] | null
+    } | null
+  )[] | null,
+  after?: (
+    {
+      id?: string | null,
+      name?: string | null | null,
+      kind?: route | router | fallback | string | null,
+      action?: {
+        type?: customPageMessage | externalRedirectUrl | eventTypeRedirectUrl | string | null,
+        value?: string | null,
+        eventTypeId?: number | null | null
+      } | null | null,
+      conditions?: string | null | null,
+      advancedRouting?: (string | null)[] | null
+    } | null
+  )[] | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

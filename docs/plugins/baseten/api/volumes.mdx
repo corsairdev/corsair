@@ -1,0 +1,1161 @@
+---
+title: "Baseten API: Volumes"
+sidebarTitle: "Volumes"
+description: "Baseten API reference for Volumes: 16 `baseten.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baseten API reference](/plugins/baseten/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAccessToken
+
+`volumes.createAccessToken`
+
+Creates a volume access token. Exchanges your API key for a short-lived token that authenticates against Baseten volume storage. A volume token is needed only to push and pull volume data; other volume operations use your API key directly.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.volumes.createAccessToken({
+	scopes: ['PULL'],
+	namespaces: ['example'],
+	volumes: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosting` | `BASETEN_CLOUD \| SINGLE_TENANT \| SELF_HOSTED \| null` | No | Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one. |
+| `scopes` | `(PULL \| INSPECT \| PUSH \| TAG)[]` | Yes | Capabilities the token grants, at least one. Requesting PUSH or TAG requires organization-level model management permission. |
+| `namespaces` | `string[]` | Yes | Volume namespaces the token is limited to, lowercase ASCII, at least one. Pass only the namespaces the operation needs. |
+| `volumes` | `string[]` | Yes | Volume names the token is limited to, lowercase ASCII, exact names only, at least one. The limit applies to every requested scope in every requested namespace. |
+| `correlation_id` | `string \| null` | No | Optional client-chosen identifier, at most 128 printable ASCII characters. Echoed into server logs to link the issued token to a client operation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | Volume access token. Pass as a bearer token to the volume APIs. |
+| `expires_at` | `string \| null` | No | Token expiry in ISO 8601 format. Tokens cannot be renewed; exchange again for a fresh token. |
+| `scopes` | `string[] \| null` | No | Effective capabilities granted. |
+| `namespaces` | `string[] \| null` | No | Effective namespaces granted, in canonical lowercase form. |
+| `volumes` | `string[] \| null` | No | Effective volume names granted, in canonical lowercase form. |
+| `hosting` | `string \| null` | No | Where volumes are stored. The same name under two hostings is two different volumes. - ``BASETEN_CLOUD``: Baseten's shared fleet. - ``SINGLE_TENANT``: your organization's single-tenant workload planes. - ``SELF_HOSTED``: workload planes in your own cloud account. |
+| `bdn_endpoint` | `string \| null \| null` | No | Base URL of the volume API this token authenticates against. Null when the environment does not expose a public volume API yet. |
+
+
+
+---
+
+## delete
+
+`volumes.delete`
+
+Deletes a volume. Deletes every live version of the volume, after which the volume stops appearing in listings. The data is not erased: each version stays restorable until its recovery deadline passes, and the versions sub-resource still reports them when you pass include_tombstoned. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.volumes.delete({ volume_namespace: 'example', volume_name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume_namespace` | `string` | Yes | — |
+| `volume_name` | `string` | Yes | — |
+| `hosting` | `BASETEN_CLOUD \| SINGLE_TENANT \| SELF_HOSTED \| null` | No | Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one. |
+| `expected_sequence` | `number \| null` | No | Revision the volume is expected to be at. When set, the delete fails with a conflict if the volume has changed since, so it cannot act on a volume someone else has pushed to. Take the value from a volume's sequence, or from volume_sequence. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| null` | No | Namespace the volume belongs to, in lowercase. |
+| `name` | `string \| null` | No | Name of the volume, in lowercase. |
+| `versions_deleted` | `number \| null` | No | Number of versions this request deleted. Zero when the volume had no live versions left, which is not an error. |
+| `volume_sequence` | `number \| null` | No | Revision of the volume after the delete. |
+
+
+
+---
+
+## get
+
+`volumes.get`
+
+Gets a volume. Returns a volume with its tags, head version, version counts, and any scheduled expiry. Versions live on the versions sub-resource so they can be paged separately. A volume whose versions have all been deleted or have expired is still returned, with zero live versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.volumes.get({ volume_namespace: 'example', volume_name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume_namespace` | `string` | Yes | — |
+| `volume_name` | `string` | Yes | — |
+| `hosting` | `BASETEN_CLOUD \| SINGLE_TENANT \| SELF_HOSTED \| null` | No | Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| null` | No | Namespace the volume belongs to, in lowercase. |
+| `name` | `string \| null` | No | Name of the volume, in lowercase. |
+| `version_ref` | `string \| null` | No | Full address of the volume, as `bdn:<namespace>/<volume>`. Paste this into the `bdn.mounts` section of a config.yaml. |
+| `sequence` | `number \| null` | No | Revision counter for the volume, incremented on every commit, tag change, delete, and restore. A tag or version that expires leaves without changing it; the next write then increments it once. Use it to detect that a volume was written to. |
+| `updated_at` | `string \| null` | No | When the volume was last written to, in ISO 8601 format. An expiry does not update it. |
+| `expires_at` | `string \| null \| null` | No | When the whole volume expires, in ISO 8601 format. At that instant every live version is deleted, every tag drops, and the volume leaves the volume listing; each version then stays restorable until its recovery deadline passes. Null for a volume that never expires. |
+| `head` | `object \| null` | No | Version that the reserved `head` tag points at, which a reference with no tag or digest resolves to. Never an expiring version. Null when the volume has no head, or when your API key cannot read it. |
+| `tags` | `object[] \| null` | No | Tags on the volume that your API key can read. A tag with `expires_at` leaves this list at that instant. |
+| `tag_count` | `number \| null` | No | Total number of tags on the volume, which can exceed the length of `tags` when your API key cannot read all of them. Counts only tags that have not expired. |
+| `versions_alive` | `number \| null` | No | Number of versions that have not been deleted or expired. |
+| `versions_tombstoned` | `number \| null` | No | Number of versions that have been deleted or expired and are still within their recovery window. |
+| `versions_untagged` | `number \| null` | No | Number of live versions that no tag points at. |
+| `versions_expiring` | `number \| null` | No | Number of live versions with an expiry still ahead of them. A version that has already expired counts in `versions_tombstoned` instead. |
+| `versions_earliest_expires_at` | `string \| null \| null` | No | Earliest expiry among the live versions, in ISO 8601 format. Null when no live version is scheduled to expire. |
+
+<AccordionGroup>
+<Accordion title="head full type">
+
+```text
+{
+  digest?: string | null,
+  total_size_bytes?: number | null,
+  created_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  digest?: string | null,
+  expires_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`volumes.list`
+
+Gets the volumes in a namespace. Returns one row per volume in the namespace, each with its tags, head version, version counts, and any scheduled expiry. Pass namespace to choose the namespace, which is required because the volume service has no cross-namespace inventory.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.volumes.list({ namespace: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosting` | `BASETEN_CLOUD \| SINGLE_TENANT \| SELF_HOSTED \| null` | No | Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one. |
+| `cursor` | `string \| null` | No | Opaque cursor returned by a previous page. Omit to fetch the first page. |
+| `limit` | `number` | No | Maximum number of volumes to return. |
+| `namespace` | `string` | Yes | Namespace to list volumes in. Required, because the volume service has no cross-namespace inventory. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  namespace?: string | null,
+  name?: string | null,
+  version_ref?: string | null,
+  sequence?: number | null,
+  updated_at?: string | null,
+  expires_at?: string | null | null,
+  head?: {
+    digest?: string | null,
+    total_size_bytes?: number | null,
+    created_at?: string | null
+  } | null | null,
+  tags?: {
+    name?: string | null,
+    digest?: string | null,
+    expires_at?: string | null | null
+  }[] | null,
+  tag_count?: number | null,
+  versions_alive?: number | null,
+  versions_tombstoned?: number | null,
+  versions_untagged?: number | null,
+  versions_expiring?: number | null,
+  versions_earliest_expires_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNamespaces
+
+`volumes.listNamespaces`
+
+Gets the volume namespaces in your workspace. Returns the namespaces that hold volumes your API key can read, in lowercase. Namespaces are not created directly: a namespace comes into existence when the first volume is pushed into it.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.volumes.listNamespaces({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosting` | `BASETEN_CLOUD \| SINGLE_TENANT \| SELF_HOSTED \| null` | No | Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one. |
+| `cursor` | `string \| null` | No | Opaque cursor returned by a previous page. Omit to fetch the first page. |
+| `limit` | `number` | No | Maximum number of namespaces to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `string[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## syncs.cancel
+
+`volumes.syncs.cancel`
+
+Cancels a volume sync. Requests cancellation of a pending or running sync. Repeated cancellation and cancellation of terminal syncs return the existing state. Once cancellation is accepted, a later completion callback cannot replace the CANCELED state.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.volumes.syncs.cancel({ volume_sync_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume_sync_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sync_id` | `string \| null` | No | Identifier of this sync operation. |
+| `status` | `string \| null` | No | — |
+| `source` | `object \| null` | No | Remote source being synced. |
+| `destination` | `object \| null` | No | BDN destination for a volume sync. |
+| `volume_version_id` | `string \| null \| null` | No | Produced artifact identifier; null until the sync is ready. |
+| `version_ref` | `string \| null \| null` | No | Immutable BDN reference; null until the sync is ready. |
+| `content_digest` | `string \| null \| null` | No | BLAKE3 digest of the synced content; null until available. |
+| `total_size_bytes` | `number \| null \| null` | No | Total size of the synced content in bytes; null until available. |
+| `created_at` | `string \| null` | No | Time at which the sync was created. |
+| `completed_at` | `string \| null \| null` | No | Time at which the sync reached a terminal state. |
+| `error` | `object \| null` | No | Redacted failure details; null unless the sync failed. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  uri?: string | null,
+  include?: string[] | null,
+  exclude?: string[] | null,
+  auth_secret_name?: string | null | null,
+  type?: string | null,
+  hf_oidc?: {
+    resource?: string | null
+  } | null | null
+} | {
+  uri?: string | null,
+  include?: string[] | null,
+  exclude?: string[] | null,
+  auth_secret_name?: string | null | null,
+  type?: string | null,
+  aws_assume_role?: {
+    role_arn?: string | null,
+    region?: string | null
+  } | null | null,
+  aws_oidc?: {
+    role_arn?: string | null,
+    region?: string | null
+  } | null | null
+} | {
+  uri?: string | null,
+  include?: string[] | null,
+  exclude?: string[] | null,
+  auth_secret_name?: string | null | null,
+  type?: string | null,
+  gcp_oidc?: {
+    service_account?: string | null,
+    workload_identity_provider?: string | null
+  } | null | null
+} | {
+  uri?: string | null,
+  include?: string[] | null,
+  exclude?: string[] | null,
+  auth_secret_name?: string | null | null,
+  type?: string | null
+} | {
+  uri?: string | null,
+  include?: string[] | null,
+  exclude?: string[] | null,
+  auth_secret_name?: string | null | null,
+  type?: string | null
+} | {
+  uri?: string | null,
+  include?: string[] | null,
+  exclude?: string[] | null,
+  auth_secret_name?: string | null | null,
+  type?: string | null
+} | {
+  uri?: string | null,
+  include?: string[] | null,
+  exclude?: string[] | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  ref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## syncs.get
+
+`volumes.syncs.get`
+
+Gets a volume sync. (GET /v1/volumes/syncs/&#123;volume_sync_id&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.volumes.syncs.get({ volume_sync_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume_sync_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sync_id` | `string \| null` | No | Identifier of this sync operation. |
+| `status` | `string \| null` | No | — |
+| `source` | `object \| null` | No | Remote source being synced. |
+| `destination` | `object \| null` | No | BDN destination for a volume sync. |
+| `volume_version_id` | `string \| null \| null` | No | Produced artifact identifier; null until the sync is ready. |
+| `version_ref` | `string \| null \| null` | No | Immutable BDN reference; null until the sync is ready. |
+| `content_digest` | `string \| null \| null` | No | BLAKE3 digest of the synced content; null until available. |
+| `total_size_bytes` | `number \| null \| null` | No | Total size of the synced content in bytes; null until available. |
+| `created_at` | `string \| null` | No | Time at which the sync was created. |
+| `completed_at` | `string \| null \| null` | No | Time at which the sync reached a terminal state. |
+| `error` | `object \| null` | No | Redacted failure details; null unless the sync failed. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  uri?: string | null,
+  include?: string[] | null,
+  exclude?: string[] | null,
+  auth_secret_name?: string | null | null,
+  type?: string | null,
+  hf_oidc?: {
+    resource?: string | null
+  } | null | null
+} | {
+  uri?: string | null,
+  include?: string[] | null,
+  exclude?: string[] | null,
+  auth_secret_name?: string | null | null,
+  type?: string | null,
+  aws_assume_role?: {
+    role_arn?: string | null,
+    region?: string | null
+  } | null | null,
+  aws_oidc?: {
+    role_arn?: string | null,
+    region?: string | null
+  } | null | null
+} | {
+  uri?: string | null,
+  include?: string[] | null,
+  exclude?: string[] | null,
+  auth_secret_name?: string | null | null,
+  type?: string | null,
+  gcp_oidc?: {
+    service_account?: string | null,
+    workload_identity_provider?: string | null
+  } | null | null
+} | {
+  uri?: string | null,
+  include?: string[] | null,
+  exclude?: string[] | null,
+  auth_secret_name?: string | null | null,
+  type?: string | null
+} | {
+  uri?: string | null,
+  include?: string[] | null,
+  exclude?: string[] | null,
+  auth_secret_name?: string | null | null,
+  type?: string | null
+} | {
+  uri?: string | null,
+  include?: string[] | null,
+  exclude?: string[] | null,
+  auth_secret_name?: string | null | null,
+  type?: string | null
+} | {
+  uri?: string | null,
+  include?: string[] | null,
+  exclude?: string[] | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  ref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## syncs.list
+
+`volumes.syncs.list`
+
+Lists volume syncs. Lists volume syncs in the active workspace, newest first. Results may be narrowed by an exact destination ref.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.volumes.syncs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | Opaque cursor returned by a previous page. Omit to fetch the first page. |
+| `limit` | `number` | No | Maximum number of items to return. |
+| `ref` | `string \| null` | No | Exact destination reference to match. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  sync_id?: string | null,
+  status?: string | null,
+  source?: {
+    uri?: string | null,
+    include?: string[] | null,
+    exclude?: string[] | null,
+    auth_secret_name?: string | null | null,
+    type?: string | null,
+    hf_oidc?: {
+      resource?: string | null
+    } | null | null
+  } | {
+    uri?: string | null,
+    include?: string[] | null,
+    exclude?: string[] | null,
+    auth_secret_name?: string | null | null,
+    type?: string | null,
+    aws_assume_role?: {
+      role_arn?: string | null,
+      region?: string | null
+    } | null | null,
+    aws_oidc?: {
+      role_arn?: string | null,
+      region?: string | null
+    } | null | null
+  } | {
+    uri?: string | null,
+    include?: string[] | null,
+    exclude?: string[] | null,
+    auth_secret_name?: string | null | null,
+    type?: string | null,
+    gcp_oidc?: {
+      service_account?: string | null,
+      workload_identity_provider?: string | null
+    } | null | null
+  } | {
+    uri?: string | null,
+    include?: string[] | null,
+    exclude?: string[] | null,
+    auth_secret_name?: string | null | null,
+    type?: string | null
+  } | {
+    uri?: string | null,
+    include?: string[] | null,
+    exclude?: string[] | null,
+    auth_secret_name?: string | null | null,
+    type?: string | null
+  } | {
+    uri?: string | null,
+    include?: string[] | null,
+    exclude?: string[] | null,
+    auth_secret_name?: string | null | null,
+    type?: string | null
+  } | {
+    uri?: string | null,
+    include?: string[] | null,
+    exclude?: string[] | null,
+    type?: string | null
+  } | null,
+  destination?: {
+    ref?: string | null
+  } | null,
+  volume_version_id?: string | null | null,
+  version_ref?: string | null | null,
+  content_digest?: string | null | null,
+  total_size_bytes?: number | null | null,
+  created_at?: string | null,
+  completed_at?: string | null | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## syncs.start
+
+`volumes.syncs.start`
+
+Starts a volume sync. Starts one durable asynchronous transfer from a remote source into a BDN volume.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.volumes.syncs.start({
+	source: { uri: 'https://example.com/callback', type: 'HUGGING_FACE' },
+	destination: { ref: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hosting` | `BASETEN_CLOUD \| SINGLE_TENANT \| SELF_HOSTED \| null` | No | Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one. |
+| `source` | `object` | Yes | Remote source to sync from. |
+| `destination` | `object` | Yes | BDN destination for a volume sync. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  uri: string,
+  include?: string[],
+  exclude?: string[],
+  auth_secret_name?: string | null,
+  type: HUGGING_FACE,
+  hf_oidc?: {
+    resource: string
+  } | null
+} | {
+  uri: string,
+  include?: string[],
+  exclude?: string[],
+  auth_secret_name?: string | null,
+  type: S3,
+  aws_assume_role?: {
+    role_arn: string,
+    region: string
+  } | null,
+  aws_oidc?: {
+    role_arn: string,
+    region: string
+  } | null
+} | {
+  uri: string,
+  include?: string[],
+  exclude?: string[],
+  auth_secret_name?: string | null,
+  type: GCS,
+  gcp_oidc?: {
+    service_account: string,
+    workload_identity_provider: string
+  } | null
+} | {
+  uri: string,
+  include?: string[],
+  exclude?: string[],
+  auth_secret_name?: string | null,
+  type: AZURE
+} | {
+  uri: string,
+  include?: string[],
+  exclude?: string[],
+  auth_secret_name?: string | null,
+  type: R2
+} | {
+  uri: string,
+  include?: string[],
+  exclude?: string[],
+  auth_secret_name?: string | null,
+  type: COREWEAVE
+} | {
+  uri: string,
+  include?: string[],
+  exclude?: string[],
+  type: BASETEN_TRAINING
+}
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  ref: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sync_id` | `string \| null` | No | Identifier of this sync operation. |
+| `status` | `string \| null` | No | — |
+| `source` | `object \| null` | No | Remote source being synced. |
+| `destination` | `object \| null` | No | BDN destination for a volume sync. |
+| `volume_version_id` | `string \| null \| null` | No | Produced artifact identifier; null until the sync is ready. |
+| `version_ref` | `string \| null \| null` | No | Immutable BDN reference; null until the sync is ready. |
+| `content_digest` | `string \| null \| null` | No | BLAKE3 digest of the synced content; null until available. |
+| `total_size_bytes` | `number \| null \| null` | No | Total size of the synced content in bytes; null until available. |
+| `created_at` | `string \| null` | No | Time at which the sync was created. |
+| `completed_at` | `string \| null \| null` | No | Time at which the sync reached a terminal state. |
+| `error` | `object \| null` | No | Redacted failure details; null unless the sync failed. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  uri?: string | null,
+  include?: string[] | null,
+  exclude?: string[] | null,
+  auth_secret_name?: string | null | null,
+  type?: string | null,
+  hf_oidc?: {
+    resource?: string | null
+  } | null | null
+} | {
+  uri?: string | null,
+  include?: string[] | null,
+  exclude?: string[] | null,
+  auth_secret_name?: string | null | null,
+  type?: string | null,
+  aws_assume_role?: {
+    role_arn?: string | null,
+    region?: string | null
+  } | null | null,
+  aws_oidc?: {
+    role_arn?: string | null,
+    region?: string | null
+  } | null | null
+} | {
+  uri?: string | null,
+  include?: string[] | null,
+  exclude?: string[] | null,
+  auth_secret_name?: string | null | null,
+  type?: string | null,
+  gcp_oidc?: {
+    service_account?: string | null,
+    workload_identity_provider?: string | null
+  } | null | null
+} | {
+  uri?: string | null,
+  include?: string[] | null,
+  exclude?: string[] | null,
+  auth_secret_name?: string | null | null,
+  type?: string | null
+} | {
+  uri?: string | null,
+  include?: string[] | null,
+  exclude?: string[] | null,
+  auth_secret_name?: string | null | null,
+  type?: string | null
+} | {
+  uri?: string | null,
+  include?: string[] | null,
+  exclude?: string[] | null,
+  auth_secret_name?: string | null | null,
+  type?: string | null
+} | {
+  uri?: string | null,
+  include?: string[] | null,
+  exclude?: string[] | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  ref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tags.delete
+
+`volumes.tags.delete`
+
+Deletes a volume tag. The version remains available by digest and any other tags. If the tag is absent, the request succeeds with deleted set to false. Deleting head makes references without a tag or digest stop resolving until head is set again. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.volumes.tags.delete({ volume_namespace: 'example', volume_name: 'example', volume_tag: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume_namespace` | `string` | Yes | — |
+| `volume_name` | `string` | Yes | — |
+| `volume_tag` | `string` | Yes | — |
+| `hosting` | `BASETEN_CLOUD \| SINGLE_TENANT \| SELF_HOSTED \| null` | No | Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one. |
+| `expected_sequence` | `number \| null` | No | Revision the volume is expected to be at. When set, the delete fails with a conflict if the volume has changed since, so it cannot delete a tag someone else has just set on another version. Take the value from volume_sequence. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| null` | No | Namespace the volume belongs to, in lowercase. |
+| `volume` | `string \| null` | No | Name of the volume, in lowercase. |
+| `tag` | `string \| null` | No | Tag name from the request, with its original capitalization. |
+| `deleted` | `boolean \| null` | No | Whether the tag existed and was deleted. False when the volume had no tag by that name, which is not an error. |
+| `volume_sequence` | `number \| null` | No | Revision of the volume after the delete. |
+
+
+
+---
+
+## tags.set
+
+`volumes.tags.set`
+
+Sets a volume tag. Setting an existing tag overwrites it. The previous version remains available by digest. Pass expires_at to set the tag's expiration time. Omit expires_at to clear any expiration time on the tag. Version or volume expiration still deletes the tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.volumes.tags.set({
+	volume_namespace: 'example',
+	volume_name: 'example',
+	tag: 'example',
+	version: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume_namespace` | `string` | Yes | — |
+| `volume_name` | `string` | Yes | — |
+| `hosting` | `BASETEN_CLOUD \| SINGLE_TENANT \| SELF_HOSTED \| null` | No | Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one. |
+| `tag` | `string` | Yes | Name of the tag to set. Tags are case-sensitive. Setting a tag that already exists overwrites it, and the version it pointed at before stays reachable by digest. |
+| `version` | `string` | Yes | Version to set the tag on. Address it with `:<tag>` for a tag, `@<digest>` for a full content digest or a prefix of at least 12 hexadecimal characters, or `head` for the version a reference with no tag or digest resolves to. |
+| `expires_at` | `string \| null` | No | Time at which the tag expires, in ISO 8601 format, with a UTC offset. It must be in the future and at most ten years ahead. Omit it for a tag with no expiration time of its own. Omitting it also clears the expiration time of an existing tag. Version or volume expiration still deletes the tag. Do not specify it when setting `head`. |
+| `expected_sequence` | `number \| null` | No | Revision the volume is expected to be at. When set, the request fails with a conflict if the volume has changed since. Take the value from volume_sequence. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| null` | No | Namespace the volume belongs to, in lowercase. |
+| `volume` | `string \| null` | No | Name of the volume, in lowercase. |
+| `tag` | `string \| null` | No | Name of the tag that was set, with its original capitalization. |
+| `digest` | `string \| null` | No | Content digest of the version the tag points at, as `b3:<hex>`. |
+| `version_ref` | `string \| null` | No | Full address of the tagged version, as `bdn:<namespace>/<volume>@<digest>`. Paste it into a config.yaml to pin this version, even if the tag is later set on another version. |
+| `volume_sequence` | `number \| null` | No | Revision of the volume after the tag was set. |
+| `expires_at` | `string \| null \| null` | No | Tag expiration time in ISO 8601 format. Null when the tag has no expiration time of its own. |
+
+
+
+---
+
+## update
+
+`volumes.update`
+
+Updates a volume. Updates a volume's settings, such as its expiration time. Only the settings in the request change.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.volumes.update({ volume_namespace: 'example', volume_name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume_namespace` | `string` | Yes | — |
+| `volume_name` | `string` | Yes | — |
+| `hosting` | `BASETEN_CLOUD \| SINGLE_TENANT \| SELF_HOSTED \| null` | No | Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one. |
+| `expires_at` | `string \| null` | No | Time at which the volume expires, in ISO 8601 format, with a UTC offset. It must be in the future and at most ten years ahead. Set it to null to clear the expiration time. A body that sets no field is rejected. When the volume expires, all live versions are deleted, all tags are removed, and the volume disappears from listings. Clearing the expiration time afterward does not restore deleted versions. Each deleted version can be restored until its delete_after time. Setting or clearing the expiration time requires the same permission as deleting the volume. |
+| `expected_sequence` | `number \| null` | No | Revision the volume is expected to be at. When set, the update fails with a conflict if the volume has changed since. Take the value from a volume's sequence, or from volume_sequence. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| null` | No | Namespace the volume belongs to, in lowercase. |
+| `volume` | `string \| null` | No | Name of the volume, in lowercase. |
+| `expires_at` | `string \| null \| null` | No | Volume expiration time in ISO 8601 format. Null when no expiration time is set. |
+| `volume_sequence` | `number \| null` | No | Revision of the volume after the update. |
+
+
+
+---
+
+## versions.delete
+
+`volumes.versions.delete`
+
+Deletes one version of a volume. Deletes the version the address names, along with every tag pointing at it. Addressing the version by tag deletes the version the tag points at, not the tag. The data is not erased: the version stays restorable until the recovery deadline in the response passes. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.volumes.versions.delete({ volume_namespace: 'example', volume_name: 'example', volume_version: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume_namespace` | `string` | Yes | — |
+| `volume_name` | `string` | Yes | — |
+| `volume_version` | `string` | Yes | — |
+| `hosting` | `BASETEN_CLOUD \| SINGLE_TENANT \| SELF_HOSTED \| null` | No | Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one. |
+| `expected_sequence` | `number \| null` | No | Revision the volume is expected to be at. When set, the delete fails with a conflict if the volume has changed since, so a read followed by a delete cannot act on a version a tag has since been moved off. Take the value from volume_sequence. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| null` | No | Namespace the volume belongs to, in lowercase. |
+| `volume` | `string \| null` | No | Name of the volume, in lowercase. |
+| `version_ref` | `string \| null` | No | Full address of the deleted version, as `bdn:<namespace>/<volume>@<digest>`. |
+| `digest` | `string \| null` | No | Content digest of the deleted version, as `b3:<hex>`. |
+| `lifecycle` | `string \| null` | No | Lifecycle state of the version after the delete. |
+| `delete_after` | `string \| null` | No | When the version stops being restorable, in ISO 8601 format. Until then it can be returned to service. |
+| `volume_sequence` | `number \| null` | No | Revision of the volume after the delete. |
+
+
+
+---
+
+## versions.get
+
+`volumes.versions.get`
+
+Gets one version of a volume. Returns a single version of the volume. Address it with :&lt;tag&gt; for a tag, @&lt;digest&gt; for a full content digest or a prefix of at least 12 hexadecimal characters, or head for the version a reference with no tag or digest resolves to.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.volumes.versions.get({ volume_namespace: 'example', volume_name: 'example', volume_version: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume_namespace` | `string` | Yes | — |
+| `volume_name` | `string` | Yes | — |
+| `volume_version` | `string` | Yes | — |
+| `hosting` | `BASETEN_CLOUD \| SINGLE_TENANT \| SELF_HOSTED \| null` | No | Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| null` | No | Namespace the volume belongs to, in lowercase. |
+| `volume` | `string \| null` | No | Name of the volume, in lowercase. |
+| `version_ref` | `string \| null` | No | Full address of this version, as `bdn:<namespace>/<volume>@<digest>`. Paste this into the `bdn.mounts` section of a config.yaml to pin to it. |
+| `digest` | `string \| null` | No | Content digest of the version, as `b3:<hex>`. |
+| `sequence` | `number \| null \| null` | No | Revision the version was committed at. Null for versions committed before the volume service recorded it. |
+| `lifecycle` | `string \| null` | No | Lifecycle state of the version: ALIVE, or TOMBSTONED once it has been deleted or has expired. |
+| `is_head` | `boolean \| null` | No | Whether the reserved `head` tag points at this version. |
+| `tags` | `string[] \| null` | No | Tags pointing at this version that your API key can read. |
+| `total_size_bytes` | `number \| null \| null` | No | Total size of the version's files in bytes. Null when not recorded. |
+| `created_at` | `string \| null` | No | When the version was committed, in ISO 8601 format. |
+| `expires_at` | `string \| null \| null` | No | When the version expires, in ISO 8601 format. At that instant it becomes TOMBSTONED with `tombstoned_at` set to this value, and every tag pointing at it drops. Null for a version that never expires, and null once the lifecycle is TOMBSTONED. |
+| `tombstoned_at` | `string \| null \| null` | No | When the version was deleted or expired, in ISO 8601 format. Null unless the lifecycle is TOMBSTONED. |
+| `delete_after` | `string \| null \| null` | No | When the version stops being restorable, in ISO 8601 format. Null unless the lifecycle is TOMBSTONED. |
+| `entry_count` | `number \| null \| null` | No | Number of files in the version. Null when not recorded. |
+| `volume_sequence` | `number \| null` | No | Revision of the volume as a whole when this version was read. Pass it as expected_sequence on a later delete to make that delete conditional on the volume not having changed since. |
+
+
+
+---
+
+## versions.list
+
+`volumes.versions.list`
+
+Gets the versions of a volume. Returns every live version of the volume, newest first, each with its digest, size, lifecycle, the tags pointing at it, and any scheduled expiry. Pass include_tombstoned to list deleted and expired versions alongside them.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.volumes.versions.list({ volume_namespace: 'example', volume_name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume_namespace` | `string` | Yes | — |
+| `volume_name` | `string` | Yes | — |
+| `hosting` | `BASETEN_CLOUD \| SINGLE_TENANT \| SELF_HOSTED \| null` | No | Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one. |
+| `include_tombstoned` | `boolean` | No | Whether to include deleted and expired versions. Such a version carries a TOMBSTONED lifecycle and stays restorable until its recovery deadline passes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versions` | `object[] \| null` | No | Versions of the volume, newest first. |
+| `volume_sequence` | `number \| null` | No | Revision of the volume as a whole when the versions were read. Pass it as expected_sequence on a later delete to make that delete conditional on the volume not having changed since. Distinct from the per-version sequence, which is the revision a version was committed at. |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  namespace?: string | null,
+  volume?: string | null,
+  version_ref?: string | null,
+  digest?: string | null,
+  sequence?: number | null | null,
+  lifecycle?: string | null,
+  is_head?: boolean | null,
+  tags?: string[] | null,
+  total_size_bytes?: number | null | null,
+  created_at?: string | null,
+  expires_at?: string | null | null,
+  tombstoned_at?: string | null | null,
+  delete_after?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## versions.restore
+
+`volumes.versions.restore`
+
+Restores a deleted or expired version of a volume. Returns a deleted or expired version to service, provided its recovery deadline has not passed. The tags the version carried are not restored with it, so re-tag it if anything depended on those, and a restored version never expires until something sets a new expiry.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.volumes.versions.restore({ volume_namespace: 'example', volume_name: 'example', volume_version: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `volume_namespace` | `string` | Yes | — |
+| `volume_name` | `string` | Yes | — |
+| `volume_version` | `string` | Yes | — |
+| `hosting` | `BASETEN_CLOUD \| SINGLE_TENANT \| SELF_HOSTED \| null` | No | Where the volumes are stored. Defaults to your organization's hosting when it has one, and is required when it has more than one. |
+| `expected_sequence` | `number \| null` | No | Revision the volume is expected to be at. When set, the restore fails with a conflict if the volume has changed since. Take the value from volume_sequence. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string \| null` | No | Namespace the volume belongs to, in lowercase. |
+| `volume` | `string \| null` | No | Name of the volume, in lowercase. |
+| `version_ref` | `string \| null` | No | Full address of the restored version, as `bdn:<namespace>/<volume>@<digest>`. |
+| `digest` | `string \| null` | No | Content digest of the restored version, as `b3:<hex>`. |
+| `lifecycle` | `string \| null` | No | Lifecycle state of the version after the restore. |
+| `volume_sequence` | `number \| null` | No | Revision of the volume after the restore. |
+
+
+
+---
+

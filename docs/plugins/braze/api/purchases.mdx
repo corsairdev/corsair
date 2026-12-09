@@ -1,0 +1,135 @@
+---
+title: "Braze API: Purchases"
+sidebarTitle: "Purchases"
+description: "Braze API reference for Purchases: 3 `braze.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braze API reference](/plugins/braze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listProducts
+
+`purchases.listProducts`
+
+Return a paginated list of product IDs that have been recorded by your app.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.purchases.listProducts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page of your product list that you want to view. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `string[] \| null` | No | List of product IDs on this page. |
+| `message` | `string \| null` | No | Returns 'success' when the request completes without errors. |
+
+
+
+---
+
+## listQuantitySeries
+
+`purchases.listQuantitySeries`
+
+Export number of purchases.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.purchases.listQuantitySeries({ length: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ending_at` | `string` | No | Date on which the data export should end. Defaults to time of the request. Provide an [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) datetime string. |
+| `length` | `number` | Yes | Maximum number of days before `ending_at` to include in the returned series. Must be between 1 and 100 (inclusive). |
+| `unit` | `day \| hour` | No | Unit of time between data points. Can be day or hour, defaults to day. |
+| `app_id` | `string` | No | App API identifier retrieved from the [API Keys](&#123;&#123;site.baseurl&#125;&#125;/user_guide/administer/global/workspace_settings/apis_and_identifiers/) page. If excluded, results for all apps in a workspace will be returned. |
+| `product` | `string` | No | Name of product to filter response by. If excluded, results for all apps will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns 'success' when the request completes without errors. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  time?: string | null,
+  purchase_quantity?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRevenueSeries
+
+`purchases.listRevenueSeries`
+
+Export revenue data by time.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.purchases.listRevenueSeries({ length: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ending_at` | `string` | No | Date on which the data export should end. Defaults to time of the request. Provide an [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) datetime string. |
+| `length` | `number` | Yes | Maximum number of days before `ending_at` to include in the returned series. Must be between 1 and 100 (inclusive). |
+| `unit` | `day \| hour` | No | Unit of time between data points. Can be day or hour, defaults to day. |
+| `app_id` | `string` | No | App API identifier retrieved from the [API Keys](&#123;&#123;site.baseurl&#125;&#125;/user_guide/administer/global/workspace_settings/apis_and_identifiers/) page. If excluded, results for all apps in a workspace will be returned. |
+| `product` | `string` | No | Name of product to filter response by. If excluded, results for all apps will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns 'success' when the request completes without errors. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  time?: string | null,
+  revenue?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

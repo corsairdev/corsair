@@ -1,0 +1,375 @@
+---
+title: "Pinterest API: Lead Forms"
+sidebarTitle: "Lead Forms"
+description: "Pinterest API reference for Lead Forms: 5 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`leadForms.create`
+
+This feature is currently in beta and not available to all apps, if you're interested in joining the beta, please reach out to your Pinterest account manager. Create lead forms. Lead forms are used in lead ads and allow you to control what text appears on the lead form's description, questions and confirmation sections. For more, see Lead ads.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.leadForms.create({
+	ad_account_id: '549755885175',
+	items: [{
+		completion_message: 'Thank you for submitting. We will contact you soon.',
+		has_accepted_terms: true,
+		name: 'Summer collection',
+		privacy_policy_link: 'https://www.advertisername.com/privacy-policy',
+		questions: [{}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `items` | `object[]` | Yes | List of lead forms to create, size limit [1, 30]. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  completion_message: string | null,
+  disclosure_language?: string | null,
+  has_accepted_terms: boolean,
+  name: string | null,
+  policy_links?: {
+    label?: string,
+    link?: string
+  }[],
+  privacy_policy_link: string | null,
+  questions: {
+    custom_question_field_type?: TEXT_FIELD | TEXT_AREA | RADIO_LIST | CHECKBOX | null,
+    custom_question_label?: string | null,
+    custom_question_options?: string[] | null,
+    question_type?: CUSTOM | FULL_NAME | FIRST_NAME | LAST_NAME | EMAIL | PHONE_NUMBER | ZIP_CODE | GENDER | CITY | COUNTRY | STATE_PROVINCE | ADDRESS | DATE_OF_BIRTH | AGE
+  }[],
+  status?: DRAFT | ACTIVE
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  data?: {
+    ad_account_id?: string | null,
+    completion_message?: string | null | null,
+    created_time?: number | null,
+    disclosure_language?: string | null | null,
+    has_accepted_terms?: boolean | null,
+    id?: string | null,
+    name?: string | null | null,
+    policy_links?: {
+      label?: string | null,
+      link?: string | null
+    }[] | null,
+    privacy_policy_link?: string | null | null,
+    questions?: {
+      custom_question_field_type?: string | null | null,
+      custom_question_label?: string | null | null,
+      custom_question_options?: string[] | null | null,
+      question_type?: string | null
+    }[] | null,
+    status?: string | null,
+    updated_time?: number | null
+  } | null,
+  exceptions?: {
+    code?: number | null,
+    message?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTest
+
+`leadForms.createTest`
+
+Create lead form test data based on the list of answers provided as part of the body. - List of answers should follow the questions creation order.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.leadForms.createTest({
+	ad_account_id: '549755885175',
+	lead_form_id: '1001234567890',
+	answers: ['northwind-answers'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | — |
+| `lead_form_id` | `string` | Yes | Unique identifier of a lead form. |
+| `answers` | `string[]` | Yes | Test lead answers. Should follow the creation order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `string \| null` | No | Subscription ID. |
+
+
+
+---
+
+## get
+
+`leadForms.get`
+
+This feature is currently in beta and not available to all apps, if you're interested in joining the beta, please reach out to your Pinterest account manager. Gets a lead form given it's ID. It must also be associated with the provided ad account ID. For more, see Lead ads.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.leadForms.get({ lead_form_id: '1001234567890', ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_form_id` | `string` | Yes | The ID of this lead form |
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string \| null` | No | The Ad Account ID that this lead form belongs to. |
+| `completion_message` | `string \| null \| null` | No | A message for people who complete the form to let them know what happens next. |
+| `created_time` | `number \| null` | No | Lead form creation time. Unix timestamp in seconds. |
+| `disclosure_language` | `string \| null \| null` | No | Additional disclosure language to be included in the lead form. |
+| `has_accepted_terms` | `boolean \| null` | No | Whether the advertiser has accepted Pinterest's terms of service for creating a lead ad. By sending us TRUE for this parameter, you agree that (i) you will use any personal information received in compliance with the privacy policy you share with Pinterest, and (ii) you will comply with Pinterest's [Lead Ad Terms](https://policy.pinterest.com/en/lead-ad-terms). As a reminder, all advertising on Pinterest is subject to the [Pinterest Advertising Services Agreement](https://business.pinterest.com/en/pinterest-advertising-services-agreement/) or an equivalent agreement as set forth on an IO |
+| `id` | `string \| null` | No | The ID of this lead form |
+| `name` | `string \| null \| null` | No | Internal name of the lead form. |
+| `policy_links` | `object[] \| null` | No | List of additional policy links to be displayed on the lead form. |
+| `privacy_policy_link` | `string \| null \| null` | No | A link to the advertiser's privacy policy. This will be included in the lead form's disclosure language. |
+| `questions` | `object[] \| null` | No | List of questions to be displayed on the lead form. |
+| `status` | `string \| null` | No | Status of the lead form |
+| `updated_time` | `number \| null` | No | Last update time. Unix timestamp in seconds. |
+
+<AccordionGroup>
+<Accordion title="policy_links full type">
+
+```text
+{
+  label?: string | null,
+  link?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+{
+  custom_question_field_type?: string | null | null,
+  custom_question_label?: string | null | null,
+  custom_question_options?: string[] | null | null,
+  question_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`leadForms.list`
+
+This feature is currently in beta and not available to all apps, if you're interested in joining the beta, please reach out to your Pinterest account manager. List lead forms associated with an ad account ID. For more, see Lead ads.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.leadForms.list({ ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+| `order` | `ASCENDING \| DESCENDING` | No | — |
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  ad_account_id?: string | null,
+  completion_message?: string | null | null,
+  created_time?: number | null,
+  disclosure_language?: string | null | null,
+  has_accepted_terms?: boolean | null,
+  id?: string | null,
+  name?: string | null | null,
+  policy_links?: {
+    label?: string | null,
+    link?: string | null
+  }[] | null,
+  privacy_policy_link?: string | null | null,
+  questions?: {
+    custom_question_field_type?: string | null | null,
+    custom_question_label?: string | null | null,
+    custom_question_options?: string[] | null | null,
+    question_type?: string | null
+  }[] | null,
+  status?: string | null,
+  updated_time?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`leadForms.update`
+
+This feature is currently in beta and not available to all apps, if you're interested in joining the beta, please reach out to your Pinterest account manager. Update lead forms. Lead ads help you reach people who are actively looking for, and interested in, your goods and services. The lead form can be associated with an ad to allow people to fill out the form. For more, see Lead ads.
+
+**Risk:** `write`
+
+```ts
+await corsair.pinterest.api.leadForms.update({
+	ad_account_id: '549755885175',
+	items: [{ id: '1106385754497' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `items` | `object[]` | Yes | List of lead forms to update, size limit [1, 30]. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  completion_message?: string | null,
+  disclosure_language?: string | null,
+  has_accepted_terms?: boolean,
+  id: string,
+  name?: string | null,
+  policy_links?: {
+    label?: string,
+    link?: string
+  }[],
+  privacy_policy_link?: string | null,
+  questions?: {
+    custom_question_field_type?: TEXT_FIELD | TEXT_AREA | RADIO_LIST | CHECKBOX | null,
+    custom_question_label?: string | null,
+    custom_question_options?: string[] | null,
+    question_type?: CUSTOM | FULL_NAME | FIRST_NAME | LAST_NAME | EMAIL | PHONE_NUMBER | ZIP_CODE | GENDER | CITY | COUNTRY | STATE_PROVINCE | ADDRESS | DATE_OF_BIRTH | AGE
+  }[],
+  status?: DRAFT | ACTIVE
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  data?: {
+    ad_account_id?: string | null,
+    completion_message?: string | null | null,
+    created_time?: number | null,
+    disclosure_language?: string | null | null,
+    has_accepted_terms?: boolean | null,
+    id?: string | null,
+    name?: string | null | null,
+    policy_links?: {
+      label?: string | null,
+      link?: string | null
+    }[] | null,
+    privacy_policy_link?: string | null | null,
+    questions?: {
+      custom_question_field_type?: string | null | null,
+      custom_question_label?: string | null | null,
+      custom_question_options?: string[] | null | null,
+      question_type?: string | null
+    }[] | null,
+    status?: string | null,
+    updated_time?: number | null
+  } | null,
+  exceptions?: {
+    code?: number | null,
+    message?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,334 @@
+---
+title: "Quaderno API: Contacts"
+sidebarTitle: "Contacts"
+description: "Quaderno API reference for Contacts: 5 `quaderno.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Quaderno API reference](/plugins/quaderno/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Adds a customer. `first_name` is required, and holds the company name for a `company`. Give an `email` if documents will be delivered to this contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.quaderno.api.contacts.create({ first_name: "Amelia", last_name: "Chen", email: "amelia.chen@example.com", country: "US" });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `person \| company` | No | `person` or `company`. Defaults to `person` in the dashboard. |
+| `first_name` | `string` | Yes | The first name of a person, or the company name when `kind` is `company`. Required. |
+| `last_name` | `string` | No | — |
+| `email` | `string` | No | Contact email address. Quaderno delivers documents to it, so a contact without one cannot be emailed. |
+| `phone_1` | `string` | No | — |
+| `web` | `string` | No | — |
+| `street_line_1` | `string` | No | — |
+| `street_line_2` | `string` | No | — |
+| `city` | `string` | No | — |
+| `postal_code` | `string` | No | — |
+| `region` | `string` | No | — |
+| `country` | `string` | No | Two-letter ISO country code, such as `US`. |
+| `tax_id` | `string` | No | — |
+| `notes` | `string` | No | — |
+| `discount` | `string \| number` | No | Default discount percentage for this contact. |
+| `language` | `string` | No | Two-letter language code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id: number,
+  kind?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  full_name?: string | null,
+  contact_person?: string | null,
+  department?: string | null,
+  email?: string | null,
+  phone_1?: string | null,
+  web?: string | null,
+  street_line_1?: string | null,
+  street_line_2?: string | null,
+  city?: string | null,
+  postal_code?: string | null,
+  region?: string | null,
+  country?: string | null,
+  tax_id?: string | null,
+  tax_status?: string | null,
+  notes?: string | null,
+  discount?: string | number | null,
+  language?: string | null,
+  processor?: string | null,
+  processor_id?: string | null,
+  permalink?: string | null,
+  created_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Removes a customer. Quaderno refuses with 422 while the contact still has documents attached, so invoices must be voided first. Answers 204 with no body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quaderno.api.contacts.delete({ id: 78395726 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The contact to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+One customer by id. An unknown id answers **401**, not 404, with “Unauthorized access or contact does not exist”; the plugin reports it as `not_found_or_denied`.
+
+**Risk:** `read`
+
+```ts
+await corsair.quaderno.api.contacts.get({ id: 78395726 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The contact id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id: number,
+  kind?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  full_name?: string | null,
+  contact_person?: string | null,
+  department?: string | null,
+  email?: string | null,
+  phone_1?: string | null,
+  web?: string | null,
+  street_line_1?: string | null,
+  street_line_2?: string | null,
+  city?: string | null,
+  postal_code?: string | null,
+  region?: string | null,
+  country?: string | null,
+  tax_id?: string | null,
+  tax_status?: string | null,
+  notes?: string | null,
+  discount?: string | number | null,
+  language?: string | null,
+  processor?: string | null,
+  processor_id?: string | null,
+  permalink?: string | null,
+  created_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+Customers, newest first, answered as a bare array. Search with `q` and page with `created_before`; `next_created_before` carries the next cursor.
+
+**Risk:** `read`
+
+```ts
+await corsair.quaderno.api.contacts.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Free-text search. |
+| `limit` | `number` | No | Records to return. Defaults to 25, maximum 100. |
+| `created_before` | `number` | No | Return records created before this object id, newest first. Pass the previous page’s last `id`; the response’s `next_created_before` carries it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | — |
+| `next_created_before` | `number \| null` | Yes | The id to pass as `created_before` for the next page, or null when this is the last page. |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id: number,
+  kind?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  full_name?: string | null,
+  contact_person?: string | null,
+  department?: string | null,
+  email?: string | null,
+  phone_1?: string | null,
+  web?: string | null,
+  street_line_1?: string | null,
+  street_line_2?: string | null,
+  city?: string | null,
+  postal_code?: string | null,
+  region?: string | null,
+  country?: string | null,
+  tax_id?: string | null,
+  tax_status?: string | null,
+  notes?: string | null,
+  discount?: string | number | null,
+  language?: string | null,
+  processor?: string | null,
+  processor_id?: string | null,
+  permalink?: string | null,
+  created_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Changes a customer. Fields left out are left unchanged by the API, not cleared.
+
+**Risk:** `write`
+
+```ts
+await corsair.quaderno.api.contacts.update({ id: 78395726, first_name: "Amelia" });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `person \| company` | No | `person` or `company`. Defaults to `person` in the dashboard. |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `email` | `string` | No | Contact email address. |
+| `phone_1` | `string` | No | — |
+| `web` | `string` | No | — |
+| `street_line_1` | `string` | No | — |
+| `street_line_2` | `string` | No | — |
+| `city` | `string` | No | — |
+| `postal_code` | `string` | No | — |
+| `region` | `string` | No | — |
+| `country` | `string` | No | Two-letter ISO country code, such as `US`. |
+| `tax_id` | `string` | No | — |
+| `notes` | `string` | No | — |
+| `discount` | `string \| number` | No | Default discount percentage for this contact. |
+| `language` | `string` | No | Two-letter language code. |
+| `id` | `number` | Yes | The contact to update. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id: number,
+  kind?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  full_name?: string | null,
+  contact_person?: string | null,
+  department?: string | null,
+  email?: string | null,
+  phone_1?: string | null,
+  web?: string | null,
+  street_line_1?: string | null,
+  street_line_2?: string | null,
+  city?: string | null,
+  postal_code?: string | null,
+  region?: string | null,
+  country?: string | null,
+  tax_id?: string | null,
+  tax_status?: string | null,
+  notes?: string | null,
+  discount?: string | number | null,
+  language?: string | null,
+  processor?: string | null,
+  processor_id?: string | null,
+  permalink?: string | null,
+  created_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,806 @@
+---
+title: "SE Ranking API: Domain"
+sidebarTitle: "Domain"
+description: "SE Ranking API reference for Domain: 10 `seranking.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SE Ranking API reference](/plugins/seranking/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## compareKeywords
+
+`domain.compareKeywords`
+
+Analyzes and compares the keyword rankings of two websites using either domains or full URLs. It can find keywords they have in common or identify a ‘keyword gap'— keywords for which one site ranks, but the other does not. This is useful for competitive analysis and identifying ranking opportunities. Cost: 100 credits per request. Pass one of domain and url, and compare of the same kind.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.domain.compareKeywords({
+	source: 'us',
+	domain: 'seranking.com',
+	compare: 'semrush.com',
+	limit: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes. |
+| `domain` | `string` | No | Primary domain for the comparison (e.g., booking.com). |
+| `url` | `string` | No | Primary full URL for the comparison (e.g., https://www.booking.com). |
+| `compare` | `string` | Yes | Competitor domain or full URL to compare against the primary domain or URL. Must match the type of the primary parameter (domain or url). |
+| `type` | `organic \| adv` | No | Search traffic type for which data is retrieved: organic – organic search traffic; adv – paid search traffic. Defaults to organic. |
+| `page` | `number` | No | Page number for paginated results when retrieving keywords (e.g., 1). Positive integer. Defaults to 1. |
+| `limit` | `number` | No | Maximum number of keywords to return per page (e.g., 50). Accepts values from 1 to 1000. Defaults to 100. |
+| `diff` | `0 \| 1` | No | Controls the comparison mode. Accepts values: 0, 1. See the section below for a detailed explanation. Defaults to 0. |
+| `order_field` | `string` | No | Field by which results are sorted: keyword; volume; cpc; competition; difficulty; position. Defaults to keyword. |
+| `order_type` | `asc \| desc` | No | Sorting order: asc – ascending; desc – descending. Defaults to asc. |
+| `cols` | `string` | No | Comma-separated list of response fields to include. If omitted, a default set of relevant columns is returned. Defaults to All relevant by default. |
+| `filter` | `object` | No | Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND. |
+
+Pass exactly one of `domain` and `url`; `compare` must be the same kind.
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  keyword?: string,
+  multi_keyword_included?: string,
+  multi_keyword_excluded?: string,
+  volume?: {
+    from?: number,
+    to?: number
+  },
+  cpc?: {
+    from?: number,
+    to?: number
+  },
+  competition?: {
+    from?: number,
+    to?: number
+  },
+  difficulty?: {
+    from?: number,
+    to?: number
+  },
+  intents?: string,
+  serp_features?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  keyword?: any | null,
+  volume?: any | null,
+  cpc?: any | null,
+  competition?: any | null,
+  difficulty?: any | null,
+  total_sites?: any | null,
+  intents?: any[] | null,
+  serp_features?: any[] | null,
+  compare_position?: any | null,
+  compare_url?: any | null,
+  compare_price?: any | null,
+  compare_traffic?: any | null,
+  position?: any | null,
+  url?: any | null,
+  price?: any | null,
+  traffic?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getHistory
+
+`domain.getHistory`
+
+Retrieves historical data for a specified domain from a specific regional database. It tracks changes over time for key metrics, including the number of keywords, estimated traffic (clicks), and traffic cost estimates, for either organic or paid search. Cost: 100 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.domain.getHistory({ source: 'us', domain: 'seranking.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes. |
+| `domain` | `string` | Yes | Domain name for which to retrieve historical performance data (e.g., seranking.com). |
+| `type` | `organic \| adv` | No | Search traffic type for which data is retrieved: organic – organic search traffic; adv – paid search traffic. Defaults to organic. |
+| `with_subdomains` | `number` | No | Flag indicating whether subdomain data should be included in the analysis: 1 – include subdomains 0 – exclude subdomains. Defaults to 1. |
+| `url` | `string` | No | Specific URL to analyze instead of the root domain (e.g., https://domain.com/path/page). If provided, the domain parameter is ignored. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  keywords_count?: any | null,
+  traffic_sum?: any | null,
+  top1_5?: any | null,
+  top6_10?: any | null,
+  top11_20?: any | null,
+  top21_50?: any | null,
+  top51_100?: any | null,
+  year?: any | null,
+  month?: any | null,
+  price_sum?: any | null,
+  top1_2?: any | null,
+  top3_5?: any | null,
+  top6_8?: any | null,
+  top9_11?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRegionalOverview
+
+`domain.getRegionalOverview`
+
+Returns detailed keyword statistics for a specified domain within a single, selected regional database. It breaks down performance for both organic and paid traffic, offering insights into keyword rankings, traffic estimates, and position changes. Cost: 100 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.domain.getRegionalOverview({ source: 'us', domain: 'seranking.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes. |
+| `domain` | `string` | Yes | Domain for which to retrieve the keyword statistics (e.g., seranking.com). |
+| `with_subdomains` | `number` | No | Flag indicating whether subdomain data should be included in the analysis: 1 – include subdomains 0 – exclude subdomains. Defaults to 1. |
+| `url` | `string` | No | Specific URL to analyze instead of the root domain (e.g., https://domain.com/path/page). If provided, the domain parameter is ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organic` | `object \| null` | No | — |
+| `adv` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organic full type">
+
+```text
+{
+  base_domain?: any | null,
+  price_sum?: any | null,
+  traffic_sum?: any | null,
+  keywords_new_count?: any | null,
+  keywords_down_count?: any | null,
+  keywords_up_count?: any | null,
+  keywords_equal_count?: any | null,
+  keywords_lost_count?: any | null,
+  keywords_count?: any | null,
+  top1_5?: any | null,
+  top6_10?: any | null,
+  top11_20?: any | null,
+  top21_50?: any | null,
+  top51_100?: any | null,
+  year?: any | null,
+  month?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="adv full type">
+
+```text
+{
+  base_domain?: any | null,
+  price_sum?: any | null,
+  traffic_sum?: any | null,
+  keywords_new_count?: any | null,
+  keywords_down_count?: any | null,
+  keywords_up_count?: any | null,
+  keywords_equal_count?: any | null,
+  keywords_lost_count?: any | null,
+  keywords_count?: any | null,
+  top1_2?: any | null,
+  top3_5?: any | null,
+  top6_8?: any | null,
+  top9_11?: any | null,
+  year?: any | null,
+  month?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUrlOverview
+
+`domain.getUrlOverview`
+
+Aggregates and returns URL search performance statistics globally for the current month. The method provides a comprehensive view of worldwide organic and paid traffic metrics for a specific URL, with options to customize the returned data using selected fields. Cost: 100 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.domain.getUrlOverview({ url: 'https://seranking.com/api.html' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Full URL to analyze (including protocol). |
+| `fields` | `string` | No | Comma-separated list of metrics to include in the response. Accepted values: keywords, traffic, price. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organic` | `object[] \| null` | No | — |
+| `adv` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organic full type">
+
+```text
+{
+  source?: any | null,
+  keywords_count?: any | null,
+  traffic_sum?: any | null,
+  price_sum?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="adv full type">
+
+```text
+{
+  source?: any | null,
+  keywords_count?: any | null,
+  traffic_sum?: any | null,
+  price_sum?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWorldwideOverview
+
+`domain.getWorldwideOverview`
+
+Aggregates and returns domain search performance statistics globally for the current month. The method provides a comprehensive view of worldwide organic and paid traffic metrics, with options to customize the returned data, including currency and specific fields. Cost: 100 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.domain.getWorldwideOverview({ domain: 'seranking.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Domain name for which to retrieve worldwide statistics (e.g., seranking.com). |
+| `currency` | `string` | No | ISO 4217 currency code to be used for any monetary values (like traffic cost) returned in the response (e.g., USD, EUR, GBP). Defaults to USD. |
+| `fields` | `string` | No | Comma-separated list specifying which data fields or categories to include in the response: price – shows traffic price/cost value; traffic – shows traffic volume value; keywords – shows keyword count statistics; positions_diff – shows statistics on position changes; positions_tops – shows statistics on top-ranking positions. Defaults to price, traffic, keywords. |
+| `show_zones_list` | `string` | No | Identifies whether the response should include a detailed breakdown of statistics by regional zone (country) in addition to aggregated worldwide statistics: 1 – include stats for each zone 0 – return worldwide stats only. Defaults to 0. |
+| `with_subdomains` | `number` | No | Flag indicating whether subdomain data should be included in the analysis: 1 – include subdomains 0 – exclude subdomains. Defaults to 1. |
+| `url` | `string` | No | Specific URL to analyze instead of the root domain (e.g., https://domain.com/path/page). If provided, the domain parameter is ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organic` | `object[] \| null` | No | — |
+| `adv` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organic full type">
+
+```text
+{
+  source?: any | null,
+  country?: any | null,
+  keywords_count?: any | null,
+  traffic_sum?: any | null,
+  price_sum?: any | null,
+  positions_new_count?: any | null,
+  positions_up_count?: any | null,
+  positions_down_count?: any | null,
+  positions_lost_count?: any | null,
+  positions_equal_count?: any | null,
+  positions_tops?: {
+    top1_5?: any | null,
+    top6_10?: any | null,
+    top11_20?: any | null,
+    top21_50?: any | null,
+    top51_100?: any | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="adv full type">
+
+```text
+{
+  source?: any | null,
+  country?: any | null,
+  keywords_count?: any | null,
+  traffic_sum?: any | null,
+  price_sum?: any | null,
+  positions_new_count?: any | null,
+  positions_up_count?: any | null,
+  positions_down_count?: any | null,
+  positions_lost_count?: any | null,
+  positions_equal_count?: any | null,
+  positions_tops?: {
+    top1_2?: any | null,
+    top3_5?: any | null,
+    top6_8?: any | null,
+    top9_11?: any | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompetitors
+
+`domain.listCompetitors`
+
+Retrieves a list of competitor domains for a specified target domain. The list can be tailored to show organic or paid competitors, and can optionally include or exclude major industry players. Furthermore, the level of detail in the response can be adjusted to include basic information or more extensive statistics for each competitor. The maximum number of competitors returned is 500. Cost: 100 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.domain.listCompetitors({ source: 'us', domain: 'seranking.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes. |
+| `domain` | `string` | Yes | Primary domain for which to find competitors (e.g., seranking.com). |
+| `type` | `organic \| adv` | No | Search traffic type for which data is retrieved: organic – organic search traffic; adv – paid search traffic. Defaults to organic. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  domain?: any | null,
+  common_keywords?: any | null,
+  domain_relevance?: any | null,
+  total_keywords?: any | null,
+  missing_keywords?: any | null,
+  traffic_sum?: any | null,
+  price_sum?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listKeywords
+
+`domain.listKeywords`
+
+Returns the keywords a domain (or a specific URL) ranks for in a regional database, organic or paid. Supports historical month-by-month snapshots, advanced filtering across keyword properties, SERP-feature presence, search intent, and traffic share. Cost: current snapshot (no year / month) — 100 credits per request; keyword history (past year + month) — 5 credits per returned keyword, no per-request charge.. Pass exactly one of domain and url, and year and month together or neither; leave both out for current rankings. With year and month the answer comes from the historical store: prev_pos becomes previous_position, volume and traffic are strings, intents are long names, and total_sites and block_type are absent.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.domain.listKeywords({ source: 'us', domain: 'seranking.com', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Country code of the regional keyword database (e.g., us, uk, de). See Regional database codes. |
+| `domain` | `string` | No | Domain to retrieve rankings for (e.g., booking.com). Mutually exclusive with url. |
+| `url` | `string` | No | Exact URL to retrieve rankings for (e.g., https://seranking.com/api.html). When supplied, the with_subdomains flag has no effect — only this exact URL is considered. |
+| `type` | `organic \| adv` | No | Search-traffic type. adv returns paid-search keywords with snippet fields populated. Defaults to organic. |
+| `with_subdomains` | `boolean` | No | When true, include keywords ranking for any subdomain of domain. When false, restrict to the exact domain. Ignored when url is used. Pass true or false. Defaults to true. |
+| `page` | `number` | No | Page number for paginated results. Defaults to 1. |
+| `limit` | `number` | No | Page size. Values &gt; 1000 are silently capped at 1000. Defaults to 100. |
+| `order_field` | `string` | No | Sort key. Valid values: traffic, volume, position, cpc, competition, kei, difficulty, traffic_percent, price. Defaults to traffic. |
+| `order_type` | `asc \| desc` | No | Sort direction. Defaults to desc. |
+| `cols` | `string` | No | Comma-separated list of fields to return. See Default response columns. Invalid column names are silently dropped. |
+| `year` | `number` | No | Year of the historical snapshot to retrieve. Must be supplied together with month. Leave both out for current rankings. |
+| `month` | `number` | No | Month of the historical snapshot. Must be supplied together with year. Out-of-range values return HTTP 400 invalid month. Leave both out for current rankings. |
+| `pos_change` | `up \| down \| new \| lost \| diff \| same` | No | Selects keywords by how their position changed vs. the previous snapshot. Values: up (improved), down (worsened), new (prev_pos: null), lost (dropped from SERP), diff (any change — equivalent to up ∪ down), same (unchanged). |
+| `filter` | `object` | No | Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND. |
+
+Pass exactly one of `domain` and `url`. Pass `year` and `month` together for a historical snapshot, or leave both out for current rankings.
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  volume?: {
+    from?: number,
+    to?: number
+  },
+  traffic?: {
+    from?: number,
+    to?: number
+  },
+  traffic_percent?: {
+    from?: number,
+    to?: number
+  },
+  position?: {
+    from?: number,
+    to?: number
+  },
+  keyword_count?: {
+    from?: number,
+    to?: number
+  },
+  characters_count?: {
+    from?: number,
+    to?: number
+  },
+  cpc?: {
+    from?: number,
+    to?: number
+  },
+  price?: {
+    from?: number,
+    to?: number
+  },
+  competition?: {
+    from?: number,
+    to?: number
+  },
+  difficulty?: {
+    from?: number,
+    to?: number
+  },
+  keyword?: string,
+  multi_keyword_included?: string,
+  multi_keyword_excluded?: string,
+  url?: string,
+  intents?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  block_type?: any | null,
+  block_position?: any | null,
+  keyword?: any | null,
+  position?: any | null,
+  prev_pos?: any | null,
+  volume?: any | null,
+  cpc?: any | null,
+  competition?: any | null,
+  url?: any | null,
+  difficulty?: any | null,
+  total_sites?: any | null,
+  traffic?: any | null,
+  traffic_percent?: any | null,
+  price?: any | null,
+  serp_features?: any[] | null,
+  intents?: any[] | null,
+  previous_position?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPages
+
+`domain.listPages`
+
+Retrieves a list of individual pages ranking within a specified domain, along with their organic or paid search performance metrics. This endpoint helps identify which specific URLs contribute the most to visibility, traffic, and value in a regional database. Cost: 100 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.domain.listPages({
+	source: 'us',
+	target: 'seranking.com',
+	scope: 'base_domain',
+	limit: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | Root domain to analyze (e.g., seranking.com). |
+| `scope` | `base_domain \| domain \| url` | Yes | Scope of analysis: base_domain – includes all subdomains under the registrable domain; domain – analyzes pages under the specified host only; url – analyzes a single, specific URL including its path and query parameters. |
+| `source` | `string` | Yes | Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes. |
+| `type` | `organic \| adv` | No | Search traffic type for which data is retrieved: organic – organic search traffic; adv – paid search traffic. Defaults to organic. |
+| `order_field` | `string` | No | Field by which results are sorted: keywords_count; traffic_sum; traffic_percent; price_sum. Defaults to keywords_count. |
+| `order_type` | `asc \| desc` | No | Sorting order: asc – ascending; desc – descending. Defaults to desc. |
+| `offset` | `number` | No | Starting position for the paginated list. |
+| `limit` | `number` | No | Maximum number of pages to return in a single response. Defaults to 1000. |
+| `filter` | `object` | No | Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  domain_url?: string,
+  domain_traffic_percent?: {
+    from?: number,
+    to?: number
+  },
+  keywords_count?: {
+    from?: number,
+    to?: number
+  },
+  traffic_sum?: {
+    from?: number,
+    to?: number
+  },
+  price_sum?: {
+    from?: number,
+    to?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  traffic_sum?: any | null,
+  traffic_percent?: any | null,
+  price_sum?: any | null,
+  keywords_count?: any | null,
+  url?: any | null,
+  title?: any | null,
+  intents?: {
+    I?: {
+      count?: any | null,
+      traffic?: any | null,
+      percents?: any | null
+    } | null,
+    N?: {
+      count?: any | null,
+      traffic?: any | null,
+      percents?: any | null
+    } | null,
+    L?: {
+      count?: any | null,
+      traffic?: any | null,
+      percents?: any | null
+    } | null,
+    C?: {
+      count?: any | null,
+      traffic?: any | null,
+      percents?: any | null
+    } | null,
+    T?: {
+      count?: any | null,
+      traffic?: any | null,
+      percents?: any | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPaidAds
+
+`domain.listPaidAds`
+
+Retrieves an overview of paid advertisements (PPC ads) run by various domains for a specific target keyword. The method shows which domains are advertising on that keyword, the extent of their advertising efforts over a period, and details of their ad creatives. Cost: 100 credits per request. With domain instead of keyword: Retrieves an overview of keywords a specific target domain is bidding on in paid search auctions. It details the ads run by this domain for those keywords, including ad copy, landing pages, and observed performance metrics over a specified period. Cost: 100 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.domain.listPaidAds({ source: 'us', keyword: 'seo software', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes. |
+| `domain` | `string` | No | Domain whose ads to list (e.g., booking.com). Pass exactly one of keyword and domain. |
+| `keyword` | `string` | No | Specific keyword for which to retrieve paid ad data. Accepts any valid keyword string (e.g., new york hotels). Pass exactly one of keyword and domain. |
+| `from` | `string` | No | Starting year and month for the data retrieval period, formatted as YYYY-MM (e.g., 2017-01). |
+| `to` | `string` | No | Ending year and month for the data retrieval period, formatted as YYYY-MM (e.g., 2023-12). |
+| `page` | `number` | No | Page number for paginated results when retrieving domains advertising on the specified keyword (e.g., 1). Positive integer. Defaults to 1. |
+| `limit` | `number` | No | Maximum number of domains advertising on the specified keyword to return per page. Accepts values from 1 to 100 (e.g., 20). Defaults to 100. |
+
+Pass exactly one of `keyword` and `domain`.
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  domain?: any | null,
+  ads_count?: any | null,
+  keywords_count?: any | null,
+  traffic_sum?: any | null,
+  price_sum?: any | null,
+  snippets?: Record<string, {
+    position?: any | null,
+    snippet_title?: any | null,
+    snippet_description?: any | null,
+    snippet_display_url?: any | null,
+    snippet_count?: any | null,
+    url?: any | null,
+    snippet_num?: any | null
+  }> | any[] | null,
+  keyword?: any | null,
+  competition?: any | null,
+  cpc?: any | null,
+  volume?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSubdomains
+
+`domain.listSubdomains`
+
+Retrieves a list of subdomains for a specified domain, along with key organic or paid search performance metrics. This endpoint helps identify which subdomains contribute the most to visibility, traffic, and value within a regional database. Cost: 100 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.seranking.api.domain.listSubdomains({
+	source: 'us',
+	target: 'seranking.com',
+	scope: 'base_domain',
+	limit: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target` | `string` | Yes | Root domain to analyze (e.g., seranking.com). |
+| `scope` | `base_domain \| domain \| url` | Yes | Scope of analysis: base_domain – aggregates subdomains under the registrable domain; domain – aggregates subdomains under the specified host. |
+| `source` | `string` | Yes | Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes. |
+| `type` | `organic \| adv` | No | Search traffic type for which data is retrieved: organic – organic search traffic; adv – paid search traffic. Defaults to organic. |
+| `order_field` | `string` | No | Field by which results are sorted: keywords_count; traffic_sum; traffic_percent; price_sum. Defaults to keywords_count. |
+| `order_type` | `asc \| desc` | No | Sorting order: asc – ascending; desc – descending. Defaults to desc. |
+| `offset` | `number` | No | Starting position for the paginated list. |
+| `limit` | `number` | No | Maximum number of subdomains to return in a single response (per page). Defaults to 1000. |
+| `filter` | `object` | No | Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  domain_url?: string,
+  domain_traffic_percent?: {
+    from?: number,
+    to?: number
+  },
+  keywords_count?: {
+    from?: number,
+    to?: number
+  },
+  traffic_sum?: {
+    from?: number,
+    to?: number
+  },
+  price_sum?: {
+    from?: number,
+    to?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  traffic_sum?: any | null,
+  traffic_percent?: any | null,
+  price_sum?: any | null,
+  keywords_count?: any | null,
+  url?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

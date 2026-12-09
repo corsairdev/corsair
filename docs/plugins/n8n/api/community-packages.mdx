@@ -1,0 +1,202 @@
+---
+title: "n8n API: Community Packages"
+sidebarTitle: "Community Packages"
+description: "n8n API reference for Community Packages: 4 `n8n.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [n8n API reference](/plugins/n8n/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## install
+
+`communityPackages.install`
+
+Install a community package. Install a community package by npm name and optional version. Requires the communityPackage:install API key scope. Installs an npm package of nodes on the n8n server.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.n8n.api.communityPackages.install({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Safe retry key for this POST. Use 1 to 128 visible ASCII characters. The same key and the same request return the first successful response. A different request with this key returns 422. A retry while the first request is in progress returns 409. |
+| `name` | `string` | Yes | npm package name. Unscoped names start with n8n-nodes-. Scoped names use the @[author]/n8n-nodes- form. |
+| `version` | `string` | No | Semver version or npm dist-tag, such as latest or beta. When unverified packages are disabled, only versions verified by n8n can be installed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packageName` | `string \| null` | No | npm package name |
+| `installedVersion` | `string \| null` | No | Currently installed version |
+| `authorName` | `string \| null` | No | Package author name |
+| `authorEmail` | `string \| null` | No | Package author email |
+| `installedNodes` | `object[] \| null` | No | Nodes included in this package |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `updateAvailable` | `string \| null` | No | Version available for update, if any |
+| `failedLoading` | `boolean \| null` | No | Whether the package failed to load |
+| `policyRestrictions` | `object \| null` | No | Node types from this package that a node type policy blocks. The install does not fail because of a policy. Absent when no policy was evaluated, for example when node type policies are not licensed. An empty nodeTypes list means that no policy blocks a node type from this package. |
+
+<AccordionGroup>
+<Accordion title="installedNodes full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  latestVersion?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="policyRestrictions full type">
+
+```text
+{
+  nodeTypes?: {
+    type?: string | null,
+    blockedOn?: string | null,
+    optInAvailable?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`communityPackages.list`
+
+List installed community packages. Retrieve all installed community packages with pending update info. Requires the communityPackage:list API key scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.n8n.api.communityPackages.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  packageName?: string | null,
+  installedVersion?: string | null,
+  authorName?: string | null,
+  authorEmail?: string | null,
+  installedNodes?: {
+    name?: string | null,
+    type?: string | null,
+    latestVersion?: number | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  updateAvailable?: string | null,
+  failedLoading?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## uninstall
+
+`communityPackages.uninstall`
+
+Uninstall a community package. Uninstall a community package by name. Requires the communityPackage:uninstall API key scope. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.n8n.api.communityPackages.uninstall({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | npm package name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | n8n accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`communityPackages.update`
+
+Update a community package. Update an installed community package to a new version. Requires the communityPackage:update API key scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.n8n.api.communityPackages.update({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | npm package name |
+| `version` | `string` | No | Semver version or npm dist-tag to update to, such as latest or beta. When unverified packages are disabled, only versions verified by n8n can be installed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `packageName` | `string \| null` | No | npm package name |
+| `installedVersion` | `string \| null` | No | Currently installed version |
+| `authorName` | `string \| null` | No | Package author name |
+| `authorEmail` | `string \| null` | No | Package author email |
+| `installedNodes` | `object[] \| null` | No | Nodes included in this package |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `updateAvailable` | `string \| null` | No | Version available for update, if any |
+| `failedLoading` | `boolean \| null` | No | Whether the package failed to load |
+
+<AccordionGroup>
+<Accordion title="installedNodes full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  latestVersion?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

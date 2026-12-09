@@ -1,0 +1,4555 @@
+---
+title: "Cal.com API: Bookings"
+sidebarTitle: "Bookings"
+description: "Cal.com API reference for Bookings: 22 `cal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cal.com API reference](/plugins/cal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addGuests
+
+`bookings.addGuests`
+
+Add guests to a booking and send their invitations.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.bookings.addGuests({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingUid` | `string` | Yes | — |
+| `guests` | `object[]` | No | Array of guests to add to the booking. Maximum 100 guests per request. Required unless `contactIds` or `contactTagIds` is given. |
+| `contactIds` | `string[]` | No | Ids of the authenticated user's own contacts, from `GET /v2/contacts`. Each contact is added at its email and with its name, and they count with `guests` and `contactTagIds` toward the 100 guests a booking can have, once per email. Requires the `contacts` feature. A contact the user doesn't own is a 400. |
+| `contactTagIds` | `string[]` | No | Ids of the authenticated user's own contact tags, from the `tags` of each contact in `GET /v2/contacts`. Every contact with one of these tags is added, and they count with `guests` and `contactIds` toward the 100 guests a booking can have, once per email. Tags that don't fit are refused whole. Requires the `contacts` feature. A tag the user doesn't own is a 400. |
+
+<AccordionGroup>
+<Accordion title="guests full type">
+
+```text
+{
+  email: string,
+  name?: string,
+  timeZone?: string,
+  phoneNumber?: string,
+  language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| object[] \| null` | No | Booking data, which can be either a BookingOutput object, a RecurringBookingOutput object, or an array of RecurringBookingOutput objects |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null
+    } | null
+  )[] | null,
+  guests?: (string | null)[] | null,
+  bookingFieldsResponses?: {
+  } | null
+} | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null
+    } | null
+  )[] | null,
+  guests?: (string | null)[] | null,
+  bookingFieldsResponses?: {
+  } | null,
+  recurringBookingUid?: string | null
+} | (
+  {
+    id?: number | null,
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    hosts?: (
+      {
+        id?: number | null,
+        uuid?: string | null,
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        username?: string | null,
+        timeZone?: string | null
+      } | null
+    )[] | null,
+    status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+    cancellationReason?: string | null,
+    cancelledByEmail?: string | null,
+    reschedulingReason?: string | null,
+    rescheduledByEmail?: string | null,
+    rescheduledFromUid?: string | null,
+    rescheduledToUid?: string | null,
+    start?: string | null,
+    end?: string | null,
+    duration?: number | null,
+    eventTypeId?: number | null,
+    eventType?: {
+      id?: number | null,
+      slug?: string | null
+    } | null,
+    eventUuid?: string | null | null,
+    meetingUrl?: string | null,
+    location?: string | null,
+    absentHost?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    metadata?: {
+    } | null,
+    rating?: number | null,
+    icsUid?: string | null,
+    attendees?: (
+      {
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        timeZone?: string | null,
+        language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+        absent?: boolean | null,
+        phoneNumber?: string | null
+      } | null
+    )[] | null,
+    guests?: (string | null)[] | null,
+    bookingFieldsResponses?: {
+    } | null,
+    recurringBookingUid?: string | null
+  } | null
+)[] | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null,
+      seatUid?: string | null,
+      createdAt?: string | null,
+      bookingFieldsResponses?: {
+      } | null,
+      metadata?: {
+      } | null,
+      status?: cancelled | string | null,
+      confirmationStatus?: pending | accepted | rejected | string | null
+    } | null
+  )[] | null
+} | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null,
+      seatUid?: string | null,
+      createdAt?: string | null,
+      bookingFieldsResponses?: {
+      } | null,
+      metadata?: {
+      } | null,
+      status?: cancelled | string | null,
+      confirmationStatus?: pending | accepted | rejected | string | null
+    } | null
+  )[] | null,
+  recurringBookingUid?: string | null
+} | (
+  {
+    id?: number | null,
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    hosts?: (
+      {
+        id?: number | null,
+        uuid?: string | null,
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        username?: string | null,
+        timeZone?: string | null
+      } | null
+    )[] | null,
+    status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+    cancellationReason?: string | null,
+    cancelledByEmail?: string | null,
+    reschedulingReason?: string | null,
+    rescheduledByEmail?: string | null,
+    rescheduledFromUid?: string | null,
+    rescheduledToUid?: string | null,
+    start?: string | null,
+    end?: string | null,
+    duration?: number | null,
+    eventTypeId?: number | null,
+    eventType?: {
+      id?: number | null,
+      slug?: string | null
+    } | null,
+    eventUuid?: string | null | null,
+    meetingUrl?: string | null,
+    location?: string | null,
+    absentHost?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    metadata?: {
+    } | null,
+    rating?: number | null,
+    icsUid?: string | null,
+    attendees?: (
+      {
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        timeZone?: string | null,
+        language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+        absent?: boolean | null,
+        phoneNumber?: string | null,
+        seatUid?: string | null,
+        createdAt?: string | null,
+        bookingFieldsResponses?: {
+        } | null,
+        metadata?: {
+        } | null,
+        status?: cancelled | string | null,
+        confirmationStatus?: pending | accepted | rejected | string | null
+      } | null
+    )[] | null,
+    recurringBookingUid?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`bookings.cancel`
+
+Cancel a booking or recurrence and notify its participants.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.bookings.cancel({ uid: 'booking_uid', cancellationReason: 'Schedule changed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `cancellationReason` | `string` | No | — |
+| `cancelSubsequentBookings` | `boolean` | No | For recurring non-seated booking only - if true, cancel booking with the bookingUid of the individual recurrence and all recurrences that come after it. |
+| `seatUid` | `string` | No | Uid of the specific seat within booking. |
+| `allRemainingBookings` | `boolean` | No | Legacy alias for cancelSubsequentBookings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| object[] \| null` | No | Booking data, which can be either a BookingOutput object, a RecurringBookingOutput object, or an array of RecurringBookingOutput objects |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null
+    } | null
+  )[] | null,
+  guests?: (string | null)[] | null,
+  bookingFieldsResponses?: {
+  } | null
+} | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null
+    } | null
+  )[] | null,
+  guests?: (string | null)[] | null,
+  bookingFieldsResponses?: {
+  } | null,
+  recurringBookingUid?: string | null
+} | (
+  {
+    id?: number | null,
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    hosts?: (
+      {
+        id?: number | null,
+        uuid?: string | null,
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        username?: string | null,
+        timeZone?: string | null
+      } | null
+    )[] | null,
+    status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+    cancellationReason?: string | null,
+    cancelledByEmail?: string | null,
+    reschedulingReason?: string | null,
+    rescheduledByEmail?: string | null,
+    rescheduledFromUid?: string | null,
+    rescheduledToUid?: string | null,
+    start?: string | null,
+    end?: string | null,
+    duration?: number | null,
+    eventTypeId?: number | null,
+    eventType?: {
+      id?: number | null,
+      slug?: string | null
+    } | null,
+    eventUuid?: string | null | null,
+    meetingUrl?: string | null,
+    location?: string | null,
+    absentHost?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    metadata?: {
+    } | null,
+    rating?: number | null,
+    icsUid?: string | null,
+    attendees?: (
+      {
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        timeZone?: string | null,
+        language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+        absent?: boolean | null,
+        phoneNumber?: string | null
+      } | null
+    )[] | null,
+    guests?: (string | null)[] | null,
+    bookingFieldsResponses?: {
+    } | null,
+    recurringBookingUid?: string | null
+  } | null
+)[] | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null,
+      seatUid?: string | null,
+      createdAt?: string | null,
+      bookingFieldsResponses?: {
+      } | null,
+      metadata?: {
+      } | null,
+      status?: cancelled | string | null,
+      confirmationStatus?: pending | accepted | rejected | string | null
+    } | null
+  )[] | null
+} | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null,
+      seatUid?: string | null,
+      createdAt?: string | null,
+      bookingFieldsResponses?: {
+      } | null,
+      metadata?: {
+      } | null,
+      status?: cancelled | string | null,
+      confirmationStatus?: pending | accepted | rejected | string | null
+    } | null
+  )[] | null,
+  recurringBookingUid?: string | null
+} | (
+  {
+    id?: number | null,
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    hosts?: (
+      {
+        id?: number | null,
+        uuid?: string | null,
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        username?: string | null,
+        timeZone?: string | null
+      } | null
+    )[] | null,
+    status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+    cancellationReason?: string | null,
+    cancelledByEmail?: string | null,
+    reschedulingReason?: string | null,
+    rescheduledByEmail?: string | null,
+    rescheduledFromUid?: string | null,
+    rescheduledToUid?: string | null,
+    start?: string | null,
+    end?: string | null,
+    duration?: number | null,
+    eventTypeId?: number | null,
+    eventType?: {
+      id?: number | null,
+      slug?: string | null
+    } | null,
+    eventUuid?: string | null | null,
+    meetingUrl?: string | null,
+    location?: string | null,
+    absentHost?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    metadata?: {
+    } | null,
+    rating?: number | null,
+    icsUid?: string | null,
+    attendees?: (
+      {
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        timeZone?: string | null,
+        language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+        absent?: boolean | null,
+        phoneNumber?: string | null,
+        seatUid?: string | null,
+        createdAt?: string | null,
+        bookingFieldsResponses?: {
+        } | null,
+        metadata?: {
+        } | null,
+        status?: cancelled | string | null,
+        confirmationStatus?: pending | accepted | rejected | string | null
+      } | null
+    )[] | null,
+    recurringBookingUid?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## confirm
+
+`bookings.confirm`
+
+Confirm a pending booking and send the confirmation to its attendees.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.bookings.confirm({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| object[] \| null` | No | Booking data, which can be either a BookingOutput object, a RecurringBookingOutput object, or an array of RecurringBookingOutput objects |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null
+    } | null
+  )[] | null,
+  guests?: (string | null)[] | null,
+  bookingFieldsResponses?: {
+  } | null
+} | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null
+    } | null
+  )[] | null,
+  guests?: (string | null)[] | null,
+  bookingFieldsResponses?: {
+  } | null,
+  recurringBookingUid?: string | null
+} | (
+  {
+    id?: number | null,
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    hosts?: (
+      {
+        id?: number | null,
+        uuid?: string | null,
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        username?: string | null,
+        timeZone?: string | null
+      } | null
+    )[] | null,
+    status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+    cancellationReason?: string | null,
+    cancelledByEmail?: string | null,
+    reschedulingReason?: string | null,
+    rescheduledByEmail?: string | null,
+    rescheduledFromUid?: string | null,
+    rescheduledToUid?: string | null,
+    start?: string | null,
+    end?: string | null,
+    duration?: number | null,
+    eventTypeId?: number | null,
+    eventType?: {
+      id?: number | null,
+      slug?: string | null
+    } | null,
+    eventUuid?: string | null | null,
+    meetingUrl?: string | null,
+    location?: string | null,
+    absentHost?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    metadata?: {
+    } | null,
+    rating?: number | null,
+    icsUid?: string | null,
+    attendees?: (
+      {
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        timeZone?: string | null,
+        language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+        absent?: boolean | null,
+        phoneNumber?: string | null
+      } | null
+    )[] | null,
+    guests?: (string | null)[] | null,
+    bookingFieldsResponses?: {
+    } | null,
+    recurringBookingUid?: string | null
+  } | null
+)[] | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null,
+      seatUid?: string | null,
+      createdAt?: string | null,
+      bookingFieldsResponses?: {
+      } | null,
+      metadata?: {
+      } | null,
+      status?: cancelled | string | null,
+      confirmationStatus?: pending | accepted | rejected | string | null
+    } | null
+  )[] | null
+} | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null,
+      seatUid?: string | null,
+      createdAt?: string | null,
+      bookingFieldsResponses?: {
+      } | null,
+      metadata?: {
+      } | null,
+      status?: cancelled | string | null,
+      confirmationStatus?: pending | accepted | rejected | string | null
+    } | null
+  )[] | null,
+  recurringBookingUid?: string | null
+} | (
+  {
+    id?: number | null,
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    hosts?: (
+      {
+        id?: number | null,
+        uuid?: string | null,
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        username?: string | null,
+        timeZone?: string | null
+      } | null
+    )[] | null,
+    status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+    cancellationReason?: string | null,
+    cancelledByEmail?: string | null,
+    reschedulingReason?: string | null,
+    rescheduledByEmail?: string | null,
+    rescheduledFromUid?: string | null,
+    rescheduledToUid?: string | null,
+    start?: string | null,
+    end?: string | null,
+    duration?: number | null,
+    eventTypeId?: number | null,
+    eventType?: {
+      id?: number | null,
+      slug?: string | null
+    } | null,
+    eventUuid?: string | null | null,
+    meetingUrl?: string | null,
+    location?: string | null,
+    absentHost?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    metadata?: {
+    } | null,
+    rating?: number | null,
+    icsUid?: string | null,
+    attendees?: (
+      {
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        timeZone?: string | null,
+        language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+        absent?: boolean | null,
+        phoneNumber?: string | null,
+        seatUid?: string | null,
+        createdAt?: string | null,
+        bookingFieldsResponses?: {
+        } | null,
+        metadata?: {
+        } | null,
+        status?: cancelled | string | null,
+        confirmationStatus?: pending | accepted | rejected | string | null
+      } | null
+    )[] | null,
+    recurringBookingUid?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## confirmSeats
+
+`bookings.confirmSeats`
+
+Confirm waiting seats and email their attendees.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.bookings.confirmSeats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingUid` | `string` | Yes | — |
+| `seatUids` | `string[]` | Yes | Seat UIDs to confirm. A seat that is already confirmed stays confirmed. Duplicate UIDs in one request are confirmed once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  confirmedSeatUids?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`bookings.create`
+
+Create a regular, recurring, seated or instant booking and notify participants as configured.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.bookings.create({
+	start: '2027-04-02T10:00:00Z',
+	eventTypeId: 123,
+	attendee: { name: 'Example Guest', email: 'guest@example.test', timeZone: 'Europe/London' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string \| string` | No | — |
+| `attendee` | `object` | Yes | The attendee's details. |
+| `bookingFieldsResponses` | `object` | No | Booking field responses consisting of an object with booking field slug as keys and user response as values for custom booking fields added by you. |
+| `leadEnrichmentOptOut` | `boolean` | No | The booker's answer to the lead enrichment opt-out, for an event type with a workflow that looks bookers up with lead enrichment. Send `true` when the booker ticked the opt-out and `false` when they were shown it and left it unticked. Sending `false` asserts that the booker saw the opt-out. Leave it out when the booker was not shown it: a booking without an answer is never looked up. |
+| `eventTypeId` | `number` | No | The ID of the event type that is booked. Required unless eventTypeSlug and username are provided as an alternative to identifying the event type. |
+| `eventTypeSlug` | `string` | No | The slug of the event type. Required along with username / teamSlug and optionally organizationSlug if eventTypeId is not provided. |
+| `username` | `string` | No | The username of the event owner. Required along with eventTypeSlug and optionally organizationSlug if eventTypeId is not provided. |
+| `teamSlug` | `string` | No | Team slug for team that owns event type for which slots are fetched. Required along with eventTypeSlug and optionally organizationSlug if the team is part of organization |
+| `organizationSlug` | `string` | No | The organization slug. Optional, only used when booking with eventTypeSlug + username, eventTypeSlug + teamSlug, or usernames. |
+| `usernames` | `string[]` | No | Usernames of the hosts for a dynamic group booking (no stored event type) - every listed user must be available. Must contain 2 to 20 distinct usernames, and can't be combined with eventTypeId, eventTypeSlug, username or teamSlug. Pass organizationSlug when the users belong to an organization; without it only users outside any organization are found. Platform managed users can only be booked with their own OAuth client's credentials or one of its access tokens; to any other request they are reported as not found. Duration defaults to 30 minutes and can be changed with lengthInMinutes (15, 30, 45, 60 or 90). |
+| `hostUsernames` | `string[]` | No | Only for collective event types: books just these hosts instead of every host. The organizer is whichever of them comes first in the event type's host order, not in this list. For a team in an organization, use the hosts' organization usernames. Fetch slots with the same hostUsernames first. Every username must be a host of the event type, otherwise the request fails with 400 and the message "invalid_hosts". At most 50 distinct usernames of at most 255 characters each. Leaving it out, or passing an empty list, books every host. Ignored for other event types and for dynamic group bookings (usernames). A seated or recurring collective event type refuses it with 400. Can't be sent with instant or recurrenceCount, and rescheduling a booking keeps the hosts of the original booking. |
+| `guests` | `string[]` | No | An optional list of guest emails attending the event. |
+| `meetingUrl` | `string` | No | Deprecated - use 'location' instead. Meeting URL just for this booking. Displayed in email and calendar event. If not provided then cal video link will be generated. |
+| `location` | `object` | No | One of the event type locations. If instead of passing one of the location objects as required by schema you are still passing a string please use an object. |
+| `metadata` | `object` | No | You can store any additional data you want here. Metadata must have at most 50 keys, each key up to 40 characters, and string values up to 500 characters. |
+| `lengthInMinutes` | `number` | No | If it is an event type that has multiple possible lengths that attendee can pick from, you can pass the desired booking length here. If not provided then event type default length will be used for the booking. |
+| `routing` | `object` | No | Routing information from routing forms that determined the booking assignment. Both responseId and teamMemberIds are required if provided. |
+| `emailVerificationCode` | `string` | No | Email verification code required when event type has email verification enabled. |
+| `allowConflicts` | `boolean` | No | When true, availability conflict checks are bypassed for an authenticated user who has access through the existing event owner, host, assigned user, team admin or organization admin checks. Team- and organization-scoped keys are restricted to events in their stored team or organization. Otherwise this parameter is silently ignored. Only supported on the 2026-02-25 and 2026-05-01 API versions. |
+| `allowBookingOutOfBounds` | `boolean` | No | When true, booking time out-of-bounds checks are bypassed, allowing bookings outside the normally permitted scheduling window, for an authenticated user who has access through the existing event owner, host, assigned user, team admin or organization admin checks. Team- and organization-scoped keys are restricted to events in their stored team or organization. Otherwise this parameter is silently ignored. Only supported on the 2026-02-25 and 2026-05-01 API versions. |
+| `skipBookingLimits` | `boolean` | No | When true, booking limit checks (event type, team, and per-host count and duration limits) are bypassed for an authenticated user who has access through the existing event owner, host, assigned user, team admin or organization admin checks. Team- and organization-scoped keys are restricted to events in their stored team or organization. Otherwise this parameter is silently ignored. Only supported on the 2026-02-25 and 2026-05-01 API versions. |
+| `instant` | `boolean` | No | True for an instant booking, which needs no start. Team events only. |
+| `instantMeetingExpiresInSeconds` | `number` | No | How many seconds hosts have to accept the instant meeting. It can only shorten the event type's instant meeting expiry setting, which defaults to 90 seconds: a longer value is capped to that setting, and leaving it out uses the setting. The applied value is returned as instantMeetingExpiresInSeconds. |
+| `recurrenceCount` | `number` | No | The number of recurrences. If not provided then event type recurrence count will be used. Can't be more than event type recurrence count |
+
+The call may notify attendees and book their calendars. Pass an event type ID, or use an event type slug and its owner or team.
+
+<AccordionGroup>
+<Accordion title="attendee full type">
+
+```text
+{
+  name: string,
+  timeZone: string,
+  phoneNumber?: string,
+  language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn,
+  email?: string
+}
+```
+</Accordion>
+
+<Accordion title="bookingFieldsResponses full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  type: address
+} | {
+  type: attendeeAddress,
+  address: string
+} | {
+  type: attendeeDefined,
+  location: string
+} | {
+  type: attendeePhone,
+  phone: string
+} | {
+  type: integration,
+  integration: cal-video | google-meet | zoom | whereby-video | whatsapp-video | webex-video | telegram-video | tandem | sylaps-video | skype-video | sirius-video | signal-video | shimmer-video | salesroom-video | roam-video | riverside-video | ping-video | office365-video | mirotalk-video | jitsi | jelly-video | jelly-conferencing | huddle | facetime-video | element-call-video | eightxeight-video | discord-video | demodesk-video | campfire-video
+} | {
+  type: link
+} | {
+  type: phone
+} | {
+  type: organizersDefaultApp
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="routing full type">
+
+```text
+{
+  queuedResponseId?: string | null,
+  responseId?: number | null,
+  teamMemberIds: number[],
+  teamMemberEmail?: string,
+  skipContactOwner?: boolean,
+  crmAppSlug?: string,
+  crmOwnerRecordType?: string,
+  crmRecordOwnerFallbackTeamMemberIds?: number[],
+  crmRecordOwnerFallbackMode?: relationship | attributeRules
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| object[] \| null` | No | Booking data, which can be either a BookingOutput object or an array of RecurringBookingOutput objects |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null
+    } | null
+  )[] | null,
+  guests?: (string | null)[] | null,
+  bookingFieldsResponses?: {
+  } | null
+} | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null
+    } | null
+  )[] | null,
+  guests?: (string | null)[] | null,
+  bookingFieldsResponses?: {
+  } | null,
+  instantMeetingExpiresAt?: string | null,
+  instantMeetingExpiresInSeconds?: number | null
+} | (
+  {
+    id?: number | null,
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    hosts?: (
+      {
+        id?: number | null,
+        uuid?: string | null,
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        username?: string | null,
+        timeZone?: string | null
+      } | null
+    )[] | null,
+    status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+    cancellationReason?: string | null,
+    cancelledByEmail?: string | null,
+    reschedulingReason?: string | null,
+    rescheduledByEmail?: string | null,
+    rescheduledFromUid?: string | null,
+    rescheduledToUid?: string | null,
+    start?: string | null,
+    end?: string | null,
+    duration?: number | null,
+    eventTypeId?: number | null,
+    eventType?: {
+      id?: number | null,
+      slug?: string | null
+    } | null,
+    eventUuid?: string | null | null,
+    meetingUrl?: string | null,
+    location?: string | null,
+    absentHost?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    metadata?: {
+    } | null,
+    rating?: number | null,
+    icsUid?: string | null,
+    attendees?: (
+      {
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        timeZone?: string | null,
+        language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+        absent?: boolean | null,
+        phoneNumber?: string | null
+      } | null
+    )[] | null,
+    guests?: (string | null)[] | null,
+    bookingFieldsResponses?: {
+    } | null,
+    recurringBookingUid?: string | null
+  } | null
+)[] | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  seatUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null,
+      seatUid?: string | null,
+      createdAt?: string | null,
+      bookingFieldsResponses?: {
+      } | null,
+      metadata?: {
+      } | null,
+      status?: cancelled | string | null,
+      confirmationStatus?: pending | accepted | rejected | string | null
+    } | null
+  )[] | null
+} | (
+  {
+    id?: number | null,
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    hosts?: (
+      {
+        id?: number | null,
+        uuid?: string | null,
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        username?: string | null,
+        timeZone?: string | null
+      } | null
+    )[] | null,
+    status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+    cancellationReason?: string | null,
+    cancelledByEmail?: string | null,
+    reschedulingReason?: string | null,
+    rescheduledByEmail?: string | null,
+    rescheduledFromUid?: string | null,
+    rescheduledToUid?: string | null,
+    start?: string | null,
+    end?: string | null,
+    duration?: number | null,
+    eventTypeId?: number | null,
+    eventType?: {
+      id?: number | null,
+      slug?: string | null
+    } | null,
+    eventUuid?: string | null | null,
+    meetingUrl?: string | null,
+    location?: string | null,
+    absentHost?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    metadata?: {
+    } | null,
+    rating?: number | null,
+    icsUid?: string | null,
+    seatUid?: string | null,
+    attendees?: (
+      {
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        timeZone?: string | null,
+        language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+        absent?: boolean | null,
+        phoneNumber?: string | null,
+        seatUid?: string | null,
+        createdAt?: string | null,
+        bookingFieldsResponses?: {
+        } | null,
+        metadata?: {
+        } | null,
+        status?: cancelled | string | null,
+        confirmationStatus?: pending | accepted | rejected | string | null
+      } | null
+    )[] | null,
+    recurringBookingUid?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## decline
+
+`bookings.decline`
+
+Decline a booking request and notify the attendee.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.bookings.decline({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `reason` | `string` | No | Reason for declining a booking that requires a confirmation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| object[] \| null` | No | Booking data, which can be either a BookingOutput object, a RecurringBookingOutput object, or an array of RecurringBookingOutput objects |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null
+    } | null
+  )[] | null,
+  guests?: (string | null)[] | null,
+  bookingFieldsResponses?: {
+  } | null
+} | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null
+    } | null
+  )[] | null,
+  guests?: (string | null)[] | null,
+  bookingFieldsResponses?: {
+  } | null,
+  recurringBookingUid?: string | null
+} | (
+  {
+    id?: number | null,
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    hosts?: (
+      {
+        id?: number | null,
+        uuid?: string | null,
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        username?: string | null,
+        timeZone?: string | null
+      } | null
+    )[] | null,
+    status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+    cancellationReason?: string | null,
+    cancelledByEmail?: string | null,
+    reschedulingReason?: string | null,
+    rescheduledByEmail?: string | null,
+    rescheduledFromUid?: string | null,
+    rescheduledToUid?: string | null,
+    start?: string | null,
+    end?: string | null,
+    duration?: number | null,
+    eventTypeId?: number | null,
+    eventType?: {
+      id?: number | null,
+      slug?: string | null
+    } | null,
+    eventUuid?: string | null | null,
+    meetingUrl?: string | null,
+    location?: string | null,
+    absentHost?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    metadata?: {
+    } | null,
+    rating?: number | null,
+    icsUid?: string | null,
+    attendees?: (
+      {
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        timeZone?: string | null,
+        language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+        absent?: boolean | null,
+        phoneNumber?: string | null
+      } | null
+    )[] | null,
+    guests?: (string | null)[] | null,
+    bookingFieldsResponses?: {
+    } | null,
+    recurringBookingUid?: string | null
+  } | null
+)[] | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null,
+      seatUid?: string | null,
+      createdAt?: string | null,
+      bookingFieldsResponses?: {
+      } | null,
+      metadata?: {
+      } | null,
+      status?: cancelled | string | null,
+      confirmationStatus?: pending | accepted | rejected | string | null
+    } | null
+  )[] | null
+} | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null,
+      seatUid?: string | null,
+      createdAt?: string | null,
+      bookingFieldsResponses?: {
+      } | null,
+      metadata?: {
+      } | null,
+      status?: cancelled | string | null,
+      confirmationStatus?: pending | accepted | rejected | string | null
+    } | null
+  )[] | null,
+  recurringBookingUid?: string | null
+} | (
+  {
+    id?: number | null,
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    hosts?: (
+      {
+        id?: number | null,
+        uuid?: string | null,
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        username?: string | null,
+        timeZone?: string | null
+      } | null
+    )[] | null,
+    status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+    cancellationReason?: string | null,
+    cancelledByEmail?: string | null,
+    reschedulingReason?: string | null,
+    rescheduledByEmail?: string | null,
+    rescheduledFromUid?: string | null,
+    rescheduledToUid?: string | null,
+    start?: string | null,
+    end?: string | null,
+    duration?: number | null,
+    eventTypeId?: number | null,
+    eventType?: {
+      id?: number | null,
+      slug?: string | null
+    } | null,
+    eventUuid?: string | null | null,
+    meetingUrl?: string | null,
+    location?: string | null,
+    absentHost?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    metadata?: {
+    } | null,
+    rating?: number | null,
+    icsUid?: string | null,
+    attendees?: (
+      {
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        timeZone?: string | null,
+        language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+        absent?: boolean | null,
+        phoneNumber?: string | null,
+        seatUid?: string | null,
+        createdAt?: string | null,
+        bookingFieldsResponses?: {
+        } | null,
+        metadata?: {
+        } | null,
+        status?: cancelled | string | null,
+        confirmationStatus?: pending | accepted | rejected | string | null
+      } | null
+    )[] | null,
+    recurringBookingUid?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## declineSeats
+
+`bookings.declineSeats`
+
+Decline seats and email the affected attendees.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.bookings.declineSeats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingUid` | `string` | Yes | — |
+| `seatUids` | `string[]` | Yes | Seat UIDs to decline. A waiting or confirmed seat becomes declined. A seat that is already declined stays declined. Duplicate UIDs in one request are declined once. |
+| `reason` | `string` | No | Reason for declining these seats. Shown on each declined seat's email and in that seat's booking-rejected workflow. Omit it to decline without a reason. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  declinedSeatUids?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`bookings.get`
+
+Get a booking.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.bookings.get({ uid: 'booking_uid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| object[] \| null` | No | Booking data, which can be either a BookingOutput object, a RecurringBookingOutput object, or an array of RecurringBookingOutput objects |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null
+    } | null
+  )[] | null,
+  guests?: (string | null)[] | null,
+  bookingFieldsResponses?: {
+  } | null
+} | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null
+    } | null
+  )[] | null,
+  guests?: (string | null)[] | null,
+  bookingFieldsResponses?: {
+  } | null,
+  recurringBookingUid?: string | null
+} | (
+  {
+    id?: number | null,
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    hosts?: (
+      {
+        id?: number | null,
+        uuid?: string | null,
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        username?: string | null,
+        timeZone?: string | null
+      } | null
+    )[] | null,
+    status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+    cancellationReason?: string | null,
+    cancelledByEmail?: string | null,
+    reschedulingReason?: string | null,
+    rescheduledByEmail?: string | null,
+    rescheduledFromUid?: string | null,
+    rescheduledToUid?: string | null,
+    start?: string | null,
+    end?: string | null,
+    duration?: number | null,
+    eventTypeId?: number | null,
+    eventType?: {
+      id?: number | null,
+      slug?: string | null
+    } | null,
+    eventUuid?: string | null | null,
+    meetingUrl?: string | null,
+    location?: string | null,
+    absentHost?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    metadata?: {
+    } | null,
+    rating?: number | null,
+    icsUid?: string | null,
+    attendees?: (
+      {
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        timeZone?: string | null,
+        language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+        absent?: boolean | null,
+        phoneNumber?: string | null
+      } | null
+    )[] | null,
+    guests?: (string | null)[] | null,
+    bookingFieldsResponses?: {
+    } | null,
+    recurringBookingUid?: string | null
+  } | null
+)[] | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null,
+      seatUid?: string | null,
+      createdAt?: string | null,
+      bookingFieldsResponses?: {
+      } | null,
+      metadata?: {
+      } | null,
+      status?: cancelled | string | null,
+      confirmationStatus?: pending | accepted | rejected | string | null
+    } | null
+  )[] | null
+} | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null,
+      seatUid?: string | null,
+      createdAt?: string | null,
+      bookingFieldsResponses?: {
+      } | null,
+      metadata?: {
+      } | null,
+      status?: cancelled | string | null,
+      confirmationStatus?: pending | accepted | rejected | string | null
+    } | null
+  )[] | null,
+  recurringBookingUid?: string | null
+} | (
+  {
+    id?: number | null,
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    hosts?: (
+      {
+        id?: number | null,
+        uuid?: string | null,
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        username?: string | null,
+        timeZone?: string | null
+      } | null
+    )[] | null,
+    status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+    cancellationReason?: string | null,
+    cancelledByEmail?: string | null,
+    reschedulingReason?: string | null,
+    rescheduledByEmail?: string | null,
+    rescheduledFromUid?: string | null,
+    rescheduledToUid?: string | null,
+    start?: string | null,
+    end?: string | null,
+    duration?: number | null,
+    eventTypeId?: number | null,
+    eventType?: {
+      id?: number | null,
+      slug?: string | null
+    } | null,
+    eventUuid?: string | null | null,
+    meetingUrl?: string | null,
+    location?: string | null,
+    absentHost?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    metadata?: {
+    } | null,
+    rating?: number | null,
+    icsUid?: string | null,
+    attendees?: (
+      {
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        timeZone?: string | null,
+        language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+        absent?: boolean | null,
+        phoneNumber?: string | null,
+        seatUid?: string | null,
+        createdAt?: string | null,
+        bookingFieldsResponses?: {
+        } | null,
+        metadata?: {
+        } | null,
+        status?: cancelled | string | null,
+        confirmationStatus?: pending | accepted | rejected | string | null
+      } | null
+    )[] | null,
+    recurringBookingUid?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBySeat
+
+`bookings.getBySeat`
+
+Get a booking by seat UID. Get a seated booking by its seat reference UID. This is useful when you have a seatUid from a seated booking and want to retrieve the full booking details.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.bookings.getBySeat({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `seatUid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| object[] \| null` | No | Booking data, which can be either a BookingOutput object, a RecurringBookingOutput object, or an array of RecurringBookingOutput objects |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null
+    } | null
+  )[] | null,
+  guests?: (string | null)[] | null,
+  bookingFieldsResponses?: {
+  } | null
+} | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null
+    } | null
+  )[] | null,
+  guests?: (string | null)[] | null,
+  bookingFieldsResponses?: {
+  } | null,
+  recurringBookingUid?: string | null
+} | (
+  {
+    id?: number | null,
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    hosts?: (
+      {
+        id?: number | null,
+        uuid?: string | null,
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        username?: string | null,
+        timeZone?: string | null
+      } | null
+    )[] | null,
+    status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+    cancellationReason?: string | null,
+    cancelledByEmail?: string | null,
+    reschedulingReason?: string | null,
+    rescheduledByEmail?: string | null,
+    rescheduledFromUid?: string | null,
+    rescheduledToUid?: string | null,
+    start?: string | null,
+    end?: string | null,
+    duration?: number | null,
+    eventTypeId?: number | null,
+    eventType?: {
+      id?: number | null,
+      slug?: string | null
+    } | null,
+    eventUuid?: string | null | null,
+    meetingUrl?: string | null,
+    location?: string | null,
+    absentHost?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    metadata?: {
+    } | null,
+    rating?: number | null,
+    icsUid?: string | null,
+    attendees?: (
+      {
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        timeZone?: string | null,
+        language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+        absent?: boolean | null,
+        phoneNumber?: string | null
+      } | null
+    )[] | null,
+    guests?: (string | null)[] | null,
+    bookingFieldsResponses?: {
+    } | null,
+    recurringBookingUid?: string | null
+  } | null
+)[] | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null,
+      seatUid?: string | null,
+      createdAt?: string | null,
+      bookingFieldsResponses?: {
+      } | null,
+      metadata?: {
+      } | null,
+      status?: cancelled | string | null,
+      confirmationStatus?: pending | accepted | rejected | string | null
+    } | null
+  )[] | null
+} | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null,
+      seatUid?: string | null,
+      createdAt?: string | null,
+      bookingFieldsResponses?: {
+      } | null,
+      metadata?: {
+      } | null,
+      status?: cancelled | string | null,
+      confirmationStatus?: pending | accepted | rejected | string | null
+    } | null
+  )[] | null,
+  recurringBookingUid?: string | null
+} | (
+  {
+    id?: number | null,
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    hosts?: (
+      {
+        id?: number | null,
+        uuid?: string | null,
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        username?: string | null,
+        timeZone?: string | null
+      } | null
+    )[] | null,
+    status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+    cancellationReason?: string | null,
+    cancelledByEmail?: string | null,
+    reschedulingReason?: string | null,
+    rescheduledByEmail?: string | null,
+    rescheduledFromUid?: string | null,
+    rescheduledToUid?: string | null,
+    start?: string | null,
+    end?: string | null,
+    duration?: number | null,
+    eventTypeId?: number | null,
+    eventType?: {
+      id?: number | null,
+      slug?: string | null
+    } | null,
+    eventUuid?: string | null | null,
+    meetingUrl?: string | null,
+    location?: string | null,
+    absentHost?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    metadata?: {
+    } | null,
+    rating?: number | null,
+    icsUid?: string | null,
+    attendees?: (
+      {
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        timeZone?: string | null,
+        language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+        absent?: boolean | null,
+        phoneNumber?: string | null,
+        seatUid?: string | null,
+        createdAt?: string | null,
+        bookingFieldsResponses?: {
+        } | null,
+        metadata?: {
+        } | null,
+        status?: cancelled | string | null,
+        confirmationStatus?: pending | accepted | rejected | string | null
+      } | null
+    )[] | null,
+    recurringBookingUid?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCalendarLinks
+
+`bookings.getCalendarLinks`
+
+Get 'Add to Calendar' links for a booking. Retrieve calendar links for a booking that can be used to add the event to various calendar services. Returns links for Google Calendar, Microsoft Office, Microsoft Outlook, and a downloadable ICS file.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.bookings.getCalendarLinks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingUid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | The status of the request, always 'success' for successful responses |
+| `data` | `object[] \| null` | No | Calendar links for the booking |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    label?: string | null,
+    link?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRoutingTrace
+
+`bookings.getRoutingTrace`
+
+Get the routing trace for a booking. Retrieve the step-by-step routing trace for a booking identified by its UID. Shows how the booking was routed through routing forms, CRM lookups, and host selection logic.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.bookings.getRoutingTrace({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingUid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  steps?: (
+    {
+      message?: string | null,
+      round?: string | null,
+      domain?: string | null,
+      step?: string | null,
+      timestamp?: number | null,
+      data?: {
+      } | null
+    } | null
+  )[] | null,
+  groups?: (
+    {
+      round?: string | null,
+      domain?: string | null,
+      steps?: (
+        {
+          message?: string | null,
+          round?: string | null,
+          domain?: string | null,
+          step?: string | null,
+          timestamp?: number | null,
+          data?: {
+          } | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  formSubmission?: {
+    form?: {
+      name?: string | null,
+      description?: string | null | null
+    } | null,
+    responses?: (
+      {
+        fieldId?: string | null,
+        label?: string | null,
+        displayValue?: string | null
+      } | null
+    )[] | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bookings.list`
+
+List bookings using filters and cursor pagination, or use take and skip with the legacy API version.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.bookings.list({ status: 'upcoming', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `upcoming \| recurring \| past \| cancelled \| unconfirmed` | No | Filter bookings by a single status. Pass one (e.g. `?status=upcoming`) or omit to walk all statuses ordered by `Booking.uuid DESC`. To list bookings across multiple statuses, issue parallel requests, one per status. |
+| `attendeeEmail` | `string` | No | Filter bookings by the attendee's email address. |
+| `attendeeName` | `string` | No | Filter bookings by the attendee's name. |
+| `bookingUid` | `string` | No | Filter bookings by the booking Uid. |
+| `eventTypeIds` | `string` | No | Filter bookings by event type ids. Event type ids must be separated by a comma. |
+| `eventTypeId` | `number \| string` | No | Filter bookings by event type id. |
+| `teamsIds` | `string` | No | Filter bookings by team ids that user is part of. Team ids must be separated by a comma. |
+| `teamId` | `number \| string` | No | Filter bookings by team id that user is part of |
+| `afterStart` | `string` | No | Filter bookings with start after this date string. |
+| `beforeEnd` | `string` | No | Filter bookings with end before this date string. |
+| `afterCreatedAt` | `string` | No | Filter bookings that have been created after this date string. |
+| `beforeCreatedAt` | `string` | No | Filter bookings that have been created before this date string. |
+| `afterUpdatedAt` | `string` | No | Filter bookings that have been updated after this date string. |
+| `beforeUpdatedAt` | `string` | No | Filter bookings that have been updated before this date string. |
+| `sortStart` | `asc \| desc` | No | Sort results by their start time in ascending or descending order. |
+| `sortEnd` | `asc \| desc` | No | Sort results by their end time in ascending or descending order. |
+| `sortCreated` | `asc \| desc` | No | Sort results by their creation time (when booking was made) in ascending or descending order. |
+| `sortUpdatedAt` | `asc \| desc` | No | Sort results by their updated time (for example when booking status changes) in ascending or descending order. |
+| `cursor` | `string` | No | Opaque cursor for cursor-based pagination. Pass the `pagination.nextCursor` value from a previous response to fetch the next page. Omit to fetch the first page. |
+| `limit` | `number` | No | The number of items to return |
+| `take` | `number` | No | Legacy page size. Uses API version 2024-08-13. |
+| `skip` | `number` | No | Legacy offset. Uses API version 2024-08-13. |
+
+Use the response's nextCursor for subsequent pages, or pass take and skip for offset pagination. A request that mixes the two pagination modes is rejected.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | Array of booking data, which can contain either BookingOutput objects or RecurringBookingOutput objects |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    hosts?: (
+      {
+        id?: number | null,
+        uuid?: string | null,
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        username?: string | null,
+        timeZone?: string | null
+      } | null
+    )[] | null,
+    status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+    cancellationReason?: string | null,
+    cancelledByEmail?: string | null,
+    reschedulingReason?: string | null,
+    rescheduledByEmail?: string | null,
+    rescheduledFromUid?: string | null,
+    rescheduledToUid?: string | null,
+    start?: string | null,
+    end?: string | null,
+    duration?: number | null,
+    eventTypeId?: number | null,
+    eventType?: {
+      id?: number | null,
+      slug?: string | null
+    } | null,
+    eventUuid?: string | null | null,
+    meetingUrl?: string | null,
+    location?: string | null,
+    absentHost?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    metadata?: {
+    } | null,
+    rating?: number | null,
+    icsUid?: string | null,
+    attendees?: (
+      {
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        timeZone?: string | null,
+        language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+        absent?: boolean | null,
+        phoneNumber?: string | null
+      } | null
+    )[] | null,
+    guests?: (string | null)[] | null,
+    bookingFieldsResponses?: {
+    } | null
+  } | {
+    id?: number | null,
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    hosts?: (
+      {
+        id?: number | null,
+        uuid?: string | null,
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        username?: string | null,
+        timeZone?: string | null
+      } | null
+    )[] | null,
+    status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+    cancellationReason?: string | null,
+    cancelledByEmail?: string | null,
+    reschedulingReason?: string | null,
+    rescheduledByEmail?: string | null,
+    rescheduledFromUid?: string | null,
+    rescheduledToUid?: string | null,
+    start?: string | null,
+    end?: string | null,
+    duration?: number | null,
+    eventTypeId?: number | null,
+    eventType?: {
+      id?: number | null,
+      slug?: string | null
+    } | null,
+    eventUuid?: string | null | null,
+    meetingUrl?: string | null,
+    location?: string | null,
+    absentHost?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    metadata?: {
+    } | null,
+    rating?: number | null,
+    icsUid?: string | null,
+    attendees?: (
+      {
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        timeZone?: string | null,
+        language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+        absent?: boolean | null,
+        phoneNumber?: string | null
+      } | null
+    )[] | null,
+    guests?: (string | null)[] | null,
+    bookingFieldsResponses?: {
+    } | null,
+    recurringBookingUid?: string | null
+  } | {
+    id?: number | null,
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    hosts?: (
+      {
+        id?: number | null,
+        uuid?: string | null,
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        username?: string | null,
+        timeZone?: string | null
+      } | null
+    )[] | null,
+    status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+    cancellationReason?: string | null,
+    cancelledByEmail?: string | null,
+    reschedulingReason?: string | null,
+    rescheduledByEmail?: string | null,
+    rescheduledFromUid?: string | null,
+    rescheduledToUid?: string | null,
+    start?: string | null,
+    end?: string | null,
+    duration?: number | null,
+    eventTypeId?: number | null,
+    eventType?: {
+      id?: number | null,
+      slug?: string | null
+    } | null,
+    eventUuid?: string | null | null,
+    meetingUrl?: string | null,
+    location?: string | null,
+    absentHost?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    metadata?: {
+    } | null,
+    rating?: number | null,
+    icsUid?: string | null,
+    attendees?: (
+      {
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        timeZone?: string | null,
+        language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+        absent?: boolean | null,
+        phoneNumber?: string | null,
+        seatUid?: string | null,
+        createdAt?: string | null,
+        bookingFieldsResponses?: {
+        } | null,
+        metadata?: {
+        } | null,
+        status?: cancelled | string | null,
+        confirmationStatus?: pending | accepted | rejected | string | null
+      } | null
+    )[] | null
+  } | {
+    id?: number | null,
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    hosts?: (
+      {
+        id?: number | null,
+        uuid?: string | null,
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        username?: string | null,
+        timeZone?: string | null
+      } | null
+    )[] | null,
+    status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+    cancellationReason?: string | null,
+    cancelledByEmail?: string | null,
+    reschedulingReason?: string | null,
+    rescheduledByEmail?: string | null,
+    rescheduledFromUid?: string | null,
+    rescheduledToUid?: string | null,
+    start?: string | null,
+    end?: string | null,
+    duration?: number | null,
+    eventTypeId?: number | null,
+    eventType?: {
+      id?: number | null,
+      slug?: string | null
+    } | null,
+    eventUuid?: string | null | null,
+    meetingUrl?: string | null,
+    location?: string | null,
+    absentHost?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    metadata?: {
+    } | null,
+    rating?: number | null,
+    icsUid?: string | null,
+    attendees?: (
+      {
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        timeZone?: string | null,
+        language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+        absent?: boolean | null,
+        phoneNumber?: string | null,
+        seatUid?: string | null,
+        createdAt?: string | null,
+        bookingFieldsResponses?: {
+        } | null,
+        metadata?: {
+        } | null,
+        status?: cancelled | string | null,
+        confirmationStatus?: pending | accepted | rejected | string | null
+      } | null
+    )[] | null,
+    recurringBookingUid?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextCursor?: string | null | null,
+  hasMore?: boolean | null,
+  totalItems?: number | null,
+  remainingItems?: number | null,
+  returnedItems?: number | null,
+  itemsPerPage?: number | null,
+  currentPage?: number | null,
+  totalPages?: number | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConferencingSessions
+
+`bookings.listConferencingSessions`
+
+List the video meeting sessions of a booking.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.bookings.listConferencingSessions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingUid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    room?: string | null,
+    startTime?: number | null,
+    duration?: number | null,
+    ongoing?: boolean | null,
+    maxParticipants?: number | null,
+    participants?: (
+      {
+        userId?: string | null | null,
+        userName?: string | null | null,
+        joinTime?: number | null,
+        duration?: number | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecordings
+
+`bookings.listRecordings`
+
+Get all the recordings for the booking.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.bookings.listRecordings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingUid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    roomName?: string | null,
+    startTs?: number | null,
+    status?: string | null,
+    maxParticipants?: number | null,
+    duration?: number | null,
+    shareToken?: string | null,
+    downloadLink?: string | null | null,
+    error?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReferences
+
+`bookings.listReferences`
+
+Get booking references.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.bookings.listReferences({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingUid` | `string` | Yes | — |
+| `type` | `google_calendar \| office365_calendar \| daily_video \| google_video \| office365_video \| zoom_video` | No | Filter booking references by type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | The status of the request, always 'success' for successful responses |
+| `data` | `object[] \| null` | No | Booking References |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    type?: string | null,
+    eventUid?: string | null,
+    destinationCalendarId?: string | null | null,
+    id?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTranscripts
+
+`bookings.listTranscripts`
+
+Get Cal Video real time transcript download links for the booking.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.bookings.listTranscripts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingUid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `(string \| null)[] \| null` | No | — |
+
+
+
+---
+
+## markAbsent
+
+`bookings.markAbsent`
+
+Mark the host or attendees as absent and trigger configured no-show workflows.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.bookings.markAbsent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingUid` | `string` | Yes | — |
+| `host` | `boolean` | No | Whether the host was absent |
+| `attendees` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```text
+{
+  email: string,
+  absent: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | Booking data, which can be either a BookingOutput object or a RecurringBookingOutput object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null
+    } | null
+  )[] | null,
+  guests?: (string | null)[] | null,
+  bookingFieldsResponses?: {
+  } | null
+} | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null
+    } | null
+  )[] | null,
+  guests?: (string | null)[] | null,
+  bookingFieldsResponses?: {
+  } | null,
+  recurringBookingUid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reassign
+
+`bookings.reassign`
+
+Reassign the booking and notify the affected hosts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.bookings.reassign({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingUid` | `string` | Yes | — |
+| `userUuid` | `string` | No | UUID of the user to reassign the booking to. Omit it to let Cal.com pick an available round robin host. For a managed event booking, list the eligible users with `GET /v2/bookings/{bookingUid}/reassignment-candidates` and pass a candidate's `uuid`. |
+| `reason` | `string` | No | Reason for reassigning the booking. Only recorded when `userUuid` is set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bookingUid?: string | null,
+  reassignedTo?: {
+    id?: number | null,
+    uuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    displayEmail?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reassignToHost
+
+`bookings.reassignToHost`
+
+Assign the booking to a specified host and notify the affected hosts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.bookings.reassignToHost({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingUid` | `string` | Yes | — |
+| `userId` | `number` | Yes | — |
+| `reason` | `string` | No | Reason for reassigning the booking |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bookingUid?: string | null,
+  reassignedTo?: {
+    id?: number | null,
+    uuid?: string | null,
+    name?: string | null,
+    email?: string | null,
+    displayEmail?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestReschedule
+
+`bookings.requestReschedule`
+
+Cancel the booking and email the attendee a link to choose a new time.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.bookings.requestReschedule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingUid` | `string` | Yes | — |
+| `rescheduleReason` | `string` | No | Reason for requesting to reschedule the booking |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+
+
+
+---
+
+## reschedule
+
+`bookings.reschedule`
+
+Move a booking or seat to a new time and notify the participants.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.bookings.reschedule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | Yes | — |
+| `start` | `string` | Yes | Start time in ISO 8601 format for the new booking |
+| `lengthInMinutes` | `number` | No | If the event type has multiple possible lengths, you can pass the new booking length here. If not provided then the original booking length is kept. |
+| `rescheduledBy` | `string` | No | Email of the person who is rescheduling the booking - only needed when rescheduling a booking that requires a confirmation. If event type owner email is provided then rescheduled booking will be automatically confirmed. If attendee email or no email is passed then the event type owner will have to confirm the rescheduled booking. |
+| `reschedulingReason` | `string` | No | Reason for rescheduling the booking |
+| `emailVerificationCode` | `string` | No | Email verification code required when event type has email verification enabled. |
+| `rescheduleWithSameHost` | `boolean` | No | Only for round robin event types that let the person rescheduling choose the host. True keeps the original host, false lets round robin pick from the whole team. Ignored for every other event type. |
+| `allowConflicts` | `boolean` | No | When true, availability conflict checks are bypassed for an authenticated user who has access through the existing event owner, host, assigned user, team admin or organization admin checks. Team- and organization-scoped keys are restricted to events in their stored team or organization. Otherwise this parameter is silently ignored. Only supported on the 2026-02-25 and 2026-05-01 API versions. |
+| `allowBookingOutOfBounds` | `boolean` | No | When true, booking time out-of-bounds checks are bypassed, allowing bookings outside the normally permitted scheduling window, for an authenticated user who has access through the existing event owner, host, assigned user, team admin or organization admin checks. Team- and organization-scoped keys are restricted to events in their stored team or organization. Otherwise this parameter is silently ignored. Only supported on the 2026-02-25 and 2026-05-01 API versions. |
+| `skipBookingLimits` | `boolean` | No | When true, booking limit checks (event type, team, and per-host count and duration limits) are bypassed for an authenticated user who has access through the existing event owner, host, assigned user, team admin or organization admin checks. Team- and organization-scoped keys are restricted to events in their stored team or organization. Otherwise this parameter is silently ignored. Only supported on the 2026-02-25 and 2026-05-01 API versions. |
+| `seatUid` | `string` | No | Uid of the specific seat within booking. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | Booking data, which can be either a BookingOutput object or a RecurringBookingOutput object |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null
+    } | null
+  )[] | null,
+  guests?: (string | null)[] | null,
+  bookingFieldsResponses?: {
+  } | null
+} | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null
+    } | null
+  )[] | null,
+  guests?: (string | null)[] | null,
+  bookingFieldsResponses?: {
+  } | null,
+  recurringBookingUid?: string | null
+} | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  seatUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null,
+      seatUid?: string | null,
+      createdAt?: string | null,
+      bookingFieldsResponses?: {
+      } | null,
+      metadata?: {
+      } | null,
+      status?: cancelled | string | null,
+      confirmationStatus?: pending | accepted | rejected | string | null
+    } | null
+  )[] | null
+} | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  seatUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null,
+      seatUid?: string | null,
+      createdAt?: string | null,
+      bookingFieldsResponses?: {
+      } | null,
+      metadata?: {
+      } | null,
+      status?: cancelled | string | null,
+      confirmationStatus?: pending | accepted | rejected | string | null
+    } | null
+  )[] | null,
+  recurringBookingUid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLocation
+
+`bookings.updateLocation`
+
+Change the booking location and send the updated calendar invitation.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.bookings.updateLocation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingUid` | `string` | Yes | — |
+| `location` | `object` | No | One of the event type locations. If instead of passing one of the location objects as required by schema you are still passing a string please use an object. |
+| `notifyHosts` | `boolean` | No | Set to false to skip the location-change emails to hosts. Attendee notifications and the BOOKING_LOCATION_UPDATED webhook are unaffected. |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  type: address,
+  address: string
+} | {
+  type: attendeeAddress,
+  address: string
+} | {
+  type: attendeeDefined,
+  location: string
+} | {
+  type: attendeePhone,
+  phone: string
+} | {
+  type: integration,
+  integration: cal-video | google-meet | zoom | whereby-video | whatsapp-video | webex-video | telegram-video | tandem | sylaps-video | skype-video | sirius-video | signal-video | shimmer-video | salesroom-video | roam-video | riverside-video | ping-video | office365-video | mirotalk-video | jitsi | jelly-video | jelly-conferencing | huddle | facetime-video | element-call-video | eightxeight-video | discord-video | demodesk-video | campfire-video
+} | {
+  type: link,
+  link: string
+} | {
+  type: phone,
+  phone: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| object[] \| null` | No | Booking data, which can be either a BookingOutput object, a RecurringBookingOutput object, or an array of RecurringBookingOutput objects |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null
+    } | null
+  )[] | null,
+  guests?: (string | null)[] | null,
+  bookingFieldsResponses?: {
+  } | null
+} | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null
+    } | null
+  )[] | null,
+  guests?: (string | null)[] | null,
+  bookingFieldsResponses?: {
+  } | null,
+  recurringBookingUid?: string | null
+} | (
+  {
+    id?: number | null,
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    hosts?: (
+      {
+        id?: number | null,
+        uuid?: string | null,
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        username?: string | null,
+        timeZone?: string | null
+      } | null
+    )[] | null,
+    status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+    cancellationReason?: string | null,
+    cancelledByEmail?: string | null,
+    reschedulingReason?: string | null,
+    rescheduledByEmail?: string | null,
+    rescheduledFromUid?: string | null,
+    rescheduledToUid?: string | null,
+    start?: string | null,
+    end?: string | null,
+    duration?: number | null,
+    eventTypeId?: number | null,
+    eventType?: {
+      id?: number | null,
+      slug?: string | null
+    } | null,
+    eventUuid?: string | null | null,
+    meetingUrl?: string | null,
+    location?: string | null,
+    absentHost?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    metadata?: {
+    } | null,
+    rating?: number | null,
+    icsUid?: string | null,
+    attendees?: (
+      {
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        timeZone?: string | null,
+        language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+        absent?: boolean | null,
+        phoneNumber?: string | null
+      } | null
+    )[] | null,
+    guests?: (string | null)[] | null,
+    bookingFieldsResponses?: {
+    } | null,
+    recurringBookingUid?: string | null
+  } | null
+)[] | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null,
+      seatUid?: string | null,
+      createdAt?: string | null,
+      bookingFieldsResponses?: {
+      } | null,
+      metadata?: {
+      } | null,
+      status?: cancelled | string | null,
+      confirmationStatus?: pending | accepted | rejected | string | null
+    } | null
+  )[] | null
+} | {
+  id?: number | null,
+  uid?: string | null,
+  title?: string | null,
+  description?: string | null,
+  hosts?: (
+    {
+      id?: number | null,
+      uuid?: string | null,
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      username?: string | null,
+      timeZone?: string | null
+    } | null
+  )[] | null,
+  status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+  cancellationReason?: string | null,
+  cancelledByEmail?: string | null,
+  reschedulingReason?: string | null,
+  rescheduledByEmail?: string | null,
+  rescheduledFromUid?: string | null,
+  rescheduledToUid?: string | null,
+  start?: string | null,
+  end?: string | null,
+  duration?: number | null,
+  eventTypeId?: number | null,
+  eventType?: {
+    id?: number | null,
+    slug?: string | null
+  } | null,
+  eventUuid?: string | null | null,
+  meetingUrl?: string | null,
+  location?: string | null,
+  absentHost?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  metadata?: {
+  } | null,
+  rating?: number | null,
+  icsUid?: string | null,
+  attendees?: (
+    {
+      name?: string | null,
+      email?: string | null,
+      displayEmail?: string | null,
+      timeZone?: string | null,
+      language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+      absent?: boolean | null,
+      phoneNumber?: string | null,
+      seatUid?: string | null,
+      createdAt?: string | null,
+      bookingFieldsResponses?: {
+      } | null,
+      metadata?: {
+      } | null,
+      status?: cancelled | string | null,
+      confirmationStatus?: pending | accepted | rejected | string | null
+    } | null
+  )[] | null,
+  recurringBookingUid?: string | null
+} | (
+  {
+    id?: number | null,
+    uid?: string | null,
+    title?: string | null,
+    description?: string | null,
+    hosts?: (
+      {
+        id?: number | null,
+        uuid?: string | null,
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        username?: string | null,
+        timeZone?: string | null
+      } | null
+    )[] | null,
+    status?: cancelled | accepted | rejected | pending | awaiting_host | string | null,
+    cancellationReason?: string | null,
+    cancelledByEmail?: string | null,
+    reschedulingReason?: string | null,
+    rescheduledByEmail?: string | null,
+    rescheduledFromUid?: string | null,
+    rescheduledToUid?: string | null,
+    start?: string | null,
+    end?: string | null,
+    duration?: number | null,
+    eventTypeId?: number | null,
+    eventType?: {
+      id?: number | null,
+      slug?: string | null
+    } | null,
+    eventUuid?: string | null | null,
+    meetingUrl?: string | null,
+    location?: string | null,
+    absentHost?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    metadata?: {
+    } | null,
+    rating?: number | null,
+    icsUid?: string | null,
+    attendees?: (
+      {
+        name?: string | null,
+        email?: string | null,
+        displayEmail?: string | null,
+        timeZone?: string | null,
+        language?: ar | ca | de | es | eu | he | id | ja | lv | pl | ro | sr | th | vi | az | cs | el | es-419 | fi | hr | it | km | nl | pt | ru | sv | tr | zh-CN | bg | da | en | et | fr | hu | iw | ko | no | pt-BR | sk | sl | ta | uk | zh-TW | bn | string | null,
+        absent?: boolean | null,
+        phoneNumber?: string | null,
+        seatUid?: string | null,
+        createdAt?: string | null,
+        bookingFieldsResponses?: {
+        } | null,
+        metadata?: {
+        } | null,
+        status?: cancelled | string | null,
+        confirmationStatus?: pending | accepted | rejected | string | null
+      } | null
+    )[] | null,
+    recurringBookingUid?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

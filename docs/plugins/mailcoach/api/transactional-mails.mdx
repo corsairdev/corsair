@@ -1,0 +1,207 @@
+---
+title: "Mailcoach API: Transactional Mails"
+sidebarTitle: "Transactional Mails"
+description: "Mailcoach API reference for Transactional Mails: 3 `mailcoach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mailcoach API reference](/plugins/mailcoach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getTemplate
+
+`transactionalMails.getTemplate`
+
+Get a saved transactional email template by UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailcoach.api.transactionalMails.getTemplate({ templateUuid: '11ce123b-57c4-429b-9840-c79f8047d8aa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateUuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  name?: string,
+  subject?: string | null,
+  html?: string | null,
+  store_mail?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`transactionalMails.listTemplates`
+
+List saved transactional email templates, not sent-mail log items.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailcoach.api.transactionalMails.listTemplates({
+	query: {
+		filter: { name: 'welcome' },
+		sort: '-created_at',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `next` | `string` | No | — |
+
+Lists saved transactional email templates, not sent-message log items.
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  filter?: {
+    name: string
+  },
+  sort?: created_at | -created_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | Yes | — |
+| `meta` | `Record<string, JsonValue>` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid: string,
+  name?: string,
+  subject?: string | null,
+  html?: string | null,
+  store_mail?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`transactionalMails.send`
+
+Send or fake-send a transactional email using inline content or a saved mail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailcoach.api.transactionalMails.send({
+	from: 'Example team <hello@example.com>',
+	to: 'person@example.com',
+	subject: 'Welcome',
+	html: '<p>Welcome</p>',
+	fake: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `cc` | `string` | No | — |
+| `bcc` | `string` | No | — |
+| `reply_to` | `string` | No | — |
+| `mail_name` | `string` | No | — |
+| `replacements` | `Record<string, JsonValue>` | No | — |
+| `subject` | `string` | No | — |
+| `html` | `string` | No | — |
+| `text` | `string` | No | — |
+| `store` | `boolean` | No | — |
+| `mailer` | `string` | No | — |
+| `attachments` | `object[]` | No | — |
+| `fake` | `boolean` | No | — |
+
+Provide either mail_name for a saved transactional template or subject plus at least one of html/text. fake=true logs without delivering. The default store=true returns a top-level uuid; store=false returns 204. Failures can be plain text and are surfaced as sanitized status errors.
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+{
+  name: string,
+  content: string,
+  content_type: string,
+  content_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid: string
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

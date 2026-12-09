@@ -1,0 +1,312 @@
+---
+title: "SMTP2GO API: Stats"
+sidebarTitle: "Stats"
+description: "SMTP2GO API reference for Stats: 6 `smtp2go.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SMTP2GO API reference](/plugins/smtp2go/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bounces
+
+`stats.bounces`
+
+Read bounce counts (hard, soft, rejects) over the last 30 days or a given window, per SMTP user or account-wide
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.stats.bounces({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | No | Restrict to one SMTP user; defaults to the whole account. |
+
+Percent fields are strings, such as `0.00`. Defaults to the last 30 days.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  emails?: number | null,
+  hardbounces?: number | null,
+  softbounces?: number | null,
+  rejects?: number | null,
+  bounce_percent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cycle
+
+`stats.cycle`
+
+Read the current billing cycle: emails sent, remaining and the plan cap
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.stats.cycle({});
+```
+
+**Input:** _empty object_
+
+Answers the current billing cycle: `cycle_used`, `cycle_remaining` and
+the plan cap `cycle_max`.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cycle_start?: string | null,
+  cycle_end?: string | null,
+  cycle_used?: number | null,
+  cycle_remaining?: number | null,
+  cycle_max?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## history
+
+`stats.history`
+
+Read per-recipient sending history rows with volumes, bounces, opens, clicks and spam reports for a date range
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.stats.history({ group_by: 'email_address', start_date: '2024-01-01', end_date: '2024-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_by` | `string` | No | Group the rows, such as by day or by email_address. |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+| `subaccounts` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count?: number | null,
+  history: {
+    email_address?: string | null,
+    used?: number | null,
+    bytecount?: number | null,
+    avgsize?: number | null,
+    lastip?: string | null,
+    bounces?: number | null,
+    clicks?: number | null,
+    opens?: number | null,
+    rejects?: number | null,
+    spam?: number | null,
+    unsubscribes?: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## spam
+
+`stats.spam`
+
+Read spam-complaint counts over the last 30 days or a given window
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.stats.spam({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  emails?: number | null,
+  spams?: number | null,
+  rejects?: number | null,
+  spam_percent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## summary
+
+`stats.summary`
+
+Read one combined report: billing cycle usage, bounces, spam, unsubscribes, opens and clicks
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.stats.summary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | No | — |
+
+Combines cycle usage, bounces, spam, unsubscribes, opens and clicks; it
+can be slower than the individual endpoints.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cycle_start?: string | null,
+  cycle_end?: string | null,
+  cycle_used?: number | null,
+  cycle_remaining?: number | null,
+  cycle_max?: number | null,
+  email_count?: number | null,
+  hardbounces?: number | null,
+  softbounces?: number | null,
+  bounce_rejects?: number | null,
+  bounce_percent?: string | null,
+  spam_emails?: number | null,
+  spam_rejects?: number | null,
+  spam_percent?: string | null,
+  unsubscribes?: number | null,
+  unsubscribe_percent?: string | null,
+  opens?: number | null,
+  clicks?: number | null,
+  rejects?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unsubscribes
+
+`stats.unsubscribes`
+
+Read unsubscribe counts over the last 30 days or a given window
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.stats.unsubscribes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  emails?: number | null,
+  unsubscribes?: number | null,
+  rejects?: number | null,
+  unsubscribe_percent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

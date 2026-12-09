@@ -1,0 +1,316 @@
+---
+title: "Eventbrite API: Venues"
+sidebarTitle: "Venues"
+description: "Eventbrite API reference for Venues: 4 `eventbrite.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eventbrite API reference](/plugins/eventbrite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`venues.create`
+
+Create a venue under an organization, with its address
+
+**Risk:** `write`
+
+```ts
+await corsair.eventbrite.api.venues.create({ organization_id: '154830740213', venue: { name: 'Crimson House', address: { address_1: '1-14-1 Tamagawa', city: 'Setagaya City', country: 'JP' } } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | The organization that will own the venue. |
+| `venue` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="venue full type">
+
+```text
+{
+  name: string,
+  address?: {
+    address_1?: string,
+    address_2?: string,
+    city?: string,
+    region?: string,
+    postal_code?: string,
+    country?: string,
+    latitude?: string,
+    longitude?: string
+  },
+  age_restriction?: AGE_RESTRICTION_ALL_AGES | AGE_RESTRICTION_MIN_TWELVE | AGE_RESTRICTION_MIN_THIRTEEN | AGE_RESTRICTION_MIN_FOURTEEN | AGE_RESTRICTION_MIN_FIFTEEN | AGE_RESTRICTION_MIN_SIXTEEN | AGE_RESTRICTION_MIN_SEVENTEEN | AGE_RESTRICTION_MIN_EIGHTEEN | AGE_RESTRICTION_MIN_NINETEEN | AGE_RESTRICTION_MIN_TWENTY_ONE | AGE_RESTRICTION_UNDER_TWENTY_ONE_WITH_GUARDIAN | AGE_RESTRICTION_UNDER_EIGHTEEN_WITH_GUARDIAN,
+  capacity?: number,
+  organizer_id?: string | number,
+  google_place_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `resource_uri` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `age_restriction` | `string \| null` | No | — |
+| `capacity` | `number \| null` | No | — |
+| `latitude` | `string \| null` | No | — |
+| `longitude` | `string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  address_1?: string | null,
+  address_2?: string | null,
+  city?: string | null,
+  region?: string | null,
+  postal_code?: string | null,
+  country?: string | null,
+  latitude?: string | null,
+  longitude?: string | null,
+  localized_address_display?: string | null,
+  localized_area_display?: string | null,
+  localized_multi_line_address_display?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`venues.get`
+
+Read one venue with its address and coordinates
+
+**Risk:** `read`
+
+```ts
+await corsair.eventbrite.api.venues.get({ venue_id: '299411783' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `venue_id` | `string \| number` | Yes | The venue to read. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `resource_uri` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `age_restriction` | `string \| null` | No | — |
+| `capacity` | `number \| null` | No | — |
+| `latitude` | `string \| null` | No | — |
+| `longitude` | `string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  address_1?: string | null,
+  address_2?: string | null,
+  city?: string | null,
+  region?: string | null,
+  postal_code?: string | null,
+  country?: string | null,
+  latitude?: string | null,
+  longitude?: string | null,
+  localized_address_display?: string | null,
+  localized_area_display?: string | null,
+  localized_multi_line_address_display?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`venues.list`
+
+List an organization's venues
+
+**Risk:** `read`
+
+```ts
+await corsair.eventbrite.api.venues.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string \| number` | Yes | The organization whose venues to list. |
+| `page_size` | `number` | No | Results per page. Eventbrite defaults to 50 and caps the value at 300. |
+| `continuation` | `string` | No | Cursor from the previous response’s `pagination.continuation`. Pass it instead of `page` to walk the list. |
+| `page` | `number` | No | Page number, starting at 1. Ignored when `continuation` is set. |
+
+Answers 500 `INTERNAL_ERROR` for an organization with no venues rather than an empty page.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `venues` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  object_count?: number | null,
+  page_number?: number | null,
+  page_size?: number | null,
+  page_count?: number | null,
+  has_more_items?: boolean | null,
+  continuation?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="venues full type">
+
+```text
+{
+  id?: string | null,
+  resource_uri?: string | null,
+  name?: string | null,
+  age_restriction?: string | null,
+  capacity?: number | null,
+  latitude?: string | null,
+  longitude?: string | null,
+  address?: {
+    address_1?: string | null,
+    address_2?: string | null,
+    city?: string | null,
+    region?: string | null,
+    postal_code?: string | null,
+    country?: string | null,
+    latitude?: string | null,
+    longitude?: string | null,
+    localized_address_display?: string | null,
+    localized_area_display?: string | null,
+    localized_multi_line_address_display?: string[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`venues.update`
+
+Change a venue’s name, address or capacity
+
+**Risk:** `write`
+
+```ts
+await corsair.eventbrite.api.venues.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `venue_id` | `string \| number` | Yes | The venue to change. |
+| `venue` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="venue full type">
+
+```text
+{
+  name?: string,
+  address?: {
+    address_1?: string,
+    address_2?: string,
+    city?: string,
+    region?: string,
+    postal_code?: string,
+    country?: string,
+    latitude?: string,
+    longitude?: string
+  },
+  age_restriction?: AGE_RESTRICTION_ALL_AGES | AGE_RESTRICTION_MIN_TWELVE | AGE_RESTRICTION_MIN_THIRTEEN | AGE_RESTRICTION_MIN_FOURTEEN | AGE_RESTRICTION_MIN_FIFTEEN | AGE_RESTRICTION_MIN_SIXTEEN | AGE_RESTRICTION_MIN_SEVENTEEN | AGE_RESTRICTION_MIN_EIGHTEEN | AGE_RESTRICTION_MIN_NINETEEN | AGE_RESTRICTION_MIN_TWENTY_ONE | AGE_RESTRICTION_UNDER_TWENTY_ONE_WITH_GUARDIAN | AGE_RESTRICTION_UNDER_EIGHTEEN_WITH_GUARDIAN,
+  capacity?: number,
+  organizer_id?: string | number,
+  google_place_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `resource_uri` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `age_restriction` | `string \| null` | No | — |
+| `capacity` | `number \| null` | No | — |
+| `latitude` | `string \| null` | No | — |
+| `longitude` | `string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  address_1?: string | null,
+  address_2?: string | null,
+  city?: string | null,
+  region?: string | null,
+  postal_code?: string | null,
+  country?: string | null,
+  latitude?: string | null,
+  longitude?: string | null,
+  localized_address_display?: string | null,
+  localized_area_display?: string | null,
+  localized_multi_line_address_display?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

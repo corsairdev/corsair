@@ -1,0 +1,58 @@
+---
+title: "Front API: Applications"
+sidebarTitle: "Applications"
+description: "Front API reference for Applications: 1 `front.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Front API reference](/plugins/front/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createEvents
+
+`applications.createEvents`
+
+Triggers an event on behalf of an application. These events can trigger Front workflows, like rules. For more information, see the [developer docs](https://dev.frontapp.com/docs/application-triggers#/). Required scope: `feature:app_trigger`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.applications.createEvents({
+	application_uid: '64711a73def367ca',
+	event_type: 'inbound',
+	app_object: { ext_link: 'https://app.acme.test/orders/ORDER-777' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_uid` | `string` | Yes | The application UID |
+| `event_type` | `string` | Yes | The type of event this application should handle |
+| `app_object` | `object` | Yes | Identifier for the app object to which the event is related. Either an ID or an external link is required. If both are provided, the ID will be favored. |
+
+<AccordionGroup>
+<Accordion title="app_object full type">
+
+```text
+{
+  id?: string,
+  ext_link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+

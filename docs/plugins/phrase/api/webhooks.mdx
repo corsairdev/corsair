@@ -1,0 +1,249 @@
+---
+title: "Phrase Strings API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Phrase Strings API reference for Webhooks: 6 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Creates a project webhook: Phrase POSTs a JSON payload to callback_url for each of the listed events (comma-separated, such as keys:create,translations:update), optionally also for branch events. Set secret to the signing secret stored on the connected account (webhook_signature): Phrase signs each request with it (X-PhraseApp-Signature), and without one it uses the project's default secret, which the API never returns. Returns the webhook with its callback URL in full.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.webhooks.create({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', callback_url: 'https://phrase.com/callback' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `callback_url` | `string` | Yes | Callback URL to send requests to |
+| `secret` | `string` | No | Webhook secret used to calculate signature. If empty, the default project secret will be used. |
+| `description` | `string` | No | Webhook description |
+| `events` | `string` | No | List of event names to trigger the webhook (separated by comma) |
+| `active` | `boolean` | No | Whether webhook is active or inactive |
+| `include_branches` | `boolean` | No | If enabled, webhook will also be triggered for events from branches of the project specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `callback_url` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `events` | `string[] \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `include_branches` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete an existing webhook.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.phrase.api.webhooks.delete({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get details on a single webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.webhooks.get({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `callback_url` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `events` | `string[] \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `include_branches` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List all webhooks for the given project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.webhooks.list({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  callback_url?: string | null,
+  description?: string | null,
+  events?: string[] | null,
+  active?: boolean | null,
+  include_branches?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## test
+
+`webhooks.test`
+
+Perform a test request for a webhook. Sends a synthetic `test:event` payload to the webhook's `callback_url` and returns the webhook resource.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.webhooks.test({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `callback_url` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `events` | `string[] \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `include_branches` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update an existing webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phrase.api.webhooks.update({ project_id: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d', id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Project ID |
+| `id` | `string` | Yes | ID |
+| `callback_url` | `string` | No | Callback URL to send requests to |
+| `secret` | `string` | No | Webhook secret used to calculate signature. If empty, the default project secret will be used. |
+| `description` | `string \| null` | No | Webhook description. Send an empty string or `null` to clear the value; omit the field to leave it unchanged. The Phrase CLI drops `null` values before sending, so use an empty string there. |
+| `events` | `string` | No | List of event names to trigger the webhook (separated by comma) |
+| `active` | `boolean` | No | Whether webhook is active or inactive |
+| `include_branches` | `boolean` | No | If enabled, webhook will also be triggered for events from branches of the project specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `callback_url` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `events` | `string[] \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `include_branches` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+

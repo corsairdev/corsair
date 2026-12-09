@@ -1,0 +1,341 @@
+---
+title: "Bird API: Email Inbound Messages"
+sidebarTitle: "Email Inbound Messages"
+description: "Bird API reference for Email Inbound Messages: 6 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`emailInboundMessages.get`
+
+Get a received email.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailInboundMessages.get({ inbound_message_id: 'rem_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbound_message_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `from` | `object \| null` | No | An email address with an optional display name. |
+| `to` | `object[] \| null` | No | Recipients on the message's To header. |
+| `cc` | `object[] \| null` | No | Recipients on the message's Cc header. |
+| `subject` | `string \| null \| null` | No | Subject line as received, or `null` when the message had no subject. |
+| `message_id` | `string \| null \| null` | No | RFC 5322 Message-ID header from the sender, or `null` when the sender did not include one. |
+| `in_reply_to` | `string \| null \| null` | No | The `In-Reply-To` header, which holds the Message-ID this message is replying to. `null` when the message is not a reply. |
+| `references` | `string[] \| null` | No | The References header, which holds every Message-ID in this conversation, oldest first. Left out when the message arrived without one. |
+| `mailbox_id` | `string \| null \| null` | No | Mailbox that received this message, or `null` when it arrived on an inbound address or domain without a mailbox. |
+| `thread_id` | `string \| null \| null` | No | Mailbox conversation this message belongs to, or `null` when it was not received by a mailbox or has since been deleted from it. |
+| `authentication` | `string \| null \| null` | No | DMARC result for the domain in the received message's `From` header. - `pass`: SPF or DKIM passed and aligned with that domain. - `fail`: DMARC was evaluated and did not pass. - `unknown`: no trustworthy verdict is available. This follows `dmarc_pass` and does not verify a particular person. The receiving provider currently supplies no DMARC result, so received messages report `unknown`. |
+| `spf_pass` | `boolean \| null \| null` | No | Whether the receiving provider reports that SPF authorized the envelope sender for the sending server. A soft failure is `false`. Missing, neutral and inconclusive results are `null`. |
+| `dkim_pass` | `boolean \| null \| null` | No | Whether the receiving provider verified a DKIM signature. A passing signature makes this `true` even when another signature fails. Missing signatures and inconclusive verification results are `null`. |
+| `dmarc_pass` | `boolean \| null \| null` | No | Whether SPF or DKIM passed and aligned with the domain in the message's `From` header. The receiving provider currently supplies no DMARC result, so this is `null`. |
+| `spam_score` | `number \| null \| null` | No | Content spam score when available. The receiving provider currently supplies no score, so this is `null`. |
+| `attachments` | `object[] \| null` | No | Metadata for each attachment found on the message. Empty when the message had no attachments. |
+| `received_at` | `string \| null` | No | When the message was received. |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null | null,
+  content_type?: string | null | null,
+  size?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAttachment
+
+`emailInboundMessages.getAttachment`
+
+Get a received email's attachment.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailInboundMessages.getAttachment({ inbound_message_id: 'rem_01krdgeqcxet5s7t44vh8rt9mg', attachment_id: 'rea_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbound_message_id` | `string` | Yes | — |
+| `attachment_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getBody
+
+`emailInboundMessages.getBody`
+
+Get a received email's body.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailInboundMessages.getBody({ inbound_message_id: 'rem_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbound_message_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `html` | `string \| null \| null` | No | The HTML body of the message, or `null` when the message had no HTML part. |
+| `text` | `string \| null \| null` | No | The plain-text body of the message, or `null` when the message had no text part. |
+
+
+
+---
+
+## getRaw
+
+`emailInboundMessages.getRaw`
+
+Get a received email's raw content.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailInboundMessages.getRaw({ inbound_message_id: 'rem_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbound_message_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`emailInboundMessages.list`
+
+List received emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailInboundMessages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Filter to messages whose sender address matches this value exactly. Sender addresses are stored lowercase, so pass the address in lowercase to match reliably. |
+| `inbound_address_id` | `string` | No | — |
+| `mailbox_id` | `string` | No | — |
+| `received_after` | `string` | No | Filter to messages received at or after this time. |
+| `received_before` | `string` | No | Filter to messages received at or before this time. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of received emails, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  from?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  to?: {
+    email?: string | null,
+    name?: string | null
+  }[] | null,
+  cc?: {
+    email?: string | null,
+    name?: string | null
+  }[] | null,
+  subject?: string | null | null,
+  message_id?: string | null | null,
+  in_reply_to?: string | null | null,
+  references?: string[] | null,
+  mailbox_id?: string | null | null,
+  thread_id?: string | null | null,
+  authentication?: string | null | null,
+  spf_pass?: boolean | null | null,
+  dkim_pass?: boolean | null | null,
+  dmarc_pass?: boolean | null | null,
+  spam_score?: number | null | null,
+  attachments?: {
+    id?: string | null,
+    filename?: string | null | null,
+    content_type?: string | null | null,
+    size?: number | null
+  }[] | null,
+  received_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttachments
+
+`emailInboundMessages.listAttachments`
+
+List a received email's attachments.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailInboundMessages.listAttachments({ inbound_message_id: 'rem_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbound_message_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Metadata for every attachment on the message. Empty when the message had no attachments. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null | null,
+  content_type?: string | null | null,
+  size?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

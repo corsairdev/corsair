@@ -1,0 +1,93 @@
+---
+title: "Dynatrace API: Event Properties"
+sidebarTitle: "Event Properties"
+description: "Dynatrace API reference for Event Properties: 2 `dynatrace.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dynatrace API reference](/plugins/dynatrace/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`eventProperties.get`
+
+A event property (GET /api/v2/eventProperties/&#123;propertyKey&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.eventProperties.get({ propertyKey: 'environment' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyKey` | `string` | Yes | The event property key you're inquiring. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | A short description of the event property. |
+| `displayName` | `string \| null` | No | The display name of the event property. |
+| `filterable` | `boolean \| null` | No | The property can (true) or cannot (false) be used for filtering in the event selector. Usage in event selector: property.&lt;key&gt;("value-1", "value-2") |
+| `key` | `string \| null` | No | The key of the event property. |
+| `writable` | `boolean \| null` | No | The property can (true) or cannot (false) be set during event ingestion. |
+
+
+
+---
+
+## list
+
+`eventProperties.list`
+
+All event properties.
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.eventProperties.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageKey` | `string` | No | The cursor for the next page of results. You can find it in the nextPageKey field of the previous response. The first page is always returned if you don't specify the nextPageKey query parameter. When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters. |
+| `pageSize` | `number` | No | The amount of event properties in a single response payload. The maximal allowed page size is 500. If not set, 100 is used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventProperties` | `object[] \| null` | No | A list of event properties. |
+| `nextPageKey` | `string \| null` | No | The cursor for the next page of results. Has the value of null on the last page. Use it in the nextPageKey query parameter to obtain subsequent pages of the result. |
+| `pageSize` | `number \| null` | No | The number of entries per page. |
+| `totalCount` | `number \| null` | No | The total number of entries in the result. |
+
+<AccordionGroup>
+<Accordion title="eventProperties full type">
+
+```text
+{
+  description?: string | null,
+  displayName?: string | null,
+  filterable?: boolean | null,
+  key?: string | null,
+  writable?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

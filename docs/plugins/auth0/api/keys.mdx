@@ -1,0 +1,728 @@
+---
+title: "Auth0 API: Keys"
+sidebarTitle: "Keys"
+description: "Auth0 API reference for Keys: 18 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## customSigning.delete
+
+`keys.customSigning.delete`
+
+Delete custom signing keys.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.keys.customSigning.delete({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## customSigning.get
+
+`keys.customSigning.get`
+
+Get custom signing keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.keys.customSigning.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keys` | `object[] \| null` | No | An array of custom public signing keys. |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+{
+  kty?: string | null,
+  kid?: string | null,
+  use?: string | null,
+  key_ops?: string[] | null,
+  alg?: string | null,
+  n?: string | null,
+  e?: string | null,
+  crv?: string | null,
+  x?: string | null,
+  y?: string | null,
+  x5u?: string | null,
+  x5c?: string[] | null,
+  x5t?: string | null,
+  x5t#S256?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customSigning.replace
+
+`keys.customSigning.replace`
+
+Create or replace custom signing keys.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.keys.customSigning.replace({
+	keys: [{ kty: 'EC' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keys` | `object[]` | Yes | An array of custom public signing keys. |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+{
+  kty: EC | RSA,
+  kid?: string,
+  use?: sig,
+  key_ops?: verify[],
+  alg?: RS256 | RS384 | RS512 | ES256 | ES384 | ES512 | PS256 | PS384 | PS512,
+  n?: string,
+  e?: string,
+  crv?: P-256 | P-384 | P-521,
+  x?: string,
+  y?: string,
+  x5u?: string,
+  x5c?: string[],
+  x5t?: string,
+  x5t#S256?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keys` | `object[] \| null` | No | An array of custom public signing keys. |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+{
+  kty?: string | null,
+  kid?: string | null,
+  use?: string | null,
+  key_ops?: string[] | null,
+  alg?: string | null,
+  n?: string | null,
+  e?: string | null,
+  crv?: string | null,
+  x?: string | null,
+  y?: string | null,
+  x5u?: string | null,
+  x5c?: string[] | null,
+  x5t?: string | null,
+  x5t#S256?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## encryption.create
+
+`keys.encryption.create`
+
+Create the new encryption key.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.keys.encryption.create({ type: 'customer-provided-root-key' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `customer-provided-root-key \| tenant-encryption-key` | Yes | Type of the encryption key to be created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kid` | `string \| null` | No | Key ID |
+| `type` | `string \| null` | No | Key type |
+| `state` | `string \| null` | No | Key state |
+| `created_at` | `string \| null` | No | Key creation timestamp |
+| `updated_at` | `string \| null` | No | Key update timestamp |
+| `parent_kid` | `string \| null \| null` | No | ID of parent wrapping key |
+| `public_key` | `string \| null \| null` | No | Public key in PEM format |
+
+
+
+---
+
+## encryption.createWrappingKey
+
+`keys.encryption.createWrappingKey`
+
+Create the public wrapping key.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.keys.encryption.createWrappingKey({ kid: '7e9c6a991f5a227fb7ebaa522536ae4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kid` | `string` | Yes | Encryption key ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public_key` | `string \| null` | No | Public wrapping key in PEM format |
+| `algorithm` | `string \| null` | No | Encryption algorithm that shall be used to wrap your key material |
+
+
+
+---
+
+## encryption.delete
+
+`keys.encryption.delete`
+
+Delete the encryption key by its key id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.keys.encryption.delete({ kid: '7e9c6a991f5a227fb7ebaa522536ae4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kid` | `string` | Yes | Encryption key ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## encryption.get
+
+`keys.encryption.get`
+
+Get the encryption key by its key id.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.keys.encryption.get({ kid: '7e9c6a991f5a227fb7ebaa522536ae4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kid` | `string` | Yes | Encryption key ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kid` | `string \| null` | No | Key ID |
+| `type` | `string \| null` | No | Key type |
+| `state` | `string \| null` | No | Key state |
+| `created_at` | `string \| null` | No | Key creation timestamp |
+| `updated_at` | `string \| null` | No | Key update timestamp |
+| `parent_kid` | `string \| null \| null` | No | ID of parent wrapping key |
+| `public_key` | `string \| null \| null` | No | Public key in PEM format |
+
+
+
+---
+
+## encryption.import
+
+`keys.encryption.import`
+
+Import the encryption key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.keys.encryption.import({ kid: '7e9c6a991f5a227fb7ebaa522536ae4c', wrapped_key: 'BASE64_ENCODED_WRAPPED_KEY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kid` | `string` | Yes | Encryption key ID |
+| `wrapped_key` | `string` | Yes | Base64 encoded ciphertext of key material wrapped by public wrapping key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kid` | `string \| null` | No | Key ID |
+| `type` | `string \| null` | No | Key type |
+| `state` | `string \| null` | No | Key state |
+| `created_at` | `string \| null` | No | Key creation timestamp |
+| `updated_at` | `string \| null` | No | Key update timestamp |
+| `parent_kid` | `string \| null \| null` | No | ID of parent wrapping key |
+| `public_key` | `string \| null \| null` | No | Public key in PEM format |
+
+
+
+---
+
+## encryption.list
+
+`keys.encryption.list`
+
+Get all encryption keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.keys.encryption.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page index of the results to return. First page is 0. |
+| `per_page` | `number` | No | Number of results per page. Default value is 50, maximum value is 100. |
+| `include_totals` | `boolean` | No | Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  kid?: string | null,
+  type?: string | null,
+  state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  parent_kid?: string | null | null,
+  public_key?: string | null | null
+}[] | {
+  start?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  keys?: {
+    kid?: string | null,
+    type?: string | null,
+    state?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    parent_kid?: string | null | null,
+    public_key?: string | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## encryption.rekey
+
+`keys.encryption.rekey`
+
+Rekey the key hierarchy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.keys.encryption.rekey({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## networkAcls.create
+
+`keys.networkAcls.create`
+
+Create a Network ACL key. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.keys.networkAcls.create({ name: 'customer-support', alg: 'hmac-sha256', value: 'support-workstation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Customer-supplied label with no cryptographic meaning. Must be unique across all Network ACL keys for the tenant. |
+| `alg` | `hmac-sha256` | Yes | Signing algorithm used to verify the signature. Currently only HMAC-SHA256 is supported. |
+| `value` | `string` | Yes | Base64-encoded raw key material. Constraints on the decoded value depend on the algorithm specified. Currently only HMAC-SHA256 is supported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Auth0-generated identifier for the key. Used to reference the key from a Network ACL and to identify it in Tenant Logs. |
+| `name` | `string \| null` | No | Customer-supplied label with no cryptographic meaning. |
+| `alg` | `string \| null` | No | Signing algorithm used to verify the signature. Currently only HMAC-SHA256 is supported. |
+| `fingerprint` | `string \| null` | No | Fingerprint of the key material, determined by the algorithm specified. Currently only HMAC-SHA256 is supported. |
+| `created_at` | `string \| null` | No | Time when the key was created. |
+| `updated_at` | `string \| null` | No | Time when the key was last updated. |
+
+
+
+---
+
+## networkAcls.delete
+
+`keys.networkAcls.delete`
+
+Delete a Network ACL key. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.keys.networkAcls.delete({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Network ACL Key to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## networkAcls.get
+
+`keys.networkAcls.get`
+
+Get a Network ACL Key. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.keys.networkAcls.get({ id: 'f81d4fae-7dec-11d0-a765-00a0c91e6bf6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Network ACL Key to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Generated identifier for the key. Used to reference the key from a Network ACL and to identify it in Tenant Logs. |
+| `name` | `string \| null` | No | User supplied label for the key. |
+| `alg` | `string \| null` | No | Signing algorithm used to verify the signature. Currently only HMAC-SHA256 is supported. |
+| `fingerprint` | `string \| null` | No | Fingerprint of the key material, determined by the algorithm specified. Currently only HMAC-SHA256 is supported. |
+| `created_at` | `string \| null` | No | Time when the key was created. |
+| `updated_at` | `string \| null` | No | Time when the key was last updated. |
+
+
+
+---
+
+## networkAcls.list
+
+`keys.networkAcls.list`
+
+Get all Network ACL keys. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.keys.networkAcls.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keys` | `object[] \| null` | No | The tenant's Network ACL Keys. |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  alg?: string | null,
+  fingerprint?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## signing.get
+
+`keys.signing.get`
+
+Get an Application Signing Key by its key id.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.keys.signing.get({ kid: '7e9c6a991f5a227fb7ebaa522536ae4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kid` | `string` | Yes | Key id of the key to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kid` | `string \| null` | No | The key id of the signing key |
+| `cert` | `string \| null` | No | The public certificate of the signing key |
+| `pkcs7` | `string \| null` | No | The public certificate of the signing key in pkcs7 format |
+| `current` | `boolean \| null` | No | True if the key is the the current key |
+| `next` | `boolean \| null` | No | True if the key is the the next key |
+| `previous` | `boolean \| null` | No | True if the key is the the previous key |
+| `current_since` | `string \| object \| null` | No | — |
+| `current_until` | `string \| object \| null` | No | — |
+| `fingerprint` | `string \| null` | No | The cert fingerprint |
+| `thumbprint` | `string \| null` | No | The cert thumbprint |
+| `revoked` | `boolean \| null` | No | True if the key is revoked |
+| `revoked_at` | `string \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="current_since full type">
+
+```text
+string | {
+} | null
+```
+</Accordion>
+
+<Accordion title="current_until full type">
+
+```text
+string | {
+} | null
+```
+</Accordion>
+
+<Accordion title="revoked_at full type">
+
+```text
+string | {
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## signing.list
+
+`keys.signing.list`
+
+Get all Application Signing Keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.keys.signing.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  kid?: string | null,
+  cert?: string | null,
+  pkcs7?: string | null,
+  current?: boolean | null,
+  next?: boolean | null,
+  previous?: boolean | null,
+  current_since?: string | {
+  } | null,
+  current_until?: string | {
+  } | null,
+  fingerprint?: string | null,
+  thumbprint?: string | null,
+  revoked?: boolean | null,
+  revoked_at?: string | {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## signing.revoke
+
+`keys.signing.revoke`
+
+Revoke an Application Signing Key by its key id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.keys.signing.revoke({ kid: '7e9c6a991f5a227fb7ebaa522536ae4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kid` | `string` | Yes | Key id of the key to revoke |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cert` | `string \| null` | No | Revoked key certificate |
+| `kid` | `string \| null` | No | Revoked key id |
+
+
+
+---
+
+## signing.rotate
+
+`keys.signing.rotate`
+
+Rotate the Application Signing Key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.auth0.api.keys.signing.rotate({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cert` | `string \| null` | No | Next key certificate |
+| `kid` | `string \| null` | No | Next key id |
+
+
+
+---
+

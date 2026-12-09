@@ -1,0 +1,403 @@
+---
+title: "Shippo API: Parcel Templates"
+sidebarTitle: "Parcel Templates"
+description: "Shippo API reference for Parcel Templates: 7 `shippo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Shippo API reference](/plugins/shippo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`parcelTemplates.create`
+
+Save a reusable parcel template, optionally based on a carrier template token
+
+**Risk:** `write`
+
+```ts
+await corsair.shippo.api.parcelTemplates.create({ name: 'My 5x5x5 box', length: '5', width: '5', height: '5', distance_unit: 'in', weight: '12', weight_unit: 'lb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `length` | `string` | Yes | Dimension as a decimal string, e.g. `5.5`. |
+| `width` | `string` | Yes | Dimension as a decimal string, e.g. `5.5`. |
+| `height` | `string` | Yes | Dimension as a decimal string, e.g. `5.5`. |
+| `distance_unit` | `cm \| in \| ft \| m \| mm \| yd` | Yes | Unit of length, width and height. |
+| `weight` | `string` | Yes | Weight as a decimal string, e.g. `1` or `0.5`. Up to four decimals. |
+| `weight_unit` | `g \| kg \| lb \| oz` | Yes | Unit of the weight. |
+| `template` | `string` | No | Carrier template token to base this on, e.g. `USPS_FlatRateGiftBox`. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `length` | `string \| null` | No | — |
+| `width` | `string \| null` | No | — |
+| `height` | `string \| null` | No | — |
+| `distance_unit` | `string \| null` | No | — |
+| `weight` | `string \| null` | No | — |
+| `weight_unit` | `string \| null` | No | — |
+| `template` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  object_id?: string | null,
+  carrier?: string | null,
+  name?: string | null,
+  token?: string | null,
+  length?: string | null,
+  width?: string | null,
+  height?: string | null,
+  distance_unit?: string | null,
+  weight?: string | null,
+  weight_unit?: string | null,
+  template?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`parcelTemplates.delete`
+
+Delete one of the account’s parcel templates. Anything still referring to its token stops resolving
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.shippo.api.parcelTemplates.delete({ user_parcel_template_id: 'a1b2c3d4e5f647089a1b2c3d4e5f6071' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_parcel_template_id` | `string` | Yes | The template `object_id`. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`parcelTemplates.get`
+
+Read one of the account’s parcel templates
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.parcelTemplates.get({ user_parcel_template_id: 'a1b2c3d4e5f647089a1b2c3d4e5f6071' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_parcel_template_id` | `string` | Yes | The template `object_id`. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `length` | `string \| null` | No | — |
+| `width` | `string \| null` | No | — |
+| `height` | `string \| null` | No | — |
+| `distance_unit` | `string \| null` | No | — |
+| `weight` | `string \| null` | No | — |
+| `weight_unit` | `string \| null` | No | — |
+| `template` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  object_id?: string | null,
+  carrier?: string | null,
+  name?: string | null,
+  token?: string | null,
+  length?: string | null,
+  width?: string | null,
+  height?: string | null,
+  distance_unit?: string | null,
+  weight?: string | null,
+  weight_unit?: string | null,
+  template?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCarrier
+
+`parcelTemplates.getCarrier`
+
+Read one carrier parcel template by its token
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.parcelTemplates.getCarrier({ carrier_parcel_template_token: 'USPS_FlatRateGiftBox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrier_parcel_template_token` | `string` | Yes | Template token, e.g. `USPS_FlatRateGiftBox`. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `carrier` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `token` | `string \| null` | No | Reusable token, e.g. `USPS_FlatRateGiftBox`. |
+| `length` | `string \| null` | No | — |
+| `width` | `string \| null` | No | — |
+| `height` | `string \| null` | No | — |
+| `distance_unit` | `string \| null` | No | — |
+| `weight` | `string \| null` | No | — |
+| `weight_unit` | `string \| null` | No | — |
+| `template` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`parcelTemplates.list`
+
+List the account’s own parcel templates
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.parcelTemplates.list({ });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | URL of the next page, or null. |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  object_id?: string | null,
+  object_owner?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  name?: string | null,
+  length?: string | null,
+  width?: string | null,
+  height?: string | null,
+  distance_unit?: string | null,
+  weight?: string | null,
+  weight_unit?: string | null,
+  template?: {
+    object_id?: string | null,
+    carrier?: string | null,
+    name?: string | null,
+    token?: string | null,
+    length?: string | null,
+    width?: string | null,
+    height?: string | null,
+    distance_unit?: string | null,
+    weight?: string | null,
+    weight_unit?: string | null,
+    template?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCarrier
+
+`parcelTemplates.listCarrier`
+
+List the carrier’s predefined parcel templates, whose tokens can be reused instead of dimensions
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.parcelTemplates.listCarrier({ });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  object_id?: string | null,
+  carrier?: string | null,
+  name?: string | null,
+  token?: string | null,
+  length?: string | null,
+  width?: string | null,
+  height?: string | null,
+  distance_unit?: string | null,
+  weight?: string | null,
+  weight_unit?: string | null,
+  template?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`parcelTemplates.update`
+
+Change one of the account’s parcel templates
+
+**Risk:** `write`
+
+```ts
+await corsair.shippo.api.parcelTemplates.update({ user_parcel_template_id: 'a1b2c3d4e5f647089a1b2c3d4e5f6071', name: 'Renamed box' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_parcel_template_id` | `string` | Yes | The template to change. |
+| `name` | `string` | No | — |
+| `length` | `string` | No | — |
+| `width` | `string` | No | — |
+| `height` | `string` | No | — |
+| `distance_unit` | `cm \| in \| ft \| m \| mm \| yd` | No | — |
+| `weight` | `string` | No | — |
+| `weight_unit` | `g \| kg \| lb \| oz` | No | — |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object_id` | `string \| null` | No | — |
+| `object_owner` | `string \| null` | No | — |
+| `object_created` | `string \| null` | No | — |
+| `object_updated` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `length` | `string \| null` | No | — |
+| `width` | `string \| null` | No | — |
+| `height` | `string \| null` | No | — |
+| `distance_unit` | `string \| null` | No | — |
+| `weight` | `string \| null` | No | — |
+| `weight_unit` | `string \| null` | No | — |
+| `template` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  object_id?: string | null,
+  carrier?: string | null,
+  name?: string | null,
+  token?: string | null,
+  length?: string | null,
+  width?: string | null,
+  height?: string | null,
+  distance_unit?: string | null,
+  weight?: string | null,
+  weight_unit?: string | null,
+  template?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

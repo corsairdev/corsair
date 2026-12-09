@@ -1,0 +1,201 @@
+---
+title: "PingOne API: Images"
+sidebarTitle: "Images"
+description: "PingOne API reference for Images: 3 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`images.create`
+
+Associates the identified image file with the specified environment resource. Note: To complete this request, you must specify an image file to upload and edit the `Content-Disposition` header to match the file. Needs the PingOne permission `image:create:image`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.images.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', filename: 'logo.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `file` | `string \| object \| custom` | Yes | The file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `environment` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `targets` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  original?: {
+    href?: string | null,
+    id?: string | null,
+    type?: string | null,
+    width?: number | null,
+    height?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`images.delete`
+
+Deletes the image specified by its ID in the request URL from the environment. PingOne answers 204 No Content when done. Needs the PingOne permission `image:delete:image`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.images.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', imgID: '803af5a5-4f03-5140-bd16-1c2f8cf25b82' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `imgID` | `string` | Yes | The ID of the image. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`images.get`
+
+Returns the identified image file associated with the specified environment resource. Needs the PingOne permission `image:read:image`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.images.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', imgID: '803af5a5-4f03-5140-bd16-1c2f8cf25b82' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `imgID` | `string` | Yes | The ID of the image. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `environment` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `targets` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targets full type">
+
+```text
+{
+  original?: {
+    href?: string | null,
+    id?: string | null,
+    type?: string | null,
+    width?: number | null,
+    height?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

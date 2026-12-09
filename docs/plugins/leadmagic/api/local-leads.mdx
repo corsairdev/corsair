@@ -1,0 +1,194 @@
+---
+title: "LeadMagic API: Local Leads"
+sidebarTitle: "Local Leads"
+description: "LeadMagic API reference for Local Leads: 2 `leadmagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LeadMagic API reference](/plugins/leadmagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listCategories
+
+`localLeads.listCategories`
+
+List Local Lead Categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.localLeads.listCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | Two-letter country code. Comma-separate up to 5. |
+| `category_group` | `string` | No | Keep categories in one group. Comma-separate several. |
+| `q` | `string` | No | Text contained in the category name. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `credits_consumed` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  category?: string | null,
+  category_group?: string | null,
+  places?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`localLeads.search`
+
+Search 59 million local business listings by location, category, name or map radius.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.localLeads.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string \| string[]` | No | Two-letter country code. Up to 5 per search. |
+| `region_code` | `string \| string[]` | No | State or region code, such as TX. Alias region. Needs country. |
+| `city` | `string \| string[]` | No | City name. Needs country. |
+| `postal_code` | `string \| string[]` | No | Postal code. A 5-digit US ZIP also matches ZIP+4 listings. Needs country. |
+| `street` | `string` | No | Text contained in the street address. Needs country. |
+| `category` | `string \| string[]` | No | Exact category name, from GET /v3/local-leads/categories. |
+| `category_contains` | `string \| string[]` | No | Text contained in the category name. roof matches roofing. |
+| `category_group` | `string \| string[]` | No | Broader category group, such as food_and_drink. |
+| `kind` | `string \| string[]` | No | business, civic or place. |
+| `name` | `string` | No | Text contained in the business name. |
+| `website_domain` | `string \| string[]` | No | Website host. A bare host, a www. host or a URL. Alias domain. |
+| `email_domain` | `string \| string[]` | No | Domain of an email on the listing. |
+| `email` | `string` | No | An exact email address on the listing. |
+| `phone` | `string` | No | A phone number in any format, 7 to 15 digits. Needs country. |
+| `has_email` | `boolean` | No | — |
+| `has_business_email` | `boolean` | No | An email on the business's own domain, not a free mailbox. |
+| `has_phone` | `boolean` | No | — |
+| `has_website` | `boolean` | No | — |
+| `has_social` | `boolean` | No | — |
+| `is_chain` | `boolean` | No | — |
+| `min_confidence` | `number` | No | — |
+| `confidence_tier` | `string \| string[]` | No | high or medium. |
+| `operating_status` | `string \| string[]` | No | open, unknown, temporarily_closed or permanently_closed. |
+| `exclude_closed` | `boolean` | No | True keeps open and unknown listings only. |
+| `lat` | `number` | No | Latitude of a point search. Send with lon. Results are nearest first. |
+| `lon` | `number` | No | Longitude of a point search. Send with lat. |
+| `radius_m` | `number` | No | Radius of a point search, in metres. |
+| `sort` | `confidence \| name` | No | Not allowed with a point search. |
+| `cursor` | `string` | No | next_cursor from the previous page, sent with the same filters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `credits_consumed` | `number \| null` | No | 0 on Professional and Ultimate, and 0 when the page was already paid for |
+| `credits_previously_consumed` | `number \| null` | No | Present when the page was first read by an earlier request |
+| `leads` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | Leads in this page |
+| `page_size` | `number \| null` | No | Always 25 |
+| `total` | `number \| null \| null` | No | Every listing the search matches; null when the count did not finish in time |
+| `has_more` | `boolean \| null` | No | More pages remain in the stored result list |
+| `next_cursor` | `string \| null \| null` | No | Send back as cursor for the next page; null on the last page |
+| `has_more_beyond_snapshot` | `boolean \| null` | No | The search matches more than the 1,000 leads it holds |
+| `snapshot_limit_reached` | `boolean \| null` | No | This is the last page of the 1,000 and more listings exist |
+| `interpreted_search` | `object \| null` | No | The filters as they were applied |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="leads full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  kind?: string | null,
+  is_chain?: boolean | null,
+  category?: string | null,
+  category_group?: string | null,
+  categories?: string[] | null,
+  category_inferred?: boolean | null,
+  street?: string | null,
+  city?: string | null,
+  region?: string | null,
+  region_code?: string | null,
+  postal_code?: string | null,
+  country?: string | null,
+  lat?: number | null,
+  lon?: number | null,
+  distance_m?: number | null,
+  filled?: string[] | null,
+  phone?: string | null | null,
+  phones?: string[] | null,
+  email?: string | null | null,
+  emails?: string[] | null,
+  email_domain?: string | null,
+  website?: string | null | null,
+  website_domain?: string | null,
+  socials?: string[] | null,
+  has_email?: boolean | null,
+  has_phone?: boolean | null,
+  has_website?: boolean | null,
+  has_social?: boolean | null,
+  has_business_email?: boolean | null,
+  confidence?: number | null,
+  confidence_tier?: string | null,
+  operating_status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="interpreted_search full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  query_name?: string | null,
+  pagination?: string | null,
+  snapshot_id?: string | null,
+  snapshot_page_start?: number | null,
+  snapshot_cache_status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

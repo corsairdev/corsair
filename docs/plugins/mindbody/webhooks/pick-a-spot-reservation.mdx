@@ -1,0 +1,199 @@
+---
+title: "Mindbody webhooks: Pick ASpot Reservation"
+sidebarTitle: "Pick ASpot Reservation"
+description: "Mindbody webhooks for Pick ASpot Reservation: 3 events with payload and response types."
+---
+
+<Info>
+Part of the [Mindbody webhooks reference](/plugins/mindbody/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Created
+
+`pickASpotReservation.created`
+
+Mindbody sends this event when a member reserves a spot in a class and that spot is confirmed. The body names the business (eventData.siteId) and the ids to read the rest with the Public API.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `eventId` | `pickASpotReservation.created` | Yes | — |
+| `eventSchemaVersion` | `number` | Yes | — |
+| `eventInstanceOriginationDateTime` | `string` | Yes | — |
+| `transactionKey` | `string` | No | — |
+| `eventData` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="eventData full type">
+
+```text
+{
+  siteId: number,
+  reservationId?: string | null,
+  reservationExternalId?: string | null,
+  classId?: string | null,
+  classExternalId?: string | null,
+  memberExternalId?: string | null,
+  reservationType?: string | null,
+  spot?: {
+    groupName?: string | null,
+    spotNumber?: number | null,
+    spotAlias?: string | null,
+    iconSourceFile?: string | null
+  } | null,
+  isConfirmed?: boolean | null,
+  confirmationDateDateTime?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+mindbody({
+    webhookHooks: {
+        pickASpotReservation: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Deleted
+
+`pickASpotReservation.deleted`
+
+Mindbody sends this event when a member's spot reservation is removed, either by the member cancelling their spot selection or as a result of a class booking cancellation. The body names the business (eventData.siteId) and the ids to read the rest with the Public API.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `eventId` | `pickASpotReservation.deleted` | Yes | — |
+| `eventSchemaVersion` | `number` | Yes | — |
+| `eventInstanceOriginationDateTime` | `string` | Yes | — |
+| `transactionKey` | `string` | No | — |
+| `eventData` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="eventData full type">
+
+```text
+{
+  siteId: number,
+  reservationId?: string | null,
+  reservationExternalId?: string | null,
+  classId?: string | null,
+  classExternalId?: string | null,
+  memberExternalId?: string | null,
+  spot?: {
+    groupName?: string | null,
+    spotNumber?: number | null,
+    spotAlias?: string | null,
+    iconSourceFile?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+mindbody({
+    webhookHooks: {
+        pickASpotReservation: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Updated
+
+`pickASpotReservation.updated`
+
+Mindbody sends this event when a member changes their assigned spot within a class and that change is confirmed. This event fires exclusively for spot changes — it does not fire for confirmation status changes or other metadata updates. The payload reflects the full current state of the reservation at the time of the change, not a diff of what was modified. The body names the business (eventData.siteId) and the ids to read the rest with the Public API.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `eventId` | `pickASpotReservation.updated` | Yes | — |
+| `eventSchemaVersion` | `number` | Yes | — |
+| `eventInstanceOriginationDateTime` | `string` | Yes | — |
+| `transactionKey` | `string` | No | — |
+| `eventData` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="eventData full type">
+
+```text
+{
+  siteId: number,
+  reservationId?: string | null,
+  reservationExternalId?: string | null,
+  classId?: string | null,
+  classExternalId?: string | null,
+  memberExternalId?: string | null,
+  reservationType?: string | null,
+  spot?: {
+    groupName?: string | null,
+    spotNumber?: number | null,
+    spotAlias?: string | null,
+    iconSourceFile?: string | null
+  } | null,
+  isConfirmed?: boolean | null,
+  confirmationDateDateTime?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+mindbody({
+    webhookHooks: {
+        pickASpotReservation: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

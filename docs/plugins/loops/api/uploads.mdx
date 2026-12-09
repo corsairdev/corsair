@@ -1,0 +1,73 @@
+---
+title: "Loops API: Uploads"
+sidebarTitle: "Uploads"
+description: "Loops API reference for Uploads: 2 `loops.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Loops API reference](/plugins/loops/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## complete
+
+`uploads.complete`
+
+Finalize an image upload after the file has been uploaded to the pre-signed URL. Returns the public URL of the uploaded image asset.
+
+**Risk:** `write`
+
+```ts
+await corsair.loops.api.uploads.complete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailAssetId` | `string` | Yes | The `emailAssetId` returned when the upload was created via `POST /v1/uploads`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailAssetId` | `string \| null` | No | — |
+| `finalUrl` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`uploads.create`
+
+Request a pre-signed URL to upload an image asset. Upload the file with an HTTP `PUT` to the returned `presignedUrl` (sending the same `Content-Type` and `Content-Length`), then call `/uploads/{emailAssetId}/complete` to finalize the asset. Answers a presigned URL; PUT the file bytes there yourself, then call uploads.complete.
+
+**Risk:** `write`
+
+```ts
+await corsair.loops.api.uploads.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `string` | Yes | The MIME type of the file to upload. Supported types are `image/jpeg`, `image/png`, `image/gif` and `image/webp`. |
+| `contentLength` | `number` | Yes | The size of the file in bytes. Must be a positive integer no greater than 4,000,000 bytes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailAssetId` | `string \| null` | No | — |
+| `presignedUrl` | `string \| null` | No | — |
+
+
+
+---
+

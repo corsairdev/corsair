@@ -1,0 +1,1565 @@
+---
+title: "Zoho CRM API: Layouts"
+sidebarTitle: "Layouts"
+description: "Zoho CRM API reference for Layouts: 6 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`layouts.activate`
+
+Activate Layout. Activates a single deactivated layout, making it available for use within the specified module. Optionally allows adding or removing profile associations during activation. Only one layout can be activated per request.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.layouts.activate({
+	id: '4876876000000333001',
+	module: 'Leads',
+	layouts: [{ id: '4876876000000333001' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique identifier of the layout to activate or deactivate. Refer to the [Get Layouts](layouts.yaml#$.paths./settings/layouts.get) resource for valid values. |
+| `module` | `string` | Yes | Specify the API name of the module that contains the layout. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `layouts` | `object[]` | Yes | Specify the array containing exactly one layout object to activate. The layout includes its unique identifier and optionally the profiles to associate or disassociate. Profile associations can be added (default) or removed (using _delete flag). The array must contain exactly one item. |
+
+<AccordionGroup>
+<Accordion title="layouts full type">
+
+```text
+{
+  id: string,
+  profiles?: {
+    id: string,
+    _delete?: boolean
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layouts` | `object[] \| null` | No | Array containing the result of the layout activation operation. Always returned in the response. |
+
+<AccordionGroup>
+<Accordion title="layouts full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`layouts.deactivate`
+
+Deactivate Layout. Deactivates an active layout and transfers its configuration (profile associations, permissions, field mappings) to another active layout within the same module. At least one active layout must remain in the module. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.layouts.deactivate({ id: '4876876000000333001', module: 'Leads', transfer_to: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique identifier of the layout to activate or deactivate. Refer to the [Get Layouts](layouts.yaml#$.paths./settings/layouts.get) resource for valid values. |
+| `module` | `string` | Yes | Specify the API name of the module that contains the layout. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `transfer_to` | `string` | Yes | Specify the unique identifier of an active layout within the same module to which the deactivated layout's profile associations and configuration will be transferred. The target layout must be different from the layout being deactivated. Refer to the [Get Layouts](layouts.yaml#$.paths./settings/layouts.get) resource for valid values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layouts` | `object[] \| null` | No | Array containing the result of the layout deactivation operation. Always returned in the response. |
+
+<AccordionGroup>
+<Accordion title="layouts full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`layouts.delete`
+
+Delete a custom layout. To delete a custom layout from a module in your Zoho CRM organization. When the layout being deleted has associated records, a target layout must be specified to receive the transferred records and profile associations. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.layouts.delete({ id: '4876876000000333001', module: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique identifier of the layout. Refer to the [Get Layouts](layouts.yaml#$.paths./settings/layouts.get) resource for valid values. |
+| `module` | `string` | Yes | Specify the API name of the required module. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `transfer_to` | `string` | No | Represents a unique numeric identifier for a CRM entity, expressed as a 64-bit integer serialized as a string to preserve precision in JSON. |
+| `pipeline` | `string` | No | Represents a unique numeric identifier for a CRM entity, expressed as a 64-bit integer serialized as a string to preserve precision in JSON. |
+| `stage` | `string` | No | Represents a unique numeric identifier for a CRM entity, expressed as a 64-bit integer serialized as a string to preserve precision in JSON. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layouts` | `object[] \| null` | No | Contains one entry per layout included in the deletion request, each reporting the individual outcome — such as success or failure — for that specific layout. |
+
+<AccordionGroup>
+<Accordion title="layouts full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`layouts.get`
+
+Get layout by ID. To retrieve the details of a specific layout by its layout ID for a specified module in your Zoho CRM account. Important Notes: - The profiles array is null when the user does not have "Module Customization" permission in their profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.layouts.get({ id: '4876876000000333001', module: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique identifier of the layout. Refer to the [Get Layouts](layouts.yaml#$.paths./settings/layouts.get) resource for valid values. |
+| `module` | `string` | Yes | Specify the API name of the required module. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `mode` | `all \| business_card \| quick_create` | No | Specify the layout mode to filter the response. Available modes vary by module type. Possible values: `all` - Request all available layout modes. `business_card` - Business card layout view. `quick_create` - Quick create form layout. |
+| `include` | `total_profiles \| portal_user_types` | No | Specify additional data to include in the response beyond the default layout structure. Possible values: `total_profiles` — include the total count of profiles associated with each layout. `portal_user_types` — include portal user type associations for each layout. |
+| `include_inner_details` | `string` | No | Specify additional inner details to include in the response for each field. Possible values: `fields.allowed_permissions_to_update` - Include the set of permissions eligible for update per field. `fields.portal_user_types` - Include portal user type permission entries per field. |
+| `include_element_types` | `field \| mirror_field` | No | Specify the type of field component in the layout, distinguishing standard fields from mirror fields that derive their value from a lookup source. Possible values: `field` — a standard data field in the layout. `mirror_field` — a field that reflects a value from a related module lookup. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  layouts?: {
+    has_more_profiles?: boolean | null,
+    created_time?: string | null | null,
+    convert_mapping?: {
+      Contacts?: {
+        display_label?: string | null,
+        name?: string | null,
+        id?: string | null
+      } | null,
+      Deals?: {
+        display_label?: string | null,
+        name?: string | null,
+        id?: string | null,
+        fields?: {
+          api_name?: string | null,
+          field_label?: string | null,
+          id?: string | null,
+          required?: boolean | null
+        }[] | null
+      } | null,
+      Accounts?: {
+        display_label?: string | null,
+        name?: string | null,
+        id?: string | null
+      } | null
+    } | {
+      SalesOrders?: {
+        display_label?: string | null,
+        name?: string | null,
+        id?: string | null
+      } | null,
+      Invoices?: {
+        display_label?: string | null,
+        name?: string | null,
+        id?: string | null
+      } | null
+    } | {
+      Invoices?: {
+        display_label?: string | null,
+        name?: string | null,
+        id?: string | null
+      } | null
+    } | {
+    } | null | null,
+    visible?: boolean | null,
+    created_for?: string | null | null,
+    portal_user_types?: {
+      default?: boolean | null,
+      name?: string | null,
+      id?: string | null,
+      _default_view?: {
+        name?: string | null,
+        id?: string | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    profiles?: {
+      _default_assignment_view?: {
+        name?: string | null,
+        id?: string | null,
+        type?: string | null
+      } | null,
+      default?: boolean | null,
+      name?: string | null,
+      id?: string | null,
+      _default_view?: {
+        name?: string | null,
+        id?: string | null,
+        type?: string | null
+      } | null,
+      type?: string | null
+    }[] | null | null,
+    source?: string | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    sections?: {
+      isSubformSection?: boolean | null,
+      parent_section?: {
+        id?: string | null,
+        name?: string | null
+      } | null | null,
+      type?: string | null,
+      display_label?: string | null,
+      mode?: string | null,
+      sequence_number?: number | null,
+      actions_allowed?: {
+        add_field?: boolean | null,
+        rename?: boolean | null,
+        change_tab_traversal?: boolean | null,
+        reorder?: boolean | null,
+        delete?: boolean | null,
+        remove_field?: boolean | null,
+        change_column_count?: boolean | null
+      } | null,
+      tab_traversal?: string | null,
+      api_name?: string | null,
+      column_count?: number | null,
+      is_parent_section?: boolean | null,
+      name?: string | null,
+      generated_type?: string | null,
+      id?: string | null,
+      fields?: {
+        associated_module?: {
+          module?: string | null,
+          id?: string | null,
+          layout?: {
+            name?: string | null,
+            id?: string | null
+          } | null
+        } | null | null,
+        webhook?: boolean | null,
+        operation_type?: {
+          web_update?: boolean | null,
+          api_create?: boolean | null,
+          web_create?: boolean | null,
+          api_update?: boolean | null
+        } | null,
+        colour_code_enabled_by_system?: boolean | null,
+        field_label?: string | null,
+        tooltip?: {
+          name?: string | null,
+          value?: string | null
+        } | null | null,
+        display_format_properties?: {
+          split?: number | null,
+          radio_display_type?: string | null
+        } | null | null,
+        type?: string | null,
+        field_read_only?: boolean | null,
+        customizable_properties?: string[] | null | null,
+        required?: boolean | null,
+        subform_properties?: {
+          custom_width?: number | null | null,
+          pinned_column?: boolean | null
+        } | null | null,
+        display_label?: string | null,
+        allowed_permissions_to_update?: {
+          read_write?: boolean | null,
+          hidden?: boolean | null,
+          read_only?: boolean | null
+        } | null,
+        read_only?: boolean | null,
+        association_details?: {
+          related_field?: {
+            api_name?: string | null,
+            id?: string | null
+          } | null,
+          lookup_field?: {
+            api_name?: string | null,
+            id?: string | null
+          } | null
+        } | null | null,
+        businesscard_supported?: boolean | null,
+        sharing_properties?: {
+          scheduler_status?: string | null | null,
+          share_permission?: string | null,
+          share_preference_enabled?: boolean | null,
+          share_with_superiors?: boolean | null
+        } | null,
+        multi_module_lookup?: {
+          display_label?: string | null,
+          api_name?: string | null,
+          modules?: {
+            api_name?: string | null,
+            module_name?: string | null,
+            id?: string | null
+          }[] | null,
+          dynamic_module_addition_allowed?: boolean | null
+        } | null | null,
+        id?: string | null,
+        created_time?: string | null | null,
+        filterable?: boolean | null,
+        visible?: boolean | null,
+        mask_details?: {
+          show_first?: number | null,
+          complete_mask?: boolean | null,
+          show_last?: number | null,
+          profiles?: {
+            name?: string | null,
+            id?: string | null
+          }[] | null
+        } | {
+          complete_mask?: boolean | null,
+          profiles?: {
+            name?: string | null,
+            id?: string | null
+          }[] | null
+        } | null | null,
+        refer_from_field?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null | null,
+        portal_user_types?: {
+          permission_type?: string | null,
+          name?: string | null,
+          id?: string | null
+        }[] | null,
+        profiles?: {
+          permission_type?: string | null,
+          name?: string | null,
+          id?: string | null
+        }[] | null,
+        view_type?: {
+          view?: boolean | null,
+          edit?: boolean | null,
+          quick_create?: boolean | null,
+          create?: boolean | null
+        } | null,
+        subform?: {
+          module?: string | null,
+          id?: string | null
+        } | null | null,
+        separator?: boolean | null,
+        searchable?: boolean | null,
+        history_tracking_enabled?: boolean | null,
+        show_type?: number | null,
+        external?: null | null,
+        api_name?: string | null,
+        parent_field?: {
+          api_name?: string | null,
+          name?: string | null,
+          id?: string | null
+        } | null | null,
+        unique?: {
+          case_sensitive?: boolean | null
+        } | null,
+        enable_colour_code?: boolean | null,
+        child_fields?: {
+          sequence_number?: number | null,
+          field?: {
+            api_name?: string | null,
+            name?: string | null,
+            id?: string | null
+          } | null
+        }[] | null | null,
+        pick_list_values?: {
+          display_value?: string | null,
+          sequence_number?: number | null,
+          record_category_value?: {
+            id?: string | null,
+            api_name?: string | null
+          } | null,
+          deal_category?: string | null,
+          reference_value?: string | null,
+          maps?: {
+            api_name?: string | null,
+            id?: string | null,
+            pick_list_values?: {
+              display_value?: string | null,
+              colour_code?: string | null | null,
+              actual_value?: string | null,
+              id?: string | null
+            }[] | null
+          }[] | null,
+          colour_code?: string | null | null,
+          probability?: number | null,
+          forecast_category?: {
+            name?: string | null,
+            id?: string | null
+          } | null,
+          actual_value?: string | null,
+          id?: string | null,
+          forecast_type?: string | null,
+          type?: string | null
+        }[] | null | null,
+        system_mandatory?: boolean | null,
+        private?: {
+          restricted?: boolean | null,
+          type?: string | null,
+          export?: boolean | null
+        } | null | null,
+        virtual_field?: boolean | null,
+        json_type?: string | null,
+        crypt?: null | null,
+        range?: {
+          from?: number | null | null,
+          to?: number | null | null
+        } | null | null,
+        created_source?: string | null,
+        display_type?: number | null,
+        ui_type?: number | null,
+        validation_rule?: {
+          id?: string | null
+        } | null | null,
+        modified_time?: string | null | null,
+        file_upolad_optionlist?: {
+          display_value?: string | null,
+          actual_value?: string | null
+        }[] | null | null,
+        public?: boolean | null,
+        section_id?: number | null,
+        static_values?: {
+          sequence_number?: number | null,
+          id?: string | null,
+          value?: string | null
+        }[] | null | null,
+        currency?: {
+          rounding_option?: string | null,
+          precision?: number | null
+        } | null | null,
+        multiuserlookup?: {
+          linking_details?: {
+            module?: {
+              plural_label?: string | null,
+              api_name?: string | null,
+              id?: string | null
+            } | null,
+            lookup_field?: {
+              api_name?: string | null,
+              field_label?: string | null,
+              id?: string | null
+            } | null,
+            connected_lookup_field?: {
+              api_name?: string | null,
+              field_label?: string | null,
+              id?: string | null
+            } | null
+          } | null,
+          record_access?: boolean | null
+        } | null,
+        global_map_dependency?: {
+          id?: string | null
+        } | null | null,
+        custom_field?: boolean | null,
+        lookup?: {
+          display_label?: string | null | null,
+          revalidate_filter_during_edit?: boolean | null,
+          api_name?: string | null | null,
+          module?: {
+            api_name?: string | null,
+            crypt?: boolean | null,
+            id?: string | null
+          } | null,
+          id?: string | null | null,
+          query_details?: {
+            query_id?: string | number | null,
+            criteria?: {
+              comparator?: string | null,
+              field?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null,
+              type?: string | null,
+              value?: string | number | boolean | null | null
+            } | null,
+            system_query_id?: string | null | null
+          } | {
+            system_query_id?: string | null | null
+          } | null
+        } | null | null,
+        hipaa_compliance?: {
+          restricted_in_export?: boolean | null,
+          restricted?: boolean | null
+        } | null | null,
+        convert_mapping?: {
+          Contacts?: string | null | null,
+          Deals?: string | null | null,
+          Accounts?: string | null | null
+        } | {
+          Invoices?: string | null | null,
+          Sales_Orders?: string | null | null
+        } | {
+          Invoices?: string | null | null
+        } | {
+        } | null,
+        address?: {
+          type?: string | null
+        } | null | null,
+        rollup_summary?: {
+          return_type?: string | null,
+          expression?: {
+            function_parameters?: {
+              api_name?: string | null
+            }[] | null,
+            criteria?: {
+              comparator?: string | null,
+              field?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null,
+              type?: string | null,
+              value?: string | null
+            } | null | null,
+            function?: string | null
+          } | null,
+          based_on_module?: {
+            api_name?: string | null,
+            id?: string | null
+          } | null,
+          related_list?: {
+            api_name?: string | null,
+            id?: string | null
+          } | null | null,
+          rollup_based_on?: string | null
+        } | null | null,
+        length?: number | null,
+        column_name?: string | null,
+        display_field?: boolean | null,
+        pick_list_values_sorted_lexically?: boolean | null,
+        default_value?: string | boolean | null | null,
+        sortable?: boolean | null,
+        sequence_number?: number | null,
+        global_picklist?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null | null,
+        display_format?: string | null | null,
+        history_tracking?: {
+          related_list_name?: string | null,
+          module?: {
+            api_name?: string | null,
+            id?: string | null
+          } | null,
+          duration_configured_field?: {
+            api_name?: string | null,
+            id?: string | null
+          } | null | null,
+          duration_configuration?: string | null,
+          followed_fields?: {
+            api_name?: string | null,
+            id?: string | null
+          }[] | null
+        } | null | null,
+        data_type?: string | null,
+        formula?: {
+          return_type?: string | null,
+          expression?: string | null,
+          evaluation_order?: number | null,
+          sub_return_type?: string | null | null,
+          dynamic?: boolean | null,
+          stop_compute_conditionally?: boolean | null,
+          assume_default?: boolean | null,
+          stop_compute_expression?: string | null | null
+        } | {
+        } | null,
+        static_field?: boolean | null,
+        additional_column?: string | null | null,
+        hipaa_compliance_enabled?: boolean | null,
+        query_details?: {
+          query_id?: number | null,
+          criteria?: {
+            comparator?: string | null,
+            field?: {
+              api_name?: string | null,
+              id?: string | null
+            } | null,
+            type?: string | null,
+            value?: string | number | boolean | null | null
+          } | null
+        } | null | null,
+        decimal_place?: number | null | null,
+        mass_update?: boolean | null,
+        multiselectlookup?: {
+          linking_details?: {
+            module?: {
+              visibility?: number | null,
+              plural_label?: string | null,
+              api_name?: string | null,
+              id?: string | null
+            } | null,
+            lookup_field?: {
+              api_name?: string | null,
+              field_label?: string | null,
+              id?: string | null
+            } | null,
+            connected_lookup_field?: {
+              api_name?: string | null,
+              field_label?: string | null,
+              id?: string | null
+            } | null
+          } | null,
+          connected_details?: {
+            field?: {
+              api_name?: string | null,
+              field_label?: string | null,
+              id?: string | null
+            } | null,
+            module?: {
+              plural_label?: string | null,
+              api_name?: string | null,
+              id?: string | null
+            } | null,
+            layouts?: {
+              api_name?: string | null,
+              id?: string | null
+            }[] | null
+          } | null,
+          related_list?: {
+            display_label?: string | null,
+            api_name?: string | null,
+            id?: string | null
+          } | null
+        } | null | null,
+        auto_number?: {
+          starting_number_length?: number | null,
+          prefix?: string | null | null,
+          start_number?: number | null | null,
+          suffix?: string | null | null
+        } | null | null,
+        quick_sequence_number?: string | null,
+        category?: number | null,
+        blueprint_supported?: boolean | null,
+        textarea?: {
+          type?: string | null
+        } | null,
+        element_type?: string | null,
+        enable_record_category?: boolean | null,
+        record_category_tracking_field?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null | null,
+        enable_transition_for_record_category?: boolean | null,
+        record_category_values?: {
+          id?: string | null,
+          api_name?: string | null,
+          value?: string | null,
+          nature_of_category?: string | null
+        }[] | null,
+        lookup_field?: {
+          id?: string | null,
+          api_name?: string | null
+        } | null
+      }[] | null,
+      properties?: {
+        reorder_rows?: boolean | null,
+        bulk_addition?: {
+          lookup_field?: {
+            api_name?: string | null,
+            id?: string | null,
+            name?: string | null
+          } | null,
+          subform_fields?: {
+            api_name?: string | null,
+            id?: string | null,
+            name?: string | null
+          }[] | null | null
+        } | {
+        } | null | null,
+        tooltip?: {
+          name?: string | null,
+          value?: string | null
+        } | null | null,
+        maximum_rows?: number | null,
+        preference?: {
+          comparator?: string | null,
+          field?: {
+            api_name?: string | null,
+            id?: string | null
+          } | null,
+          type?: string | null,
+          value?: string | number | boolean | null | null
+        }[] | null
+      } | null | null
+    }[] | null,
+    display_label?: string | null,
+    show_business_card?: boolean | null,
+    actions_allowed?: {
+      edit?: boolean | null,
+      rename?: boolean | null,
+      clone?: boolean | null,
+      downgrade?: boolean | null,
+      delete?: boolean | null,
+      deactivate?: boolean | null,
+      set_layout_permissions?: boolean | null
+    } | null,
+    modified_time?: string | null | null,
+    api_name?: string | null,
+    name?: string | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    generated_type?: string | null,
+    id?: string | null,
+    total_profiles?: number | null,
+    status?: string | null
+  }[] | null
+} | {
+  layouts?: {
+    id?: string | null,
+    name?: string | null,
+    api_name?: string | null,
+    display_label?: string | null,
+    created_time?: string | null | null,
+    modified_time?: string | null | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    status?: string | null,
+    visible?: boolean | null,
+    show_business_card?: boolean | null,
+    generated_type?: string | null,
+    source?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`layouts.list`
+
+Get layouts metadata. To retrieve the layout configurations for a specified module in your Zoho CRM organization. Note: - The profiles array is null if the user does not have the Module Customization permission in their profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.layouts.list({ module: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the required module. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `mode` | `all \| business_card \| quick_create` | No | Specify the layout mode to filter the response. Available modes vary by module type. Possible values: `all` - Request all available layout modes. `business_card` - Business card layout view. `quick_create` - Quick create form layout. |
+| `include` | `total_profiles \| portal_user_types` | No | Specify additional data to include in the response beyond the default layout structure. Possible values: `total_profiles` — include the total count of profiles associated with each layout. `portal_user_types` — include portal user type associations for each layout. |
+| `include_inner_details` | `string` | No | Specify additional inner details to include in the response for each field. Possible values: `fields.allowed_permissions_to_update` - Include the set of permissions eligible for update per field. `fields.portal_user_types` - Include portal user type permission entries per field. |
+| `include_element_types` | `field \| mirror_field` | No | Specify the type of field component in the layout, distinguishing standard fields from mirror fields that derive their value from a lookup source. Possible values: `field` — a standard data field in the layout. `mirror_field` — a field that reflects a value from a related module lookup. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  layouts?: {
+    has_more_profiles?: boolean | null,
+    created_time?: string | null | null,
+    convert_mapping?: {
+      Contacts?: {
+        display_label?: string | null,
+        name?: string | null,
+        id?: string | null
+      } | null,
+      Deals?: {
+        display_label?: string | null,
+        name?: string | null,
+        id?: string | null,
+        fields?: {
+          api_name?: string | null,
+          field_label?: string | null,
+          id?: string | null,
+          required?: boolean | null
+        }[] | null
+      } | null,
+      Accounts?: {
+        display_label?: string | null,
+        name?: string | null,
+        id?: string | null
+      } | null
+    } | {
+      SalesOrders?: {
+        display_label?: string | null,
+        name?: string | null,
+        id?: string | null
+      } | null,
+      Invoices?: {
+        display_label?: string | null,
+        name?: string | null,
+        id?: string | null
+      } | null
+    } | {
+      Invoices?: {
+        display_label?: string | null,
+        name?: string | null,
+        id?: string | null
+      } | null
+    } | {
+    } | null | null,
+    visible?: boolean | null,
+    created_for?: string | null | null,
+    portal_user_types?: {
+      default?: boolean | null,
+      name?: string | null,
+      id?: string | null,
+      _default_view?: {
+        name?: string | null,
+        id?: string | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    profiles?: {
+      _default_assignment_view?: {
+        name?: string | null,
+        id?: string | null,
+        type?: string | null
+      } | null,
+      default?: boolean | null,
+      name?: string | null,
+      id?: string | null,
+      _default_view?: {
+        name?: string | null,
+        id?: string | null,
+        type?: string | null
+      } | null,
+      type?: string | null
+    }[] | null | null,
+    source?: string | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    sections?: {
+      isSubformSection?: boolean | null,
+      parent_section?: {
+        id?: string | null,
+        name?: string | null
+      } | null | null,
+      type?: string | null,
+      display_label?: string | null,
+      mode?: string | null,
+      sequence_number?: number | null,
+      actions_allowed?: {
+        add_field?: boolean | null,
+        rename?: boolean | null,
+        change_tab_traversal?: boolean | null,
+        reorder?: boolean | null,
+        delete?: boolean | null,
+        remove_field?: boolean | null,
+        change_column_count?: boolean | null
+      } | null,
+      tab_traversal?: string | null,
+      api_name?: string | null,
+      column_count?: number | null,
+      is_parent_section?: boolean | null,
+      name?: string | null,
+      generated_type?: string | null,
+      id?: string | null,
+      fields?: {
+        associated_module?: {
+          module?: string | null,
+          id?: string | null,
+          layout?: {
+            name?: string | null,
+            id?: string | null
+          } | null
+        } | null | null,
+        webhook?: boolean | null,
+        operation_type?: {
+          web_update?: boolean | null,
+          api_create?: boolean | null,
+          web_create?: boolean | null,
+          api_update?: boolean | null
+        } | null,
+        colour_code_enabled_by_system?: boolean | null,
+        field_label?: string | null,
+        tooltip?: {
+          name?: string | null,
+          value?: string | null
+        } | null | null,
+        display_format_properties?: {
+          split?: number | null,
+          radio_display_type?: string | null
+        } | null | null,
+        type?: string | null,
+        field_read_only?: boolean | null,
+        customizable_properties?: string[] | null | null,
+        required?: boolean | null,
+        subform_properties?: {
+          custom_width?: number | null | null,
+          pinned_column?: boolean | null
+        } | null | null,
+        display_label?: string | null,
+        allowed_permissions_to_update?: {
+          read_write?: boolean | null,
+          hidden?: boolean | null,
+          read_only?: boolean | null
+        } | null,
+        read_only?: boolean | null,
+        association_details?: {
+          related_field?: {
+            api_name?: string | null,
+            id?: string | null
+          } | null,
+          lookup_field?: {
+            api_name?: string | null,
+            id?: string | null
+          } | null
+        } | null | null,
+        businesscard_supported?: boolean | null,
+        sharing_properties?: {
+          scheduler_status?: string | null | null,
+          share_permission?: string | null,
+          share_preference_enabled?: boolean | null,
+          share_with_superiors?: boolean | null
+        } | null,
+        multi_module_lookup?: {
+          display_label?: string | null,
+          api_name?: string | null,
+          modules?: {
+            api_name?: string | null,
+            module_name?: string | null,
+            id?: string | null
+          }[] | null,
+          dynamic_module_addition_allowed?: boolean | null
+        } | null | null,
+        id?: string | null,
+        created_time?: string | null | null,
+        filterable?: boolean | null,
+        visible?: boolean | null,
+        mask_details?: {
+          show_first?: number | null,
+          complete_mask?: boolean | null,
+          show_last?: number | null,
+          profiles?: {
+            name?: string | null,
+            id?: string | null
+          }[] | null
+        } | {
+          complete_mask?: boolean | null,
+          profiles?: {
+            name?: string | null,
+            id?: string | null
+          }[] | null
+        } | null | null,
+        refer_from_field?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null | null,
+        portal_user_types?: {
+          permission_type?: string | null,
+          name?: string | null,
+          id?: string | null
+        }[] | null,
+        profiles?: {
+          permission_type?: string | null,
+          name?: string | null,
+          id?: string | null
+        }[] | null,
+        view_type?: {
+          view?: boolean | null,
+          edit?: boolean | null,
+          quick_create?: boolean | null,
+          create?: boolean | null
+        } | null,
+        subform?: {
+          module?: string | null,
+          id?: string | null
+        } | null | null,
+        separator?: boolean | null,
+        searchable?: boolean | null,
+        history_tracking_enabled?: boolean | null,
+        show_type?: number | null,
+        external?: null | null,
+        api_name?: string | null,
+        parent_field?: {
+          api_name?: string | null,
+          name?: string | null,
+          id?: string | null
+        } | null | null,
+        unique?: {
+          case_sensitive?: boolean | null
+        } | null,
+        enable_colour_code?: boolean | null,
+        child_fields?: {
+          sequence_number?: number | null,
+          field?: {
+            api_name?: string | null,
+            name?: string | null,
+            id?: string | null
+          } | null
+        }[] | null | null,
+        pick_list_values?: {
+          display_value?: string | null,
+          sequence_number?: number | null,
+          record_category_value?: {
+            id?: string | null,
+            api_name?: string | null
+          } | null,
+          deal_category?: string | null,
+          reference_value?: string | null,
+          maps?: {
+            api_name?: string | null,
+            id?: string | null,
+            pick_list_values?: {
+              display_value?: string | null,
+              colour_code?: string | null | null,
+              actual_value?: string | null,
+              id?: string | null
+            }[] | null
+          }[] | null,
+          colour_code?: string | null | null,
+          probability?: number | null,
+          forecast_category?: {
+            name?: string | null,
+            id?: string | null
+          } | null,
+          actual_value?: string | null,
+          id?: string | null,
+          forecast_type?: string | null,
+          type?: string | null
+        }[] | null | null,
+        system_mandatory?: boolean | null,
+        private?: {
+          restricted?: boolean | null,
+          type?: string | null,
+          export?: boolean | null
+        } | null | null,
+        virtual_field?: boolean | null,
+        json_type?: string | null,
+        crypt?: null | null,
+        range?: {
+          from?: number | null | null,
+          to?: number | null | null
+        } | null | null,
+        created_source?: string | null,
+        display_type?: number | null,
+        ui_type?: number | null,
+        validation_rule?: {
+          id?: string | null
+        } | null | null,
+        modified_time?: string | null | null,
+        file_upolad_optionlist?: {
+          display_value?: string | null,
+          actual_value?: string | null
+        }[] | null | null,
+        public?: boolean | null,
+        section_id?: number | null,
+        static_values?: {
+          sequence_number?: number | null,
+          id?: string | null,
+          value?: string | null
+        }[] | null | null,
+        currency?: {
+          rounding_option?: string | null,
+          precision?: number | null
+        } | null | null,
+        multiuserlookup?: {
+          linking_details?: {
+            module?: {
+              plural_label?: string | null,
+              api_name?: string | null,
+              id?: string | null
+            } | null,
+            lookup_field?: {
+              api_name?: string | null,
+              field_label?: string | null,
+              id?: string | null
+            } | null,
+            connected_lookup_field?: {
+              api_name?: string | null,
+              field_label?: string | null,
+              id?: string | null
+            } | null
+          } | null,
+          record_access?: boolean | null
+        } | null,
+        global_map_dependency?: {
+          id?: string | null
+        } | null | null,
+        custom_field?: boolean | null,
+        lookup?: {
+          display_label?: string | null | null,
+          revalidate_filter_during_edit?: boolean | null,
+          api_name?: string | null | null,
+          module?: {
+            api_name?: string | null,
+            crypt?: boolean | null,
+            id?: string | null
+          } | null,
+          id?: string | null | null,
+          query_details?: {
+            query_id?: string | number | null,
+            criteria?: {
+              comparator?: string | null,
+              field?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null,
+              type?: string | null,
+              value?: string | number | boolean | null | null
+            } | null,
+            system_query_id?: string | null | null
+          } | {
+            system_query_id?: string | null | null
+          } | null
+        } | null | null,
+        hipaa_compliance?: {
+          restricted_in_export?: boolean | null,
+          restricted?: boolean | null
+        } | null | null,
+        convert_mapping?: {
+          Contacts?: string | null | null,
+          Deals?: string | null | null,
+          Accounts?: string | null | null
+        } | {
+          Invoices?: string | null | null,
+          Sales_Orders?: string | null | null
+        } | {
+          Invoices?: string | null | null
+        } | {
+        } | null,
+        address?: {
+          type?: string | null
+        } | null | null,
+        rollup_summary?: {
+          return_type?: string | null,
+          expression?: {
+            function_parameters?: {
+              api_name?: string | null
+            }[] | null,
+            criteria?: {
+              comparator?: string | null,
+              field?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null,
+              type?: string | null,
+              value?: string | null
+            } | null | null,
+            function?: string | null
+          } | null,
+          based_on_module?: {
+            api_name?: string | null,
+            id?: string | null
+          } | null,
+          related_list?: {
+            api_name?: string | null,
+            id?: string | null
+          } | null | null,
+          rollup_based_on?: string | null
+        } | null | null,
+        length?: number | null,
+        column_name?: string | null,
+        display_field?: boolean | null,
+        pick_list_values_sorted_lexically?: boolean | null,
+        default_value?: string | boolean | null | null,
+        sortable?: boolean | null,
+        sequence_number?: number | null,
+        global_picklist?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null | null,
+        display_format?: string | null | null,
+        history_tracking?: {
+          related_list_name?: string | null,
+          module?: {
+            api_name?: string | null,
+            id?: string | null
+          } | null,
+          duration_configured_field?: {
+            api_name?: string | null,
+            id?: string | null
+          } | null | null,
+          duration_configuration?: string | null,
+          followed_fields?: {
+            api_name?: string | null,
+            id?: string | null
+          }[] | null
+        } | null | null,
+        data_type?: string | null,
+        formula?: {
+          return_type?: string | null,
+          expression?: string | null,
+          evaluation_order?: number | null,
+          sub_return_type?: string | null | null,
+          dynamic?: boolean | null,
+          stop_compute_conditionally?: boolean | null,
+          assume_default?: boolean | null,
+          stop_compute_expression?: string | null | null
+        } | {
+        } | null,
+        static_field?: boolean | null,
+        additional_column?: string | null | null,
+        hipaa_compliance_enabled?: boolean | null,
+        query_details?: {
+          query_id?: number | null,
+          criteria?: {
+            comparator?: string | null,
+            field?: {
+              api_name?: string | null,
+              id?: string | null
+            } | null,
+            type?: string | null,
+            value?: string | number | boolean | null | null
+          } | null
+        } | null | null,
+        decimal_place?: number | null | null,
+        mass_update?: boolean | null,
+        multiselectlookup?: {
+          linking_details?: {
+            module?: {
+              visibility?: number | null,
+              plural_label?: string | null,
+              api_name?: string | null,
+              id?: string | null
+            } | null,
+            lookup_field?: {
+              api_name?: string | null,
+              field_label?: string | null,
+              id?: string | null
+            } | null,
+            connected_lookup_field?: {
+              api_name?: string | null,
+              field_label?: string | null,
+              id?: string | null
+            } | null
+          } | null,
+          connected_details?: {
+            field?: {
+              api_name?: string | null,
+              field_label?: string | null,
+              id?: string | null
+            } | null,
+            module?: {
+              plural_label?: string | null,
+              api_name?: string | null,
+              id?: string | null
+            } | null,
+            layouts?: {
+              api_name?: string | null,
+              id?: string | null
+            }[] | null
+          } | null,
+          related_list?: {
+            display_label?: string | null,
+            api_name?: string | null,
+            id?: string | null
+          } | null
+        } | null | null,
+        auto_number?: {
+          starting_number_length?: number | null,
+          prefix?: string | null | null,
+          start_number?: number | null | null,
+          suffix?: string | null | null
+        } | null | null,
+        quick_sequence_number?: string | null,
+        category?: number | null,
+        blueprint_supported?: boolean | null,
+        textarea?: {
+          type?: string | null
+        } | null,
+        element_type?: string | null,
+        enable_record_category?: boolean | null,
+        record_category_tracking_field?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null | null,
+        enable_transition_for_record_category?: boolean | null,
+        record_category_values?: {
+          id?: string | null,
+          api_name?: string | null,
+          value?: string | null,
+          nature_of_category?: string | null
+        }[] | null,
+        lookup_field?: {
+          id?: string | null,
+          api_name?: string | null
+        } | null
+      }[] | null,
+      properties?: {
+        reorder_rows?: boolean | null,
+        bulk_addition?: {
+          lookup_field?: {
+            api_name?: string | null,
+            id?: string | null,
+            name?: string | null
+          } | null,
+          subform_fields?: {
+            api_name?: string | null,
+            id?: string | null,
+            name?: string | null
+          }[] | null | null
+        } | {
+        } | null | null,
+        tooltip?: {
+          name?: string | null,
+          value?: string | null
+        } | null | null,
+        maximum_rows?: number | null,
+        preference?: {
+          comparator?: string | null,
+          field?: {
+            api_name?: string | null,
+            id?: string | null
+          } | null,
+          type?: string | null,
+          value?: string | number | boolean | null | null
+        }[] | null
+      } | null | null
+    }[] | null,
+    display_label?: string | null,
+    show_business_card?: boolean | null,
+    actions_allowed?: {
+      edit?: boolean | null,
+      rename?: boolean | null,
+      clone?: boolean | null,
+      downgrade?: boolean | null,
+      delete?: boolean | null,
+      deactivate?: boolean | null,
+      set_layout_permissions?: boolean | null
+    } | null,
+    modified_time?: string | null | null,
+    api_name?: string | null,
+    name?: string | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    generated_type?: string | null,
+    id?: string | null,
+    total_profiles?: number | null,
+    status?: string | null
+  }[] | null
+} | {
+  layouts?: {
+    id?: string | null,
+    name?: string | null,
+    api_name?: string | null,
+    display_label?: string | null,
+    created_time?: string | null | null,
+    modified_time?: string | null | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    status?: string | null,
+    visible?: boolean | null,
+    show_business_card?: boolean | null,
+    generated_type?: string | null,
+    source?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`layouts.update`
+
+Update a custom layout. To update a custom layout in your Zoho CRM organization, including renaming it, modifying profile permissions, enabling or disabling the business card display, and creating, updating, or deleting sections and fields within sections.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.layouts.update({
+	id: '4876876000000333001',
+	module: 'Leads',
+	layouts: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Specify the unique identifier of the layout. Refer to the [Get Layouts](layouts.yaml#$.paths./settings/layouts.get) resource for valid values. |
+| `module` | `string` | Yes | Specify the API name of the required module. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `layouts` | `object[]` | Yes | Contains exactly one layout object defining the update operations to be applied, including sections, profiles, and display settings. |
+
+<AccordionGroup>
+<Accordion title="layouts full type">
+
+```text
+{
+  name?: string,
+  show_business_card?: boolean,
+  profiles?: {
+    id: string,
+    _delete?: boolean
+  }[],
+  sections?: {
+    id?: string,
+    name?: string,
+    display_label?: string,
+    sequence_number?: number | string,
+    tab_traversal?: left_to_right | top_to_bottom,
+    column_count?: number | string,
+    fields?: {
+      id?: string,
+      field_label?: string,
+      data_type?: text | textarea | email | phone | website | integer | bigint | currency | double | percent | date | datetime | boolean | picklist | multiselectpicklist | lookup | multiselectlookup | autonumber | fileupload | imageupload | formula | rollup_summary | consent_lookup | profileimage | richtextarea | userlookup | multiuserlookup | event_reminder,
+      length?: number | string,
+      sequence_number?: number | string,
+      element_type?: field | mirror_field,
+      lookup_field?: {
+        id?: string,
+        api_name?: string
+      },
+      _delete?: {
+        permanent: boolean
+      },
+      association_details?: {
+        related_field: {
+          api_name?: string,
+          id?: string
+        },
+        lookup_field: {
+          api_name?: string,
+          id?: string,
+          reference_id?: string
+        }
+      } | null
+    }[],
+    _delete?: {
+      permanent: boolean
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layouts` | `object[] \| null` | No | Contains the array of result entries for the layout update operation, each reporting the outcome for an individual layout. |
+
+<AccordionGroup>
+<Accordion title="layouts full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1413 @@
+---
+title: "Crustdata API: People"
+sidebarTitle: "People"
+description: "Crustdata API reference for People: 7 `crustdata.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crustdata API reference](/plugins/crustdata/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## autocomplete
+
+`people.autocomplete`
+
+Get autocomplete suggestions for person search fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.people.autocomplete({ field: 'basic_profile.name', query: 'data infrastructure' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string` | Yes | The dataset API field name to get suggestions for. Valid fields include: basic_profile.name, basic_profile.first_name, basic_profile.last_name, basic_profile.headline, basic_profile.languages, basic_profile.location, basic_profile.location.raw, basic_profile.location.full_location, basic_profile.location.city, basic_profile.location.state, basic_profile.location.country, basic_profile.location.continent, professional_network.location, professional_network.location.raw, professional_network.location.city, professional_network.location.state, professional_network.location.country, professional_network.location.continent, professional_network.open_to_cards, skills.professional_network_skills, experience.employment_details.current.name, experience.employment_details.current.title, experience.employment_details.current.seniority_level, experience.employment_details.current.function_category, experience.employment_details.current.company_industries, experience.employment_details.current.company_type, experience.employment_details.current.company_hq_location, experience.employment_details.current.company_website_domain, experience.employment_details.current.employment_type, experience.employment_details.past.name, experience.employment_details.past.title, experience.employment_details.past.seniority_level, experience.employment_details.past.function_category, experience.employment_details.past.company_type, experience.employment_details.past.company_hq_location, experience.employment_details.past.company_website_domain, experience.employment_details.past.employment_type, experience.employment_details.employment_type, education.schools.school, education.schools.degree, education.schools.field_of_study, certifications.name, certifications.issuing_organization, honors.title, research_profiles.research_interests, research_profiles.affiliated_organisation, open_to_cards, employment_type. The two research_profiles paths also accept the flat names research_interests and affiliated_organisation. |
+| `query` | `string` | Yes | The search query text (can be empty to get top values by frequency) |
+| `limit` | `number` | No | Maximum number of suggestions to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suggestions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="suggestions full type">
+
+```text
+{
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enrich
+
+`people.enrich`
+
+Enrich person profiles from cached dataset.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.people.enrich({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `professional_network_profile_urls` | `string[]` | No | Array of professional-network profile URLs (max 25). |
+| `crustdata_person_ids` | `number[]` | No | Crustdata person IDs to enrich (max 25), as integers or digit strings. |
+| `fields` | `string[]` | No | Fields to include in the response. Valid field groups for enrich: basic_profile, professional_network, skills, social_handles, experience, education, certifications, honors, dev_platform_profiles, assessment, social_posts, research_profiles. Use dot-notation for nested fields (e.g., "basic_profile.name", "experience.employment_details"). If omitted, a default set (basic_profile, social_handles) is returned. Request additional groups explicitly. Some groups (for example certifications and honors) require field-level permission on your API key. |
+| `preview` | `boolean` | No | Enabled per account on request. Without the grant, the API returns `400 invalid_request` with the message `Preview feature is not available for your account. Please reach out to Crustdata team.` and charges 0 credits. Where enabled, preview mode returns only basic profile fields, charges 0 credits, and ignores `fields`. You cannot combine it with `enrich_realtime`. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  matched_on?: string | null,
+  match_type?: string | null,
+  match_status?: string | null,
+  matches?: {
+    confidence_score?: number | null,
+    person_data?: {
+      crustdata_person_id?: number | null,
+      basic_profile?: {
+        name?: string | null,
+        headline?: string | null,
+        first_name?: string | null,
+        last_name?: string | null,
+        current_title?: string | null,
+        professional_network_name?: string | null | null,
+        normalized_title?: {
+          matched_title?: string | null | null,
+          department?: string | null | null,
+          sub_department?: string | null | null,
+          similarity?: number | null | null,
+          confident?: boolean | null | null
+        } | null | null,
+        summary?: string | null,
+        languages?: string[] | null,
+        last_updated?: string | null | null,
+        profile_picture_permalink?: string | null | null,
+        location?: {
+          city?: string | null | null,
+          state?: string | null | null,
+          country?: string | null | null,
+          continent?: string | null | null,
+          raw?: string | null | null
+        } | null | null
+      } | null,
+      professional_network?: {
+        profile_picture_url?: string | null,
+        profile_picture_permalink?: string | null,
+        name?: string | null,
+        pronoun?: string | null,
+        headline?: string | null,
+        current_title?: string | null,
+        summary?: string | null,
+        location?: {
+          city?: string | null | null,
+          state?: string | null | null,
+          country?: string | null | null,
+          continent?: string | null | null,
+          raw?: string | null | null
+        } | null,
+        connections?: number | null | null,
+        followers?: number | null | null,
+        joined_date?: string | null | null,
+        verifications?: string[] | null,
+        open_to_cards?: string[] | null,
+        metadata?: {
+          last_scraped_source?: string | null | null
+        } | null
+      } | null,
+      skills?: {
+        professional_network_skills?: string[] | null
+      } | null,
+      social_handles?: {
+        professional_network_identifier?: {
+          profile_url?: string | null
+        } | null,
+        dev_platform_identifier?: {
+          profile_url?: string | null | null
+        } | null,
+        twitter_identifier?: {
+          slug?: string | null
+        } | null
+      } | null,
+      dev_platform_profiles?: {
+        account_type?: string | null | null,
+        profile_url?: string | null | null,
+        name?: string | null | null,
+        email?: string | null | null,
+        location?: {
+          raw?: string | null | null
+        } | null | null,
+        company_text?: string | null | null,
+        bio?: string | null | null,
+        website_url?: string | null | null,
+        profile_picture_url?: string | null | null,
+        is_hireable?: boolean | null | null,
+        is_site_admin?: boolean | null | null,
+        confidence_score?: number | null | null,
+        public_repo_count?: number | null | null,
+        followers?: number | null | null,
+        following?: number | null | null,
+        repos?: {
+          full_name?: string | null | null,
+          owner?: string | null | null,
+          is_fork?: boolean | null | null,
+          description?: string | null | null,
+          homepage?: string | null | null,
+          primary_language?: string | null | null,
+          topics?: string[] | null | null,
+          license_key?: string | null | null,
+          license_name?: string | null | null,
+          archived?: boolean | null | null,
+          disabled?: boolean | null | null,
+          is_template?: boolean | null | null,
+          has_issues?: boolean | null | null,
+          has_projects?: boolean | null | null,
+          has_wiki?: boolean | null | null,
+          stars?: number | null | null,
+          forks_count?: number | null | null,
+          open_issues_count?: number | null | null,
+          size?: number | null | null,
+          github_created_at?: string | null | null,
+          github_updated_at?: string | null | null,
+          github_pushed_at?: string | null | null,
+          metrics_timeseries?: {
+            as_of_date?: string | null,
+            stargazers_count?: number | null | null,
+            forks_count?: number | null | null,
+            open_issues_count?: number | null | null,
+            size?: number | null | null
+          }[] | null | null
+        }[] | null | null,
+        total_repos?: number | null | null,
+        total_stars?: number | null | null,
+        max_stars?: number | null | null,
+        median_stars?: number | null | null,
+        all_languages?: string[] | null | null,
+        all_topics?: string[] | null | null,
+        metrics_timeseries?: {
+          as_of_date?: string | null,
+          followers_count?: number | null | null,
+          following_count?: number | null | null,
+          public_repo_count?: number | null | null
+        }[] | null | null,
+        declared_handles?: {
+          provider?: string | null | null,
+          url?: string | null | null,
+          created_at?: string | null | null,
+          last_updated?: string | null | null
+        }[] | null | null,
+        org_memberships?: {
+          organization_id?: number | null | null,
+          organization_github_id?: number | null | null,
+          organization_login?: string | null | null,
+          created_at?: string | null | null,
+          last_updated?: string | null | null
+        }[] | null | null,
+        metadata?: {
+          created_at?: string | null | null,
+          last_scraped_source?: string | null | null,
+          last_updated?: string | null | null
+        } | null | null
+      }[] | null | null,
+      social_posts?: {
+        share_url?: string | null | null,
+        text?: string | null | null,
+        date_posted?: string | null | null,
+        post_type?: string | null | null,
+        has_video?: boolean | null | null,
+        hyperlinks?: {
+          company_professional_network_urls?: string[] | null | null,
+          person_professional_network_urls?: string[] | null | null,
+          other_urls?: string[] | null | null,
+          media_urls?: string[] | null | null
+        } | null | null,
+        hashtags?: string[] | null | null,
+        engagement?: {
+          total_reactions?: number | null | null,
+          total_comments?: number | null | null,
+          num_shares?: number | null | null,
+          reactions_by_type?: {
+            LIKE?: number | null | null,
+            PRAISE?: number | null | null,
+            EMPATHY?: number | null | null,
+            INTEREST?: number | null | null,
+            APPRECIATION?: number | null | null,
+            ENTERTAINMENT?: number | null | null
+          } | null | null
+        } | null | null
+      }[] | null | null,
+      research_profiles?: {
+        id?: string | null | null,
+        profile_url?: string | null | null,
+        name?: string | null | null,
+        designation?: string | null | null,
+        affiliated_organisation?: string | null | null,
+        verified_email_domain?: string | null | null,
+        website?: string | null | null,
+        research_interests?: string[] | null | null,
+        thumbnail?: string | null | null,
+        article_count?: number | null | null,
+        co_author_count?: number | null | null,
+        citations_count?: {
+          all?: number | null | null,
+          recent?: number | null | null,
+          recent_since_year?: number | null | null
+        } | null | null,
+        h_index?: {
+          all?: number | null | null,
+          recent?: number | null | null,
+          recent_since_year?: number | null | null
+        } | null | null,
+        i10_index?: {
+          all?: number | null | null,
+          recent?: number | null | null,
+          recent_since_year?: number | null | null
+        } | null | null,
+        citations_timeseries?: {
+          year?: number | null | null,
+          citations?: number | null | null
+        }[] | null | null,
+        articles?: {
+          title?: string | null | null,
+          url?: string | null | null,
+          publication_year?: string | null | null,
+          total_citations?: number | null | null,
+          authors?: string[] | null | null,
+          all_authors?: boolean | null | null,
+          publication?: string | null | null
+        }[] | null | null,
+        co_authors?: {
+          id?: string | null | null,
+          profile_url?: string | null | null,
+          name?: string | null | null,
+          designation?: string | null | null,
+          thumbnail?: string | null | null
+        }[] | null | null,
+        metadata?: {
+          last_scraped_source?: string | null | null
+        } | null | null
+      }[] | null | null,
+      assessment?: {
+        authenticity?: {
+          verdict?: string | null | null,
+          tier?: number | null | null
+        } | null | null
+      } | null | null,
+      experience?: {
+        employment_details?: {
+          current?: {
+            name?: string | null | null,
+            professional_network_id?: string | null | null,
+            title?: string | null | null,
+            description?: string | null | null,
+            location?: {
+              raw?: string | null | null
+            } | null | null,
+            employment_type?: string | null | null,
+            start_date?: string | null | null,
+            end_date?: string | null | null,
+            is_default?: boolean | null | null,
+            crustdata_company_id?: number | null | null,
+            company_profile_picture_permalink?: string | null | null,
+            company_professional_network_profile_url?: string | null | null,
+            seniority_level?: string | null | null,
+            function_category?: string | null | null,
+            years_at_company?: string | null | null,
+            years_at_company_raw?: number | null | null,
+            company_headcount_latest?: number | null | null,
+            company_headcount_range?: string | null | null,
+            company_industries?: string[] | null | null,
+            company_professional_network_industry?: string | null | null,
+            company_type?: string | null | null,
+            company_status?: string | null | null,
+            company_website?: string | null | null,
+            company_headquarters_country?: string | null | null,
+            company_hq_location?: string | null | null,
+            company_hq_location_address_components?: string[] | null | null,
+            position_id?: number | null | null,
+            business_email_verified?: boolean | null | null,
+            company_website_domain?: string | null | null
+          }[] | null,
+          past?: {
+            name?: string | null | null,
+            professional_network_id?: string | null | null,
+            title?: string | null | null,
+            description?: string | null | null,
+            location?: {
+              raw?: string | null | null
+            } | null | null,
+            employment_type?: string | null | null,
+            start_date?: string | null | null,
+            end_date?: string | null | null,
+            is_default?: boolean | null | null,
+            crustdata_company_id?: number | null | null,
+            company_profile_picture_permalink?: string | null | null,
+            company_professional_network_profile_url?: string | null | null,
+            seniority_level?: string | null | null,
+            function_category?: string | null | null,
+            years_at_company?: string | null | null,
+            years_at_company_raw?: number | null | null,
+            company_headcount_latest?: number | null | null,
+            company_headcount_range?: string | null | null,
+            company_industries?: string[] | null | null,
+            company_professional_network_industry?: string | null | null,
+            company_type?: string | null | null,
+            company_status?: string | null | null,
+            company_website?: string | null | null,
+            company_headquarters_country?: string | null | null,
+            company_hq_location?: string | null | null,
+            company_hq_location_address_components?: string[] | null | null,
+            position_id?: number | null | null,
+            business_email_verified?: boolean | null | null,
+            company_website_domain?: string | null | null
+          }[] | null
+        } | null,
+        years_of_experience?: string | null | null,
+        years_of_experience_raw?: number | null | null
+      } | null,
+      certifications?: {
+        name?: string | null,
+        issuing_organization?: string | null,
+        issue_date?: string | null | null,
+        expiration_date?: string | null | null,
+        credential_id?: string | null | null,
+        credential_url?: string | null | null,
+        source?: string | null
+      }[] | null,
+      honors?: {
+        title?: string | null | null,
+        issued_date?: string | null | null,
+        description?: string | null | null,
+        issuer?: string | null | null,
+        media_urls?: string[] | null | null,
+        associated_organization?: string | null | null,
+        associated_organization_professional_network_id?: string | null | null
+      }[] | null,
+      education?: {
+        schools?: {
+          school?: string | null,
+          degree?: string | null | null,
+          field_of_study?: string | null | null,
+          description?: string | null | null,
+          location?: {
+            raw?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            country?: string | null | null,
+            continent?: string | null | null
+          } | null | null,
+          start_year?: number | null | null,
+          end_year?: number | null | null,
+          institute_logo_permalink?: string | null | null,
+          institute_logo_url?: string | null | null,
+          professional_network_id?: string | null | null,
+          activities_and_societies?: string | null | null
+        }[] | null
+      } | null,
+      updated_at?: string | null | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## enrichContacts
+
+`people.enrichContacts`
+
+Enrich only person contact data from cached dataset.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.people.enrichContacts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `professional_network_profile_urls` | `string[]` | No | Array of professional-network profile URLs to enrich (max 25). |
+| `business_emails` | `string[]` | No | Array of business emails to look up (max 25). |
+| `crustdata_person_ids` | `number[]` | No | Crustdata person IDs to enrich (max 25), as integers or digit strings. |
+| `fields` | `string[]` | No | Contact tiers to enrich. Only contact fields are accepted: `contact.business_emails`, `contact.personal_emails`, `contact.phone_numbers`, `contact.phone_numbers_info`, and `contact.websites`. `contact.phone_numbers_info` belongs to the phone tier, so either phone field bills the tier once. `contact.phone_numbers` returns both phone lists. `contact.phone_numbers_info`, or one of its sub-fields, returns only `phone_numbers_info`. When omitted, the three contact tiers (business emails, personal emails, phone numbers) are enriched; `contact.websites` must be requested explicitly. Requesting any non-contact field returns a `400` error. |
+| `verified` | `boolean` | No | Return only business emails that pass a deliverability check at request time. Cached addresses marked `deliverable` or `unknown` are re-checked before they are served, and only `deliverable` and `catch_all` entries are returned. When no address survives, `contact.business_emails` is empty and `contact.business_emails_message` is set. Only affects `contact.business_emails`. Adds 0.5 credits per matched person who receives at least one verified business email. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  matched_on?: string | null,
+  match_type?: string | null,
+  match_status?: string | null,
+  matches?: {
+    confidence_score?: number | null,
+    person_data?: {
+      crustdata_person_id?: number | null,
+      contact?: {
+        business_emails?: {
+          email?: string | null,
+          status?: string | null,
+          last_updated?: string | null,
+          crustdata_company_id?: number | null
+        }[] | null,
+        business_emails_message?: string | null | null,
+        personal_emails?: {
+          email?: string | null,
+          status?: string | null,
+          last_updated?: string | null
+        }[] | null,
+        phone_numbers?: string[] | null,
+        phone_numbers_info?: {
+          country_code?: string | null | null,
+          country?: string | null | null,
+          phone_number?: string | null,
+          extension?: string | null | null,
+          type?: string | null
+        }[] | null,
+        websites?: string[] | null,
+        last_updated?: string | null
+      } | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## enrichLive
+
+`people.enrichLive`
+
+Live enrich person data when cached data is missing or stale.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.people.enrichLive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `professional_network_profile_urls` | `string[]` | No | Professional-network profile URLs (max 25). |
+| `crustdata_person_ids` | `number[]` | No | Crustdata person IDs to fetch (max 25), as integers or digit strings. |
+| `fields` | `string[]` | No | Fields to include in the response. Valid field groups for fetch: basic_profile, professional_network, skills, social_handles, experience, education, certifications, honors. This endpoint returns no contact data. For emails and phone numbers, use `/person/contact/enrich`. Use dot-notation for nested fields (e.g., "basic_profile.name", "professional_network.connections"). If omitted, a default set (basic_profile, social_handles) is returned — request additional groups explicitly. Some groups (certifications and honors) require field-level permission on your API key; requesting them without access returns 403. The cached-dataset-only `dev_platform_profiles` group is not valid here — use `social_handles.dev_platform_identifier` instead. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  matched_on?: string | null,
+  match_type?: string | null,
+  match_status?: string | null,
+  matches?: {
+    confidence_score?: number | null,
+    person_data?: {
+      basic_profile?: {
+        name?: string | null,
+        headline?: string | null,
+        current_title?: string | null,
+        summary?: string | null,
+        languages?: string[] | null
+      } | null,
+      professional_network?: {
+        profile_picture_url?: string | null,
+        profile_picture_permalink?: string | null,
+        name?: string | null,
+        pronoun?: string | null,
+        headline?: string | null,
+        current_title?: string | null,
+        summary?: string | null,
+        location?: {
+          city?: string | null | null,
+          state?: string | null | null,
+          country?: string | null | null,
+          continent?: string | null | null,
+          raw?: string | null | null
+        } | null,
+        connections?: number | null | null,
+        followers?: number | null | null,
+        joined_date?: string | null | null,
+        verifications?: string[] | null,
+        open_to_cards?: string[] | null,
+        metadata?: {
+          last_scraped_source?: string | null | null
+        } | null
+      } | null,
+      skills?: {
+        professional_network_skills?: string[] | null
+      } | null,
+      social_handles?: {
+        professional_network_identifier?: {
+          profile_url?: string | null
+        } | null,
+        dev_platform_identifier?: {
+          profile_url?: string | null | null
+        } | null,
+        twitter_identifier?: {
+          slug?: string | null
+        } | null
+      } | null,
+      experience?: {
+        employment_details?: {
+          current?: {
+            name?: string | null | null,
+            professional_network_id?: string | null | null,
+            title?: string | null | null,
+            description?: string | null | null,
+            location?: {
+              raw?: string | null | null
+            } | null | null,
+            employment_type?: string | null | null,
+            start_date?: string | null | null,
+            end_date?: string | null | null,
+            is_default?: boolean | null | null,
+            crustdata_company_id?: number | null | null,
+            company_profile_picture_permalink?: string | null | null,
+            company_professional_network_profile_url?: string | null | null,
+            seniority_level?: string | null | null,
+            function_category?: string | null | null,
+            years_at_company?: string | null | null,
+            years_at_company_raw?: number | null | null,
+            company_headcount_latest?: number | null | null,
+            company_headcount_range?: string | null | null,
+            company_industries?: string[] | null | null,
+            company_professional_network_industry?: string | null | null,
+            company_type?: string | null | null,
+            company_status?: string | null | null,
+            company_website?: string | null | null,
+            company_headquarters_country?: string | null | null,
+            company_hq_location?: string | null | null,
+            company_hq_location_address_components?: string[] | null | null,
+            position_id?: number | null | null,
+            business_email_verified?: boolean | null | null,
+            company_website_domain?: string | null | null
+          }[] | null,
+          past?: {
+            name?: string | null | null,
+            professional_network_id?: string | null | null,
+            title?: string | null | null,
+            description?: string | null | null,
+            location?: {
+              raw?: string | null | null
+            } | null | null,
+            employment_type?: string | null | null,
+            start_date?: string | null | null,
+            end_date?: string | null | null,
+            is_default?: boolean | null | null,
+            crustdata_company_id?: number | null | null,
+            company_profile_picture_permalink?: string | null | null,
+            company_professional_network_profile_url?: string | null | null,
+            seniority_level?: string | null | null,
+            function_category?: string | null | null,
+            years_at_company?: string | null | null,
+            years_at_company_raw?: number | null | null,
+            company_headcount_latest?: number | null | null,
+            company_headcount_range?: string | null | null,
+            company_industries?: string[] | null | null,
+            company_professional_network_industry?: string | null | null,
+            company_type?: string | null | null,
+            company_status?: string | null | null,
+            company_website?: string | null | null,
+            company_headquarters_country?: string | null | null,
+            company_hq_location?: string | null | null,
+            company_hq_location_address_components?: string[] | null | null,
+            position_id?: number | null | null,
+            business_email_verified?: boolean | null | null,
+            company_website_domain?: string | null | null
+          }[] | null
+        } | null
+      } | null,
+      education?: {
+        schools?: {
+          school?: string | null,
+          degree?: string | null | null,
+          field_of_study?: string | null | null,
+          description?: string | null | null,
+          location?: {
+            raw?: string | null | null,
+            city?: string | null | null,
+            state?: string | null | null,
+            country?: string | null | null,
+            continent?: string | null | null
+          } | null | null,
+          start_year?: number | null | null,
+          end_year?: number | null | null,
+          institute_logo_permalink?: string | null | null,
+          institute_logo_url?: string | null | null,
+          professional_network_id?: string | null | null,
+          activities_and_societies?: string | null | null
+        }[] | null
+      } | null
+    } | null,
+    remarks?: {
+      code?: string | null,
+      message?: string | null,
+      hint?: string | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## identify
+
+`people.identify`
+
+Identify people from profile URLs, emails or Google Scholar profile URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.people.identify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `professional_network_profile_urls` | `string[]` | No | Person profile URLs. 1 credit per match. |
+| `emails` | `string[]` | No | Email addresses, business or personal. An address not on file is matched by name at the domain's company, then looked up with a contact vendor, in the same request. 1 credit per match. |
+| `research_profile_urls` | `string[]` | No | Google Scholar profile URLs, for example `https://scholar.google.com/citations?user=VGjeKSMAAAAJ`. Only Google Scholar is supported. 1 credit per match. |
+| `crustdata_person_ids` | `number[]` | No | Crustdata person IDs to resolve (max 25), as integers or digit strings. Free. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  matched_on?: string | null,
+  match_type?: string | null,
+  match_status?: string | null,
+  matches?: {
+    confidence_score?: number | null,
+    person_data?: {
+      crustdata_person_id?: number | null,
+      basic_profile?: {
+        name?: string | null | null,
+        professional_network_name?: string | null | null,
+        headline?: string | null,
+        first_name?: string | null,
+        last_name?: string | null,
+        current_title?: string | null,
+        normalized_title?: {
+          matched_title?: string | null | null,
+          department?: string | null | null,
+          sub_department?: string | null | null,
+          similarity?: number | null | null,
+          confident?: boolean | null | null
+        } | null | null,
+        summary?: string | null,
+        languages?: string[] | null,
+        last_updated?: string | null | null,
+        profile_picture_permalink?: string | null | null,
+        location?: {
+          city?: string | null | null,
+          state?: string | null | null,
+          country?: string | null | null,
+          continent?: string | null | null,
+          raw?: string | null | null,
+          full_location?: string | null | null
+        } | null | null
+      } | null,
+      social_handles?: {
+        professional_network_identifier?: {
+          profile_url?: string | null
+        } | null,
+        dev_platform_identifier?: {
+          profile_url?: string | null | null
+        } | null,
+        twitter_identifier?: {
+          slug?: string | null
+        } | null
+      } | null,
+      updated_at?: string | null | null
+    } | null
+  }[] | null,
+  error_message?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`people.search`
+
+Search people using filters, sorting, and natural-language queries.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.people.search({
+	search: { query: 'software engineers working on databases' },
+	limit: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | No | Filter criteria — a single `PersonSearchCondition` or a `PersonSearchConditionGroup` combining conditions with `and`, `or`, or `all_of` (cross-element matching on nested-array fields). Send `filters`, `search`, or both. A request with neither returns `400` with the message `At least one of 'filters' or 'search' must be provided`. |
+| `search` | `object` | No | Natural-language search on /person/search. Crustdata ranks people by how well their profile (title, skills, company history, education, location, and summary) matches `query`. Any key not listed here returns `400` with the message `'search.<key>' is not a valid parameter.` |
+| `mode` | `managed \| exact` | No | Recall mode for a request that sends `search`. `managed` reads the requirements stated in `search.query` and can add profiles that match them to the profiles your `filters` select, so `total_count` can be larger than the count for your filters alone. `exact` searches only the profiles your `filters` select and ranks them by the query. A query never removes a profile that your filters selected. Any other value returns `400` with the message `'mode' must be one of: exact, managed. Got '<value>'.` |
+| `sorts` | `object[]` | No | Sort directives applied to matched people in order. Not supported with `search`, because results are already in relevance order. Sending both returns `400` with the message `sorts are not supported when using semantic search`. |
+| `limit` | `number` | No | — |
+| `count` | `number` | No | Alias for limit. |
+| `cursor` | `string \| null` | No | Pagination cursor from a previous response's `next_cursor`. Omit on the first page. |
+| `post_processing` | `object` | No | Post-processing options applied to search results (e.g., exclusions). |
+| `return_query` | `boolean` | No | Debug flag - include search query in response |
+| `preview` | `boolean` | No | Preview mode - return only basic fields for faster response |
+| `explain` | `boolean` | No | Explain an empty result. When true and a filters-only request returns `total_count` 0, `remarks` names the condition whose removal recovers profiles. Not the `search.explain` flag on semantic search, which adds nothing to the response. For per-profile scores on a semantic search, set `search.relevance_breakdown`. |
+| `fields` | `string[]` | No | Optional list of field paths to include in each returned profile. When omitted, a default set of profile fields is returned. Use dot notation for a nested field (for example `experience.employment_details.current.title`) or a top-level family name (for example `basic_profile`) to include the whole family. Each profile always includes `crustdata_person_id`, even when you do not request it. A requested field with no data for the profile is `null`. An unsupported value returns a `400` whose `metadata.available_fields` lists every selectable field. `skills` is enabled per account and returns `403 Access denied to fields: skills` without access. `certifications`, `honors`, `years_of_experience`, `years_of_experience_raw`, and `experience.recently_changed_jobs` are enabled per account too, and return `403` with each denied path without access. `dev_platform_profiles` is returned only when named here. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  type: = | != | < | =< |> | => | in | not_in | is_null | is_not_null | has_all | (.) | (!) | [
+    .
+  ] | geo_distance | geo_exclude | geo_polygon,
+  value?: string | null | number | number | boolean | (string | number | number)[] | {
+    location?: string,
+    lat_lng?: number[],
+    distance: number,
+    unit?: km | mi | miles | m | meters | ft | feet
+  } | {
+    points: number[][]
+  }
+} | {
+  op: and | or | all_of,
+  conditions: (
+    {
+      field: string,
+      type: = | != | < | =< |> | => | in | not_in | is_null | is_not_null | has_all | (.) | (!) | [
+        .
+      ] | geo_distance | geo_exclude | geo_polygon,
+      value?: string | null | number | number | boolean | (string | number | number)[] | {
+        location?: string,
+        lat_lng?: number[],
+        distance: number,
+        unit?: km | mi | miles | m | meters | ft | feet
+      } | {
+        points: number[][]
+      }
+    } | {
+      op: and | or | all_of,
+      conditions: (
+        {
+          field: string,
+          type: = | != | < | =< |> | => | in | not_in | is_null | is_not_null | has_all | (.) | (!) | [
+            .
+          ] | geo_distance | geo_exclude | geo_polygon,
+          value?: string | null | number | number | boolean | (string | number | number)[] | {
+            location?: string,
+            lat_lng?: number[],
+            distance: number,
+            unit?: km | mi | miles | m | meters | ft | feet
+          } | {
+            points: number[][]
+          }
+        } | (recursive)
+      )[]
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="search full type">
+
+```text
+{
+  query: string,
+  mode?: hybrid | lexical | semantic,
+  query_syntax?: plain | boolean,
+  explain?: boolean,
+  relevance_breakdown?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="sorts full type">
+
+```text
+{
+  field: string,
+  order: asc | desc
+}[]
+```
+</Accordion>
+
+<Accordion title="post_processing full type">
+
+```text
+{
+  exclude_profiles?: string[],
+  exclude_names?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profiles` | `object[] \| null` | No | Array of person profiles matching the search criteria |
+| `next_cursor` | `string \| null \| null` | No | Opaque cursor string for fetching the next page of results. Pass this value as the cursor parameter in subsequent requests. Null when no more results are available. |
+| `total_count` | `number \| null \| null` | No | Total number of profiles matching the search criteria across all pages |
+| `total_count_relation` | `string \| null \| null` | No | Qualifier for `total_count` on a search that sends `search`: `eq` when the count is exact, or `gte` when the true total is at least `total_count`. Searches with `search` return `eq` today. `null` on a filters-only search. |
+| `remarks` | `object[] \| null` | No | Machine-readable notes on this result. Always present, `[]` when there is nothing to say. Explain remarks appear only when the request set `explain` and the result is empty. |
+| `relevance_breakdown` | `object \| null` | No | How each scored profile fares against the requirements read from `search.query`. Present only on a semantic search that sets `search.relevance_breakdown: true`, and absent on a preview or when the requirement check did not run. |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  crustdata_person_id?: number | null,
+  fit?: string | null | null,
+  basic_profile?: {
+    name?: string | null,
+    headline?: string | null,
+    current_title?: string | null,
+    professional_network_name?: string | null | null,
+    profile_picture_permalink?: string | null | null,
+    location?: {
+      city?: string | null | null,
+      state?: string | null | null,
+      country?: string | null | null,
+      continent?: string | null | null,
+      raw?: string | null | null
+    } | null | null,
+    normalized_title?: {
+      matched_title?: string | null | null,
+      department?: string | null | null,
+      sub_department?: string | null | null,
+      similarity?: number | null | null,
+      confident?: boolean | null | null
+    } | null | null
+  } | null,
+  contact?: {
+    has_business_email?: boolean | null
+  } | null,
+  social_handles?: {
+    professional_network_identifier?: {
+      profile_url?: string | null
+    } | null,
+    dev_platform_identifier?: {
+      profile_url?: string | null | null
+    } | null,
+    twitter_identifier?: {
+      slug?: string | null | null
+    } | null | null
+  } | null,
+  skills?: {
+    professional_network_skills?: string[] | null
+  } | null,
+  experience?: {
+    employment_details?: {
+      current?: {
+        name?: string | null | null,
+        professional_network_id?: string | null | null,
+        title?: string | null | null,
+        description?: string | null | null,
+        location?: {
+          raw?: string | null | null
+        } | null | null,
+        employment_type?: string | null | null,
+        start_date?: string | null | null,
+        end_date?: string | null | null,
+        is_default?: boolean | null | null,
+        crustdata_company_id?: number | null | null,
+        company_profile_picture_permalink?: string | null | null,
+        company_professional_network_profile_url?: string | null | null,
+        seniority_level?: string | null | null,
+        function_category?: string | null | null,
+        years_at_company?: string | null | null,
+        years_at_company_raw?: number | null | null,
+        company_headcount_latest?: number | null | null,
+        company_headcount_range?: string | null | null,
+        company_industries?: string[] | null | null,
+        company_professional_network_industry?: string | null | null,
+        company_type?: string | null | null,
+        company_status?: string | null | null,
+        company_website?: string | null | null,
+        company_headquarters_country?: string | null | null,
+        company_hq_location?: string | null | null,
+        company_hq_location_address_components?: string[] | null | null,
+        position_id?: number | null | null,
+        business_email_verified?: boolean | null | null
+      }[] | null,
+      past?: {
+        name?: string | null | null,
+        professional_network_id?: string | null | null,
+        title?: string | null | null,
+        description?: string | null | null,
+        location?: {
+          raw?: string | null | null
+        } | null | null,
+        employment_type?: string | null | null,
+        start_date?: string | null | null,
+        end_date?: string | null | null,
+        is_default?: boolean | null | null,
+        crustdata_company_id?: number | null | null,
+        company_profile_picture_permalink?: string | null | null,
+        company_professional_network_profile_url?: string | null | null,
+        seniority_level?: string | null | null,
+        function_category?: string | null | null,
+        years_at_company?: string | null | null,
+        years_at_company_raw?: number | null | null,
+        company_headcount_latest?: number | null | null,
+        company_headcount_range?: string | null | null,
+        company_industries?: string[] | null | null,
+        company_professional_network_industry?: string | null | null,
+        company_type?: string | null | null,
+        company_status?: string | null | null,
+        company_website?: string | null | null,
+        company_headquarters_country?: string | null | null,
+        company_hq_location?: string | null | null,
+        company_hq_location_address_components?: string[] | null | null,
+        position_id?: number | null | null,
+        business_email_verified?: boolean | null | null
+      }[] | null
+    } | null,
+    recently_changed_jobs?: boolean | null | null
+  } | null,
+  education?: {
+    schools?: {
+      school?: string | null,
+      degree?: string | null | null,
+      field_of_study?: string | null | null,
+      description?: string | null | null,
+      location?: {
+        raw?: string | null | null,
+        city?: string | null | null,
+        state?: string | null | null,
+        country?: string | null | null,
+        continent?: string | null | null
+      } | null | null,
+      start_year?: number | null | null,
+      end_year?: number | null | null,
+      institute_logo_permalink?: string | null | null,
+      institute_logo_url?: string | null | null,
+      professional_network_id?: string | null | null
+    }[] | null
+  } | null,
+  certifications?: {
+    name?: string | null,
+    issuing_organization?: string | null,
+    issue_date?: string | null | null,
+    expiration_date?: string | null | null,
+    credential_id?: string | null | null,
+    credential_url?: string | null | null,
+    source?: string | null
+  }[] | null | null,
+  honors?: {
+    title?: string | null | null,
+    issued_date?: string | null | null,
+    description?: string | null | null,
+    issuer?: string | null | null,
+    media_urls?: string[] | null | null,
+    associated_organization?: string | null | null,
+    associated_organization_professional_network_id?: string | null | null
+  }[] | null | null,
+  years_of_experience?: string | null | null,
+  years_of_experience_raw?: number | null | null,
+  research_profiles?: {
+    id?: string | null | null,
+    profile_url?: string | null | null,
+    name?: string | null | null,
+    designation?: string | null | null,
+    affiliated_organisation?: string | null | null,
+    verified_email_domain?: string | null | null,
+    website?: string | null | null,
+    research_interests?: string[] | null | null,
+    thumbnail?: string | null | null,
+    article_count?: number | null | null,
+    co_author_count?: number | null | null,
+    citations_count?: {
+      all?: number | null | null,
+      recent?: number | null | null,
+      recent_since_year?: number | null | null
+    } | null | null,
+    h_index?: {
+      all?: number | null | null,
+      recent?: number | null | null,
+      recent_since_year?: number | null | null
+    } | null | null,
+    i10_index?: {
+      all?: number | null | null,
+      recent?: number | null | null,
+      recent_since_year?: number | null | null
+    } | null | null,
+    articles?: {
+      title?: string | null | null,
+      url?: string | null | null,
+      publication_year?: string | null | null
+    }[] | null | null,
+    co_authors?: {
+      id?: string | null | null,
+      name?: string | null | null
+    }[] | null | null,
+    metadata?: {
+      last_scraped_source?: string | null | null
+    } | null | null
+  }[] | null | null,
+  dev_platform_profiles?: {
+    profile_url?: string | null | null,
+    name?: string | null | null,
+    location?: {
+      raw?: string | null | null
+    } | null | null,
+    company_text?: string | null | null,
+    bio?: string | null | null,
+    website_url?: string | null | null,
+    is_hireable?: boolean | null | null,
+    public_repo_count?: number | null | null,
+    followers?: number | null | null,
+    following?: number | null | null,
+    repos?: {
+      full_name?: string | null | null,
+      owner?: string | null | null,
+      is_fork?: boolean | null | null,
+      description?: string | null | null,
+      homepage?: string | null | null,
+      primary_language?: string | null | null,
+      topics?: string[] | null | null,
+      license_key?: string | null | null,
+      license_name?: string | null | null,
+      archived?: boolean | null | null,
+      disabled?: boolean | null | null,
+      is_template?: boolean | null | null,
+      has_issues?: boolean | null | null,
+      has_projects?: boolean | null | null,
+      has_wiki?: boolean | null | null,
+      stars?: number | null | null,
+      forks_count?: number | null | null,
+      open_issues_count?: number | null | null,
+      size?: number | null | null,
+      github_created_at?: string | null | null,
+      github_updated_at?: string | null | null,
+      github_pushed_at?: string | null | null
+    }[] | null | null,
+    total_repos?: number | null | null,
+    total_stars?: number | null | null,
+    max_stars?: number | null | null,
+    median_stars?: number | null | null,
+    all_languages?: string[] | null | null,
+    all_topics?: string[] | null | null,
+    metadata?: {
+      created_at?: string | null | null
+    } | null | null
+  }[] | null | null,
+  metadata?: {
+    updated_at?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="remarks full type">
+
+```text
+{
+  code?: string | null,
+  path?: string | null,
+  message?: string | null,
+  matches_without?: number | null,
+  hint?: string | null,
+  resolution?: {
+    field?: string | null,
+    value?: number[] | null,
+    companies?: {
+      company_id?: number | null,
+      name?: string | null
+    }[] | null,
+    matches_with?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="relevance_breakdown full type">
+
+```text
+{
+  constraints?: {
+    id?: string | null,
+    text?: string | null,
+    importance?: string | null
+  }[] | null,
+  profiles?: {
+    crustdata_person_id?: number | null,
+    score?: number | null,
+    constraints?: {
+      constraint_id?: string | null,
+      assessment?: string | null,
+      score?: number | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchLive
+
+`people.searchLive`
+
+Search people in real time.
+
+**Risk:** `read`
+
+```ts
+await corsair.crustdata.api.people.searchLive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | No | UUID of a background job submitted earlier. Send it alone to poll the job. This endpoint no longer starts new jobs. |
+| `filters` | `object[]` | No | Array of live person search filter objects. A value filter is `{field, type, value}`. The boolean flag `RECENTLY_CHANGED_JOBS` is `{field}` alone: `{"field": "RECENTLY_CHANGED_JOBS"}`. |
+| `page` | `number` | No | Page number, starting at 1. Each page holds up to 25 profiles. With `filters`, send `page`, `limit`, or both. |
+| `limit` | `number` | No | Profiles to return. With `page`, at most 25. Without `page`, one call returns up to `limit` profiles. A `limit` from 2001 to 10000 returns `400` pointing to batch live search. Above 10000 returns `400` with `limit: Ensure this value is less than or equal to 10000.` |
+| `post_processing` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: CURRENT_COMPANY | PAST_COMPANY | CURRENT_TITLE | PAST_TITLE | SCHOOL | COMPANY_HEADQUARTERS | COMPANY_HEADCOUNT | COMPANY_TYPE | FUNCTION | INDUSTRY | REGION | SENIORITY_LEVEL | YEARS_AT_CURRENT_COMPANY | YEARS_IN_CURRENT_POSITION | YEARS_OF_EXPERIENCE | KEYWORD | FIRST_NAME | LAST_NAME | PROFILE_LANGUAGE | RECENTLY_CHANGED_JOBS,
+  type?: in | not in | null,
+  value?: string[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="post_processing full type">
+
+```text
+{
+  exclude_profiles?: string[],
+  exclude_names?: string[],
+  strict_title_and_company_match?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  profiles?: {
+    updated_at?: string | null | null,
+    basic_profile?: {
+      name?: string | null | null,
+      headline?: string | null | null,
+      summary?: string | null | null,
+      current_title?: string | null | null,
+      languages?: string[] | null | null
+    } | null,
+    professional_network?: {
+      profile_picture_url?: string | null | null,
+      connections?: number | null | null,
+      location?: {
+        raw?: string | null | null
+      } | null | null,
+      pronoun?: string | null | null
+    } | null,
+    social_handles?: {
+      professional_network_identifier?: {
+        profile_url?: string | null | null,
+        urn?: string | null | null
+      } | null,
+      twitter_identifier?: {
+        slug?: string | null | null
+      } | null | null
+    } | null,
+    contact?: {
+      business_emails?: {
+        email?: string | null | null
+      }[] | null | null,
+      websites?: string[] | null | null
+    } | null | null,
+    skills?: {
+      professional_network_skills?: string[] | null | null
+    } | null,
+    experience?: {
+      employment_details?: {
+        current?: {
+          name?: string | null | null,
+          professional_network_id?: string | null | null,
+          title?: string | null | null,
+          description?: string | null | null,
+          location?: {
+            raw?: string | null | null
+          } | null | null,
+          employment_type?: string | null | null,
+          start_date?: string | null | null,
+          end_date?: string | null | null,
+          is_default?: boolean | null | null,
+          crustdata_company_id?: number | null | null,
+          company_profile_picture_permalink?: string | null | null,
+          company_professional_network_profile_url?: string | null | null,
+          seniority_level?: string | null | null,
+          function_category?: string | null | null,
+          years_at_company?: string | null | null,
+          years_at_company_raw?: number | null | null,
+          company_headcount_latest?: number | null | null,
+          company_headcount_range?: string | null | null,
+          company_industries?: string[] | null | null,
+          company_professional_network_industry?: string | null | null,
+          company_type?: string | null | null,
+          company_status?: string | null | null,
+          company_website?: string | null | null,
+          company_headquarters_country?: string | null | null,
+          company_hq_location?: string | null | null,
+          company_hq_location_address_components?: string[] | null | null,
+          position_id?: number | null | null,
+          business_email_verified?: boolean | null | null,
+          company_website_domain?: string | null | null
+        }[] | null,
+        past?: {
+          name?: string | null | null,
+          professional_network_id?: string | null | null,
+          title?: string | null | null,
+          description?: string | null | null,
+          location?: {
+            raw?: string | null | null
+          } | null | null,
+          employment_type?: string | null | null,
+          start_date?: string | null | null,
+          end_date?: string | null | null,
+          is_default?: boolean | null | null,
+          crustdata_company_id?: number | null | null,
+          company_profile_picture_permalink?: string | null | null,
+          company_professional_network_profile_url?: string | null | null,
+          seniority_level?: string | null | null,
+          function_category?: string | null | null,
+          years_at_company?: string | null | null,
+          years_at_company_raw?: number | null | null,
+          company_headcount_latest?: number | null | null,
+          company_headcount_range?: string | null | null,
+          company_industries?: string[] | null | null,
+          company_professional_network_industry?: string | null | null,
+          company_type?: string | null | null,
+          company_status?: string | null | null,
+          company_website?: string | null | null,
+          company_headquarters_country?: string | null | null,
+          company_hq_location?: string | null | null,
+          company_hq_location_address_components?: string[] | null | null,
+          position_id?: number | null | null,
+          business_email_verified?: boolean | null | null,
+          company_website_domain?: string | null | null
+        }[] | null
+      } | null
+    } | null,
+    education?: {
+      schools?: {
+        school?: string | null,
+        degree?: string | null | null,
+        field_of_study?: string | null | null,
+        description?: string | null | null,
+        location?: {
+          raw?: string | null | null,
+          city?: string | null | null,
+          state?: string | null | null,
+          country?: string | null | null,
+          continent?: string | null | null
+        } | null | null,
+        start_year?: number | null | null,
+        end_year?: number | null | null,
+        institute_logo_permalink?: string | null | null,
+        institute_logo_url?: string | null | null,
+        professional_network_id?: string | null | null,
+        activities_and_societies?: string | null | null
+      }[] | null
+    } | null
+  }[] | null,
+  total_display_count?: string | null,
+  total_count?: number | null | null
+} | {
+  job_id?: string | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

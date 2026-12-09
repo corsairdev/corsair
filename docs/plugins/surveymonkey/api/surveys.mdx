@@ -1,0 +1,761 @@
+---
+title: "SurveyMonkey API: Surveys"
+sidebarTitle: "Surveys"
+description: "SurveyMonkey API reference for Surveys: 10 `surveymonkey.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SurveyMonkey API reference](/plugins/surveymonkey/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`surveys.create`
+
+Create an empty survey, or a copy of a template or an existing survey
+
+**Risk:** `write`
+
+```ts
+await corsair.surveymonkey.api.surveys.create({ title: 'Customer feedback' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `from_template_id` | `string` | No | — |
+| `from_survey_id` | `string` | No | — |
+
+Answers the survey with an empty page list. `from_template_id` copies a template, and `from_survey_id` copies an existing survey; without either the survey is empty and needs a page and a question before it can record a response.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `nickname` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `question_count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `buttons_text` | `object \| null` | No | — |
+| `custom_variables` | `Record<string, string> \| null` | No | — |
+| `footer` | `boolean \| null` | No | — |
+| `folder_id` | `string \| null` | No | — |
+| `preview` | `string \| null` | No | — |
+| `edit_url` | `string \| null` | No | — |
+| `collect_url` | `string \| null` | No | — |
+| `analyze_url` | `string \| null` | No | — |
+| `summary_url` | `string \| null` | No | — |
+| `response_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buttons_text full type">
+
+```text
+{
+  next_button?: string | null,
+  prev_button?: string | null,
+  exit_button?: string | null,
+  done_button?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`surveys.delete`
+
+Delete a survey and its responses. There is no undo and the questions go with it
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.surveymonkey.api.surveys.delete({ survey_id: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+
+Answers 200 with an empty body, so the plugin reports `{ survey_id, deleted: true }`. The pages, questions and responses go with it.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`surveys.get`
+
+Read one survey with its counts, links and response count
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.surveys.get({ survey_id: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+
+Answers one survey. `response_count` is present only when the list route was asked for it with `include`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `nickname` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `question_count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `buttons_text` | `object \| null` | No | — |
+| `custom_variables` | `Record<string, string> \| null` | No | — |
+| `footer` | `boolean \| null` | No | — |
+| `folder_id` | `string \| null` | No | — |
+| `preview` | `string \| null` | No | — |
+| `edit_url` | `string \| null` | No | — |
+| `collect_url` | `string \| null` | No | — |
+| `analyze_url` | `string \| null` | No | — |
+| `summary_url` | `string \| null` | No | — |
+| `response_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buttons_text full type">
+
+```text
+{
+  next_button?: string | null,
+  prev_button?: string | null,
+  exit_button?: string | null,
+  done_button?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetails
+
+`surveys.getDetails`
+
+Read a survey with every page and question, including choice ids and values
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.surveys.getDetails({ survey_id: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+
+Answers the survey with every page and question, including each choice's id and text. This is the call to make before reading answers, because a response carries choice ids rather than choice text.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `nickname` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `question_count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `buttons_text` | `object \| null` | No | — |
+| `custom_variables` | `Record<string, string> \| null` | No | — |
+| `footer` | `boolean \| null` | No | — |
+| `folder_id` | `string \| null` | No | — |
+| `preview` | `string \| null` | No | — |
+| `edit_url` | `string \| null` | No | — |
+| `collect_url` | `string \| null` | No | — |
+| `analyze_url` | `string \| null` | No | — |
+| `summary_url` | `string \| null` | No | — |
+| `response_count` | `number \| null` | No | — |
+| `pages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buttons_text full type">
+
+```text
+{
+  next_button?: string | null,
+  prev_button?: string | null,
+  exit_button?: string | null,
+  done_button?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pages full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  description?: string | null,
+  position?: number | null,
+  question_count?: number | null,
+  href?: string | null,
+  questions?: {
+    id: string,
+    headings?: {
+      heading?: string | null,
+      description?: string | null
+    }[] | null,
+    family?: string | null,
+    subtype?: string | null,
+    position?: number | null,
+    required?: {
+    } | null,
+    visible?: boolean | null,
+    href?: string | null,
+    answers?: {
+      choices?: {
+        id?: string | null,
+        position?: number | null,
+        visible?: boolean | null,
+        text?: string | null
+      }[] | null,
+      rows?: {
+      }[] | null,
+      other?: {
+      }[] | null,
+      cols?: {
+      }[] | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`surveys.list`
+
+List surveys in last-modified order, filtered by title, folder or modification date
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.surveys.list({ per_page: 50, sort_by: 'date_modified', sort_order: 'DESC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `sort_by` | `title \| date_modified \| date_created` | No | — |
+| `sort_order` | `ASC \| DESC` | No | — |
+| `include` | `string` | No | — |
+| `title` | `string` | No | — |
+| `folder_id` | `string` | No | — |
+| `start_modified_at` | `string` | No | — |
+| `end_modified_at` | `string` | No | — |
+
+Answers `{ data, page, per_page, total, links }`. `sort_by` takes `title`, `date_modified` or `date_created`, and `sort_order` is `ASC` or `DESC`. `include` takes a comma-separated list such as `response_count,date_created` to add those fields, and `folder_id`, `title` and the two modification dates narrow the list.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null,
+  first?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  nickname?: string | null,
+  category?: string | null,
+  language?: string | null,
+  question_count?: number | null,
+  page_count?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  href?: string | null,
+  buttons_text?: {
+    next_button?: string | null,
+    prev_button?: string | null,
+    exit_button?: string | null,
+    done_button?: string | null
+  } | null,
+  custom_variables?: Record<string, string> | null,
+  footer?: boolean | null,
+  folder_id?: string | null,
+  preview?: string | null,
+  edit_url?: string | null,
+  collect_url?: string | null,
+  analyze_url?: string | null,
+  summary_url?: string | null,
+  response_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`surveys.listCategories`
+
+List the survey categories available for the language
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.surveys.listCategories({ language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `language` | `string` | No | — |
+
+Answers `{ data }`, the categories a survey can be filed under for `language`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null,
+  first?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  href?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLanguages
+
+`surveys.listLanguages`
+
+List the languages a survey can be written in
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.surveys.listLanguages({ per_page: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+Answers `{ data }`, the languages a survey can be written in.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null,
+  first?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  href?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`surveys.listTemplates`
+
+List the survey templates, optionally filtered by language or category
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.surveys.listTemplates({ language: 'en', category: 'business' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `language` | `string` | No | — |
+| `category` | `string` | No | — |
+
+Answers `{ data }` of surveys, each a template. `language` and `category` narrow the list.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null,
+  first?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  nickname?: string | null,
+  category?: string | null,
+  language?: string | null,
+  question_count?: number | null,
+  page_count?: number | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  href?: string | null,
+  buttons_text?: {
+    next_button?: string | null,
+    prev_button?: string | null,
+    exit_button?: string | null,
+    done_button?: string | null
+  } | null,
+  custom_variables?: Record<string, string> | null,
+  footer?: boolean | null,
+  folder_id?: string | null,
+  preview?: string | null,
+  edit_url?: string | null,
+  collect_url?: string | null,
+  analyze_url?: string | null,
+  summary_url?: string | null,
+  response_count?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`surveys.replace`
+
+Replace a survey wholesale. Fields left out reset to their defaults, so prefer update
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.surveymonkey.api.surveys.replace({ survey_id: '1234', title: 'Customer feedback' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `nickname` | `string` | No | — |
+| `language` | `string` | No | — |
+| `buttons_text` | `object` | No | — |
+| `custom_variables` | `Record<string, string>` | No | — |
+| `footer` | `boolean` | No | — |
+| `folder_id` | `string` | No | — |
+
+Sends PUT, which replaces the survey. **A field you leave out resets to its default**, so use `surveys.update` for a single change.
+
+<AccordionGroup>
+<Accordion title="buttons_text full type">
+
+```text
+{
+  next_button?: string | null,
+  prev_button?: string | null,
+  exit_button?: string | null,
+  done_button?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `nickname` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `question_count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `buttons_text` | `object \| null` | No | — |
+| `custom_variables` | `Record<string, string> \| null` | No | — |
+| `footer` | `boolean \| null` | No | — |
+| `folder_id` | `string \| null` | No | — |
+| `preview` | `string \| null` | No | — |
+| `edit_url` | `string \| null` | No | — |
+| `collect_url` | `string \| null` | No | — |
+| `analyze_url` | `string \| null` | No | — |
+| `summary_url` | `string \| null` | No | — |
+| `response_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buttons_text full type">
+
+```text
+{
+  next_button?: string | null,
+  prev_button?: string | null,
+  exit_button?: string | null,
+  done_button?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`surveys.update`
+
+Change a survey title, nickname, language, button text, variables or folder
+
+**Risk:** `write`
+
+```ts
+await corsair.surveymonkey.api.surveys.update({ survey_id: '1234', title: 'Customer feedback 2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `survey_id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `nickname` | `string` | No | — |
+| `language` | `string` | No | — |
+| `buttons_text` | `object` | No | — |
+| `custom_variables` | `Record<string, string>` | No | — |
+| `footer` | `boolean` | No | — |
+| `folder_id` | `string` | No | — |
+
+Sends PATCH with only the fields you pass, so everything else stays. `buttons_text` sets the four button labels, and `custom_variables` is a map of name to label.
+
+<AccordionGroup>
+<Accordion title="buttons_text full type">
+
+```text
+{
+  next_button?: string | null,
+  prev_button?: string | null,
+  exit_button?: string | null,
+  done_button?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `nickname` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `question_count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `buttons_text` | `object \| null` | No | — |
+| `custom_variables` | `Record<string, string> \| null` | No | — |
+| `footer` | `boolean \| null` | No | — |
+| `folder_id` | `string \| null` | No | — |
+| `preview` | `string \| null` | No | — |
+| `edit_url` | `string \| null` | No | — |
+| `collect_url` | `string \| null` | No | — |
+| `analyze_url` | `string \| null` | No | — |
+| `summary_url` | `string \| null` | No | — |
+| `response_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buttons_text full type">
+
+```text
+{
+  next_button?: string | null,
+  prev_button?: string | null,
+  exit_button?: string | null,
+  done_button?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,140 @@
+---
+title: "Discourse API: Backups"
+sidebarTitle: "Backups"
+description: "Discourse API reference for Backups: 4 `discourse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Discourse API reference](/plugins/discourse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`backups.create`
+
+Create backup. Needs an admin API key. (POST /admin/backups.json)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.discourse.api.backups.create({ with_uploads: 'true' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `with_uploads` | `true \| false` | Yes | "true" to include uploads. Discourse reads the text, not a JSON boolean. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| null` | No | — |
+
+
+
+---
+
+## download
+
+`backups.download`
+
+Download backup. Returns the archive as a file. Needs the download token from the email backups.sendDownloadEmail sends. A forum that keeps backups in S3 redirects to the storage URL. Needs an admin API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.discourse.api.backups.download({ filename: 'example', token: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string \| number` | Yes | — |
+| `token` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`backups.list`
+
+List backups. Needs an admin API key. (GET /admin/backups.json)
+
+**Risk:** `read`
+
+```ts
+await corsair.discourse.api.backups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  filename?: string | null,
+  size?: number | null,
+  last_modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendDownloadEmail
+
+`backups.sendDownloadEmail`
+
+Send download backup email. Needs an admin API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.discourse.api.backups.sendDownloadEmail({ filename: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Discourse accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,240 @@
+---
+title: "Omnisend API: Images"
+sidebarTitle: "Images"
+description: "Omnisend API reference for Images: 5 `omnisend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Omnisend API reference](/plugins/omnisend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`images.delete`
+
+Delete image. With this endpoint you can delete an image by ID. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.omnisend.api.images.delete({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Image ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Omnisend accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`images.get`
+
+Get image. With this endpoint you can get a single image by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.images.get({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Image ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | Image creation timestamp. |
+| `height` | `number \| null` | No | Image height in pixels. |
+| `id` | `string \| null` | No | Unique image identifier. |
+| `name` | `string \| null` | No | Image name. |
+| `size` | `number \| null` | No | Image size in bytes. |
+| `type` | `string \| null` | No | MIME type of the image. |
+| `url` | `string \| null` | No | Public CDN URL of the image. |
+| `width` | `number \| null` | No | Image width in pixels. |
+
+
+
+---
+
+## list
+
+`images.list`
+
+List images. With this endpoint you can get a paginated list of images for a brand.
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.images.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of images per page (1-250) |
+| `after` | `string` | No | Cursor for next page (base64-encoded, from previous response) |
+| `before` | `string` | No | Cursor for previous page (base64-encoded, from previous response) |
+| `sort` | `createdAt \| name` | No | Field to sort by |
+| `direction` | `asc \| desc` | No | Sort order |
+| `nameContains` | `string` | No | Filter images by name (partial match, case-insensitive, max 200 characters) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `images` | `object[] \| null` | No | Returned images. |
+| `paging` | `object \| null` | No | Cursor pagination metadata. |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  createdAt?: string | null,
+  height?: number | null,
+  id?: string | null,
+  name?: string | null,
+  size?: number | null,
+  type?: string | null,
+  url?: string | null,
+  width?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    after?: string | null | null,
+    before?: string | null | null
+  } | null,
+  hasMore?: boolean | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`images.upload`
+
+Upload image file. With this endpoint you can upload an image file directly from your computer. File Requirements: - Supported formats: JPEG, PNG, GIF, WebP - Maximum file size: 5MB. Sends the file as multipart form data.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.images.upload({
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', filename: 'pixel.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | Image file to upload (JPEG, PNG, GIF, or WebP, max 5MB) |
+| `name` | `string` | No | Custom name for the image. Defaults to the filename if not provided |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | Image creation timestamp. |
+| `height` | `number \| null` | No | Image height in pixels. |
+| `id` | `string \| null` | No | Unique image identifier. |
+| `name` | `string \| null` | No | Image name. |
+| `size` | `number \| null` | No | Image size in bytes. |
+| `type` | `string \| null` | No | MIME type of the image. |
+| `url` | `string \| null` | No | Public CDN URL of the image. |
+| `width` | `number \| null` | No | Image width in pixels. |
+
+
+
+---
+
+## uploadFromUrl
+
+`images.uploadFromUrl`
+
+Upload image by URL. With this endpoint you can upload an image from a publicly accessible URL. If the name is not provided, the filename will be extracted from the URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.images.uploadFromUrl({ url: 'https://example.com/article' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Custom name for the image. If not provided, the filename will be extracted from the URL |
+| `url` | `string` | Yes | URL of the image to upload. Must be publicly accessible (HTTPS, PNG, JPEG, GIF, or WebP, max 5MB) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | Image creation timestamp. |
+| `height` | `number \| null` | No | Image height in pixels. |
+| `id` | `string \| null` | No | Unique image identifier. |
+| `name` | `string \| null` | No | Image name. |
+| `size` | `number \| null` | No | Image size in bytes. |
+| `type` | `string \| null` | No | MIME type of the image. |
+| `url` | `string \| null` | No | Public CDN URL of the image. |
+| `width` | `number \| null` | No | Image width in pixels. |
+
+
+
+---
+

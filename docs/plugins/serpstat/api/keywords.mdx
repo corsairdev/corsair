@@ -1,0 +1,1203 @@
+---
+title: "Serpstat API: Keywords"
+sidebarTitle: "Keywords"
+description: "Serpstat API reference for Keywords: 13 `serpstat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Serpstat API reference](/plugins/serpstat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## exportPhrase
+
+`keywords.exportPhrase`
+
+The `SerpstatKeywordProcedure.exportKeywordsPhrase` method exports to `.csv` file all organic keywords associated with the researched keyword. &gt; **Credits**: **1 credit per row in response.** &gt; The number of charged credits corresponds to the number of results obtained upon request. &gt; **Note**: Starting June 15, 2025, this method will consume 1 API credit even when no data is available for the requested query. Previously, no credits were consumed for empty results. &gt; **Note: output format is CSV**.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.keywords.exportPhrase({
+	keyword: 'laptop',
+	se: 'g_us',
+	filters: { difficulty_to: 20 },
+	sort: { region_queries_count: 'desc' },
+	page: 1,
+	size: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | Keyword to search for |
+| `se` | `g_af \| g_al \| g_dz \| g_as \| g_ad \| g_ao \| g_ai \| g_ag \| g_ar \| g_am \| g_aw \| g_au \| g_at \| g_az \| g_bh \| g_bd \| g_bb \| g_by \| g_be \| g_bz \| g_bj \| g_bm \| g_bt \| g_bo \| g_ba \| g_bw \| g_br \| g_io \| g_vg \| g_bn \| g_bg \| g_bf \| g_bi \| g_kh \| g_cm \| g_ca \| g_cv \| g_ky \| g_cf \| g_td \| g_cl \| g_cn \| g_cx \| g_сс \| g_co \| g_km \| g_ck \| g_cr \| g_ci \| g_hr \| g_cw \| g_cy \| g_cz \| g_cd \| g_dk \| g_dj \| g_dm \| g_do \| g_ec \| g_eg \| g_sv \| g_gq \| g_er \| g_ee \| g_et \| g_fk \| g_fo \| g_fm \| g_fj \| g_fi \| g_fr \| g_gf \| g_pf \| g_ga \| g_ge \| g_de \| g_gh \| g_gi \| g_gr \| g_gl \| g_gd \| g_gp \| g_gu \| g_gt \| g_gn \| g_gw \| g_gy \| g_ht \| g_hn \| g_hk \| g_hu \| g_is \| g_in \| g_id \| g_iq \| g_ie \| g_im \| g_il \| g_it \| g_jm \| g_jp \| g_jo \| g_kz \| g_ke \| g_ki \| g_kw \| g_kg \| g_la \| g_lv \| g_lb \| g_ls \| g_lr \| g_ly \| g_li \| g_lt \| g_lu \| g_mo \| g_mk \| g_mg \| g_mw \| g_my \| g_mv \| g_ml \| g_mt \| g_mh \| g_mq \| g_mr \| g_mu \| g_yt \| g_mx \| g_md \| g_mc \| g_mn \| g_me \| g_ms \| g_ma \| g_mz \| g_mm \| g_na \| g_nr \| g_np \| g_nl \| g_nc \| g_nz \| g_ni \| g_ne \| g_ng \| g_nu \| g_nf \| g_mp \| g_no \| g_om \| g_pk \| g_pw \| g_ps \| g_pa \| g_pg \| g_py \| g_pe \| g_ph \| g_pn \| g_pl \| g_pt \| g_pr \| g_qa \| g_cg \| g_re \| g_ro \| g_ru \| g_rw \| g_sh \| g_kn \| g_lc \| g_pm \| g_vc \| g_ws \| g_sm \| g_st \| g_sa \| g_sn \| g_rs \| g_sc \| g_sl \| g_sg \| g_sx \| g_sk \| g_si \| g_sb \| g_so \| g_za \| g_kr \| g_es \| g_lk \| g_sr \| g_sz \| g_se \| g_ch \| g_tw \| g_tj \| g_tz \| g_th \| g_bs \| g_gm \| g_tl \| g_tg \| g_tk \| g_to \| g_tt \| g_tn \| g_tr \| g_tm \| g_tc \| g_tv \| g_vi \| g_ug \| g_ua \| g_ae \| g_uk \| g_us \| g_uy \| g_uz \| g_vu \| g_va \| g_ve \| g_vn \| g_wf \| g_ye \| g_zm \| g_zw \| bing_us` | Yes | Example `"se":"g_us"`. Reffer to full list of [search engines](https://api-docs.serpstat.com/docs/serpstat-public-api/ba97ni814ao9p-search-engine-short-names) |
+| `filters` | `object` | No | Filters for search. Fields are combined using the **AND** logic. Numeric range fields (`_from` and `_to`) allow specifying minimum and maximum values. List fields (`_contain` and `_not_contain`) specify inclusion or exclusion criteria |
+| `sort` | `object` | No | Order of sorting the results in the format: `field: order` - **field** — field to sort by (any field in response) - **order** — sort direction (`asc` — ascending, `desc` — descending) Example `{"region_queries_count": "desc"}` |
+| `page` | `number` | No | Page number in response |
+| `size` | `number` | No | Page number in response |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  difficulty?: number,
+  difficulty_from?: number,
+  difficulty_to?: number,
+  cpc?: number,
+  cpc_from?: number,
+  cpc_to?: number,
+  region_queries_count?: number,
+  region_queries_count_from?: number,
+  region_queries_count_to?: number,
+  keyword_length?: number,
+  keyword_length_from?: number,
+  keyword_length_to?: number
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## exportSuggestions
+
+`keywords.exportSuggestions`
+
+Method `SerpstatKeywordProcedure.exportSuggestions` exports to `.csv` file search suggestions and questions. &gt; **Credits**: **1 credit per row in response.** &gt; The number of charged credits corresponds to the number of results obtained upon request. &gt; **Note**: Starting June 15, 2025, this method will consume 1 API credit even when no data is available for the requested query. Previously, no credits were consumed for empty results. &gt; You can get no more than 1000 results per one request. &gt; **Note: output format is CSV**.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.keywords.exportSuggestions({
+	keyword: 'laptop',
+	se: 'g_us',
+	filters: { region_queries_count_from: 480 },
+	withQuestions: true,
+	page: 1,
+	size: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `se` | `g_af \| g_al \| g_dz \| g_as \| g_ad \| g_ao \| g_ai \| g_ag \| g_ar \| g_am \| g_aw \| g_au \| g_at \| g_az \| g_bh \| g_bd \| g_bb \| g_by \| g_be \| g_bz \| g_bj \| g_bm \| g_bt \| g_bo \| g_ba \| g_bw \| g_br \| g_io \| g_vg \| g_bn \| g_bg \| g_bf \| g_bi \| g_kh \| g_cm \| g_ca \| g_cv \| g_ky \| g_cf \| g_td \| g_cl \| g_cn \| g_cx \| g_сс \| g_co \| g_km \| g_ck \| g_cr \| g_ci \| g_hr \| g_cw \| g_cy \| g_cz \| g_cd \| g_dk \| g_dj \| g_dm \| g_do \| g_ec \| g_eg \| g_sv \| g_gq \| g_er \| g_ee \| g_et \| g_fk \| g_fo \| g_fm \| g_fj \| g_fi \| g_fr \| g_gf \| g_pf \| g_ga \| g_ge \| g_de \| g_gh \| g_gi \| g_gr \| g_gl \| g_gd \| g_gp \| g_gu \| g_gt \| g_gn \| g_gw \| g_gy \| g_ht \| g_hn \| g_hk \| g_hu \| g_is \| g_in \| g_id \| g_iq \| g_ie \| g_im \| g_il \| g_it \| g_jm \| g_jp \| g_jo \| g_kz \| g_ke \| g_ki \| g_kw \| g_kg \| g_la \| g_lv \| g_lb \| g_ls \| g_lr \| g_ly \| g_li \| g_lt \| g_lu \| g_mo \| g_mk \| g_mg \| g_mw \| g_my \| g_mv \| g_ml \| g_mt \| g_mh \| g_mq \| g_mr \| g_mu \| g_yt \| g_mx \| g_md \| g_mc \| g_mn \| g_me \| g_ms \| g_ma \| g_mz \| g_mm \| g_na \| g_nr \| g_np \| g_nl \| g_nc \| g_nz \| g_ni \| g_ne \| g_ng \| g_nu \| g_nf \| g_mp \| g_no \| g_om \| g_pk \| g_pw \| g_ps \| g_pa \| g_pg \| g_py \| g_pe \| g_ph \| g_pn \| g_pl \| g_pt \| g_pr \| g_qa \| g_cg \| g_re \| g_ro \| g_ru \| g_rw \| g_sh \| g_kn \| g_lc \| g_pm \| g_vc \| g_ws \| g_sm \| g_st \| g_sa \| g_sn \| g_rs \| g_sc \| g_sl \| g_sg \| g_sx \| g_sk \| g_si \| g_sb \| g_so \| g_za \| g_kr \| g_es \| g_lk \| g_sr \| g_sz \| g_se \| g_ch \| g_tw \| g_tj \| g_tz \| g_th \| g_bs \| g_gm \| g_tl \| g_tg \| g_tk \| g_to \| g_tt \| g_tn \| g_tr \| g_tm \| g_tc \| g_tv \| g_vi \| g_ug \| g_ua \| g_ae \| g_uk \| g_us \| g_uy \| g_uz \| g_vu \| g_va \| g_ve \| g_vn \| g_wf \| g_ye \| g_zm \| g_zw \| bing_us` | Yes | Example `"se":"g_us"`. Reffer to full list of [search engines](https://api-docs.serpstat.com/docs/serpstat-public-api/ba97ni814ao9p-search-engine-short-names) |
+| `keyword` | `string` | Yes | Keyword to search for |
+| `filters` | `object` | No | Filters for search. Fields are combined using the **AND** logic. Numeric range fields (`_from` and `_to`) allow specifying minimum and maximum values. List fields (`_contain` and `_not_contain`) specify inclusion or exclusion criteria |
+| `withQuestions` | `boolean` | No | With/without question keywords in report |
+| `page` | `number` | No | Page number in response |
+| `size` | `number` | No | Number of results per page in response |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  difficulty?: number,
+  difficulty_from?: number,
+  difficulty_to?: number,
+  cpc?: number,
+  cpc_from?: number,
+  cpc_to?: number,
+  region_queries_count?: number,
+  region_queries_count_from?: number,
+  region_queries_count_to?: number,
+  keyword?: string,
+  keyword_length?: number,
+  keyword_length_from?: number,
+  keyword_length_to?: number,
+  questions?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## getFullTop
+
+`keywords.getFullTop`
+
+The `SerpstatKeywordProcedure.getKeywordFullTop` method shows you Google's top-100 search results for the analyzed keyword. &gt; **Credits**: **1 credit per row in response.** The number of charged credits corresponds to the number of results obtained upon request. &gt; **Note**: Starting June 15, 2025, this method will consume 1 API credit even when no data is available for the requested query. Previously, no credits were consumed for empty results. Part of the API response, for which 1 credit is charged: ```json { "position": 1, "url": "https://www.pizzahut.com/", "url_keywords_count": 49167, "domain": "pizzahut.com", "domain_visibility": 83.63, "domain_keywords_organic": 1620324, "domain_keywords_ppc": 435, "domain_top_10_keywords_count": 320885, "domain_sdr": 61, "domain_in_urls_count": 768658, "domain_in_domains_count": 13054, "domain_out_urls_count": 902329, "domain_out_domains_count": 174 } ```.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.keywords.getFullTop({
+	keyword: 'pizza',
+	se: 'g_us',
+	sort: { position: 'asc' },
+	size: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | Keyword to search for |
+| `se` | `g_af \| g_al \| g_dz \| g_as \| g_ad \| g_ao \| g_ai \| g_ag \| g_ar \| g_am \| g_aw \| g_au \| g_at \| g_az \| g_bh \| g_bd \| g_bb \| g_by \| g_be \| g_bz \| g_bj \| g_bm \| g_bt \| g_bo \| g_ba \| g_bw \| g_br \| g_io \| g_vg \| g_bn \| g_bg \| g_bf \| g_bi \| g_kh \| g_cm \| g_ca \| g_cv \| g_ky \| g_cf \| g_td \| g_cl \| g_cn \| g_cx \| g_сс \| g_co \| g_km \| g_ck \| g_cr \| g_ci \| g_hr \| g_cw \| g_cy \| g_cz \| g_cd \| g_dk \| g_dj \| g_dm \| g_do \| g_ec \| g_eg \| g_sv \| g_gq \| g_er \| g_ee \| g_et \| g_fk \| g_fo \| g_fm \| g_fj \| g_fi \| g_fr \| g_gf \| g_pf \| g_ga \| g_ge \| g_de \| g_gh \| g_gi \| g_gr \| g_gl \| g_gd \| g_gp \| g_gu \| g_gt \| g_gn \| g_gw \| g_gy \| g_ht \| g_hn \| g_hk \| g_hu \| g_is \| g_in \| g_id \| g_iq \| g_ie \| g_im \| g_il \| g_it \| g_jm \| g_jp \| g_jo \| g_kz \| g_ke \| g_ki \| g_kw \| g_kg \| g_la \| g_lv \| g_lb \| g_ls \| g_lr \| g_ly \| g_li \| g_lt \| g_lu \| g_mo \| g_mk \| g_mg \| g_mw \| g_my \| g_mv \| g_ml \| g_mt \| g_mh \| g_mq \| g_mr \| g_mu \| g_yt \| g_mx \| g_md \| g_mc \| g_mn \| g_me \| g_ms \| g_ma \| g_mz \| g_mm \| g_na \| g_nr \| g_np \| g_nl \| g_nc \| g_nz \| g_ni \| g_ne \| g_ng \| g_nu \| g_nf \| g_mp \| g_no \| g_om \| g_pk \| g_pw \| g_ps \| g_pa \| g_pg \| g_py \| g_pe \| g_ph \| g_pn \| g_pl \| g_pt \| g_pr \| g_qa \| g_cg \| g_re \| g_ro \| g_ru \| g_rw \| g_sh \| g_kn \| g_lc \| g_pm \| g_vc \| g_ws \| g_sm \| g_st \| g_sa \| g_sn \| g_rs \| g_sc \| g_sl \| g_sg \| g_sx \| g_sk \| g_si \| g_sb \| g_so \| g_za \| g_kr \| g_es \| g_lk \| g_sr \| g_sz \| g_se \| g_ch \| g_tw \| g_tj \| g_tz \| g_th \| g_bs \| g_gm \| g_tl \| g_tg \| g_tk \| g_to \| g_tt \| g_tn \| g_tr \| g_tm \| g_tc \| g_tv \| g_vi \| g_ug \| g_ua \| g_ae \| g_uk \| g_us \| g_uy \| g_uz \| g_vu \| g_va \| g_ve \| g_vn \| g_wf \| g_ye \| g_zm \| g_zw \| bing_us` | Yes | Example `"se":"g_us"`. Reffer to full list of [search engines](https://api-docs.serpstat.com/docs/serpstat-public-api/ba97ni814ao9p-search-engine-short-names) |
+| `sort` | `object` | No | Order of sorting the results in the format: `field: order` - **field** — field to sort by (any field in *top* section of response) - **order** — sort direction (`asc` — ascending, `desc` — descending) Example `{"region_queries_count": "desc"}` |
+| `size` | `number` | No | Number of results per page in response |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `top` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="top full type">
+
+```text
+{
+  position?: any | null,
+  url?: any | null,
+  url_keywords_count?: any | null,
+  domain?: any | null,
+  domain_visibility?: any | null,
+  domain_keywords_organic?: any | null,
+  domain_keywords_ppc?: any | null,
+  domain_top_10_keywords_count?: any | null,
+  domain_sdr?: any | null,
+  domain_in_urls_count?: any | null,
+  domain_in_domains_count?: any | null,
+  domain_out_urls_count?: any | null,
+  domain_out_domains_count?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  keywords?: any | null,
+  frequency?: any | null,
+  cost?: any | null,
+  difficulty?: any | null,
+  concurrency?: any | null,
+  types?: any[] | null,
+  sorting?: {
+  } | null,
+  left_limits?: any | null,
+  count_top_results?: any | null,
+  keyword?: any | null,
+  se?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInfo
+
+`keywords.getInfo`
+
+The `SerpstatKeywordProcedure.getKeywordsInfo` method provides you with the keyword overview showing its volume, CPC, level of competition, etc. &gt; **Credits**: the number of charged credits corresponds to the number of results obtained upon request. You can get no more than 1000 results per a query. &gt; **Note**: Starting June 15, 2025, this method will consume 1 API credit even when no data is available for the requested query. Previously, no credits were consumed for empty results.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.keywords.getInfo({
+	keywords: ['iphone', 'iphone 11', 'unexisting-fake-keyword'],
+	se: 'g_us',
+	withIntents: true,
+	includeMissingKeys: true,
+	sort: { found_results: 'asc' },
+	filters: { found_results_from: 100 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keywords` | `string[]` | Yes | Array with keywords to search for |
+| `se` | `g_af \| g_al \| g_dz \| g_as \| g_ad \| g_ao \| g_ai \| g_ag \| g_ar \| g_am \| g_aw \| g_au \| g_at \| g_az \| g_bh \| g_bd \| g_bb \| g_by \| g_be \| g_bz \| g_bj \| g_bm \| g_bt \| g_bo \| g_ba \| g_bw \| g_br \| g_io \| g_vg \| g_bn \| g_bg \| g_bf \| g_bi \| g_kh \| g_cm \| g_ca \| g_cv \| g_ky \| g_cf \| g_td \| g_cl \| g_cn \| g_cx \| g_сс \| g_co \| g_km \| g_ck \| g_cr \| g_ci \| g_hr \| g_cw \| g_cy \| g_cz \| g_cd \| g_dk \| g_dj \| g_dm \| g_do \| g_ec \| g_eg \| g_sv \| g_gq \| g_er \| g_ee \| g_et \| g_fk \| g_fo \| g_fm \| g_fj \| g_fi \| g_fr \| g_gf \| g_pf \| g_ga \| g_ge \| g_de \| g_gh \| g_gi \| g_gr \| g_gl \| g_gd \| g_gp \| g_gu \| g_gt \| g_gn \| g_gw \| g_gy \| g_ht \| g_hn \| g_hk \| g_hu \| g_is \| g_in \| g_id \| g_iq \| g_ie \| g_im \| g_il \| g_it \| g_jm \| g_jp \| g_jo \| g_kz \| g_ke \| g_ki \| g_kw \| g_kg \| g_la \| g_lv \| g_lb \| g_ls \| g_lr \| g_ly \| g_li \| g_lt \| g_lu \| g_mo \| g_mk \| g_mg \| g_mw \| g_my \| g_mv \| g_ml \| g_mt \| g_mh \| g_mq \| g_mr \| g_mu \| g_yt \| g_mx \| g_md \| g_mc \| g_mn \| g_me \| g_ms \| g_ma \| g_mz \| g_mm \| g_na \| g_nr \| g_np \| g_nl \| g_nc \| g_nz \| g_ni \| g_ne \| g_ng \| g_nu \| g_nf \| g_mp \| g_no \| g_om \| g_pk \| g_pw \| g_ps \| g_pa \| g_pg \| g_py \| g_pe \| g_ph \| g_pn \| g_pl \| g_pt \| g_pr \| g_qa \| g_cg \| g_re \| g_ro \| g_ru \| g_rw \| g_sh \| g_kn \| g_lc \| g_pm \| g_vc \| g_ws \| g_sm \| g_st \| g_sa \| g_sn \| g_rs \| g_sc \| g_sl \| g_sg \| g_sx \| g_sk \| g_si \| g_sb \| g_so \| g_za \| g_kr \| g_es \| g_lk \| g_sr \| g_sz \| g_se \| g_ch \| g_tw \| g_tj \| g_tz \| g_th \| g_bs \| g_gm \| g_tl \| g_tg \| g_tk \| g_to \| g_tt \| g_tn \| g_tr \| g_tm \| g_tc \| g_tv \| g_vi \| g_ug \| g_ua \| g_ae \| g_uk \| g_us \| g_uy \| g_uz \| g_vu \| g_va \| g_ve \| g_vn \| g_wf \| g_ye \| g_zm \| g_zw \| bing_us` | Yes | Example `"se":"g_us"`. Reffer to full list of [search engines](https://api-docs.serpstat.com/docs/serpstat-public-api/ba97ni814ao9p-search-engine-short-names) |
+| `withIntents` | `boolean` | No | Keyword intent This parameter works for g_ua and g_us database only |
+| `sort` | `object` | No | Order of sorting the results in the format: `field: order` - **field** — field to sort by (any numeric fields, except `suggestions_count` and `keywords_count` in *data* section of response) - **order** — sort direction (`asc` — ascending, `desc` — descending) Example `{"region_queries_count": "desc"}` |
+| `includeMissingKeys` | `boolean` | No | When set to true, includes keywords for which no data was found in the response within the `not_found` array. Default is false to maintain backward compatibility. |
+| `filters` | `object` | No | Filters for search. Fields are combined using the AND logic. Numeric range fields (`_from` and `_to`) allow specifying minimum and maximum values. List fields (`_contain` and `_not_contain`) specify inclusion or exclusion criteria. |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  cost?: number,
+  cost_to?: number,
+  cost_from?: number,
+  concurrency?: number,
+  concurrency_to?: number,
+  concurrency_from?: number,
+  found_results?: number,
+  found_results_to?: number,
+  found_results_from?: number,
+  region_queries_count?: number,
+  region_queries_count_to?: number,
+  region_queries_count_from?: number,
+  region_queries_count_wide?: number,
+  region_queries_count_wide_to?: number,
+  region_queries_count_wide_from?: number,
+  intents_contain?: (informational | navigational | commercial | transactional)[],
+  intents_not_contain?: (informational | navigational | commercial | transactional)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+| `not_found` | `any[] \| null` | No | Array of keywords for which no data was found. Only included in the response when `includeMissingKeys` parameter is set to true. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  keyword?: any | null,
+  cost?: any | null,
+  concurrency?: any | null,
+  found_results?: any | null,
+  region_queries_count?: any | null,
+  region_queries_count_wide?: any | null,
+  types?: any[] | null,
+  geo_names?: {
+  }[] | null,
+  social_domains?: any[] | null,
+  right_spelling?: any | null,
+  lang?: any | null,
+  difficulty?: any | null,
+  suggestions_count?: any | null,
+  keywords_count?: any | null,
+  intents?: any[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  page?: any | null,
+  left_lines?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTop
+
+`keywords.getTop`
+
+The `SerpstatKeywordProcedure.getKeywordTop` method shows you Google's top-100 search results for the analyzed keyword. &gt; **Credits**: **1 credit per row in response.** The number of charged credits corresponds to the number of results obtained upon request. You can get no more than 60000 results per one request. &gt; **Note**: Starting June 15, 2025, this method will consume 1 API credit even when no data is available for the requested query. Previously, no credits were consumed for empty results. Part of the API response, for which 1 credit is charged: ```json { "position": 1, "url": "https://www.bestbuy.com/site/laptop-computers/all-laptops/pcmcat138500050001.c?id=pcmcat138500050001", "domain": "bestbuy.com", "subdomain": "www.bestbuy.com", "types": [ "pic", "snip_breadcrumbs", "snip_image_thumbnail" ] } ```.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.keywords.getTop({
+	keyword: 'laptop',
+	se: 'g_us',
+	filters: { position_to: 5 },
+	size: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | Keyword to search for |
+| `se` | `g_af \| g_al \| g_dz \| g_as \| g_ad \| g_ao \| g_ai \| g_ag \| g_ar \| g_am \| g_aw \| g_au \| g_at \| g_az \| g_bh \| g_bd \| g_bb \| g_by \| g_be \| g_bz \| g_bj \| g_bm \| g_bt \| g_bo \| g_ba \| g_bw \| g_br \| g_io \| g_vg \| g_bn \| g_bg \| g_bf \| g_bi \| g_kh \| g_cm \| g_ca \| g_cv \| g_ky \| g_cf \| g_td \| g_cl \| g_cn \| g_cx \| g_сс \| g_co \| g_km \| g_ck \| g_cr \| g_ci \| g_hr \| g_cw \| g_cy \| g_cz \| g_cd \| g_dk \| g_dj \| g_dm \| g_do \| g_ec \| g_eg \| g_sv \| g_gq \| g_er \| g_ee \| g_et \| g_fk \| g_fo \| g_fm \| g_fj \| g_fi \| g_fr \| g_gf \| g_pf \| g_ga \| g_ge \| g_de \| g_gh \| g_gi \| g_gr \| g_gl \| g_gd \| g_gp \| g_gu \| g_gt \| g_gn \| g_gw \| g_gy \| g_ht \| g_hn \| g_hk \| g_hu \| g_is \| g_in \| g_id \| g_iq \| g_ie \| g_im \| g_il \| g_it \| g_jm \| g_jp \| g_jo \| g_kz \| g_ke \| g_ki \| g_kw \| g_kg \| g_la \| g_lv \| g_lb \| g_ls \| g_lr \| g_ly \| g_li \| g_lt \| g_lu \| g_mo \| g_mk \| g_mg \| g_mw \| g_my \| g_mv \| g_ml \| g_mt \| g_mh \| g_mq \| g_mr \| g_mu \| g_yt \| g_mx \| g_md \| g_mc \| g_mn \| g_me \| g_ms \| g_ma \| g_mz \| g_mm \| g_na \| g_nr \| g_np \| g_nl \| g_nc \| g_nz \| g_ni \| g_ne \| g_ng \| g_nu \| g_nf \| g_mp \| g_no \| g_om \| g_pk \| g_pw \| g_ps \| g_pa \| g_pg \| g_py \| g_pe \| g_ph \| g_pn \| g_pl \| g_pt \| g_pr \| g_qa \| g_cg \| g_re \| g_ro \| g_ru \| g_rw \| g_sh \| g_kn \| g_lc \| g_pm \| g_vc \| g_ws \| g_sm \| g_st \| g_sa \| g_sn \| g_rs \| g_sc \| g_sl \| g_sg \| g_sx \| g_sk \| g_si \| g_sb \| g_so \| g_za \| g_kr \| g_es \| g_lk \| g_sr \| g_sz \| g_se \| g_ch \| g_tw \| g_tj \| g_tz \| g_th \| g_bs \| g_gm \| g_tl \| g_tg \| g_tk \| g_to \| g_tt \| g_tn \| g_tr \| g_tm \| g_tc \| g_tv \| g_vi \| g_ug \| g_ua \| g_ae \| g_uk \| g_us \| g_uy \| g_uz \| g_vu \| g_va \| g_ve \| g_vn \| g_wf \| g_ye \| g_zm \| g_zw \| bing_us` | Yes | Example `"se":"g_us"`. Reffer to full list of [search engines](https://api-docs.serpstat.com/docs/serpstat-public-api/ba97ni814ao9p-search-engine-short-names) |
+| `filters` | `object` | No | Filters for search. Fields are combined using the **AND** logic. Numeric range fields (`_from` and `_to`) allow specifying minimum and maximum values. List fields (`_contain` and `_not_contain`) specify inclusion or exclusion criteria Default: `{"top_size": 100}` |
+| `size` | `number` | No | Number of results per page in response |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  top_size?: number,
+  position?: number,
+  position_from?: number,
+  position_to?: number,
+  url?: string,
+  exact_url?: string,
+  domain?: string,
+  minus_domain?: string,
+  subdomain?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  top?: {
+    position?: any | null,
+    url?: any | null,
+    domain?: any | null,
+    subdomain?: any | null,
+    types?: any[] | null
+  }[] | null,
+  ads?: {
+  }[] | null,
+  types?: any[] | null,
+  results?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  page?: any | null,
+  left_lines?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrends
+
+`keywords.getTrends`
+
+The `SerpstatKeywordProcedure.getKeywordTrends` method returns monthly search volume trends for a list of keywords over a specified period (up to 48 months). You can send up to **100 keywords** per request. For each keyword the response includes the current volume, year-over-year change, trend direction, peak and trough months, and a full monthly breakdown. If a keyword has no data, it is still included in the response with `null` values. &gt; **Credits**: **10 credits per keyword** that returned data. If no keywords returned data — **1 credit** is charged for the whole request.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.keywords.getTrends({
+	keywords: ['seo tool', 'keyword research tool'],
+	se: 'g_us',
+	months: 48,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keywords` | `string[]` | Yes | List of keywords to get trends for. Maximum 100 items. |
+| `se` | `g_af \| g_al \| g_dz \| g_as \| g_ad \| g_ao \| g_ai \| g_ag \| g_ar \| g_am \| g_aw \| g_au \| g_at \| g_az \| g_bh \| g_bd \| g_bb \| g_by \| g_be \| g_bz \| g_bj \| g_bm \| g_bt \| g_bo \| g_ba \| g_bw \| g_br \| g_io \| g_vg \| g_bn \| g_bg \| g_bf \| g_bi \| g_kh \| g_cm \| g_ca \| g_cv \| g_ky \| g_cf \| g_td \| g_cl \| g_cn \| g_cx \| g_сс \| g_co \| g_km \| g_ck \| g_cr \| g_ci \| g_hr \| g_cw \| g_cy \| g_cz \| g_cd \| g_dk \| g_dj \| g_dm \| g_do \| g_ec \| g_eg \| g_sv \| g_gq \| g_er \| g_ee \| g_et \| g_fk \| g_fo \| g_fm \| g_fj \| g_fi \| g_fr \| g_gf \| g_pf \| g_ga \| g_ge \| g_de \| g_gh \| g_gi \| g_gr \| g_gl \| g_gd \| g_gp \| g_gu \| g_gt \| g_gn \| g_gw \| g_gy \| g_ht \| g_hn \| g_hk \| g_hu \| g_is \| g_in \| g_id \| g_iq \| g_ie \| g_im \| g_il \| g_it \| g_jm \| g_jp \| g_jo \| g_kz \| g_ke \| g_ki \| g_kw \| g_kg \| g_la \| g_lv \| g_lb \| g_ls \| g_lr \| g_ly \| g_li \| g_lt \| g_lu \| g_mo \| g_mk \| g_mg \| g_mw \| g_my \| g_mv \| g_ml \| g_mt \| g_mh \| g_mq \| g_mr \| g_mu \| g_yt \| g_mx \| g_md \| g_mc \| g_mn \| g_me \| g_ms \| g_ma \| g_mz \| g_mm \| g_na \| g_nr \| g_np \| g_nl \| g_nc \| g_nz \| g_ni \| g_ne \| g_ng \| g_nu \| g_nf \| g_mp \| g_no \| g_om \| g_pk \| g_pw \| g_ps \| g_pa \| g_pg \| g_py \| g_pe \| g_ph \| g_pn \| g_pl \| g_pt \| g_pr \| g_qa \| g_cg \| g_re \| g_ro \| g_ru \| g_rw \| g_sh \| g_kn \| g_lc \| g_pm \| g_vc \| g_ws \| g_sm \| g_st \| g_sa \| g_sn \| g_rs \| g_sc \| g_sl \| g_sg \| g_sx \| g_sk \| g_si \| g_sb \| g_so \| g_za \| g_kr \| g_es \| g_lk \| g_sr \| g_sz \| g_se \| g_ch \| g_tw \| g_tj \| g_tz \| g_th \| g_bs \| g_gm \| g_tl \| g_tg \| g_tk \| g_to \| g_tt \| g_tn \| g_tr \| g_tm \| g_tc \| g_tv \| g_vi \| g_ug \| g_ua \| g_ae \| g_uk \| g_us \| g_uy \| g_uz \| g_vu \| g_va \| g_ve \| g_vn \| g_wf \| g_ye \| g_zm \| g_zw \| bing_us` | Yes | Example `"se":"g_us"`. Reffer to full list of [search engines](https://api-docs.serpstat.com/docs/serpstat-public-api/ba97ni814ao9p-search-engine-short-names) |
+| `months` | `number` | No | Number of months of historical data to return. Maximum 48. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of keyword trend objects. Keywords with no data are included with null values. |
+| `spent_limits` | `any \| null` | No | Number of credits spent for this request |
+| `left_limits` | `any \| null` | No | Remaining credits on the account |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  keyword?: any | null,
+  current_volume?: any | null,
+  yoy_change_pct?: any | null,
+  trend?: any | null,
+  peak_month?: any | null,
+  trough_month?: any | null,
+  monthly?: {
+    month?: any | null,
+    volume?: any | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`keywords.list`
+
+The `SerpstatKeywordProcedure.getKeywords` shows organic keywords associated with the researched keyword that domains are ranking for in Google's top-100 results and for every found keyword you'll see its volume, CPC and level of competition. &gt; **Credits**: **1 credit per row in response.** The number of charged credits corresponds to the number of results obtained upon request. &gt; **Note**: Starting June 15, 2025, this method will consume 1 API credit even when no data is available for the requested query. Previously, no credits were consumed for empty results. &gt; **Note**: With the Serpstat API, you can only get the first 60,000 results, regardless of the number and size of the queries themselves. For more data - use the export option in the Domain Analysis, Keyword Analysis, or URL Analysis sections, or contact the manager for a сustom data export.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.keywords.list({
+	keyword: 'iphone',
+	se: 'g_us',
+	minusKeywords: ['iphone s 16', 'iphone 16'],
+	withIntents: true,
+	sort: { found_results: 'asc' },
+	filters: { region_queries_count_from: 2000000 },
+	page: 1,
+	size: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | Keyword to search for |
+| `se` | `g_af \| g_al \| g_dz \| g_as \| g_ad \| g_ao \| g_ai \| g_ag \| g_ar \| g_am \| g_aw \| g_au \| g_at \| g_az \| g_bh \| g_bd \| g_bb \| g_by \| g_be \| g_bz \| g_bj \| g_bm \| g_bt \| g_bo \| g_ba \| g_bw \| g_br \| g_io \| g_vg \| g_bn \| g_bg \| g_bf \| g_bi \| g_kh \| g_cm \| g_ca \| g_cv \| g_ky \| g_cf \| g_td \| g_cl \| g_cn \| g_cx \| g_сс \| g_co \| g_km \| g_ck \| g_cr \| g_ci \| g_hr \| g_cw \| g_cy \| g_cz \| g_cd \| g_dk \| g_dj \| g_dm \| g_do \| g_ec \| g_eg \| g_sv \| g_gq \| g_er \| g_ee \| g_et \| g_fk \| g_fo \| g_fm \| g_fj \| g_fi \| g_fr \| g_gf \| g_pf \| g_ga \| g_ge \| g_de \| g_gh \| g_gi \| g_gr \| g_gl \| g_gd \| g_gp \| g_gu \| g_gt \| g_gn \| g_gw \| g_gy \| g_ht \| g_hn \| g_hk \| g_hu \| g_is \| g_in \| g_id \| g_iq \| g_ie \| g_im \| g_il \| g_it \| g_jm \| g_jp \| g_jo \| g_kz \| g_ke \| g_ki \| g_kw \| g_kg \| g_la \| g_lv \| g_lb \| g_ls \| g_lr \| g_ly \| g_li \| g_lt \| g_lu \| g_mo \| g_mk \| g_mg \| g_mw \| g_my \| g_mv \| g_ml \| g_mt \| g_mh \| g_mq \| g_mr \| g_mu \| g_yt \| g_mx \| g_md \| g_mc \| g_mn \| g_me \| g_ms \| g_ma \| g_mz \| g_mm \| g_na \| g_nr \| g_np \| g_nl \| g_nc \| g_nz \| g_ni \| g_ne \| g_ng \| g_nu \| g_nf \| g_mp \| g_no \| g_om \| g_pk \| g_pw \| g_ps \| g_pa \| g_pg \| g_py \| g_pe \| g_ph \| g_pn \| g_pl \| g_pt \| g_pr \| g_qa \| g_cg \| g_re \| g_ro \| g_ru \| g_rw \| g_sh \| g_kn \| g_lc \| g_pm \| g_vc \| g_ws \| g_sm \| g_st \| g_sa \| g_sn \| g_rs \| g_sc \| g_sl \| g_sg \| g_sx \| g_sk \| g_si \| g_sb \| g_so \| g_za \| g_kr \| g_es \| g_lk \| g_sr \| g_sz \| g_se \| g_ch \| g_tw \| g_tj \| g_tz \| g_th \| g_bs \| g_gm \| g_tl \| g_tg \| g_tk \| g_to \| g_tt \| g_tn \| g_tr \| g_tm \| g_tc \| g_tv \| g_vi \| g_ug \| g_ua \| g_ae \| g_uk \| g_us \| g_uy \| g_uz \| g_vu \| g_va \| g_ve \| g_vn \| g_wf \| g_ye \| g_zm \| g_zw \| bing_us` | Yes | Example `"se":"g_us"`. Reffer to full list of [search engines](https://api-docs.serpstat.com/docs/serpstat-public-api/ba97ni814ao9p-search-engine-short-names) |
+| `minusKeywords` | `string[]` | No | List of keywords to exclude from the search |
+| `withIntents` | `boolean` | No | Keyword intent Intent parameter works for `g_au` and `g_us` database only |
+| `sort` | `object` | No | Order of sorting the results in the format: `field: order` - **field** — field to sort by (any numeric fields in *data* section of response) - **order** — sort direction (`asc` — ascending, `desc` — descending) Example `{"region_queries_count": "desc"}` |
+| `filters` | `object` | No | Filters for search. Fields are combined using the AND logic. Numeric range fields (_from and _to) allow specifying minimum and maximum values. List fields (_contain and _not_contain) specify inclusion or exclusion criteria |
+| `page` | `number` | No | Page number in response |
+| `size` | `number` | No | Number of results per page in response |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  cost?: number,
+  cost_to?: number,
+  cost_from?: number,
+  region_queries_count?: number,
+  region_queries_count_to?: number,
+  region_queries_count_from?: number,
+  keyword_length?: number,
+  keyword_length_from?: number,
+  keyword_length_to?: number,
+  difficulty?: number,
+  difficulty_from?: number,
+  difficulty_to?: number,
+  concurrency?: number,
+  concurrency_to?: number,
+  concurrency_from?: number,
+  right_spelling?: boolean,
+  keyword_contain?: string[],
+  keyword_not_contain?: string[],
+  keyword_contain_one_of?: string[],
+  keyword_not_contain_one_of?: string[],
+  keyword_contain_broad_match?: string[],
+  keyword_not_contain_broad_match?: string[],
+  keyword_contain_one_of_broad_match?: string[],
+  keyword_not_contain_one_of_broad_match?: string[],
+  lang?: uk | ru | en | bg | pl | de | es | it | fr | ro | be | hu | ka | el | other,
+  intents_contain?: (informational | navigational | commercial | transactional)[],
+  intents_not_contain?: (informational | navigational | commercial | transactional)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  keyword?: any | null,
+  cost?: any | null,
+  concurrency?: any | null,
+  found_results?: any | null,
+  region_queries_count?: any | null,
+  region_queries_count_wide?: any | null,
+  types?: any[] | null,
+  geo_names?: {
+  }[] | null,
+  social_domains?: any[] | null,
+  right_spelling?: any | null,
+  lang?: any | null,
+  keyword_length?: any | null,
+  difficulty?: any | null,
+  intents?: any[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  page?: any | null,
+  total?: any | null,
+  left_lines?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAdKeywords
+
+`keywords.listAdKeywords`
+
+The `SerpstatKeywordProcedure.getAdKeywords` returns paid keywords and ads copies that pop up for the queried keyword in paid search results. &gt; **Credits**: **1 credit per row in response.** &gt; The number of charged credits corresponds to the number of results obtained upon request. &gt; **Note**: Starting June 15, 2025, this method will consume 1 API credit even when no data is available for the requested query. Previously, no credits were consumed for empty results. &gt; You can get no more than 1000 results per one request.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.keywords.listAdKeywords({
+	keyword: 'iphone',
+	se: 'g_us',
+	domains: ['apple.com', 'verizon.com'],
+	minusKeywords: ['iphone s16', 'iphone 16'],
+	sort: { cost: 'asc' },
+	page: 1,
+	size: 3,
+	filter: { region_queries_count_from: 10 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | Keyword to search for |
+| `se` | `g_af \| g_al \| g_dz \| g_as \| g_ad \| g_ao \| g_ai \| g_ag \| g_ar \| g_am \| g_aw \| g_au \| g_at \| g_az \| g_bh \| g_bd \| g_bb \| g_by \| g_be \| g_bz \| g_bj \| g_bm \| g_bt \| g_bo \| g_ba \| g_bw \| g_br \| g_io \| g_vg \| g_bn \| g_bg \| g_bf \| g_bi \| g_kh \| g_cm \| g_ca \| g_cv \| g_ky \| g_cf \| g_td \| g_cl \| g_cn \| g_cx \| g_сс \| g_co \| g_km \| g_ck \| g_cr \| g_ci \| g_hr \| g_cw \| g_cy \| g_cz \| g_cd \| g_dk \| g_dj \| g_dm \| g_do \| g_ec \| g_eg \| g_sv \| g_gq \| g_er \| g_ee \| g_et \| g_fk \| g_fo \| g_fm \| g_fj \| g_fi \| g_fr \| g_gf \| g_pf \| g_ga \| g_ge \| g_de \| g_gh \| g_gi \| g_gr \| g_gl \| g_gd \| g_gp \| g_gu \| g_gt \| g_gn \| g_gw \| g_gy \| g_ht \| g_hn \| g_hk \| g_hu \| g_is \| g_in \| g_id \| g_iq \| g_ie \| g_im \| g_il \| g_it \| g_jm \| g_jp \| g_jo \| g_kz \| g_ke \| g_ki \| g_kw \| g_kg \| g_la \| g_lv \| g_lb \| g_ls \| g_lr \| g_ly \| g_li \| g_lt \| g_lu \| g_mo \| g_mk \| g_mg \| g_mw \| g_my \| g_mv \| g_ml \| g_mt \| g_mh \| g_mq \| g_mr \| g_mu \| g_yt \| g_mx \| g_md \| g_mc \| g_mn \| g_me \| g_ms \| g_ma \| g_mz \| g_mm \| g_na \| g_nr \| g_np \| g_nl \| g_nc \| g_nz \| g_ni \| g_ne \| g_ng \| g_nu \| g_nf \| g_mp \| g_no \| g_om \| g_pk \| g_pw \| g_ps \| g_pa \| g_pg \| g_py \| g_pe \| g_ph \| g_pn \| g_pl \| g_pt \| g_pr \| g_qa \| g_cg \| g_re \| g_ro \| g_ru \| g_rw \| g_sh \| g_kn \| g_lc \| g_pm \| g_vc \| g_ws \| g_sm \| g_st \| g_sa \| g_sn \| g_rs \| g_sc \| g_sl \| g_sg \| g_sx \| g_sk \| g_si \| g_sb \| g_so \| g_za \| g_kr \| g_es \| g_lk \| g_sr \| g_sz \| g_se \| g_ch \| g_tw \| g_tj \| g_tz \| g_th \| g_bs \| g_gm \| g_tl \| g_tg \| g_tk \| g_to \| g_tt \| g_tn \| g_tr \| g_tm \| g_tc \| g_tv \| g_vi \| g_ug \| g_ua \| g_ae \| g_uk \| g_us \| g_uy \| g_uz \| g_vu \| g_va \| g_ve \| g_vn \| g_wf \| g_ye \| g_zm \| g_zw \| bing_us` | Yes | Example `"se":"g_us"`. Reffer to full list of [search engines](https://api-docs.serpstat.com/docs/serpstat-public-api/ba97ni814ao9p-search-engine-short-names) |
+| `domains` | `string[]` | Yes | Domain names list Example: `["apple.com","verizon.com"]` |
+| `minusKeywords` | `string[]` | No | List of keywords to exclude from the search |
+| `filter` | `object` | No | Filters for search. Fields are combined using the **AND** logic. Numeric range fields (`_from` and `_to`) allow specifying minimum and maximum values. List fields (`_contain` and `_not_contain`) specify inclusion or exclusion criteria |
+| `sort` | `object` | No | Order of sorting the results in the format: `field: order` - **field** — field to sort by (any field in *data* section of response) - **order** — sort direction (`asc` — ascending, `desc` — descending) Example `{"region_queries_count": "desc"}` |
+| `page` | `number` | No | Page number in response |
+| `size` | `number` | No | Number of results per page in response |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  right_spelling?: boolean,
+  minus_domain?: string[],
+  subdomain?: string[],
+  url?: string,
+  types?: string[],
+  keyword_length?: number,
+  keyword_length_from?: number,
+  keyword_length_to?: number,
+  region_queries_count?: number,
+  region_queries_count_from?: number,
+  region_queries_count_to?: number,
+  region_queries_count_wide?: number,
+  region_queries_count_wide_from?: number,
+  region_queries_count_wide_to?: number,
+  position?: number,
+  position_from?: number,
+  position_to?: number,
+  cost?: number,
+  cost_from?: number,
+  cost_to?: number,
+  concurrency?: number,
+  concurrency_from?: number,
+  concurrency_to?: number,
+  difficulty?: number,
+  difficulty_from?: number,
+  difficulty_to?: number
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  keyword?: any | null,
+  keyword_length?: any | null,
+  domain?: any | null,
+  subdomain?: any | null,
+  title?: any | null,
+  url?: any | null,
+  text?: any | null,
+  position?: any | null,
+  type?: any | null,
+  cost?: any | null,
+  concurrency?: any | null,
+  found_results?: any | null,
+  region_queries_count?: any | null,
+  region_queries_count_wide?: any | null,
+  types?: any[] | null,
+  geo_names?: any[] | null,
+  difficulty?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  page?: any | null,
+  total?: any | null,
+  left_lines?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAdsCompetitors
+
+`keywords.listAdsCompetitors`
+
+JSON-RPC method `SerpstatKeywordProcedure.getAdsCompetitors`. It lists the domains that compete in PPC for the queried keyword. &gt; **Credits**: **1 credit per row in response.** &gt; The number of charged credits corresponds to the number of results obtained upon request. &gt; **Note**: Starting June 15, 2025, this method will consume 1 API credit even when no data is available for the requested query. Previously, no credits were consumed for empty results. &gt; You can get no more than 1000 results per one request.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.keywords.listAdsCompetitors({
+	keyword: 'laptop',
+	se: 'g_us',
+	sort: { ads: 'desc' },
+	page: 1,
+	size: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | Keyword to search for |
+| `se` | `g_af \| g_al \| g_dz \| g_as \| g_ad \| g_ao \| g_ai \| g_ag \| g_ar \| g_am \| g_aw \| g_au \| g_at \| g_az \| g_bh \| g_bd \| g_bb \| g_by \| g_be \| g_bz \| g_bj \| g_bm \| g_bt \| g_bo \| g_ba \| g_bw \| g_br \| g_io \| g_vg \| g_bn \| g_bg \| g_bf \| g_bi \| g_kh \| g_cm \| g_ca \| g_cv \| g_ky \| g_cf \| g_td \| g_cl \| g_cn \| g_cx \| g_сс \| g_co \| g_km \| g_ck \| g_cr \| g_ci \| g_hr \| g_cw \| g_cy \| g_cz \| g_cd \| g_dk \| g_dj \| g_dm \| g_do \| g_ec \| g_eg \| g_sv \| g_gq \| g_er \| g_ee \| g_et \| g_fk \| g_fo \| g_fm \| g_fj \| g_fi \| g_fr \| g_gf \| g_pf \| g_ga \| g_ge \| g_de \| g_gh \| g_gi \| g_gr \| g_gl \| g_gd \| g_gp \| g_gu \| g_gt \| g_gn \| g_gw \| g_gy \| g_ht \| g_hn \| g_hk \| g_hu \| g_is \| g_in \| g_id \| g_iq \| g_ie \| g_im \| g_il \| g_it \| g_jm \| g_jp \| g_jo \| g_kz \| g_ke \| g_ki \| g_kw \| g_kg \| g_la \| g_lv \| g_lb \| g_ls \| g_lr \| g_ly \| g_li \| g_lt \| g_lu \| g_mo \| g_mk \| g_mg \| g_mw \| g_my \| g_mv \| g_ml \| g_mt \| g_mh \| g_mq \| g_mr \| g_mu \| g_yt \| g_mx \| g_md \| g_mc \| g_mn \| g_me \| g_ms \| g_ma \| g_mz \| g_mm \| g_na \| g_nr \| g_np \| g_nl \| g_nc \| g_nz \| g_ni \| g_ne \| g_ng \| g_nu \| g_nf \| g_mp \| g_no \| g_om \| g_pk \| g_pw \| g_ps \| g_pa \| g_pg \| g_py \| g_pe \| g_ph \| g_pn \| g_pl \| g_pt \| g_pr \| g_qa \| g_cg \| g_re \| g_ro \| g_ru \| g_rw \| g_sh \| g_kn \| g_lc \| g_pm \| g_vc \| g_ws \| g_sm \| g_st \| g_sa \| g_sn \| g_rs \| g_sc \| g_sl \| g_sg \| g_sx \| g_sk \| g_si \| g_sb \| g_so \| g_za \| g_kr \| g_es \| g_lk \| g_sr \| g_sz \| g_se \| g_ch \| g_tw \| g_tj \| g_tz \| g_th \| g_bs \| g_gm \| g_tl \| g_tg \| g_tk \| g_to \| g_tt \| g_tn \| g_tr \| g_tm \| g_tc \| g_tv \| g_vi \| g_ug \| g_ua \| g_ae \| g_uk \| g_us \| g_uy \| g_uz \| g_vu \| g_va \| g_ve \| g_vn \| g_wf \| g_ye \| g_zm \| g_zw \| bing_us` | Yes | Example `"se":"g_us"`. Reffer to full list of [search engines](https://api-docs.serpstat.com/docs/serpstat-public-api/ba97ni814ao9p-search-engine-short-names) |
+| `sort` | `object` | No | Order of sorting the results in the format: `field: order` - **field** — field to sort by (any field in *domain detailed information* section of response) - **order** — sort direction (`asc` — ascending, `desc` — descending) Example `{"region_queries_count": "desc"}` |
+| `page` | `number` | No | Page number in response |
+| `size` | `number` | No | Number of results per page in response |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | main results |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain?: any | null,
+  ads?: any | null,
+  all?: any | null,
+  common?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  page?: any | null,
+  left_lines?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompetitors
+
+`keywords.listCompetitors`
+
+The `SerpstatKeywordProcedure.getCompetitorsV2` method lists the domains that rank for the given keyword in Google top-20 results. The answer is an object: `data` holds the competitor list and `summary_info` the paging details. This is an updated version of `getCompetitors` with improved parameter naming (`search_engine` instead of `se`), and separate `sort`/`order` parameters instead of a nested sort object. &gt; **Credits**: **1 credit per row** in response.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.keywords.listCompetitors({
+	keyword: 'pizza',
+	search_engine: 'g_us',
+	filters: { traff_from: 124548909 },
+	sort: 'visible',
+	order: 'desc',
+	page: 1,
+	size: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | Keyword to search for |
+| `search_engine` | `g_af \| g_al \| g_dz \| g_as \| g_ad \| g_ao \| g_ai \| g_ag \| g_ar \| g_am \| g_aw \| g_au \| g_at \| g_az \| g_bh \| g_bd \| g_bb \| g_by \| g_be \| g_bz \| g_bj \| g_bm \| g_bt \| g_bo \| g_ba \| g_bw \| g_br \| g_io \| g_vg \| g_bn \| g_bg \| g_bf \| g_bi \| g_kh \| g_cm \| g_ca \| g_cv \| g_ky \| g_cf \| g_td \| g_cl \| g_cn \| g_cx \| g_сс \| g_co \| g_km \| g_ck \| g_cr \| g_ci \| g_hr \| g_cw \| g_cy \| g_cz \| g_cd \| g_dk \| g_dj \| g_dm \| g_do \| g_ec \| g_eg \| g_sv \| g_gq \| g_er \| g_ee \| g_et \| g_fk \| g_fo \| g_fm \| g_fj \| g_fi \| g_fr \| g_gf \| g_pf \| g_ga \| g_ge \| g_de \| g_gh \| g_gi \| g_gr \| g_gl \| g_gd \| g_gp \| g_gu \| g_gt \| g_gn \| g_gw \| g_gy \| g_ht \| g_hn \| g_hk \| g_hu \| g_is \| g_in \| g_id \| g_iq \| g_ie \| g_im \| g_il \| g_it \| g_jm \| g_jp \| g_jo \| g_kz \| g_ke \| g_ki \| g_kw \| g_kg \| g_la \| g_lv \| g_lb \| g_ls \| g_lr \| g_ly \| g_li \| g_lt \| g_lu \| g_mo \| g_mk \| g_mg \| g_mw \| g_my \| g_mv \| g_ml \| g_mt \| g_mh \| g_mq \| g_mr \| g_mu \| g_yt \| g_mx \| g_md \| g_mc \| g_mn \| g_me \| g_ms \| g_ma \| g_mz \| g_mm \| g_na \| g_nr \| g_np \| g_nl \| g_nc \| g_nz \| g_ni \| g_ne \| g_ng \| g_nu \| g_nf \| g_mp \| g_no \| g_om \| g_pk \| g_pw \| g_ps \| g_pa \| g_pg \| g_py \| g_pe \| g_ph \| g_pn \| g_pl \| g_pt \| g_pr \| g_qa \| g_cg \| g_re \| g_ro \| g_ru \| g_rw \| g_sh \| g_kn \| g_lc \| g_pm \| g_vc \| g_ws \| g_sm \| g_st \| g_sa \| g_sn \| g_rs \| g_sc \| g_sl \| g_sg \| g_sx \| g_sk \| g_si \| g_sb \| g_so \| g_za \| g_kr \| g_es \| g_lk \| g_sr \| g_sz \| g_se \| g_ch \| g_tw \| g_tj \| g_tz \| g_th \| g_bs \| g_gm \| g_tl \| g_tg \| g_tk \| g_to \| g_tt \| g_tn \| g_tr \| g_tm \| g_tc \| g_tv \| g_vi \| g_ug \| g_ua \| g_ae \| g_uk \| g_us \| g_uy \| g_uz \| g_vu \| g_va \| g_ve \| g_vn \| g_wf \| g_ye \| g_zm \| g_zw \| bing_us` | Yes | Search engine short name. Example: `"search_engine": "g_us"`. Refer to full list of [search engines](https://api-docs.serpstat.com/docs/serpstat-public-api/ba97ni814ao9p-search-engine-short-names) |
+| `filters` | `object` | No | Filters for search. Fields are combined using the **AND** logic. Numeric range fields (`_from` and `_to`) allow specifying minimum and maximum values. |
+| `sort` | `visible \| keywords \| traff \| relevance \| our_relevance` | No | Field to sort by |
+| `order` | `asc \| desc` | No | Sort direction |
+| `page` | `number` | No | Page number |
+| `size` | `number` | No | Number of results per page |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  domain?: string[],
+  minus_domain?: string[],
+  visible_from?: number,
+  visible_to?: number,
+  traff_from?: number,
+  traff_to?: number,
+  relevance_from?: number,
+  relevance_to?: number,
+  our_relevance_from?: number,
+  our_relevance_to?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of competitor domains |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domain?: any | null,
+  visible?: any | null,
+  keywords?: any | null,
+  traff?: any | null,
+  visible_dynamic?: any | null,
+  keywords_dynamic?: any | null,
+  traff_dynamic?: any | null,
+  ads_dynamic?: any | null,
+  new_keywords?: any | null,
+  out_keywords?: any | null,
+  rised_keywords?: any | null,
+  down_keywords?: any | null,
+  ad_keywords?: any | null,
+  ads?: any | null,
+  intersected?: any | null,
+  relevance?: any | null,
+  our_relevance?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  page?: any | null,
+  pages_count?: any | null,
+  total_competitors?: any | null,
+  left_lines?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRelated
+
+`keywords.listRelated`
+
+The `SerpstatKeywordProcedure.getRelatedKeywords` method shows all search queries that are semantically related to the searched keyword. &gt; **Credits**: **1 credit per row in response.** The number of charged credits corresponds to the number of results obtained upon request. &gt; **Note**: Starting June 15, 2025, this method will consume 1 API credit even when no data is available for the requested query. Previously, no credits were consumed for empty results. &gt; **Note**: With the Serpstat API, you can only get the first 60,000 results, regardless of the number and size of the queries themselves. For more data - use the export option in the Domain Analysis, Keyword Analysis, or URL Analysis sections, or contact the manager for a сustom data export.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.keywords.listRelated({
+	keyword: 'seo',
+	se: 'g_us',
+	withIntents: true,
+	filters: { region_queries_count_from: 1000 },
+	sort: { region_queries_count: 'asc' },
+	page: 1,
+	size: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | Keyword to search for |
+| `se` | `g_af \| g_al \| g_dz \| g_as \| g_ad \| g_ao \| g_ai \| g_ag \| g_ar \| g_am \| g_aw \| g_au \| g_at \| g_az \| g_bh \| g_bd \| g_bb \| g_by \| g_be \| g_bz \| g_bj \| g_bm \| g_bt \| g_bo \| g_ba \| g_bw \| g_br \| g_io \| g_vg \| g_bn \| g_bg \| g_bf \| g_bi \| g_kh \| g_cm \| g_ca \| g_cv \| g_ky \| g_cf \| g_td \| g_cl \| g_cn \| g_cx \| g_сс \| g_co \| g_km \| g_ck \| g_cr \| g_ci \| g_hr \| g_cw \| g_cy \| g_cz \| g_cd \| g_dk \| g_dj \| g_dm \| g_do \| g_ec \| g_eg \| g_sv \| g_gq \| g_er \| g_ee \| g_et \| g_fk \| g_fo \| g_fm \| g_fj \| g_fi \| g_fr \| g_gf \| g_pf \| g_ga \| g_ge \| g_de \| g_gh \| g_gi \| g_gr \| g_gl \| g_gd \| g_gp \| g_gu \| g_gt \| g_gn \| g_gw \| g_gy \| g_ht \| g_hn \| g_hk \| g_hu \| g_is \| g_in \| g_id \| g_iq \| g_ie \| g_im \| g_il \| g_it \| g_jm \| g_jp \| g_jo \| g_kz \| g_ke \| g_ki \| g_kw \| g_kg \| g_la \| g_lv \| g_lb \| g_ls \| g_lr \| g_ly \| g_li \| g_lt \| g_lu \| g_mo \| g_mk \| g_mg \| g_mw \| g_my \| g_mv \| g_ml \| g_mt \| g_mh \| g_mq \| g_mr \| g_mu \| g_yt \| g_mx \| g_md \| g_mc \| g_mn \| g_me \| g_ms \| g_ma \| g_mz \| g_mm \| g_na \| g_nr \| g_np \| g_nl \| g_nc \| g_nz \| g_ni \| g_ne \| g_ng \| g_nu \| g_nf \| g_mp \| g_no \| g_om \| g_pk \| g_pw \| g_ps \| g_pa \| g_pg \| g_py \| g_pe \| g_ph \| g_pn \| g_pl \| g_pt \| g_pr \| g_qa \| g_cg \| g_re \| g_ro \| g_ru \| g_rw \| g_sh \| g_kn \| g_lc \| g_pm \| g_vc \| g_ws \| g_sm \| g_st \| g_sa \| g_sn \| g_rs \| g_sc \| g_sl \| g_sg \| g_sx \| g_sk \| g_si \| g_sb \| g_so \| g_za \| g_kr \| g_es \| g_lk \| g_sr \| g_sz \| g_se \| g_ch \| g_tw \| g_tj \| g_tz \| g_th \| g_bs \| g_gm \| g_tl \| g_tg \| g_tk \| g_to \| g_tt \| g_tn \| g_tr \| g_tm \| g_tc \| g_tv \| g_vi \| g_ug \| g_ua \| g_ae \| g_uk \| g_us \| g_uy \| g_uz \| g_vu \| g_va \| g_ve \| g_vn \| g_wf \| g_ye \| g_zm \| g_zw \| bing_us` | Yes | Example `"se":"g_us"`. Reffer to full list of [search engines](https://api-docs.serpstat.com/docs/serpstat-public-api/ba97ni814ao9p-search-engine-short-names) |
+| `withIntents` | `boolean` | No | Keyword intent This parameter works for `g_ua` and `g_us` database only |
+| `filters` | `object` | No | Filters for search. Fields are combined using the **AND** logic. Numeric range fields (`_from` and `_to`) allow specifying minimum and maximum values. List fields (`_contain` and `_not_contain`) specify inclusion or exclusion criteria |
+| `sort` | `object` | No | field — field to sort by order — sort direction (asc — ascending, desc — descending) Example `{"region_queries_count": "desc"}` |
+| `page` | `number` | No | Page number in response |
+| `size` | `number` | No | Number of results per page in response |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  cost?: number,
+  cost_from?: number,
+  cost_to?: number,
+  concurrency?: number,
+  concurrency_from?: number,
+  concurrency_to?: number,
+  keyword_length?: number,
+  keyword_length_from?: number,
+  keyword_length_to?: number,
+  difficulty?: number,
+  difficulty_from?: number,
+  difficulty_to?: number,
+  region_queries_count?: number,
+  region_queries_count_from?: number,
+  region_queries_count_to?: number,
+  right_spelling?: boolean,
+  keyword_contain?: string[],
+  keyword_not_contain?: string[],
+  keyword_contain_one_of?: string[],
+  keyword_not_contain_one_of?: string[],
+  keyword_contain_broad_match?: string[],
+  keyword_not_contain_broad_match?: string[],
+  keyword_contain_one_of_broad_match?: string[],
+  keyword_not_contain_one_of_broad_match?: string[],
+  weight?: weight_from | weight_to,
+  geo_names?: contain | not_contain,
+  types?: string[],
+  intents_contain?: (informational | navigational | commercial | transactional)[],
+  intents_not_contain?: (informational | navigational | commercial | transactional)[]
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  keyword?: any | null,
+  region_queries_count?: any | null,
+  cost?: any | null,
+  concurrency?: any | null,
+  geo_names?: {
+  }[] | null,
+  types?: any[] | null,
+  right_spelling?: any | null,
+  weight?: any | null,
+  difficulty?: any | null,
+  intents?: any[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  page?: any | null,
+  total?: any | null,
+  left_lines?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSuggestions
+
+`keywords.listSuggestions`
+
+The `SerpstatKeywordProcedure.getSuggestions` method shows search suggestions for the keyword you requested (they are found by the full-text search). &gt; **Credits**: **1 credit per row in response.** The number of charged credits corresponds to the number of results obtained upon request. &gt; **Note**: Starting June 15, 2025, this method will consume 1 API credit even when no data is available for the requested query. Previously, no credits were consumed for empty results. &gt; **Note**: With the Serpstat API, you can only get the first 60,000 results, regardless of the number and size of the queries themselves. For more data - use the export option in the Domain Analysis, Keyword Analysis, or URL Analysis sections, or contact the manager for a сustom data export.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.keywords.listSuggestions({
+	keyword: 'social security administration houston tx',
+	se: 'g_us',
+	filters: {
+		minus_keywords: ['rent'],
+	},
+	page: 1,
+	size: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | Keyword to search for |
+| `se` | `g_af \| g_al \| g_dz \| g_as \| g_ad \| g_ao \| g_ai \| g_ag \| g_ar \| g_am \| g_aw \| g_au \| g_at \| g_az \| g_bh \| g_bd \| g_bb \| g_by \| g_be \| g_bz \| g_bj \| g_bm \| g_bt \| g_bo \| g_ba \| g_bw \| g_br \| g_io \| g_vg \| g_bn \| g_bg \| g_bf \| g_bi \| g_kh \| g_cm \| g_ca \| g_cv \| g_ky \| g_cf \| g_td \| g_cl \| g_cn \| g_cx \| g_сс \| g_co \| g_km \| g_ck \| g_cr \| g_ci \| g_hr \| g_cw \| g_cy \| g_cz \| g_cd \| g_dk \| g_dj \| g_dm \| g_do \| g_ec \| g_eg \| g_sv \| g_gq \| g_er \| g_ee \| g_et \| g_fk \| g_fo \| g_fm \| g_fj \| g_fi \| g_fr \| g_gf \| g_pf \| g_ga \| g_ge \| g_de \| g_gh \| g_gi \| g_gr \| g_gl \| g_gd \| g_gp \| g_gu \| g_gt \| g_gn \| g_gw \| g_gy \| g_ht \| g_hn \| g_hk \| g_hu \| g_is \| g_in \| g_id \| g_iq \| g_ie \| g_im \| g_il \| g_it \| g_jm \| g_jp \| g_jo \| g_kz \| g_ke \| g_ki \| g_kw \| g_kg \| g_la \| g_lv \| g_lb \| g_ls \| g_lr \| g_ly \| g_li \| g_lt \| g_lu \| g_mo \| g_mk \| g_mg \| g_mw \| g_my \| g_mv \| g_ml \| g_mt \| g_mh \| g_mq \| g_mr \| g_mu \| g_yt \| g_mx \| g_md \| g_mc \| g_mn \| g_me \| g_ms \| g_ma \| g_mz \| g_mm \| g_na \| g_nr \| g_np \| g_nl \| g_nc \| g_nz \| g_ni \| g_ne \| g_ng \| g_nu \| g_nf \| g_mp \| g_no \| g_om \| g_pk \| g_pw \| g_ps \| g_pa \| g_pg \| g_py \| g_pe \| g_ph \| g_pn \| g_pl \| g_pt \| g_pr \| g_qa \| g_cg \| g_re \| g_ro \| g_ru \| g_rw \| g_sh \| g_kn \| g_lc \| g_pm \| g_vc \| g_ws \| g_sm \| g_st \| g_sa \| g_sn \| g_rs \| g_sc \| g_sl \| g_sg \| g_sx \| g_sk \| g_si \| g_sb \| g_so \| g_za \| g_kr \| g_es \| g_lk \| g_sr \| g_sz \| g_se \| g_ch \| g_tw \| g_tj \| g_tz \| g_th \| g_bs \| g_gm \| g_tl \| g_tg \| g_tk \| g_to \| g_tt \| g_tn \| g_tr \| g_tm \| g_tc \| g_tv \| g_vi \| g_ug \| g_ua \| g_ae \| g_uk \| g_us \| g_uy \| g_uz \| g_vu \| g_va \| g_ve \| g_vn \| g_wf \| g_ye \| g_zm \| g_zw \| bing_us` | Yes | Example `"se":"g_us"`. Reffer to full list of [search engines](https://api-docs.serpstat.com/docs/serpstat-public-api/ba97ni814ao9p-search-engine-short-names) |
+| `filters` | `object` | No | Filter conditions |
+| `page` | `number` | No | Page number in response |
+| `size` | `number` | No | Number of results per page in response |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  minus_keywords?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  keyword?: any | null,
+  geo_names?: {
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  page?: any | null,
+  total?: any | null,
+  left_lines?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTopUrls
+
+`keywords.listTopUrls`
+
+The `SerpstatKeywordProcedure.getTopUrls` method returns website pages that rank for the largest amount of the analyzed keyword variations and have the highest traffic. &gt; **Credits**: **1 credit per URL** in the response. If no data is returned, 1 credit is charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.keywords.listTopUrls({
+	keyword: 'laptop',
+	se: 'g_us',
+	sort: 'keywords',
+	order: 'desc',
+	page: 1,
+	page_size: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | Keyword to search for |
+| `se` | `g_af \| g_al \| g_dz \| g_as \| g_ad \| g_ao \| g_ai \| g_ag \| g_ar \| g_am \| g_aw \| g_au \| g_at \| g_az \| g_bh \| g_bd \| g_bb \| g_by \| g_be \| g_bz \| g_bj \| g_bm \| g_bt \| g_bo \| g_ba \| g_bw \| g_br \| g_io \| g_vg \| g_bn \| g_bg \| g_bf \| g_bi \| g_kh \| g_cm \| g_ca \| g_cv \| g_ky \| g_cf \| g_td \| g_cl \| g_cn \| g_cx \| g_сс \| g_co \| g_km \| g_ck \| g_cr \| g_ci \| g_hr \| g_cw \| g_cy \| g_cz \| g_cd \| g_dk \| g_dj \| g_dm \| g_do \| g_ec \| g_eg \| g_sv \| g_gq \| g_er \| g_ee \| g_et \| g_fk \| g_fo \| g_fm \| g_fj \| g_fi \| g_fr \| g_gf \| g_pf \| g_ga \| g_ge \| g_de \| g_gh \| g_gi \| g_gr \| g_gl \| g_gd \| g_gp \| g_gu \| g_gt \| g_gn \| g_gw \| g_gy \| g_ht \| g_hn \| g_hk \| g_hu \| g_is \| g_in \| g_id \| g_iq \| g_ie \| g_im \| g_il \| g_it \| g_jm \| g_jp \| g_jo \| g_kz \| g_ke \| g_ki \| g_kw \| g_kg \| g_la \| g_lv \| g_lb \| g_ls \| g_lr \| g_ly \| g_li \| g_lt \| g_lu \| g_mo \| g_mk \| g_mg \| g_mw \| g_my \| g_mv \| g_ml \| g_mt \| g_mh \| g_mq \| g_mr \| g_mu \| g_yt \| g_mx \| g_md \| g_mc \| g_mn \| g_me \| g_ms \| g_ma \| g_mz \| g_mm \| g_na \| g_nr \| g_np \| g_nl \| g_nc \| g_nz \| g_ni \| g_ne \| g_ng \| g_nu \| g_nf \| g_mp \| g_no \| g_om \| g_pk \| g_pw \| g_ps \| g_pa \| g_pg \| g_py \| g_pe \| g_ph \| g_pn \| g_pl \| g_pt \| g_pr \| g_qa \| g_cg \| g_re \| g_ro \| g_ru \| g_rw \| g_sh \| g_kn \| g_lc \| g_pm \| g_vc \| g_ws \| g_sm \| g_st \| g_sa \| g_sn \| g_rs \| g_sc \| g_sl \| g_sg \| g_sx \| g_sk \| g_si \| g_sb \| g_so \| g_za \| g_kr \| g_es \| g_lk \| g_sr \| g_sz \| g_se \| g_ch \| g_tw \| g_tj \| g_tz \| g_th \| g_bs \| g_gm \| g_tl \| g_tg \| g_tk \| g_to \| g_tt \| g_tn \| g_tr \| g_tm \| g_tc \| g_tv \| g_vi \| g_ug \| g_ua \| g_ae \| g_uk \| g_us \| g_uy \| g_uz \| g_vu \| g_va \| g_ve \| g_vn \| g_wf \| g_ye \| g_zm \| g_zw \| bing_us` | Yes | Example `"se":"g_us"`. Reffer to full list of [search engines](https://api-docs.serpstat.com/docs/serpstat-public-api/ba97ni814ao9p-search-engine-short-names) |
+| `sort` | `string` | No | Sorting by parameters(Any field in *urls* section of response) |
+| `order` | `asc \| desc` | No | Sorting order |
+| `page` | `number` | No | Page number |
+| `page_size` | `number` | No | Number of results per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urls` | `object[] \| null` | No | — |
+| `summary_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="urls full type">
+
+```text
+{
+  url?: any | null,
+  keywords?: any | null,
+  traff?: any | null,
+  fbShares?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary_info full type">
+
+```text
+{
+  left_lines?: any | null,
+  keyword?: any | null,
+  se?: any | null,
+  page?: any | null,
+  page_size?: any | null,
+  sort?: any | null,
+  order?: any | null,
+  total_urls?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

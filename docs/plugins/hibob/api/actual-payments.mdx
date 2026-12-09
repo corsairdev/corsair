@@ -1,0 +1,112 @@
+---
+title: "HiBob API: Actual Payments"
+sidebarTitle: "Actual Payments"
+description: "HiBob API reference for Actual Payments: 1 `hibob.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`actualPayments.search`
+
+This endpoint allows you to search for actual payments based on various filters.&lt;br /&gt; &lt;br /&gt; **&lt;b&gt;Pagination&lt;/b&gt;** &lt;br /&gt; This endpoint uses cursor-based pagination to handle large number of table entries. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/pagination" target=”_blank”&gt;Pagination in Bob's API&lt;/a&gt; &lt;br&gt;&lt;br&gt; &lt;b&gt;Required permissions&lt;/b&gt;&lt;br&gt; **For all the actual payments table entries**: People's Data &gt; People's fields &gt; Actual Payments (Table) &gt; View history, and View on the table or required columns. &lt;br /&gt; **For the employees**: People's Data &gt; Access data for &gt; Make sure the employees are in the list. Employees that are not listed and were specifically requested will be listed under `errors` in the response. &lt;br&gt;&lt;br&gt;**Testing notes**:&lt;br/&gt; 1. Use the testing widget's **Try It!** option to test this endpoint. &lt;br&gt; 2. Request Example: Use the **Examples &gt; Request example** option to see how to initiate body parameters.&lt;br /&gt; 3. **To test more than a single filter**
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.actualPayments.search({
+	filters: [{
+		fieldPath: '/root/firstName',
+		operator: 'equals',
+		values: ['Engineering'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object[]` | Yes | &lt;p&gt;An array of filter criteria, each containing a field ID, operator, and values. Supported fields for filtering are:&lt;/p&gt; &lt;ul&gt; &lt;li&gt;`employeeId` (required): Filter by the the employee ID. All queries must specify the employee Ids to fetch. Each call can retrieve up to 200 employees.&lt;/li&gt; &lt;li&gt;`payDate` (optional): Filter by the date of the pay period.&lt;/li&gt; &lt;/ul&gt; &lt;p&gt;Important: The array must include a filter for employeeId, as it is required for all requests. &lt;br&gt;The structure of the filters may vary slightly depending on the field being used.&lt;/p&gt; |
+| `pagination` | `object` | No | Optional pagination parameters. |
+| `includeArchived` | `boolean` | No | By default (false), archived columns are excluded from the response. When set to true, archived columns are included. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+(
+  {
+    fieldPath: string,
+    operator: equals,
+    values: string[]
+  } | {
+    fieldPath: string,
+    operator: greaterThanOrEquals | lessThanOrEquals,
+    value: string
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `response_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  employeeId?: string | null,
+  id?: number | null,
+  payDate?: string | null,
+  payType?: string | null,
+  amount?: {
+    value?: number | null,
+    currency?: string | null
+  } | null,
+  change?: {
+    reason?: string | null,
+    changedBy?: string | null,
+    changedById?: string | null
+  } | null,
+  customColumns?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

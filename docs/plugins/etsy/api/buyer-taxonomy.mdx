@@ -1,0 +1,125 @@
+---
+title: "Etsy API: Buyer Taxonomy"
+sidebarTitle: "Buyer Taxonomy"
+description: "Etsy API reference for Buyer Taxonomy: 2 `etsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Etsy API reference](/plugins/etsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listNodes
+
+`buyerTaxonomy.listNodes`
+
+Retrieves the full hierarchy tree of buyer taxonomy nodes.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.buyerTaxonomy.listNodes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of results. |
+| `results` | `object[] \| null` | No | The list of requested resources. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  level?: number | null,
+  name?: string | null,
+  parent_id?: number | null | null,
+  children?: {
+    id?: number | null,
+    level?: number | null,
+    name?: string | null,
+    parent_id?: number | null | null,
+    children?: (recursive)[] | null,
+    full_path_taxonomy_ids?: number[] | null
+  }[] | null,
+  full_path_taxonomy_ids?: number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProperties
+
+`buyerTaxonomy.listProperties`
+
+Retrieves a list of product properties, with applicable scales and values, supported for a specific buyer taxonomy ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.buyerTaxonomy.listProperties({ taxonomy_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxonomy_id` | `number` | Yes | The unique numeric ID of an Etsy taxonomy node, which is a metadata category for listings organized into the seller taxonomy hierarchy tree. For example, the "shoes" taxonomy node (ID: 1429, level: 1) is higher in the hierarchy than "girls' shoes" (ID: 1440, level: 2). The taxonomy nodes assigned to a listing support access to specific standardized product scales and properties. For example, listings assigned the taxonomy nodes "shoes" or "girls' shoes" support access to the "EU" shoe size scale with its associated property names and IDs for EU shoe sizes, such as property `value_id`:"1394", and `name`:"38". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The number of results. |
+| `results` | `object[] \| null` | No | The list of requested resources. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  property_id?: number | null,
+  name?: string | null,
+  display_name?: string | null,
+  scales?: {
+    scale_id?: number | null,
+    display_name?: string | null,
+    description?: string | null
+  }[] | null,
+  is_required?: boolean | null,
+  supports_attributes?: boolean | null,
+  supports_variations?: boolean | null,
+  is_multivalued?: boolean | null,
+  max_values_allowed?: number | null | null,
+  possible_values?: {
+    value_id?: number | null | null,
+    name?: string | null,
+    scale_id?: number | null | null,
+    equal_to?: number[] | null
+  }[] | null,
+  selected_values?: {
+    value_id?: number | null | null,
+    name?: string | null,
+    scale_id?: number | null | null,
+    equal_to?: number[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

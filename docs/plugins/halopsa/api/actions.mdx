@@ -1,0 +1,3643 @@
+---
+title: "HaloPSA API: Actions"
+sidebarTitle: "Actions"
+description: "HaloPSA API reference for Actions: 4 `halopsa.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HaloPSA API reference](/plugins/halopsa/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdate
+
+`actions.createOrUpdate`
+
+Create a new Action or update an existing one. To create an Action, send a POST request without an id in the request body. To update an existing Action, include its id. The request body is always an array, even for a single Action. Note: ticket_id is always required, and outcome is also required when creating. When updating, id is also required, because an Action’s id is only unique within its Ticket. Any fields omitted from an update retain their current values. Returns the created or updated Action as a single object. Halo returns 201 Created for both create and update. An update response matches the format of GET /api/Actions/&#123;id&#125;, except that it omits customfields and returns unique_id as 0. - actionchargehours and actionchargeamount are calculated from timetaken and the charge rate. - When outcome_id is sent, a create response also includes the configured Action in outcome_details. Pass the array as `records`. An action can email (sendemail, emailto, emailcc) or text (sendsms, smsto) the user, or send a survey.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.halopsa.api.actions.createOrUpdate({
+	records: [{ ticket_id: 2155, note: 'Replaced the toner and printed a test page.', outcome: 'Private Note' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  ticket_id?: number,
+  id?: number,
+  unique_id?: number,
+  outcome?: string | null,
+  who_type?: number | null,
+  who_imgpath?: string | null,
+  who_agentid?: number | null,
+  who_initials?: string | null,
+  who_colour?: string | null,
+  who_onlinestatus?: number | null,
+  datetime?: string | null,
+  actiondatecreated?: string | null,
+  last_updated?: string | null,
+  note?: string | null,
+  replied_to_ticket_id?: number | null,
+  replied_to_action_id?: number | null,
+  created_from_ticket_id?: number | null,
+  created_from_action_id?: number | null,
+  action_contract_id?: number | null,
+  action_contract_ref?: string | null,
+  action_travel_contract_id?: number | null,
+  project_id?: number | null,
+  twitter_id_str?: string | null,
+  twitter_user_name?: string | null,
+  tweet_sent?: boolean | null,
+  attachment_list?: {
+  },
+  customfields?: {
+  }[] | null,
+  personal_unread?: boolean | null,
+  actionarrivaldate?: string | null,
+  actioncompletiondate?: string | null,
+  isjson?: boolean | null,
+  facebook_id?: string | null,
+  facebook_sent?: boolean | null,
+  merged_from_ticketid?: number | null,
+  reactions?: {
+  }[] | null,
+  translations?: {
+  }[] | null,
+  email_message_id?: string | null,
+  post_translations?: {
+  }[] | null,
+  ticket_guid?: string | null,
+  instagram_id?: string | null,
+  instagram_sent?: boolean | null,
+  on_behalf_of?: number | null,
+  on_behalf_of_name?: string | null,
+  actionby_agent_id?: number | null,
+  warning_type?: number | null,
+  actioninvoicenumber?: string | null,
+  guid?: string | null,
+  actioncontractid?: number | null,
+  actisbillable?: boolean | null,
+  actisreadyforprocessing?: boolean | null,
+  actioninternetmessageid?: string | null,
+  senttowhatsapp?: boolean | null,
+  twa_delivered_date?: string | null,
+  twa_read_date?: string | null,
+  travelisreadyforprocessing?: boolean | null,
+  emailimportance?: string | null,
+  email_status?: number | null,
+  actionbillingplanid?: number | null,
+  emailbody?: string | null,
+  emailsubject?: string | null,
+  note_html?: string | null,
+  emailbody_html?: string | null,
+  actionuserdef?: number | null,
+  userdesc?: string | null,
+  actioninvoicenumber_isproject?: boolean | null,
+  action_invoice_line_id?: number | null,
+  actiontravelinvoicenumber?: string | null,
+  actionmileageinvoicenumber?: string | null,
+  externalinvoicenumber?: string | null,
+  actprocessid?: number | null,
+  actiontravelamount?: number | null,
+  actionmileageamount?: number | null,
+  actiontravelmileageinvoicenumber?: number | null,
+  actiontravelbillingplanid?: number | null,
+  actioncalendarstatus?: number | null,
+  actionapptid?: string | null,
+  actionsmsstatus?: number | null,
+  sitevisitunits?: number | null,
+  svid?: number | null,
+  asset_id?: number | null,
+  asset_site?: number | null,
+  lwwarrantyreported?: boolean | null,
+  from_mailbox_id?: number | null,
+  sales_mailbox_override_id?: number | null,
+  from_address_override?: string | null,
+  actiontravelstartdate?: string | null,
+  actiontravelenddate?: string | null,
+  actionactualresponse?: number | null,
+  actionslaresponsestate?: string | null,
+  labourwarranty?: boolean | null,
+  actreviewed?: boolean | null,
+  actprocesseddate?: string | null,
+  dateinvoicedtraveltime?: string | null,
+  dateinvoicedmileage?: string | null,
+  actionuserdefineddata?: string | null,
+  emailtolistall?: string | null,
+  reply_direct?: boolean | null,
+  actioninformownerofaction?: boolean | null,
+  agentnotificationneeded?: number | null,
+  surchargeid?: number | null,
+  travel_surchargeid?: number | null,
+  achargetotalaction?: boolean | null,
+  achargetotalprocessed?: boolean | null,
+  tweetsent?: boolean | null,
+  tweetfrom?: string | null,
+  twitterid?: number | null,
+  send_to_facebook?: boolean | null,
+  replyto_facebook_id?: string | null,
+  senttofb?: boolean | null,
+  facebookid?: string | null,
+  facebookname?: string | null,
+  facebook_parent_id?: string | null,
+  calloutcomenum?: number | null,
+  actionresponsedate?: string | null,
+  actiontargetresponsedate?: string | null,
+  pagerdutysendstatus?: number | null,
+  mailentryid?: string | null,
+  replytoaddress?: string | null,
+  actsapuuid?: string | null,
+  whowith?: string | null,
+  chatid?: number | null,
+  dynamicsactionid?: string | null,
+  action_appointment_id?: number | null,
+  action_supplier_id?: number | null,
+  action_supplier_name?: string | null,
+  new_tickettype?: number | null,
+  new_chargerate?: number | null,
+  new_contract_id?: number | null,
+  new_parent_id?: number | null,
+  new_priority?: number | null,
+  new_category1?: string | null,
+  new_category2?: string | null,
+  new_category3?: string | null,
+  new_category4?: string | null,
+  new_estimate?: number | null,
+  new_estimatedays?: number | null,
+  new_impact?: number | null,
+  new_urgency?: number | null,
+  new_source?: number | null,
+  new_subject?: string | null,
+  new_matched_rule_id?: number | null,
+  new_firsttimefix?: boolean | null,
+  new_team?: string | null,
+  new_agent?: number | null,
+  new_sla_id?: number | null,
+  new_slastatus?: number | null,
+  new_fixbydate?: string | null,
+  new_followupdate?: string | null,
+  new_deadlinedate?: string | null,
+  new_deadlinenotificationhours?: number | null,
+  new_startdate?: string | null,
+  new_startdate_timezone?: string | null,
+  new_startdate_with_timezone?: {
+  },
+  new_project_time_budget?: number | null,
+  new_project_money_budget?: number | null,
+  new_starttime?: string | null,
+  new_starttimeslot?: number | null,
+  new_targetdate?: string | null,
+  new_targetdate_timezone?: string | null,
+  new_targetdate_with_timezone?: {
+  },
+  new_targettime?: string | null,
+  new_targettimeslot?: number | null,
+  new_oppcontactname?: string | null,
+  new_oppcompanyname?: string | null,
+  new_oppemailaddress?: string | null,
+  new_oppcustomertitle?: string | null,
+  new_opptel?: string | null,
+  new_oppcountry?: string | null,
+  new_oppregion?: string | null,
+  new_opptype?: string | null,
+  new_opphear?: string | null,
+  new_oppvalue?: number | null,
+  new_oppvalue_monthly?: number | null,
+  new_oppvalue_annual?: number | null,
+  new_oppvalue_oneoff?: number | null,
+  new_oppconversionprobability?: number | null,
+  new_oppprofit?: number | null,
+  new_oppcurrentsystem?: string | null,
+  new_oppcompetitors?: string | null,
+  new_opptrialdate?: string | null,
+  new_oppdemodate?: string | null,
+  new_oppdiscountdate?: string | null,
+  new_oppattemptsmade?: number | null,
+  new_oppconverteddate?: string | null,
+  new_oppproductchosen?: string | null,
+  new_oppreason?: string | null,
+  new_opptimezonename?: string | null,
+  new_oppclosurecategory?: number | null,
+  new_oppdontaddtomailinglist?: boolean | null,
+  new_approvalprocess?: number | null,
+  new_approvalprocess_agent_id?: number | null,
+  new_approvalprocess_user_id?: number | null,
+  new_approvalprocess_users?: {
+  }[] | null,
+  new_approvalprocess_email?: string | null,
+  new_approvalprocess_cab_id?: number | null,
+  new_approvalprocess_cab?: {
+  }[] | null,
+  new_product_id?: number | null,
+  new_component_id?: number | null,
+  new_version_id?: number | null,
+  campaign_id?: number | null,
+  new_matched_kb_id?: number | null,
+  new_matched_linked_id?: number | null,
+  new_linkedticket_template_id?: number | null,
+  new_supplier_id?: number | null,
+  new_supplier_ref?: string | null,
+  new_customer_ref?: string | null,
+  new_supplier_contract_id?: number | null,
+  new_supplier_priority_id?: number | null,
+  new_supplier_response_date?: string | null,
+  new_supplier_fix_date?: string | null,
+  new_linkedticket_status?: number | null,
+  new_appointment_type?: number | null,
+  emailtemplate_id?: number | null,
+  create_article?: boolean | null,
+  sendemail?: boolean | null,
+  action_showpreview?: boolean | null,
+  setnotetoemailbody?: boolean | null,
+  action_isresponse?: boolean | null,
+  _ignore_response_reassign?: boolean | null,
+  validate_response?: boolean | null,
+  attachments?: {
+  }[] | null,
+  update_children?: boolean | null,
+  update_parent?: boolean | null,
+  send_survey?: boolean | null,
+  signature_customer?: string | null,
+  signature_customer_name?: string | null,
+  signature_agent?: string | null,
+  signature_agent_name?: string | null,
+  follow?: boolean | null,
+  unfollow?: boolean | null,
+  primaryserviceusersfollow?: boolean | null,
+  appointment_id?: number | null,
+  appointment_complete_status?: number | null,
+  add_followup_appointment?: boolean | null,
+  add_followup_task?: boolean | null,
+  _appointment_force?: boolean | null,
+  copy_to_id?: number | null,
+  third_party_product_id?: string | null,
+  third_party_version_id?: string | null,
+  _forcereassign?: boolean | null,
+  _appointment01_ok?: boolean | null,
+  _agent01_ok?: boolean | null,
+  _agent02_ok?: boolean | null,
+  _ticketclash01_ok?: boolean | null,
+  _maintenance01_ok?: boolean | null,
+  _maintenancesuggest01_ok?: boolean | null,
+  assets?: {
+  }[] | null,
+  dont_do_rules?: boolean | null,
+  _includeticketinresponse?: boolean | null,
+  jira_original_estimate?: number | null,
+  jira_remaining_estimate?: number | null,
+  _warning?: string | null,
+  actionoohtime?: number | null,
+  actionholidaytime?: number | null,
+  actiontotaloohtime?: number | null,
+  quotation_id?: number | null,
+  salesorder_id?: number | null,
+  purchaseorder_id?: number | null,
+  invoice_id?: number | null,
+  recalculate_billing?: boolean | null,
+  dont_recalculate_time?: boolean | null,
+  _isimport?: boolean | null,
+  _isinboundsales?: boolean | null,
+  _isoutboundsales?: boolean | null,
+  sendactiontopagerduty?: boolean | null,
+  oktoclose?: boolean | null,
+  _ignore_closure_comment_mandatory?: boolean | null,
+  remotetechid?: number | null,
+  utcoffset?: number | null,
+  statisfaction_level?: number | null,
+  senttoapisupplierid?: number | null,
+  send_jira_attachments?: boolean | null,
+  jira_reporter?: number | null,
+  smsto?: string | null,
+  sendsms?: boolean | null,
+  _dontupdate_devops?: boolean | null,
+  send_devops_note?: boolean | null,
+  _isnotify?: boolean | null,
+  _iscountersign?: boolean | null,
+  move_to_id?: number | null,
+  sendactiontosplunkoncall?: boolean | null,
+  third_party_who?: string | null,
+  _faultForce?: boolean | null,
+  private_note?: string | null,
+  isBulkEmail?: boolean | null,
+  new_workflow_id?: number | null,
+  _sendtweet?: boolean | null,
+  replyto_tweet_id?: number | null,
+  replyto_tweet_haloid?: number | null,
+  changeinformationhtml?: string | null,
+  justification?: string | null,
+  impactlevel?: number | null,
+  impactdescription?: string | null,
+  risklevel?: number | null,
+  riskdescription?: string | null,
+  backoutplan?: string | null,
+  communicationplan?: string | null,
+  testplan?: string | null,
+  showonroadmap?: boolean | null,
+  roadmapnote?: string | null,
+  releasenote?: string | null,
+  releaseid?: number | null,
+  releaseid2?: number | null,
+  releaseid3?: number | null,
+  releasenotegroupid?: number | null,
+  releaseimportant?: boolean | null,
+  new_jira_components?: {
+  }[] | null,
+  faultidfrom?: number | null,
+  actionnumberfrom?: number | null,
+  new_template_id?: number | null,
+  rule_matched?: boolean | null,
+  new_primary_asset_status?: number | null,
+  primary_asset_id?: number | null,
+  new_rule_ids?: string | null,
+  dont_update_fault?: boolean | null,
+  new_article_description?: string | null,
+  new_article_resolution?: string | null,
+  new_article_notes?: string | null,
+  new_article_type?: number | null,
+  new_tags?: {
+  }[] | null,
+  new_faqlists?: {
+  }[] | null,
+  new_related_articles?: {
+  }[] | null,
+  ignoredatedoneisstartdate?: boolean | null,
+  sentinel_id?: string | null,
+  _validate_travel?: boolean | null,
+  sync_to_sentinel?: boolean | null,
+  sentinel_classification?: string | null,
+  sentinel_classification_reason?: string | null,
+  g2aremote_id?: string | null,
+  dontcreatechild?: boolean | null,
+  needcreatechild?: boolean | null,
+  customfieldvalidationreason?: string | null,
+  servicestatusnote?: string | null,
+  updateservicestatus?: boolean | null,
+  new_child_cat_1?: string | null,
+  new_child_cat_2?: string | null,
+  new_child_cat_3?: string | null,
+  new_child_cat_4?: string | null,
+  usecroverride?: boolean | null,
+  azure_action_complete?: boolean | null,
+  _dontupdate_jira?: boolean | null,
+  send_jira_note?: boolean | null,
+  entity_type?: string | null,
+  rmm_close?: boolean | null,
+  dattormm_close?: boolean | null,
+  external_links?: {
+  }[] | null,
+  new_external_link?: {
+  },
+  _match_thirdparty_id?: string | null,
+  _match_additional_id?: string | null,
+  _match_integration_id?: number | null,
+  _match_integration_name?: string | null,
+  sync_to_salesforce?: boolean | null,
+  isbillingaction?: boolean | null,
+  ishiddenfrominternalit?: boolean | null,
+  new_consignment?: {
+  }[] | null,
+  faultstimeentryid?: number | null,
+  billingoverriddenbytimeentry?: number | null,
+  sync_to_servicenow?: boolean | null,
+  new_service_id?: number | null,
+  contract_date_override?: string | null,
+  parentactionnumber?: number | null,
+  parentactiondetails?: string | null,
+  parentactiondate?: string | null,
+  user_creation_failed?: boolean | null,
+  followers_user?: {
+  }[] | null,
+  followers_agent?: {
+  }[] | null,
+  new_items_issued?: {
+  }[] | null,
+  purchaseordernumber?: string | null,
+  database_lookup_result?: {
+  },
+  new_supplier_contact_id?: number | null,
+  new_pr_id?: number | null,
+  new_branch_id?: number | null,
+  _dontupdate_pagerduty?: boolean | null,
+  pagerdutyid?: string | null,
+  facebook_from_id?: string | null,
+  twitter_from_id?: string | null,
+  sync_to_jira?: boolean | null,
+  is_jira_supplier?: boolean | null,
+  senttojirasupplierid?: number | null,
+  _importtype?: string | null,
+  itsm_summary?: string | null,
+  send_to_halo?: boolean | null,
+  send_to_whatsapp?: boolean | null,
+  _ignore_ai?: boolean | null,
+  _ignore_translate?: boolean | null,
+  translate_note?: boolean | null,
+  new_approvalprocess_role_id?: number | null,
+  new_approvalprocess_customfieldid?: number | null,
+  new_thirdpartyreviewscore?: number | null,
+  new_additional_agents?: {
+  }[] | null,
+  instagramid?: string | null,
+  instagramname?: string | null,
+  instagram_parent_id?: string | null,
+  send_to_instagram?: boolean | null,
+  replyto_instagram_id?: string | null,
+  senttoinsta?: boolean | null,
+  instagram_from_id?: string | null,
+  dont_recalculate_billing?: boolean | null,
+  dont_recalculate_billing_set_manually?: boolean | null,
+  is_third_party_supplier?: boolean | null,
+  senttoservicenowsupplierid?: number | null,
+  timesheet_approval_status?: number | null,
+  _changeprivate?: boolean | null,
+  defprepayinvoicenumber?: string | null,
+  defprepaydateinvoiced?: string | null,
+  defprepayamount?: number | null,
+  new_colour?: string | null,
+  send_to_googlebusiness?: boolean | null,
+  original_agent?: number | null,
+  _isreplyaction?: boolean | null,
+  milestone_bill_id?: number | null,
+  new_oppjobtitle?: string | null,
+  bigpanda_id?: string | null,
+  servicenow_type?: number | null,
+  internet_message_id?: string | null,
+  allow_automation_on_related?: boolean | null,
+  ai_created?: boolean | null,
+  ai_agent_id?: string | null,
+  replying_to?: number | null,
+  lapsafe_expiry_date?: string | null,
+  lapsafe_asset?: string | null,
+  lapsafe_bay?: number | null,
+  lapsafe_bay_id?: string | null,
+  lapsafe_installation?: string | null,
+  lapsafe_asset_type_id?: string | null,
+  _slackaction?: number | null,
+  _isportalagentnote?: boolean | null,
+  devops_pipeline_id?: number | null,
+  devops_pipeline_version?: string | null,
+  new_step?: number | null,
+  rr_log?: {
+  },
+  new_contributors?: {
+  }[] | null,
+  nextcalldate?: string | null,
+  satisfaction?: string | null,
+  new_CRM_note?: {
+  },
+  _agent03_ok?: boolean,
+  _can_edit_billing_time?: boolean | null,
+  run_ai_insights?: boolean | null,
+  new_customer_signature?: string | null,
+  new_agent_signature?: string | null,
+  _prevent_outgoing?: boolean | null,
+  new_client_id?: number | null,
+  new_site_id?: number | null,
+  new_user_id?: number | null,
+  prepay_threshold?: {
+  },
+  outgoingid?: number | null,
+  isundeliverable?: boolean | null,
+  new_distribution_list?: number | null,
+  new_bulkemail?: {
+  },
+  bulkemail_users?: number[] | null,
+  bulkemail_tickets?: number[] | null,
+  _novalidate?: boolean | null,
+  ishaloack?: boolean | null,
+  new_notepad?: string | null,
+  sync_to_halo_api?: number | null,
+  excludefromemailthreading?: boolean | null,
+  action_showkbpreview?: boolean | null,
+  portal_supplier_update?: boolean | null,
+  item_to_issue?: number | null,
+  countersiguseagentsig?: boolean | null,
+  countersignature?: string | null,
+  new_pipeline_stage_id?: number | null,
+  new_owning_service?: number | null,
+  _apply_ai_suggestions?: number[] | null,
+  subject_exceeds_max_length?: boolean | null,
+  set_ticket_ai_indexing?: boolean | null,
+  new_is_maintenance?: boolean | null,
+  iseditaction?: boolean | null,
+  set_response_if_not_set?: boolean | null,
+  _kbduplicate01_ok?: boolean | null,
+  kb_ai_summary?: string | null,
+  new_ticket_timezone?: string | null,
+  adhoc_notify_team?: number | null,
+  _dont_fire_automations?: boolean | null,
+  whatsapp_content_template?: string | null,
+  whatsapp_to?: string | null,
+  whatsapp_from_details_id?: number | null,
+  whatsapp_content_template_variables?: {
+  }[] | null,
+  contact_address?: {
+  },
+  addautosuppressheader?: boolean | null,
+  new_ticket_intacct_save_location?: string | null,
+  new_ticket_intacct_category?: string | null,
+  new_article_inactive?: boolean | null,
+  is_proj_travel_action?: boolean | null,
+  is_proj_mileage_action?: boolean | null,
+  invoice_reminder?: boolean | null,
+  form_id?: string | null,
+  actionprepayhistory?: {
+  }[] | null,
+  new_article_show_for_all_user_roles?: boolean | null,
+  new_article_user_roles?: {
+  }[] | null,
+  new_article_meta?: string | null,
+  new_customer_next_call_date?: string | null,
+  new_article_primary_faq_list?: number | null,
+  email_not_sent_from_halo?: boolean | null,
+  download_original_email?: boolean | null,
+  _download_email_result?: {
+  },
+  _is_azure_mailbox?: boolean | null,
+  new_third_party_call_id?: string | null,
+  outcome_id?: number | null,
+  action_systemid?: number | null,
+  dateemailed?: string | null,
+  timetaken?: number | null,
+  timetakendays?: number | null,
+  timetakenadjusted?: number | null,
+  nonbilltime?: number | null,
+  traveltime?: number | null,
+  mileage?: number | null,
+  actionchargehours?: number | null,
+  actionnonchargeamount?: number | null,
+  actionnonchargehours?: number | null,
+  actionchargeamount?: number | null,
+  actionprepayhours?: number | null,
+  actionprepayamount?: number | null,
+  actiontravelchargehours?: number | null,
+  chargerate?: number | null,
+  travel_chargerate?: number | null,
+  hiddenfromuser?: boolean | null,
+  important?: boolean | null,
+  old_status?: number | null,
+  new_status?: number | null,
+  new_status_name?: string | null,
+  emailfrom?: string | null,
+  emailtonew?: string | null,
+  emailto?: string | null,
+  emailccnew?: string | null,
+  emaildirection?: string | null,
+  emailcc?: string | null,
+  emailsubjectnew?: string | null,
+  senttoapiurl?: string | null,
+  colour?: string | null,
+  attachment_count?: number | null,
+  unread?: number | null,
+  actionby_application_id?: string | null,
+  action_travel_contract_ref?: string | null,
+  actionby_user_id?: number | null,
+  hide_user_visibility_toggle?: boolean | null,
+  who_display_name?: string | null,
+  _canupdate?: boolean | null,
+  _canupdateuservisibility?: boolean | null,
+  who?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `number \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `unique_id` | `number \| null` | No | — |
+| `outcome` | `string \| null \| null` | No | — |
+| `who_type` | `number \| null \| null` | No | — |
+| `who_imgpath` | `string \| null \| null` | No | — |
+| `who_agentid` | `number \| null \| null` | No | — |
+| `who_initials` | `string \| null \| null` | No | — |
+| `who_colour` | `string \| null \| null` | No | — |
+| `who_onlinestatus` | `number \| null \| null` | No | — |
+| `datetime` | `string \| null \| null` | No | — |
+| `actiondatecreated` | `string \| null \| null` | No | — |
+| `last_updated` | `string \| null \| null` | No | — |
+| `note` | `string \| null \| null` | No | — |
+| `replied_to_ticket_id` | `number \| null \| null` | No | — |
+| `replied_to_action_id` | `number \| null \| null` | No | — |
+| `created_from_ticket_id` | `number \| null \| null` | No | — |
+| `created_from_action_id` | `number \| null \| null` | No | — |
+| `action_contract_id` | `number \| null \| null` | No | — |
+| `action_contract_ref` | `string \| null \| null` | No | — |
+| `action_travel_contract_id` | `number \| null \| null` | No | — |
+| `project_id` | `number \| null \| null` | No | — |
+| `twitter_id_str` | `string \| null \| null` | No | — |
+| `twitter_user_name` | `string \| null \| null` | No | — |
+| `tweet_sent` | `boolean \| null \| null` | No | — |
+| `attachment_list` | `object \| null` | No | A nested Attachment_View record. |
+| `customfields` | `object[] \| null` | No | — |
+| `personal_unread` | `boolean \| null \| null` | No | — |
+| `actionarrivaldate` | `string \| null \| null` | No | — |
+| `actioncompletiondate` | `string \| null \| null` | No | — |
+| `isjson` | `boolean \| null \| null` | No | — |
+| `facebook_id` | `string \| null \| null` | No | — |
+| `facebook_sent` | `boolean \| null \| null` | No | — |
+| `merged_from_ticketid` | `number \| null \| null` | No | — |
+| `reactions` | `object[] \| null` | No | — |
+| `translations` | `object[] \| null` | No | — |
+| `email_message_id` | `string \| null \| null` | No | — |
+| `post_translations` | `object[] \| null` | No | — |
+| `ticket_guid` | `string \| null \| null` | No | — |
+| `instagram_id` | `string \| null \| null` | No | — |
+| `instagram_sent` | `boolean \| null \| null` | No | — |
+| `on_behalf_of` | `number \| null \| null` | No | — |
+| `on_behalf_of_name` | `string \| null \| null` | No | — |
+| `actionby_agent_id` | `number \| null \| null` | No | — |
+| `warning_type` | `number \| null \| null` | No | — |
+| `actioninvoicenumber` | `string \| null \| null` | No | — |
+| `guid` | `string \| null \| null` | No | — |
+| `actioncontractid` | `number \| null \| null` | No | — |
+| `actisbillable` | `boolean \| null \| null` | No | — |
+| `actisreadyforprocessing` | `boolean \| null \| null` | No | — |
+| `actioninternetmessageid` | `string \| null \| null` | No | — |
+| `senttowhatsapp` | `boolean \| null \| null` | No | — |
+| `twa_delivered_date` | `string \| null \| null` | No | — |
+| `twa_read_date` | `string \| null \| null` | No | — |
+| `travelisreadyforprocessing` | `boolean \| null \| null` | No | — |
+| `emailimportance` | `string \| null \| null` | No | — |
+| `email_status` | `number \| null \| null` | No | — |
+| `actionbillingplanid` | `number \| null \| null` | No | — |
+| `emailbody` | `string \| null \| null` | No | — |
+| `emailsubject` | `string \| null \| null` | No | — |
+| `note_html` | `string \| null \| null` | No | — |
+| `emailbody_html` | `string \| null \| null` | No | — |
+| `actionuserdef` | `number \| null \| null` | No | — |
+| `userdesc` | `string \| null \| null` | No | — |
+| `actioninvoicenumber_isproject` | `boolean \| null \| null` | No | — |
+| `action_invoice_line_id` | `number \| null \| null` | No | — |
+| `actiontravelinvoicenumber` | `string \| null \| null` | No | — |
+| `actionmileageinvoicenumber` | `string \| null \| null` | No | — |
+| `externalinvoicenumber` | `string \| null \| null` | No | — |
+| `actprocessid` | `number \| null \| null` | No | — |
+| `actiontravelamount` | `number \| null \| null` | No | — |
+| `actionmileageamount` | `number \| null \| null` | No | — |
+| `actiontravelmileageinvoicenumber` | `number \| null \| null` | No | — |
+| `actiontravelbillingplanid` | `number \| null \| null` | No | — |
+| `actioncalendarstatus` | `number \| null \| null` | No | — |
+| `actionapptid` | `string \| null \| null` | No | — |
+| `actionsmsstatus` | `number \| null \| null` | No | — |
+| `sitevisitunits` | `number \| null \| null` | No | — |
+| `svid` | `number \| null \| null` | No | — |
+| `asset_id` | `number \| null \| null` | No | — |
+| `asset_site` | `number \| null \| null` | No | — |
+| `lwwarrantyreported` | `boolean \| null \| null` | No | — |
+| `from_mailbox_id` | `number \| null \| null` | No | — |
+| `sales_mailbox_override_id` | `number \| null \| null` | No | — |
+| `from_address_override` | `string \| null \| null` | No | — |
+| `actiontravelstartdate` | `string \| null \| null` | No | — |
+| `actiontravelenddate` | `string \| null \| null` | No | — |
+| `actionactualresponse` | `number \| null \| null` | No | — |
+| `actionslaresponsestate` | `string \| null \| null` | No | — |
+| `labourwarranty` | `boolean \| null \| null` | No | — |
+| `actreviewed` | `boolean \| null \| null` | No | — |
+| `actprocesseddate` | `string \| null \| null` | No | — |
+| `dateinvoicedtraveltime` | `string \| null \| null` | No | — |
+| `dateinvoicedmileage` | `string \| null \| null` | No | — |
+| `actionuserdefineddata` | `string \| null \| null` | No | — |
+| `emailtolistall` | `string \| null \| null` | No | — |
+| `reply_direct` | `boolean \| null \| null` | No | — |
+| `actioninformownerofaction` | `boolean \| null \| null` | No | — |
+| `agentnotificationneeded` | `number \| null \| null` | No | — |
+| `surchargeid` | `number \| null \| null` | No | — |
+| `travel_surchargeid` | `number \| null \| null` | No | — |
+| `achargetotalaction` | `boolean \| null \| null` | No | — |
+| `achargetotalprocessed` | `boolean \| null \| null` | No | — |
+| `tweetsent` | `boolean \| null \| null` | No | — |
+| `tweetfrom` | `string \| null \| null` | No | — |
+| `twitterid` | `number \| null \| null` | No | — |
+| `send_to_facebook` | `boolean \| null \| null` | No | — |
+| `replyto_facebook_id` | `string \| null \| null` | No | — |
+| `senttofb` | `boolean \| null \| null` | No | — |
+| `facebookid` | `string \| null \| null` | No | — |
+| `facebookname` | `string \| null \| null` | No | — |
+| `facebook_parent_id` | `string \| null \| null` | No | — |
+| `calloutcomenum` | `number \| null \| null` | No | — |
+| `actionresponsedate` | `string \| null \| null` | No | — |
+| `actiontargetresponsedate` | `string \| null \| null` | No | — |
+| `pagerdutysendstatus` | `number \| null \| null` | No | — |
+| `mailentryid` | `string \| null \| null` | No | — |
+| `replytoaddress` | `string \| null \| null` | No | — |
+| `actsapuuid` | `string \| null \| null` | No | — |
+| `whowith` | `string \| null \| null` | No | — |
+| `chatid` | `number \| null \| null` | No | — |
+| `dynamicsactionid` | `string \| null \| null` | No | — |
+| `action_appointment_id` | `number \| null \| null` | No | — |
+| `action_supplier_id` | `number \| null \| null` | No | — |
+| `action_supplier_name` | `string \| null \| null` | No | — |
+| `new_tickettype` | `number \| null \| null` | No | — |
+| `new_chargerate` | `number \| null \| null` | No | — |
+| `new_contract_id` | `number \| null \| null` | No | — |
+| `new_parent_id` | `number \| null \| null` | No | — |
+| `new_priority` | `number \| null \| null` | No | — |
+| `new_category1` | `string \| null \| null` | No | — |
+| `new_category2` | `string \| null \| null` | No | — |
+| `new_category3` | `string \| null \| null` | No | — |
+| `new_category4` | `string \| null \| null` | No | — |
+| `new_estimate` | `number \| null \| null` | No | — |
+| `new_estimatedays` | `number \| null \| null` | No | — |
+| `new_impact` | `number \| null \| null` | No | — |
+| `new_urgency` | `number \| null \| null` | No | — |
+| `new_source` | `number \| null \| null` | No | — |
+| `new_subject` | `string \| null \| null` | No | — |
+| `new_matched_rule_id` | `number \| null \| null` | No | — |
+| `new_firsttimefix` | `boolean \| null \| null` | No | — |
+| `new_team` | `string \| null \| null` | No | — |
+| `new_agent` | `number \| null \| null` | No | — |
+| `new_sla_id` | `number \| null \| null` | No | — |
+| `new_slastatus` | `number \| null \| null` | No | — |
+| `new_fixbydate` | `string \| null \| null` | No | — |
+| `new_followupdate` | `string \| null \| null` | No | — |
+| `new_deadlinedate` | `string \| null \| null` | No | — |
+| `new_deadlinenotificationhours` | `number \| null \| null` | No | — |
+| `new_startdate` | `string \| null \| null` | No | — |
+| `new_startdate_timezone` | `string \| null \| null` | No | — |
+| `new_startdate_with_timezone` | `object \| null` | No | A nested DateTimeZone record. |
+| `new_project_time_budget` | `number \| null \| null` | No | — |
+| `new_project_money_budget` | `number \| null \| null` | No | — |
+| `new_starttime` | `string \| null \| null` | No | — |
+| `new_starttimeslot` | `number \| null \| null` | No | — |
+| `new_targetdate` | `string \| null \| null` | No | — |
+| `new_targetdate_timezone` | `string \| null \| null` | No | — |
+| `new_targetdate_with_timezone` | `object \| null` | No | A nested DateTimeZone record. |
+| `new_targettime` | `string \| null \| null` | No | — |
+| `new_targettimeslot` | `number \| null \| null` | No | — |
+| `new_oppcontactname` | `string \| null \| null` | No | — |
+| `new_oppcompanyname` | `string \| null \| null` | No | — |
+| `new_oppemailaddress` | `string \| null \| null` | No | — |
+| `new_oppcustomertitle` | `string \| null \| null` | No | — |
+| `new_opptel` | `string \| null \| null` | No | — |
+| `new_oppcountry` | `string \| null \| null` | No | — |
+| `new_oppregion` | `string \| null \| null` | No | — |
+| `new_opptype` | `string \| null \| null` | No | — |
+| `new_opphear` | `string \| null \| null` | No | — |
+| `new_oppvalue` | `number \| null \| null` | No | — |
+| `new_oppvalue_monthly` | `number \| null \| null` | No | — |
+| `new_oppvalue_annual` | `number \| null \| null` | No | — |
+| `new_oppvalue_oneoff` | `number \| null \| null` | No | — |
+| `new_oppconversionprobability` | `number \| null \| null` | No | — |
+| `new_oppprofit` | `number \| null \| null` | No | — |
+| `new_oppcurrentsystem` | `string \| null \| null` | No | — |
+| `new_oppcompetitors` | `string \| null \| null` | No | — |
+| `new_opptrialdate` | `string \| null \| null` | No | — |
+| `new_oppdemodate` | `string \| null \| null` | No | — |
+| `new_oppdiscountdate` | `string \| null \| null` | No | — |
+| `new_oppattemptsmade` | `number \| null \| null` | No | — |
+| `new_oppconverteddate` | `string \| null \| null` | No | — |
+| `new_oppproductchosen` | `string \| null \| null` | No | — |
+| `new_oppreason` | `string \| null \| null` | No | — |
+| `new_opptimezonename` | `string \| null \| null` | No | — |
+| `new_oppclosurecategory` | `number \| null \| null` | No | — |
+| `new_oppdontaddtomailinglist` | `boolean \| null \| null` | No | — |
+| `new_approvalprocess` | `number \| null \| null` | No | — |
+| `new_approvalprocess_agent_id` | `number \| null \| null` | No | — |
+| `new_approvalprocess_user_id` | `number \| null \| null` | No | — |
+| `new_approvalprocess_users` | `object[] \| null` | No | — |
+| `new_approvalprocess_email` | `string \| null \| null` | No | — |
+| `new_approvalprocess_cab_id` | `number \| null \| null` | No | — |
+| `new_approvalprocess_cab` | `object[] \| null` | No | — |
+| `new_product_id` | `number \| null \| null` | No | — |
+| `new_component_id` | `number \| null \| null` | No | — |
+| `new_version_id` | `number \| null \| null` | No | — |
+| `campaign_id` | `number \| null \| null` | No | — |
+| `new_matched_kb_id` | `number \| null \| null` | No | — |
+| `new_matched_linked_id` | `number \| null \| null` | No | — |
+| `new_linkedticket_template_id` | `number \| null \| null` | No | — |
+| `new_supplier_id` | `number \| null \| null` | No | — |
+| `new_supplier_ref` | `string \| null \| null` | No | — |
+| `new_customer_ref` | `string \| null \| null` | No | — |
+| `new_supplier_contract_id` | `number \| null \| null` | No | — |
+| `new_supplier_priority_id` | `number \| null \| null` | No | — |
+| `new_supplier_response_date` | `string \| null \| null` | No | — |
+| `new_supplier_fix_date` | `string \| null \| null` | No | — |
+| `new_linkedticket_status` | `number \| null \| null` | No | — |
+| `new_appointment_type` | `number \| null \| null` | No | — |
+| `emailtemplate_id` | `number \| null \| null` | No | — |
+| `create_article` | `boolean \| null \| null` | No | — |
+| `sendemail` | `boolean \| null \| null` | No | — |
+| `action_showpreview` | `boolean \| null \| null` | No | — |
+| `setnotetoemailbody` | `boolean \| null \| null` | No | — |
+| `action_isresponse` | `boolean \| null \| null` | No | — |
+| `_ignore_response_reassign` | `boolean \| null \| null` | No | — |
+| `validate_response` | `boolean \| null \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `update_children` | `boolean \| null \| null` | No | — |
+| `update_parent` | `boolean \| null \| null` | No | — |
+| `send_survey` | `boolean \| null \| null` | No | — |
+| `signature_customer` | `string \| null \| null` | No | — |
+| `signature_customer_name` | `string \| null \| null` | No | — |
+| `signature_agent` | `string \| null \| null` | No | — |
+| `signature_agent_name` | `string \| null \| null` | No | — |
+| `follow` | `boolean \| null \| null` | No | — |
+| `unfollow` | `boolean \| null \| null` | No | — |
+| `primaryserviceusersfollow` | `boolean \| null \| null` | No | — |
+| `appointment_id` | `number \| null \| null` | No | — |
+| `appointment_complete_status` | `number \| null \| null` | No | — |
+| `add_followup_appointment` | `boolean \| null \| null` | No | — |
+| `add_followup_task` | `boolean \| null \| null` | No | — |
+| `_appointment_force` | `boolean \| null \| null` | No | — |
+| `copy_to_id` | `number \| null \| null` | No | — |
+| `third_party_product_id` | `string \| null \| null` | No | — |
+| `third_party_version_id` | `string \| null \| null` | No | — |
+| `_forcereassign` | `boolean \| null \| null` | No | — |
+| `_appointment01_ok` | `boolean \| null \| null` | No | — |
+| `_agent01_ok` | `boolean \| null \| null` | No | — |
+| `_agent02_ok` | `boolean \| null \| null` | No | — |
+| `_ticketclash01_ok` | `boolean \| null \| null` | No | — |
+| `_maintenance01_ok` | `boolean \| null \| null` | No | — |
+| `_maintenancesuggest01_ok` | `boolean \| null \| null` | No | — |
+| `assets` | `object[] \| null` | No | — |
+| `dont_do_rules` | `boolean \| null \| null` | No | — |
+| `_includeticketinresponse` | `boolean \| null \| null` | No | — |
+| `jira_original_estimate` | `number \| null \| null` | No | — |
+| `jira_remaining_estimate` | `number \| null \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+| `actionoohtime` | `number \| null \| null` | No | — |
+| `actionholidaytime` | `number \| null \| null` | No | — |
+| `actiontotaloohtime` | `number \| null \| null` | No | — |
+| `quotation_id` | `number \| null \| null` | No | — |
+| `salesorder_id` | `number \| null \| null` | No | — |
+| `purchaseorder_id` | `number \| null \| null` | No | — |
+| `invoice_id` | `number \| null \| null` | No | — |
+| `recalculate_billing` | `boolean \| null \| null` | No | — |
+| `dont_recalculate_time` | `boolean \| null \| null` | No | — |
+| `_isimport` | `boolean \| null \| null` | No | — |
+| `_isinboundsales` | `boolean \| null \| null` | No | — |
+| `_isoutboundsales` | `boolean \| null \| null` | No | — |
+| `sendactiontopagerduty` | `boolean \| null \| null` | No | — |
+| `oktoclose` | `boolean \| null \| null` | No | — |
+| `_ignore_closure_comment_mandatory` | `boolean \| null \| null` | No | — |
+| `remotetechid` | `number \| null \| null` | No | — |
+| `utcoffset` | `number \| null \| null` | No | — |
+| `statisfaction_level` | `number \| null \| null` | No | — |
+| `senttoapisupplierid` | `number \| null \| null` | No | — |
+| `send_jira_attachments` | `boolean \| null \| null` | No | — |
+| `jira_reporter` | `number \| null \| null` | No | — |
+| `smsto` | `string \| null \| null` | No | — |
+| `sendsms` | `boolean \| null \| null` | No | — |
+| `_dontupdate_devops` | `boolean \| null \| null` | No | — |
+| `send_devops_note` | `boolean \| null \| null` | No | — |
+| `_isnotify` | `boolean \| null \| null` | No | — |
+| `_iscountersign` | `boolean \| null \| null` | No | — |
+| `move_to_id` | `number \| null \| null` | No | — |
+| `sendactiontosplunkoncall` | `boolean \| null \| null` | No | — |
+| `third_party_who` | `string \| null \| null` | No | — |
+| `_faultForce` | `boolean \| null \| null` | No | — |
+| `private_note` | `string \| null \| null` | No | — |
+| `isBulkEmail` | `boolean \| null \| null` | No | — |
+| `new_workflow_id` | `number \| null \| null` | No | — |
+| `_sendtweet` | `boolean \| null \| null` | No | — |
+| `replyto_tweet_id` | `number \| null \| null` | No | — |
+| `replyto_tweet_haloid` | `number \| null \| null` | No | — |
+| `changeinformationhtml` | `string \| null \| null` | No | — |
+| `justification` | `string \| null \| null` | No | — |
+| `impactlevel` | `number \| null \| null` | No | — |
+| `impactdescription` | `string \| null \| null` | No | — |
+| `risklevel` | `number \| null \| null` | No | — |
+| `riskdescription` | `string \| null \| null` | No | — |
+| `backoutplan` | `string \| null \| null` | No | — |
+| `communicationplan` | `string \| null \| null` | No | — |
+| `testplan` | `string \| null \| null` | No | — |
+| `showonroadmap` | `boolean \| null \| null` | No | — |
+| `roadmapnote` | `string \| null \| null` | No | — |
+| `releasenote` | `string \| null \| null` | No | — |
+| `releaseid` | `number \| null \| null` | No | — |
+| `releaseid2` | `number \| null \| null` | No | — |
+| `releaseid3` | `number \| null \| null` | No | — |
+| `releasenotegroupid` | `number \| null \| null` | No | — |
+| `releaseimportant` | `boolean \| null \| null` | No | — |
+| `new_jira_components` | `object[] \| null` | No | — |
+| `faultidfrom` | `number \| null \| null` | No | — |
+| `actionnumberfrom` | `number \| null \| null` | No | — |
+| `new_template_id` | `number \| null \| null` | No | — |
+| `rule_matched` | `boolean \| null \| null` | No | — |
+| `new_primary_asset_status` | `number \| null \| null` | No | — |
+| `primary_asset_id` | `number \| null \| null` | No | — |
+| `new_rule_ids` | `string \| null \| null` | No | — |
+| `dont_update_fault` | `boolean \| null \| null` | No | — |
+| `new_article_description` | `string \| null \| null` | No | — |
+| `new_article_resolution` | `string \| null \| null` | No | — |
+| `new_article_notes` | `string \| null \| null` | No | — |
+| `new_article_type` | `number \| null \| null` | No | — |
+| `new_tags` | `object[] \| null` | No | — |
+| `new_faqlists` | `object[] \| null` | No | — |
+| `new_related_articles` | `object[] \| null` | No | — |
+| `ignoredatedoneisstartdate` | `boolean \| null \| null` | No | — |
+| `sentinel_id` | `string \| null \| null` | No | — |
+| `_validate_travel` | `boolean \| null \| null` | No | — |
+| `sync_to_sentinel` | `boolean \| null \| null` | No | — |
+| `sentinel_classification` | `string \| null \| null` | No | — |
+| `sentinel_classification_reason` | `string \| null \| null` | No | — |
+| `g2aremote_id` | `string \| null \| null` | No | — |
+| `dontcreatechild` | `boolean \| null \| null` | No | — |
+| `needcreatechild` | `boolean \| null \| null` | No | — |
+| `customfieldvalidationreason` | `string \| null \| null` | No | — |
+| `servicestatusnote` | `string \| null \| null` | No | — |
+| `updateservicestatus` | `boolean \| null \| null` | No | — |
+| `new_child_cat_1` | `string \| null \| null` | No | — |
+| `new_child_cat_2` | `string \| null \| null` | No | — |
+| `new_child_cat_3` | `string \| null \| null` | No | — |
+| `new_child_cat_4` | `string \| null \| null` | No | — |
+| `usecroverride` | `boolean \| null \| null` | No | — |
+| `azure_action_complete` | `boolean \| null \| null` | No | — |
+| `_dontupdate_jira` | `boolean \| null \| null` | No | — |
+| `send_jira_note` | `boolean \| null \| null` | No | — |
+| `entity_type` | `string \| null \| null` | No | — |
+| `rmm_close` | `boolean \| null \| null` | No | — |
+| `dattormm_close` | `boolean \| null \| null` | No | — |
+| `external_links` | `object[] \| null` | No | — |
+| `new_external_link` | `object \| null` | No | A nested ExternalLink_List record. |
+| `_match_thirdparty_id` | `string \| null \| null` | No | — |
+| `_match_additional_id` | `string \| null \| null` | No | — |
+| `_match_integration_id` | `number \| null \| null` | No | — |
+| `_match_integration_name` | `string \| null \| null` | No | — |
+| `sync_to_salesforce` | `boolean \| null \| null` | No | — |
+| `isbillingaction` | `boolean \| null \| null` | No | — |
+| `ishiddenfrominternalit` | `boolean \| null \| null` | No | — |
+| `new_consignment` | `object[] \| null` | No | — |
+| `faultstimeentryid` | `number \| null \| null` | No | — |
+| `billingoverriddenbytimeentry` | `number \| null \| null` | No | — |
+| `sync_to_servicenow` | `boolean \| null \| null` | No | — |
+| `new_service_id` | `number \| null \| null` | No | — |
+| `contract_date_override` | `string \| null \| null` | No | — |
+| `parentactionnumber` | `number \| null \| null` | No | — |
+| `parentactiondetails` | `string \| null \| null` | No | — |
+| `parentactiondate` | `string \| null \| null` | No | — |
+| `user_creation_failed` | `boolean \| null \| null` | No | — |
+| `followers_user` | `object[] \| null` | No | — |
+| `followers_agent` | `object[] \| null` | No | — |
+| `new_items_issued` | `object[] \| null` | No | — |
+| `purchaseordernumber` | `string \| null \| null` | No | — |
+| `database_lookup_result` | `object \| null` | No | A nested PartsLookupResult record. |
+| `new_supplier_contact_id` | `number \| null \| null` | No | — |
+| `new_pr_id` | `number \| null \| null` | No | — |
+| `new_branch_id` | `number \| null \| null` | No | — |
+| `_dontupdate_pagerduty` | `boolean \| null \| null` | No | — |
+| `pagerdutyid` | `string \| null \| null` | No | — |
+| `facebook_from_id` | `string \| null \| null` | No | — |
+| `twitter_from_id` | `string \| null \| null` | No | — |
+| `sync_to_jira` | `boolean \| null \| null` | No | — |
+| `is_jira_supplier` | `boolean \| null \| null` | No | — |
+| `senttojirasupplierid` | `number \| null \| null` | No | — |
+| `_importtype` | `string \| null \| null` | No | — |
+| `itsm_summary` | `string \| null \| null` | No | — |
+| `send_to_halo` | `boolean \| null \| null` | No | — |
+| `send_to_whatsapp` | `boolean \| null \| null` | No | — |
+| `_ignore_ai` | `boolean \| null \| null` | No | — |
+| `_ignore_translate` | `boolean \| null \| null` | No | — |
+| `translate_note` | `boolean \| null \| null` | No | — |
+| `new_approvalprocess_role_id` | `number \| null \| null` | No | — |
+| `new_approvalprocess_customfieldid` | `number \| null \| null` | No | — |
+| `new_thirdpartyreviewscore` | `number \| null \| null` | No | — |
+| `new_additional_agents` | `object[] \| null` | No | — |
+| `instagramid` | `string \| null \| null` | No | — |
+| `instagramname` | `string \| null \| null` | No | — |
+| `instagram_parent_id` | `string \| null \| null` | No | — |
+| `send_to_instagram` | `boolean \| null \| null` | No | — |
+| `replyto_instagram_id` | `string \| null \| null` | No | — |
+| `senttoinsta` | `boolean \| null \| null` | No | — |
+| `instagram_from_id` | `string \| null \| null` | No | — |
+| `dont_recalculate_billing` | `boolean \| null \| null` | No | — |
+| `dont_recalculate_billing_set_manually` | `boolean \| null \| null` | No | — |
+| `is_third_party_supplier` | `boolean \| null \| null` | No | — |
+| `senttoservicenowsupplierid` | `number \| null \| null` | No | — |
+| `timesheet_approval_status` | `number \| null \| null` | No | — |
+| `_changeprivate` | `boolean \| null \| null` | No | — |
+| `defprepayinvoicenumber` | `string \| null \| null` | No | — |
+| `defprepaydateinvoiced` | `string \| null \| null` | No | — |
+| `defprepayamount` | `number \| null \| null` | No | — |
+| `new_colour` | `string \| null \| null` | No | — |
+| `send_to_googlebusiness` | `boolean \| null \| null` | No | — |
+| `original_agent` | `number \| null \| null` | No | — |
+| `_isreplyaction` | `boolean \| null \| null` | No | — |
+| `milestone_bill_id` | `number \| null \| null` | No | — |
+| `new_oppjobtitle` | `string \| null \| null` | No | — |
+| `bigpanda_id` | `string \| null \| null` | No | — |
+| `servicenow_type` | `number \| null \| null` | No | — |
+| `internet_message_id` | `string \| null \| null` | No | — |
+| `allow_automation_on_related` | `boolean \| null \| null` | No | — |
+| `ai_created` | `boolean \| null \| null` | No | — |
+| `ai_agent_id` | `string \| null \| null` | No | — |
+| `replying_to` | `number \| null \| null` | No | — |
+| `lapsafe_expiry_date` | `string \| null \| null` | No | — |
+| `lapsafe_asset` | `string \| null \| null` | No | — |
+| `lapsafe_bay` | `number \| null \| null` | No | — |
+| `lapsafe_bay_id` | `string \| null \| null` | No | — |
+| `lapsafe_installation` | `string \| null \| null` | No | — |
+| `lapsafe_asset_type_id` | `string \| null \| null` | No | — |
+| `_slackaction` | `number \| null \| null` | No | — |
+| `_isportalagentnote` | `boolean \| null \| null` | No | — |
+| `devops_pipeline_id` | `number \| null \| null` | No | — |
+| `devops_pipeline_version` | `string \| null \| null` | No | — |
+| `new_step` | `number \| null \| null` | No | — |
+| `rr_log` | `object \| null` | No | A nested RoundRobinLog record. |
+| `new_contributors` | `object[] \| null` | No | — |
+| `nextcalldate` | `string \| null \| null` | No | — |
+| `satisfaction` | `string \| null \| null` | No | — |
+| `new_CRM_note` | `object \| null` | No | A nested AreaNote record. |
+| `_agent03_ok` | `boolean \| null` | No | — |
+| `_can_edit_billing_time` | `boolean \| null \| null` | No | — |
+| `run_ai_insights` | `boolean \| null \| null` | No | — |
+| `new_customer_signature` | `string \| null \| null` | No | — |
+| `new_agent_signature` | `string \| null \| null` | No | — |
+| `_prevent_outgoing` | `boolean \| null \| null` | No | — |
+| `new_client_id` | `number \| null \| null` | No | — |
+| `new_site_id` | `number \| null \| null` | No | — |
+| `new_user_id` | `number \| null \| null` | No | — |
+| `prepay_threshold` | `object \| null` | No | A nested PrePayThreshold record. |
+| `outgoingid` | `number \| null \| null` | No | — |
+| `isundeliverable` | `boolean \| null \| null` | No | — |
+| `new_distribution_list` | `number \| null \| null` | No | — |
+| `new_bulkemail` | `object \| null` | No | A nested BulkEmail record. |
+| `bulkemail_users` | `number[] \| null \| null` | No | — |
+| `bulkemail_tickets` | `number[] \| null \| null` | No | — |
+| `_novalidate` | `boolean \| null \| null` | No | — |
+| `ishaloack` | `boolean \| null \| null` | No | — |
+| `new_notepad` | `string \| null \| null` | No | — |
+| `sync_to_halo_api` | `number \| null \| null` | No | — |
+| `excludefromemailthreading` | `boolean \| null \| null` | No | — |
+| `action_showkbpreview` | `boolean \| null \| null` | No | — |
+| `portal_supplier_update` | `boolean \| null \| null` | No | — |
+| `item_to_issue` | `number \| null \| null` | No | — |
+| `countersiguseagentsig` | `boolean \| null \| null` | No | — |
+| `countersignature` | `string \| null \| null` | No | — |
+| `new_pipeline_stage_id` | `number \| null \| null` | No | — |
+| `new_owning_service` | `number \| null \| null` | No | — |
+| `_apply_ai_suggestions` | `number[] \| null \| null` | No | — |
+| `subject_exceeds_max_length` | `boolean \| null \| null` | No | — |
+| `set_ticket_ai_indexing` | `boolean \| null \| null` | No | — |
+| `new_is_maintenance` | `boolean \| null \| null` | No | — |
+| `iseditaction` | `boolean \| null \| null` | No | — |
+| `set_response_if_not_set` | `boolean \| null \| null` | No | — |
+| `_kbduplicate01_ok` | `boolean \| null \| null` | No | — |
+| `kb_ai_summary` | `string \| null \| null` | No | — |
+| `new_ticket_timezone` | `string \| null \| null` | No | — |
+| `adhoc_notify_team` | `number \| null \| null` | No | — |
+| `_dont_fire_automations` | `boolean \| null \| null` | No | — |
+| `whatsapp_content_template` | `string \| null \| null` | No | — |
+| `whatsapp_to` | `string \| null \| null` | No | — |
+| `whatsapp_from_details_id` | `number \| null \| null` | No | — |
+| `whatsapp_content_template_variables` | `object[] \| null` | No | — |
+| `contact_address` | `object \| null` | No | A nested AddressStore record. |
+| `addautosuppressheader` | `boolean \| null \| null` | No | — |
+| `new_ticket_intacct_save_location` | `string \| null \| null` | No | — |
+| `new_ticket_intacct_category` | `string \| null \| null` | No | — |
+| `new_article_inactive` | `boolean \| null \| null` | No | — |
+| `is_proj_travel_action` | `boolean \| null \| null` | No | — |
+| `is_proj_mileage_action` | `boolean \| null \| null` | No | — |
+| `invoice_reminder` | `boolean \| null \| null` | No | — |
+| `form_id` | `string \| null \| null` | No | — |
+| `actionprepayhistory` | `object[] \| null` | No | — |
+| `new_article_show_for_all_user_roles` | `boolean \| null \| null` | No | — |
+| `new_article_user_roles` | `object[] \| null` | No | — |
+| `new_article_meta` | `string \| null \| null` | No | — |
+| `new_customer_next_call_date` | `string \| null \| null` | No | — |
+| `new_article_primary_faq_list` | `number \| null \| null` | No | — |
+| `email_not_sent_from_halo` | `boolean \| null \| null` | No | — |
+| `download_original_email` | `boolean \| null \| null` | No | — |
+| `_download_email_result` | `object \| null` | No | A nested DownloadEmailResult record. |
+| `_is_azure_mailbox` | `boolean \| null \| null` | No | — |
+| `new_third_party_call_id` | `string \| null \| null` | No | — |
+| `outcome_id` | `number \| null \| null` | No | — |
+| `action_systemid` | `number \| null \| null` | No | — |
+| `dateemailed` | `string \| null \| null` | No | — |
+| `timetaken` | `number \| null \| null` | No | — |
+| `timetakendays` | `number \| null \| null` | No | — |
+| `timetakenadjusted` | `number \| null \| null` | No | — |
+| `nonbilltime` | `number \| null \| null` | No | — |
+| `traveltime` | `number \| null \| null` | No | — |
+| `mileage` | `number \| null \| null` | No | — |
+| `actionchargehours` | `number \| null \| null` | No | — |
+| `actionnonchargeamount` | `number \| null \| null` | No | — |
+| `actionnonchargehours` | `number \| null \| null` | No | — |
+| `actionchargeamount` | `number \| null \| null` | No | — |
+| `actionprepayhours` | `number \| null \| null` | No | — |
+| `actionprepayamount` | `number \| null \| null` | No | — |
+| `actiontravelchargehours` | `number \| null \| null` | No | — |
+| `chargerate` | `number \| null \| null` | No | — |
+| `travel_chargerate` | `number \| null \| null` | No | — |
+| `hiddenfromuser` | `boolean \| null \| null` | No | — |
+| `important` | `boolean \| null \| null` | No | — |
+| `old_status` | `number \| null \| null` | No | — |
+| `new_status` | `number \| null \| null` | No | — |
+| `new_status_name` | `string \| null \| null` | No | — |
+| `emailfrom` | `string \| null \| null` | No | — |
+| `emailtonew` | `string \| null \| null` | No | — |
+| `emailto` | `string \| null \| null` | No | — |
+| `emailccnew` | `string \| null \| null` | No | — |
+| `emaildirection` | `string \| null \| null` | No | — |
+| `emailcc` | `string \| null \| null` | No | — |
+| `emailsubjectnew` | `string \| null \| null` | No | — |
+| `senttoapiurl` | `string \| null \| null` | No | — |
+| `colour` | `string \| null \| null` | No | — |
+| `attachment_count` | `number \| null \| null` | No | — |
+| `unread` | `number \| null \| null` | No | — |
+| `actionby_application_id` | `string \| null \| null` | No | — |
+| `action_travel_contract_ref` | `string \| null \| null` | No | — |
+| `actionby_user_id` | `number \| null \| null` | No | — |
+| `hide_user_visibility_toggle` | `boolean \| null \| null` | No | — |
+| `who_display_name` | `string \| null \| null` | No | — |
+| `_canupdate` | `boolean \| null \| null` | No | — |
+| `_canupdateuservisibility` | `boolean \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment_list full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="customfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="translations full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="post_translations full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_startdate_with_timezone full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="new_targetdate_with_timezone full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="new_approvalprocess_users full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_approvalprocess_cab full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_jira_components full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_tags full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_faqlists full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_related_articles full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="external_links full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_external_link full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="new_consignment full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="followers_user full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="followers_agent full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_items_issued full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="database_lookup_result full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="new_additional_agents full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="rr_log full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="new_contributors full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_CRM_note full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="prepay_threshold full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="new_bulkemail full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="whatsapp_content_template_variables full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="contact_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="actionprepayhistory full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_article_user_roles full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="_download_email_result full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`actions.delete`
+
+Delete a specific Action in Halo. Use this endpoint to delete one specific Action from Halo by appending that Action’s ID to the request URL. Action IDs are unique only within a Ticket, so the request must also include the Ticket’s ID in ticket_id. Note: Deleting an Action permanently deletes its attachments, time entries and charged time. This cannot be undone. If successful, returns 200 OK and the Action as it was before deletion, in the same format as GET /api/Actions/&#123;id&#125;. The response contains no field confirming the deletion. A subsequent GET request for the Action returns 404 Not Found. Note: Deletion fails with 400 Bad Request if the Action does not exist (not 404).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.halopsa.api.actions.delete({ id: 1042, ticket_id: 2155 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Action being deleted |
+| `ticket_id` | `number` | Yes | Halo ID of the Ticket the Action is associated with |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ticket_id?: number | null,
+  id?: number | null,
+  unique_id?: number | null,
+  outcome?: string | null | null,
+  who_type?: number | null | null,
+  who_imgpath?: string | null | null,
+  who_agentid?: number | null | null,
+  who_initials?: string | null | null,
+  who_colour?: string | null | null,
+  who_onlinestatus?: number | null | null,
+  datetime?: string | null | null,
+  actiondatecreated?: string | null | null,
+  last_updated?: string | null | null,
+  note?: string | null | null,
+  replied_to_ticket_id?: number | null | null,
+  replied_to_action_id?: number | null | null,
+  created_from_ticket_id?: number | null | null,
+  created_from_action_id?: number | null | null,
+  action_contract_id?: number | null | null,
+  action_contract_ref?: string | null | null,
+  action_travel_contract_id?: number | null | null,
+  project_id?: number | null | null,
+  twitter_id_str?: string | null | null,
+  twitter_user_name?: string | null | null,
+  tweet_sent?: boolean | null | null,
+  attachment_list?: {
+  } | null,
+  customfields?: {
+  }[] | null | null,
+  personal_unread?: boolean | null | null,
+  actionarrivaldate?: string | null | null,
+  actioncompletiondate?: string | null | null,
+  isjson?: boolean | null | null,
+  facebook_id?: string | null | null,
+  facebook_sent?: boolean | null | null,
+  merged_from_ticketid?: number | null | null,
+  reactions?: {
+  }[] | null | null,
+  translations?: {
+  }[] | null | null,
+  email_message_id?: string | null | null,
+  post_translations?: {
+  }[] | null | null,
+  ticket_guid?: string | null | null,
+  instagram_id?: string | null | null,
+  instagram_sent?: boolean | null | null,
+  on_behalf_of?: number | null | null,
+  on_behalf_of_name?: string | null | null,
+  actionby_agent_id?: number | null | null,
+  warning_type?: number | null | null,
+  actioninvoicenumber?: string | null | null,
+  guid?: string | null | null,
+  actioncontractid?: number | null | null,
+  actisbillable?: boolean | null | null,
+  actisreadyforprocessing?: boolean | null | null,
+  actioninternetmessageid?: string | null | null,
+  senttowhatsapp?: boolean | null | null,
+  twa_delivered_date?: string | null | null,
+  twa_read_date?: string | null | null,
+  travelisreadyforprocessing?: boolean | null | null,
+  emailimportance?: string | null | null,
+  email_status?: number | null | null,
+  actionbillingplanid?: number | null | null,
+  emailbody?: string | null | null,
+  emailsubject?: string | null | null,
+  note_html?: string | null | null,
+  emailbody_html?: string | null | null,
+  actionuserdef?: number | null | null,
+  userdesc?: string | null | null,
+  actioninvoicenumber_isproject?: boolean | null | null,
+  action_invoice_line_id?: number | null | null,
+  actiontravelinvoicenumber?: string | null | null,
+  actionmileageinvoicenumber?: string | null | null,
+  externalinvoicenumber?: string | null | null,
+  actprocessid?: number | null | null,
+  actiontravelamount?: number | null | null,
+  actionmileageamount?: number | null | null,
+  actiontravelmileageinvoicenumber?: number | null | null,
+  actiontravelbillingplanid?: number | null | null,
+  actioncalendarstatus?: number | null | null,
+  actionapptid?: string | null | null,
+  actionsmsstatus?: number | null | null,
+  sitevisitunits?: number | null | null,
+  svid?: number | null | null,
+  asset_id?: number | null | null,
+  asset_site?: number | null | null,
+  lwwarrantyreported?: boolean | null | null,
+  from_mailbox_id?: number | null | null,
+  sales_mailbox_override_id?: number | null | null,
+  from_address_override?: string | null | null,
+  actiontravelstartdate?: string | null | null,
+  actiontravelenddate?: string | null | null,
+  actionactualresponse?: number | null | null,
+  actionslaresponsestate?: string | null | null,
+  labourwarranty?: boolean | null | null,
+  actreviewed?: boolean | null | null,
+  actprocesseddate?: string | null | null,
+  dateinvoicedtraveltime?: string | null | null,
+  dateinvoicedmileage?: string | null | null,
+  actionuserdefineddata?: string | null | null,
+  emailtolistall?: string | null | null,
+  reply_direct?: boolean | null | null,
+  actioninformownerofaction?: boolean | null | null,
+  agentnotificationneeded?: number | null | null,
+  surchargeid?: number | null | null,
+  travel_surchargeid?: number | null | null,
+  achargetotalaction?: boolean | null | null,
+  achargetotalprocessed?: boolean | null | null,
+  tweetsent?: boolean | null | null,
+  tweetfrom?: string | null | null,
+  twitterid?: number | null | null,
+  send_to_facebook?: boolean | null | null,
+  replyto_facebook_id?: string | null | null,
+  senttofb?: boolean | null | null,
+  facebookid?: string | null | null,
+  facebookname?: string | null | null,
+  facebook_parent_id?: string | null | null,
+  calloutcomenum?: number | null | null,
+  actionresponsedate?: string | null | null,
+  actiontargetresponsedate?: string | null | null,
+  pagerdutysendstatus?: number | null | null,
+  mailentryid?: string | null | null,
+  replytoaddress?: string | null | null,
+  actsapuuid?: string | null | null,
+  whowith?: string | null | null,
+  chatid?: number | null | null,
+  dynamicsactionid?: string | null | null,
+  action_appointment_id?: number | null | null,
+  action_supplier_id?: number | null | null,
+  action_supplier_name?: string | null | null,
+  new_tickettype?: number | null | null,
+  new_chargerate?: number | null | null,
+  new_contract_id?: number | null | null,
+  new_parent_id?: number | null | null,
+  new_priority?: number | null | null,
+  new_category1?: string | null | null,
+  new_category2?: string | null | null,
+  new_category3?: string | null | null,
+  new_category4?: string | null | null,
+  new_estimate?: number | null | null,
+  new_estimatedays?: number | null | null,
+  new_impact?: number | null | null,
+  new_urgency?: number | null | null,
+  new_source?: number | null | null,
+  new_subject?: string | null | null,
+  new_matched_rule_id?: number | null | null,
+  new_firsttimefix?: boolean | null | null,
+  new_team?: string | null | null,
+  new_agent?: number | null | null,
+  new_sla_id?: number | null | null,
+  new_slastatus?: number | null | null,
+  new_fixbydate?: string | null | null,
+  new_followupdate?: string | null | null,
+  new_deadlinedate?: string | null | null,
+  new_deadlinenotificationhours?: number | null | null,
+  new_startdate?: string | null | null,
+  new_startdate_timezone?: string | null | null,
+  new_startdate_with_timezone?: {
+  } | null,
+  new_project_time_budget?: number | null | null,
+  new_project_money_budget?: number | null | null,
+  new_starttime?: string | null | null,
+  new_starttimeslot?: number | null | null,
+  new_targetdate?: string | null | null,
+  new_targetdate_timezone?: string | null | null,
+  new_targetdate_with_timezone?: {
+  } | null,
+  new_targettime?: string | null | null,
+  new_targettimeslot?: number | null | null,
+  new_oppcontactname?: string | null | null,
+  new_oppcompanyname?: string | null | null,
+  new_oppemailaddress?: string | null | null,
+  new_oppcustomertitle?: string | null | null,
+  new_opptel?: string | null | null,
+  new_oppcountry?: string | null | null,
+  new_oppregion?: string | null | null,
+  new_opptype?: string | null | null,
+  new_opphear?: string | null | null,
+  new_oppvalue?: number | null | null,
+  new_oppvalue_monthly?: number | null | null,
+  new_oppvalue_annual?: number | null | null,
+  new_oppvalue_oneoff?: number | null | null,
+  new_oppconversionprobability?: number | null | null,
+  new_oppprofit?: number | null | null,
+  new_oppcurrentsystem?: string | null | null,
+  new_oppcompetitors?: string | null | null,
+  new_opptrialdate?: string | null | null,
+  new_oppdemodate?: string | null | null,
+  new_oppdiscountdate?: string | null | null,
+  new_oppattemptsmade?: number | null | null,
+  new_oppconverteddate?: string | null | null,
+  new_oppproductchosen?: string | null | null,
+  new_oppreason?: string | null | null,
+  new_opptimezonename?: string | null | null,
+  new_oppclosurecategory?: number | null | null,
+  new_oppdontaddtomailinglist?: boolean | null | null,
+  new_approvalprocess?: number | null | null,
+  new_approvalprocess_agent_id?: number | null | null,
+  new_approvalprocess_user_id?: number | null | null,
+  new_approvalprocess_users?: {
+  }[] | null | null,
+  new_approvalprocess_email?: string | null | null,
+  new_approvalprocess_cab_id?: number | null | null,
+  new_approvalprocess_cab?: {
+  }[] | null | null,
+  new_product_id?: number | null | null,
+  new_component_id?: number | null | null,
+  new_version_id?: number | null | null,
+  campaign_id?: number | null | null,
+  new_matched_kb_id?: number | null | null,
+  new_matched_linked_id?: number | null | null,
+  new_linkedticket_template_id?: number | null | null,
+  new_supplier_id?: number | null | null,
+  new_supplier_ref?: string | null | null,
+  new_customer_ref?: string | null | null,
+  new_supplier_contract_id?: number | null | null,
+  new_supplier_priority_id?: number | null | null,
+  new_supplier_response_date?: string | null | null,
+  new_supplier_fix_date?: string | null | null,
+  new_linkedticket_status?: number | null | null,
+  new_appointment_type?: number | null | null,
+  emailtemplate_id?: number | null | null,
+  create_article?: boolean | null | null,
+  sendemail?: boolean | null | null,
+  action_showpreview?: boolean | null | null,
+  setnotetoemailbody?: boolean | null | null,
+  action_isresponse?: boolean | null | null,
+  _ignore_response_reassign?: boolean | null | null,
+  validate_response?: boolean | null | null,
+  attachments?: {
+  }[] | null | null,
+  update_children?: boolean | null | null,
+  update_parent?: boolean | null | null,
+  send_survey?: boolean | null | null,
+  signature_customer?: string | null | null,
+  signature_customer_name?: string | null | null,
+  signature_agent?: string | null | null,
+  signature_agent_name?: string | null | null,
+  follow?: boolean | null | null,
+  unfollow?: boolean | null | null,
+  primaryserviceusersfollow?: boolean | null | null,
+  appointment_id?: number | null | null,
+  appointment_complete_status?: number | null | null,
+  add_followup_appointment?: boolean | null | null,
+  add_followup_task?: boolean | null | null,
+  _appointment_force?: boolean | null | null,
+  copy_to_id?: number | null | null,
+  third_party_product_id?: string | null | null,
+  third_party_version_id?: string | null | null,
+  _forcereassign?: boolean | null | null,
+  _appointment01_ok?: boolean | null | null,
+  _agent01_ok?: boolean | null | null,
+  _agent02_ok?: boolean | null | null,
+  _ticketclash01_ok?: boolean | null | null,
+  _maintenance01_ok?: boolean | null | null,
+  _maintenancesuggest01_ok?: boolean | null | null,
+  assets?: {
+  }[] | null | null,
+  dont_do_rules?: boolean | null | null,
+  _includeticketinresponse?: boolean | null | null,
+  jira_original_estimate?: number | null | null,
+  jira_remaining_estimate?: number | null | null,
+  _warning?: string | null | null,
+  actionoohtime?: number | null | null,
+  actionholidaytime?: number | null | null,
+  actiontotaloohtime?: number | null | null,
+  quotation_id?: number | null | null,
+  salesorder_id?: number | null | null,
+  purchaseorder_id?: number | null | null,
+  invoice_id?: number | null | null,
+  recalculate_billing?: boolean | null | null,
+  dont_recalculate_time?: boolean | null | null,
+  _isimport?: boolean | null | null,
+  _isinboundsales?: boolean | null | null,
+  _isoutboundsales?: boolean | null | null,
+  sendactiontopagerduty?: boolean | null | null,
+  oktoclose?: boolean | null | null,
+  _ignore_closure_comment_mandatory?: boolean | null | null,
+  remotetechid?: number | null | null,
+  utcoffset?: number | null | null,
+  statisfaction_level?: number | null | null,
+  senttoapisupplierid?: number | null | null,
+  send_jira_attachments?: boolean | null | null,
+  jira_reporter?: number | null | null,
+  smsto?: string | null | null,
+  sendsms?: boolean | null | null,
+  _dontupdate_devops?: boolean | null | null,
+  send_devops_note?: boolean | null | null,
+  _isnotify?: boolean | null | null,
+  _iscountersign?: boolean | null | null,
+  move_to_id?: number | null | null,
+  sendactiontosplunkoncall?: boolean | null | null,
+  third_party_who?: string | null | null,
+  _faultForce?: boolean | null | null,
+  private_note?: string | null | null,
+  isBulkEmail?: boolean | null | null,
+  new_workflow_id?: number | null | null,
+  _sendtweet?: boolean | null | null,
+  replyto_tweet_id?: number | null | null,
+  replyto_tweet_haloid?: number | null | null,
+  changeinformationhtml?: string | null | null,
+  justification?: string | null | null,
+  impactlevel?: number | null | null,
+  impactdescription?: string | null | null,
+  risklevel?: number | null | null,
+  riskdescription?: string | null | null,
+  backoutplan?: string | null | null,
+  communicationplan?: string | null | null,
+  testplan?: string | null | null,
+  showonroadmap?: boolean | null | null,
+  roadmapnote?: string | null | null,
+  releasenote?: string | null | null,
+  releaseid?: number | null | null,
+  releaseid2?: number | null | null,
+  releaseid3?: number | null | null,
+  releasenotegroupid?: number | null | null,
+  releaseimportant?: boolean | null | null,
+  new_jira_components?: {
+  }[] | null | null,
+  faultidfrom?: number | null | null,
+  actionnumberfrom?: number | null | null,
+  new_template_id?: number | null | null,
+  rule_matched?: boolean | null | null,
+  new_primary_asset_status?: number | null | null,
+  primary_asset_id?: number | null | null,
+  new_rule_ids?: string | null | null,
+  dont_update_fault?: boolean | null | null,
+  new_article_description?: string | null | null,
+  new_article_resolution?: string | null | null,
+  new_article_notes?: string | null | null,
+  new_article_type?: number | null | null,
+  new_tags?: {
+  }[] | null | null,
+  new_faqlists?: {
+  }[] | null | null,
+  new_related_articles?: {
+  }[] | null | null,
+  ignoredatedoneisstartdate?: boolean | null | null,
+  sentinel_id?: string | null | null,
+  _validate_travel?: boolean | null | null,
+  sync_to_sentinel?: boolean | null | null,
+  sentinel_classification?: string | null | null,
+  sentinel_classification_reason?: string | null | null,
+  g2aremote_id?: string | null | null,
+  dontcreatechild?: boolean | null | null,
+  needcreatechild?: boolean | null | null,
+  customfieldvalidationreason?: string | null | null,
+  servicestatusnote?: string | null | null,
+  updateservicestatus?: boolean | null | null,
+  new_child_cat_1?: string | null | null,
+  new_child_cat_2?: string | null | null,
+  new_child_cat_3?: string | null | null,
+  new_child_cat_4?: string | null | null,
+  usecroverride?: boolean | null | null,
+  azure_action_complete?: boolean | null | null,
+  _dontupdate_jira?: boolean | null | null,
+  send_jira_note?: boolean | null | null,
+  entity_type?: string | null | null,
+  rmm_close?: boolean | null | null,
+  dattormm_close?: boolean | null | null,
+  external_links?: {
+  }[] | null | null,
+  new_external_link?: {
+  } | null,
+  _match_thirdparty_id?: string | null | null,
+  _match_additional_id?: string | null | null,
+  _match_integration_id?: number | null | null,
+  _match_integration_name?: string | null | null,
+  sync_to_salesforce?: boolean | null | null,
+  isbillingaction?: boolean | null | null,
+  ishiddenfrominternalit?: boolean | null | null,
+  new_consignment?: {
+  }[] | null | null,
+  faultstimeentryid?: number | null | null,
+  billingoverriddenbytimeentry?: number | null | null,
+  sync_to_servicenow?: boolean | null | null,
+  new_service_id?: number | null | null,
+  contract_date_override?: string | null | null,
+  parentactionnumber?: number | null | null,
+  parentactiondetails?: string | null | null,
+  parentactiondate?: string | null | null,
+  user_creation_failed?: boolean | null | null,
+  followers_user?: {
+  }[] | null | null,
+  followers_agent?: {
+  }[] | null | null,
+  new_items_issued?: {
+  }[] | null | null,
+  purchaseordernumber?: string | null | null,
+  database_lookup_result?: {
+  } | null,
+  new_supplier_contact_id?: number | null | null,
+  new_pr_id?: number | null | null,
+  new_branch_id?: number | null | null,
+  _dontupdate_pagerduty?: boolean | null | null,
+  pagerdutyid?: string | null | null,
+  facebook_from_id?: string | null | null,
+  twitter_from_id?: string | null | null,
+  sync_to_jira?: boolean | null | null,
+  is_jira_supplier?: boolean | null | null,
+  senttojirasupplierid?: number | null | null,
+  _importtype?: string | null | null,
+  itsm_summary?: string | null | null,
+  send_to_halo?: boolean | null | null,
+  send_to_whatsapp?: boolean | null | null,
+  _ignore_ai?: boolean | null | null,
+  _ignore_translate?: boolean | null | null,
+  translate_note?: boolean | null | null,
+  new_approvalprocess_role_id?: number | null | null,
+  new_approvalprocess_customfieldid?: number | null | null,
+  new_thirdpartyreviewscore?: number | null | null,
+  new_additional_agents?: {
+  }[] | null | null,
+  instagramid?: string | null | null,
+  instagramname?: string | null | null,
+  instagram_parent_id?: string | null | null,
+  send_to_instagram?: boolean | null | null,
+  replyto_instagram_id?: string | null | null,
+  senttoinsta?: boolean | null | null,
+  instagram_from_id?: string | null | null,
+  dont_recalculate_billing?: boolean | null | null,
+  dont_recalculate_billing_set_manually?: boolean | null | null,
+  is_third_party_supplier?: boolean | null | null,
+  senttoservicenowsupplierid?: number | null | null,
+  timesheet_approval_status?: number | null | null,
+  _changeprivate?: boolean | null | null,
+  defprepayinvoicenumber?: string | null | null,
+  defprepaydateinvoiced?: string | null | null,
+  defprepayamount?: number | null | null,
+  new_colour?: string | null | null,
+  send_to_googlebusiness?: boolean | null | null,
+  original_agent?: number | null | null,
+  _isreplyaction?: boolean | null | null,
+  milestone_bill_id?: number | null | null,
+  new_oppjobtitle?: string | null | null,
+  bigpanda_id?: string | null | null,
+  servicenow_type?: number | null | null,
+  internet_message_id?: string | null | null,
+  allow_automation_on_related?: boolean | null | null,
+  ai_created?: boolean | null | null,
+  ai_agent_id?: string | null | null,
+  replying_to?: number | null | null,
+  lapsafe_expiry_date?: string | null | null,
+  lapsafe_asset?: string | null | null,
+  lapsafe_bay?: number | null | null,
+  lapsafe_bay_id?: string | null | null,
+  lapsafe_installation?: string | null | null,
+  lapsafe_asset_type_id?: string | null | null,
+  _slackaction?: number | null | null,
+  _isportalagentnote?: boolean | null | null,
+  devops_pipeline_id?: number | null | null,
+  devops_pipeline_version?: string | null | null,
+  new_step?: number | null | null,
+  rr_log?: {
+  } | null,
+  new_contributors?: {
+  }[] | null | null,
+  nextcalldate?: string | null | null,
+  satisfaction?: string | null | null,
+  new_CRM_note?: {
+  } | null,
+  _agent03_ok?: boolean | null,
+  _can_edit_billing_time?: boolean | null | null,
+  run_ai_insights?: boolean | null | null,
+  new_customer_signature?: string | null | null,
+  new_agent_signature?: string | null | null,
+  _prevent_outgoing?: boolean | null | null,
+  new_client_id?: number | null | null,
+  new_site_id?: number | null | null,
+  new_user_id?: number | null | null,
+  prepay_threshold?: {
+  } | null,
+  outgoingid?: number | null | null,
+  isundeliverable?: boolean | null | null,
+  new_distribution_list?: number | null | null,
+  new_bulkemail?: {
+  } | null,
+  bulkemail_users?: number[] | null | null,
+  bulkemail_tickets?: number[] | null | null,
+  _novalidate?: boolean | null | null,
+  ishaloack?: boolean | null | null,
+  new_notepad?: string | null | null,
+  sync_to_halo_api?: number | null | null,
+  excludefromemailthreading?: boolean | null | null,
+  action_showkbpreview?: boolean | null | null,
+  portal_supplier_update?: boolean | null | null,
+  item_to_issue?: number | null | null,
+  countersiguseagentsig?: boolean | null | null,
+  countersignature?: string | null | null,
+  new_pipeline_stage_id?: number | null | null,
+  new_owning_service?: number | null | null,
+  _apply_ai_suggestions?: number[] | null | null,
+  subject_exceeds_max_length?: boolean | null | null,
+  set_ticket_ai_indexing?: boolean | null | null,
+  new_is_maintenance?: boolean | null | null,
+  iseditaction?: boolean | null | null,
+  set_response_if_not_set?: boolean | null | null,
+  _kbduplicate01_ok?: boolean | null | null,
+  kb_ai_summary?: string | null | null,
+  new_ticket_timezone?: string | null | null,
+  adhoc_notify_team?: number | null | null,
+  _dont_fire_automations?: boolean | null | null,
+  whatsapp_content_template?: string | null | null,
+  whatsapp_to?: string | null | null,
+  whatsapp_from_details_id?: number | null | null,
+  whatsapp_content_template_variables?: {
+  }[] | null | null,
+  contact_address?: {
+  } | null,
+  addautosuppressheader?: boolean | null | null,
+  new_ticket_intacct_save_location?: string | null | null,
+  new_ticket_intacct_category?: string | null | null,
+  new_article_inactive?: boolean | null | null,
+  is_proj_travel_action?: boolean | null | null,
+  is_proj_mileage_action?: boolean | null | null,
+  invoice_reminder?: boolean | null | null,
+  form_id?: string | null | null,
+  actionprepayhistory?: {
+  }[] | null | null,
+  new_article_show_for_all_user_roles?: boolean | null | null,
+  new_article_user_roles?: {
+  }[] | null | null,
+  new_article_meta?: string | null | null,
+  new_customer_next_call_date?: string | null | null,
+  new_article_primary_faq_list?: number | null | null,
+  email_not_sent_from_halo?: boolean | null | null,
+  download_original_email?: boolean | null | null,
+  _download_email_result?: {
+  } | null,
+  _is_azure_mailbox?: boolean | null | null,
+  new_third_party_call_id?: string | null | null,
+  outcome_id?: number | null | null,
+  action_systemid?: number | null | null,
+  dateemailed?: string | null | null,
+  timetaken?: number | null | null,
+  timetakendays?: number | null | null,
+  timetakenadjusted?: number | null | null,
+  nonbilltime?: number | null | null,
+  traveltime?: number | null | null,
+  mileage?: number | null | null,
+  actionchargehours?: number | null | null,
+  actionnonchargeamount?: number | null | null,
+  actionnonchargehours?: number | null | null,
+  actionchargeamount?: number | null | null,
+  actionprepayhours?: number | null | null,
+  actionprepayamount?: number | null | null,
+  actiontravelchargehours?: number | null | null,
+  chargerate?: number | null | null,
+  travel_chargerate?: number | null | null,
+  hiddenfromuser?: boolean | null | null,
+  important?: boolean | null | null,
+  old_status?: number | null | null,
+  new_status?: number | null | null,
+  new_status_name?: string | null | null,
+  emailfrom?: string | null | null,
+  emailtonew?: string | null | null,
+  emailto?: string | null | null,
+  emailccnew?: string | null | null,
+  emaildirection?: string | null | null,
+  emailcc?: string | null | null,
+  emailsubjectnew?: string | null | null,
+  senttoapiurl?: string | null | null,
+  colour?: string | null | null,
+  attachment_count?: number | null | null,
+  unread?: number | null | null,
+  actionby_application_id?: string | null | null,
+  action_travel_contract_ref?: string | null | null,
+  actionby_user_id?: number | null | null,
+  hide_user_visibility_toggle?: boolean | null | null,
+  who_display_name?: string | null | null,
+  _canupdate?: boolean | null | null,
+  _canupdateuservisibility?: boolean | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`actions.get`
+
+Retrieves one Action using the Action ID. Use this endpoint to retrieve one specific Action in Halo by appending that Action’s ID to the request URL. Note: The Action id is unique only per Ticket, so ticket_id is required. To identify an Action across Halo, use unique_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.actions.get({ id: 1042, ticket_id: 2155 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Action being retrieved |
+| `agentonly` | `boolean` | No | (bool) Only get actions done by Agents. |
+| `emailonly` | `boolean` | No | (bool) Only get email actions. |
+| `includedetails` | `boolean` | No | Includes reactions, prepay history and the configuration of the Outcome, such as its fields and access control |
+| `includeemail` | `boolean` | No | (bool) Include the plain text and HTML email body in the response. |
+| `mostrecent` | `boolean` | No | (bool) Get the most recent action on the ticket. |
+| `nonsystem` | `boolean` | No | (bool) Only get non system actions. |
+| `penultimate` | `boolean` | No | (bool) Only get actions that are not the most recent. |
+| `ticket_id` | `number` | Yes | The ticket the action belongs to, as actions.list returns it (ticket_id). Halo answers 400 "ticket_id must be specified." without it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `number \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `unique_id` | `number \| null` | No | — |
+| `outcome` | `string \| null \| null` | No | — |
+| `who_type` | `number \| null \| null` | No | — |
+| `who_imgpath` | `string \| null \| null` | No | — |
+| `who_agentid` | `number \| null \| null` | No | — |
+| `who_initials` | `string \| null \| null` | No | — |
+| `who_colour` | `string \| null \| null` | No | — |
+| `who_onlinestatus` | `number \| null \| null` | No | — |
+| `datetime` | `string \| null \| null` | No | — |
+| `actiondatecreated` | `string \| null \| null` | No | — |
+| `last_updated` | `string \| null \| null` | No | — |
+| `note` | `string \| null \| null` | No | — |
+| `replied_to_ticket_id` | `number \| null \| null` | No | — |
+| `replied_to_action_id` | `number \| null \| null` | No | — |
+| `created_from_ticket_id` | `number \| null \| null` | No | — |
+| `created_from_action_id` | `number \| null \| null` | No | — |
+| `action_contract_id` | `number \| null \| null` | No | — |
+| `action_contract_ref` | `string \| null \| null` | No | — |
+| `action_travel_contract_id` | `number \| null \| null` | No | — |
+| `project_id` | `number \| null \| null` | No | — |
+| `twitter_id_str` | `string \| null \| null` | No | — |
+| `twitter_user_name` | `string \| null \| null` | No | — |
+| `tweet_sent` | `boolean \| null \| null` | No | — |
+| `attachment_list` | `object \| null` | No | A nested Attachment_View record. |
+| `customfields` | `object[] \| null` | No | — |
+| `personal_unread` | `boolean \| null \| null` | No | — |
+| `actionarrivaldate` | `string \| null \| null` | No | — |
+| `actioncompletiondate` | `string \| null \| null` | No | — |
+| `isjson` | `boolean \| null \| null` | No | — |
+| `facebook_id` | `string \| null \| null` | No | — |
+| `facebook_sent` | `boolean \| null \| null` | No | — |
+| `merged_from_ticketid` | `number \| null \| null` | No | — |
+| `reactions` | `object[] \| null` | No | — |
+| `translations` | `object[] \| null` | No | — |
+| `email_message_id` | `string \| null \| null` | No | — |
+| `post_translations` | `object[] \| null` | No | — |
+| `ticket_guid` | `string \| null \| null` | No | — |
+| `instagram_id` | `string \| null \| null` | No | — |
+| `instagram_sent` | `boolean \| null \| null` | No | — |
+| `on_behalf_of` | `number \| null \| null` | No | — |
+| `on_behalf_of_name` | `string \| null \| null` | No | — |
+| `actionby_agent_id` | `number \| null \| null` | No | — |
+| `warning_type` | `number \| null \| null` | No | — |
+| `actioninvoicenumber` | `string \| null \| null` | No | — |
+| `guid` | `string \| null \| null` | No | — |
+| `actioncontractid` | `number \| null \| null` | No | — |
+| `actisbillable` | `boolean \| null \| null` | No | — |
+| `actisreadyforprocessing` | `boolean \| null \| null` | No | — |
+| `actioninternetmessageid` | `string \| null \| null` | No | — |
+| `senttowhatsapp` | `boolean \| null \| null` | No | — |
+| `twa_delivered_date` | `string \| null \| null` | No | — |
+| `twa_read_date` | `string \| null \| null` | No | — |
+| `travelisreadyforprocessing` | `boolean \| null \| null` | No | — |
+| `emailimportance` | `string \| null \| null` | No | — |
+| `email_status` | `number \| null \| null` | No | — |
+| `actionbillingplanid` | `number \| null \| null` | No | — |
+| `emailbody` | `string \| null \| null` | No | — |
+| `emailsubject` | `string \| null \| null` | No | — |
+| `note_html` | `string \| null \| null` | No | — |
+| `emailbody_html` | `string \| null \| null` | No | — |
+| `actionuserdef` | `number \| null \| null` | No | — |
+| `userdesc` | `string \| null \| null` | No | — |
+| `actioninvoicenumber_isproject` | `boolean \| null \| null` | No | — |
+| `action_invoice_line_id` | `number \| null \| null` | No | — |
+| `actiontravelinvoicenumber` | `string \| null \| null` | No | — |
+| `actionmileageinvoicenumber` | `string \| null \| null` | No | — |
+| `externalinvoicenumber` | `string \| null \| null` | No | — |
+| `actprocessid` | `number \| null \| null` | No | — |
+| `actiontravelamount` | `number \| null \| null` | No | — |
+| `actionmileageamount` | `number \| null \| null` | No | — |
+| `actiontravelmileageinvoicenumber` | `number \| null \| null` | No | — |
+| `actiontravelbillingplanid` | `number \| null \| null` | No | — |
+| `actioncalendarstatus` | `number \| null \| null` | No | — |
+| `actionapptid` | `string \| null \| null` | No | — |
+| `actionsmsstatus` | `number \| null \| null` | No | — |
+| `sitevisitunits` | `number \| null \| null` | No | — |
+| `svid` | `number \| null \| null` | No | — |
+| `asset_id` | `number \| null \| null` | No | — |
+| `asset_site` | `number \| null \| null` | No | — |
+| `lwwarrantyreported` | `boolean \| null \| null` | No | — |
+| `from_mailbox_id` | `number \| null \| null` | No | — |
+| `sales_mailbox_override_id` | `number \| null \| null` | No | — |
+| `from_address_override` | `string \| null \| null` | No | — |
+| `actiontravelstartdate` | `string \| null \| null` | No | — |
+| `actiontravelenddate` | `string \| null \| null` | No | — |
+| `actionactualresponse` | `number \| null \| null` | No | — |
+| `actionslaresponsestate` | `string \| null \| null` | No | — |
+| `labourwarranty` | `boolean \| null \| null` | No | — |
+| `actreviewed` | `boolean \| null \| null` | No | — |
+| `actprocesseddate` | `string \| null \| null` | No | — |
+| `dateinvoicedtraveltime` | `string \| null \| null` | No | — |
+| `dateinvoicedmileage` | `string \| null \| null` | No | — |
+| `actionuserdefineddata` | `string \| null \| null` | No | — |
+| `emailtolistall` | `string \| null \| null` | No | — |
+| `reply_direct` | `boolean \| null \| null` | No | — |
+| `actioninformownerofaction` | `boolean \| null \| null` | No | — |
+| `agentnotificationneeded` | `number \| null \| null` | No | — |
+| `surchargeid` | `number \| null \| null` | No | — |
+| `travel_surchargeid` | `number \| null \| null` | No | — |
+| `achargetotalaction` | `boolean \| null \| null` | No | — |
+| `achargetotalprocessed` | `boolean \| null \| null` | No | — |
+| `tweetsent` | `boolean \| null \| null` | No | — |
+| `tweetfrom` | `string \| null \| null` | No | — |
+| `twitterid` | `number \| null \| null` | No | — |
+| `send_to_facebook` | `boolean \| null \| null` | No | — |
+| `replyto_facebook_id` | `string \| null \| null` | No | — |
+| `senttofb` | `boolean \| null \| null` | No | — |
+| `facebookid` | `string \| null \| null` | No | — |
+| `facebookname` | `string \| null \| null` | No | — |
+| `facebook_parent_id` | `string \| null \| null` | No | — |
+| `calloutcomenum` | `number \| null \| null` | No | — |
+| `actionresponsedate` | `string \| null \| null` | No | — |
+| `actiontargetresponsedate` | `string \| null \| null` | No | — |
+| `pagerdutysendstatus` | `number \| null \| null` | No | — |
+| `mailentryid` | `string \| null \| null` | No | — |
+| `replytoaddress` | `string \| null \| null` | No | — |
+| `actsapuuid` | `string \| null \| null` | No | — |
+| `whowith` | `string \| null \| null` | No | — |
+| `chatid` | `number \| null \| null` | No | — |
+| `dynamicsactionid` | `string \| null \| null` | No | — |
+| `action_appointment_id` | `number \| null \| null` | No | — |
+| `action_supplier_id` | `number \| null \| null` | No | — |
+| `action_supplier_name` | `string \| null \| null` | No | — |
+| `new_tickettype` | `number \| null \| null` | No | — |
+| `new_chargerate` | `number \| null \| null` | No | — |
+| `new_contract_id` | `number \| null \| null` | No | — |
+| `new_parent_id` | `number \| null \| null` | No | — |
+| `new_priority` | `number \| null \| null` | No | — |
+| `new_category1` | `string \| null \| null` | No | — |
+| `new_category2` | `string \| null \| null` | No | — |
+| `new_category3` | `string \| null \| null` | No | — |
+| `new_category4` | `string \| null \| null` | No | — |
+| `new_estimate` | `number \| null \| null` | No | — |
+| `new_estimatedays` | `number \| null \| null` | No | — |
+| `new_impact` | `number \| null \| null` | No | — |
+| `new_urgency` | `number \| null \| null` | No | — |
+| `new_source` | `number \| null \| null` | No | — |
+| `new_subject` | `string \| null \| null` | No | — |
+| `new_matched_rule_id` | `number \| null \| null` | No | — |
+| `new_firsttimefix` | `boolean \| null \| null` | No | — |
+| `new_team` | `string \| null \| null` | No | — |
+| `new_agent` | `number \| null \| null` | No | — |
+| `new_sla_id` | `number \| null \| null` | No | — |
+| `new_slastatus` | `number \| null \| null` | No | — |
+| `new_fixbydate` | `string \| null \| null` | No | — |
+| `new_followupdate` | `string \| null \| null` | No | — |
+| `new_deadlinedate` | `string \| null \| null` | No | — |
+| `new_deadlinenotificationhours` | `number \| null \| null` | No | — |
+| `new_startdate` | `string \| null \| null` | No | — |
+| `new_startdate_timezone` | `string \| null \| null` | No | — |
+| `new_startdate_with_timezone` | `object \| null` | No | A nested DateTimeZone record. |
+| `new_project_time_budget` | `number \| null \| null` | No | — |
+| `new_project_money_budget` | `number \| null \| null` | No | — |
+| `new_starttime` | `string \| null \| null` | No | — |
+| `new_starttimeslot` | `number \| null \| null` | No | — |
+| `new_targetdate` | `string \| null \| null` | No | — |
+| `new_targetdate_timezone` | `string \| null \| null` | No | — |
+| `new_targetdate_with_timezone` | `object \| null` | No | A nested DateTimeZone record. |
+| `new_targettime` | `string \| null \| null` | No | — |
+| `new_targettimeslot` | `number \| null \| null` | No | — |
+| `new_oppcontactname` | `string \| null \| null` | No | — |
+| `new_oppcompanyname` | `string \| null \| null` | No | — |
+| `new_oppemailaddress` | `string \| null \| null` | No | — |
+| `new_oppcustomertitle` | `string \| null \| null` | No | — |
+| `new_opptel` | `string \| null \| null` | No | — |
+| `new_oppcountry` | `string \| null \| null` | No | — |
+| `new_oppregion` | `string \| null \| null` | No | — |
+| `new_opptype` | `string \| null \| null` | No | — |
+| `new_opphear` | `string \| null \| null` | No | — |
+| `new_oppvalue` | `number \| null \| null` | No | — |
+| `new_oppvalue_monthly` | `number \| null \| null` | No | — |
+| `new_oppvalue_annual` | `number \| null \| null` | No | — |
+| `new_oppvalue_oneoff` | `number \| null \| null` | No | — |
+| `new_oppconversionprobability` | `number \| null \| null` | No | — |
+| `new_oppprofit` | `number \| null \| null` | No | — |
+| `new_oppcurrentsystem` | `string \| null \| null` | No | — |
+| `new_oppcompetitors` | `string \| null \| null` | No | — |
+| `new_opptrialdate` | `string \| null \| null` | No | — |
+| `new_oppdemodate` | `string \| null \| null` | No | — |
+| `new_oppdiscountdate` | `string \| null \| null` | No | — |
+| `new_oppattemptsmade` | `number \| null \| null` | No | — |
+| `new_oppconverteddate` | `string \| null \| null` | No | — |
+| `new_oppproductchosen` | `string \| null \| null` | No | — |
+| `new_oppreason` | `string \| null \| null` | No | — |
+| `new_opptimezonename` | `string \| null \| null` | No | — |
+| `new_oppclosurecategory` | `number \| null \| null` | No | — |
+| `new_oppdontaddtomailinglist` | `boolean \| null \| null` | No | — |
+| `new_approvalprocess` | `number \| null \| null` | No | — |
+| `new_approvalprocess_agent_id` | `number \| null \| null` | No | — |
+| `new_approvalprocess_user_id` | `number \| null \| null` | No | — |
+| `new_approvalprocess_users` | `object[] \| null` | No | — |
+| `new_approvalprocess_email` | `string \| null \| null` | No | — |
+| `new_approvalprocess_cab_id` | `number \| null \| null` | No | — |
+| `new_approvalprocess_cab` | `object[] \| null` | No | — |
+| `new_product_id` | `number \| null \| null` | No | — |
+| `new_component_id` | `number \| null \| null` | No | — |
+| `new_version_id` | `number \| null \| null` | No | — |
+| `campaign_id` | `number \| null \| null` | No | — |
+| `new_matched_kb_id` | `number \| null \| null` | No | — |
+| `new_matched_linked_id` | `number \| null \| null` | No | — |
+| `new_linkedticket_template_id` | `number \| null \| null` | No | — |
+| `new_supplier_id` | `number \| null \| null` | No | — |
+| `new_supplier_ref` | `string \| null \| null` | No | — |
+| `new_customer_ref` | `string \| null \| null` | No | — |
+| `new_supplier_contract_id` | `number \| null \| null` | No | — |
+| `new_supplier_priority_id` | `number \| null \| null` | No | — |
+| `new_supplier_response_date` | `string \| null \| null` | No | — |
+| `new_supplier_fix_date` | `string \| null \| null` | No | — |
+| `new_linkedticket_status` | `number \| null \| null` | No | — |
+| `new_appointment_type` | `number \| null \| null` | No | — |
+| `emailtemplate_id` | `number \| null \| null` | No | — |
+| `create_article` | `boolean \| null \| null` | No | — |
+| `sendemail` | `boolean \| null \| null` | No | — |
+| `action_showpreview` | `boolean \| null \| null` | No | — |
+| `setnotetoemailbody` | `boolean \| null \| null` | No | — |
+| `action_isresponse` | `boolean \| null \| null` | No | — |
+| `_ignore_response_reassign` | `boolean \| null \| null` | No | — |
+| `validate_response` | `boolean \| null \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `update_children` | `boolean \| null \| null` | No | — |
+| `update_parent` | `boolean \| null \| null` | No | — |
+| `send_survey` | `boolean \| null \| null` | No | — |
+| `signature_customer` | `string \| null \| null` | No | — |
+| `signature_customer_name` | `string \| null \| null` | No | — |
+| `signature_agent` | `string \| null \| null` | No | — |
+| `signature_agent_name` | `string \| null \| null` | No | — |
+| `follow` | `boolean \| null \| null` | No | — |
+| `unfollow` | `boolean \| null \| null` | No | — |
+| `primaryserviceusersfollow` | `boolean \| null \| null` | No | — |
+| `appointment_id` | `number \| null \| null` | No | — |
+| `appointment_complete_status` | `number \| null \| null` | No | — |
+| `add_followup_appointment` | `boolean \| null \| null` | No | — |
+| `add_followup_task` | `boolean \| null \| null` | No | — |
+| `_appointment_force` | `boolean \| null \| null` | No | — |
+| `copy_to_id` | `number \| null \| null` | No | — |
+| `third_party_product_id` | `string \| null \| null` | No | — |
+| `third_party_version_id` | `string \| null \| null` | No | — |
+| `_forcereassign` | `boolean \| null \| null` | No | — |
+| `_appointment01_ok` | `boolean \| null \| null` | No | — |
+| `_agent01_ok` | `boolean \| null \| null` | No | — |
+| `_agent02_ok` | `boolean \| null \| null` | No | — |
+| `_ticketclash01_ok` | `boolean \| null \| null` | No | — |
+| `_maintenance01_ok` | `boolean \| null \| null` | No | — |
+| `_maintenancesuggest01_ok` | `boolean \| null \| null` | No | — |
+| `assets` | `object[] \| null` | No | — |
+| `dont_do_rules` | `boolean \| null \| null` | No | — |
+| `_includeticketinresponse` | `boolean \| null \| null` | No | — |
+| `jira_original_estimate` | `number \| null \| null` | No | — |
+| `jira_remaining_estimate` | `number \| null \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+| `actionoohtime` | `number \| null \| null` | No | — |
+| `actionholidaytime` | `number \| null \| null` | No | — |
+| `actiontotaloohtime` | `number \| null \| null` | No | — |
+| `quotation_id` | `number \| null \| null` | No | — |
+| `salesorder_id` | `number \| null \| null` | No | — |
+| `purchaseorder_id` | `number \| null \| null` | No | — |
+| `invoice_id` | `number \| null \| null` | No | — |
+| `recalculate_billing` | `boolean \| null \| null` | No | — |
+| `dont_recalculate_time` | `boolean \| null \| null` | No | — |
+| `_isimport` | `boolean \| null \| null` | No | — |
+| `_isinboundsales` | `boolean \| null \| null` | No | — |
+| `_isoutboundsales` | `boolean \| null \| null` | No | — |
+| `sendactiontopagerduty` | `boolean \| null \| null` | No | — |
+| `oktoclose` | `boolean \| null \| null` | No | — |
+| `_ignore_closure_comment_mandatory` | `boolean \| null \| null` | No | — |
+| `remotetechid` | `number \| null \| null` | No | — |
+| `utcoffset` | `number \| null \| null` | No | — |
+| `statisfaction_level` | `number \| null \| null` | No | — |
+| `senttoapisupplierid` | `number \| null \| null` | No | — |
+| `send_jira_attachments` | `boolean \| null \| null` | No | — |
+| `jira_reporter` | `number \| null \| null` | No | — |
+| `smsto` | `string \| null \| null` | No | — |
+| `sendsms` | `boolean \| null \| null` | No | — |
+| `_dontupdate_devops` | `boolean \| null \| null` | No | — |
+| `send_devops_note` | `boolean \| null \| null` | No | — |
+| `_isnotify` | `boolean \| null \| null` | No | — |
+| `_iscountersign` | `boolean \| null \| null` | No | — |
+| `move_to_id` | `number \| null \| null` | No | — |
+| `sendactiontosplunkoncall` | `boolean \| null \| null` | No | — |
+| `third_party_who` | `string \| null \| null` | No | — |
+| `_faultForce` | `boolean \| null \| null` | No | — |
+| `private_note` | `string \| null \| null` | No | — |
+| `isBulkEmail` | `boolean \| null \| null` | No | — |
+| `new_workflow_id` | `number \| null \| null` | No | — |
+| `_sendtweet` | `boolean \| null \| null` | No | — |
+| `replyto_tweet_id` | `number \| null \| null` | No | — |
+| `replyto_tweet_haloid` | `number \| null \| null` | No | — |
+| `changeinformationhtml` | `string \| null \| null` | No | — |
+| `justification` | `string \| null \| null` | No | — |
+| `impactlevel` | `number \| null \| null` | No | — |
+| `impactdescription` | `string \| null \| null` | No | — |
+| `risklevel` | `number \| null \| null` | No | — |
+| `riskdescription` | `string \| null \| null` | No | — |
+| `backoutplan` | `string \| null \| null` | No | — |
+| `communicationplan` | `string \| null \| null` | No | — |
+| `testplan` | `string \| null \| null` | No | — |
+| `showonroadmap` | `boolean \| null \| null` | No | — |
+| `roadmapnote` | `string \| null \| null` | No | — |
+| `releasenote` | `string \| null \| null` | No | — |
+| `releaseid` | `number \| null \| null` | No | — |
+| `releaseid2` | `number \| null \| null` | No | — |
+| `releaseid3` | `number \| null \| null` | No | — |
+| `releasenotegroupid` | `number \| null \| null` | No | — |
+| `releaseimportant` | `boolean \| null \| null` | No | — |
+| `new_jira_components` | `object[] \| null` | No | — |
+| `faultidfrom` | `number \| null \| null` | No | — |
+| `actionnumberfrom` | `number \| null \| null` | No | — |
+| `new_template_id` | `number \| null \| null` | No | — |
+| `rule_matched` | `boolean \| null \| null` | No | — |
+| `new_primary_asset_status` | `number \| null \| null` | No | — |
+| `primary_asset_id` | `number \| null \| null` | No | — |
+| `new_rule_ids` | `string \| null \| null` | No | — |
+| `dont_update_fault` | `boolean \| null \| null` | No | — |
+| `new_article_description` | `string \| null \| null` | No | — |
+| `new_article_resolution` | `string \| null \| null` | No | — |
+| `new_article_notes` | `string \| null \| null` | No | — |
+| `new_article_type` | `number \| null \| null` | No | — |
+| `new_tags` | `object[] \| null` | No | — |
+| `new_faqlists` | `object[] \| null` | No | — |
+| `new_related_articles` | `object[] \| null` | No | — |
+| `ignoredatedoneisstartdate` | `boolean \| null \| null` | No | — |
+| `sentinel_id` | `string \| null \| null` | No | — |
+| `_validate_travel` | `boolean \| null \| null` | No | — |
+| `sync_to_sentinel` | `boolean \| null \| null` | No | — |
+| `sentinel_classification` | `string \| null \| null` | No | — |
+| `sentinel_classification_reason` | `string \| null \| null` | No | — |
+| `g2aremote_id` | `string \| null \| null` | No | — |
+| `dontcreatechild` | `boolean \| null \| null` | No | — |
+| `needcreatechild` | `boolean \| null \| null` | No | — |
+| `customfieldvalidationreason` | `string \| null \| null` | No | — |
+| `servicestatusnote` | `string \| null \| null` | No | — |
+| `updateservicestatus` | `boolean \| null \| null` | No | — |
+| `new_child_cat_1` | `string \| null \| null` | No | — |
+| `new_child_cat_2` | `string \| null \| null` | No | — |
+| `new_child_cat_3` | `string \| null \| null` | No | — |
+| `new_child_cat_4` | `string \| null \| null` | No | — |
+| `usecroverride` | `boolean \| null \| null` | No | — |
+| `azure_action_complete` | `boolean \| null \| null` | No | — |
+| `_dontupdate_jira` | `boolean \| null \| null` | No | — |
+| `send_jira_note` | `boolean \| null \| null` | No | — |
+| `entity_type` | `string \| null \| null` | No | — |
+| `rmm_close` | `boolean \| null \| null` | No | — |
+| `dattormm_close` | `boolean \| null \| null` | No | — |
+| `external_links` | `object[] \| null` | No | — |
+| `new_external_link` | `object \| null` | No | A nested ExternalLink_List record. |
+| `_match_thirdparty_id` | `string \| null \| null` | No | — |
+| `_match_additional_id` | `string \| null \| null` | No | — |
+| `_match_integration_id` | `number \| null \| null` | No | — |
+| `_match_integration_name` | `string \| null \| null` | No | — |
+| `sync_to_salesforce` | `boolean \| null \| null` | No | — |
+| `isbillingaction` | `boolean \| null \| null` | No | — |
+| `ishiddenfrominternalit` | `boolean \| null \| null` | No | — |
+| `new_consignment` | `object[] \| null` | No | — |
+| `faultstimeentryid` | `number \| null \| null` | No | — |
+| `billingoverriddenbytimeentry` | `number \| null \| null` | No | — |
+| `sync_to_servicenow` | `boolean \| null \| null` | No | — |
+| `new_service_id` | `number \| null \| null` | No | — |
+| `contract_date_override` | `string \| null \| null` | No | — |
+| `parentactionnumber` | `number \| null \| null` | No | — |
+| `parentactiondetails` | `string \| null \| null` | No | — |
+| `parentactiondate` | `string \| null \| null` | No | — |
+| `user_creation_failed` | `boolean \| null \| null` | No | — |
+| `followers_user` | `object[] \| null` | No | — |
+| `followers_agent` | `object[] \| null` | No | — |
+| `new_items_issued` | `object[] \| null` | No | — |
+| `purchaseordernumber` | `string \| null \| null` | No | — |
+| `database_lookup_result` | `object \| null` | No | A nested PartsLookupResult record. |
+| `new_supplier_contact_id` | `number \| null \| null` | No | — |
+| `new_pr_id` | `number \| null \| null` | No | — |
+| `new_branch_id` | `number \| null \| null` | No | — |
+| `_dontupdate_pagerduty` | `boolean \| null \| null` | No | — |
+| `pagerdutyid` | `string \| null \| null` | No | — |
+| `facebook_from_id` | `string \| null \| null` | No | — |
+| `twitter_from_id` | `string \| null \| null` | No | — |
+| `sync_to_jira` | `boolean \| null \| null` | No | — |
+| `is_jira_supplier` | `boolean \| null \| null` | No | — |
+| `senttojirasupplierid` | `number \| null \| null` | No | — |
+| `_importtype` | `string \| null \| null` | No | — |
+| `itsm_summary` | `string \| null \| null` | No | — |
+| `send_to_halo` | `boolean \| null \| null` | No | — |
+| `send_to_whatsapp` | `boolean \| null \| null` | No | — |
+| `_ignore_ai` | `boolean \| null \| null` | No | — |
+| `_ignore_translate` | `boolean \| null \| null` | No | — |
+| `translate_note` | `boolean \| null \| null` | No | — |
+| `new_approvalprocess_role_id` | `number \| null \| null` | No | — |
+| `new_approvalprocess_customfieldid` | `number \| null \| null` | No | — |
+| `new_thirdpartyreviewscore` | `number \| null \| null` | No | — |
+| `new_additional_agents` | `object[] \| null` | No | — |
+| `instagramid` | `string \| null \| null` | No | — |
+| `instagramname` | `string \| null \| null` | No | — |
+| `instagram_parent_id` | `string \| null \| null` | No | — |
+| `send_to_instagram` | `boolean \| null \| null` | No | — |
+| `replyto_instagram_id` | `string \| null \| null` | No | — |
+| `senttoinsta` | `boolean \| null \| null` | No | — |
+| `instagram_from_id` | `string \| null \| null` | No | — |
+| `dont_recalculate_billing` | `boolean \| null \| null` | No | — |
+| `dont_recalculate_billing_set_manually` | `boolean \| null \| null` | No | — |
+| `is_third_party_supplier` | `boolean \| null \| null` | No | — |
+| `senttoservicenowsupplierid` | `number \| null \| null` | No | — |
+| `timesheet_approval_status` | `number \| null \| null` | No | — |
+| `_changeprivate` | `boolean \| null \| null` | No | — |
+| `defprepayinvoicenumber` | `string \| null \| null` | No | — |
+| `defprepaydateinvoiced` | `string \| null \| null` | No | — |
+| `defprepayamount` | `number \| null \| null` | No | — |
+| `new_colour` | `string \| null \| null` | No | — |
+| `send_to_googlebusiness` | `boolean \| null \| null` | No | — |
+| `original_agent` | `number \| null \| null` | No | — |
+| `_isreplyaction` | `boolean \| null \| null` | No | — |
+| `milestone_bill_id` | `number \| null \| null` | No | — |
+| `new_oppjobtitle` | `string \| null \| null` | No | — |
+| `bigpanda_id` | `string \| null \| null` | No | — |
+| `servicenow_type` | `number \| null \| null` | No | — |
+| `internet_message_id` | `string \| null \| null` | No | — |
+| `allow_automation_on_related` | `boolean \| null \| null` | No | — |
+| `ai_created` | `boolean \| null \| null` | No | — |
+| `ai_agent_id` | `string \| null \| null` | No | — |
+| `replying_to` | `number \| null \| null` | No | — |
+| `lapsafe_expiry_date` | `string \| null \| null` | No | — |
+| `lapsafe_asset` | `string \| null \| null` | No | — |
+| `lapsafe_bay` | `number \| null \| null` | No | — |
+| `lapsafe_bay_id` | `string \| null \| null` | No | — |
+| `lapsafe_installation` | `string \| null \| null` | No | — |
+| `lapsafe_asset_type_id` | `string \| null \| null` | No | — |
+| `_slackaction` | `number \| null \| null` | No | — |
+| `_isportalagentnote` | `boolean \| null \| null` | No | — |
+| `devops_pipeline_id` | `number \| null \| null` | No | — |
+| `devops_pipeline_version` | `string \| null \| null` | No | — |
+| `new_step` | `number \| null \| null` | No | — |
+| `rr_log` | `object \| null` | No | A nested RoundRobinLog record. |
+| `new_contributors` | `object[] \| null` | No | — |
+| `nextcalldate` | `string \| null \| null` | No | — |
+| `satisfaction` | `string \| null \| null` | No | — |
+| `new_CRM_note` | `object \| null` | No | A nested AreaNote record. |
+| `_agent03_ok` | `boolean \| null` | No | — |
+| `_can_edit_billing_time` | `boolean \| null \| null` | No | — |
+| `run_ai_insights` | `boolean \| null \| null` | No | — |
+| `new_customer_signature` | `string \| null \| null` | No | — |
+| `new_agent_signature` | `string \| null \| null` | No | — |
+| `_prevent_outgoing` | `boolean \| null \| null` | No | — |
+| `new_client_id` | `number \| null \| null` | No | — |
+| `new_site_id` | `number \| null \| null` | No | — |
+| `new_user_id` | `number \| null \| null` | No | — |
+| `prepay_threshold` | `object \| null` | No | A nested PrePayThreshold record. |
+| `outgoingid` | `number \| null \| null` | No | — |
+| `isundeliverable` | `boolean \| null \| null` | No | — |
+| `new_distribution_list` | `number \| null \| null` | No | — |
+| `new_bulkemail` | `object \| null` | No | A nested BulkEmail record. |
+| `bulkemail_users` | `number[] \| null \| null` | No | — |
+| `bulkemail_tickets` | `number[] \| null \| null` | No | — |
+| `_novalidate` | `boolean \| null \| null` | No | — |
+| `ishaloack` | `boolean \| null \| null` | No | — |
+| `new_notepad` | `string \| null \| null` | No | — |
+| `sync_to_halo_api` | `number \| null \| null` | No | — |
+| `excludefromemailthreading` | `boolean \| null \| null` | No | — |
+| `action_showkbpreview` | `boolean \| null \| null` | No | — |
+| `portal_supplier_update` | `boolean \| null \| null` | No | — |
+| `item_to_issue` | `number \| null \| null` | No | — |
+| `countersiguseagentsig` | `boolean \| null \| null` | No | — |
+| `countersignature` | `string \| null \| null` | No | — |
+| `new_pipeline_stage_id` | `number \| null \| null` | No | — |
+| `new_owning_service` | `number \| null \| null` | No | — |
+| `_apply_ai_suggestions` | `number[] \| null \| null` | No | — |
+| `subject_exceeds_max_length` | `boolean \| null \| null` | No | — |
+| `set_ticket_ai_indexing` | `boolean \| null \| null` | No | — |
+| `new_is_maintenance` | `boolean \| null \| null` | No | — |
+| `iseditaction` | `boolean \| null \| null` | No | — |
+| `set_response_if_not_set` | `boolean \| null \| null` | No | — |
+| `_kbduplicate01_ok` | `boolean \| null \| null` | No | — |
+| `kb_ai_summary` | `string \| null \| null` | No | — |
+| `new_ticket_timezone` | `string \| null \| null` | No | — |
+| `adhoc_notify_team` | `number \| null \| null` | No | — |
+| `_dont_fire_automations` | `boolean \| null \| null` | No | — |
+| `whatsapp_content_template` | `string \| null \| null` | No | — |
+| `whatsapp_to` | `string \| null \| null` | No | — |
+| `whatsapp_from_details_id` | `number \| null \| null` | No | — |
+| `whatsapp_content_template_variables` | `object[] \| null` | No | — |
+| `contact_address` | `object \| null` | No | A nested AddressStore record. |
+| `addautosuppressheader` | `boolean \| null \| null` | No | — |
+| `new_ticket_intacct_save_location` | `string \| null \| null` | No | — |
+| `new_ticket_intacct_category` | `string \| null \| null` | No | — |
+| `new_article_inactive` | `boolean \| null \| null` | No | — |
+| `is_proj_travel_action` | `boolean \| null \| null` | No | — |
+| `is_proj_mileage_action` | `boolean \| null \| null` | No | — |
+| `invoice_reminder` | `boolean \| null \| null` | No | — |
+| `form_id` | `string \| null \| null` | No | — |
+| `actionprepayhistory` | `object[] \| null` | No | — |
+| `new_article_show_for_all_user_roles` | `boolean \| null \| null` | No | — |
+| `new_article_user_roles` | `object[] \| null` | No | — |
+| `new_article_meta` | `string \| null \| null` | No | — |
+| `new_customer_next_call_date` | `string \| null \| null` | No | — |
+| `new_article_primary_faq_list` | `number \| null \| null` | No | — |
+| `email_not_sent_from_halo` | `boolean \| null \| null` | No | — |
+| `download_original_email` | `boolean \| null \| null` | No | — |
+| `_download_email_result` | `object \| null` | No | A nested DownloadEmailResult record. |
+| `_is_azure_mailbox` | `boolean \| null \| null` | No | — |
+| `new_third_party_call_id` | `string \| null \| null` | No | — |
+| `outcome_id` | `number \| null \| null` | No | — |
+| `action_systemid` | `number \| null \| null` | No | — |
+| `dateemailed` | `string \| null \| null` | No | — |
+| `timetaken` | `number \| null \| null` | No | — |
+| `timetakendays` | `number \| null \| null` | No | — |
+| `timetakenadjusted` | `number \| null \| null` | No | — |
+| `nonbilltime` | `number \| null \| null` | No | — |
+| `traveltime` | `number \| null \| null` | No | — |
+| `mileage` | `number \| null \| null` | No | — |
+| `actionchargehours` | `number \| null \| null` | No | — |
+| `actionnonchargeamount` | `number \| null \| null` | No | — |
+| `actionnonchargehours` | `number \| null \| null` | No | — |
+| `actionchargeamount` | `number \| null \| null` | No | — |
+| `actionprepayhours` | `number \| null \| null` | No | — |
+| `actionprepayamount` | `number \| null \| null` | No | — |
+| `actiontravelchargehours` | `number \| null \| null` | No | — |
+| `chargerate` | `number \| null \| null` | No | — |
+| `travel_chargerate` | `number \| null \| null` | No | — |
+| `hiddenfromuser` | `boolean \| null \| null` | No | — |
+| `important` | `boolean \| null \| null` | No | — |
+| `old_status` | `number \| null \| null` | No | — |
+| `new_status` | `number \| null \| null` | No | — |
+| `new_status_name` | `string \| null \| null` | No | — |
+| `emailfrom` | `string \| null \| null` | No | — |
+| `emailtonew` | `string \| null \| null` | No | — |
+| `emailto` | `string \| null \| null` | No | — |
+| `emailccnew` | `string \| null \| null` | No | — |
+| `emaildirection` | `string \| null \| null` | No | — |
+| `emailcc` | `string \| null \| null` | No | — |
+| `emailsubjectnew` | `string \| null \| null` | No | — |
+| `senttoapiurl` | `string \| null \| null` | No | — |
+| `colour` | `string \| null \| null` | No | — |
+| `attachment_count` | `number \| null \| null` | No | — |
+| `unread` | `number \| null \| null` | No | — |
+| `actionby_application_id` | `string \| null \| null` | No | — |
+| `action_travel_contract_ref` | `string \| null \| null` | No | — |
+| `actionby_user_id` | `number \| null \| null` | No | — |
+| `hide_user_visibility_toggle` | `boolean \| null \| null` | No | — |
+| `who_display_name` | `string \| null \| null` | No | — |
+| `_canupdate` | `boolean \| null \| null` | No | — |
+| `_canupdateuservisibility` | `boolean \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment_list full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="customfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="reactions full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="translations full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="post_translations full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_startdate_with_timezone full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="new_targetdate_with_timezone full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="new_approvalprocess_users full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_approvalprocess_cab full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_jira_components full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_tags full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_faqlists full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_related_articles full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="external_links full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_external_link full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="new_consignment full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="followers_user full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="followers_agent full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_items_issued full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="database_lookup_result full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="new_additional_agents full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="rr_log full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="new_contributors full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_CRM_note full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="prepay_threshold full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="new_bulkemail full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="whatsapp_content_template_variables full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="contact_address full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="actionprepayhistory full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_article_user_roles full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="_download_email_result full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`actions.list`
+
+Retrieve a list of Actions in Halo. Use this endpoint to retrieve a list of Actions in Halo for one Ticket, including User, Agent and system Actions. A ticket_id is required. Note: &#x42;y default, the response returns the 50 most recent Actions on the Ticket, sorted by datetime, newest first. record_count shows the total number of Actions on the Ticket, not the number returned. To retrieve all Actions, use count, or paginate with pageinate, page_size and page_no together. A Ticket with no Actions, or one that does not exist, returns 200 OK with an empty actions array and a record_count of 0.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.actions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actoutcome` | `string` | No | Filters the response to only return Actions where the name of the Action exactly matches (not case sensitive) |
+| `actoutcomenum` | `number` | No | Filters the response to only return Actions where the ID of the Action matches |
+| `agentonly` | `boolean` | No | The response will only return Agent Actions (including system Actions) |
+| `conversationonly` | `boolean` | No | The response will only return Actions directly related to the conversation between Agent and end-user |
+| `count` | `number` | No | Sets the number of Actions to return; the default is 50 |
+| `datesearch` | `string` | No | Enter the name of the API date/time field to use for date parameters |
+| `enddate` | `string` | No | Filter the response to only return Actions where the specified `datesearch` field has a value smaller than the value set here; Must be used with the `datesearch` parameter |
+| `excludebilling` | `boolean` | No | (bool) Excludes any actions associated with billing (e.g. Send Invoice by Email). |
+| `excludehiddenfrominternalit` | `boolean` | No | (bool) Excludes any action marked at action level to be hidden from Agents with Client Group set. |
+| `excludeprivate` | `boolean` | No | Any private Actions (Actions not visible to end-users) will be excluded from the response |
+| `excludesys` | `boolean` | No | Excludes all system Actions from the response |
+| `importantonly` | `boolean` | No | (bool) Only get important actions. |
+| `importanttop` | `boolean` | No | (bool) Orders the response by important actions first. |
+| `includeagentdetails` | `boolean` | No | (bool) Include agent details in the response. |
+| `includeattachments` | `boolean` | No | (bool) Include attachment details in the response. |
+| `includefacebookfields` | `boolean` | No | — |
+| `includehtmlemail` | `boolean` | No | (bool) Include the action email HTML as part of the response. |
+| `includehtmlnote` | `boolean` | No | Includes in the response the full HTML for any notes |
+| `includenonactionattachments` | `boolean` | No | — |
+| `includetranslations` | `boolean` | No | (bool) Includes the translation count in the response. |
+| `includetwitterfields` | `boolean` | No | (bool) Include Twitter fields in the response. |
+| `intraticketonly` | `boolean` | No | (bool) Get actions that are part of the . |
+| `ischildnotes` | `boolean` | No | (bool) Only get actions from child tickets. |
+| `isrelatednotes` | `boolean` | No | (bool) Only get actions from related tickets. |
+| `slaonly` | `boolean` | No | Only SLA hold and release Actions will be returned in the response |
+| `startdate` | `string` | No | Filter the response to only return Actions where the specified `datesearch` field has a value greater than the value set here; Must be used with the `datesearch` parameter |
+| `supplieronly` | `boolean` | No | The response will return only Supplier-related Actions |
+| `ticket_id` | `number` | No | Filters the response to only return Actions for the specified Ticket ID |
+| `timeentriesonly` | `boolean` | No | — |
+| `pageinate` | `boolean` | No | Set to true to return the response in pages; must be supplied with `page_size` and `page_no` |
+| `page_size` | `number` | No | Set the number of records to be returned per page; must be supplied with `pageinate` and `page_no` |
+| `page_no` | `number` | No | Set the page number to return; must be supplied with `pageinate` and `page_size` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket_id` | `number \| null \| null` | No | — |
+| `page_no` | `number \| null \| null` | No | — |
+| `page_size` | `number \| null \| null` | No | — |
+| `record_count` | `number \| null \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+| `actionsdetails` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  ticket_id?: number | null,
+  id?: number | null,
+  unique_id?: number | null,
+  outcome?: string | null | null,
+  who_type?: number | null | null,
+  who_imgpath?: string | null | null,
+  who_agentid?: number | null | null,
+  who_initials?: string | null | null,
+  who_colour?: string | null | null,
+  who_onlinestatus?: number | null | null,
+  datetime?: string | null | null,
+  actiondatecreated?: string | null | null,
+  last_updated?: string | null | null,
+  note?: string | null | null,
+  note_html?: string | null | null,
+  replied_to_ticket_id?: number | null | null,
+  replied_to_action_id?: number | null | null,
+  created_from_ticket_id?: number | null | null,
+  created_from_action_id?: number | null | null,
+  action_contract_id?: number | null | null,
+  action_contract_ref?: string | null | null,
+  action_travel_contract_id?: number | null | null,
+  project_id?: number | null | null,
+  twitter_id_str?: string | null | null,
+  twitter_user_name?: string | null | null,
+  tweet_sent?: boolean | null | null,
+  attachment_list?: {
+  } | null,
+  customfields?: {
+  }[] | null | null,
+  personal_unread?: boolean | null | null,
+  actionarrivaldate?: string | null | null,
+  actioncompletiondate?: string | null | null,
+  isjson?: boolean | null | null,
+  facebook_id?: string | null | null,
+  facebook_sent?: boolean | null | null,
+  merged_from_ticketid?: number | null | null,
+  reactions?: {
+  }[] | null | null,
+  translations?: {
+  }[] | null | null,
+  email_message_id?: string | null | null,
+  post_translations?: {
+  }[] | null | null,
+  ticket_guid?: string | null | null,
+  instagram_id?: string | null | null,
+  instagram_sent?: boolean | null | null,
+  on_behalf_of?: number | null | null,
+  on_behalf_of_name?: string | null | null,
+  actionby_agent_id?: number | null | null,
+  warning_type?: number | null | null,
+  actioninvoicenumber?: string | null | null,
+  guid?: string | null | null,
+  actioncontractid?: number | null | null,
+  actisbillable?: boolean | null | null,
+  actisreadyforprocessing?: boolean | null | null,
+  actioninternetmessageid?: string | null | null,
+  senttowhatsapp?: boolean | null | null,
+  twa_delivered_date?: string | null | null,
+  twa_read_date?: string | null | null,
+  travelisreadyforprocessing?: boolean | null | null,
+  emailimportance?: string | null | null,
+  email_status?: number | null | null,
+  actionbillingplanid?: number | null | null,
+  outcome_id?: number | null | null,
+  action_systemid?: number | null | null,
+  dateemailed?: string | null | null,
+  timetaken?: number | null | null,
+  timetakendays?: number | null | null,
+  timetakenadjusted?: number | null | null,
+  nonbilltime?: number | null | null,
+  traveltime?: number | null | null,
+  mileage?: number | null | null,
+  actionchargehours?: number | null | null,
+  actionnonchargeamount?: number | null | null,
+  actionnonchargehours?: number | null | null,
+  actionchargeamount?: number | null | null,
+  actionprepayhours?: number | null | null,
+  actionprepayamount?: number | null | null,
+  actiontravelchargehours?: number | null | null,
+  chargerate?: number | null | null,
+  travel_chargerate?: number | null | null,
+  hiddenfromuser?: boolean | null | null,
+  important?: boolean | null | null,
+  old_status?: number | null | null,
+  new_status?: number | null | null,
+  new_status_name?: string | null | null,
+  emailfrom?: string | null | null,
+  emailtonew?: string | null | null,
+  emailto?: string | null | null,
+  emailccnew?: string | null | null,
+  emaildirection?: string | null | null,
+  emailcc?: string | null | null,
+  emailsubjectnew?: string | null | null,
+  emailbody_html?: string | null | null,
+  senttoapiurl?: string | null | null,
+  colour?: string | null | null,
+  attachment_count?: number | null | null,
+  unread?: number | null | null,
+  actionby_application_id?: string | null | null,
+  action_travel_contract_ref?: string | null | null,
+  actionby_user_id?: number | null | null,
+  hide_user_visibility_toggle?: boolean | null | null,
+  who_display_name?: string | null | null,
+  _canupdate?: boolean | null | null,
+  _canupdateuservisibility?: boolean | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="actionsdetails full type">
+
+```text
+{
+  ticket_id?: number | null,
+  id?: number | null,
+  unique_id?: number | null,
+  outcome?: string | null | null,
+  who_type?: number | null | null,
+  who_imgpath?: string | null | null,
+  who_agentid?: number | null | null,
+  who_initials?: string | null | null,
+  who_colour?: string | null | null,
+  who_onlinestatus?: number | null | null,
+  datetime?: string | null | null,
+  actiondatecreated?: string | null | null,
+  last_updated?: string | null | null,
+  note?: string | null | null,
+  replied_to_ticket_id?: number | null | null,
+  replied_to_action_id?: number | null | null,
+  created_from_ticket_id?: number | null | null,
+  created_from_action_id?: number | null | null,
+  action_contract_id?: number | null | null,
+  action_contract_ref?: string | null | null,
+  action_travel_contract_id?: number | null | null,
+  project_id?: number | null | null,
+  twitter_id_str?: string | null | null,
+  twitter_user_name?: string | null | null,
+  tweet_sent?: boolean | null | null,
+  attachment_list?: {
+  } | null,
+  customfields?: {
+  }[] | null | null,
+  personal_unread?: boolean | null | null,
+  actionarrivaldate?: string | null | null,
+  actioncompletiondate?: string | null | null,
+  isjson?: boolean | null | null,
+  facebook_id?: string | null | null,
+  facebook_sent?: boolean | null | null,
+  merged_from_ticketid?: number | null | null,
+  reactions?: {
+  }[] | null | null,
+  translations?: {
+  }[] | null | null,
+  email_message_id?: string | null | null,
+  post_translations?: {
+  }[] | null | null,
+  ticket_guid?: string | null | null,
+  instagram_id?: string | null | null,
+  instagram_sent?: boolean | null | null,
+  on_behalf_of?: number | null | null,
+  on_behalf_of_name?: string | null | null,
+  actionby_agent_id?: number | null | null,
+  warning_type?: number | null | null,
+  actioninvoicenumber?: string | null | null,
+  guid?: string | null | null,
+  actioncontractid?: number | null | null,
+  actisbillable?: boolean | null | null,
+  actisreadyforprocessing?: boolean | null | null,
+  actioninternetmessageid?: string | null | null,
+  senttowhatsapp?: boolean | null | null,
+  twa_delivered_date?: string | null | null,
+  twa_read_date?: string | null | null,
+  travelisreadyforprocessing?: boolean | null | null,
+  emailimportance?: string | null | null,
+  email_status?: number | null | null,
+  actionbillingplanid?: number | null | null,
+  emailbody?: string | null | null,
+  emailsubject?: string | null | null,
+  note_html?: string | null | null,
+  emailbody_html?: string | null | null,
+  actionuserdef?: number | null | null,
+  userdesc?: string | null | null,
+  actioninvoicenumber_isproject?: boolean | null | null,
+  action_invoice_line_id?: number | null | null,
+  actiontravelinvoicenumber?: string | null | null,
+  actionmileageinvoicenumber?: string | null | null,
+  externalinvoicenumber?: string | null | null,
+  actprocessid?: number | null | null,
+  actiontravelamount?: number | null | null,
+  actionmileageamount?: number | null | null,
+  actiontravelmileageinvoicenumber?: number | null | null,
+  actiontravelbillingplanid?: number | null | null,
+  actioncalendarstatus?: number | null | null,
+  actionapptid?: string | null | null,
+  actionsmsstatus?: number | null | null,
+  sitevisitunits?: number | null | null,
+  svid?: number | null | null,
+  asset_id?: number | null | null,
+  asset_site?: number | null | null,
+  lwwarrantyreported?: boolean | null | null,
+  from_mailbox_id?: number | null | null,
+  sales_mailbox_override_id?: number | null | null,
+  from_address_override?: string | null | null,
+  actiontravelstartdate?: string | null | null,
+  actiontravelenddate?: string | null | null,
+  actionactualresponse?: number | null | null,
+  actionslaresponsestate?: string | null | null,
+  labourwarranty?: boolean | null | null,
+  actreviewed?: boolean | null | null,
+  actprocesseddate?: string | null | null,
+  dateinvoicedtraveltime?: string | null | null,
+  dateinvoicedmileage?: string | null | null,
+  actionuserdefineddata?: string | null | null,
+  emailtolistall?: string | null | null,
+  reply_direct?: boolean | null | null,
+  actioninformownerofaction?: boolean | null | null,
+  agentnotificationneeded?: number | null | null,
+  surchargeid?: number | null | null,
+  travel_surchargeid?: number | null | null,
+  achargetotalaction?: boolean | null | null,
+  achargetotalprocessed?: boolean | null | null,
+  tweetsent?: boolean | null | null,
+  tweetfrom?: string | null | null,
+  twitterid?: number | null | null,
+  send_to_facebook?: boolean | null | null,
+  replyto_facebook_id?: string | null | null,
+  senttofb?: boolean | null | null,
+  facebookid?: string | null | null,
+  facebookname?: string | null | null,
+  facebook_parent_id?: string | null | null,
+  calloutcomenum?: number | null | null,
+  actionresponsedate?: string | null | null,
+  actiontargetresponsedate?: string | null | null,
+  pagerdutysendstatus?: number | null | null,
+  mailentryid?: string | null | null,
+  replytoaddress?: string | null | null,
+  actsapuuid?: string | null | null,
+  whowith?: string | null | null,
+  chatid?: number | null | null,
+  dynamicsactionid?: string | null | null,
+  action_appointment_id?: number | null | null,
+  action_supplier_id?: number | null | null,
+  action_supplier_name?: string | null | null,
+  new_tickettype?: number | null | null,
+  new_chargerate?: number | null | null,
+  new_contract_id?: number | null | null,
+  new_parent_id?: number | null | null,
+  new_priority?: number | null | null,
+  new_category1?: string | null | null,
+  new_category2?: string | null | null,
+  new_category3?: string | null | null,
+  new_category4?: string | null | null,
+  new_estimate?: number | null | null,
+  new_estimatedays?: number | null | null,
+  new_impact?: number | null | null,
+  new_urgency?: number | null | null,
+  new_source?: number | null | null,
+  new_subject?: string | null | null,
+  new_matched_rule_id?: number | null | null,
+  new_firsttimefix?: boolean | null | null,
+  new_team?: string | null | null,
+  new_agent?: number | null | null,
+  new_sla_id?: number | null | null,
+  new_slastatus?: number | null | null,
+  new_fixbydate?: string | null | null,
+  new_followupdate?: string | null | null,
+  new_deadlinedate?: string | null | null,
+  new_deadlinenotificationhours?: number | null | null,
+  new_startdate?: string | null | null,
+  new_startdate_timezone?: string | null | null,
+  new_startdate_with_timezone?: {
+  } | null,
+  new_project_time_budget?: number | null | null,
+  new_project_money_budget?: number | null | null,
+  new_starttime?: string | null | null,
+  new_starttimeslot?: number | null | null,
+  new_targetdate?: string | null | null,
+  new_targetdate_timezone?: string | null | null,
+  new_targetdate_with_timezone?: {
+  } | null,
+  new_targettime?: string | null | null,
+  new_targettimeslot?: number | null | null,
+  new_oppcontactname?: string | null | null,
+  new_oppcompanyname?: string | null | null,
+  new_oppemailaddress?: string | null | null,
+  new_oppcustomertitle?: string | null | null,
+  new_opptel?: string | null | null,
+  new_oppcountry?: string | null | null,
+  new_oppregion?: string | null | null,
+  new_opptype?: string | null | null,
+  new_opphear?: string | null | null,
+  new_oppvalue?: number | null | null,
+  new_oppvalue_monthly?: number | null | null,
+  new_oppvalue_annual?: number | null | null,
+  new_oppvalue_oneoff?: number | null | null,
+  new_oppconversionprobability?: number | null | null,
+  new_oppprofit?: number | null | null,
+  new_oppcurrentsystem?: string | null | null,
+  new_oppcompetitors?: string | null | null,
+  new_opptrialdate?: string | null | null,
+  new_oppdemodate?: string | null | null,
+  new_oppdiscountdate?: string | null | null,
+  new_oppattemptsmade?: number | null | null,
+  new_oppconverteddate?: string | null | null,
+  new_oppproductchosen?: string | null | null,
+  new_oppreason?: string | null | null,
+  new_opptimezonename?: string | null | null,
+  new_oppclosurecategory?: number | null | null,
+  new_oppdontaddtomailinglist?: boolean | null | null,
+  new_approvalprocess?: number | null | null,
+  new_approvalprocess_agent_id?: number | null | null,
+  new_approvalprocess_user_id?: number | null | null,
+  new_approvalprocess_users?: {
+  }[] | null | null,
+  new_approvalprocess_email?: string | null | null,
+  new_approvalprocess_cab_id?: number | null | null,
+  new_approvalprocess_cab?: {
+  }[] | null | null,
+  new_product_id?: number | null | null,
+  new_component_id?: number | null | null,
+  new_version_id?: number | null | null,
+  campaign_id?: number | null | null,
+  new_matched_kb_id?: number | null | null,
+  new_matched_linked_id?: number | null | null,
+  new_linkedticket_template_id?: number | null | null,
+  new_supplier_id?: number | null | null,
+  new_supplier_ref?: string | null | null,
+  new_customer_ref?: string | null | null,
+  new_supplier_contract_id?: number | null | null,
+  new_supplier_priority_id?: number | null | null,
+  new_supplier_response_date?: string | null | null,
+  new_supplier_fix_date?: string | null | null,
+  new_linkedticket_status?: number | null | null,
+  new_appointment_type?: number | null | null,
+  emailtemplate_id?: number | null | null,
+  create_article?: boolean | null | null,
+  sendemail?: boolean | null | null,
+  action_showpreview?: boolean | null | null,
+  setnotetoemailbody?: boolean | null | null,
+  action_isresponse?: boolean | null | null,
+  _ignore_response_reassign?: boolean | null | null,
+  validate_response?: boolean | null | null,
+  attachments?: {
+  }[] | null | null,
+  update_children?: boolean | null | null,
+  update_parent?: boolean | null | null,
+  send_survey?: boolean | null | null,
+  signature_customer?: string | null | null,
+  signature_customer_name?: string | null | null,
+  signature_agent?: string | null | null,
+  signature_agent_name?: string | null | null,
+  follow?: boolean | null | null,
+  unfollow?: boolean | null | null,
+  primaryserviceusersfollow?: boolean | null | null,
+  appointment_id?: number | null | null,
+  appointment_complete_status?: number | null | null,
+  add_followup_appointment?: boolean | null | null,
+  add_followup_task?: boolean | null | null,
+  _appointment_force?: boolean | null | null,
+  copy_to_id?: number | null | null,
+  third_party_product_id?: string | null | null,
+  third_party_version_id?: string | null | null,
+  _forcereassign?: boolean | null | null,
+  _appointment01_ok?: boolean | null | null,
+  _agent01_ok?: boolean | null | null,
+  _agent02_ok?: boolean | null | null,
+  _ticketclash01_ok?: boolean | null | null,
+  _maintenance01_ok?: boolean | null | null,
+  _maintenancesuggest01_ok?: boolean | null | null,
+  assets?: {
+  }[] | null | null,
+  dont_do_rules?: boolean | null | null,
+  _includeticketinresponse?: boolean | null | null,
+  jira_original_estimate?: number | null | null,
+  jira_remaining_estimate?: number | null | null,
+  _warning?: string | null | null,
+  actionoohtime?: number | null | null,
+  actionholidaytime?: number | null | null,
+  actiontotaloohtime?: number | null | null,
+  quotation_id?: number | null | null,
+  salesorder_id?: number | null | null,
+  purchaseorder_id?: number | null | null,
+  invoice_id?: number | null | null,
+  recalculate_billing?: boolean | null | null,
+  dont_recalculate_time?: boolean | null | null,
+  _isimport?: boolean | null | null,
+  _isinboundsales?: boolean | null | null,
+  _isoutboundsales?: boolean | null | null,
+  sendactiontopagerduty?: boolean | null | null,
+  oktoclose?: boolean | null | null,
+  _ignore_closure_comment_mandatory?: boolean | null | null,
+  remotetechid?: number | null | null,
+  utcoffset?: number | null | null,
+  statisfaction_level?: number | null | null,
+  senttoapisupplierid?: number | null | null,
+  send_jira_attachments?: boolean | null | null,
+  jira_reporter?: number | null | null,
+  smsto?: string | null | null,
+  sendsms?: boolean | null | null,
+  _dontupdate_devops?: boolean | null | null,
+  send_devops_note?: boolean | null | null,
+  _isnotify?: boolean | null | null,
+  _iscountersign?: boolean | null | null,
+  move_to_id?: number | null | null,
+  sendactiontosplunkoncall?: boolean | null | null,
+  third_party_who?: string | null | null,
+  _faultForce?: boolean | null | null,
+  private_note?: string | null | null,
+  isBulkEmail?: boolean | null | null,
+  new_workflow_id?: number | null | null,
+  _sendtweet?: boolean | null | null,
+  replyto_tweet_id?: number | null | null,
+  replyto_tweet_haloid?: number | null | null,
+  changeinformationhtml?: string | null | null,
+  justification?: string | null | null,
+  impactlevel?: number | null | null,
+  impactdescription?: string | null | null,
+  risklevel?: number | null | null,
+  riskdescription?: string | null | null,
+  backoutplan?: string | null | null,
+  communicationplan?: string | null | null,
+  testplan?: string | null | null,
+  showonroadmap?: boolean | null | null,
+  roadmapnote?: string | null | null,
+  releasenote?: string | null | null,
+  releaseid?: number | null | null,
+  releaseid2?: number | null | null,
+  releaseid3?: number | null | null,
+  releasenotegroupid?: number | null | null,
+  releaseimportant?: boolean | null | null,
+  new_jira_components?: {
+  }[] | null | null,
+  faultidfrom?: number | null | null,
+  actionnumberfrom?: number | null | null,
+  new_template_id?: number | null | null,
+  rule_matched?: boolean | null | null,
+  new_primary_asset_status?: number | null | null,
+  primary_asset_id?: number | null | null,
+  new_rule_ids?: string | null | null,
+  dont_update_fault?: boolean | null | null,
+  new_article_description?: string | null | null,
+  new_article_resolution?: string | null | null,
+  new_article_notes?: string | null | null,
+  new_article_type?: number | null | null,
+  new_tags?: {
+  }[] | null | null,
+  new_faqlists?: {
+  }[] | null | null,
+  new_related_articles?: {
+  }[] | null | null,
+  ignoredatedoneisstartdate?: boolean | null | null,
+  sentinel_id?: string | null | null,
+  _validate_travel?: boolean | null | null,
+  sync_to_sentinel?: boolean | null | null,
+  sentinel_classification?: string | null | null,
+  sentinel_classification_reason?: string | null | null,
+  g2aremote_id?: string | null | null,
+  dontcreatechild?: boolean | null | null,
+  needcreatechild?: boolean | null | null,
+  customfieldvalidationreason?: string | null | null,
+  servicestatusnote?: string | null | null,
+  updateservicestatus?: boolean | null | null,
+  new_child_cat_1?: string | null | null,
+  new_child_cat_2?: string | null | null,
+  new_child_cat_3?: string | null | null,
+  new_child_cat_4?: string | null | null,
+  usecroverride?: boolean | null | null,
+  azure_action_complete?: boolean | null | null,
+  _dontupdate_jira?: boolean | null | null,
+  send_jira_note?: boolean | null | null,
+  entity_type?: string | null | null,
+  rmm_close?: boolean | null | null,
+  dattormm_close?: boolean | null | null,
+  external_links?: {
+  }[] | null | null,
+  new_external_link?: {
+  } | null,
+  _match_thirdparty_id?: string | null | null,
+  _match_additional_id?: string | null | null,
+  _match_integration_id?: number | null | null,
+  _match_integration_name?: string | null | null,
+  sync_to_salesforce?: boolean | null | null,
+  isbillingaction?: boolean | null | null,
+  ishiddenfrominternalit?: boolean | null | null,
+  new_consignment?: {
+  }[] | null | null,
+  faultstimeentryid?: number | null | null,
+  billingoverriddenbytimeentry?: number | null | null,
+  sync_to_servicenow?: boolean | null | null,
+  new_service_id?: number | null | null,
+  contract_date_override?: string | null | null,
+  parentactionnumber?: number | null | null,
+  parentactiondetails?: string | null | null,
+  parentactiondate?: string | null | null,
+  user_creation_failed?: boolean | null | null,
+  followers_user?: {
+  }[] | null | null,
+  followers_agent?: {
+  }[] | null | null,
+  new_items_issued?: {
+  }[] | null | null,
+  purchaseordernumber?: string | null | null,
+  database_lookup_result?: {
+  } | null,
+  new_supplier_contact_id?: number | null | null,
+  new_pr_id?: number | null | null,
+  new_branch_id?: number | null | null,
+  _dontupdate_pagerduty?: boolean | null | null,
+  pagerdutyid?: string | null | null,
+  facebook_from_id?: string | null | null,
+  twitter_from_id?: string | null | null,
+  sync_to_jira?: boolean | null | null,
+  is_jira_supplier?: boolean | null | null,
+  senttojirasupplierid?: number | null | null,
+  _importtype?: string | null | null,
+  itsm_summary?: string | null | null,
+  send_to_halo?: boolean | null | null,
+  send_to_whatsapp?: boolean | null | null,
+  _ignore_ai?: boolean | null | null,
+  _ignore_translate?: boolean | null | null,
+  translate_note?: boolean | null | null,
+  new_approvalprocess_role_id?: number | null | null,
+  new_approvalprocess_customfieldid?: number | null | null,
+  new_thirdpartyreviewscore?: number | null | null,
+  new_additional_agents?: {
+  }[] | null | null,
+  instagramid?: string | null | null,
+  instagramname?: string | null | null,
+  instagram_parent_id?: string | null | null,
+  send_to_instagram?: boolean | null | null,
+  replyto_instagram_id?: string | null | null,
+  senttoinsta?: boolean | null | null,
+  instagram_from_id?: string | null | null,
+  dont_recalculate_billing?: boolean | null | null,
+  dont_recalculate_billing_set_manually?: boolean | null | null,
+  is_third_party_supplier?: boolean | null | null,
+  senttoservicenowsupplierid?: number | null | null,
+  timesheet_approval_status?: number | null | null,
+  _changeprivate?: boolean | null | null,
+  defprepayinvoicenumber?: string | null | null,
+  defprepaydateinvoiced?: string | null | null,
+  defprepayamount?: number | null | null,
+  new_colour?: string | null | null,
+  send_to_googlebusiness?: boolean | null | null,
+  original_agent?: number | null | null,
+  _isreplyaction?: boolean | null | null,
+  milestone_bill_id?: number | null | null,
+  new_oppjobtitle?: string | null | null,
+  bigpanda_id?: string | null | null,
+  servicenow_type?: number | null | null,
+  internet_message_id?: string | null | null,
+  allow_automation_on_related?: boolean | null | null,
+  ai_created?: boolean | null | null,
+  ai_agent_id?: string | null | null,
+  replying_to?: number | null | null,
+  lapsafe_expiry_date?: string | null | null,
+  lapsafe_asset?: string | null | null,
+  lapsafe_bay?: number | null | null,
+  lapsafe_bay_id?: string | null | null,
+  lapsafe_installation?: string | null | null,
+  lapsafe_asset_type_id?: string | null | null,
+  _slackaction?: number | null | null,
+  _isportalagentnote?: boolean | null | null,
+  devops_pipeline_id?: number | null | null,
+  devops_pipeline_version?: string | null | null,
+  new_step?: number | null | null,
+  rr_log?: {
+  } | null,
+  new_contributors?: {
+  }[] | null | null,
+  nextcalldate?: string | null | null,
+  satisfaction?: string | null | null,
+  new_CRM_note?: {
+  } | null,
+  _agent03_ok?: boolean | null,
+  _can_edit_billing_time?: boolean | null | null,
+  run_ai_insights?: boolean | null | null,
+  new_customer_signature?: string | null | null,
+  new_agent_signature?: string | null | null,
+  _prevent_outgoing?: boolean | null | null,
+  new_client_id?: number | null | null,
+  new_site_id?: number | null | null,
+  new_user_id?: number | null | null,
+  prepay_threshold?: {
+  } | null,
+  outgoingid?: number | null | null,
+  isundeliverable?: boolean | null | null,
+  new_distribution_list?: number | null | null,
+  new_bulkemail?: {
+  } | null,
+  bulkemail_users?: number[] | null | null,
+  bulkemail_tickets?: number[] | null | null,
+  _novalidate?: boolean | null | null,
+  ishaloack?: boolean | null | null,
+  new_notepad?: string | null | null,
+  sync_to_halo_api?: number | null | null,
+  excludefromemailthreading?: boolean | null | null,
+  action_showkbpreview?: boolean | null | null,
+  portal_supplier_update?: boolean | null | null,
+  item_to_issue?: number | null | null,
+  countersiguseagentsig?: boolean | null | null,
+  countersignature?: string | null | null,
+  new_pipeline_stage_id?: number | null | null,
+  new_owning_service?: number | null | null,
+  _apply_ai_suggestions?: number[] | null | null,
+  subject_exceeds_max_length?: boolean | null | null,
+  set_ticket_ai_indexing?: boolean | null | null,
+  new_is_maintenance?: boolean | null | null,
+  iseditaction?: boolean | null | null,
+  set_response_if_not_set?: boolean | null | null,
+  _kbduplicate01_ok?: boolean | null | null,
+  kb_ai_summary?: string | null | null,
+  new_ticket_timezone?: string | null | null,
+  adhoc_notify_team?: number | null | null,
+  _dont_fire_automations?: boolean | null | null,
+  whatsapp_content_template?: string | null | null,
+  whatsapp_to?: string | null | null,
+  whatsapp_from_details_id?: number | null | null,
+  whatsapp_content_template_variables?: {
+  }[] | null | null,
+  contact_address?: {
+  } | null,
+  addautosuppressheader?: boolean | null | null,
+  new_ticket_intacct_save_location?: string | null | null,
+  new_ticket_intacct_category?: string | null | null,
+  new_article_inactive?: boolean | null | null,
+  is_proj_travel_action?: boolean | null | null,
+  is_proj_mileage_action?: boolean | null | null,
+  invoice_reminder?: boolean | null | null,
+  form_id?: string | null | null,
+  actionprepayhistory?: {
+  }[] | null | null,
+  new_article_show_for_all_user_roles?: boolean | null | null,
+  new_article_user_roles?: {
+  }[] | null | null,
+  new_article_meta?: string | null | null,
+  new_customer_next_call_date?: string | null | null,
+  new_article_primary_faq_list?: number | null | null,
+  email_not_sent_from_halo?: boolean | null | null,
+  download_original_email?: boolean | null | null,
+  _download_email_result?: {
+  } | null,
+  _is_azure_mailbox?: boolean | null | null,
+  new_third_party_call_id?: string | null | null,
+  outcome_id?: number | null | null,
+  action_systemid?: number | null | null,
+  dateemailed?: string | null | null,
+  timetaken?: number | null | null,
+  timetakendays?: number | null | null,
+  timetakenadjusted?: number | null | null,
+  nonbilltime?: number | null | null,
+  traveltime?: number | null | null,
+  mileage?: number | null | null,
+  actionchargehours?: number | null | null,
+  actionnonchargeamount?: number | null | null,
+  actionnonchargehours?: number | null | null,
+  actionchargeamount?: number | null | null,
+  actionprepayhours?: number | null | null,
+  actionprepayamount?: number | null | null,
+  actiontravelchargehours?: number | null | null,
+  chargerate?: number | null | null,
+  travel_chargerate?: number | null | null,
+  hiddenfromuser?: boolean | null | null,
+  important?: boolean | null | null,
+  old_status?: number | null | null,
+  new_status?: number | null | null,
+  new_status_name?: string | null | null,
+  emailfrom?: string | null | null,
+  emailtonew?: string | null | null,
+  emailto?: string | null | null,
+  emailccnew?: string | null | null,
+  emaildirection?: string | null | null,
+  emailcc?: string | null | null,
+  emailsubjectnew?: string | null | null,
+  senttoapiurl?: string | null | null,
+  colour?: string | null | null,
+  attachment_count?: number | null | null,
+  unread?: number | null | null,
+  actionby_application_id?: string | null | null,
+  action_travel_contract_ref?: string | null | null,
+  actionby_user_id?: number | null | null,
+  hide_user_visibility_toggle?: boolean | null | null,
+  who_display_name?: string | null | null,
+  _canupdate?: boolean | null | null,
+  _canupdateuservisibility?: boolean | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,427 @@
+---
+title: "LiteScrape API: Facebook"
+sidebarTitle: "Facebook"
+description: "LiteScrape API reference for Facebook: 7 `litescrape.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LiteScrape API reference](/plugins/litescrape/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## hashtagPosts
+
+`facebook.hashtagPosts`
+
+Get public Facebook posts for a hashtag (Alpha)
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.facebook.hashtagPosts({ tag: 'nasa', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string` | Yes | Hashtag made of letters, digits or underscores, with an optional leading #. |
+| `limit` | `number` | No | Maximum posts per response; fewer may be available. |
+| `continuation_token` | `string \| null` | No | Token from pagination.continuation_token in the preceding response. Keep the same hashtag; limit may change. Tokens can expire. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_url` | `string \| null` | No | Public page URL associated with these results. |
+| `coverage` | `string \| null` | No | Whether this response starts the feed or continues it. |
+| `incomplete` | `boolean \| null` | No | Whether some results or fields could not be returned. |
+| `posts` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Whether more posts can be requested and the token to continue. |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  post_id?: string | null,
+  url?: string | null | null,
+  text?: string | null | null,
+  creation_time?: number | null | null,
+  authors?: Record<string, any>[] | null,
+  media?: Record<string, any>[] | null,
+  engagement?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_next_page?: boolean | null,
+  continuation_token?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## marketplaceBrowse
+
+`facebook.marketplaceBrowse`
+
+Browse or search Facebook Marketplace listings by city (Alpha)
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.facebook.marketplaceBrowse({
+	location: 'austin',
+	query: 'bicycle',
+	radius_km: 20,
+	min_price: 10,
+	max_price: 200,
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum listings per response; fewer may be available. |
+| `location` | `string \| null` | No | Marketplace city slug or numeric city ID, such as austin or london. Required for keyword search and radius filtering. |
+| `query` | `string \| null` | No | Listing search keywords. Supply location to keep the search geography fixed. |
+| `radius_km` | `number \| null` | No | Search radius in kilometers, from 1 to 500. Requires location; defaults to 65 km when omitted. Shipped or promoted listings may fall outside this radius. |
+| `min_price` | `number \| null` | No | Minimum listing price in local currency units. Requires query and location. |
+| `max_price` | `number \| null` | No | Maximum listing price in local currency units, at least min_price. Requires query and location. |
+| `sort_by` | `price_ascend \| price_descend \| creation_time_descend \| null` | No | Search ordering: lowest price, highest price or newest listings. Requires query and location. |
+| `condition` | `new \| used_like_new \| used_good \| used_fair \| null` | No | Item condition for keyword search. Requires query and location. |
+| `days_since_listed` | `number \| null` | No | Restrict keyword search to recent listings, from 1 to 30 days. Requires query and location. |
+| `continuation_token` | `string \| null` | No | Token from pagination.continuation_token in the preceding response. Repeat the same query, location and filters; limit may change. Keyword search only. Later requests may fail or be rate limited. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_url` | `string \| null` | No | Public page URL associated with these results. |
+| `coverage` | `string \| null` | No | Whether this response contains initial results or continues an earlier request. |
+| `incomplete` | `boolean \| null` | No | Whether some results or fields could not be returned. |
+| `listings` | `object[] \| null` | No | — |
+| `applied_filters` | `Record<string, any> \| null \| null` | No | Filters, location and radius applied to the search. |
+| `pagination` | `object \| null` | No | Continuation state for keyword search. Further results may be unavailable or rate limited. |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="listings full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  price?: Record<string, any> | string | null | null,
+  location?: Record<string, any> | null | null,
+  image?: Record<string, any> | null | null,
+  creation_time?: number | null | null,
+  delivery_types?: any[] | null | null,
+  is_sold?: boolean | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_next_page?: boolean | null,
+  continuation_token?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pagePosts
+
+`facebook.pagePosts`
+
+Get recent public posts from a Facebook Page (Alpha)
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.facebook.pagePosts({ handle: 'NASA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | Public page handle without a URL, such as NASA. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_url` | `string \| null` | No | Public page URL associated with these results. |
+| `coverage` | `string \| null` | No | This response contains the initial results only. |
+| `incomplete` | `boolean \| null` | No | Whether some results or fields could not be returned. |
+| `posts` | `object[] \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  post_id?: string | null,
+  url?: string | null | null,
+  text?: string | null | null,
+  creation_time?: number | null | null,
+  authors?: Record<string, any>[] | null,
+  media?: Record<string, any>[] | null,
+  engagement?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## post
+
+`facebook.post`
+
+Get a public Facebook post by its URL (Alpha)
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.facebook.post({ url: 'https://www.facebook.com/NASA/posts/1587860636042640/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Public www.facebook.com post permalink containing a page and post identifier. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_url` | `string \| null` | No | — |
+| `post` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="post full type">
+
+```text
+{
+  post_id?: string | null,
+  url?: string | null | null,
+  text?: string | null | null,
+  creation_time?: number | null | null,
+  authors?: Record<string, any>[] | null,
+  media?: Record<string, any>[] | null,
+  engagement?: Record<string, any> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reel
+
+`facebook.reel`
+
+Get a public Facebook reel by its URL (Alpha)
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.facebook.reel({ url: 'https://www.facebook.com/reel/1380134307388381/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Public reel address in the form https://www.facebook.com/reel/123456789/. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_url` | `string \| null` | No | — |
+| `reel` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="reel full type">
+
+```text
+{
+  video_id?: string | null,
+  url?: string | null,
+  post?: {
+    post_id?: string | null,
+    url?: string | null | null,
+    text?: string | null | null,
+    creation_time?: number | null | null,
+    authors?: Record<string, any>[] | null,
+    media?: Record<string, any>[] | null,
+    engagement?: Record<string, any> | null
+  } | null,
+  duration_ms?: number | null | null,
+  thumbnail?: Record<string, any> | null | null,
+  video_urls?: Record<string, string> | null,
+  width?: number | null | null,
+  height?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchPages
+
+`facebook.searchPages`
+
+Search public Facebook Pages by name (Alpha)
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.facebook.searchPages({
+	query: 'NASA',
+	limit: 15,
+	country: 'US',
+	ad_type: 'ALL',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Page name or phrase to look up. |
+| `limit` | `number` | No | Maximum Page suggestions per response; fewer may be available. |
+| `country` | `string` | No | Two-letter country preference for Page suggestions, such as US, GB or CA. Does not restrict a Page's location. |
+| `ad_type` | `ALL \| POLITICAL_AND_ISSUE_ADS` | No | Ad category for Page suggestions: all ads or political and issue ads. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_url` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `pages` | `object[] \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  page_id?: string | null,
+  name?: string | null,
+  category?: string | null | null,
+  page_alias?: string | null | null,
+  image_uri?: string | null | null,
+  likes?: number | null | null,
+  verification?: string | null | null,
+  entity_type?: string | null | null,
+  ig_username?: string | null | null,
+  ig_followers?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchProfiles
+
+`facebook.searchProfiles`
+
+Search public Facebook profiles by name (Alpha)
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.facebook.searchProfiles({ query: 'Nasa', limit: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Name to search for. |
+| `limit` | `number` | No | Maximum profiles per response; fewer may be available. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_url` | `string \| null` | No | Public page URL associated with these results. |
+| `coverage` | `string \| null` | No | This response contains the initial results only. |
+| `incomplete` | `boolean \| null` | No | Whether some results or fields could not be returned. |
+| `profiles` | `object[] \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  name?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

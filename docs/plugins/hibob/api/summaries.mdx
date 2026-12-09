@@ -1,0 +1,133 @@
+---
+title: "HiBob API: Summaries"
+sidebarTitle: "Summaries"
+description: "HiBob API reference for Summaries: 1 `hibob.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`summaries.search`
+
+This endpoint returns aggregated attendance summary metrics for one or more employees within a specified date range. Results are returned as a summary per employee per date range and can include total worked hours, payable hours, overtime, breaks, and other attendance metrics (based on the fields you request). This is a read operation that uses POST because it requires a structured request body (filters, field selection, and pagination parameters). &lt;p&gt;&lt;b&gt;Before using this endpoint:&lt;/b&gt;&lt;/p&gt; &lt;ul&gt; &lt;li&gt;Explore the &lt;a href="/docs/explore-attendance-api" target="_blank"&gt;Attendance API&lt;/a&gt; for more details on usage, rate limits, permissions, and more.&lt;/li&gt; &lt;li&gt;You must provide both `dateRange` and `employeeId` filters in the request.&lt;/li&gt; &lt;li&gt;Only fields mentioned in the `fields` parameter are returned in the response.&lt;/li&gt; &lt;li&gt;&lt;b&gt;Pagination:&lt;/b&gt; Use `limit` and `cursor` parameters to paginate through results. The `cursor` value for the next page is returned in `response_metadata.next_cursor`
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.summaries.search({
+	fields: ['/attendanceSummary/employeeId'],
+	filters: [{
+		fieldId: '/attendanceSummary/dateRange',
+		operator: 'equals',
+		values: ['Engineering'],
+	}, {
+		fieldId: '/attendanceSummary/dateRange',
+		operator: 'equals',
+		values: ['Engineering'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `(/attendanceSummary/employeeId \| /attendanceSummary/dateRange \| /attendanceSummary/hoursWorked \| /attendanceSummary/potentialHours \| /attendanceSummary/payableHours \| /attendanceSummary/regularHours \| /attendanceSummary/overtimeHours \| /attendanceSummary/doubleOvertimeHours \| /attendanceSummary/unpaidBreaks \| /attendanceSummary/premiumPayEligibleHours \| /attendanceSummary/specialRateEligibleHours \| /attendanceSummary/totalOvertimeHours \| /attendanceSummary/offset \| /attendanceSummary/workedRegularHours)[]` | Yes | List of field IDs to include in the response. Standard fields are listed above. Custom fields following the pattern `/attendanceSummary/field_<number>` are also supported. **Required**: The array must include `/attendanceSummary/employeeId`. |
+| `filters` | `object[]` | Yes | List of filters to apply. You must provide exactly two filters: 1. One `dateRange` filter (fieldId: `/attendanceSummary/dateRange`) with exactly 2 dates [startDate, endDate] 2. One `employeeId` filter (fieldId: `/attendanceSummary/employeeId`) with one or more employee IDs |
+| `limit` | `number` | No | Maximum number of items to return per page. Defaults to 100. |
+| `cursor` | `string` | No | Opaque cursor for pagination. Use the value from `response_metadata.next_cursor` in the previous response to get the next page. Do not provide in the first request. |
+| `includeHumanReadable` | `boolean` | No | This property is not currently supported for this endpoint. Whether to include human-readable formatted values alongside raw values in the response |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  fieldId: /attendanceSummary/dateRange | /attendanceSummary/employeeId,
+  operator: equals,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Array of attendance summary objects matching the search criteria |
+| `response_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  objectType?: string | null,
+  fields?: {
+    /attendanceSummary/employeeId?: {
+      value?: string | null
+    } | null,
+    /attendanceSummary/dateRange?: {
+      value?: string[] | null
+    } | null,
+    /attendanceSummary/hoursWorked?: {
+      value?: number | null
+    } | null,
+    /attendanceSummary/potentialHours?: {
+      value?: number | null
+    } | null,
+    /attendanceSummary/payableHours?: {
+      value?: number | null
+    } | null,
+    /attendanceSummary/regularHours?: {
+      value?: number | null
+    } | null,
+    /attendanceSummary/overtimeHours?: {
+      value?: number | null
+    } | null,
+    /attendanceSummary/doubleOvertimeHours?: {
+      value?: number | null
+    } | null,
+    /attendanceSummary/unpaidBreaks?: {
+      value?: number | null
+    } | null,
+    /attendanceSummary/premiumPayEligibleHours?: {
+      value?: number | null
+    } | null,
+    /attendanceSummary/specialRateEligibleHours?: {
+      value?: number | null
+    } | null,
+    /attendanceSummary/totalOvertimeHours?: {
+      value?: number | null
+    } | null,
+    /attendanceSummary/offset?: {
+      value?: number | null
+    } | null,
+    /attendanceSummary/workedRegularHours?: {
+      value?: number | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

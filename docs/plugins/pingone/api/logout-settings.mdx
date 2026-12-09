@@ -1,0 +1,117 @@
+---
+title: "PingOne API: Logout Settings"
+sidebarTitle: "Logout Settings"
+description: "PingOne API reference for Logout Settings: 2 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`logoutSettings.get`
+
+Retrieves the configuration for single logout (SLO) participants for a session. Needs the PingOne permission `applications:read:application`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.logoutSettings.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `object \| null` | No | — |
+| `enableCrossProtocolSLO` | `boolean \| null` | No | Enables or disables cross protocol single logout (SLO). Defaults to `false`. If enabled, and PingOne receives one of the following supported protocol logout requests - an OpenID Connect (OIDC) relying party (RP)-initiated logout at `/as/signoff`, a WS-Federation wa=wsignout1.0 request at `/wsf/prp/{appId}`, a SAML 2.0 SLO request from a SAML application at `/saml20/idp/slo`, a SAML 2.0 SLO request from a SAML IdP at `/saml20/sp/slo`, or an HTTP GET request at `/saml20/startslo` - PingOne sends the following logout requests to applications and IdPs associated with the same session - OIDC front-channel logout requests to OIDC-based applications, WS-Federation wa=wsignoutcleanup1.0 cleanup requests to WS-FED applications, SAML 2.0 SLO to and from SAML applications, and SAML 2.0 SLO to and from SAML IdPs. PingOne sends asynchronous OIDC and WS-Federation logout messages first, followed by SAML 2.0 logout messages. |
+| `enableAltOidcPostLogoutUriValidation` | `boolean \| null` | No | When set to `true`, enables validation of the `post_logout_redirect_uri` parameter for Post Signoff (Cross-Protocol) against the values for the `postLogoutRedirectUris` property. This is applicable only when the request does not include the `id_token_hint` parameter or includes one, but without a valid ID token as its value. When enabled, PingOne uses these redirect URIs instead of the application's signoff URLs. Note that when cross-protocol logout is enabled, this setting is automatically enabled and can't be disabled. |
+| `postLogoutRedirectUris` | `string[] \| null` | No | The URLs that the browser can be redirected to after logout. Each entry must be an absolute URL, and cannot contain a fragment component. Case-insensitive matching is used to determine whether the URI in the request is allowed. Wildcards are not accepted. PingOne always validates `post_logout_redirect_uri` values against this list for requests sent to `/as/signoff` and `/saml20/startslo`. If there is no match, PingOne aborts the logout requests. If `enableAltOidcPostLogoutUriValidation` is enabled, the `post_logout_redirect_uri` value must match one of these URLs exactly when the OIDC RP-initiated request does not include the `id_token_hint` parameter or includes one without a valid ID token as its value, and the request includes the `post_logout_redirect_uri` parameter. For WS-Federation sign-off requests to `/wsf/prp/<appId>`, PingOne always validates the `wreply` value against this list. If there is no match, PingOne aborts the logout requests. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`logoutSettings.update`
+
+Updates the configuration for single logout (SLO) participants for a session. Needs the PingOne permission `applications:update:application`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.logoutSettings.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	enableCrossProtocolSLO: true,
+	postLogoutRedirectUris: ['https://myapp01.com/loggedout', 'https://localhost/login'],
+	enableAltOidcPostLogoutUriValidation: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `environment` | `object` | No | — |
+| `enableCrossProtocolSLO` | `boolean` | No | Enables or disables cross protocol single logout (SLO). Defaults to `false`. If enabled, and PingOne receives one of the following supported protocol logout requests - an OpenID Connect (OIDC) relying party (RP)-initiated logout at `/as/signoff`, a WS-Federation wa=wsignout1.0 request at `/wsf/prp/{appId}`, a SAML 2.0 SLO request from a SAML application at `/saml20/idp/slo`, a SAML 2.0 SLO request from a SAML IdP at `/saml20/sp/slo`, or an HTTP GET request at `/saml20/startslo` - PingOne sends the following logout requests to applications and IdPs associated with the same session - OIDC front-channel logout requests to OIDC-based applications, WS-Federation wa=wsignoutcleanup1.0 cleanup requests to WS-FED applications, SAML 2.0 SLO to and from SAML applications, and SAML 2.0 SLO to and from SAML IdPs. PingOne sends asynchronous OIDC and WS-Federation logout messages first, followed by SAML 2.0 logout messages. |
+| `enableAltOidcPostLogoutUriValidation` | `boolean` | No | When set to `true`, enables validation of the `post_logout_redirect_uri` parameter for Post Signoff (Cross-Protocol) against the values for the `postLogoutRedirectUris` property. This is applicable only when the request does not include the `id_token_hint` parameter or includes one, but without a valid ID token as its value. When enabled, PingOne uses these redirect URIs instead of the application's signoff URLs. Note that when cross-protocol logout is enabled, this setting is automatically enabled and can't be disabled. |
+| `postLogoutRedirectUris` | `string[]` | No | The URLs that the browser can be redirected to after logout. Each entry must be an absolute URL, and cannot contain a fragment component. Case-insensitive matching is used to determine whether the URI in the request is allowed. Wildcards are not accepted. PingOne always validates `post_logout_redirect_uri` values against this list for requests sent to `/as/signoff` and `/saml20/startslo`. If there is no match, PingOne aborts the logout requests. If `enableAltOidcPostLogoutUriValidation` is enabled, the `post_logout_redirect_uri` value must match one of these URLs exactly when the OIDC RP-initiated request does not include the `id_token_hint` parameter or includes one without a valid ID token as its value, and the request includes the `post_logout_redirect_uri` parameter. For WS-Federation sign-off requests to `/wsf/prp/<appId>`, PingOne always validates the `wreply` value against this list. If there is no match, PingOne aborts the logout requests. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `object \| null` | No | — |
+| `enableCrossProtocolSLO` | `boolean \| null` | No | Enables or disables cross protocol single logout (SLO). Defaults to `false`. If enabled, and PingOne receives one of the following supported protocol logout requests - an OpenID Connect (OIDC) relying party (RP)-initiated logout at `/as/signoff`, a WS-Federation wa=wsignout1.0 request at `/wsf/prp/{appId}`, a SAML 2.0 SLO request from a SAML application at `/saml20/idp/slo`, a SAML 2.0 SLO request from a SAML IdP at `/saml20/sp/slo`, or an HTTP GET request at `/saml20/startslo` - PingOne sends the following logout requests to applications and IdPs associated with the same session - OIDC front-channel logout requests to OIDC-based applications, WS-Federation wa=wsignoutcleanup1.0 cleanup requests to WS-FED applications, SAML 2.0 SLO to and from SAML applications, and SAML 2.0 SLO to and from SAML IdPs. PingOne sends asynchronous OIDC and WS-Federation logout messages first, followed by SAML 2.0 logout messages. |
+| `enableAltOidcPostLogoutUriValidation` | `boolean \| null` | No | When set to `true`, enables validation of the `post_logout_redirect_uri` parameter for Post Signoff (Cross-Protocol) against the values for the `postLogoutRedirectUris` property. This is applicable only when the request does not include the `id_token_hint` parameter or includes one, but without a valid ID token as its value. When enabled, PingOne uses these redirect URIs instead of the application's signoff URLs. Note that when cross-protocol logout is enabled, this setting is automatically enabled and can't be disabled. |
+| `postLogoutRedirectUris` | `string[] \| null` | No | The URLs that the browser can be redirected to after logout. Each entry must be an absolute URL, and cannot contain a fragment component. Case-insensitive matching is used to determine whether the URI in the request is allowed. Wildcards are not accepted. PingOne always validates `post_logout_redirect_uri` values against this list for requests sent to `/as/signoff` and `/saml20/startslo`. If there is no match, PingOne aborts the logout requests. If `enableAltOidcPostLogoutUriValidation` is enabled, the `post_logout_redirect_uri` value must match one of these URLs exactly when the OIDC RP-initiated request does not include the `id_token_hint` parameter or includes one without a valid ID token as its value, and the request includes the `post_logout_redirect_uri` parameter. For WS-Federation sign-off requests to `/wsf/prp/<appId>`, PingOne always validates the `wreply` value against this list. If there is no match, PingOne aborts the logout requests. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,366 @@
+---
+title: "Avoma API: Meetings"
+sidebarTitle: "Meetings"
+description: "Avoma API reference for Meetings: 4 `avoma.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avoma API reference](/plugins/avoma/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## drop
+
+`meetings.drop`
+
+Stop the Avoma meeting assistant for the selected meeting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avoma.api.meetings.drop({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Unique ID of the meeting |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message for the user. |
+
+
+
+---
+
+## get
+
+`meetings.get`
+
+Retrieve the Avoma meeting by its UUID.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.meetings.get({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Unique ID of the meeting. |
+| `include_crm_associations` | `boolean` | No | Whether to include CRM associations in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attendees` | `object[] \| null` | No | — |
+| `audio_ready` | `boolean \| null` | No | Indicates if the audio is ready. |
+| `call_details` | `object \| null` | No | Details of call linked with the meeting. |
+| `created` | `string \| null` | No | Creation date-time(UTC). |
+| `crm_associations` | `object[] \| null` | No | CRM association objects |
+| `duration` | `number \| null \| null` | No | Actual meeting duration in Seconds. **Note**: This may not match with scheduled `start_at` to `end_at` window, because actual meeting may start/end sooner/later of the scheduled time. |
+| `end_at` | `string \| null` | No | Scheduled end date-time(UTC) of the meeting. |
+| `is_call` | `boolean \| null` | No | Whether meeting is a voice call. |
+| `is_internal` | `boolean \| null` | No | - `true`: Meeting does not have any attendee from outside organization. - `false`: Meeting has attendees from outside organization. |
+| `is_private` | `boolean \| null` | No | - `true`: Meeting visible to only attendees. - `false`: Meeting visible to whole organization. |
+| `modified` | `string \| null` | No | Last modification date-time(UTC). |
+| `notes_ready` | `boolean \| null` | No | Indicates if the AI notes are ready. |
+| `organizer_email` | `string \| null` | No | Email of the meeting organizer. There will always be a entry for organizer in the `attendees` field. |
+| `outcome` | `object \| null` | No | Outcome of the meeting assigned by user. |
+| `processing_status` | `string \| null \| null` | No | Indicates the processing status of the meeting. |
+| `purpose` | `object \| null` | No | Purpose/type of the meeting assigned by system (based on meeting subject) or user. |
+| `recording_uuid` | `string \| null \| null` | No | Unique ID of the Recording. |
+| `recording_state` | `string \| null \| null` | No | Recording state of the meeting: - `enabled`: Recording is enabled for the meeting. - `disabled`: Recording is disabled for the meeting. - `null`: No recording state information available. |
+| `disable_reason` | `string \| null \| null` | No | Reason why recording was disabled (if applicable). Possible values: ### **General states:** - `"None"`: No disable reason (recording enabled) - `"User Enabled"`: User enabled recording - `"User Disabled"`: User disabled recording - `"Automation Enabled"`: Automation enabled recording - `"Automation disabled"`: Automation disabled recording - `"Meeting Created"`: Meeting created - `"Email Invite Meeting Created"`: Meeting created via email invite ###**Conference/Connection issues:** - `"Missing conferencing details"`: Conferencing details not found or incorrect - `"Unsupported conferencing provider"`: Conferencing provider not supported - `"Conference Not Found"`: Conference not found - `"Cannot Dial Conference"`: Cannot dial conference - `"Non Dialable Service"`: Non-dialable service ### **Filter-based reasons:** - `"Recording limits exceeded"`: Recording limits exceeded - `"Blacklisted domain"`: Participants from restricted or blacklisted domain - `"Recording license missing"`: No participants have recording feature or license - `"Recording disabled"`: Recording was disabled - `"Recording setting disabled"`: Recording setting disabled for meeting type - `"Meeting invite not accepted"`: No one has accepted the meeting invite - `"Parallel meetings"`: Multiple parallel meetings for the same organizer - `"Limits Meeting Filter"`: Limits meeting filter applied - `"Restricted Domains And Emails Meeting Filter"`: Restricted domains and emails meeting filter - `"Recording Feature Filter"`: Recording feature filter - `"Phonebot Feature Filter"`: Phonebot feature filter - `"Internal Meeting Filter"`: Internal meeting filter - `"External Meeting Filter"`: External meeting filter - `"Accepted Meeting Filter"`: Accepted meeting filter - `"Duplicate Meeting Filter"`: Duplicate meeting filter - `"Recurring Meeting Recording Action Filter"`: Recurring meeting recording action filter - `"Do not dial filter"`: Do not dial meeting filter - `"Organizer only filter"`: Organizer only filter - `"Meeting link filter"`: Meeting link filter - `"Automation disabled"`: Meeting was not recorded because recording was disabled by automation - `"Do not dial filter"`: Meeting was not recorded because it was filtered by the do not dial setting - `"Organizer only filter"`: Meeting was not recorded because it was filtered by the organizer only setting - `"Meeting link filter"`: Meeting was not recorded because it was filtered by the meeting link setting ### **Bot/Recording issues:** - `"Bot denied entry"`: Avoma assistant (bot) was denied entry - `"Bot timed out waiting for approval"`: Bot timed out waiting for approval - `"Bot timed out waiting for meeting host"`: Bot timed out waiting for meeting host - `"No participants"`: No one joined the meeting - `"Host in another meeting"`: Host had a parallel meeting running ### **Recording processing issues:** - `"Silent recording"`: Recording has no audio or no one spoke - `"Recording too short"`: Recording is too short to be processed - `"Recording not received."`: Recording not received from provider - `"Recording Not Saved"`: Recording not saved in cloud - `"No recording found"`: No recording found - `"Recording error"`: Recording error occurred - `"Invalid recording details"`: Invalid recording details - `"Invalid video"`: Invalid video - `"Download Error"`: Download error - `"Download Failed"`: Download failed - `"Download URL unavailable"`: Download URL unavailable - `"System error"`: System error ### **Provider-specific issues:** - `"Zoom Meeting did not start"`: Zoom meeting did not start - `"Meeting not recorded"`: Meeting was not recorded - `"Meeting Not Recorded"`: Meeting was not recorded (provider-specific) - `"Meeting Did Not Start"`: Meeting did not start (provider-specific) - `"MS Teams meeting did not start"`: MS Teams meeting did not start - `"MS Teams meeting not recorded"`: MS Teams meeting not recorded - `"MS Teams recording not received"`: MS Teams recording not received - `"Sign in required for meeting"`: Sign in required for meeting - `"Webinar meeting not supported"`: Webinar meeting not supported - `"No eligible participant with recording limits"`: No eligible participant with recording limits - `"Captcha required"`: Captcha required to join meeting - `"Restricted domain"`: One or more participants are from a restricted domain - `"Overlapping meeting"`: There was an overlapping meeting at the same time - `"SDK key blocked"`: SDK key was blocked - `"No Avoma user in meeting"`: No Avoma user was present in the meeting - `"Captcha required"`: Captcha required to join meeting - `"Restricted domain"`: One or more participants are from a restricted domain - `"Overlapping meeting"`: There was an overlapping meeting at the same time - `"SDK key blocked"`: SDK key was blocked - `"No Avoma user in meeting"`: No Avoma user was present in the meeting ### **Other issues:** - `"Restricted domain"`: Restricted or blacklisted domain - `"Overlapping meeting"`: Overlapping meeting at the same time - `"Captcha required"`: Captcha required to join the meeting - `"No Avoma user in meeting"`: No Avoma user was present in the meeting - `null`: No disable reason information available. |
+| `disabled_reason_detail` | `object \| null` | No | Detailed disable reason payload. - `reason`: Human-readable disable reason. - `detail`: Additional explanation to reduce confusion and help users take action where possible. - `null`: No disable reason details available. |
+| `start_at` | `string \| null` | No | Scheduled start date-time(UTC) of the meeting. |
+| `state` | `string \| null` | No | State of the meeting: - `scheduled`: Meeting is scheduled. - `in_progress`: Meeting is happening or recording is getting processed. - `completed`: Meeting is recorded in Avoma and transcription is available. - `not_recorded`: Meeting was not recorded due to disablement or recording issues. - 'cancelled': Meeting is cancelled or deleted from Calendar. |
+| `subject` | `string \| null` | No | Subject of the Meeting. |
+| `transcript_ready` | `boolean \| null` | No | Indicates if transcription of the meeting is ready. |
+| `transcription_uuid` | `string \| null \| null` | No | Transcription UUID of the meeting. It will be available once `state` of the meeting is `completed`. |
+| `type` | `object \| null` | No | Purpose/type of the meeting assigned by system (based on meeting subject) or user. |
+| `url` | `string \| null` | No | URL of the meeting room. ex: 1. Google meet: https://meet.google.com/abc-def 2. Zoom: https://avoma.zoom.us/j/123456?pwd=abcdefg, 3. MSTeam: https://teams.live.com/meet/123456 |
+| `uuid` | `string \| null` | No | Unique ID of the Meeting. |
+| `video_ready` | `boolean \| null` | No | Indicates if the video is ready. |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null | null,
+  response_status?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="call_details full type">
+
+```text
+{
+  external_id?: string | null,
+  frm?: string | null,
+  to?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="crm_associations full type">
+
+```text
+{
+  crm_obj_id?: string | null,
+  crm_obj_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="outcome full type">
+
+```text
+{
+  label?: string | null,
+  uuid?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="purpose full type">
+
+```text
+{
+  label?: string | null,
+  uuid?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="disabled_reason_detail full type">
+
+```text
+{
+  reason?: string | null,
+  detail?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  label?: string | null,
+  uuid?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInsights
+
+`meetings.getInsights`
+
+Get Meeting Insights.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.meetings.getInsights({ meeting_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_uuid` | `string` | Yes | Unique ID of the meeting |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ai_notes` | `object[] \| null` | No | — |
+| `keywords` | `object \| null` | No | — |
+| `speakers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ai_notes full type">
+
+```text
+{
+  end?: number | null,
+  note_type?: string | null,
+  speaker_id?: number | null,
+  start?: number | null,
+  text?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="keywords full type">
+
+```text
+{
+  occurrences?: {
+    category?: string | null,
+    count?: number | null,
+    is_rep?: boolean | null,
+    keywords?: {
+      count?: number | null,
+      word?: string | null
+    }[] | null,
+    speaker_id?: number | null | null
+  }[] | null,
+  popular?: {
+    count?: number | null,
+    score?: number | null,
+    word?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="speakers full type">
+
+```text
+{
+  email?: string | null,
+  id?: number | null,
+  is_rep?: boolean | null,
+  name?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`meetings.list`
+
+List meetings using the Avoma API.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.meetings.list({ from_date: '2026-12-01T00:00:00Z', to_date: '2026-12-02T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Number of records returned per response. |
+| `recording_duration__gte` | `number` | No | To retrieve meetings with recording duration(in seconds) greater than or equal to given value. Sending this filter will by default exclude meetings without recordings. |
+| `from_date` | `string` | Yes | To retrieve meetings started at or started after given date-time(UTC). |
+| `to_date` | `string` | Yes | To retrieve meetings started at or started before given date-time(UTC). |
+| `is_call` | `boolean` | No | - `true`: Get only voice call meetings. - `false`: Get only video call meetings. |
+| `is_internal` | `boolean` | No | - `true`: Get meetings where no attendee is from outside the organization. - `false`: Get meetings where there are attendees from outside the organization. |
+| `attendee_emails` | `string` | No | Comma-separated list of attendee emails to filter meetings by. &lt;br&gt;Meetings with ***any*** of the attendees will be returned. |
+| `crm_account_ids` | `string` | No | Comma-separated list of CRM account external IDs to filter by. |
+| `crm_opportunity_ids` | `string` | No | Comma-separated list of CRM opportunity external IDs to filter by. |
+| `crm_contact_ids` | `string` | No | Comma-separated list of CRM contact external IDs to filter by. |
+| `crm_lead_ids` | `string` | No | Comma-separated list of CRM lead external IDs to filter by. |
+| `include_crm_associations` | `boolean` | No | Whether to include CRM associations in the response. |
+| `o` | `start_at \| -start_at` | No | To specify the ordering of the meetings list. Default is descending order. Ordering by modified is deprecated |
+| `page` | `number` | No | Page number from the next link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of records in result. |
+| `next` | `string \| null \| null` | No | URL to the next page if available. |
+| `previous` | `string \| null \| null` | No | URL to the previous page if available. |
+| `results` | `object[] \| null` | No | Actual response. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  attendees?: {
+    email?: string | null,
+    name?: string | null | null,
+    response_status?: string | null,
+    uuid?: string | null
+  }[] | null,
+  audio_ready?: boolean | null,
+  call_details?: {
+    external_id?: string | null,
+    frm?: string | null,
+    to?: string | null
+  } | null | null,
+  created?: string | null,
+  crm_associations?: {
+    crm_obj_id?: string | null,
+    crm_obj_type?: string | null
+  }[] | null,
+  duration?: number | null | null,
+  end_at?: string | null,
+  is_call?: boolean | null,
+  is_internal?: boolean | null,
+  is_private?: boolean | null,
+  modified?: string | null,
+  notes_ready?: boolean | null,
+  organizer_email?: string | null,
+  outcome?: {
+    label?: string | null,
+    uuid?: string | null
+  } | null | null,
+  processing_status?: string | null | null,
+  purpose?: {
+    label?: string | null,
+    uuid?: string | null
+  } | null | null,
+  recording_uuid?: string | null | null,
+  recording_state?: string | null | null,
+  disable_reason?: string | null | null,
+  disabled_reason_detail?: {
+    reason?: string | null,
+    detail?: string | null | null
+  } | null | null,
+  start_at?: string | null,
+  state?: string | null,
+  subject?: string | null,
+  transcript_ready?: boolean | null,
+  transcription_uuid?: string | null | null,
+  type?: {
+    label?: string | null,
+    uuid?: string | null
+  } | null | null,
+  url?: string | null,
+  uuid?: string | null,
+  video_ready?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

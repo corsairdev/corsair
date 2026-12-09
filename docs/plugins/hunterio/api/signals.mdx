@@ -1,0 +1,87 @@
+---
+title: "Hunter.io API: Signals"
+sidebarTitle: "Signals"
+description: "Hunter.io API reference for Signals: 1 `hunterio.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Hunter.io API reference](/plugins/hunterio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`signals.list`
+
+List signal events from the last 30 days (funding rounds, tech changes, new contacts, hires, job posts, contact moves) for your leads or your Monitored Signals
+
+**Risk:** `read`
+
+```ts
+await corsair.hunterio.api.signals.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `leads \| monitored` | Yes | — |
+| `signal_id` | `number` | No | — |
+| `since` | `string` | No | — |
+| `types` | `(funding_round \| technology_added \| technology_removed \| new_contact \| new_executive \| job_posted \| hiring_volume \| hiring_spike \| company_growth \| location_changed \| position_changed \| email_invalidated)[]` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  source: string,
+  type: string,
+  occurred_at: string,
+  company: {
+    domain: string,
+    name: string | null
+  },
+  details: Record<string, any>,
+  signal_id: number | null,
+  next_call: {
+    endpoint: string,
+    params: Record<string, any>,
+    mcp_tool?: string | null,
+    charges_credits: boolean
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  limit: number,
+  next_cursor: string | null,
+  next_since: string,
+  window_start: string,
+  types_skipped?: string[],
+  signals_included?: number[],
+  signals_skipped?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,322 @@
+---
+title: "Lob API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Lob API reference for Campaigns: 6 `lob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lob API reference](/plugins/lob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`campaigns.create`
+
+Create a draft campaign for bulk mail. Nothing mails until campaigns.send
+
+**Risk:** `write`
+
+```ts
+await corsair.lob.api.campaigns.create({ name: 'Spring offer', schedule_type: 'immediate', use_type: 'marketing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `billing_group_id` | `string` | No | bg_ ID of the billing group to charge. |
+| `print_speed` | `core` | No | Production speed. Only 'core' is offered. |
+| `description` | `string` | No | — |
+| `schedule_type` | `immediate` | Yes | When the campaign goes out. Only 'immediate'. |
+| `target_delivery_date` | `string` | No | — |
+| `send_date` | `string` | No | — |
+| `cancel_window_campaign_minutes` | `number` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `use_type` | `marketing \| operational \| null` | Yes | The send's purpose for Lob's mail-use tracking: 'marketing' or 'operational'. null is accepted only when the Lob account has a default use_type set in its settings. |
+| `auto_cancel_if_ncoa` | `boolean` | No | Cancel pieces whose recipient filed a change of address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `billing_group_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `schedule_type` | `string \| null` | No | — |
+| `target_delivery_date` | `string \| null` | No | — |
+| `send_date` | `string \| null` | No | — |
+| `cancel_window_campaign_minutes` | `number \| null` | No | — |
+| `use_type` | `string \| null` | No | — |
+| `auto_cancel_if_ncoa` | `boolean \| null` | No | — |
+| `print_speed` | `string \| null` | No | — |
+| `is_draft` | `boolean \| null` | No | — |
+| `creatives` | `any` | No | — |
+| `uploads` | `any` | No | — |
+
+
+
+---
+
+## delete
+
+`campaigns.delete`
+
+Permanently delete a campaign
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lob.api.campaigns.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The campaign's ID, prefixed with cmp_. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Read one campaign by its cmp_ ID, with its creatives and uploads
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.campaigns.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The campaign's ID, prefixed with cmp_. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `billing_group_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `schedule_type` | `string \| null` | No | — |
+| `target_delivery_date` | `string \| null` | No | — |
+| `send_date` | `string \| null` | No | — |
+| `cancel_window_campaign_minutes` | `number \| null` | No | — |
+| `use_type` | `string \| null` | No | — |
+| `auto_cancel_if_ncoa` | `boolean \| null` | No | — |
+| `print_speed` | `string \| null` | No | — |
+| `is_draft` | `boolean \| null` | No | — |
+| `creatives` | `any` | No | — |
+| `uploads` | `any` | No | — |
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+Page through campaigns with cursors
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.campaigns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Rows per page, 1-100. Defaults to 10. |
+| `before` | `string` | No | Cursor from previous_url: rows before this one. |
+| `after` | `string` | No | Cursor from next_url: rows after this one. |
+| `include` | `total_count[]` | No | Pass ['total_count'] to have total_count filled in. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `next_url` | `string \| null` | No | Pre-built URL for the next page; null on the last page. |
+| `previous_url` | `string \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total_count` | `number \| null` | No | Present when the request passed include: ['total_count']. |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  metadata?: Record<string, string> | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  deleted?: boolean | null,
+  object?: string | null,
+  billing_group_id?: string | null,
+  name?: string | null,
+  schedule_type?: string | null,
+  target_delivery_date?: string | null,
+  send_date?: string | null,
+  cancel_window_campaign_minutes?: number | null,
+  use_type?: string | null,
+  auto_cancel_if_ncoa?: boolean | null,
+  print_speed?: string | null,
+  is_draft?: boolean | null,
+  creatives?: any,
+  uploads?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`campaigns.send`
+
+Send a campaign: Lob prints, mails and bills a piece for every row of its audience upload. Cannot be undone after the cancel window
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lob.api.campaigns.send({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The campaign's ID, prefixed with cmp_. |
+
+Mails every validated row of the campaign upload. Check `uploads.getReport` first.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `billing_group_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `schedule_type` | `string \| null` | No | — |
+| `target_delivery_date` | `string \| null` | No | — |
+| `send_date` | `string \| null` | No | — |
+| `cancel_window_campaign_minutes` | `number \| null` | No | — |
+| `use_type` | `string \| null` | No | — |
+| `auto_cancel_if_ncoa` | `boolean \| null` | No | — |
+| `print_speed` | `string \| null` | No | — |
+| `is_draft` | `boolean \| null` | No | — |
+| `creatives` | `any` | No | — |
+| `uploads` | `any` | No | — |
+
+
+
+---
+
+## update
+
+`campaigns.update`
+
+Change a campaign's name, schedule, use type or other settings
+
+**Risk:** `write`
+
+```ts
+await corsair.lob.api.campaigns.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The campaign's ID, prefixed with cmp_. |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `schedule_type` | `immediate` | No | When the campaign goes out. Only 'immediate'. |
+| `target_delivery_date` | `string` | No | — |
+| `send_date` | `string` | No | — |
+| `cancel_window_campaign_minutes` | `number` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `use_type` | `marketing \| operational \| null` | No | The send's purpose for Lob's mail-use tracking: 'marketing' or 'operational'. null is accepted only when the Lob account has a default use_type set in its settings. |
+| `auto_cancel_if_ncoa` | `boolean` | No | Cancel pieces whose recipient filed a change of address. |
+| `is_draft` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `billing_group_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `schedule_type` | `string \| null` | No | — |
+| `target_delivery_date` | `string \| null` | No | — |
+| `send_date` | `string \| null` | No | — |
+| `cancel_window_campaign_minutes` | `number \| null` | No | — |
+| `use_type` | `string \| null` | No | — |
+| `auto_cancel_if_ncoa` | `boolean \| null` | No | — |
+| `print_speed` | `string \| null` | No | — |
+| `is_draft` | `boolean \| null` | No | — |
+| `creatives` | `any` | No | — |
+| `uploads` | `any` | No | — |
+
+
+
+---
+

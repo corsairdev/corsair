@@ -1,0 +1,982 @@
+---
+title: "PingOne API: Promotions"
+sidebarTitle: "Promotions"
+description: "PingOne API reference for Promotions: 9 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`promotions.create`
+
+Creates a promotion for the specified configuration resource or resources in the source and target environments. You need to have the Promotion Admin role for both the source and target environments. When you create a promotion, you've the option to specify a snapshot of the configuration resource or resources for the source or target environments, or allow the Configuration Management service to automatically generate snapshots for both. You've also the option to specify a mapping between the source and target configuration resource or resources. If you don't specify a mapping, the source and target environment snapshots are compared, and a mapping between the source and target configuration resources is automatically calculated.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.promotions.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	targetEnvironment: { id: '00b95c1d-4920-51d2-8534-5d84368ee339' },
+	sourceSnapshot: { id: '2c36309c-ad3d-5274-9a00-59b21bbff399' },
+	selectedResources: ['09facb42-b428-4590-aaba-1f4278f4ed63'],
+	excludedResources: ['363ef235-f6fe-4bc7-ae3d-63217482f57f'],
+	description: 'Test promotion',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `targetEnvironment` | `object` | Yes | — |
+| `sourceSnapshot` | `object` | No | — |
+| `selectedResources` | `string[]` | No | — |
+| `excludedResources` | `string[]` | No | — |
+| `resourceMapping` | `object` | No | — |
+| `description` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="targetEnvironment full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="sourceSnapshot full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="resourceMapping full type">
+
+```text
+{
+  {
+    {
+      sourcePopulationsResource
+    }
+  }?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `sourceEnvironment` | `object \| null` | No | — |
+| `targetEnvironment` | `object \| null` | No | — |
+| `sourceSnapshot` | `object \| null` | No | — |
+| `targetSnapshot` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `selectedResources` | `string[] \| null` | No | — |
+| `excludedResources` | `string[] \| null` | No | — |
+| `resourceMapping` | `object \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  targetEnvironment?: {
+    href?: string | null
+  } | null,
+  sourceSnapshot?: {
+    href?: string | null
+  } | null,
+  targetSnapshot?: {
+    href?: string | null
+  } | null,
+  promotionSteps?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sourceEnvironment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targetEnvironment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sourceSnapshot full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targetSnapshot full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resourceMapping full type">
+
+```text
+{
+  2c3b1245-2c38-4174-97fa-069d88a543b1?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`promotions.delete`
+
+Deletes the specified promotion. A 204 response indicates a successful deletion. Only promotions having a `status` of NEW or READY can be deleted. Promotions having PREPARING, IN_PROGRESS, VALIDATION_FAILED, COMPLETED, ERROR and ROLLED_BACK `status` values will return 400. Needs the PingOne permission `promotion:delete:promotion`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.promotions.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', promotionID: 'a3d69b04-8f27-5ca6-a69a-271cb43a7c74' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `promotionID` | `string` | Yes | The ID of the promotion. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`promotions.get`
+
+Returns the details for the specified promotion. Included in the response is the automatically generated promotion plan for the promotion. The promotion plan returned is a collection of promotion operations, though without the payload for each operation. The promotion plan either remains to be executed, or has already been executed if the promotion is completed. Refer to Read promotion steps to get the promotion plan operations including the payload for each operation. Needs the PingOne permission `promotion:read:promotion`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.promotions.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', promotionID: 'a3d69b04-8f27-5ca6-a69a-271cb43a7c74' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `promotionID` | `string` | Yes | The ID of the promotion. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `sourceEnvironment` | `object \| null` | No | — |
+| `targetEnvironment` | `object \| null` | No | — |
+| `sourceSnapshot` | `object \| null` | No | — |
+| `targetSnapshot` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `selectedResources` | `string[] \| null` | No | — |
+| `excludedResources` | `string[] \| null` | No | — |
+| `resourceMapping` | `object \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  targetEnvironment?: {
+    href?: string | null
+  } | null,
+  sourceSnapshot?: {
+    href?: string | null
+  } | null,
+  targetSnapshot?: {
+    href?: string | null
+  } | null,
+  promotionSteps?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sourceEnvironment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targetEnvironment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sourceSnapshot full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targetSnapshot full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resourceMapping full type">
+
+```text
+{
+  2c3b1245-2c38-4174-97fa-069d88a543b1?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`promotions.getStatus`
+
+Returns the status information for the specified promotion. The status value can be: `NEW`, `PREPARING`, `ADDITIONAL_SNAPSHOTS_REQUESTED`, `READY`, `IN_PROGRESS`, `VALIDATION_FAILED`, `COMPLETED`, `ERROR`, `ROLLED_BACK`, `ROLLBACK_NEW`, `ROLLBACK_PREPARING`. Needs the PingOne permission `promotion:read:promotion`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.promotions.getStatus({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', promotionID: 'a3d69b04-8f27-5ca6-a69a-271cb43a7c74' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `promotionID` | `string` | Yes | The ID of the promotion. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`promotions.list`
+
+Returns the details for all promotions. Needs the PingOne permission `promotion:read:promotion`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.promotions.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `cursor` | `string` | No | Indicates the first item to retrieve. |
+| `filter` | `string` | No | `status` (`eq`) |
+| `limit` | `string` | No | Indicates the number of steps to be returned per page. |
+| `next` | `string` | No | Indicates the cursor to be used to retrieve the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  promotions?: {
+    _links?: {
+      environment?: {
+        href?: string | null
+      } | null,
+      self?: {
+        href?: string | null
+      } | null
+    } | null,
+    _embedded?: any | null,
+    id?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    sourceEnvironment?: {
+      id?: string | null
+    } | null,
+    targetEnvironment?: {
+      id?: string | null
+    } | null,
+    sourceSnapshot?: {
+      id?: string | null
+    } | null,
+    targetSnapshot?: {
+      id?: string | null
+    } | null,
+    previousPromotion?: {
+      id?: string | null
+    } | null,
+    status?: string | null,
+    promotionErrors?: string[] | null,
+    resourceMapping?: {
+      2c3b1245-2c38-4174-97fa-069d88a543b1?: string | null,
+      5ab94557-59c3-4afc-bbf6-046444bd04b8?: string | null,
+      26a126c2-054f-4f18-b077-8226c0c4bf3e?: string | null,
+      1d0ff9f4-0fae-4859-9dfa-0aa6cac9150e?: string | null
+    } | null,
+    description?: string | null,
+    selectedResources?: string[] | null,
+    excludedResources?: string[] | null,
+    startedAt?: string | null,
+    completedAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSteps
+
+`promotions.listSteps`
+
+Returns the operations used for a promotion plan, including the payload for each operation. Refer to Read one promotion to get information about the promotion. The process of promoting a resource or resources from a source environment to a target environment involves calling PingOne APIs to perform the operations in the target environment. These are the promotion steps returned. Pagination is supported for response using the query parameters. Needs the PingOne permission `promotion:read:promotion`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.promotions.listSteps({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	promotionID: 'a3d69b04-8f27-5ca6-a69a-271cb43a7c74',
+	cursor: '3',
+	limit: '3',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `promotionID` | `string` | Yes | The ID of the promotion. |
+| `cursor` | `string` | No | Indicates the first item to retrieve. |
+| `limit` | `string` | No | Indicates the number of steps to be returned per page. |
+| `next` | `string` | No | Indicates the cursor to be used to retrieve the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  prev?: {
+    href?: string | null
+  } | null,
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  promotionSteps?: {
+    number?: number | null,
+    action?: string | null,
+    origin?: string | null,
+    executionStatus?: string | null,
+    resourceUrl?: string | null,
+    sourceResource?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    payload?: {
+      environment?: {
+        id?: string | null
+      } | null,
+      condition?: {
+        secondsSince?: string | null,
+        greater?: number | null
+      } | null,
+      hidden?: boolean | null,
+      signOnPolicy?: {
+        id?: string | null
+      } | null,
+      registration?: {
+        enabled?: boolean | null
+      } | null,
+      id?: string | null,
+      recovery?: {
+        enabled?: boolean | null
+      } | null,
+      type?: string | null,
+      priority?: number | null,
+      application?: {
+        id?: string | null
+      } | null
+    } | null,
+    totalDistance?: number | null,
+    required?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rollBack
+
+`promotions.rollBack`
+
+Use `POST /environments/{environmentID}/promotions/{promotionID}` with the Content-Type set to `application/vnd.pingidentity.promotion.rollback+json`. This creates a rollback of all promoted resources. Once executed, the promotion status is updated to `ROLLED_BACK`. A rollback operation creates a new promotion that reverts the changes of the original promotion. When the new promotion for the rollback is executed, its status is updated to `COMPLETED`, and the status of the original promotion is updated to `ROLLED_BACK`. The promotion for the rollback contains the resources that were rolled back, and the details of the rollback operation. You can use Read one promotion or Read all promotions to view the promotion for the rollback. These limitations are enforced: Only the last-executed promotion (in COMPLETED or ERROR status) can be rolled back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.promotions.rollBack({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', promotionID: 'a3d69b04-8f27-5ca6-a69a-271cb43a7c74' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `promotionID` | `string` | Yes | The ID of the promotion. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `sourceEnvironment` | `object \| null` | No | — |
+| `targetEnvironment` | `object \| null` | No | — |
+| `sourceSnapshot` | `object \| null` | No | — |
+| `targetSnapshot` | `object \| null` | No | — |
+| `previousPromotion` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `resourceMapping` | `object \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  targetEnvironment?: {
+    href?: string | null
+  } | null,
+  sourceSnapshot?: {
+    href?: string | null
+  } | null,
+  targetSnapshot?: {
+    href?: string | null
+  } | null,
+  previousPromotion?: {
+    href?: string | null
+  } | null,
+  promotionSteps?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sourceEnvironment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targetEnvironment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sourceSnapshot full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targetSnapshot full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="previousPromotion full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resourceMapping full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`promotions.start`
+
+Starts the specified promotion, sent with the content type `application/vnd.pingidentity.promotion.execute+json`. The promotion's `status` must be READY or VALIDATION_FAILED, with 1 to 100 `selectedResources`; a rollback promotion is exempt from the `selectedResources` rule but must follow the most recent COMPLETED or ERROR promotion. Needs the PingOne permission `promotion:create:promotion`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.promotions.start({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', promotionID: 'a3d69b04-8f27-5ca6-a69a-271cb43a7c74' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `promotionID` | `string` | Yes | The ID of the promotion. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `sourceEnvironment` | `object \| null` | No | — |
+| `targetEnvironment` | `object \| null` | No | — |
+| `sourceSnapshot` | `object \| null` | No | — |
+| `targetSnapshot` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `selectedResources` | `string[] \| null` | No | — |
+| `resourceMapping` | `object \| null` | No | — |
+| `promotionPlan` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  targetEnvironment?: {
+    href?: string | null
+  } | null,
+  sourceSnapshot?: {
+    href?: string | null
+  } | null,
+  targetSnapshot?: {
+    href?: string | null
+  } | null,
+  promotionSteps?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sourceEnvironment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targetEnvironment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sourceSnapshot full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targetSnapshot full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="resourceMapping full type">
+
+```text
+{
+  2c3b1245-2c38-4174-97fa-069d88a543b1?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="promotionPlan full type">
+
+```text
+{
+  steps?: {
+    number?: number | null,
+    action?: string | null,
+    origin?: string | null,
+    executionStatus?: string | null,
+    resourceUrl?: string | null,
+    sourceResource?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    targetResource?: {
+      name?: string | null,
+      id?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`promotions.update`
+
+Updates the promotion details for the specified promotion. The request body can contain only `description`, `resourceMapping`, `selectedResources`, and `excludedResources`. The target environment cannot be changed, so is not needed in the request body.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.promotions.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	promotionID: 'a3d69b04-8f27-5ca6-a69a-271cb43a7c74',
+	excludedResources: ['6b475594-2c28-4627-acf5-e196fdc4d2eb'],
+	description: 'Updated promotion description',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `promotionID` | `string` | Yes | The ID of the promotion. |
+| `excludedResources` | `string[]` | No | — |
+| `description` | `string` | No | — |
+| `resourceMapping` | `object` | No | — |
+| `selectedResources` | `any` | No | — |
+| `sourceEnvironment` | `object` | No | — |
+| `targetEnvironment` | `object` | No | — |
+| `sourceSnapshot` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resourceMapping full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="sourceEnvironment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="targetEnvironment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="sourceSnapshot full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `sourceEnvironment` | `object \| null` | No | — |
+| `targetEnvironment` | `object \| null` | No | — |
+| `sourceSnapshot` | `object \| null` | No | — |
+| `targetSnapshot` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `selectedResources` | `string[] \| null` | No | — |
+| `excludedResources` | `string[] \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  targetEnvironment?: {
+    href?: string | null
+  } | null,
+  sourceSnapshot?: {
+    href?: string | null
+  } | null,
+  targetSnapshot?: {
+    href?: string | null
+  } | null,
+  promotionSteps?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sourceEnvironment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targetEnvironment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sourceSnapshot full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targetSnapshot full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

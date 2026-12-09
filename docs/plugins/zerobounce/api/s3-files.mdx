@@ -1,0 +1,235 @@
+---
+title: "ZeroBounce API: S3Files"
+sidebarTitle: "S3Files"
+description: "ZeroBounce API reference for S3Files: 6 `zerobounce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ZeroBounce API reference](/plugins/zerobounce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## export
+
+`s3Files.export`
+
+Write the results of a finished validation or scoring file to the saved S3 bucket, or to export_bucket. Free.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.s3Files.export({ file_id: 'aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff', export_bucket: 'my-results' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+| `export_bucket` | `string` | No | Bucket to write the results to. Defaults to the saved one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| number \| boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+
+
+
+---
+
+## findEmails
+
+`s3Files.findEmails`
+
+Start a bulk Email Finder job on a CSV file in the saved S3 bucket. Each address found spends 20 credits or one query; ZeroBounce calls return_url when it finishes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.s3Files.findEmails({ file_name: 'lists/people.csv', has_header_row: true, return_url: 'https://example.com/zerobounce/done' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_name` | `string` | Yes | Full path of the file in the bucket, as s3Files.list gives it. |
+| `has_header_row` | `boolean` | Yes | Whether the first row is a header. |
+| `remove_duplicates` | `boolean` | No | Drop repeated rows before processing. ZeroBounce defaults to true. |
+| `return_url` | `string` | Yes | URL ZeroBounce calls (unsigned) when the job finishes. Required by ZeroBounce. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| number \| boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`s3Files.list`
+
+List the files in the Amazon S3 bucket saved in ZeroBounce (or another bucket), optionally filtered by name: full path, size and last change. Needs S3 credentials saved in the ZeroBounce dashboard first. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.s3Files.list({ bucket: 'my-lists', search: 'march' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `string` | No | Bucket to list. Defaults to the one saved in ZeroBounce. |
+| `search` | `string` | No | Only names containing this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| number \| boolean \| null` | No | — |
+| `files` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  Name: string,
+  Size?: number | string | null,
+  LastModified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## score
+
+`s3Files.score`
+
+Start bulk AI scoring of a CSV file in the saved S3 bucket. One credit per address; ZeroBounce calls return_url when it finishes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.s3Files.score({ file_name: 'lists/march.csv', has_header_row: true, return_url: 'https://example.com/zerobounce/done' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_name` | `string` | Yes | Full path of the file in the bucket, as s3Files.list gives it. |
+| `has_header_row` | `boolean` | Yes | Whether the first row is a header. |
+| `remove_duplicates` | `boolean` | No | Drop repeated rows before processing. ZeroBounce defaults to true. |
+| `return_url` | `string` | Yes | URL ZeroBounce calls (unsigned) when the job finishes. Required by ZeroBounce. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| number \| boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+
+
+
+---
+
+## searchDomains
+
+`s3Files.searchDomains`
+
+Start a bulk Domain Search job on a CSV file of domains in the saved S3 bucket. Each format found spends 20 credits or one query; ZeroBounce calls return_url when it finishes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.s3Files.searchDomains({ file_name: 'lists/domains.csv', has_header_row: true, return_url: 'https://example.com/zerobounce/done' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_name` | `string` | Yes | Full path of the file in the bucket, as s3Files.list gives it. |
+| `has_header_row` | `boolean` | Yes | Whether the first row is a header. |
+| `remove_duplicates` | `boolean` | No | Drop repeated rows before processing. ZeroBounce defaults to true. |
+| `return_url` | `string` | Yes | URL ZeroBounce calls (unsigned) when the job finishes. Required by ZeroBounce. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| number \| boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+
+
+
+---
+
+## validate
+
+`s3Files.validate`
+
+Start bulk validation of a CSV file in the saved S3 bucket. One credit per address (none for unknowns); ZeroBounce calls return_url when it finishes. Needs S3 credentials saved in the ZeroBounce dashboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.s3Files.validate({
+	file_name: 'lists/march.csv',
+	has_header_row: true,
+	remove_duplicates: true,
+	return_url: 'https://example.com/zerobounce/done',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_name` | `string` | Yes | Full path of the file in the bucket, as s3Files.list gives it. |
+| `has_header_row` | `boolean` | Yes | Whether the first row is a header. |
+| `remove_duplicates` | `boolean` | No | Drop repeated rows before processing. ZeroBounce defaults to true. |
+| `return_url` | `string` | Yes | URL ZeroBounce calls (unsigned) when the job finishes. Required by ZeroBounce. |
+
+Needs S3 credentials saved in the ZeroBounce dashboard. `return_url` is required; ZeroBounce calls it unsigned when the job ends.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| number \| boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+
+
+
+---
+

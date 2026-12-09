@@ -1,0 +1,195 @@
+---
+title: "Hex API: Admin"
+sidebarTitle: "Admin"
+description: "Hex API reference for Admin: 3 `hex.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hex API reference](/plugins/hex/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listAgentUsage
+
+`admin.listAgentUsage`
+
+List per-agent-run credit usage for the workspace, most recent run first. Requires workspace admin, or a workspace token with the agent usage read scope. Each row aggregates one agent run's credit consumption.
+
+**Risk:** `read`
+
+```ts
+await corsair.hex.api.admin.listAgentUsage({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startingAt` | `string \| null` | No | — |
+| `endingAt` | `string \| null` | No | — |
+| `userIds` | `string \| null` | No | — |
+| `threadIds` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string \| null` | No | — |
+| `before` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runs` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  runId: string,
+  runTimestamp: string,
+  userId: string,
+  model: string,
+  creditsChargedToUser: number,
+  creditsChargedToWorkspace: number,
+  totalCreditsCharged: number,
+  billingCycleStart: string | null,
+  billingCycleEnd: string | null,
+  threadId: string | null,
+  evalCaseRunId: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  before: string | null,
+  after: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCreditGrants
+
+`admin.listCreditGrants`
+
+List the workspace's credit grants, most recent first. Requires workspace admin, or a workspace token with the agent usage read scope. Each row is one credit grant.
+
+**Risk:** `read`
+
+```ts
+await corsair.hex.api.admin.listCreditGrants({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startingAt` | `string \| null` | No | — |
+| `endingAt` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string \| null` | No | — |
+| `before` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditGrants` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="creditGrants full type">
+
+```text
+{
+  id: string,
+  transactionDate: string,
+  transactionAmountCents: number,
+  unitPriceCents: number,
+  quantity: number,
+  grantType: string | null,
+  expirationDate: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  before: string | null,
+  after: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTopics
+
+`admin.listTopics`
+
+List thread topics in the workspace, sorted by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.hex.api.admin.listTopics({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | — |
+| `before` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topics` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="topics full type">
+
+```text
+{
+  id: string,
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  before: string | null,
+  after: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,662 @@
+---
+title: "Splunk API: Jobs"
+sidebarTitle: "Jobs"
+description: "Splunk API reference for Jobs: 10 `splunk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Splunk API reference](/plugins/splunk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## control
+
+`jobs.control`
+
+Control a search job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.splunk.api.jobs.control({ search_id: 'mysearch_02151949', action: 'cancel' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `string` | Yes | — |
+| `action` | `cancel \| finalize \| pause \| unpause \| touch \| save \| setpriority \| setttl \| enablepreview \| disablepreview \| setworkloadpool` | Yes | — |
+| `priority` | `number` | No | — |
+| `ttl` | `number` | No | — |
+| `workload_pool` | `string` | No | — |
+
+Use `workload_pool` with `setworkloadpool`, `priority` with `setpriority`, and `ttl` with `setttl`. Each field is required for its corresponding action.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entry full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  content?: {
+  } | null,
+  links?: {
+  } | null,
+  acl?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | null,
+  perPage?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  type?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`jobs.create`
+
+Run a search job using SPL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.splunk.api.jobs.create({ search: 'search index=_internal | head 10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | Yes | — |
+| `id` | `string` | No | — |
+| `earliest_time` | `string` | No | — |
+| `latest_time` | `string` | No | — |
+| `exec_mode` | `normal \| blocking` | No | — |
+| `max_count` | `number` | No | — |
+| `status_buckets` | `number` | No | — |
+| `max_time` | `number` | No | — |
+| `timeout` | `number` | No | — |
+| `search_mode` | `normal \| realtime` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sid` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`jobs.delete`
+
+Delete the search job.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.splunk.api.jobs.delete({ search_id: 'mysearch_02151949' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entry?: {
+    name?: string | null,
+    id?: string | null,
+    content?: {
+    } | null,
+    links?: {
+    } | null,
+    acl?: {
+    } | null
+  }[] | null,
+  paging?: {
+    total?: number | null,
+    perPage?: number | null,
+    offset?: number | null
+  } | null,
+  messages?: {
+    type?: string | null,
+    text?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`jobs.get`
+
+Read the status of a search job.
+
+**Risk:** `read`
+
+```ts
+await corsair.splunk.api.jobs.get({ search_id: 'mysearch_02151949' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entry full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  content?: {
+  } | null,
+  links?: {
+  } | null,
+  acl?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | null,
+  perPage?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  type?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`jobs.getSummary`
+
+Read search field summary.
+
+**Risk:** `read`
+
+```ts
+await corsair.splunk.api.jobs.getSummary({ search_id: 'mysearch_02151949' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entry full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  content?: {
+  } | null,
+  links?: {
+  } | null,
+  acl?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | null,
+  perPage?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  type?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTimeline
+
+`jobs.getTimeline`
+
+Read search timeline buckets.
+
+**Risk:** `read`
+
+```ts
+await corsair.splunk.api.jobs.getTimeline({ search_id: 'mysearch_02151949' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entry full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  content?: {
+  } | null,
+  links?: {
+  } | null,
+  acl?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | null,
+  perPage?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  type?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`jobs.list`
+
+List search jobs (GET /services/search/jobs).
+
+**Risk:** `read`
+
+```ts
+await corsair.splunk.api.jobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `search` | `string` | No | — |
+| `sort_key` | `string` | No | — |
+| `sort_dir` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entry full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  content?: {
+  } | null,
+  links?: {
+  } | null,
+  acl?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | null,
+  perPage?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  type?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`jobs.listEvents`
+
+Read events matched by the search.
+
+**Risk:** `read`
+
+```ts
+await corsair.splunk.api.jobs.listEvents({ search_id: 'mysearch_02151949' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `string` | Yes | — |
+| `count` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preview` | `boolean \| null` | No | — |
+| `init_offset` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  type?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResults
+
+`jobs.listResults`
+
+Read search results (GET /services/search/v2/jobs/&#123;search_id&#125;/results).
+
+**Risk:** `read`
+
+```ts
+await corsair.splunk.api.jobs.listResults({ search_id: 'mysearch_02151949' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `string` | Yes | — |
+| `count` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preview` | `boolean \| null` | No | — |
+| `init_offset` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  type?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewResults
+
+`jobs.previewResults`
+
+Read preview results while the job runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.splunk.api.jobs.previewResults({ search_id: 'mysearch_02151949' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_id` | `string` | Yes | — |
+| `count` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preview` | `boolean \| null` | No | — |
+| `init_offset` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  type?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

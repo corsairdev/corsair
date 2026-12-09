@@ -1,0 +1,541 @@
+---
+title: "MongoDB Atlas API: Online Archive"
+sidebarTitle: "Online Archive"
+description: "MongoDB Atlas API reference for Online Archive: 6 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOnlineArchive
+
+`onlineArchive.createOnlineArchive`
+
+Create One Online Archive: creates one online archive
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.onlineArchive.createOnlineArchive({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterName: 'Cluster0',
+	collName: 'example',
+	criteria: {},
+	dbName: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster that contains the collection for which you want to create one online archive. |
+| `collName` | `string` | Yes | Human-readable label that identifies the collection for which you created the online archive. |
+| `collectionType` | `TIMESERIES \| STANDARD` | No | Classification of MongoDB database collection that you want to return. If you set this parameter to `TIMESERIES`, set `"criteria.type" : "date"` and `"criteria.dateFormat" : "ISODATE"`. |
+| `criteria` | `object` | Yes | Rules by which MongoDB Cloud archives data. Use the `criteria.type` field to choose how MongoDB Cloud selects data to archive. Choose data using the age of the data or a MongoDB query. `"criteria.type": "DATE"` selects documents to archive based on a date. `"criteria.type": "CUSTOM"` selects documents to archive based on a custom JSON query. MongoDB Cloud doesn't support `"criteria.type": "CUSTOM"` when `"collectionType": "TIMESERIES"`. |
+| `dataExpirationRule` | `object` | No | Rule for specifying when data should be deleted from the archive. |
+| `dataProcessRegion` | `object` | No | Settings to configure the region where you wish to store your archived data. |
+| `dbName` | `string` | Yes | Human-readable label of the database that contains the collection that contains the online archive. |
+| `partitionFields` | `object[]` | No | List that contains document parameters to use to logically divide data within a collection. Partitions provide a coarse level of filtering of the underlying collection data. To divide your data, specify parameters that you frequently query. If you specified `criteria.type`: `DATE` in the Create One Online Archive endpoint, then you can specify up to three parameters by which to query. One of these parameters must be the `DATE` value, which is required in this case. If you specified `criteria.typ |
+| `paused` | `boolean` | No | Flag that indicates whether this online archive exists in the paused state. A request to resume fails if the collection has another active online archive. To pause an active online archive or resume a paused online archive, you must include this parameter. To pause an active archive, set this to **true**. To resume a paused archive, set this to **false**. |
+| `schedule` | `object` | No | Regular frequency and duration when archiving process occurs. |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: DATE | CUSTOM
+}
+```
+</Accordion>
+
+<Accordion title="dataExpirationRule full type">
+
+```text
+{
+  expireAfterDays?: number
+}
+```
+</Accordion>
+
+<Accordion title="dataProcessRegion full type">
+
+```text
+{
+  cloudProvider?: AWS | AZURE | GCP
+}
+```
+</Accordion>
+
+<Accordion title="partitionFields full type">
+
+```text
+{
+  fieldName: string,
+  order: number
+}[]
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  type: DEFAULT | DAILY | WEEKLY | MONTHLY
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the online archive. |
+| `clusterName` | `string \| null` | No | Human-readable label that identifies the cluster that contains the collection for which you want to create an online archive. |
+| `collName` | `string \| null` | No | Human-readable label that identifies the collection for which you created the online archive. |
+| `collectionType` | `string \| null` | No | Classification of MongoDB database collection that you want to return. If you set this parameter to `TIMESERIES`, set `"criteria.type" : "date"` and `"criteria.dateFormat" : "ISODATE"`. |
+| `criteria` | `object \| null` | No | Rules by which MongoDB Cloud archives data. Use the `criteria.type` field to choose how MongoDB Cloud selects data to archive. Choose data using the age of the data or a MongoDB query. `"criteria.type": "DATE"` selects documents to archive based on a date. `"criteria.type": "CUSTOM"` selects documents to archive based on a custom JSON query. MongoDB Cloud doesn't support `"criteria.type": "CUSTOM"` when `"collectionType": "TIMESERIES"`. |
+| `dataExpirationRule` | `object \| null` | No | Rule for specifying when data should be deleted from the archive. |
+| `dataProcessRegion` | `object \| null` | No | Settings to configure the region where you wish to store your archived data. |
+| `dataSetName` | `string \| null` | No | Human-readable label that identifies the dataset that Atlas generates for this online archive. |
+| `dbName` | `string \| null` | No | Human-readable label of the database that contains the collection that contains the online archive. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project that contains the specified cluster. The specified cluster contains the collection for which to create the online archive. |
+| `partitionFields` | `object[] \| null` | No | List that contains document parameters to use to logically divide data within a collection. Partitions provide a coarse level of filtering of the underlying collection data. To divide your data, specify parameters that you frequently query. If you specified `criteria.type`: `DATE` in the Create One Online Archive endpoint, then you can specify up to three parameters by which to query. One of these parameters must be the `DATE` value, which is required in this case. If you specified `criteria.typ |
+| `paused` | `boolean \| null` | No | Flag that indicates whether this online archive exists in the paused state. A request to resume fails if the collection has another active online archive. To pause an active online archive or resume a paused online archive, you must include this parameter. To pause an active archive, set this to **true**. To resume a paused archive, set this to **false**. |
+| `schedule` | `object \| null` | No | Regular frequency and duration when archiving process occurs. |
+| `state` | `string \| null` | No | Phase of the process to create this online archive when you made this request. \| State \| Indication \| \|-------------\|------------\| \| `PENDING` \| MongoDB Cloud has queued documents for archive. Archiving hasn't started. \| \| `ARCHIVING` \| MongoDB Cloud started archiving documents that meet the archival criteria. \| \| `IDLE` \| MongoDB Cloud waits to start the next archival job. \| \| `PAUSING` \| Someone chose to stop archiving. MongoDB Cloud finishes the running archival job then changes the state to  |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dataExpirationRule full type">
+
+```text
+{
+  expireAfterDays?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dataProcessRegion full type">
+
+```text
+{
+  cloudProvider?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="partitionFields full type">
+
+```text
+{
+  fieldName?: string | null,
+  fieldType?: string | null,
+  order?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteOnlineArchive
+
+`onlineArchive.deleteOnlineArchive`
+
+Remove One Online Archive: removes one online archive
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.onlineArchive.deleteOnlineArchive({ groupId: '5f43e7f0a1b2c3d4e5f60718', archiveId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `archiveId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the online archive to delete. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster that contains the collection from which you want to remove an online archive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## downloadQueryLogs
+
+`onlineArchive.downloadQueryLogs`
+
+Download Online Archive Query Logs: downloads query logs for the specified online archive (returned as a file)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.onlineArchive.downloadQueryLogs({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `startDate` | `number` | No | Date and time that specifies the starting point for the range of log messages to return. This resource expresses this value in the number of seconds that have elapsed since the [UNIX epoch](https://en.wikipedia.org/wiki/Unix_time). |
+| `endDate` | `number` | No | Date and time that specifies the end point for the range of log messages to return. This resource expresses this value in the number of seconds that have elapsed since the [UNIX epoch](https://en.wikipedia.org/wiki/Unix_time). |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster that contains the collection for which you want to return the query logs from one online archive. |
+| `archiveOnly` | `boolean` | No | Flag that indicates whether to download logs for queries against your online archive only or both your online archive and cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getOnlineArchive
+
+`onlineArchive.getOnlineArchive`
+
+Return One Online Archive: returns one online archive for one cluster
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.onlineArchive.getOnlineArchive({ groupId: '5f43e7f0a1b2c3d4e5f60718', archiveId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `archiveId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the online archive to return. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster that contains the specified collection from which Application created the online archive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the online archive. |
+| `clusterName` | `string \| null` | No | Human-readable label that identifies the cluster that contains the collection for which you want to create an online archive. |
+| `collName` | `string \| null` | No | Human-readable label that identifies the collection for which you created the online archive. |
+| `collectionType` | `string \| null` | No | Classification of MongoDB database collection that you want to return. If you set this parameter to `TIMESERIES`, set `"criteria.type" : "date"` and `"criteria.dateFormat" : "ISODATE"`. |
+| `criteria` | `object \| null` | No | Rules by which MongoDB Cloud archives data. Use the `criteria.type` field to choose how MongoDB Cloud selects data to archive. Choose data using the age of the data or a MongoDB query. `"criteria.type": "DATE"` selects documents to archive based on a date. `"criteria.type": "CUSTOM"` selects documents to archive based on a custom JSON query. MongoDB Cloud doesn't support `"criteria.type": "CUSTOM"` when `"collectionType": "TIMESERIES"`. |
+| `dataExpirationRule` | `object \| null` | No | Rule for specifying when data should be deleted from the archive. |
+| `dataProcessRegion` | `object \| null` | No | Settings to configure the region where you wish to store your archived data. |
+| `dataSetName` | `string \| null` | No | Human-readable label that identifies the dataset that Atlas generates for this online archive. |
+| `dbName` | `string \| null` | No | Human-readable label of the database that contains the collection that contains the online archive. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project that contains the specified cluster. The specified cluster contains the collection for which to create the online archive. |
+| `partitionFields` | `object[] \| null` | No | List that contains document parameters to use to logically divide data within a collection. Partitions provide a coarse level of filtering of the underlying collection data. To divide your data, specify parameters that you frequently query. If you specified `criteria.type`: `DATE` in the Create One Online Archive endpoint, then you can specify up to three parameters by which to query. One of these parameters must be the `DATE` value, which is required in this case. If you specified `criteria.typ |
+| `paused` | `boolean \| null` | No | Flag that indicates whether this online archive exists in the paused state. A request to resume fails if the collection has another active online archive. To pause an active online archive or resume a paused online archive, you must include this parameter. To pause an active archive, set this to **true**. To resume a paused archive, set this to **false**. |
+| `schedule` | `object \| null` | No | Regular frequency and duration when archiving process occurs. |
+| `state` | `string \| null` | No | Phase of the process to create this online archive when you made this request. \| State \| Indication \| \|-------------\|------------\| \| `PENDING` \| MongoDB Cloud has queued documents for archive. Archiving hasn't started. \| \| `ARCHIVING` \| MongoDB Cloud started archiving documents that meet the archival criteria. \| \| `IDLE` \| MongoDB Cloud waits to start the next archival job. \| \| `PAUSING` \| Someone chose to stop archiving. MongoDB Cloud finishes the running archival job then changes the state to  |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dataExpirationRule full type">
+
+```text
+{
+  expireAfterDays?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dataProcessRegion full type">
+
+```text
+{
+  cloudProvider?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="partitionFields full type">
+
+```text
+{
+  fieldName?: string | null,
+  fieldType?: string | null,
+  order?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOnlineArchives
+
+`onlineArchive.listOnlineArchives`
+
+Return All Online Archives for One Cluster: returns details of all online archives (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.onlineArchive.listOnlineArchives({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster that contains the collection for which you want to return the online archives. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  _id?: string | null,
+  clusterName?: string | null,
+  collName?: string | null,
+  collectionType?: string | null,
+  criteria?: {
+    type?: string | null
+  } | null,
+  dataExpirationRule?: {
+    expireAfterDays?: number | null
+  } | null,
+  dataProcessRegion?: {
+    cloudProvider?: string | null
+  } | null,
+  dataSetName?: string | null,
+  dbName?: string | null,
+  groupId?: string | null,
+  partitionFields?: {
+    fieldName?: string | null,
+    fieldType?: string | null,
+    order?: number | null
+  }[] | null,
+  paused?: boolean | null,
+  schedule?: {
+    type?: string | null
+  } | null,
+  state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOnlineArchive
+
+`onlineArchive.updateOnlineArchive`
+
+Update One Online Archive: updates, pauses, or resumes one online archive
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.onlineArchive.updateOnlineArchive({ groupId: '5f43e7f0a1b2c3d4e5f60718', archiveId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `archiveId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the online archive to update. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster that contains the specified collection from which Application created the online archive. |
+| `criteria` | `object` | No | Rules by which MongoDB Cloud archives data. Use the `criteria.type` field to choose how MongoDB Cloud selects data to archive. Choose data using the age of the data or a MongoDB query. `"criteria.type": "DATE"` selects documents to archive based on a date. `"criteria.type": "CUSTOM"` selects documents to archive based on a custom JSON query. MongoDB Cloud doesn't support `"criteria.type": "CUSTOM"` when `"collectionType": "TIMESERIES"`. |
+| `dataExpirationRule` | `object` | No | Rule for specifying when data should be deleted from the archive. |
+| `paused` | `boolean` | No | Flag that indicates whether this online archive exists in the paused state. A request to resume fails if the collection has another active online archive. To pause an active online archive or resume a paused online archive, you must include this parameter. To pause an active archive, set this to **true**. To resume a paused archive, set this to **false**. |
+| `schedule` | `object` | No | Regular frequency and duration when archiving process occurs. |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: DATE | CUSTOM
+}
+```
+</Accordion>
+
+<Accordion title="dataExpirationRule full type">
+
+```text
+{
+  expireAfterDays?: number
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  type: DEFAULT | DAILY | WEEKLY | MONTHLY
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the online archive. |
+| `clusterName` | `string \| null` | No | Human-readable label that identifies the cluster that contains the collection for which you want to create an online archive. |
+| `collName` | `string \| null` | No | Human-readable label that identifies the collection for which you created the online archive. |
+| `collectionType` | `string \| null` | No | Classification of MongoDB database collection that you want to return. If you set this parameter to `TIMESERIES`, set `"criteria.type" : "date"` and `"criteria.dateFormat" : "ISODATE"`. |
+| `criteria` | `object \| null` | No | Rules by which MongoDB Cloud archives data. Use the `criteria.type` field to choose how MongoDB Cloud selects data to archive. Choose data using the age of the data or a MongoDB query. `"criteria.type": "DATE"` selects documents to archive based on a date. `"criteria.type": "CUSTOM"` selects documents to archive based on a custom JSON query. MongoDB Cloud doesn't support `"criteria.type": "CUSTOM"` when `"collectionType": "TIMESERIES"`. |
+| `dataExpirationRule` | `object \| null` | No | Rule for specifying when data should be deleted from the archive. |
+| `dataProcessRegion` | `object \| null` | No | Settings to configure the region where you wish to store your archived data. |
+| `dataSetName` | `string \| null` | No | Human-readable label that identifies the dataset that Atlas generates for this online archive. |
+| `dbName` | `string \| null` | No | Human-readable label of the database that contains the collection that contains the online archive. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the project that contains the specified cluster. The specified cluster contains the collection for which to create the online archive. |
+| `partitionFields` | `object[] \| null` | No | List that contains document parameters to use to logically divide data within a collection. Partitions provide a coarse level of filtering of the underlying collection data. To divide your data, specify parameters that you frequently query. If you specified `criteria.type`: `DATE` in the Create One Online Archive endpoint, then you can specify up to three parameters by which to query. One of these parameters must be the `DATE` value, which is required in this case. If you specified `criteria.typ |
+| `paused` | `boolean \| null` | No | Flag that indicates whether this online archive exists in the paused state. A request to resume fails if the collection has another active online archive. To pause an active online archive or resume a paused online archive, you must include this parameter. To pause an active archive, set this to **true**. To resume a paused archive, set this to **false**. |
+| `schedule` | `object \| null` | No | Regular frequency and duration when archiving process occurs. |
+| `state` | `string \| null` | No | Phase of the process to create this online archive when you made this request. \| State \| Indication \| \|-------------\|------------\| \| `PENDING` \| MongoDB Cloud has queued documents for archive. Archiving hasn't started. \| \| `ARCHIVING` \| MongoDB Cloud started archiving documents that meet the archival criteria. \| \| `IDLE` \| MongoDB Cloud waits to start the next archival job. \| \| `PAUSING` \| Someone chose to stop archiving. MongoDB Cloud finishes the running archival job then changes the state to  |
+
+<AccordionGroup>
+<Accordion title="criteria full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dataExpirationRule full type">
+
+```text
+{
+  expireAfterDays?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dataProcessRegion full type">
+
+```text
+{
+  cloudProvider?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="partitionFields full type">
+
+```text
+{
+  fieldName?: string | null,
+  fieldType?: string | null,
+  order?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

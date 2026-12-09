@@ -1,0 +1,188 @@
+---
+title: "Trigger.dev API: Waitpoints"
+sidebarTitle: "Waitpoints"
+description: "Trigger.dev API reference for Waitpoints: 4 `triggerdev.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Trigger.dev API reference](/plugins/triggerdev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## complete
+
+`waitpoints.complete`
+
+Complete a waitpoint token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.triggerdev.api.waitpoints.complete({ waitpointId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `waitpointId` | `string` | Yes | The ID of the waitpoint token to complete. |
+| `data` | `any` | No | Any JSON-serializable value to pass back to the run waiting on this token. The data will be returned from `wait.forToken()` as the result payload. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Always `true` when the request succeeds. |
+
+
+
+---
+
+## create
+
+`waitpoints.create`
+
+Create a waitpoint token.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.waitpoints.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | An optional idempotency key. If you pass the same key twice before it expires, you will receive the original token back. The returned token may already be completed, in which case `wait.forToken()` will continue immediately. |
+| `idempotencyKeyTTL` | `string` | No | How long the idempotency key is valid, after which passing the same key creates a new waitpoint. Accepts durations like "30s", "1m", "2h", "3d". |
+| `timeout` | `string` | No | How long to wait before the token times out. When a run is waiting for a timed-out token, `wait.forToken()` returns with `ok: false`. Accepts an ISO 8601 date string or duration shorthand like "30s", "1m", "2h", "3d", "4w". |
+| `tags` | `string \| string[]` | No | Tags to attach to the waitpoint. You can set up to 10 tags, each under 128 characters. We recommend namespacing tags with a prefix like `user:1234567` or `org_9876543`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the waitpoint token. |
+| `isCached` | `boolean \| null` | No | `true` if an existing token was returned because the same `idempotencyKey` was used within its TTL window. |
+| `url` | `string \| null` | No | An HTTP callback URL. A POST request to this URL (with an optional JSON body) will complete the waitpoint without needing an API key. |
+
+
+
+---
+
+## get
+
+`waitpoints.get`
+
+Retrieve a waitpoint token.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.triggerdev.api.waitpoints.get({ waitpointId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `waitpointId` | `string` | Yes | The ID of the waitpoint token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the waitpoint token. |
+| `url` | `string \| null` | No | An HTTP callback URL. A POST request to this URL (with an optional JSON body) will complete the waitpoint without needing an API key. |
+| `status` | `string \| null` | No | The current status of the waitpoint token. |
+| `idempotencyKey` | `string \| null \| null` | No | The idempotency key used when creating the token, if any. |
+| `idempotencyKeyExpiresAt` | `string \| null \| null` | No | When the idempotency key expires. |
+| `timeoutAt` | `string \| null \| null` | No | When the token will time out, if a timeout was set. |
+| `completedAt` | `string \| null \| null` | No | When the token was completed, if it has been completed. |
+| `output` | `string \| null \| null` | No | The serialized output data passed when completing the token. Only present when `status` is `COMPLETED`. |
+| `outputType` | `string \| null \| null` | No | The content type of the output (e.g. `"application/json"`). |
+| `outputIsError` | `boolean \| null \| null` | No | Whether the output represents an error (e.g. a timeout). |
+| `tags` | `string[] \| null` | No | Tags attached to the waitpoint. |
+| `createdAt` | `string \| null` | No | When the waitpoint token was created. |
+
+
+
+---
+
+## list
+
+`waitpoints.list`
+
+List waitpoint tokens.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.triggerdev.api.waitpoints.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page[size]` | `number` | No | Number of tokens to return per page (1–100). |
+| `page[after]` | `string` | No | Return tokens after this cursor (from `pagination.next` in a previous response). |
+| `page[before]` | `string` | No | Return tokens before this cursor (from `pagination.previous` in a previous response). |
+| `filter[status]` | `string` | No | Comma-separated list of statuses to filter by. Allowed values: `WAITING`, `COMPLETED`, `TIMED_OUT`. |
+| `filter[idempotencyKey]` | `string` | No | Filter by idempotency key. |
+| `filter[tags]` | `string` | No | Comma-separated list of tags to filter by. |
+| `filter[createdAt][period]` | `string` | No | Shorthand time period to filter by creation date (e.g. `1h`, `24h`, `7d`). Cannot be combined with `filter[createdAt][from]` or `filter[createdAt][to]`. |
+| `filter[createdAt][from]` | `string` | No | Filter tokens created at or after this ISO 8601 timestamp. |
+| `filter[createdAt][to]` | `string` | No | Filter tokens created at or before this ISO 8601 timestamp. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of waitpoint token objects. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  status?: string | null,
+  idempotencyKey?: string | null | null,
+  idempotencyKeyExpiresAt?: string | null | null,
+  timeoutAt?: string | null | null,
+  completedAt?: string | null | null,
+  output?: string | null | null,
+  outputType?: string | null | null,
+  outputIsError?: boolean | null | null,
+  tags?: string[] | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next?: string | null | null,
+  previous?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

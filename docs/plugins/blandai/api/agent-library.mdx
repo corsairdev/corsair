@@ -1,0 +1,401 @@
+---
+title: "Bland AI API: Agent Library"
+sidebarTitle: "Agent Library"
+description: "Bland AI API reference for Agent Library: 6 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archiveNode
+
+`agentLibrary.archiveNode`
+
+Copy a node from an agent into the organization archive.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.agentLibrary.archiveNode({
+	agent_id: 'faa42069-ed8e-4c07-bdf3-3bee134aa033',
+	node: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent the node is being archived from. Returns `404 NOT_FOUND` if the agent does not exist in your organization. |
+| `node` | `Record<string, any>` | Yes | The node to archive, exactly as it appears in a version snapshot's `behavior.nodes`. Must have a non-empty string `id`, a non-empty string `type`, a `position` object with finite numeric `x` and `y`, and an object `data`. A container node's `data.flow` is validated too: every nested node needs `id`, `position`, and `data`, every nested edge needs string `id`, `source`, and `target` that reference nodes in the same flow, and flows may nest at most 10 levels deep. The serialized node may not exceed 1,048,576 bytes. Returns `400 INVALID_NODE` with one error entry per problem. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The new archive entry. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  agent_id?: string | null | null,
+  agent_name?: string | null | null,
+  name?: string | null,
+  kind?: string | null,
+  description?: string | null | null,
+  node?: {
+    id?: string | null,
+    type?: string | null,
+    position?: {
+      x?: number | null,
+      y?: number | null
+    } | null,
+    data?: {
+      name?: string | null,
+      rule?: string | null,
+      target?: {
+        kind?: string | null,
+        label?: string | null
+      } | null,
+      loopWhile?: string | null,
+      variables?: {
+        id?: string | null,
+        key?: string | null,
+        value?: string | null,
+        type?: string | null,
+        accurateSpelling?: boolean | null
+      }[] | null,
+      entry?: {
+        mode?: string | null,
+        label?: string | null,
+        description?: string | null,
+        alwaysPick?: boolean | null,
+        conditions?: any[] | null
+      } | null
+    } | null
+  } | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteArchivedNode
+
+`agentLibrary.deleteArchivedNode`
+
+Permanently remove an entry from the node archive.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.agentLibrary.deleteArchivedNode({ archived_node_id: '84ac6a8a-cdb6-421f-9111-e7b2a3da77bb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived_node_id` | `string` | Yes | The archive entry's unique identifier. Returns `404 NOT_FOUND` if no entry with that ID exists in your organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fileScenario
+
+`agentLibrary.fileScenario`
+
+Move one of your agents' scenarios into a folder, or take it out.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.agentLibrary.fileScenario({ agent_id: 'b5154820-6f11-4886-8523-d896934528ae', node_id: '00fa3bcf-56f5-45b9-8996-427d57b091b7', folder_id: '6f0e2a6c-1d3b-4f6e-9a57-2c8d1e4b7a90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent the scenario belongs to. Returns `404 NOT_FOUND` if the agent isn't in your organization or has been deleted. |
+| `node_id` | `string` | Yes | The scenario's node ID: the `id` of a scenario from [List Library Scenarios](https://docs.bland.ai/api-v2/get/agents-library-scenarios). 1 to 200 characters. Bland doesn't check that the agent has a node with this ID, so check it before you send it. |
+| `folder_id` | `string \| null` | Yes | The folder to file the scenario in, or `null` to take it out of its folder. Returns `404 NOT_FOUND` if the folder isn't in your organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The saved filing. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agent_id?: string | null,
+  node_id?: string | null,
+  folder_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listArchivedNodes
+
+`agentLibrary.listArchivedNodes`
+
+List nodes archived from your organization's agents.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agentLibrary.listArchivedNodes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of archived node objects, most recently archived first. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  agent_id?: string | null | null,
+  agent_name?: string | null | null,
+  name?: string | null,
+  kind?: string | null,
+  description?: string | null | null,
+  node?: {
+    id?: string | null,
+    type?: string | null,
+    position?: {
+      x?: number | null,
+      y?: number | null
+    } | null,
+    data?: {
+      name?: string | null,
+      rule?: string | null,
+      target?: {
+        kind?: string | null,
+        label?: string | null
+      } | null,
+      loopWhile?: string | null,
+      variables?: any[] | null,
+      entry?: {
+        mode?: string | null,
+        label?: string | null,
+        description?: string | null,
+        alwaysPick?: boolean | null,
+        conditions?: any[] | null
+      } | null
+    } | null
+  } | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listScenarioFolders
+
+`agentLibrary.listScenarioFolders`
+
+See which folder each of your agents' scenarios is filed in.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agentLibrary.listScenarioFolders({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | One entry per filed scenario. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agent_id?: string | null,
+  node_id?: string | null,
+  folder_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listScenarios
+
+`agentLibrary.listScenarios`
+
+List reusable scenarios from your other agents.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agentLibrary.listScenarios({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exclude_agent_id` | `string` | No | Skip this agent's scenarios, typically the agent you are currently editing. An empty value is ignored. |
+| `paginate` | `boolean` | No | Set to `true` to receive `{ groups, next_cursor }` instead of the bounded legacy array. Each page returns up to 50 agents. |
+| `after` | `string` | No | Agent UUID cursor for the next page. Pass the `next_cursor` from the previous paginated response. Only used when `paginate=true`. Invalid UUIDs return `400 INVALID_CURSOR`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  scenarios?: {
+    id?: string | null,
+    name?: string | null,
+    kind?: string | null,
+    description?: string | null | null,
+    children?: {
+      id?: string | null,
+      name?: string | null,
+      kind?: string | null
+    }[] | null,
+    node?: {
+      id?: string | null,
+      type?: string | null,
+      position?: {
+        x?: number | null,
+        y?: number | null
+      } | null,
+      data?: {
+        name?: string | null,
+        rule?: string | null,
+        target?: {
+          kind?: string | null,
+          label?: string | null
+        } | null,
+        loopWhile?: string | null,
+        variables?: {
+          id?: string | null,
+          key?: string | null,
+          value?: string | null,
+          type?: string | null,
+          accurateSpelling?: boolean | null
+        }[] | null,
+        entry?: {
+          mode?: string | null,
+          label?: string | null,
+          description?: string | null,
+          alwaysPick?: boolean | null,
+          conditions?: any[] | null
+        } | null,
+        flow?: {
+          nodes?: {
+            id?: string | null,
+            type?: string | null,
+            position?: {
+              x?: number | null,
+              y?: number | null
+            } | null,
+            data?: {
+              name?: string | null,
+              prompt?: string | null,
+              useStaticText?: boolean | null,
+              loopWhile?: string | null,
+              variables?: any[] | null,
+              useAudioExtraction?: boolean | null,
+              ignorePreviousExtractions?: boolean | null,
+              settings?: {
+              } | null
+            } | null
+          }[] | null,
+          edges?: {
+            id?: string | null,
+            source?: string | null,
+            target?: string | null
+          }[] | null
+        } | null
+      } | null
+    } | null
+  }[] | null,
+  agent_id?: string | null,
+  agent_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

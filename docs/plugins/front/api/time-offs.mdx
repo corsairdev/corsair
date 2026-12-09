@@ -1,0 +1,394 @@
+---
+title: "Front API: Time Offs"
+sidebarTitle: "Time Offs"
+description: "Front API reference for Time Offs: 6 `front.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Front API reference](/plugins/front/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timeOffs.create`
+
+Create a time off for a teammate. Required scope: `time_off:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.timeOffs.create({ teammate_id: 'tea_37j', name: 'Customer Support', start_at: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teammate_id` | `string` | Yes | The teammate ID. Alternatively, you can supply an email as a [resource alias](https://dev.frontapp.com/docs/resource-aliases-1). |
+| `name` | `string` | Yes | Name of the time off |
+| `start_at` | `number` | Yes | Timestamp when the time off starts (in seconds) |
+| `end_at` | `number \| null` | No | Timestamp when the time off ends (in seconds), or null if open-ended |
+| `auto_responder` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="auto_responder full type">
+
+```text
+{
+  body?: string,
+  is_enabled?: boolean,
+  is_contacts_only?: boolean,
+  channel_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the time off |
+| `name` | `string \| null` | No | Name of the time off |
+| `start_at` | `number \| null` | No | Timestamp when the time off starts |
+| `end_at` | `number \| null \| null` | No | Timestamp when the time off ends, or null if open-ended |
+| `created_at` | `number \| null` | No | Timestamp when the time off was created |
+| `updated_at` | `number \| null` | No | Timestamp when the time off was last updated |
+| `auto_responder` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    teammate?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="auto_responder full type">
+
+```text
+{
+  is_enabled?: boolean | null,
+  channel_ids?: string[] | null,
+  is_contacts_only?: boolean | null,
+  body?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`timeOffs.delete`
+
+Delete a time off. Required scope: `time_off:delete`
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.front.api.timeOffs.delete({ time_off_id: 'tof_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_off_id` | `string` | Yes | The time off ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`timeOffs.get`
+
+Fetch a time off. Required scope: `time_off:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.timeOffs.get({ time_off_id: 'tof_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_off_id` | `string` | Yes | The time off ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier of the time off |
+| `name` | `string \| null` | No | Name of the time off |
+| `start_at` | `number \| null` | No | Timestamp when the time off starts |
+| `end_at` | `number \| null \| null` | No | Timestamp when the time off ends, or null if open-ended |
+| `created_at` | `number \| null` | No | Timestamp when the time off was created |
+| `updated_at` | `number \| null` | No | Timestamp when the time off was last updated |
+| `auto_responder` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null,
+  related?: {
+    teammate?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="auto_responder full type">
+
+```text
+{
+  is_enabled?: boolean | null,
+  channel_ids?: string[] | null,
+  is_contacts_only?: boolean | null,
+  body?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`timeOffs.list`
+
+List the time offs of a teammate. Required scope: `time_off:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.timeOffs.list({ teammate_id: 'tea_37j' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teammate_id` | `string` | Yes | The teammate ID |
+| `limit` | `number` | No | Max number of results per [page](https://dev.frontapp.com/docs/pagination) |
+| `page_token` | `string` | No | Token to use to request the [next page](https://dev.frontapp.com/docs/pagination) |
+| `q` | `string` | No | [Search query object](https://dev.frontapp.com/docs/query-object-q) with the optional properties `active_from` and `active_until`, whose value should be a timestamp in seconds with up to 3 decimal places. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      teammate?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  start_at?: number | null,
+  end_at?: number | null | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  auto_responder?: {
+    is_enabled?: boolean | null,
+    channel_ids?: string[] | null,
+    is_contacts_only?: boolean | null,
+    body?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByTeams
+
+`timeOffs.listByTeams`
+
+List the time offs of all teammates in a team. Required scope: `time_off:read`
+
+**Risk:** `read`
+
+```ts
+await corsair.front.api.timeOffs.listByTeams({ team_id: 'tim_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | The team ID |
+| `limit` | `number` | No | Max number of results per [page](https://dev.frontapp.com/docs/pagination) |
+| `page_token` | `string` | No | Token to use to request the [next page](https://dev.frontapp.com/docs/pagination) |
+| `q` | `string` | No | [Search query object](https://dev.frontapp.com/docs/query-object-q) with the optional properties `active_from` and `active_until`, whose value should be a timestamp in seconds with up to 3 decimal places. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_pagination` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_pagination full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_results full type">
+
+```text
+{
+  _links?: {
+    self?: string | null,
+    related?: {
+      teammate?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  start_at?: number | null,
+  end_at?: number | null | null,
+  created_at?: number | null,
+  updated_at?: number | null,
+  auto_responder?: {
+    is_enabled?: boolean | null,
+    channel_ids?: string[] | null,
+    is_contacts_only?: boolean | null,
+    body?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`timeOffs.update`
+
+Update a time off. Required scope: `time_off:write`
+
+**Risk:** `write`
+
+```ts
+await corsair.front.api.timeOffs.update({ time_off_id: 'tof_3qhl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `time_off_id` | `string` | Yes | The time off ID |
+| `name` | `string` | No | Name of the time off |
+| `start_at` | `number` | No | Timestamp when the time off starts (in seconds) |
+| `end_at` | `number \| null` | No | Timestamp when the time off ends (in seconds), or null to clear it |
+| `auto_responder` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="auto_responder full type">
+
+```text
+{
+  body?: string,
+  is_enabled?: boolean,
+  is_contacts_only?: boolean,
+  channel_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Front accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,1189 @@
+---
+title: "PayPal API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "PayPal API reference for Subscriptions: 9 `paypal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PayPal API reference](/plugins/paypal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`subscriptions.activate`
+
+Activate subscription
+
+**Risk:** `write`
+
+```ts
+await corsair.paypal.api.subscriptions.activate({ id: '5O190127TN364715T' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the subscription. |
+| `reason` | `string` | No | The reason for activation of a subscription. Required to reactivate the subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PayPal accepted the call; it answered with no body (204). |
+
+
+
+---
+
+## cancel
+
+`subscriptions.cancel`
+
+Cancel a subscription: it stops for good
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.subscriptions.cancel({ id: '5O190127TN364715T', reason: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the subscription. |
+| `reason` | `string` | Yes | The reason for the cancellation of a subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PayPal accepted the call; it answered with no body (204). |
+
+
+
+---
+
+## capture
+
+`subscriptions.capture`
+
+Capture authorized payment on subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.subscriptions.capture({
+	id: '5O190127TN364715T',
+	note: 'example',
+	capture_type: 'OUTSTANDING_BALANCE',
+	amount: { currency_code: 'USD', value: '10.00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paypal_request_id` | `string` | No | The server stores keys for 72 hours. |
+| `id` | `string` | Yes | The ID of the subscription. |
+| `note` | `string` | Yes | The reason or note for the subscription charge. |
+| `capture_type` | `OUTSTANDING_BALANCE` | Yes | The type of capture. |
+| `amount` | `object` | Yes | The currency and amount for a financial transaction, such as a balance or payment due. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency_code: string,
+  value: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  id?: string | null,
+  amount_with_breakdown?: {
+    gross_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    total_item_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    fee_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    shipping_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    tax_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    net_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  payer_name?: {
+    prefix?: string | null,
+    given_name?: string | null,
+    surname?: string | null,
+    middle_name?: string | null,
+    suffix?: string | null,
+    full_name?: string | null
+  } | null,
+  payer_email?: string | null,
+  time?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`subscriptions.create`
+
+Create subscription
+
+**Risk:** `write`
+
+```ts
+await corsair.paypal.api.subscriptions.create({ plan_id: 'P-5ML4271244454362WXNWU5NQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prefer` | `string` | No | The preferred server response upon successful completion of the request. Value is:return=minimal. The server returns a minimal response to optimize communication between the API caller and the server. A minimal response includes the id, status and HATEOAS links.return=representation. The server returns a complete resource representation, including the current state of the resource. |
+| `paypal_request_id` | `string` | No | The server stores keys for 72 hours. |
+| `plan_id` | `string` | Yes | The ID of the plan. |
+| `start_time` | `string` | No | The date and time, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). Seconds are required while fractional seconds are optional.Note: The regular expression provides guidance but does not reject all invalid dates. |
+| `quantity` | `string` | No | The quantity of the product in the subscription. |
+| `shipping_amount` | `object` | No | The currency and amount for a financial transaction, such as a balance or payment due. |
+| `subscriber` | `object` | No | — |
+| `auto_renewal` | `boolean` | No | DEPRECATED. Indicates whether the subscription auto-renews after the billing cycles complete. |
+| `application_context` | `object` | No | The application context, which customizes the payer experience during the subscription approval process with PayPal. |
+| `custom_id` | `string` | No | The custom id for the subscription. Can be invoice id. |
+| `plan` | `object` | No | An inline plan object to customise the subscription. You can override plan level default attributes by providing customised values for the subscription in this object. |
+| `merchant_inventory` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="shipping_amount full type">
+
+```text
+{
+  currency_code: string,
+  value: string
+}
+```
+</Accordion>
+
+<Accordion title="subscriber full type">
+
+```text
+{
+  email_address?: string,
+  name?: {
+    given_name?: string,
+    surname?: string
+  },
+  phone?: {
+    phone_type?: FAX | HOME | MOBILE | OTHER | PAGER,
+    phone_number: {
+      national_number: string
+    }
+  },
+  shipping_address?: {
+    name?: {
+      full_name?: string
+    },
+    type?: SHIPPING | PICKUP_IN_PERSON | PICKUP_IN_STORE | PICKUP_FROM_PERSON,
+    options?: {
+      id: string,
+      label: string,
+      type?: SHIPPING | PICKUP | PICKUP_IN_STORE | PICKUP_FROM_PERSON,
+      amount?: {
+        currency_code: string,
+        value: string
+      },
+      selected: boolean
+    }[],
+    address?: {
+      address_line_1?: string,
+      address_line_2?: string,
+      admin_area_2?: string,
+      admin_area_1?: string,
+      postal_code?: string,
+      country_code: string
+    }
+  },
+  payment_source?: {
+    card?: {
+      name?: string,
+      number?: string,
+      expiry?: string,
+      security_code?: string,
+      type?: CREDIT | DEBIT | PREPAID | STORE | UNKNOWN,
+      brand?: VISA | MASTERCARD | DISCOVER | AMEX | SOLO | JCB | STAR | DELTA | SWITCH | MAESTRO | CB_NATIONALE | CONFIGOGA | CONFIDIS | ELECTRON | CETELEM | CHINA_UNION_PAY | DINERS | ELO | HIPER | HIPERCARD | RUPAY | GE | SYNCHRONY | UNKNOWN,
+      billing_address?: {
+        address_line_1?: string,
+        address_line_2?: string,
+        admin_area_2?: string,
+        admin_area_1?: string,
+        postal_code?: string,
+        country_code: string
+      },
+      attributes?: {
+        customer?: {
+          id?: string,
+          email_address?: string,
+          phone?: {
+            phone_type?: FAX | HOME | MOBILE | OTHER | PAGER,
+            phone_number: {
+              national_number: string
+            }
+          }
+        },
+        vault?: {
+          store_in_vault?: ON_SUCCESS
+        },
+        verification?: {
+          method?: SCA_ALWAYS | SCA_WHEN_REQUIRED | 3D_SECURE | AVS_CVV
+        }
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="application_context full type">
+
+```text
+{
+  brand_name?: string,
+  locale?: string,
+  shipping_preference?: GET_FROM_FILE | NO_SHIPPING | SET_PROVIDED_ADDRESS,
+  user_action?: CONTINUE | SUBSCRIBE_NOW,
+  payment_method?: {
+    payee_preferred?: UNRESTRICTED | IMMEDIATE_PAYMENT_REQUIRED
+  },
+  return_url: string,
+  cancel_url: string
+}
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  billing_cycles?: {
+    pricing_scheme?: {
+      fixed_price?: {
+        currency_code: string,
+        value: string
+      },
+      pricing_model?: VOLUME | TIERED,
+      tiers?: {
+        starting_quantity: string,
+        ending_quantity?: string,
+        amount: {
+          currency_code: string,
+          value: string
+        }
+      }[]
+    },
+    sequence: number,
+    total_cycles?: number
+  }[],
+  payment_preferences?: {
+    auto_bill_outstanding?: boolean,
+    setup_fee?: {
+      currency_code: string,
+      value: string
+    },
+    setup_fee_failure_action?: CONTINUE | CANCEL,
+    payment_failure_threshold?: number
+  },
+  taxes?: {
+    percentage?: string,
+    inclusive?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+((
+  {
+    status?: string | null,
+    status_change_note?: string | null,
+    status_update_time?: string | null
+  }& any
+)& {
+  id?: string | null,
+  plan_id?: string | null,
+  start_time?: string | null,
+  quantity?: string | null,
+  shipping_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null,
+  subscriber?: {
+    email_address?: string | null,
+    payer_id?: string | null,
+    name?: {
+      given_name?: string | null,
+      surname?: string | null
+    } | null,
+    phone?: {
+      phone_type?: string | null,
+      phone_number?: {
+        national_number?: string | null
+      } | null
+    } | null,
+    shipping_address?: {
+      name?: {
+        full_name?: string | null
+      } | null,
+      type?: string | null,
+      options?: {
+        id?: string | null,
+        label?: string | null,
+        type?: string | null,
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null,
+        selected?: boolean | null
+      }[] | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null
+      } | null
+    } | null,
+    payment_source?: {
+      card?: {
+        name?: string & string | null,
+        last_digits?: string | null,
+        brand?: string | null,
+        available_networks?: string[] | null,
+        type?: string | null,
+        authentication_result?: {
+          liability_shift?: string | null,
+          three_d_secure?: {
+            authentication_status?: string | null,
+            enrollment_status?: string | null
+          } | null
+        } | null,
+        attributes?: {
+          vault?: {
+            id?: string | null,
+            status?: string | null,
+            customer?: {
+              id?: string | null
+            } | null,
+            links?: {
+              href?: string | null,
+              rel?: string | null,
+              method?: string | null
+            }[] | null
+          } | null
+        } | null,
+        from_request?: {
+          expiry?: string | null,
+          last_digits?: string | null
+        } | null,
+        expiry?: string & string | null,
+        bin_details?: {
+          bin?: string | null,
+          issuing_bank?: string | null,
+          bin_country_code?: string | null,
+          products?: string[] | null
+        } | null,
+        billing_address?: {
+          address_line_1?: string | null,
+          address_line_2?: string | null,
+          admin_area_2?: string | null,
+          admin_area_1?: string | null,
+          postal_code?: string | null,
+          country_code?: string | null
+        } | null,
+        currency_code?: string | null
+      } | null
+    } | null
+  } | null,
+  billing_info?: {
+    outstanding_balance?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    cycle_executions?: {
+      tenure_type?: string | null,
+      sequence?: number | null,
+      cycles_completed?: number | null,
+      cycles_remaining?: number | null,
+      current_pricing_scheme_version?: number | null,
+      total_cycles?: number | null
+    }[] | null,
+    last_payment?: {
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      time?: string | null
+    } | null,
+    next_billing_time?: string | null,
+    final_payment_time?: string | null,
+    failed_payments_count?: number | null,
+    last_failed_payment?: {
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      time?: string | null,
+      reason_code?: string | null,
+      next_payment_retry_time?: string | null
+    } | null
+  } | null,
+  create_time?: string | null,
+  update_time?: string | null,
+  custom_id?: string | null,
+  plan_overridden?: boolean | null,
+  plan?: {
+    product_id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    billing_cycles?: {
+      pricing_scheme?: {
+        version?: number | null,
+        fixed_price?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null,
+        pricing_model?: string | null,
+        tiers?: {
+          starting_quantity?: string | null,
+          ending_quantity?: string | null,
+          amount?: {
+            currency_code?: string | null,
+            value?: string | null
+          } | null
+        }[] | null,
+        create_time?: string | null,
+        update_time?: string | null
+      } | null,
+      frequency?: {
+        interval_unit?: string | null,
+        interval_count?: number | null
+      } | null,
+      tenure_type?: string | null,
+      sequence?: number | null,
+      total_cycles?: number | null
+    }[] | null,
+    payment_preferences?: {
+      auto_bill_outstanding?: boolean | null,
+      setup_fee?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      setup_fee_failure_action?: string | null,
+      payment_failure_threshold?: number | null
+    } | null,
+    taxes?: {
+      percentage?: string | null,
+      inclusive?: boolean | null
+    } | null,
+    quantity_supported?: boolean | null
+  } | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null,
+    method?: string | null
+  }[] | null
+})& {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Show subscription details
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.subscriptions.get({ id: '5O190127TN364715T' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the subscription. |
+| `fields` | `string` | No | List of fields that are to be returned in the response. Possible value for fields are last_failed_payment and plan. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+((
+  {
+    status?: string | null,
+    status_change_note?: string | null,
+    status_update_time?: string | null
+  }& any
+)& {
+  id?: string | null,
+  plan_id?: string | null,
+  start_time?: string | null,
+  quantity?: string | null,
+  shipping_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null,
+  subscriber?: {
+    email_address?: string | null,
+    payer_id?: string | null,
+    name?: {
+      given_name?: string | null,
+      surname?: string | null
+    } | null,
+    phone?: {
+      phone_type?: string | null,
+      phone_number?: {
+        national_number?: string | null
+      } | null
+    } | null,
+    shipping_address?: {
+      name?: {
+        full_name?: string | null
+      } | null,
+      type?: string | null,
+      options?: {
+        id?: string | null,
+        label?: string | null,
+        type?: string | null,
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null,
+        selected?: boolean | null
+      }[] | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null
+      } | null
+    } | null,
+    payment_source?: {
+      card?: {
+        name?: string & string | null,
+        last_digits?: string | null,
+        brand?: string | null,
+        available_networks?: string[] | null,
+        type?: string | null,
+        authentication_result?: {
+          liability_shift?: string | null,
+          three_d_secure?: {
+            authentication_status?: string | null,
+            enrollment_status?: string | null
+          } | null
+        } | null,
+        attributes?: {
+          vault?: {
+            id?: string | null,
+            status?: string | null,
+            customer?: {
+              id?: string | null
+            } | null,
+            links?: {
+              href?: string | null,
+              rel?: string | null,
+              method?: string | null
+            }[] | null
+          } | null
+        } | null,
+        from_request?: {
+          expiry?: string | null,
+          last_digits?: string | null
+        } | null,
+        expiry?: string & string | null,
+        bin_details?: {
+          bin?: string | null,
+          issuing_bank?: string | null,
+          bin_country_code?: string | null,
+          products?: string[] | null
+        } | null,
+        billing_address?: {
+          address_line_1?: string | null,
+          address_line_2?: string | null,
+          admin_area_2?: string | null,
+          admin_area_1?: string | null,
+          postal_code?: string | null,
+          country_code?: string | null
+        } | null,
+        currency_code?: string | null
+      } | null
+    } | null
+  } | null,
+  billing_info?: {
+    outstanding_balance?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    cycle_executions?: {
+      tenure_type?: string | null,
+      sequence?: number | null,
+      cycles_completed?: number | null,
+      cycles_remaining?: number | null,
+      current_pricing_scheme_version?: number | null,
+      total_cycles?: number | null
+    }[] | null,
+    last_payment?: {
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      time?: string | null
+    } | null,
+    next_billing_time?: string | null,
+    final_payment_time?: string | null,
+    failed_payments_count?: number | null,
+    last_failed_payment?: {
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      time?: string | null,
+      reason_code?: string | null,
+      next_payment_retry_time?: string | null
+    } | null
+  } | null,
+  create_time?: string | null,
+  update_time?: string | null,
+  custom_id?: string | null,
+  plan_overridden?: boolean | null,
+  plan?: {
+    product_id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    billing_cycles?: {
+      pricing_scheme?: {
+        version?: number | null,
+        fixed_price?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null,
+        pricing_model?: string | null,
+        tiers?: {
+          starting_quantity?: string | null,
+          ending_quantity?: string | null,
+          amount?: {
+            currency_code?: string | null,
+            value?: string | null
+          } | null
+        }[] | null,
+        create_time?: string | null,
+        update_time?: string | null
+      } | null,
+      frequency?: {
+        interval_unit?: string | null,
+        interval_count?: number | null
+      } | null,
+      tenure_type?: string | null,
+      sequence?: number | null,
+      total_cycles?: number | null
+    }[] | null,
+    payment_preferences?: {
+      auto_bill_outstanding?: boolean | null,
+      setup_fee?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      setup_fee_failure_action?: string | null,
+      payment_failure_threshold?: number | null
+    } | null,
+    taxes?: {
+      percentage?: string | null,
+      inclusive?: boolean | null
+    } | null,
+    quantity_supported?: boolean | null
+  } | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null,
+    method?: string | null
+  }[] | null
+})& {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## revise
+
+`subscriptions.revise`
+
+Revise plan or quantity of subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.subscriptions.revise({ id: '5O190127TN364715T' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the subscription. |
+| `plan_id` | `string` | No | The unique PayPal-generated ID for the plan. |
+| `quantity` | `string` | No | The quantity of the product or service in the subscription. |
+| `shipping_amount` | `object` | No | The currency and amount for a financial transaction, such as a balance or payment due. |
+| `shipping_address` | `object` | No | The shipping details. |
+| `application_context` | `object` | No | The application context, which customizes the payer experience during the subscription approval process with PayPal. |
+| `plan` | `object` | No | An inline plan object to customise the subscription. You can override plan level default attributes by providing customised values for the subscription in this object. |
+
+<AccordionGroup>
+<Accordion title="shipping_amount full type">
+
+```text
+{
+  currency_code: string,
+  value: string
+}
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  name?: {
+    full_name?: string
+  },
+  type?: SHIPPING | PICKUP_IN_PERSON | PICKUP_IN_STORE | PICKUP_FROM_PERSON,
+  options?: {
+    id: string,
+    label: string,
+    type?: SHIPPING | PICKUP | PICKUP_IN_STORE | PICKUP_FROM_PERSON,
+    amount?: {
+      currency_code: string,
+      value: string
+    },
+    selected: boolean
+  }[],
+  address?: {
+    address_line_1?: string,
+    address_line_2?: string,
+    admin_area_2?: string,
+    admin_area_1?: string,
+    postal_code?: string,
+    country_code: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="application_context full type">
+
+```text
+{
+  brand_name?: string,
+  locale?: string,
+  shipping_preference?: GET_FROM_FILE | NO_SHIPPING | SET_PROVIDED_ADDRESS,
+  payment_method?: {
+    payee_preferred?: UNRESTRICTED | IMMEDIATE_PAYMENT_REQUIRED
+  },
+  return_url: string,
+  cancel_url: string
+}
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  billing_cycles?: {
+    pricing_scheme?: {
+      fixed_price?: {
+        currency_code: string,
+        value: string
+      },
+      pricing_model?: VOLUME | TIERED,
+      tiers?: {
+        starting_quantity: string,
+        ending_quantity?: string,
+        amount: {
+          currency_code: string,
+          value: string
+        }
+      }[]
+    },
+    sequence: number,
+    total_cycles?: number
+  }[],
+  payment_preferences?: {
+    auto_bill_outstanding?: boolean,
+    setup_fee?: {
+      currency_code: string,
+      value: string
+    },
+    setup_fee_failure_action?: CONTINUE | CANCEL,
+    payment_failure_threshold?: number
+  },
+  taxes?: {
+    percentage?: string,
+    inclusive?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan_id` | `string \| null` | No | The unique PayPal-generated ID for the plan. |
+| `quantity` | `string \| null` | No | The quantity of the product or service in the subscription. |
+| `shipping_amount` | `object \| null` | No | The currency and amount for a financial transaction, such as a balance or payment due. |
+| `shipping_address` | `object \| null` | No | The shipping details. |
+| `plan` | `object \| null` | No | An inline plan object to customise the subscription. You can override plan level default attributes by providing customised values for the subscription in this object. |
+| `plan_overridden` | `boolean \| null` | No | Indicates whether the subscription has overridden any plan attributes. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="shipping_amount full type">
+
+```text
+{
+  currency_code?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  name?: {
+    full_name?: string | null
+  } | null,
+  type?: string | null,
+  options?: {
+    id?: string | null,
+    label?: string | null,
+    type?: string | null,
+    amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    selected?: boolean | null
+  }[] | null,
+  address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    admin_area_2?: string | null,
+    admin_area_1?: string | null,
+    postal_code?: string | null,
+    country_code?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  billing_cycles?: {
+    pricing_scheme?: {
+      version?: number | null,
+      fixed_price?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      pricing_model?: string | null,
+      tiers?: {
+        starting_quantity?: string | null,
+        ending_quantity?: string | null,
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null
+      }[] | null,
+      create_time?: string | null,
+      update_time?: string | null
+    } | null,
+    sequence?: number | null,
+    total_cycles?: number | null
+  }[] | null,
+  payment_preferences?: {
+    auto_bill_outstanding?: boolean | null,
+    setup_fee?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    setup_fee_failure_action?: string | null,
+    payment_failure_threshold?: number | null
+  } | null,
+  taxes?: {
+    percentage?: string | null,
+    inclusive?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suspend
+
+`subscriptions.suspend`
+
+Suspend subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.subscriptions.suspend({ id: '5O190127TN364715T', reason: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the subscription. |
+| `reason` | `string` | Yes | The reason for suspension of the Subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PayPal accepted the call; it answered with no body (204). |
+
+
+
+---
+
+## transactions
+
+`subscriptions.transactions`
+
+List transactions for subscription
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.subscriptions.transactions({ id: '5O190127TN364715T', start_time: '2026-11-27T10:00:00Z', end_time: '2026-11-27T10:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the subscription. |
+| `start_time` | `string` | Yes | The start time of the range of transactions to list. |
+| `end_time` | `string` | Yes | The end time of the range of transactions to list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[] \| null` | No | An array of transactions. |
+| `total_items` | `number \| null` | No | The total number of items. |
+| `total_pages` | `number \| null` | No | The total number of pages. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  status?: string | null,
+  id?: string | null,
+  amount_with_breakdown?: {
+    gross_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    total_item_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    fee_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    shipping_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    tax_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    net_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  payer_name?: {
+    prefix?: string | null,
+    given_name?: string | null,
+    surname?: string | null,
+    middle_name?: string | null,
+    suffix?: string | null,
+    full_name?: string | null
+  } | null,
+  payer_email?: string | null,
+  time?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Update subscription
+
+**Risk:** `write`
+
+```ts
+await corsair.paypal.api.subscriptions.update({
+	id: '5O190127TN364715T',
+	patch: [{ op: 'add' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the subscription. |
+| `patch` | `object[]` | Yes | An array of JSON patch objects to apply partial updates to resources. |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+{
+  op: add | remove | replace | move | copy | test,
+  path?: string,
+  value?: any,
+  from?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PayPal accepted the call; it answered with no body (204). |
+
+
+
+---
+

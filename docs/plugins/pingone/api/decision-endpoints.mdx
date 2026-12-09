@@ -1,0 +1,870 @@
+---
+title: "PingOne API: Decision Endpoints"
+sidebarTitle: "Decision Endpoints"
+description: "PingOne API reference for Decision Endpoints: 9 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`decisionEndpoints.create`
+
+There are two create options. You can configure a policy decision endpoint to reference a specific policy version. Or, you can configure a policy decision endpoint that is always up-to-date. In cases where a specific policy version is defined in the request, the policy decision service fetches the policy configuration at that version from the policy editor service and stores it locally. When no policy version is defined (always up-to-date), the decision endpoint is recorded in the local database with no policy configuration. Access to the policy editor service is not required in this case. The request body specifies the `name`, `description`, `authorizationVersion` (the policy version), and `recordRecentRequests` attributes.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.decisionEndpoints.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	name: 'Test Endpoint',
+	description: 'Endpoint for use in tests',
+	authorizationVersion: { id: '167195bb-16c7-5a02-aedb-c71f3e6f66c8' },
+	recordRecentRequests: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `alternateId` | `string` | No | A string that specifies alternative unique identifier for the endpoint, which provides a method for locating the resource by a known, fixed identifier. |
+| `authorizationVersion` | `object` | No | — |
+| `description` | `string` | Yes | A string that specifies the description of the policy decision resource. |
+| `name` | `string` | Yes | A string that specifies the policy decision resource name. |
+| `owned` | `boolean` | No | A boolean that when true restricts modifications of the endpoint to PingOne-owned clients. |
+| `policyId` | `string` | No | A string that specifies the ID of the root policy configured for this endpoint. If omitted, the policy editor service decides on a suitable default. |
+| `provenance` | `string` | No | A string that specifies a machine-readable identifier indicating the provenance of the current configuration. It has no meaning to the Policy Decision Service itself but exists to support integration with other services. |
+| `recentDecisionsEnabled` | `boolean` | No | A boolean that specifies whether to show recent decisions. |
+| `recentDecisions` | `object` | No | — |
+| `recordRecentRequests` | `boolean` | Yes | A boolean that specifies whether to record a limited history of recent decision requests and responses, which can be queried through a separate API. |
+
+<AccordionGroup>
+<Accordion title="authorizationVersion full type">
+
+```text
+{
+  id?: string,
+  href?: string,
+  title?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="recentDecisions full type">
+
+```text
+{
+  href?: string,
+  title?: string,
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `alternateId` | `string \| null` | No | A string that specifies alternative unique identifier for the endpoint, which provides a method for locating the resource by a known, fixed identifier. |
+| `authorizationVersion` | `object \| null` | No | — |
+| `description` | `string \| null` | No | A string that specifies the description of the policy decision resource. |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `name` | `string \| null` | No | A string that specifies the policy decision resource name. |
+| `owned` | `boolean \| null` | No | A boolean that when true restricts modifications of the endpoint to PingOne-owned clients. |
+| `policyId` | `string \| null` | No | A string that specifies the ID of the root policy configured for this endpoint. If omitted, the policy editor service decides on a suitable default. |
+| `provenance` | `string \| null` | No | A string that specifies a machine-readable identifier indicating the provenance of the current configuration. It has no meaning to the Policy Decision Service itself but exists to support integration with other services. |
+| `recentDecisionsEnabled` | `boolean \| null` | No | A boolean that specifies whether to show recent decisions. |
+| `recentDecisions` | `object \| null` | No | — |
+| `recordRecentRequests` | `boolean \| null` | No | A boolean that specifies whether to record a limited history of recent decision requests and responses, which can be queried through a separate API. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="authorizationVersion full type">
+
+```text
+{
+  id?: string | null,
+  href?: string | null,
+  title?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recentDecisions full type">
+
+```text
+{
+  href?: string | null,
+  title?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`decisionEndpoints.delete`
+
+Deleting a policy decision endpoint removes its entry from the local database, along with any policy configuration and recent requests stored for it. This call deletes the policy decision endpoint specified by its ID in the request URL. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `authz:delete:decisionendpoint`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.decisionEndpoints.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', decisionEndpointID: 'f26f997a-c2d0-56e4-b302-08595d666482' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `decisionEndpointID` | `string` | Yes | The ID of the decision endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## evaluate
+
+`decisionEndpoints.evaluate`
+
+Executes a decision request against the decision endpoint specified by its ID in the request URL. The request body requires the `parameters` property. The `userContext` property is optional. Each value in the `parameters` property must be a string. You can represent structured data in one of two ways: Flattened: Use a dot-notation key, such as `authPolicy.policyId`, if the policy has a matching request resolver attribute configured.; Stringified: Stringify the value as JSON if no matching request resolver attribute exists.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.decisionEndpoints.evaluate({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	decisionEndpointID: 'f26f997a-c2d0-56e4-b302-08595d666482',
+	parameters: {
+		'Policy Request': 'payment',
+		'Request - Payment.creditorName': 'Customer2987',
+		'Request - Payment.paymentAmount': '3000',
+		'Request - Payment.consentId': '13aa657f-8b04-5189-ad8d-469c18616ea9',
+	},
+	userContext: {
+		user: { id: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `decisionEndpointID` | `string` | Yes | The ID of the decision endpoint. |
+| `parameters` | `Record<string, string>` | Yes | The decision request parameters: the attribute names the policy reads (such as Request - Payment.paymentAmount) and their values. |
+| `userContext` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="userContext full type">
+
+```text
+{
+  user?: {
+    id?: string
+  },
+  environment?: {
+    id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `correlationId` | `string \| null` | No | — |
+| `authorizationVersion` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `elapsedMicroseconds` | `number \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `decision` | `string \| null` | No | — |
+| `statements` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authorizationVersion full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statements full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null,
+  payload?: {
+    creditorName?: string | null,
+    paymentAmount?: number | null,
+    consentId?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## evaluateBulk
+
+`decisionEndpoints.evaluateBulk`
+
+Executes a bulk decision request against the decision endpoint specified by its ID in the request URL. The request body requires the `decisionRequests` property. The `parameters` and `userContext` properties are optional. This operation uses the `application/vnd.pingidentity.decisionengine.authorize.bulk+json` custom media type in the `Content-Type` request header. When successful, a `200 OK` status code is returned. A `400 Payload Too Large` error is returned if the batch size exceeds the maximum allowed value of 20. Needs the PingOne permission `authz:authorize:decisionendpoint`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.decisionEndpoints.evaluateBulk({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	decisionEndpointID: 'f26f997a-c2d0-56e4-b302-08595d666482',
+	parameters: { channel: 'web' },
+	userContext: {
+		user: { id: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae' },
+	},
+	decisionRequests: [{
+		parameters: { 'Prospect name': 'B. Vo' },
+		userContext: {
+			user: { id: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae' },
+		},
+	}, {
+		parameters: { 'Prospect name': 'A. Mann', channel: 'mobile' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `decisionEndpointID` | `string` | Yes | The ID of the decision endpoint. |
+| `parameters` | `Record<string, string>` | No | The decision request parameters: the attribute names the policy reads (such as Request - Payment.paymentAmount) and their values. |
+| `userContext` | `object` | No | — |
+| `decisionRequests` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="userContext full type">
+
+```text
+{
+  user?: {
+    id?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="decisionRequests full type">
+
+```text
+{
+  parameters?: {
+    Prospect name?: string,
+    channel?: string
+  },
+  userContext?: {
+    user?: {
+      id?: string
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | — |
+| `correlationId` | `string \| null` | No | — |
+| `authorizationVersion` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `responses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  requested?: number | null,
+  errors?: number | null,
+  successful?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authorizationVersion full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="responses full type">
+
+```text
+{
+  id?: string | null,
+  elapsedMicroseconds?: number | null,
+  decision?: string | null,
+  statements?: {
+    name?: string | null,
+    code?: string | null,
+    payload?: string | null
+  }[] | null,
+  status?: {
+    code?: string | null,
+    messages?: any[] | null,
+    errors?: any[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`decisionEndpoints.get`
+
+Returns data only for the policy decision endpoint resource identified by its ID in the request URL. Needs the PingOne permission `authz:read:decisionendpoint`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.decisionEndpoints.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', decisionEndpointID: 'f26f997a-c2d0-56e4-b302-08595d666482' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `decisionEndpointID` | `string` | Yes | The ID of the decision endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `alternateId` | `string \| null` | No | A string that specifies alternative unique identifier for the endpoint, which provides a method for locating the resource by a known, fixed identifier. |
+| `authorizationVersion` | `object \| null` | No | — |
+| `description` | `string \| null` | No | A string that specifies the description of the policy decision resource. |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `name` | `string \| null` | No | A string that specifies the policy decision resource name. |
+| `owned` | `boolean \| null` | No | A boolean that when true restricts modifications of the endpoint to PingOne-owned clients. |
+| `policyId` | `string \| null` | No | A string that specifies the ID of the root policy configured for this endpoint. If omitted, the policy editor service decides on a suitable default. |
+| `provenance` | `string \| null` | No | A string that specifies a machine-readable identifier indicating the provenance of the current configuration. It has no meaning to the Policy Decision Service itself but exists to support integration with other services. |
+| `recentDecisionsEnabled` | `boolean \| null` | No | A boolean that specifies whether to show recent decisions. |
+| `recentDecisions` | `object \| null` | No | — |
+| `recordRecentRequests` | `boolean \| null` | No | A boolean that specifies whether to record a limited history of recent decision requests and responses, which can be queried through a separate API. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="authorizationVersion full type">
+
+```text
+{
+  id?: string | null,
+  href?: string | null,
+  title?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recentDecisions full type">
+
+```text
+{
+  href?: string | null,
+  title?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`decisionEndpoints.list`
+
+Returns all policy decision endpoint resources associated with the environment. This request supports the `limit` parameter (for example, `?limit=1`). Needs the PingOne permission `authz:read:decisionendpoint`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.decisionEndpoints.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `limit` | `string` | No | Sets the number of records returned per page. |
+| `cursor` | `string` | No | The page to return: the `cursor` value from the `_links.next` (or `_links.prev`) href of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  decisionEndpoints?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    alternateId?: string | null,
+    authorizationVersion?: {
+      id?: string | null,
+      href?: string | null,
+      title?: string | null,
+      type?: string | null
+    } | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    owned?: boolean | null,
+    policyId?: string | null,
+    provenance?: string | null,
+    recentDecisionsEnabled?: boolean | null,
+    recentDecisions?: {
+      href?: string | null,
+      title?: string | null,
+      type?: string | null
+    } | null,
+    recordRecentRequests?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recentDecisions.get
+
+`decisionEndpoints.recentDecisions.get`
+
+Returns the details of one recent decision from a decision endpoint. The decision endpoint and recent decision resources are specified by their IDs in the request URL. If `userContext` was included in the original decision request, it is returned in the `request` object of the response. Needs the PingOne permission `authz:read:recentdecisions`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.decisionEndpoints.recentDecisions.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', decisionEndpointID: 'f26f997a-c2d0-56e4-b302-08595d666482', recentDecisionId: '0b2daee3-ecaf-508a-a2cc-02af32876392' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `decisionEndpointID` | `string` | Yes | The ID of the decision endpoint. |
+| `recentDecisionId` | `string` | Yes | The ID of the recent decision. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `deploymentPackageId` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `elapsedTime` | `number \| null` | No | — |
+| `request` | `object \| null` | No | — |
+| `decision` | `string \| null` | No | — |
+| `authorised` | `boolean \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `attributes` | `object \| null` | No | — |
+| `services` | `object \| null` | No | — |
+| `decisionTree` | `object \| null` | No | — |
+| `evaluationLog` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  parameters?: {
+    action?: string | null,
+    resource?: string | null
+  } | null,
+  userContext?: {
+    user?: {
+      id?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="services full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="decisionTree full type">
+
+```text
+{
+  id?: string | null,
+  nodeType?: string | null,
+  name?: string | null,
+  elapsedTime?: number | null,
+  combiningAlgorithm?: string | null,
+  decision?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="evaluationLog full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  outcome?: {
+    value?: string | null,
+    isSuccess?: boolean | null
+  } | null,
+  elapsedTime?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recentDecisions.list
+
+`decisionEndpoints.recentDecisions.list`
+
+Returns recent decision information for the decision endpoint resource identified by its ID in the request URL. This operation accepts the `cursor` and `limit` query parameters, used to specify the first item and maximum number of items to retrieve. Needs the PingOne permission `authz:read:recentdecisions`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.decisionEndpoints.recentDecisions.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', decisionEndpointID: 'f26f997a-c2d0-56e4-b302-08595d666482' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `decisionEndpointID` | `string` | Yes | The ID of the decision endpoint. |
+| `cursor` | `string` | No | Indicates the first item to retrieve. |
+| `limit` | `string` | No | Sets the number of records returned per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  environment?: {
+    href?: string | null
+  } | null,
+  self?: {
+    href?: string | null
+  } | null,
+  decisionEndpoint?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  recentDecisions?: {
+    _links?: {
+      environment?: {
+        href?: string | null
+      } | null,
+      self?: {
+        href?: string | null
+      } | null,
+      decisionEndpoint?: {
+        href?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    decisionResponse?: {
+      id?: string | null,
+      elapsedTime?: number | null,
+      decision?: string | null,
+      authorised?: boolean | null
+    } | null,
+    decisionEndpoint?: {
+      id?: string | null
+    } | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    requestedAt?: string | null,
+    correlationId?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`decisionEndpoints.update`
+
+Updating a policy decision endpoint is essentially the same as a create operation: it associates an endpoint with a specific policy version, or it defines it as always up-to-date. In the former case, the policy configuration is fetched from the Policy Editor Service and stored locally; in the latter case, no policy configuration is stored. Note: An existing endpoint may be reconfigured from a fixed policy version to a status of always up-to-date, or from always up-to-date to a fixed version. This call modifies the attributes of the specified policy decision endpoint resource. Needs the PingOne permission `authz:update:decisionendpoint`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.decisionEndpoints.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	decisionEndpointID: 'f26f997a-c2d0-56e4-b302-08595d666482',
+	name: 'Prod Endpoint',
+	description: 'Endpoint for use in production',
+	authorizationVersion: { id: '167195bb-16c7-5a02-aedb-c71f3e6f66c8' },
+	recordRecentRequests: false,
+	owned: true,
+	alternateId: '1234567890',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `decisionEndpointID` | `string` | Yes | The ID of the decision endpoint. |
+| `alternateId` | `string` | No | A string that specifies alternative unique identifier for the endpoint, which provides a method for locating the resource by a known, fixed identifier. |
+| `authorizationVersion` | `object` | No | — |
+| `description` | `string` | Yes | A string that specifies the description of the policy decision resource. |
+| `name` | `string` | Yes | A string that specifies the policy decision resource name. |
+| `owned` | `boolean` | No | A boolean that when true restricts modifications of the endpoint to PingOne-owned clients. |
+| `policyId` | `string` | No | A string that specifies the ID of the root policy configured for this endpoint. If omitted, the policy editor service decides on a suitable default. |
+| `provenance` | `string` | No | A string that specifies a machine-readable identifier indicating the provenance of the current configuration. It has no meaning to the Policy Decision Service itself but exists to support integration with other services. |
+| `recentDecisionsEnabled` | `boolean` | No | A boolean that specifies whether to show recent decisions. |
+| `recentDecisions` | `object` | No | — |
+| `recordRecentRequests` | `boolean` | Yes | A boolean that specifies whether to record a limited history of recent decision requests and responses, which can be queried through a separate API. |
+
+<AccordionGroup>
+<Accordion title="authorizationVersion full type">
+
+```text
+{
+  id?: string,
+  href?: string,
+  title?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="recentDecisions full type">
+
+```text
+{
+  href?: string,
+  title?: string,
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `alternateId` | `string \| null` | No | A string that specifies alternative unique identifier for the endpoint, which provides a method for locating the resource by a known, fixed identifier. |
+| `authorizationVersion` | `object \| null` | No | — |
+| `description` | `string \| null` | No | A string that specifies the description of the policy decision resource. |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `name` | `string \| null` | No | A string that specifies the policy decision resource name. |
+| `owned` | `boolean \| null` | No | A boolean that when true restricts modifications of the endpoint to PingOne-owned clients. |
+| `policyId` | `string \| null` | No | A string that specifies the ID of the root policy configured for this endpoint. If omitted, the policy editor service decides on a suitable default. |
+| `provenance` | `string \| null` | No | A string that specifies a machine-readable identifier indicating the provenance of the current configuration. It has no meaning to the Policy Decision Service itself but exists to support integration with other services. |
+| `recentDecisionsEnabled` | `boolean \| null` | No | A boolean that specifies whether to show recent decisions. |
+| `recentDecisions` | `object \| null` | No | — |
+| `recordRecentRequests` | `boolean \| null` | No | A boolean that specifies whether to record a limited history of recent decision requests and responses, which can be queried through a separate API. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="authorizationVersion full type">
+
+```text
+{
+  id?: string | null,
+  href?: string | null,
+  title?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recentDecisions full type">
+
+```text
+{
+  href?: string | null,
+  title?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

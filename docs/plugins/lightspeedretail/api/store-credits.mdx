@@ -1,0 +1,410 @@
+---
+title: "Lightspeed Retail API: Store Credits"
+sidebarTitle: "Store Credits"
+description: "Lightspeed Retail API reference for Store Credits: 9 `lightspeedretail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lightspeed Retail API reference](/plugins/lightspeedretail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createBalancesBulk
+
+`storeCredits.createBalancesBulk`
+
+Bulk Store Credit customers balances. Lightspeed Retail POST /api/2026-10/store_credits/balances-bulk.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.storeCredits.createBalancesBulk({
+	body: ['northwind-body'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of Store Credit Customer balances |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  balance?: number | null,
+  customer_id?: string | null,
+  total_credit_issued?: number | null,
+  total_credit_redeemed?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createBulk
+
+`storeCredits.createBulk`
+
+Bulk Store Credit customers. Lightspeed Retail POST /api/2026-10/store_credits/bulk.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lightspeedretail.api.storeCredits.createBulk({
+	body: ['northwind-body'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of Store Credit Customers |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  balance?: number | null,
+  customer_id?: string | null,
+  id?: string | null,
+  store_credit_transactions?: {
+    amount?: number | null,
+    client_id?: string | null,
+    created_at?: string | null,
+    id?: string | null,
+    notes?: string | null,
+    sale_id?: string | null,
+    type?: string | null,
+    user_id?: string | null,
+    reference_id?: string | null
+  }[] | null,
+  total_credit_issued?: number | null,
+  total_credit_redeemed?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createHold
+
+`storeCredits.createHold`
+
+Create a store credit HOLD transaction. Lightspeed Retail POST /api/2026-10/store_credits/&#123;customer_id&#125;/hold.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lightspeedretail.api.storeCredits.createHold({ customer_id: '7e871e77-1982-5cb8-b14f-113595c4bf78', amount: '1.00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | The customer id to create a hold for. |
+| `amount` | `number \| string` | Yes | Strictly positive number or decimal string, including scientific notation. |
+| `client_id` | `string` | No | The client id is a unique transaction identifier. See StoreCreditTransactionParams |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | The amount of the transaction |
+| `client_id` | `string \| null` | No | Optional operation idempotency identifier, omitted when unset. |
+| `created_at` | `string \| null` | No | The date time the transaction was created. |
+| `id` | `string \| null` | No | transaction unique identifier (base64 encoded) |
+| `notes` | `string \| null` | No | The notes associated with the transaction. |
+| `sale_id` | `string \| null` | No | Associated sale ID, omitted when unset rather than emitted as null. |
+| `type` | `string & string \| null` | No | — |
+| `user_id` | `string & string \| null` | No | — |
+| `reference_id` | `string \| null` | No | URL-safe base64-encoded eight-byte ID of the referenced transaction, omitted when unset. |
+
+
+
+---
+
+## createHoldReverse
+
+`storeCredits.createHoldReverse`
+
+Reverse a store credit HOLD transaction. Lightspeed Retail POST /api/2026-10/store_credits/&#123;customer_id&#125;/hold/reverse.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lightspeedretail.api.storeCredits.createHoldReverse({ customer_id: '7e871e77-1982-5cb8-b14f-113595c4bf78', reference_id: '19ebece4-f445-5646-b5d8-8f83ec7e813c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | The customer id of the hold owner |
+| `reference_id` | `string` | Yes | URL-safe base64-encoded eight-byte ID of the previous HOLD transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lightspeed Retail accepted the call; it answered with no body. |
+
+
+
+---
+
+## createTransactions
+
+`storeCredits.createTransactions`
+
+Create a store credit transaction. Lightspeed Retail POST /api/2026-10/store_credits/&#123;customer_id&#125;/transactions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lightspeedretail.api.storeCredits.createTransactions({ customer_id: '7e871e77-1982-5cb8-b14f-113595c4bf78', type: 'ISSUE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | The customer id to apply the store transaction to. |
+| `type` | `ISSUE \| REDEMPTION \| REVERSE` | Yes | The type of the transaction |
+| `amount` | `number \| string \| number \| string \| number \| null \| string` | No | — |
+| `sale_id` | `string \| null \| string` | No | — |
+| `client_id` | `string \| null` | No | Optional idempotency identifier, normally the transaction ID from the client system. Maximum length is 36 bytes. |
+| `notes` | `string \| null` | No | The notes associated with the transaction. |
+| `user_id` | `string` | No | The user id of the person who handled the transaction. |
+| `reference_id` | `string \| null` | No | Optional URL-safe base64-encoded eight-byte transaction reference, not a UUID. |
+| `hold_id` | `string \| null` | No | URL-safe base64-encoded eight-byte ID of a HOLD to reverse before applying this REDEMPTION. The amounts must match exactly. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | The amount of the transaction |
+| `client_id` | `string \| null` | No | Optional operation idempotency identifier, omitted when unset. |
+| `created_at` | `string \| null` | No | The date time the transaction was created. |
+| `id` | `string \| null` | No | transaction unique identifier (base64 encoded) |
+| `notes` | `string \| null` | No | The notes associated with the transaction. |
+| `sale_id` | `string \| null` | No | Associated sale ID, omitted when unset rather than emitted as null. |
+| `type` | `string \| null` | No | The type of the transaction |
+| `user_id` | `string \| null` | No | The user id of the person who performed the transaction, like cashier or an administrator (during a sale or a manual issue) |
+| `reference_id` | `string \| null` | No | URL-safe base64-encoded eight-byte ID of the referenced transaction, omitted when unset. |
+
+
+
+---
+
+## get
+
+`storeCredits.get`
+
+Store Credit operations and a balance of a customer. Lightspeed Retail GET /api/2026-10/store_credits/&#123;customer_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.storeCredits.get({ customer_id: '7e871e77-1982-5cb8-b14f-113595c4bf78' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | Customer id |
+| `limit` | `number` | No | Maximum number of transactions to return. |
+| `offset` | `number` | No | Number of transactions to skip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balance` | `number \| null` | No | The customers store credit balance. |
+| `customer_id` | `string \| null` | No | The customer id. |
+| `id` | `string \| null` | No | URL-safe base64-encoded eight-byte store-credit customer ID. Zero is encoded when no store-credit record exists (including bulk detail results). |
+| `store_credit_transactions` | `object[] \| null` | No | The transactions associated with this customer. |
+| `total_credit_issued` | `number \| null` | No | Total amount of store credit issued to this customer. |
+| `total_credit_redeemed` | `number \| null` | No | Total amount of store credit spent by this customer. |
+
+<AccordionGroup>
+<Accordion title="store_credit_transactions full type">
+
+```text
+{
+  amount?: number | null,
+  client_id?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  notes?: string | null,
+  sale_id?: string | null,
+  type?: string | null,
+  user_id?: string | null,
+  reference_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`storeCredits.list`
+
+Get store credit usage for the store. Lightspeed Retail GET /api/2026-10/store_credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.storeCredits.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of items to be returned in the response |
+| `offset` | `number` | No | Number of store-credit customer records to skip. |
+| `includes[]` | `customer[]` | No | Repeat this query key to request supplementary customer metadata. Other values are ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  balance?: number | null,
+  customer_id?: string | null,
+  id?: string | null,
+  store_credit_transactions?: {
+    amount?: number | null,
+    client_id?: string | null,
+    created_at?: string | null,
+    id?: string | null,
+    notes?: string | null,
+    sale_id?: string | null,
+    type?: string | null,
+    user_id?: string | null,
+    reference_id?: string | null
+  }[] | null,
+  total_credit_issued?: number | null,
+  total_credit_redeemed?: number | null,
+  created_at?: string | null,
+  customer?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBalance
+
+`storeCredits.listBalance`
+
+Store Credit balance of a customer. Lightspeed Retail GET /api/2026-10/store_credits/&#123;customer_id&#125;/balance.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.storeCredits.listBalance({ customer_id: '7e871e77-1982-5cb8-b14f-113595c4bf78' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | Yes | Customer id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balance` | `number \| null` | No | The customers store credit balance. |
+| `customer_id` | `string \| null` | No | The customers public id. |
+| `total_credit_issued` | `number \| null` | No | Total amount of store credit issued to this customer. |
+| `total_credit_redeemed` | `number \| null` | No | Total amount of store credit spent by this customer. |
+
+
+
+---
+
+## listReport
+
+`storeCredits.listReport`
+
+Store credit report. Lightspeed Retail GET /api/2026-10/store_credits/report.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.storeCredits.listReport({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `outstanding_balance` | `number \| null` | No | The outstanding balance. |
+| `total_value_issued` | `number \| null` | No | The total credit issued. |
+| `total_value_redeemed` | `number \| null` | No | The total value redeemed. |
+
+
+
+---
+

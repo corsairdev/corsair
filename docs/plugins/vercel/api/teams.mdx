@@ -1,0 +1,208 @@
+---
+title: "Vercel API: Teams"
+sidebarTitle: "Teams"
+description: "Vercel API reference for Teams: 3 `vercel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Vercel API reference](/plugins/vercel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getTeam
+
+`teams.getTeam`
+
+Get a team by id or slug (default: the connected team): name, slug, plan, creation date and the user’s membership.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.teams.getTeam({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug. Defaults to the connected team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `slug` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `creatorId` | `string \| null` | No | — |
+| `createdAt` | `number \| null` | No | — |
+| `updatedAt` | `number \| null` | No | — |
+| `limited` | `boolean \| null` | No | — |
+| `stagingPrefix` | `string \| null` | No | — |
+| `billing` | `Record<string, any> \| null` | No | — |
+| `membership` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="membership full type">
+
+```text
+{
+  uid?: string | null,
+  role?: string | null,
+  confirmed?: boolean | null,
+  createdAt?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTeamMembers
+
+`teams.getTeamMembers`
+
+List a team’s members (default: the connected team) with their role, username and email. Filter by role or search by name, username or email.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.teams.getTeamMembers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string` | No | Team id (team_…) or team slug. Defaults to the connected team. |
+| `limit` | `number` | No | Maximum number of results to return. |
+| `since` | `number` | No | Only results created after this timestamp (ms). |
+| `until` | `number` | No | Only results created before this timestamp (ms). Pass the previous page’s pagination.next to get the next page. |
+| `search` | `string` | No | Search members by name, username or email. |
+| `role` | `OWNER \| MEMBER \| DEVELOPER \| SECURITY \| BILLING \| VIEWER \| VIEWER_FOR_PLUS \| CONTRIBUTOR` | No | Only members with this team role. |
+| `excludeProject` | `string` | No | Leave out members of this project (id or name). |
+| `eligibleMembersForProjectId` | `string` | No | Only members who can be added to this project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[]` | Yes | — |
+| `emailInviteCodes` | `any[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  uid: string,
+  username?: string | null,
+  name?: string | null,
+  email?: string | null,
+  avatar?: string | null,
+  role?: string | null,
+  confirmed?: boolean | null,
+  membershipSource?: string | null,
+  createdAt?: number | null,
+  accessRequestedAt?: number | null,
+  projects?: any[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number,
+  next?: number | null,
+  prev?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTeams
+
+`teams.getTeams`
+
+List the teams the token’s user belongs to, with each team’s id, slug, name and the user’s role.
+
+**Risk:** `read`
+
+```ts
+await corsair.vercel.api.teams.getTeams({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return. |
+| `since` | `number` | No | Only results created after this timestamp (ms). |
+| `until` | `number` | No | Only results created before this timestamp (ms). Pass the previous page’s pagination.next to get the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teams` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="teams full type">
+
+```text
+{
+  id: string,
+  slug?: string | null,
+  name?: string | null,
+  avatar?: string | null,
+  description?: string | null,
+  creatorId?: string | null,
+  createdAt?: number | null,
+  updatedAt?: number | null,
+  limited?: boolean | null,
+  stagingPrefix?: string | null,
+  billing?: Record<string, any> | null,
+  membership?: {
+    uid?: string | null,
+    role?: string | null,
+    confirmed?: boolean | null,
+    createdAt?: number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number,
+  next?: number | null,
+  prev?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

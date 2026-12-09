@@ -1,0 +1,192 @@
+---
+title: "OpenAI API: Vector Store File Batches"
+sidebarTitle: "Vector Store File Batches"
+description: "OpenAI API reference for Vector Store File Batches: 3 `openai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OpenAI API reference](/plugins/openai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`vectorStoreFileBatches.create`
+
+Attach a batch of files to a vector store
+
+**Risk:** `write`
+
+```ts
+await corsair.openai.api.vectorStoreFileBatches.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vectorStoreId` | `string` | Yes | — |
+| `fileIds` | `string[]` | Yes | — |
+| `chunkingStrategy` | `object` | No | — |
+| `attributes` | `Record<string, any> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chunkingStrategy full type">
+
+```text
+{
+  type: auto
+} | {
+  type: static,
+  static: {
+    max_chunk_size_tokens: number,
+    chunk_overlap_tokens: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `vector_store.file_batch` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `vector_store_id` | `string` | Yes | — |
+| `status` | `in_progress \| completed \| cancelled \| failed` | Yes | — |
+| `file_counts` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file_counts full type">
+
+```text
+{
+  in_progress: number,
+  completed: number,
+  failed: number,
+  cancelled: number,
+  total: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`vectorStoreFileBatches.listFiles`
+
+List files in a vector store file batch
+
+**Risk:** `read`
+
+```ts
+await corsair.openai.api.vectorStoreFileBatches.listFiles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vectorStoreId` | `string` | Yes | — |
+| `batchId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `filter` | `in_progress \| completed \| cancelled \| failed` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `data` | `object[]` | Yes | — |
+| `first_id` | `string` | No | — |
+| `last_id` | `string` | No | — |
+| `has_more` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object: vector_store.file,
+  usage_bytes: number,
+  created_at: number,
+  vector_store_id: string,
+  status: in_progress | completed | cancelled | failed,
+  last_error?: {
+    code: string,
+    message: string
+  } | null,
+  attributes?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieve
+
+`vectorStoreFileBatches.retrieve`
+
+Retrieve a vector store file batch
+
+**Risk:** `read`
+
+```ts
+await corsair.openai.api.vectorStoreFileBatches.retrieve({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vectorStoreId` | `string` | Yes | — |
+| `batchId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `vector_store.file_batch` | Yes | — |
+| `created_at` | `number` | Yes | — |
+| `vector_store_id` | `string` | Yes | — |
+| `status` | `in_progress \| completed \| cancelled \| failed` | Yes | — |
+| `file_counts` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file_counts full type">
+
+```text
+{
+  in_progress: number,
+  completed: number,
+  failed: number,
+  cancelled: number,
+  total: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

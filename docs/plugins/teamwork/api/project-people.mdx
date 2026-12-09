@@ -1,0 +1,786 @@
+---
+title: "Teamwork API: Project People"
+sidebarTitle: "Project People"
+description: "Teamwork API reference for Project People: 5 `teamwork.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamwork API reference](/plugins/teamwork/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`projectPeople.add`
+
+Add people to a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamwork.api.projectPeople.add({
+	path: { projectId: 1 },
+	body: {
+		userIds: [1],
+		checkTeamIds: [1],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  projectId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  checkTeamIds?: number[],
+  userIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `info` | `(string \| null)[] \| null` | No | — |
+| `teamIds` | `(number \| null)[] \| null` | No | — |
+| `usersAdded` | `(number \| null)[] \| null` | No | — |
+| `usersAlreadyInProject` | `(number \| null)[] \| null` | No | — |
+| `usersNotAdded` | `(number \| null)[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`projectPeople.get`
+
+Get one person's membership on a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamwork.api.projectPeople.get({
+	path: { projectId: 1, personId: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  projectId: number,
+  personId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  userType?: account | collaborator | contact | client,
+  updatedAfter?: string,
+  searchTerm?: string,
+  orderMode?: asc | desc,
+  orderBy?: name | namecaseinsensitive | company | id | providedids | dateupdated,
+  lastLoginAfter?: string,
+  pageSize?: number,
+  page?: number,
+  skipCounts?: boolean,
+  showDeleted?: boolean,
+  searchUserSkill?: boolean,
+  searchUserJobRole?: boolean,
+  orderPrioritiseCurrentUser?: boolean,
+  onlySiteOwner?: boolean,
+  onlyPlaceholders?: boolean,
+  onlyOwnerCompany?: boolean,
+  inclusiveFilter?: boolean,
+  includeStandardUsers?: boolean,
+  includeServiceAccounts?: boolean,
+  includePlaceholders?: boolean,
+  includeObservers?: boolean,
+  includeCollaborators?: boolean,
+  includeClients?: boolean,
+  filterByNoCostRate?: boolean,
+  excludeContacts?: boolean,
+  clientPortalEligible?: boolean,
+  adminsOnly?: boolean,
+  teamIds?: number[],
+  skillIds?: number[],
+  projectIds?: number[],
+  projectCompanyIds?: number[],
+  notLinkedWithClientPortalIds?: number[],
+  jobRoleIds?: number[],
+  include?: (companies | workingHours | currencies | teams | jobRoles | skills | linkedClientPortalCompanies | projects.permissions | permissions | users.integrations | skillCounts)[],
+  ids?: number[],
+  fields[
+    userIntegrations
+  ]?: (userId | projectId | canAccessBox | canAccessDropbox | canAccessGoogleDocs | canAccessOneDrive | canAccessOneDriveBusiness | canAccessSharePoint)[],
+  fields[
+    teams
+  ]?: (id | name | teamLogo | teamLogoIcon | teamLogoColor)[],
+  fields[
+    person
+  ]?: (id | firstName | lastName | title | email | companyId | company | isAdmin | isClientUser | isServiceAccount | type | deleted | avatarUrl | lengthOfDay | workingHoursId | workingHour | userRate | userCost | canAddProjects)[],
+  fields[
+    people
+  ]?: (id | firstName | lastName | title | email | companyId | company | isAdmin | isClientUser | isServiceAccount | type | deleted | avatarUrl | lengthOfDay | workingHoursId | workingHour | userRate | userCost | canAddProjects)[],
+  fields[
+    companies
+  ]?: (id | name | logoUrl)[],
+  fields[
+    ProjectPermissions
+  ]?: (viewMessagesAndFiles | viewTasksAndMilestones | viewTime | viewNotebooks | viewRiskRegister | viewEstimatedTime | viewInvoices | addTasks | addRisks | manageCustomFields | addExpenses | editAllTasks | addMilestones | addTaskLists | addMessages | addFiles | addTime | addNotebooks | viewLinks | addLinks | canViewForms | addForms | viewAllTimeLogs | setPrivacy | projectAdministrator | viewProjectUpdate | addProjectUpdate | canViewProjectMembers | canViewProjectBudget | canManageProjectBudget | canViewRates | canManageRates | canViewSchedule | canManageSchedule | receiveEmailNotifications | isObserving | isArchived | active | canAccess | inOwnerCompany | canManagePeople | canViewProjectTemplates | canManageProjectTemplates)[],
+  excludeProjectIds?: number[],
+  excludeIds?: number[],
+  excludeAllocatedUsersProjectIDs?: number[],
+  emails?: string[],
+  companyIds?: number[],
+  SkillLevels?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `included` | `object \| null` | No | — |
+| `person` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="included full type">
+
+```text
+{
+  ProjectPermissions?: {
+  } | null,
+  companies?: {
+  } | null,
+  currencies?: {
+  } | null,
+  jobRoles?: {
+  } | null,
+  linkedClientPortalCompanies?: {
+  } | null,
+  skills?: {
+  } | null,
+  teams?: {
+  } | null,
+  userIntegrations?: {
+  } | null,
+  workingHours?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="person full type">
+
+```text
+{
+  avatarUrl?: string | null,
+  canAccessPortfolio?: boolean | null,
+  canAddProjects?: boolean | null,
+  canManagePortfolio?: boolean | null,
+  company?: {
+    id?: number | null,
+    meta?: {
+      name?: string | null
+    } | null,
+    type?: string | null
+  } | null,
+  companyId?: number | null,
+  companyRoleId?: number | null,
+  createdAt?: string | null,
+  createdBy?: {
+    id?: number | null,
+    meta?: {
+    } | null,
+    type?: string | null
+  } | null,
+  deleted?: boolean | null,
+  email?: string | null,
+  firstName?: string | null,
+  id?: number | null,
+  inOwnerCompany?: boolean | null,
+  isAdmin?: boolean | null,
+  isClientUser?: boolean | null,
+  isPlaceholderResource?: boolean | null,
+  isServiceAccount?: boolean | null,
+  jobRoles?: (
+    {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null
+  )[] | null,
+  lastLogin?: string | null,
+  lastName?: string | null,
+  lengthOfDay?: number | null,
+  linkedClientPortalCompany?: {
+    id?: number | null,
+    meta?: {
+    } | null,
+    type?: string | null
+  } | null,
+  linkedClientPortalCompanyId?: number | null,
+  loginTarget?: string | null,
+  meta?: {
+  } | null,
+  siteOwner?: boolean | null,
+  skills?: (
+    {
+      id?: number | null,
+      meta?: {
+        level?: number | null
+      } | null,
+      type?: string | null
+    } | null
+  )[] | null,
+  teams?: (
+    {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null
+  )[] | null,
+  timezone?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  updatedBy?: {
+    id?: number | null,
+    meta?: {
+    } | null,
+    type?: string | null
+  } | null,
+  userCost?: number | null,
+  userRate?: number | null,
+  userRates?: {
+  } | null,
+  workingHour?: {
+    id?: number | null,
+    meta?: {
+    } | null,
+    type?: string | null
+  } | null,
+  workingHoursId?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPermissions
+
+`projectPeople.getPermissions`
+
+Get a person's permissions on a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamwork.api.projectPeople.getPermissions({
+	path: { projectId: 1, personId: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  projectId: number,
+  personId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `people` | `object[] \| null` | No | — |
+| `STATUS` | `string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+(
+  {
+    administrator?: string | number | boolean | null,
+    address-city?: string | number | boolean | null,
+    pid?: string | number | boolean | null,
+    site-owner?: string | number | boolean | null,
+    twitter?: string | number | boolean | null,
+    phone-number-home?: string | number | boolean | null,
+    last-name?: string | number | boolean | null,
+    email-address?: string | number | boolean | null,
+    userUUID?: string | number | boolean | null,
+    user-name?: string | number | boolean | null,
+    company-name?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    last-changed-on?: string | number | boolean | null,
+    phone-number-office?: string | number | boolean | null,
+    deleted?: string | number | boolean | null,
+    address-state?: string | number | boolean | null,
+    address-country?: string | number | boolean | null,
+    notes?: string | number | boolean | null,
+    phone-number-mobile?: string | number | boolean | null,
+    first-name?: string | number | boolean | null,
+    user-type?: string | number | boolean | null,
+    permissions?: {
+      add-tasks?: string | number | boolean | null,
+      view-time?: string | number | boolean | null,
+      add-messages?: string | number | boolean | null,
+      view-messages-and-files?: string | number | boolean | null,
+      view-estimated-time?: string | number | boolean | null,
+      view-tasks-and-milestones?: string | number | boolean | null,
+      add-links?: string | number | boolean | null,
+      view-notebooks?: string | number | boolean | null,
+      view-invoices?: string | number | boolean | null,
+      edit-all-tasks?: string | number | boolean | null,
+      set-privacy?: string | number | boolean | null,
+      add-milestones?: string | number | boolean | null,
+      add-time?: string | number | boolean | null,
+      is-observing?: string | number | boolean | null,
+      view-all-time-logs?: string | number | boolean | null,
+      add-taskLists?: string | number | boolean | null,
+      project-administrator?: string | number | boolean | null,
+      can-be-assigned-to-tasks-and-milestones?: string | number | boolean | null,
+      view-links?: string | number | boolean | null,
+      add-files?: string | number | boolean | null,
+      can-receive-email?: string | number | boolean | null,
+      add-notebooks?: string | number | boolean | null,
+      add-people-to-project?: string | number | boolean | null,
+      view-risk-register?: string | number | boolean | null
+    } | null,
+    im-service?: string | number | boolean | null,
+    im-handle?: string | number | boolean | null,
+    address-line-2?: string | number | boolean | null,
+    address-line-1?: string | number | boolean | null,
+    created-at?: string | number | boolean | null,
+    phone-number-office-ext?: string | number | boolean | null,
+    company-id?: string | number | boolean | null,
+    has-access-to-new-projects?: string | number | boolean | null,
+    address-zip?: string | number | boolean | null,
+    phone-number-fax?: string | number | boolean | null,
+    avatar-url?: string | number | boolean | null,
+    in-owner-company?: string | number | boolean | null,
+    last-login?: string | number | boolean | null,
+    email-alt-1?: string | number | boolean | null,
+    email-alt-2?: string | number | boolean | null,
+    companyId?: string | number | boolean | null,
+    email-alt-3?: string | number | boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projectPeople.list`
+
+List the people on a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamwork.api.projectPeople.list({
+	path: { projectId: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  projectId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  userType?: account | collaborator | contact | client,
+  updatedAfter?: string,
+  searchTerm?: string,
+  orderMode?: asc | desc,
+  orderBy?: name | namecaseinsensitive | company | id | providedids | dateupdated,
+  lastLoginAfter?: string,
+  pageSize?: number,
+  page?: number,
+  skipCounts?: boolean,
+  showDeleted?: boolean,
+  searchUserSkill?: boolean,
+  searchUserJobRole?: boolean,
+  orderPrioritiseCurrentUser?: boolean,
+  onlySiteOwner?: boolean,
+  onlyPlaceholders?: boolean,
+  onlyOwnerCompany?: boolean,
+  inclusiveFilter?: boolean,
+  includeStandardUsers?: boolean,
+  includeServiceAccounts?: boolean,
+  includePlaceholders?: boolean,
+  includeObservers?: boolean,
+  includeCollaborators?: boolean,
+  includeClients?: boolean,
+  filterByNoCostRate?: boolean,
+  excludeContacts?: boolean,
+  clientPortalEligible?: boolean,
+  adminsOnly?: boolean,
+  teamIds?: number[],
+  skillIds?: number[],
+  projectIds?: number[],
+  projectCompanyIds?: number[],
+  notLinkedWithClientPortalIds?: number[],
+  jobRoleIds?: number[],
+  include?: (companies | workingHours | currencies | teams | jobRoles | skills | linkedClientPortalCompanies | projects.permissions | permissions | users.integrations | skillCounts)[],
+  ids?: number[],
+  fields[
+    userIntegrations
+  ]?: (userId | projectId | canAccessBox | canAccessDropbox | canAccessGoogleDocs | canAccessOneDrive | canAccessOneDriveBusiness | canAccessSharePoint)[],
+  fields[
+    teams
+  ]?: (id | name | teamLogo | teamLogoIcon | teamLogoColor)[],
+  fields[
+    person
+  ]?: (id | firstName | lastName | title | email | companyId | company | isAdmin | isClientUser | isServiceAccount | type | deleted | avatarUrl | lengthOfDay | workingHoursId | workingHour | userRate | userCost | canAddProjects)[],
+  fields[
+    people
+  ]?: (id | firstName | lastName | title | email | companyId | company | isAdmin | isClientUser | isServiceAccount | type | deleted | avatarUrl | lengthOfDay | workingHoursId | workingHour | userRate | userCost | canAddProjects)[],
+  fields[
+    companies
+  ]?: (id | name | logoUrl)[],
+  fields[
+    ProjectPermissions
+  ]?: (viewMessagesAndFiles | viewTasksAndMilestones | viewTime | viewNotebooks | viewRiskRegister | viewEstimatedTime | viewInvoices | addTasks | addRisks | manageCustomFields | addExpenses | editAllTasks | addMilestones | addTaskLists | addMessages | addFiles | addTime | addNotebooks | viewLinks | addLinks | canViewForms | addForms | viewAllTimeLogs | setPrivacy | projectAdministrator | viewProjectUpdate | addProjectUpdate | canViewProjectMembers | canViewProjectBudget | canManageProjectBudget | canViewRates | canManageRates | canViewSchedule | canManageSchedule | receiveEmailNotifications | isObserving | isArchived | active | canAccess | inOwnerCompany | canManagePeople | canViewProjectTemplates | canManageProjectTemplates)[],
+  excludeProjectIds?: number[],
+  excludeIds?: number[],
+  excludeAllocatedUsersProjectIDs?: number[],
+  emails?: string[],
+  companyIds?: number[],
+  SkillLevels?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `failed` | `object[] \| null` | No | — |
+| `included` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `people` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="failed full type">
+
+```text
+(
+  {
+    errors?: (
+      {
+        code?: string | null,
+        detail?: string | null,
+        id?: string | null,
+        meta?: {
+        } | null
+      } | null
+    )[] | null,
+    index?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  ProjectPermissions?: {
+  } | null,
+  companies?: {
+  } | null,
+  currencies?: {
+  } | null,
+  jobRoles?: {
+  } | null,
+  linkedClientPortalCompanies?: {
+  } | null,
+  skills?: {
+  } | null,
+  teams?: {
+  } | null,
+  userIntegrations?: {
+  } | null,
+  workingHours?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  averageSpend?: number | null,
+  data?: {
+  } | null,
+  financialAverageSpend?: number | null,
+  limit?: number | null,
+  nextCursor?: string | null,
+  page?: {
+    count?: number | null,
+    hasMore?: boolean | null,
+    pageOffset?: number | null,
+    pageSize?: number | null
+  } | null,
+  prevCursor?: string | null,
+  skillCounts?: {
+  } | null,
+  timeAverageSpend?: number | null,
+  totalCapacity?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="people full type">
+
+```text
+(
+  {
+    avatarUrl?: string | null,
+    canAccessPortfolio?: boolean | null,
+    canAddProjects?: boolean | null,
+    canManagePortfolio?: boolean | null,
+    company?: {
+      id?: number | null,
+      meta?: {
+        name?: string | null
+      } | null,
+      type?: string | null
+    } | null,
+    companyId?: number | null,
+    companyRoleId?: number | null,
+    createdAt?: string | null,
+    createdBy?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    deleted?: boolean | null,
+    email?: string | null,
+    firstName?: string | null,
+    id?: number | null,
+    inOwnerCompany?: boolean | null,
+    isAdmin?: boolean | null,
+    isClientUser?: boolean | null,
+    isPlaceholderResource?: boolean | null,
+    isServiceAccount?: boolean | null,
+    jobRoles?: (
+      {
+        id?: number | null,
+        meta?: {
+        } | null,
+        type?: string | null
+      } | null
+    )[] | null,
+    lastLogin?: string | null,
+    lastName?: string | null,
+    lengthOfDay?: number | null,
+    linkedClientPortalCompany?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    linkedClientPortalCompanyId?: number | null,
+    loginTarget?: string | null,
+    meta?: {
+    } | null,
+    siteOwner?: boolean | null,
+    skills?: (
+      {
+        id?: number | null,
+        meta?: {
+          level?: number | null
+        } | null,
+        type?: string | null
+      } | null
+    )[] | null,
+    teams?: (
+      {
+        id?: number | null,
+        meta?: {
+        } | null,
+        type?: string | null
+      } | null
+    )[] | null,
+    timezone?: string | null,
+    type?: string | null,
+    updatedAt?: string | null,
+    updatedBy?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    userCost?: number | null,
+    userRate?: number | null,
+    userRates?: {
+    } | null,
+    workingHour?: {
+      id?: number | null,
+      meta?: {
+      } | null,
+      type?: string | null
+    } | null,
+    workingHoursId?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`projectPeople.remove`
+
+Remove a person from a project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamwork.api.projectPeople.remove({
+	path: { projectId: 1, personId: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  projectId: number,
+  personId: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `STATUS` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+

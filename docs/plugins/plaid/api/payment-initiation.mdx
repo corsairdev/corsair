@@ -1,0 +1,854 @@
+---
+title: "Plaid API: Payment Initiation"
+sidebarTitle: "Payment Initiation"
+description: "Plaid API reference for Payment Initiation: 11 `plaid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Plaid API reference](/plugins/plaid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## consent.create
+
+`paymentInitiation.consent.create`
+
+Create payment consent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.paymentInitiation.consent.create({
+	recipient_id: 'recipient-id-sandbox-9b6b4679-914b-445b-9450-efbdb80296f6',
+	reference: 'ref00001',
+	constraints: {
+		max_payment_amount: { currency: 'GBP', value: 1 },
+		periodic_amounts: [{
+			amount: { currency: 'GBP', value: 1 },
+			interval: 'DAY',
+			alignment: 'CALENDAR',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient_id` | `string` | Yes | The ID of the recipient the payment consent is for. The created consent can be used to transfer funds to this recipient only. |
+| `user_id` | `string` | No | The `user_id` of the end user the payment consent is for, as returned by [`/user/create`](https://plaid.com/docs/api/users/#usercreate). The user must have a `name` and either an email address or a phone number. Payments created from this consent inherit this `user_id`. Required for new integrations. |
+| `reference` | `string` | Yes | A reference for the payment consent. This must be a string of at most 18 characters containing only letters, numbers, and spaces. |
+| `scopes` | `(ME_TO_ME \| EXTERNAL)[]` | No | An array of payment consent scopes. |
+| `type` | `SWEEPING \| COMMERCIAL` | No | Payment consent type. Defines possible use case for payments made with the given consent. `SWEEPING`: Allows moving money between accounts owned by the same user. `COMMERCIAL`: Allows initiating payments from the user's account to third parties. |
+| `constraints` | `object` | Yes | Limitations that will be applied to payments initiated using the payment consent. |
+| `options` | `object \| null` | No | (Deprecated) Additional payment consent options. Please use `payer_details` to specify the account. |
+| `payer_details` | `object \| null` | No | An object representing the payment consent payer details. Payer `name` and account `numbers` are required to lock the account to which the consent can be created. |
+
+<AccordionGroup>
+<Accordion title="constraints full type">
+
+```text
+{
+  valid_date_time?: {
+    from?: string | null,
+    to?: string | null
+  } | null,
+  max_payment_amount: {
+    currency: GBP | EUR | PLN | SEK | DKK | NOK,
+    value: number
+  },
+  periodic_amounts: {
+    amount: {
+      currency: GBP | EUR | PLN | SEK | DKK | NOK,
+      value: number
+    },
+    interval: DAY | WEEK | MONTH | YEAR,
+    alignment: CALENDAR | CONSENT
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  request_refund_details?: boolean | null,
+  iban?: string | null,
+  bacs?: {
+    account?: string,
+    sort_code?: string
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payer_details full type">
+
+```text
+{
+  name: string,
+  numbers: {
+    bacs?: {
+      account?: string,
+      sort_code?: string
+    } | null,
+    iban?: string | null
+  },
+  address?: {
+    street: string[],
+    city: string,
+    postal_code: string,
+    country: string
+  } | null,
+  date_of_birth?: string | null,
+  phone_numbers?: string[],
+  emails?: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consent_id` | `string \| null` | No | A unique ID identifying the payment consent. |
+| `status` | `string \| null` | No | The status of the payment consent. `UNAUTHORISED`: Consent created, but requires user authorisation. `REJECTED`: Consent authorisation was rejected by the bank. `AUTHORISED`: Consent is active and ready to be used. `REVOKED`: Consent has been revoked and can no longer be used. `EXPIRED`: Consent is no longer valid. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## consent.get
+
+`paymentInitiation.consent.get`
+
+Get payment consent (POST /payment_initiation/consent/get).
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.paymentInitiation.consent.get({ consent_id: 'payment-consent-id-production-feca8a7a-5491-4444-9999-f3062bb735d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consent_id` | `string` | Yes | The `consent_id` returned from `/payment_initiation/consent/create`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consent_id` | `string \| null` | No | The consent ID. |
+| `status` | `string \| null` | No | The status of the payment consent. `UNAUTHORISED`: Consent created, but requires user authorisation. `REJECTED`: Consent authorisation was rejected by the bank. `AUTHORISED`: Consent is active and ready to be used. `REVOKED`: Consent has been revoked and can no longer be used. `EXPIRED`: Consent is no longer valid. |
+| `created_at` | `string \| null` | No | Consent creation timestamp, in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format. |
+| `recipient_id` | `string \| null` | No | The ID of the recipient the payment consent is for. |
+| `reference` | `string \| null` | No | A reference for the payment consent. |
+| `constraints` | `object \| null` | No | Limitations that will be applied to payments initiated using the payment consent. |
+| `scopes` | `string[] \| null` | No | Deprecated, use the 'type' field instead. |
+| `type` | `string \| null` | No | Payment consent type. Defines possible use case for payments made with the given consent. `SWEEPING`: Allows moving money between accounts owned by the same user. `COMMERCIAL`: Allows initiating payments from the user's account to third parties. |
+| `payer_details` | `object \| null` | No | Details about external payment refund |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="constraints full type">
+
+```text
+{
+  valid_date_time?: {
+    from?: string | null | null,
+    to?: string | null | null
+  } | null | null,
+  max_payment_amount?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  periodic_amounts?: {
+    amount?: {
+      currency?: string | null,
+      value?: number | null
+    } | null,
+    interval?: string | null,
+    alignment?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payer_details full type">
+
+```text
+{
+  name?: string | null,
+  iban?: string | null | null,
+  bacs?: {
+    account?: string | null,
+    sort_code?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## consent.revoke
+
+`paymentInitiation.consent.revoke`
+
+Revoke payment consent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.paymentInitiation.consent.revoke({ consent_id: 'payment-consent-id-production-feca8a7a-5491-4444-9999-f3062bb735d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consent_id` | `string` | Yes | The consent ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## consentPayment.execute
+
+`paymentInitiation.consentPayment.execute`
+
+Execute a single payment using consent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.paymentInitiation.consentPayment.execute({
+	consent_id: 'payment-consent-id-production-feca8a7a-5491-4444-9999-f3062bb735d3',
+	amount: { currency: 'GBP', value: 1 },
+	idempotency_key: '4f564531-52a7-417d-a658-55d2a531104b',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consent_id` | `string` | Yes | The consent ID. |
+| `amount` | `object` | Yes | The amount and currency of a payment |
+| `idempotency_key` | `string` | Yes | A random key provided by the client, per unique consent payment. Maximum of 128 characters. The API supports idempotency for safely retrying requests without accidentally performing the same operation twice. If a request to execute a consent payment fails due to a network connection error, you can retry the request with the same idempotency key to guarantee that only a single payment is created. If the request was successfully processed, it will prevent any payment that uses the same idempotency key, and was received within 48 hours of the first request, from being processed. |
+| `reference` | `string \| null` | No | A reference for the payment. This must be a string of at most 18 characters containing only letters, numbers, and spaces (since not all institutions support them). If not provided, Plaid will automatically fall back to the reference from consent. In order to track settlement via Payment Confirmation, each payment must have a unique reference. If the reference provided through the API is not unique, Plaid will adjust it. Some institutions may limit the reference to less than 18 characters. If necessary, Plaid will adjust the reference by truncating it to fit the institution's requirements. Both the originally provided and automatically adjusted references (if any) can be found in the `reference` and `adjusted_reference` fields, respectively. |
+| `scope` | `(ME_TO_ME \| EXTERNAL) & (string \| null)` | No | — |
+| `processing_mode` | `ASYNC \| IMMEDIATE` | No | Decides the mode under which the payment processing should be performed, using `IMMEDIATE` as default. `IMMEDIATE`: Will immediately execute the payment, waiting for a response from the ASPSP before returning the result of the payment initiation. This is ideal for user-present flows. `ASYNC`: Will accept a payment execution request and schedule it for processing, immediately returning the new `payment_id`. Listen for webhooks to obtain real-time updates on the payment status. This is ideal for non user-present flows. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency: GBP | EUR | PLN | SEK | DKK | NOK,
+  value: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_id` | `string \| null` | No | A unique ID identifying the payment |
+| `status` | `string \| null` | No | The status of the payment. Core lifecycle statuses: **`PAYMENT_STATUS_INPUT_NEEDED`**: Transitional. The payment is awaiting user input to continue processing. It may re-enter this state if additional input is required. **`PAYMENT_STATUS_AUTHORISING`:** Transitional. The payment is being authorised by the financial institution. It will automatically move on once authorisation completes. **`PAYMENT_STATUS_INITIATED`:** The payment has been authorised and accepted by the financial institution. In many EU markets, `PAYMENT_STATUS_EXECUTED` is not supported, and a payment will remain in `PAYMENT_STATUS_INITIATED` until the funds settle, making this a terminal success state in those cases. A payment in `PAYMENT_STATUS_INITIATED` should be treated as a successfully submitted payment; do not gate downstream processing on reaching `PAYMENT_STATUS_EXECUTED`. For a full explanation of payment statuses and how to handle each, see the [Payment Status guide](https://plaid.com/docs/payment-initiation/payment-status/). **`PAYMENT_STATUS_EXECUTED`: Terminal.** The funds have left the payer's account and the payment is en route to settlement. Note that this status does not confirm that funds have arrived in the recipient's account; do not use it as proof of fund receipt. Support is more common in the UK than in the EU; where unsupported, a successful payment remains in `PAYMENT_STATUS_INITIATED` before settling. When using Plaid Virtual Accounts, `PAYMENT_STATUS_EXECUTED` is not terminal -- the payment will continue to `PAYMENT_STATUS_SETTLED` once funds are available. **`PAYMENT_STATUS_SETTLED`: Terminal.** The funds are available in the recipient's account. Only available to customers using [Plaid Virtual Accounts](https://plaid.com/docs/payment-initiation/virtual-accounts/). Failure statuses: **`PAYMENT_STATUS_INSUFFICIENT_FUNDS`: Terminal.** The payment failed due to insufficient funds. No further retries will succeed until the payer's balance is replenished. **`PAYMENT_STATUS_FAILED`: Terminal (retryable).** The payment could not be initiated due to a system error or outage. Retry once the root cause is resolved. **`PAYMENT_STATUS_BLOCKED`: Terminal (retryable).** The payment was blocked by Plaid (e.g., flagged as risky). Resolve any compliance or risk issues and retry. **`PAYMENT_STATUS_REJECTED`: Terminal.** The payment was rejected by the financial institution. No automatic retry is possible. **`PAYMENT_STATUS_CANCELLED`: Terminal.** The end user cancelled the payment during authorisation. Standing-order statuses: **`PAYMENT_STATUS_ESTABLISHED`: Terminal.** A recurring/standing order has been successfully created. Deprecated (to be removed in a future release): `PAYMENT_STATUS_UNKNOWN`: The payment status is unknown. `PAYMENT_STATUS_PROCESSING`: The payment is currently being processed. `PAYMENT_STATUS_COMPLETED`: Indicates that the standing order has been successfully established. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+| `error` | `object \| null` | No | Errors are identified by `error_code` and categorized by `error_type`. Use these in preference to HTTP status codes to identify and handle specific errors. HTTP status codes are set and provide the broadest categorization of errors: 4xx codes are for developer- or user-related errors, and 5xx codes are for Plaid-related errors, and the status will be 2xx in non-error cases. An Item with a non-`null` error object will only be part of an API response when calling `/item/get` to view Item status. Otherwise, error fields will be `null` if no error has occurred; if an error has occurred, an error code will be returned instead. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  error_type?: string | null,
+  error_code?: string | null,
+  error_code_reason?: string | null | null,
+  error_message?: string | null,
+  display_message?: string | null | null,
+  request_id?: string | null,
+  causes?: any[] | null,
+  status?: number | null | null,
+  documentation_url?: string | null,
+  suggested_action?: string | null | null,
+  required_account_subtypes?: string[] | null,
+  provided_account_subtypes?: string[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## payment.create
+
+`paymentInitiation.payment.create`
+
+Create a payment (POST /payment_initiation/payment/create).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.paymentInitiation.payment.create({
+	recipient_id: 'recipient-id-sandbox-9b6b4679-914b-445b-9450-efbdb80296f6',
+	reference: 'ref00001',
+	amount: { currency: 'GBP', value: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient_id` | `string` | Yes | The ID of the recipient the payment is for. |
+| `user_id` | `string` | No | The `user_id` of the end user the payment is initiated for, as returned by [`/user/create`](https://plaid.com/docs/api/users/#usercreate). The user must have a `name` and either an email address or a phone number. Required for new integrations. |
+| `reference` | `string` | Yes | A reference for the payment. This must be a string of at most 18 characters containing only letters, numbers, and spaces (since not all institutions support them). In order to track settlement via Payment Confirmation, each payment must have a unique reference. If the reference provided through the API is not unique, Plaid will adjust it. Some institutions may limit the reference to less than 18 characters. If necessary, Plaid will adjust the reference by truncating it to fit the institution's requirements. Both the originally provided and automatically adjusted references (if any) can be found in the `reference` and `adjusted_reference` fields, respectively. |
+| `amount` | `object` | Yes | The amount and currency of a payment |
+| `schedule` | `object` | No | The schedule that the payment will be executed on. If a schedule is provided, the payment is automatically set up as a standing order. If no schedule is specified, the payment will be executed only once. |
+| `options` | `object \| null` | No | Additional payment options |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency: GBP | EUR | PLN | SEK | DKK | NOK,
+  value: number
+}
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  interval?: WEEKLY | MONTHLY,
+  interval_execution_day?: number,
+  start_date?: string,
+  end_date?: string | null,
+  adjusted_start_date?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  request_refund_details?: boolean | null,
+  iban?: string | null,
+  bacs?: {
+    account?: string,
+    sort_code?: string
+  } | null,
+  scheme?: LOCAL_DEFAULT | LOCAL_INSTANT | SEPA_CREDIT_TRANSFER | SEPA_CREDIT_TRANSFER_INSTANT | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_id` | `string \| null` | No | A unique ID identifying the payment |
+| `status` | `string \| null` | No | For a payment returned by this endpoint, there is only one possible value: `PAYMENT_STATUS_INPUT_NEEDED`: The initial phase of the payment |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## payment.get
+
+`paymentInitiation.payment.get`
+
+Get payment details (POST /payment_initiation/payment/get).
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.paymentInitiation.payment.get({ payment_id: 'payment-id-sandbox-feca8a7a-5591-4aef-9297-f3062bb735d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_id` | `string` | Yes | The `payment_id` returned from `/payment_initiation/payment/create`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_id` | `string \| null` | No | The ID of the payment. Like all Plaid identifiers, the `payment_id` is case sensitive. |
+| `amount` | `object \| null` | No | The amount and currency of a payment |
+| `status` | `string \| null` | No | The status of the payment. Core lifecycle statuses: **`PAYMENT_STATUS_INPUT_NEEDED`**: Transitional. The payment is awaiting user input to continue processing. It may re-enter this state if additional input is required. **`PAYMENT_STATUS_AUTHORISING`:** Transitional. The payment is being authorised by the financial institution. It will automatically move on once authorisation completes. **`PAYMENT_STATUS_INITIATED`:** The payment has been authorised and accepted by the financial institution. In many EU markets, `PAYMENT_STATUS_EXECUTED` is not supported, and a payment will remain in `PAYMENT_STATUS_INITIATED` until the funds settle, making this a terminal success state in those cases. A payment in `PAYMENT_STATUS_INITIATED` should be treated as a successfully submitted payment; do not gate downstream processing on reaching `PAYMENT_STATUS_EXECUTED`. For a full explanation of payment statuses and how to handle each, see the [Payment Status guide](https://plaid.com/docs/payment-initiation/payment-status/). **`PAYMENT_STATUS_EXECUTED`: Terminal.** The funds have left the payer's account and the payment is en route to settlement. Note that this status does not confirm that funds have arrived in the recipient's account; do not use it as proof of fund receipt. Support is more common in the UK than in the EU; where unsupported, a successful payment remains in `PAYMENT_STATUS_INITIATED` before settling. When using Plaid Virtual Accounts, `PAYMENT_STATUS_EXECUTED` is not terminal -- the payment will continue to `PAYMENT_STATUS_SETTLED` once funds are available. **`PAYMENT_STATUS_SETTLED`: Terminal.** The funds are available in the recipient's account. Only available to customers using [Plaid Virtual Accounts](https://plaid.com/docs/payment-initiation/virtual-accounts/). Failure statuses: **`PAYMENT_STATUS_INSUFFICIENT_FUNDS`: Terminal.** The payment failed due to insufficient funds. No further retries will succeed until the payer's balance is replenished. **`PAYMENT_STATUS_FAILED`: Terminal (retryable).** The payment could not be initiated due to a system error or outage. Retry once the root cause is resolved. **`PAYMENT_STATUS_BLOCKED`: Terminal (retryable).** The payment was blocked by Plaid (e.g., flagged as risky). Resolve any compliance or risk issues and retry. **`PAYMENT_STATUS_REJECTED`: Terminal.** The payment was rejected by the financial institution. No automatic retry is possible. **`PAYMENT_STATUS_CANCELLED`: Terminal.** The end user cancelled the payment during authorisation. Standing-order statuses: **`PAYMENT_STATUS_ESTABLISHED`: Terminal.** A recurring/standing order has been successfully created. Deprecated (to be removed in a future release): `PAYMENT_STATUS_UNKNOWN`: The payment status is unknown. `PAYMENT_STATUS_PROCESSING`: The payment is currently being processed. `PAYMENT_STATUS_COMPLETED`: Indicates that the standing order has been successfully established. |
+| `recipient_id` | `string \| null` | No | The ID of the recipient |
+| `reference` | `string \| null` | No | A reference for the payment. |
+| `adjusted_reference` | `string \| null \| null` | No | The value of the reference sent to the bank after adjustment to pass bank validation rules. |
+| `last_status_update` | `string \| null` | No | The date and time of the last time the `status` was updated, in ISO 8601 format |
+| `schedule` | `object \| null` | No | The schedule that the payment will be executed on. If a schedule is provided, the payment is automatically set up as a standing order. If no schedule is specified, the payment will be executed only once. |
+| `refund_details` | `object \| null` | No | Details about external payment refund |
+| `bacs` | `object \| null` | No | An object containing a Bacs account number and sort code. If an IBAN is not provided or if this recipient needs to accept domestic GBP-denominated payments, Bacs data is required. |
+| `iban` | `string \| null \| null` | No | The International Bank Account Number (IBAN) for the sender, if specified in the `/payment_initiation/payment/create` call. |
+| `refund_ids` | `string[] \| null \| null` | No | Refund IDs associated with the payment. |
+| `amount_refunded` | `object \| null` | No | The amount and currency of a payment |
+| `wallet_id` | `string \| null \| null` | No | The EMI (E-Money Institution) wallet that this payment is associated with, if any. This wallet is used as an intermediary account to enable Plaid to reconcile the settlement of funds for Payment Initiation requests. |
+| `scheme` | `string \| null \| null` | No | Payment scheme. If not specified - the default in the region will be used (e.g. `SEPA_CREDIT_TRANSFER` for EU). In responses, if the scheme is not explicitly specified in the request, this field is omitted. Using unsupported values will result in a failed payment. `LOCAL_DEFAULT`: The default payment scheme for the selected market and currency will be used. `LOCAL_INSTANT`: The instant payment scheme for the selected market and currency will be used (if applicable). Fees may be applied by the institution. `SEPA_CREDIT_TRANSFER`: The standard payment to a beneficiary within the SEPA area. `SEPA_CREDIT_TRANSFER_INSTANT`: Instant payment within the SEPA area. May involve additional fees and may not be available at some banks. |
+| `adjusted_scheme` | `string \| null \| null` | No | Payment scheme. If not specified - the default in the region will be used (e.g. `SEPA_CREDIT_TRANSFER` for EU). In responses, if the scheme is not explicitly specified in the request, this field is omitted. Using unsupported values will result in a failed payment. `LOCAL_DEFAULT`: The default payment scheme for the selected market and currency will be used. `LOCAL_INSTANT`: The instant payment scheme for the selected market and currency will be used (if applicable). Fees may be applied by the institution. `SEPA_CREDIT_TRANSFER`: The standard payment to a beneficiary within the SEPA area. `SEPA_CREDIT_TRANSFER_INSTANT`: Instant payment within the SEPA area. May involve additional fees and may not be available at some banks. |
+| `consent_id` | `string \| null \| null` | No | The payment consent ID that this payment was initiated with. Is present only when payment was initiated using the payment consent. |
+| `transaction_id` | `string \| null \| null` | No | The transaction ID that this payment is associated with, if any. This is present only when a payment was initiated using virtual accounts. |
+| `end_to_end_id` | `string \| null \| null` | No | A unique identifier assigned by Plaid to each payment for tracking and reconciliation purposes. Note: Not all banks handle `end_to_end_id` consistently. To ensure accurate matching, clients should convert both the incoming `end_to_end_id` and the one provided by Plaid to the same case (either lower or upper) before comparison. For virtual account payments, Plaid manages this field automatically. |
+| `error` | `object \| null` | No | Errors are identified by `error_code` and categorized by `error_type`. Use these in preference to HTTP status codes to identify and handle specific errors. HTTP status codes are set and provide the broadest categorization of errors: 4xx codes are for developer- or user-related errors, and 5xx codes are for Plaid-related errors, and the status will be 2xx in non-error cases. An Item with a non-`null` error object will only be part of an API response when calling `/item/get` to view Item status. Otherwise, error fields will be `null` if no error has occurred; if an error has occurred, an error code will be returned instead. |
+| `institution_id` | `string \| null \| null` | No | The Plaid institution ID of the end user's financial institution from which the payment was initiated, such as `ins_61`. `null` if the institution is not known, for example when the end user has not linked an account. A later request may return a value. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  interval?: string | null,
+  interval_execution_day?: number | null,
+  start_date?: string | null,
+  end_date?: string | null | null,
+  adjusted_start_date?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="refund_details full type">
+
+```text
+{
+  name?: string | null,
+  iban?: string | null | null,
+  bacs?: {
+    account?: string | null,
+    sort_code?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="bacs full type">
+
+```text
+{
+  account?: string | null,
+  sort_code?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="amount_refunded full type">
+
+```text
+{
+  currency?: string | null,
+  value?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  error_type?: string | null,
+  error_code?: string | null,
+  error_code_reason?: string | null | null,
+  error_message?: string | null,
+  display_message?: string | null | null,
+  request_id?: string | null,
+  causes?: any[] | null,
+  status?: number | null | null,
+  documentation_url?: string | null,
+  suggested_action?: string | null | null,
+  required_account_subtypes?: string[] | null,
+  provided_account_subtypes?: string[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## payment.list
+
+`paymentInitiation.payment.list`
+
+List payments (POST /payment_initiation/payment/list).
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.paymentInitiation.payment.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The maximum number of payments to return. If `count` is not specified, a maximum of 10 payments will be returned, beginning with the most recent payment before the cursor (if specified). |
+| `cursor` | `string \| null` | No | A string in RFC 3339 format (i.e. "2019-12-06T22:35:49Z"). Only payments created before the cursor will be returned. |
+| `consent_id` | `string \| null` | No | The consent ID. If specified, only payments, executed using this consent, will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payments` | `object[] \| null` | No | An array of payments that have been created, associated with the given `client_id`. |
+| `next_cursor` | `string \| null \| null` | No | The value that, when used as the optional `cursor` parameter to `/payment_initiation/payment/list`, will return the next unreturned payment as its first payment. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  payment_id?: string | null,
+  amount?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  status?: string | null,
+  recipient_id?: string | null,
+  reference?: string | null,
+  adjusted_reference?: string | null | null,
+  last_status_update?: string | null,
+  schedule?: {
+    interval?: string | null,
+    interval_execution_day?: number | null,
+    start_date?: string | null,
+    end_date?: string | null | null,
+    adjusted_start_date?: string | null | null
+  } | null | null,
+  refund_details?: {
+    name?: string | null,
+    iban?: string | null | null,
+    bacs?: {
+      account?: string | null,
+      sort_code?: string | null
+    } | null | null
+  } | null | null,
+  bacs?: {
+    account?: string | null,
+    sort_code?: string | null
+  } | null | null,
+  iban?: string | null | null,
+  refund_ids?: string[] | null | null,
+  amount_refunded?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  wallet_id?: string | null | null,
+  scheme?: string | null | null,
+  adjusted_scheme?: string | null | null,
+  consent_id?: string | null | null,
+  transaction_id?: string | null | null,
+  end_to_end_id?: string | null | null,
+  error?: {
+    error_type?: string | null,
+    error_code?: string | null,
+    error_code_reason?: string | null | null,
+    error_message?: string | null,
+    display_message?: string | null | null,
+    request_id?: string | null,
+    causes?: any[] | null,
+    status?: number | null | null,
+    documentation_url?: string | null,
+    suggested_action?: string | null | null,
+    required_account_subtypes?: string[] | null,
+    provided_account_subtypes?: string[] | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## payment.reverse
+
+`paymentInitiation.payment.reverse`
+
+Reverse an existing payment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.paymentInitiation.payment.reverse({ payment_id: 'payment-id-sandbox-feca8a7a-5591-4aef-9297-f3062bb735d3', idempotency_key: '4f564531-52a7-417d-a658-55d2a531104b', reference: 'ref00001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_id` | `string` | Yes | The ID of the payment to reverse |
+| `idempotency_key` | `string` | Yes | A random key provided by the client, per unique wallet transaction. Maximum of 128 characters. The API supports idempotency for safely retrying requests without accidentally performing the same operation twice. If a request to execute a wallet transaction fails due to a network connection error, then after a minimum delay of one minute, you can retry the request with the same idempotency key to guarantee that only a single wallet transaction is created. If the request was successfully processed, it will prevent any transaction that uses the same idempotency key, and was received within 48 hours of the first request, from being processed. |
+| `reference` | `string` | Yes | A reference for the refund. This must be a string of 6 to 18 characters containing only letters, numbers, and spaces. |
+| `amount` | `object` | No | The amount and currency of a payment |
+| `counterparty_date_of_birth` | `string \| null` | No | The counterparty's birthdate, in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) (YYYY-MM-DD) format. |
+| `counterparty_address` | `object \| null` | No | The optional address of the payment recipient's bank account. Required by most institutions outside of the UK. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency: GBP | EUR | PLN | SEK | DKK | NOK,
+  value: number
+}
+```
+</Accordion>
+
+<Accordion title="counterparty_address full type">
+
+```text
+{
+  street: string[],
+  city: string,
+  postal_code: string,
+  country: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refund_id` | `string \| null` | No | A unique ID identifying the refund |
+| `status` | `string \| null` | No | The status of the transaction. `AUTHORISING`: The transaction is being processed for validation and compliance. `INITIATED`: The transaction has been initiated and is currently being processed. `EXECUTED`: The transaction has been successfully executed and is considered complete. This is only applicable for debit transactions. `SETTLED`: The transaction has settled and funds are available for use. This is only applicable for credit transactions. A transaction will typically settle within seconds to several days, depending on which payment rail is used. `FAILED`: The transaction failed to process successfully. This is a terminal status. `BLOCKED`: The transaction has been blocked for violating compliance rules. This is a terminal status. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## recipient.create
+
+`paymentInitiation.recipient.create`
+
+Create payment recipient.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.paymentInitiation.recipient.create({ name: 'Northwind Trading', iban: 'GB82WEST12345698765432' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the recipient. We recommend using strings of length 18 or less and avoid special characters to ensure compatibility with all institutions. |
+| `iban` | `string \| null` | No | The International Bank Account Number (IBAN) for the recipient. If Bacs data is not provided, an IBAN is required. |
+| `bacs` | `object \| null` | No | An object containing a Bacs account number and sort code. If an IBAN is not provided or if this recipient needs to accept domestic GBP-denominated payments, Bacs data is required. |
+| `address` | `object \| null` | No | The optional address of the payment recipient's bank account. Required by most institutions outside of the UK. |
+
+<AccordionGroup>
+<Accordion title="bacs full type">
+
+```text
+{
+  account?: string,
+  sort_code?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  street: string[],
+  city: string,
+  postal_code: string,
+  country: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient_id` | `string \| null` | No | A unique ID identifying the recipient |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## recipient.get
+
+`paymentInitiation.recipient.get`
+
+Get payment recipient.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.paymentInitiation.recipient.get({ recipient_id: 'recipient-id-sandbox-9b6b4679-914b-445b-9450-efbdb80296f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient_id` | `string` | Yes | The ID of the recipient |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient_id` | `string \| null` | No | The ID of the recipient. |
+| `name` | `string \| null` | No | The name of the recipient. |
+| `address` | `object \| null` | No | The optional address of the payment recipient's bank account. Required by most institutions outside of the UK. |
+| `iban` | `string \| null \| null` | No | The International Bank Account Number (IBAN) for the recipient. |
+| `bacs` | `object \| null` | No | An object containing a Bacs account number and sort code. If either value isn't available, it's returned as an empty string. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street?: string[] | null,
+  city?: string | null,
+  postal_code?: string | null,
+  country?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="bacs full type">
+
+```text
+{
+  account?: string | null,
+  sort_code?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recipient.list
+
+`paymentInitiation.recipient.list`
+
+List payment recipients.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.paymentInitiation.recipient.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The maximum number of recipients to return. If `count` is not specified, a maximum of 100 recipients will be returned, beginning with the recipient at the cursor (if specified). |
+| `cursor` | `string` | No | A value representing the latest recipient to be included in the response. Set this from `next_cursor` received from the previous `/payment_initiation/recipient/list` request. If provided, the response will only contain that recipient and recipients created before it. If omitted, the response will contain recipients starting from the most recent, and in descending order by the `created_at` time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipients` | `object[] \| null` | No | An array of payment recipients created for Payment Initiation |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+| `next_cursor` | `string \| null` | No | The value that, when used as the optional `cursor` parameter to `/payment_initiation/recipient/list`, will return the corresponding recipient as its first recipient. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  recipient_id?: string | null,
+  name?: string | null,
+  address?: {
+    street?: string[] | null,
+    city?: string | null,
+    postal_code?: string | null,
+    country?: string | null
+  } | null | null,
+  iban?: string | null | null,
+  bacs?: {
+    account?: string | null,
+    sort_code?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

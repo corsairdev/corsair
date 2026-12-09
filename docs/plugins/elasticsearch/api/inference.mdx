@@ -1,0 +1,3506 @@
+---
+title: "Elasticsearch API: Inference"
+sidebarTitle: "Inference"
+description: "Elasticsearch API reference for Inference: 39 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## ai21.replace
+
+`inference.ai21.replace`
+
+Create a AI21 inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.ai21.replace({
+	task_type: 'completion',
+	ai21_inference_id: 'checkout-ai21',
+	service: 'ai21',
+	service_settings: { model_id: 'checkout-ranker' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `completion \| chat_completion` | Yes | — |
+| `ai21_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `service` | `ai21` | Yes | The type of service supported for the specified task type. In this case, `ai21`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `ai21` service. |
+
+<AccordionGroup>
+<Accordion title="service_settings full type">
+
+```text
+{
+  model_id: string,
+  api_key?: string,
+  rate_limit?: {
+    requests_per_minute?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## alibabacloud.replace
+
+`inference.alibabacloud.replace`
+
+Create an AlibabaCloud AI Search inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.alibabacloud.replace({
+	task_type: 'completion',
+	alibabacloud_inference_id: 'checkout-alibabacloud',
+	service: 'alibabacloud-ai-search',
+	service_settings: {
+		api_key: 'ELASTIC_API_KEY',
+		host: 'checkout-search.test',
+		service_id: 'fleet-server',
+		workspace: 'checkout',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `completion \| rerank \| sparse_embedding \| text_embedding` | Yes | — |
+| `alibabacloud_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `sparse_embedding` or `text_embedding` task types. Not applicable to the `rerank` or `completion` task types. |
+| `service` | `alibabacloud-ai-search` | Yes | The type of service supported for the specified task type. In this case, `alibabacloud-ai-search`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `alibabacloud-ai-search` service. |
+| `task_settings` | `object` | No | Settings to configure the inference task. These settings are specific to the task type you specified. |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+  api_key: string,
+  host: string,
+  rate_limit?: {
+    requests_per_minute?: number
+  },
+  service_id: string,
+  workspace: string
+}
+```
+</Accordion>
+
+<Accordion title="task_settings full type">
+
+```text
+{
+  input_type?: string,
+  return_token?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## amazonbedrock.replace
+
+`inference.amazonbedrock.replace`
+
+Create an Amazon Bedrock inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.amazonbedrock.replace({
+	task_type: 'chat_completion',
+	amazonbedrock_inference_id: 'checkout-amazonbedrock',
+	service: 'amazonbedrock',
+	service_settings: {
+		access_key: 'S3_ACCESS_KEY_ID',
+		model: 'text-embedding-3-small',
+		region: 'us-east-1',
+		secret_key: 'S3_SECRET_ACCESS_KEY',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `chat_completion \| completion \| text_embedding` | Yes | — |
+| `amazonbedrock_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `text_embedding` task type. Not applicable to the `chat_completion` and `completion` task types. |
+| `service` | `amazonbedrock` | Yes | The type of service supported for the specified task type. In this case, `amazonbedrock`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `amazonbedrock` service. |
+| `task_settings` | `object` | No | Settings to configure the inference task. These settings are specific to the task type you specified. |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+  access_key: string,
+  model: string,
+  provider?: string,
+  region: string,
+  rate_limit?: {
+    requests_per_minute?: number
+  },
+  secret_key: string
+}
+```
+</Accordion>
+
+<Accordion title="task_settings full type">
+
+```text
+{
+  max_new_tokens?: number,
+  temperature?: number,
+  top_k?: number,
+  top_p?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## amazonsagemaker.replace
+
+`inference.amazonsagemaker.replace`
+
+Create an Amazon SageMaker inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.amazonsagemaker.replace({
+	task_type: 'text_embedding',
+	amazonsagemaker_inference_id: 'checkout-amazonsagemaker',
+	service: 'amazon_sagemaker',
+	service_settings: {
+		access_key: 'S3_ACCESS_KEY_ID',
+		endpoint_name: 'checkout-embeddings',
+		api: 'openai',
+		region: 'us-east-1',
+		secret_key: 'S3_SECRET_ACCESS_KEY',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `text_embedding \| completion \| chat_completion \| sparse_embedding \| rerank` | Yes | — |
+| `amazonsagemaker_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `sparse_embedding` or `text_embedding` task types. Not applicable to the `rerank`, `completion`, or `chat_completion` task types. |
+| `service` | `amazon_sagemaker` | Yes | The type of service supported for the specified task type. In this case, `amazon_sagemaker`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `amazon_sagemaker` service and `service_settings.api` you specified. |
+| `task_settings` | `object` | No | Settings to configure the inference task. These settings are specific to the task type and `service_settings.api` you specified. |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+  access_key: string,
+  endpoint_name: string,
+  api: openai | elastic,
+  region: string,
+  secret_key: string,
+  similarity?: cosine | dot_product | l2_norm,
+  element_type?: byte | float | bit,
+  target_model?: string,
+  target_container_hostname?: string,
+  inference_component_name?: string,
+  batch_size?: number,
+  dimensions?: number
+}
+```
+</Accordion>
+
+<Accordion title="task_settings full type">
+
+```text
+{
+  custom_attributes?: string,
+  enable_explanations?: string,
+  inference_id?: string,
+  session_id?: string,
+  target_variant?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## anthropic.replace
+
+`inference.anthropic.replace`
+
+Create an Anthropic inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.anthropic.replace({
+	task_type: 'completion',
+	anthropic_inference_id: 'checkout-anthropic',
+	service: 'anthropic',
+	service_settings: { api_key: 'ELASTIC_API_KEY', model_id: 'checkout-ranker' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `completion \| chat_completion` | Yes | — |
+| `anthropic_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `service` | `anthropic` | Yes | The type of service supported for the specified task type. In this case, `anthropic`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `anthropic` service. |
+| `task_settings` | `object` | No | Settings to configure the inference task. These settings are specific to the task type you specified. |
+
+<AccordionGroup>
+<Accordion title="service_settings full type">
+
+```text
+{
+  api_key: string,
+  model_id: string,
+  rate_limit?: {
+    requests_per_minute?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="task_settings full type">
+
+```text
+{
+  max_tokens: number,
+  temperature?: number,
+  top_k?: number,
+  top_p?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## azureaistudio.replace
+
+`inference.azureaistudio.replace`
+
+Create an Azure AI studio inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.azureaistudio.replace({
+	task_type: 'completion',
+	azureaistudio_inference_id: 'checkout-azureaistudio',
+	service: 'azureaistudio',
+	service_settings: {
+		api_key: 'ELASTIC_API_KEY',
+		endpoint_type: 'text_embedding',
+		target: 'checkout-events',
+		provider: 'openai',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `completion \| rerank \| text_embedding` | Yes | — |
+| `azureaistudio_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `text_embedding` task type. Not applicable to the `rerank` or `completion` task types. |
+| `service` | `azureaistudio` | Yes | The type of service supported for the specified task type. In this case, `azureaistudio`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `azureaistudio` service. |
+| `task_settings` | `object` | No | Settings to configure the inference task. These settings are specific to the task type you specified. |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+  api_key: string,
+  endpoint_type: string,
+  target: string,
+  provider: string,
+  rate_limit?: {
+    requests_per_minute?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="task_settings full type">
+
+```text
+{
+  do_sample?: number,
+  max_new_tokens?: number,
+  temperature?: number,
+  top_p?: number,
+  user?: string,
+  return_documents?: boolean,
+  top_n?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## azureopenai.replace
+
+`inference.azureopenai.replace`
+
+Create an Azure OpenAI inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.azureopenai.replace({
+	task_type: 'completion',
+	azureopenai_inference_id: 'checkout-azureopenai',
+	service: 'azureopenai',
+	service_settings: { api_version: '2024-10-01-preview', deployment_id: 'checkout-embeddings', resource_name: 'checkout-events' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `completion \| chat_completion \| text_embedding` | Yes | — |
+| `azureopenai_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `text_embedding` task type. Not applicable to the `completion` and `chat_completion` task types. |
+| `service` | `azureopenai` | Yes | The type of service supported for the specified task type. In this case, `azureopenai`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `azureopenai` service. |
+| `task_settings` | `object` | No | Settings to configure the inference task. These settings are specific to the task type you specified. |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+  api_key?: string,
+  api_version: string,
+  client_id?: string,
+  client_secret?: string,
+  deployment_id: string,
+  entra_id?: string,
+  rate_limit?: {
+    requests_per_minute?: number
+  },
+  resource_name: string,
+  scopes?: string[],
+  tenant_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="task_settings full type">
+
+```text
+{
+  user?: string,
+  headers?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## chatCompletionUnified
+
+`inference.chatCompletionUnified`
+
+Perform chat completion inference on the service.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.chatCompletionUnified({
+	inference_id: 'checkout-embeddings',
+	messages: [{ role: 'checkout_reader' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference request to complete. |
+| `messages` | `object[]` | Yes | A list of objects representing the conversation. Requests should generally only add new messages from the user (role `user`). The other message roles (`assistant`, `system`, or `tool`) should generally only be copied from the response to a previous completion request, such that the messages array is built up throughout a conversation. |
+| `model` | `string` | No | The ID of the model to use. By default, the model ID is set to the value included when creating the inference endpoint. |
+| `max_completion_tokens` | `number` | No | The upper bound limit for the number of tokens that can be generated for a completion request. |
+| `reasoning` | `object` | No | The reasoning configuration for the completion request. This controls the model's reasoning process in one of two ways: * By specifying the model’s reasoning effort level with the `effort` field. * By enabling reasoning with default settings by setting `enabled` field to `true`. It also includes optional settings to control: * The level of detail in the summary returned in the response with the `summary` field. * Whether reasoning details are included in the response at all with the `exclude` field. Example (effort): ``` { "reasoning": { "effort": "high", "summary": "concise", "exclude": false } } ``` Example (enabled): ``` { "reasoning": { "enabled": true, "summary": "concise", "exclude": false } } ``` Currently supported only for `elastic` provider. |
+| `stop` | `string[]` | No | A sequence of strings to control when the model should stop generating additional tokens. |
+| `temperature` | `number` | No | The sampling temperature to use. |
+| `tool_choice` | `string \| object` | No | Controls which tool is called by the model. String representation: One of `auto`, `none`, or `requrired`. `auto` allows the model to choose between calling tools and generating a message. `none` causes the model to not call any tools. `required` forces the model to call one or more tools. Example (object representation): ``` { "tool_choice": { "type": "function", "function": { "name": "get_current_weather" } } } ``` |
+| `tools` | `object[]` | No | A list of tools that the model can call. Example: ``` { "tools": [ { "type": "function", "function": { "name": "get_price_of_item", "description": "Get the current price of an item", "parameters": { "type": "object", "properties": { "item": { "id": "12345" }, "unit": { "type": "currency" } } } } } ] } ``` |
+| `top_p` | `number` | No | Nucleus sampling, an alternative to sampling with temperature. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  content?: string | (
+    {
+      type: text,
+      text: string
+    } | {
+      type: image_url,
+      image_url: {
+        url: string,
+        detail?: auto | low | high
+      }
+    } | {
+      type: file,
+      file: {
+        file_data: string,
+        filename: string
+      }
+    }
+  )[],
+  role: string,
+  tool_call_id?: string,
+  tool_calls?: {
+    id: string,
+    function: {
+      arguments: string,
+      name: string
+    },
+    type: string
+  }[],
+  reasoning?: string,
+  reasoning_details?: (
+    {
+      format?: string,
+      id?: string,
+      index?: number
+    }& {
+      type: reasoning.encrypted,
+      data: string
+    } | {
+      format?: string,
+      id?: string,
+      index?: number
+    }& {
+      type: reasoning.summary,
+      summary: string
+    } | {
+      format?: string,
+      id?: string,
+      index?: number
+    }& {
+      type: reasoning.text,
+      signature?: string,
+      text?: string
+    }
+  )[]
+}[]
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+{
+  effort?: xhigh | high | medium | low | minimal | none,
+  enabled?: boolean,
+  exclude?: boolean,
+  summary?: auto | concise | detailed
+}
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+string | {
+  type: string,
+  function: {
+    name: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  type: string,
+  function: {
+    description?: string,
+    name: string,
+    parameters?: {
+    },
+    strict?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## cohere.replace
+
+`inference.cohere.replace`
+
+Create a Cohere inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.cohere.replace({
+	task_type: 'completion',
+	cohere_inference_id: 'checkout-cohere',
+	service: 'cohere',
+	service_settings: { api_key: 'ELASTIC_API_KEY', model_id: 'checkout-ranker' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `completion \| rerank \| text_embedding` | Yes | — |
+| `cohere_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `text_embedding` task type. Not applicable to the `rerank` or `completion` task type. |
+| `service` | `cohere` | Yes | The type of service supported for the specified task type. In this case, `cohere`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `cohere` service. |
+| `task_settings` | `object` | No | Settings to configure the inference task. These settings are specific to the task type you specified. |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+  api_key: string,
+  embedding_type?: binary | bit | byte | float | int8,
+  model_id: string,
+  rate_limit?: {
+    requests_per_minute?: number
+  },
+  similarity?: cosine | dot_product | l2_norm
+}
+```
+</Accordion>
+
+<Accordion title="task_settings full type">
+
+```text
+{
+  input_type: classification | clustering | ingest | search,
+  return_documents?: boolean,
+  top_n?: number,
+  truncate?: END | NONE | START
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## completion
+
+`inference.completion`
+
+Perform completion inference on the service.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.completion({ inference_id: 'checkout-embeddings', input: 'checkout request latency' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference request to complete. |
+| `input` | `string \| string[]` | Yes | Inference input. Either a string or an array of strings. |
+| `task_settings` | `object` | No | Task settings for the individual inference request. These settings are specific to the &lt;task_type&gt; you specified and override the task settings specified when initializing the service. |
+
+<AccordionGroup>
+<Accordion title="task_settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completion` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="completion full type">
+
+```text
+{
+  result?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## contextualai.replace
+
+`inference.contextualai.replace`
+
+Create an Contextual AI inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.contextualai.replace({
+	task_type: 'rerank',
+	contextualai_inference_id: 'checkout-contextualai',
+	service: 'contextualai',
+	service_settings: { api_key: 'ELASTIC_API_KEY', model_id: 'checkout-ranker' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `rerank` | Yes | — |
+| `contextualai_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `service` | `contextualai` | Yes | The type of service supported for the specified task type. In this case, `contextualai`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `contextualai` service. |
+| `task_settings` | `object` | No | Settings to configure the inference task. These settings are specific to the task type you specified. |
+
+<AccordionGroup>
+<Accordion title="service_settings full type">
+
+```text
+{
+  api_key: string,
+  model_id: string,
+  rate_limit?: {
+    requests_per_minute?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="task_settings full type">
+
+```text
+{
+  instruction?: string,
+  top_k?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## custom.replace
+
+`inference.custom.replace`
+
+Create a custom inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.custom.replace({
+	task_type: 'text_embedding',
+	custom_inference_id: 'checkout-embeddings',
+	service: 'custom',
+	service_settings: {
+		request: { content: 'iphone, i phone' },
+		response: {
+			json_parser: {},
+		},
+		secret_parameters: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `text_embedding \| sparse_embedding \| rerank \| completion` | Yes | — |
+| `custom_inference_id` | `string` | Yes | — |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `sparse_embedding` or `text_embedding` task types. Not applicable to the `rerank` or `completion` task types. |
+| `service` | `custom` | Yes | The type of service supported for the specified task type. In this case, `custom`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `custom` service. |
+| `task_settings` | `object` | No | Settings to configure the inference task. These settings are specific to the task type you specified. |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+  batch_size?: number,
+  headers?: Record<string, string>,
+  input_type?: Record<string, string>,
+  query_parameters?: string[][],
+  request: {
+    content: string
+  },
+  response: {
+    json_parser: Record<string, string>
+  },
+  secret_parameters: Record<string, string>,
+  url?: string
+}
+```
+</Accordion>
+
+<Accordion title="task_settings full type">
+
+```text
+{
+  parameters?: Record<string, string | number | number | number | boolean>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deepseek.replace
+
+`inference.deepseek.replace`
+
+Create a DeepSeek inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.deepseek.replace({
+	task_type: 'completion',
+	deepseek_inference_id: 'checkout-deepseek',
+	service: 'deepseek',
+	service_settings: { api_key: 'ELASTIC_API_KEY', model_id: 'checkout-ranker' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `completion \| chat_completion` | Yes | — |
+| `deepseek_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `service` | `deepseek` | Yes | The type of service supported for the specified task type. In this case, `deepseek`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `deepseek` service. |
+
+<AccordionGroup>
+<Accordion title="service_settings full type">
+
+```text
+{
+  api_key: string,
+  model_id: string,
+  url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`inference.delete`
+
+Delete an inference endpoint.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.inference.delete({ inference_id: 'checkout-embeddings' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inference_id` | `string` | Yes | — |
+| `dry_run` | `boolean` | No | When true, checks the semantic_text fields and inference processors that reference the endpoint and returns them in a list, but does not delete the endpoint. |
+| `force` | `boolean` | No | When true, the inference endpoint is forcefully deleted even if it is still being used by ingest processors or semantic text fields. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  acknowledged?: boolean | null
+}& {
+  pipelines?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## elasticsearch.replace
+
+`inference.elasticsearch.replace`
+
+Create an Elasticsearch inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.elasticsearch.replace({
+	task_type: 'rerank',
+	elasticsearch_inference_id: 'checkout-elasticsearch',
+	service: 'elasticsearch',
+	service_settings: { model_id: 'checkout-ranker', num_threads: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `rerank \| sparse_embedding \| text_embedding` | Yes | — |
+| `elasticsearch_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `sparse_embedding` and `text_embedding` task types. Not applicable to the `rerank` task type. |
+| `service` | `elasticsearch` | Yes | The type of service supported for the specified task type. In this case, `elasticsearch`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `elasticsearch` service. |
+| `task_settings` | `object` | No | Settings to configure the inference task. These settings are specific to the task type you specified. |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+  adaptive_allocations?: {
+    enabled?: boolean,
+    max_number_of_allocations?: number,
+    min_number_of_allocations?: number
+  },
+  deployment_id?: string,
+  model_id: string,
+  num_allocations?: number,
+  num_threads: number,
+  long_document_strategy?: string,
+  max_chunks_per_doc?: number
+}
+```
+</Accordion>
+
+<Accordion title="task_settings full type">
+
+```text
+{
+  return_documents?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## fireworksai.replace
+
+`inference.fireworksai.replace`
+
+Create a Fireworks AI inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.fireworksai.replace({
+	task_type: 'chat_completion',
+	fireworksai_inference_id: 'checkout-fireworksai',
+	service: 'fireworksai',
+	service_settings: { api_key: 'ELASTIC_API_KEY', model_id: 'checkout-ranker' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `chat_completion \| completion \| text_embedding` | Yes | — |
+| `fireworksai_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `text_embedding` task type. Not applicable to the `completion` or `chat_completion` task types. |
+| `service` | `fireworksai` | Yes | The type of service supported for the specified task type. In this case, `fireworksai`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `fireworksai` service. |
+| `task_settings` | `object` | No | Settings to configure the inference task. Applies only to the `completion` or `chat_completion` task types. Not applicable to the `text_embedding` task type. These settings are specific to the task type you specified. |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+  api_key: string,
+  model_id: string,
+  url?: string,
+  dimensions?: number,
+  similarity?: cosine | dot_product | l2_norm,
+  rate_limit?: {
+    requests_per_minute?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="task_settings full type">
+
+```text
+{
+  user?: string,
+  headers?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`inference.get`
+
+Get an inference endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.inference.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoints` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="endpoints full type">
+
+```text
+(
+  {
+    chunking_settings?: {
+      max_chunk_size?: number | null,
+      overlap?: number | null,
+      sentence_overlap?: number | null,
+      separator_group?: string | null,
+      separators?: string[] | null,
+      strategy?: string | null
+    } | null,
+    service?: string | null,
+    service_settings?: {
+    } | null,
+    task_settings?: {
+    } | null
+  }& {
+    inference_id?: string | null,
+    task_type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## googleaistudio.replace
+
+`inference.googleaistudio.replace`
+
+Create an Google AI Studio inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.googleaistudio.replace({
+	task_type: 'completion',
+	googleaistudio_inference_id: 'checkout-googleaistudio',
+	service: 'googleaistudio',
+	service_settings: { api_key: 'ELASTIC_API_KEY', model_id: 'checkout-ranker' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `completion \| text_embedding` | Yes | — |
+| `googleaistudio_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `text_embedding` task type. Not applicable to the `completion` task type. |
+| `service` | `googleaistudio` | Yes | The type of service supported for the specified task type. In this case, `googleaistudio`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `googleaistudio` service. |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+  api_key: string,
+  model_id: string,
+  rate_limit?: {
+    requests_per_minute?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## googlevertexai.replace
+
+`inference.googlevertexai.replace`
+
+Create a Google Vertex AI inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.googlevertexai.replace({
+	task_type: 'rerank',
+	googlevertexai_inference_id: 'checkout-googlevertexai',
+	service: 'googlevertexai',
+	service_settings: { service_account_json: 'GCP_SERVICE_ACCOUNT_JSON' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `rerank \| text_embedding \| completion \| chat_completion` | Yes | — |
+| `googlevertexai_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `text_embedding` task type. Not applicable to the `rerank`, `completion`, or `chat_completion` task types. |
+| `service` | `googlevertexai` | Yes | The type of service supported for the specified task type. In this case, `googlevertexai`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `googlevertexai` service. |
+| `task_settings` | `object` | No | Settings to configure the inference task. These settings are specific to the task type you specified. |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+  provider?: google | anthropic | meta | hugging_face | mistral | ai21,
+  url?: string,
+  streaming_url?: string,
+  location?: string,
+  model_id?: string,
+  project_id?: string,
+  rate_limit?: {
+    requests_per_minute?: number
+  },
+  service_account_json: string,
+  dimensions?: number,
+  max_batch_size?: number
+}
+```
+</Accordion>
+
+<Accordion title="task_settings full type">
+
+```text
+{
+  auto_truncate?: boolean,
+  top_n?: number,
+  thinking_config?: {
+    thinking_budget?: number
+  },
+  max_tokens?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## groq.replace
+
+`inference.groq.replace`
+
+Create a Groq inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.groq.replace({
+	task_type: 'chat_completion',
+	groq_inference_id: 'checkout-groq',
+	service: 'groq',
+	service_settings: { model_id: 'checkout-ranker' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `chat_completion` | Yes | — |
+| `groq_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `service` | `groq` | Yes | The type of service supported for the specified task type. In this case, `groq`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `groq` service. |
+
+<AccordionGroup>
+<Accordion title="service_settings full type">
+
+```text
+{
+  model_id: string,
+  api_key?: string,
+  rate_limit?: {
+    requests_per_minute?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## huggingFace.replace
+
+`inference.huggingFace.replace`
+
+Create a Hugging Face inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.huggingFace.replace({
+	task_type: 'chat_completion',
+	huggingface_inference_id: 'checkout-huggingface',
+	service: 'hugging_face',
+	service_settings: { api_key: 'ELASTIC_API_KEY', url: 'https://checkout.test/article' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `chat_completion \| completion \| rerank \| text_embedding` | Yes | — |
+| `huggingface_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `text_embedding` task type. Not applicable to the `rerank`, `completion`, or `chat_completion` task types. |
+| `service` | `hugging_face` | Yes | The type of service supported for the specified task type. In this case, `hugging_face`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `hugging_face` service. |
+| `task_settings` | `object` | No | Settings to configure the inference task. These settings are specific to the task type you specified. |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+  api_key: string,
+  rate_limit?: {
+    requests_per_minute?: number
+  },
+  url: string,
+  model_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="task_settings full type">
+
+```text
+{
+  return_documents?: boolean,
+  top_n?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## inference
+
+`inference.inference`
+
+Perform inference on the service.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.inference({ inference_id: 'checkout-embeddings', input: 'checkout request latency' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | The amount of time to wait for the inference request to complete. |
+| `query` | `string` | No | The query input, which is required only for the `rerank` task. It is not required for other tasks. |
+| `input` | `string \| string[]` | Yes | The text on which you want to perform the inference task. It can be a single string or an array. &gt; info &gt; Inference endpoints for the `completion` task type currently only support a single string as input. |
+| `input_type` | `string` | No | Specifies the input data type for the embedding model. The `input_type` parameter only applies to Inference Endpoints with the `embedding` or `text_embedding` task type. Possible values include: * `SEARCH` * `INGEST` * `CLASSIFICATION` * `CLUSTERING` Not all services support all values. Unsupported values will trigger a validation exception. Accepted values depend on the configured inference service, refer to the relevant service-specific documentation for more info. &gt; info &gt; The `input_type` parameter specified on the root level of the request body will take precedence over the `input_type` parameter specified in `task_settings`. |
+| `task_settings` | `object` | No | Task settings for the individual inference request. These settings are specific to the task type you specified and override the task settings specified when initializing the service. |
+
+<AccordionGroup>
+<Accordion title="task_settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `embeddings_bytes` | `object[] \| null` | No | — |
+| `embeddings_bits` | `object[] \| null` | No | — |
+| `embeddings` | `object[] \| null` | No | — |
+| `text_embedding_bytes` | `object[] \| null` | No | — |
+| `text_embedding_bits` | `object[] \| null` | No | — |
+| `text_embedding` | `object[] \| null` | No | — |
+| `sparse_embedding` | `object[] \| null` | No | — |
+| `completion` | `object[] \| null` | No | — |
+| `rerank` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="embeddings_bytes full type">
+
+```text
+{
+  embedding?: number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="embeddings_bits full type">
+
+```text
+{
+  embedding?: number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="embeddings full type">
+
+```text
+{
+  embedding?: number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="text_embedding_bytes full type">
+
+```text
+{
+  embedding?: number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="text_embedding_bits full type">
+
+```text
+{
+  embedding?: number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="text_embedding full type">
+
+```text
+{
+  embedding?: number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sparse_embedding full type">
+
+```text
+{
+  is_truncated?: boolean | null,
+  embedding?: Record<string, number> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="completion full type">
+
+```text
+{
+  result?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rerank full type">
+
+```text
+{
+  index?: number | null,
+  relevance_score?: number | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## jinaai.replace
+
+`inference.jinaai.replace`
+
+Create an JinaAI inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.jinaai.replace({
+	task_type: 'embedding',
+	jinaai_inference_id: 'checkout-jinaai',
+	service: 'jinaai',
+	service_settings: { api_key: 'ELASTIC_API_KEY', model_id: 'checkout-ranker' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `embedding \| rerank \| text_embedding` | Yes | — |
+| `jinaai_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `embedding` and text_embedding` task types. Not applicable to the `rerank` task type. |
+| `service` | `jinaai` | Yes | The type of service supported for the specified task type. In this case, `jinaai`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `jinaai` service. |
+| `task_settings` | `object` | No | Settings to configure the inference task. These settings are specific to the task type you specified. |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+  api_key: string,
+  model_id: string,
+  rate_limit?: {
+    requests_per_minute?: number
+  },
+  similarity?: cosine | dot_product | l2_norm,
+  dimensions?: number,
+  embedding_type?: binary | bit | float,
+  multimodal_model?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="task_settings full type">
+
+```text
+{
+  return_documents?: boolean,
+  input_type?: classification | clustering | ingest | search,
+  late_chunking?: boolean,
+  top_n?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## llama.replace
+
+`inference.llama.replace`
+
+Create a Llama inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.llama.replace({
+	task_type: 'text_embedding',
+	llama_inference_id: 'checkout-llama',
+	service: 'llama',
+	service_settings: { url: 'https://checkout.test/article', model_id: 'checkout-ranker' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `text_embedding \| completion \| chat_completion` | Yes | — |
+| `llama_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `text_embedding` task type. Not applicable to the `completion` or `chat_completion` task types. |
+| `service` | `llama` | Yes | The type of service supported for the specified task type. In this case, `llama`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `llama` service. |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+  url: string,
+  model_id: string,
+  max_input_tokens?: number,
+  similarity?: cosine | dot_product | l2_norm,
+  rate_limit?: {
+    requests_per_minute?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## mistral.replace
+
+`inference.mistral.replace`
+
+Create a Mistral inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.mistral.replace({
+	task_type: 'text_embedding',
+	mistral_inference_id: 'checkout-mistral',
+	service: 'mistral',
+	service_settings: { api_key: 'ELASTIC_API_KEY', model: 'text-embedding-3-small' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `text_embedding \| completion \| chat_completion` | Yes | — |
+| `mistral_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `text_embedding` task type. Not applicable to the `completion` or `chat_completion` task types. |
+| `service` | `mistral` | Yes | The type of service supported for the specified task type. In this case, `mistral`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `mistral` service. |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+  api_key: string,
+  max_input_tokens?: number,
+  model: string,
+  rate_limit?: {
+    requests_per_minute?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## nvidia.replace
+
+`inference.nvidia.replace`
+
+Create an Nvidia inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.nvidia.replace({
+	task_type: 'chat_completion',
+	nvidia_inference_id: 'checkout-nvidia',
+	service: 'nvidia',
+	service_settings: { api_key: 'ELASTIC_API_KEY', model_id: 'checkout-ranker' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `chat_completion \| completion \| rerank \| text_embedding` | Yes | — |
+| `nvidia_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `text_embedding` task type. Not applicable to the `rerank`, `completion`, or `chat_completion` task types. |
+| `service` | `nvidia` | Yes | The type of service supported for the specified task type. In this case, `nvidia`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `nvidia` service. |
+| `task_settings` | `object` | No | Settings to configure the inference task. Applies only to the `text_embedding` task type. Not applicable to the `rerank`, `completion`, or `chat_completion` task types. These settings are specific to the task type you specified. |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+  api_key: string,
+  url?: string,
+  model_id: string,
+  max_input_tokens?: number,
+  similarity?: cosine | dot_product | l2_norm,
+  rate_limit?: {
+    requests_per_minute?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="task_settings full type">
+
+```text
+{
+  input_type?: ingest | search,
+  truncate?: END | NONE | START
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## openai.replace
+
+`inference.openai.replace`
+
+Create an OpenAI inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.openai.replace({
+	task_type: 'chat_completion',
+	openai_inference_id: 'checkout-openai',
+	service: 'openai',
+	service_settings: { model_id: 'checkout-ranker' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `chat_completion \| completion \| text_embedding \| embedding` | Yes | — |
+| `openai_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `text_embedding` task type. Not applicable to the `completion` or `chat_completion` task types. |
+| `service` | `openai` | Yes | The type of service supported for the specified task type. In this case, `openai`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `openai` service. |
+| `task_settings` | `object` | No | Settings to configure the inference task. These settings are specific to the task type you specified. |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+  api_key?: string,
+  client_id?: string,
+  client_secret?: string,
+  dimensions?: number,
+  model_id: string,
+  organization_id?: string,
+  rate_limit?: {
+    requests_per_minute?: number
+  },
+  scopes?: string[],
+  similarity?: cosine | dot_product | l2_norm,
+  token_url?: string,
+  url?: string
+}
+```
+</Accordion>
+
+<Accordion title="task_settings full type">
+
+```text
+{
+  user?: string,
+  headers?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## openshiftAi.replace
+
+`inference.openshiftAi.replace`
+
+Create an OpenShift AI inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.openshiftAi.replace({
+	task_type: 'text_embedding',
+	openshiftai_inference_id: 'checkout-openshiftai',
+	service: 'openshift_ai',
+	service_settings: { api_key: 'ELASTIC_API_KEY', url: 'https://checkout.test/article' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `text_embedding \| completion \| chat_completion \| rerank` | Yes | — |
+| `openshiftai_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `text_embedding` task type. Not applicable to the `rerank`, `completion`, or `chat_completion` task types. |
+| `service` | `openshift_ai` | Yes | The type of service supported for the specified task type. In this case, `openshift_ai`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `openshift_ai` service. |
+| `task_settings` | `object` | No | Settings to configure the inference task. Applies only to the `rerank` task type. Not applicable to the `text_embedding`, `completion`, or `chat_completion` task types. These settings are specific to the task type you specified. |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+  api_key: string,
+  url: string,
+  model_id?: string,
+  max_input_tokens?: number,
+  similarity?: cosine | dot_product | l2_norm,
+  rate_limit?: {
+    requests_per_minute?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="task_settings full type">
+
+```text
+{
+  return_documents?: boolean,
+  top_n?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## put
+
+`inference.put`
+
+Create an inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.put({
+	inference_id: 'checkout-embeddings',
+	service: 'checkout',
+	service_settings: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | — |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `embedding`, `sparse_embedding` and `text_embedding` task types. Not applicable to the `rerank`, `completion`, or `chat_completion` task types. |
+| `service` | `string` | Yes | The service type |
+| `service_settings` | `object` | Yes | Settings specific to the service |
+| `task_settings` | `object` | No | Task settings specific to the service and task type |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="task_settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## regionPolicy.delete
+
+`inference.regionPolicy.delete`
+
+Delete the inference region policy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.inference.regionPolicy.delete({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## regionPolicy.get
+
+`inference.regionPolicy.get`
+
+Get the inference region policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.inference.regionPolicy.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region_policy` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | The date and time the region policy was created. |
+| `created_by` | `string \| null` | No | The user who created the region policy. |
+| `updated_at` | `string \| number \| null` | No | The date and time the region policy was last updated. |
+| `updated_by` | `string \| null` | No | The user who last updated the region policy. |
+
+<AccordionGroup>
+<Accordion title="region_policy full type">
+
+```text
+{
+  allowed_geos?: string[] | null,
+  allowed_regions?: {
+    csp?: string | null,
+    region?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## regionPolicy.replace
+
+`inference.regionPolicy.replace`
+
+Create or update the inference region policy.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.regionPolicy.replace({
+	region_policy: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `force` | `boolean` | No | If `true`, the region policy is applied even if it would deny access to inference endpoints that are currently in use by ingest pipeline or indices. |
+| `region_policy` | `object` | Yes | The region policy configuration. |
+
+<AccordionGroup>
+<Accordion title="region_policy full type">
+
+```text
+{
+  allowed_geos?: string[],
+  allowed_regions?: {
+    csp: string,
+    region: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region_policy` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | The date and time the region policy was created. |
+| `created_by` | `string \| null` | No | The user who created the region policy. |
+| `updated_at` | `string \| number \| null` | No | The date and time the region policy was last updated. |
+| `updated_by` | `string \| null` | No | The user who last updated the region policy. |
+
+<AccordionGroup>
+<Accordion title="region_policy full type">
+
+```text
+{
+  allowed_geos?: string[] | null,
+  allowed_regions?: {
+    csp?: string | null,
+    region?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rerank
+
+`inference.rerank`
+
+Perform reranking inference on the service.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.rerank({ inference_id: 'checkout-embeddings', query: 'SELECT service FROM "checkout-events" LIMIT 10', input: 'checkout request latency' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | The amount of time to wait for the inference request to complete. |
+| `query` | `string \| object` | Yes | Query input. The query can be specified as a single string, or as an object. The object form additionally allows specifying non-text inputs, such as images. &gt; info &gt; Only the `elastic` service currently supports non-text queries for the `rerank` task. For all other services, the query must be a string. string example: ``` "query": "some query text" ``` object example: ``` "query": { "type": "image", "format": "base64", "value": "data:image/jpeg;base64,..." } ``` |
+| `input` | `string \| string[] \| object \| object[]` | Yes | The documents to rank. The input can be specified as a single string or an array of strings, or as an object or an array of objects. The object form additionally allows specifying non-text inputs, such as images. &gt; info &gt; Only the `elastic` service currently supports non-text inputs for the `rerank` task. For all other services, the input must be a string or an array of strings. string example: ``` "input": "some document text" ``` string array example: ``` "input": ["some document text", "some more document text"] ``` object example: ``` "input": { "type": "image", "format": "base64", "value": "data:image/jpeg;base64,..." } ``` object array example: ``` "input": [ { "type": "text", "format": "text", "value": "some document text" }, { "type": "image", "format": "base64", "value": "data:image/jpeg;base64,..." } ] ``` |
+| `return_documents` | `boolean` | No | Include the document text in the response. |
+| `top_n` | `number` | No | Limit the response to the top N documents. |
+| `task_settings` | `object` | No | Task settings for the individual inference request. These settings are specific to the task type you specified and override the task settings specified when initializing the service. |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+string | {
+  type: text | image,
+  format?: text | base64,
+  value: string
+}
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+string | string[] | {
+  type: text | image,
+  format?: text | base64,
+  value: string
+} | {
+  type: text | image,
+  format?: text | base64,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="task_settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rerank` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rerank full type">
+
+```text
+{
+  index?: number | null,
+  relevance_score?: number | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sparseEmbedding
+
+`inference.sparseEmbedding`
+
+Perform sparse embedding inference on the service.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.sparseEmbedding({ inference_id: 'checkout-embeddings', input: 'checkout request latency' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference request to complete. |
+| `input` | `string \| string[]` | Yes | Inference input. Either a string or an array of strings. |
+| `task_settings` | `object` | No | Task settings for the individual inference request. These settings are specific to the &lt;task_type&gt; you specified and override the task settings specified when initializing the service. |
+
+<AccordionGroup>
+<Accordion title="task_settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sparse_embedding` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sparse_embedding full type">
+
+```text
+{
+  is_truncated?: boolean | null,
+  embedding?: Record<string, number> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## streamCompletion
+
+`inference.streamCompletion`
+
+Perform streaming completion inference on the service.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.streamCompletion({ inference_id: 'checkout-embeddings', input: 'checkout request latency' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | The amount of time to wait for the inference request to complete. |
+| `input` | `string \| string[]` | Yes | The text on which you want to perform the inference task. It can be a single string or an array. NOTE: Inference endpoints for the completion task type currently only support a single string as input. |
+| `task_settings` | `object` | No | Task settings for the individual inference request. These settings are specific to the &lt;task_type&gt; you specified and override the task settings specified when initializing the service. |
+
+<AccordionGroup>
+<Accordion title="task_settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## textEmbedding
+
+`inference.textEmbedding`
+
+Perform text embedding inference on the service.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.textEmbedding({ inference_id: 'checkout-embeddings', input: 'checkout request latency' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference request to complete. |
+| `input` | `string \| string[]` | Yes | Inference input. Either a string or an array of strings. |
+| `input_type` | `string` | No | The input data type for the text embedding model. Possible values include: * `SEARCH` * `INGEST` * `CLASSIFICATION` * `CLUSTERING` Not all services support all values. Unsupported values will trigger a validation exception. Accepted values depend on the configured inference service, refer to the relevant service-specific documentation for more info. &gt; info &gt; The `input_type` parameter specified on the root level of the request body will take precedence over the `input_type` parameter specified in `task_settings`. |
+| `task_settings` | `object` | No | Task settings for the individual inference request. These settings are specific to the &lt;task_type&gt; you specified and override the task settings specified when initializing the service. |
+
+<AccordionGroup>
+<Accordion title="task_settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text_embedding_bytes` | `object[] \| null` | No | — |
+| `text_embedding_bits` | `object[] \| null` | No | — |
+| `text_embedding` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="text_embedding_bytes full type">
+
+```text
+{
+  embedding?: number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="text_embedding_bits full type">
+
+```text
+{
+  embedding?: number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="text_embedding full type">
+
+```text
+{
+  embedding?: number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`inference.update`
+
+Update an inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.update({
+	inference_id: 'checkout-embeddings',
+	service: 'checkout',
+	service_settings: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | — |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `embedding`, `sparse_embedding` and `text_embedding` task types. Not applicable to the `rerank`, `completion`, or `chat_completion` task types. |
+| `service` | `string` | Yes | The service type |
+| `service_settings` | `object` | Yes | Settings specific to the service |
+| `task_settings` | `object` | No | Task settings specific to the service and task type |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="task_settings full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## voyageai.replace
+
+`inference.voyageai.replace`
+
+Create a VoyageAI inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.voyageai.replace({
+	task_type: 'text_embedding',
+	voyageai_inference_id: 'checkout-voyageai',
+	service: 'voyageai',
+	service_settings: { model_id: 'checkout-ranker' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `text_embedding \| rerank` | Yes | — |
+| `voyageai_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `text_embedding` task type. Not applicable to the `rerank` task type. |
+| `service` | `voyageai` | Yes | The type of service supported for the specified task type. In this case, `voyageai`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `voyageai` service. |
+| `task_settings` | `object` | No | Settings to configure the inference task. These settings are specific to the task type you specified. |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+  dimensions?: number,
+  model_id: string,
+  rate_limit?: {
+    requests_per_minute?: number
+  },
+  embedding_type?: number
+}
+```
+</Accordion>
+
+<Accordion title="task_settings full type">
+
+```text
+{
+  input_type?: string,
+  return_documents?: boolean,
+  top_k?: number,
+  truncation?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## watsonx.replace
+
+`inference.watsonx.replace`
+
+Create a Watsonx inference endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.inference.watsonx.replace({
+	task_type: 'text_embedding',
+	watsonx_inference_id: 'checkout-watsonx',
+	service: 'watsonxai',
+	service_settings: {
+		api_key: 'ELASTIC_API_KEY',
+		api_version: '2024-10-01-preview',
+		model_id: 'checkout-ranker',
+		project_id: 'checkout-search',
+		url: 'https://checkout.test/article',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_type` | `text_embedding \| rerank \| chat_completion \| completion` | Yes | — |
+| `watsonx_inference_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Specifies the amount of time to wait for the inference endpoint to be created. |
+| `chunking_settings` | `object` | No | The chunking configuration object. Applies only to the `text_embedding` task type. Not applicable to the `rerank`, `completion` or `chat_completion` task types. |
+| `service` | `watsonxai` | Yes | The type of service supported for the specified task type. In this case, `watsonxai`. |
+| `service_settings` | `object` | Yes | Settings used to install the inference model. These settings are specific to the `watsonxai` service. |
+
+<AccordionGroup>
+<Accordion title="chunking_settings full type">
+
+```text
+{
+  max_chunk_size?: number,
+  overlap?: number,
+  sentence_overlap?: number,
+  separator_group?: string,
+  separators?: string[],
+  strategy?: string
+}
+```
+</Accordion>
+
+<Accordion title="service_settings full type">
+
+```text
+{
+  api_key: string,
+  api_version: string,
+  model_id: string,
+  project_id: string,
+  rate_limit?: {
+    requests_per_minute?: number
+  },
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chunking_settings?: {
+    max_chunk_size?: number | null,
+    overlap?: number | null,
+    sentence_overlap?: number | null,
+    separator_group?: string | null,
+    separators?: string[] | null,
+    strategy?: string | null
+  } | null,
+  service?: string | null,
+  service_settings?: {
+  } | null,
+  task_settings?: {
+  } | null
+}& {
+  inference_id?: string | null,
+  task_type?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

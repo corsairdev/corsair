@@ -1,0 +1,449 @@
+---
+title: "Mixpanel API: Profiles"
+sidebarTitle: "Profiles"
+description: "Mixpanel API reference for Profiles: 11 `mixpanel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mixpanel API reference](/plugins/mixpanel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activity
+
+`profiles.activity`
+
+Return the event activity stream of one or more users' profiles for a date range
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.profiles.activity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distinct_ids` | `string[]` | Yes | The users whose event stream to return. |
+| `from_date` | `string` | Yes | — |
+| `to_date` | `string` | Yes | — |
+| `workspace_id` | `number` | No | The workspace (data view) to run in; omit for the project default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `results` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  events?: {
+    event?: string | null,
+    properties?: Record<string, any> | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## append
+
+`profiles.append`
+
+Append a value to list properties on a user profile
+
+**Risk:** `write`
+
+```ts
+await corsair.mixpanel.api.profiles.append({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distinct_id` | `string` | Yes | The profile to update. |
+| `$append` | `Record<string, any>` | Yes | List properties and one value each to append. |
+| `$ip` | `string` | No | An IP to geolocate the profile from; omit to skip it. |
+| `$ignore_time` | `boolean` | No | True to leave $last_seen unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## batchUpdate
+
+`profiles.batchUpdate`
+
+Apply up to 2000 mixed profile updates in one request; $unset and $delete entries remove data
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mixpanel.api.profiles.batchUpdate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updates` | `object[]` | Yes | Up to 2000 profile updates, each with $distinct_id and one operation ($set, $set_once, $add, $union, $append, $remove, $unset or $delete). |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  $distinct_id: string,
+  $set?: Record<string, any>,
+  $set_once?: Record<string, any>,
+  $add?: Record<string, number>,
+  $union?: Record<string, any[]>,
+  $append?: Record<string, any>,
+  $remove?: Record<string, any>,
+  $unset?: string[],
+  $delete?: string,
+  $ip?: string,
+  $ignore_time?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`profiles.delete`
+
+Permanently delete a user profile and its properties (events stay)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mixpanel.api.profiles.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distinct_id` | `string` | Yes | The profile to update. |
+| `ignore_alias` | `boolean` | No | True to delete only this id, not profiles aliased to it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## increment
+
+`profiles.increment`
+
+Add to (or subtract from) numeric properties on a user profile
+
+**Risk:** `write`
+
+```ts
+await corsair.mixpanel.api.profiles.increment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distinct_id` | `string` | Yes | The profile to update. |
+| `$add` | `Record<string, number>` | Yes | Numeric properties and the amount to add (negative to subtract). |
+| `$ip` | `string` | No | An IP to geolocate the profile from; omit to skip it. |
+| `$ignore_time` | `boolean` | No | True to leave $last_seen unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## query
+
+`profiles.query`
+
+Query user or group profiles with an expression, a cohort filter or exact distinct_ids, paged via session_id and next_page
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.profiles.query({ where: 'properties["plan"] == "pro"', output_properties: ['$email', 'plan'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `where` | `string` | No | An expression to filter profiles by, such as properties["$email"] == "...". |
+| `distinct_id` | `string` | No | Retrieve exactly this profile. |
+| `distinct_ids` | `string[]` | No | Retrieve exactly these profiles. |
+| `data_group_id` | `string` | No | The ID of the group key, to query group profiles instead of user profiles. |
+| `output_properties` | `string[]` | No | Only return these properties, which speeds the query up considerably. |
+| `session_id` | `string` | No | The session_id from the previous response, to keep paging through one query. |
+| `page` | `number` | No | Set to the previous response's next_page; pages after 0 need its session_id. |
+| `behaviors` | `number` | No | Needed when filtering with an event selector expression. |
+| `as_of_timestamp` | `number` | No | Required with `behaviors` when exporting more than 1000 profiles. |
+| `filter_by_cohort` | `number` | No | Only profiles in this cohort id. |
+| `include_all_users` | `boolean` | No | With `filter_by_cohort`: false keeps only distinct_ids that have a profile. Defaults to true. |
+| `workspace_id` | `number` | No | The workspace (data view) to run in; omit for the project default. |
+
+`POST /engage` on the query host. To page, pass the response's
+`next_page` as `page` with the same `session_id` and the same filters;
+stop when `next_page` is null.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `session_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `next_page` | `number \| null` | Yes | Derived: the page to request next while this one came back full, otherwise null. Pass it as `page` with the same session_id. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  $distinct_id?: string | number | null,
+  $properties?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`profiles.remove`
+
+Remove a value from list properties on a user profile
+
+**Risk:** `write`
+
+```ts
+await corsair.mixpanel.api.profiles.remove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distinct_id` | `string` | Yes | The profile to update. |
+| `$remove` | `Record<string, any>` | Yes | List properties and one value each to remove. |
+| `$ip` | `string` | No | An IP to geolocate the profile from; omit to skip it. |
+| `$ignore_time` | `boolean` | No | True to leave $last_seen unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## set
+
+`profiles.set`
+
+Set properties on a user profile, creating the profile if needed
+
+**Risk:** `write`
+
+```ts
+await corsair.mixpanel.api.profiles.set({ distinct_id: 'user-42', $set: { plan: 'pro', seats: 5 } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distinct_id` | `string` | Yes | The profile to update. |
+| `$set` | `Record<string, any>` | Yes | Properties to set, overwriting current values. |
+| `$ip` | `string` | No | An IP to geolocate the profile from; omit to skip it. |
+| `$ignore_time` | `boolean` | No | True to leave $last_seen unchanged. |
+
+`POST /engage` with the project token. Every profile operation takes
+`distinct_id` and its Mixpanel operator field (`$set`, `$set_once`,
+`$add`, `$union`, `$append`, `$remove`, `$unset`). Mixpanel answers
+status 1 even for a wrong token, so check the project with
+profiles.query.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## setOnce
+
+`profiles.setOnce`
+
+Set properties on a user profile only where they are not set yet
+
+**Risk:** `write`
+
+```ts
+await corsair.mixpanel.api.profiles.setOnce({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distinct_id` | `string` | Yes | The profile to update. |
+| `$set_once` | `Record<string, any>` | Yes | Properties to set only where not already set. |
+| `$ip` | `string` | No | An IP to geolocate the profile from; omit to skip it. |
+| `$ignore_time` | `boolean` | No | True to leave $last_seen unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## union
+
+`profiles.union`
+
+Merge values into list properties on a user profile, skipping values already present
+
+**Risk:** `write`
+
+```ts
+await corsair.mixpanel.api.profiles.union({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distinct_id` | `string` | Yes | The profile to update. |
+| `$union` | `Record<string, any[]>` | Yes | List properties and the values to merge in without duplicates. |
+| `$ip` | `string` | No | An IP to geolocate the profile from; omit to skip it. |
+| `$ignore_time` | `boolean` | No | True to leave $last_seen unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## unset
+
+`profiles.unset`
+
+Delete properties from a user profile
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mixpanel.api.profiles.unset({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distinct_id` | `string` | Yes | The profile to update. |
+| `$unset` | `string[]` | Yes | Property names to delete. |
+| `$ip` | `string` | No | An IP to geolocate the profile from; omit to skip it. |
+| `$ignore_time` | `boolean` | No | True to leave $last_seen unchanged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+

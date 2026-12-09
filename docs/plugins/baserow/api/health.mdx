@@ -1,0 +1,101 @@
+---
+title: "Baserow API: Health"
+sidebarTitle: "Health"
+description: "Baserow API reference for Health: 3 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`health.check`
+
+Runs a full health check testing as many services and systems as possible. These health checks can be expensive operations such as writing files to storage etc.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.health.check({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `passing` | `boolean \| null` | No | False if any of the critical service health checks are failing, true otherwise. |
+| `checks` | `Record<string, string> \| null` | No | An object keyed by the name of the health check and the value being the result. |
+| `celery_queue_size` | `number \| null` | No | The number of enqueued celery tasks. |
+| `celery_export_queue_size` | `number \| null` | No | The number of enqueued celery export worker tasks. |
+
+
+
+---
+
+## checkCeleryQueueSize
+
+`health.checkCeleryQueueSize`
+
+Health check endpoint to check if the celery, export and/or chat_run queue has exceeded the maximum healthy size. Responds with 200 if there there are less than 10 in all queues provided. Otherwise responds with a 503.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.health.checkCeleryQueueSize({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queue` | `string` | No | The name of the queues to check. Can be provided multiple times. Accepts `celery`, `export` or `chat_run`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## testEmail
+
+`health.testEmail`
+
+Sends a test email to the provided email address. Useful for testing Baserow's email configuration as errors are clearly returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baserow.api.health.testEmail({ target_email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeeded` | `boolean \| null` | No | Whether or not the test email was sent successfully. |
+| `error_stack` | `string \| null \| null` | No | The full stack trace and error message if the test email failed. |
+| `error_type` | `string \| null \| null` | No | The type of error that occurred if the test email failed. |
+| `error` | `string \| null \| null` | No | A short message describing the error that occured if the test email failed |
+
+
+
+---
+

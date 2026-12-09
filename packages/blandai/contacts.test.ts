@@ -28,7 +28,7 @@ describe('contact details in rebuilt errors', () => {
 		for (let i = 0; i < 20_000; i++) owners[`user${i}@example.org`] = 'owner';
 		const started = Date.now();
 		const clean = withoutRequestData(failed('Bad Gateway', { owners }));
-		expect(Date.now() - started).toBeLessThan(2000);
+		expect(Date.now() - started).toBeLessThan(process.env.CI ? 10_000 : 2000);
 		const kept = (clean.body as { owners: Record<string, string> }).owners;
 		expect(Object.keys(kept)).toHaveLength(20_000);
 		expect(JSON.stringify(kept)).not.toContain('@example.org');

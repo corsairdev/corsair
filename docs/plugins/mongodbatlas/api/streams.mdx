@@ -1,0 +1,2779 @@
+---
+title: "MongoDB Atlas API: Streams"
+sidebarTitle: "Streams"
+description: "MongoDB Atlas API reference for Streams: 41 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acceptVpcPeeringConnection
+
+`streams.acceptVpcPeeringConnection`
+
+Accept One Incoming VPC Peering Connection: requests the acceptance of an incoming VPC Peering connection
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.streams.acceptVpcPeeringConnection({ groupId: '5f43e7f0a1b2c3d4e5f60718', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `id` | `string` | Yes | The VPC Peering Connection id. |
+| `requesterAccountId` | `string` | No | The AWS requester account ID. |
+| `requesterVpcId` | `string` | No | The AWS requester VPC ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## createFailoverConnection
+
+`streams.createFailoverConnection`
+
+Create One Failover Stream Connection: creates one failover connection for a stream workspace in the specified project
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.streams.createFailoverConnection({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	tenantName: 'example-tenant',
+	connectionName: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace. |
+| `connectionName` | `string` | Yes | Label that identifies the stream connection name. |
+| `body` | `object` | Yes | Settings that define a failover connection to an external data store. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  region?: string,
+  type?: Kafka | Cluster
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the connection. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `name` | `string \| null` | No | Human-readable label that identifies the stream connection. |
+| `region` | `string \| null` | No | Connection region. |
+| `state` | `string \| null` | No | Connection state. |
+| `type` | `string \| null` | No | Connection type. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPrivateLinkConnection
+
+`streams.createPrivateLinkConnection`
+
+Create One Private Link Connection: creates one Private Link in the specified project
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.streams.createPrivateLinkConnection({ groupId: '5f43e7f0a1b2c3d4e5f60718', provider: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `arn` | `string` | No | Amazon Resource Name (ARN). Required for AWS Provider and MSK vendor. |
+| `authenticationScheme` | `TLS \| SASL_SCRAM \| IAM` | No | Authentication mechanism to use with this private networking connection. |
+| `azureResourceIds` | `string[]` | No | Azure Resource IDs of each availability zone for the Azure Confluent cluster. |
+| `dnsDomain` | `string` | No | The domain hostname. Required for the following provider and vendor combinations: - AWS provider with CONFLUENT vendor. - AZURE provider with EVENTHUB or CONFLUENT vendor. |
+| `dnsSubDomain` | `string[]` | No | Sub-Domain name of Confluent cluster. These are typically your availability zones. Required for AWS Provider and CONFLUENT vendor, if your AWS CONFLUENT cluster doesn't use subdomains, you must set this to the empty array []. |
+| `gcpConnectionIds` | `string[]` | No | List of GCP Private Service Connect connection IDs. |
+| `gcpServiceAttachmentUris` | `string[]` | No | Service Attachment URIs of each availability zone for the GCP Confluent cluster. |
+| `provider` | `string` | Yes | Cloud provider where the private endpoint's target resource is deployed. Valid values are AWS, AZURE, and GCP. |
+| `region` | `string` | No | The region of the Provider’s cluster. See [AWS](https://www.mongodb.com/docs/atlas/reference/amazon-aws/#stream-processing-workspaces), [AZURE](https://www.mongodb.com/docs/atlas/reference/microsoft-azure/#stream-processing-workspaces), and [GCP](https://www.mongodb.com/docs/atlas/reference/google-gcp/#stream-processing-workspaces) supported regions. |
+| `serviceEndpointId` | `string` | No | For AZURE EVENTHUB, this is the [namespace endpoint ID](https://learn.microsoft.com/en-us/rest/api/eventhub/namespaces/get). For AWS CONFLUENT cluster, this is the [VPC Endpoint service name](https://docs.confluent.io/cloud/current/networking/private-links/aws-privatelink.html). |
+| `vendor` | `string` | No | Vendor that manages the cloud service. The list of supported vendor values is: - AWS -- `MSK` for AWS MSK Kafka clusters -- `CONFLUENT` for Confluent Kafka clusters on AWS -- `KINESIS` for AWS Kinesis Data Streams -- `S3` for AWS S3 -- `LAMBDA` for AWS Lambda - Azure -- `EVENTHUB` for Azure EventHub. -- `CONFLUENT` for Confluent Kafka clusters on Azure -- `AZURE_BLOB_STORAGE` for Azure Blob Storage - GCP -- `CONFLUENT` for Confluent Kafka clusters on GCP -- `PUBSUB` for Google Cloud Pub/Sub **NO |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | The ID of the Private Link connection. |
+| `arn` | `string \| null` | No | Amazon Resource Name (ARN). Required for AWS Provider and MSK vendor. |
+| `authenticationScheme` | `string \| null` | No | Authentication mechanism to use with this private networking connection. |
+| `azureResourceIds` | `string[] \| null` | No | Azure Resource IDs of each availability zone for the Azure Confluent cluster. |
+| `dnsDomain` | `string \| null` | No | The domain hostname. Required for the following provider and vendor combinations: - AWS provider with CONFLUENT vendor. - AZURE provider with EVENTHUB or CONFLUENT vendor. |
+| `dnsSubDomain` | `string[] \| null` | No | Sub-Domain name of Confluent cluster. These are typically your availability zones. Required for AWS Provider and CONFLUENT vendor, if your AWS CONFLUENT cluster doesn't use subdomains, you must set this to the empty array []. |
+| `errorMessage` | `string \| null` | No | Error message if the state is FAILED. |
+| `gcpConnectionIds` | `string[] \| null` | No | List of GCP Private Service Connect connection IDs. |
+| `gcpServiceAttachmentUris` | `string[] \| null` | No | Service Attachment URIs of each availability zone for the GCP Confluent cluster. |
+| `interfaceEndpointId` | `string \| null` | No | Interface endpoint ID that is created from the service endpoint ID provided. |
+| `interfaceEndpointName` | `string \| null` | No | Interface endpoint name that is created from the service endpoint ID provided. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `provider` | `string \| null` | No | Cloud provider where the private endpoint's target resource is deployed. Valid values are AWS, AZURE, and GCP. |
+| `providerAccountId` | `string \| null` | No | Account ID from the cloud provider. |
+| `region` | `string \| null` | No | The region of the Provider’s cluster. See [AWS](https://www.mongodb.com/docs/atlas/reference/amazon-aws/#stream-processing-workspaces), [AZURE](https://www.mongodb.com/docs/atlas/reference/microsoft-azure/#stream-processing-workspaces), and [GCP](https://www.mongodb.com/docs/atlas/reference/google-gcp/#stream-processing-workspaces) supported regions. |
+| `serviceEndpointId` | `string \| null` | No | For AZURE EVENTHUB, this is the [namespace endpoint ID](https://learn.microsoft.com/en-us/rest/api/eventhub/namespaces/get). For AWS CONFLUENT cluster, this is the [VPC Endpoint service name](https://docs.confluent.io/cloud/current/networking/private-links/aws-privatelink.html). |
+| `state` | `string \| null` | No | State the connection is in. |
+| `vendor` | `string \| null` | No | Vendor that manages the cloud service. The list of supported vendor values is: - AWS -- `MSK` for AWS MSK Kafka clusters -- `CONFLUENT` for Confluent Kafka clusters on AWS -- `KINESIS` for AWS Kinesis Data Streams -- `S3` for AWS S3 -- `LAMBDA` for AWS Lambda - Azure -- `EVENTHUB` for Azure EventHub. -- `CONFLUENT` for Confluent Kafka clusters on Azure -- `AZURE_BLOB_STORAGE` for Azure Blob Storage - GCP -- `CONFLUENT` for Confluent Kafka clusters on GCP -- `PUBSUB` for Google Cloud Pub/Sub **NO |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createStreamConnection
+
+`streams.createStreamConnection`
+
+Create One Stream Connection: creates one connection for a stream workspace in the specified project
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.streams.createStreamConnection({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	tenantName: 'example-tenant',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace. |
+| `body` | `object` | Yes | Settings that define a connection to an external data store. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  region?: string,
+  type?: Kafka | Cluster | Sample | Https | AzureBlobStorage | AWSLambda | AWSKinesisDataStreams | SchemaRegistry | GCPPubSub | DataCatalog
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorMessage` | `string \| null` | No | Connection error message. |
+| `id` | `string \| null` | No | Unique identifier of the connection. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `name` | `string \| null` | No | Human-readable label that identifies the stream connection. For the Sample type, this is the name of the sample source. |
+| `region` | `string \| null` | No | Connection region. |
+| `state` | `string \| null` | No | Connection state. |
+| `type` | `string \| null` | No | Connection type. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createStreamProcessor
+
+`streams.createStreamProcessor`
+
+Create One Stream Processor: create one Stream Processor within the specified stream workspace
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.streams.createStreamProcessor({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	tenantName: 'example-tenant',
+	name: 'Cluster0',
+	pipeline: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace. |
+| `failoverEnabled` | `boolean` | No | Flag that enables or disables failover for the stream processor. |
+| `name` | `string` | Yes | Human-readable name of the stream processor. |
+| `options` | `object` | No | Optional configuration for the stream processor. |
+| `pipeline` | `object[]` | Yes | Stream aggregation pipeline you want to apply to your streaming data. |
+| `tier` | `SP50 \| SP30 \| SP10 \| SP5 \| SP2` | No | Baseline processing tier requested by the user. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  autoscaling?: {
+    enabled?: boolean | null,
+    maxTier?: SP50 | SP30 | SP10 | SP5 | SP2 | null,
+    minTier?: SP50 | SP30 | SP10 | SP5 | SP2 | null
+  } | null,
+  dlq?: {
+    coll?: string,
+    connectionName?: string,
+    db?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="pipeline full type">
+
+```text
+Record<string, {
+}>[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the stream processor. |
+| `effectiveTier` | `string \| null` | No | Tier the stream processor is currently running on. The server sets this value from `tier` on create and on every start or restart, may move it within [`minTier`, `maxTier`] while autoscaling is enabled, and restores it to `tier` when autoscaling is disabled. Patching `tier` does not change it directly; the new tier takes effect at the next start or restart. |
+| `failoverEnabled` | `boolean \| null` | No | Flag that enables or disables failover for the stream processor. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `name` | `string \| null` | No | Human-readable name of the stream processor. |
+| `options` | `object \| null` | No | Optional configuration for the stream processor. |
+| `pipeline` | `object[] \| null` | No | Stream aggregation pipeline you want to apply to your streaming data. |
+| `tier` | `string \| null` | No | Baseline tier of the stream processor. The processor starts or restarts on this tier; `effectiveTier` reports the tier it is currently running. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  autoscaling?: {
+    enabled?: boolean | null | null,
+    links?: {
+      href?: string | null,
+      rel?: string | null
+    }[] | null,
+    maxTier?: string | null | null,
+    minTier?: string | null | null
+  } | null | null,
+  dlq?: {
+    coll?: string | null,
+    connectionName?: string | null,
+    db?: string | null,
+    links?: {
+      href?: string | null,
+      rel?: string | null
+    }[] | null
+  } | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pipeline full type">
+
+```text
+Record<string, {
+}>[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createStreamWorkspace
+
+`streams.createStreamWorkspace`
+
+Create One Stream Workspace: creates one stream workspace in the specified project
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.streams.createStreamWorkspace({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `dataProcessRegion` | `object` | No | Information about the cloud provider region in which MongoDB Cloud processes the stream. |
+| `failoverRegions` | `object[]` | No | List of failover regions configured for the stream workspace. |
+| `name` | `string` | No | Label that identifies the stream workspace. |
+| `sampleConnections` | `object` | No | Sample connections to add to SPI. |
+| `streamConfig` | `object \| null` | No | Configuration options for an Atlas Stream Processing Workspace. |
+
+<AccordionGroup>
+<Accordion title="dataProcessRegion full type">
+
+```text
+{
+  cloudProvider: AWS | GCP | AZURE | TENANT | SERVERLESS,
+  region: SYDNEY_AUS | MUMBAI_IND | FRANKFURT_DEU | DUBLIN_IRL | LONDON_GBR | VIRGINIA_USA | OHIO_USA | OREGON_USA | SAOPAULO_BRA | MONTREAL_CAN | TOKYO_JPN | SINGAPORE_SGP | PARIS_FRA | SEOUL_KOR | eastus | westus | eastus2 | westeurope | brazilsouth | australiaeast | northeurope | eastasia | southeastasia | US_CENTRAL1 | EUROPE_WEST1 | US_EAST4 | US_WEST1 | ASIA_SOUTH1
+}
+```
+</Accordion>
+
+<Accordion title="failoverRegions full type">
+
+```text
+{
+  cloudProvider: AWS | GCP | AZURE | TENANT | SERVERLESS,
+  region: SYDNEY_AUS | MUMBAI_IND | FRANKFURT_DEU | DUBLIN_IRL | LONDON_GBR | VIRGINIA_USA | OHIO_USA | OREGON_USA | SAOPAULO_BRA | MONTREAL_CAN | TOKYO_JPN | SINGAPORE_SGP | PARIS_FRA | SEOUL_KOR | eastus | westus | eastus2 | westeurope | brazilsouth | australiaeast | northeurope | eastasia | southeastasia | US_CENTRAL1 | EUROPE_WEST1 | US_EAST4 | US_WEST1 | ASIA_SOUTH1
+}[]
+```
+</Accordion>
+
+<Accordion title="sampleConnections full type">
+
+```text
+{
+  solar?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="streamConfig full type">
+
+```text
+{
+  maxTierSize?: SP50 | SP30 | SP10 | SP5 | SP2,
+  tier?: SP50 | SP30 | SP10 | SP5 | SP2
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the project. |
+| `connections` | `object[] \| null` | No | List of connections configured in the stream workspace. |
+| `dataProcessRegion` | `object \| null` | No | Information about the cloud provider region in which MongoDB Cloud processes the stream. |
+| `failoverRegions` | `object[] \| null` | No | List of failover regions configured for the stream workspace. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the project. |
+| `hostnames` | `string[] \| null` | No | List that contains the hostnames assigned to the stream workspace. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `name` | `string \| null` | No | Label that identifies the stream workspace. |
+| `sampleConnections` | `object \| null` | No | Sample connections to add to SPI. |
+| `streamConfig` | `object \| null` | No | Configuration options for an Atlas Stream Processing Workspace. |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  errorMessage?: string | null,
+  id?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  name?: string | null,
+  region?: string | null,
+  state?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dataProcessRegion full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  region?: string | string | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="failoverRegions full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  region?: string | string | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sampleConnections full type">
+
+```text
+{
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  solar?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="streamConfig full type">
+
+```text
+{
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  maxTierSize?: string | null,
+  tier?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWorkspacePrivateEndpoint
+
+`streams.createWorkspacePrivateEndpoint`
+
+Create One Workspace Private Endpoint for Atlas Stream Processing: registers one VPC endpoint for Atlas Stream Processing in the specified project
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.streams.createWorkspacePrivateEndpoint({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	customerDnsName: 'example',
+	id: 'example',
+	region: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `customerDnsName` | `string` | Yes | DNS name of your VPC endpoint. |
+| `id` | `string` | Yes | Unique identifier of your VPC endpoint. |
+| `region` | `string` | Yes | Human-readable label identifying the region of your VPC endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deletePrivateLinkConnection
+
+`streams.deletePrivateLinkConnection`
+
+Delete One Private Link Connection: deletes one Private Link in the specified project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.streams.deletePrivateLinkConnection({ groupId: '5f43e7f0a1b2c3d4e5f60718', connectionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `connectionId` | `string` | Yes | Unique ID that identifies the Private Link connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deleteStreamConnection
+
+`streams.deleteStreamConnection`
+
+Delete One Stream Connection: delete one connection of the specified stream workspace
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.streams.deleteStreamConnection({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant', connectionName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace. |
+| `connectionName` | `string` | Yes | Label that identifies the stream connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deleteStreamFailoverConnection
+
+`streams.deleteStreamFailoverConnection`
+
+Delete One Stream Failover Connection: delete one failover connection of the specified stream workspace
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.streams.deleteStreamFailoverConnection({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	tenantName: 'example-tenant',
+	connectionName: 'example',
+	failoverConnectionId: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace. |
+| `connectionName` | `string` | Yes | Label that identifies the stream connection. |
+| `failoverConnectionId` | `string` | Yes | Label that identifies the stream failover connection id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deleteStreamProcessor
+
+`streams.deleteStreamProcessor`
+
+Delete One Stream Processor: delete a Stream Processor within the specified stream workspace
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.streams.deleteStreamProcessor({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant', processorName: 'example-processor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace. |
+| `processorName` | `string` | Yes | Label that identifies the stream processor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deleteStreamWorkspace
+
+`streams.deleteStreamWorkspace`
+
+Delete One Stream Workspace: delete one stream workspace in the specified project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.streams.deleteStreamWorkspace({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deleteVpcPeeringConnection
+
+`streams.deleteVpcPeeringConnection`
+
+Delete One VPC Peering Connection: deletes an incoming VPC Peering connection
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.streams.deleteVpcPeeringConnection({ groupId: '5f43e7f0a1b2c3d4e5f60718', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `id` | `string` | Yes | The VPC Peering Connection id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deleteWorkspacePrivateEndpoint
+
+`streams.deleteWorkspacePrivateEndpoint`
+
+Remove One Workspace Private Endpoint for Atlas Stream Processing: removes one private endpoint registered for Atlas Stream Processing in the specified project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.streams.deleteWorkspacePrivateEndpoint({ groupId: '5f43e7f0a1b2c3d4e5f60718', endpointId: 'vpce-0123456789abcdef0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `endpointId` | `string` | Yes | Unique identifier of your VPC endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## downloadAuditLogs
+
+`streams.downloadAuditLogs`
+
+Download Audit Logs for One Atlas Stream Processing Workspace: downloads the audit logs for the specified Atlas Streams Processing workspace or stream processor (returned as a file)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.streams.downloadAuditLogs({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `endDate` | `number` | No | Timestamp that specifies the end point for the range of log messages to download. MongoDB Cloud expresses this timestamp in the number of seconds that have elapsed since the UNIX epoch. |
+| `startDate` | `number` | No | Timestamp that specifies the starting point for the range of log messages to download. MongoDB Cloud expresses this timestamp in the number of seconds that have elapsed since the UNIX epoch. |
+| `spName` | `string` | No | Name of the stream processor to download logs for. An empty string will download logs for all stream processors in the workspace. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadOperationalLogs
+
+`streams.downloadOperationalLogs`
+
+Download Operational Logs for One Atlas Stream Processing Workspace: downloads the operational logs for the specified Atlas Streams Processing workspace or stream processor (returned as a file)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.streams.downloadOperationalLogs({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `endDate` | `number` | No | Timestamp that specifies the end point for the range of log messages to download. MongoDB Cloud expresses this timestamp in the number of seconds that have elapsed since the UNIX epoch. |
+| `startDate` | `number` | No | Timestamp that specifies the starting point for the range of log messages to download. MongoDB Cloud expresses this timestamp in the number of seconds that have elapsed since the UNIX epoch. |
+| `spName` | `string` | No | Name of the stream processor to download logs for. An empty string will download logs for all stream processors in the workspace. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getAccountDetails
+
+`streams.getAccountDetails`
+
+Return Account ID and VPC ID for One Project and Region: returns the Account ID, and the VPC ID for the group and region specified
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.streams.getAccountDetails({ groupId: '5f43e7f0a1b2c3d4e5f60718', cloudProvider: 'AWS', regionName: 'US_EAST_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `cloudProvider` | `string` | Yes | One of "aws", "azure" or "gcp". |
+| `regionName` | `string` | Yes | The cloud provider specific region name, i.e. "US_EAST_1" for cloud provider "aws". |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  awsAccountId?: string | null,
+  cidrBlock?: string | null,
+  cloudProvider?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  vpcId?: string | null
+} | {
+  azureSubscriptionId?: string | null,
+  cidrBlock?: string | null,
+  cloudProvider?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  virtualNetworkName?: string | null
+} | {
+  cidrBlock?: string | null,
+  cloudProvider?: string | null,
+  gcpProjectId?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  vpcNetworkName?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPrivateLinkConnection
+
+`streams.getPrivateLinkConnection`
+
+Return One Private Link Connection: returns the details of one Private Link connection within the project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.streams.getPrivateLinkConnection({ groupId: '5f43e7f0a1b2c3d4e5f60718', connectionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `connectionId` | `string` | Yes | Unique ID that identifies the Private Link connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | The ID of the Private Link connection. |
+| `arn` | `string \| null` | No | Amazon Resource Name (ARN). Required for AWS Provider and MSK vendor. |
+| `authenticationScheme` | `string \| null` | No | Authentication mechanism to use with this private networking connection. |
+| `azureResourceIds` | `string[] \| null` | No | Azure Resource IDs of each availability zone for the Azure Confluent cluster. |
+| `dnsDomain` | `string \| null` | No | The domain hostname. Required for the following provider and vendor combinations: - AWS provider with CONFLUENT vendor. - AZURE provider with EVENTHUB or CONFLUENT vendor. |
+| `dnsSubDomain` | `string[] \| null` | No | Sub-Domain name of Confluent cluster. These are typically your availability zones. Required for AWS Provider and CONFLUENT vendor, if your AWS CONFLUENT cluster doesn't use subdomains, you must set this to the empty array []. |
+| `errorMessage` | `string \| null` | No | Error message if the state is FAILED. |
+| `gcpConnectionIds` | `string[] \| null` | No | List of GCP Private Service Connect connection IDs. |
+| `gcpServiceAttachmentUris` | `string[] \| null` | No | Service Attachment URIs of each availability zone for the GCP Confluent cluster. |
+| `interfaceEndpointId` | `string \| null` | No | Interface endpoint ID that is created from the service endpoint ID provided. |
+| `interfaceEndpointName` | `string \| null` | No | Interface endpoint name that is created from the service endpoint ID provided. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `provider` | `string \| null` | No | Cloud provider where the private endpoint's target resource is deployed. Valid values are AWS, AZURE, and GCP. |
+| `providerAccountId` | `string \| null` | No | Account ID from the cloud provider. |
+| `region` | `string \| null` | No | The region of the Provider’s cluster. See [AWS](https://www.mongodb.com/docs/atlas/reference/amazon-aws/#stream-processing-workspaces), [AZURE](https://www.mongodb.com/docs/atlas/reference/microsoft-azure/#stream-processing-workspaces), and [GCP](https://www.mongodb.com/docs/atlas/reference/google-gcp/#stream-processing-workspaces) supported regions. |
+| `serviceEndpointId` | `string \| null` | No | For AZURE EVENTHUB, this is the [namespace endpoint ID](https://learn.microsoft.com/en-us/rest/api/eventhub/namespaces/get). For AWS CONFLUENT cluster, this is the [VPC Endpoint service name](https://docs.confluent.io/cloud/current/networking/private-links/aws-privatelink.html). |
+| `state` | `string \| null` | No | State the connection is in. |
+| `vendor` | `string \| null` | No | Vendor that manages the cloud service. The list of supported vendor values is: - AWS -- `MSK` for AWS MSK Kafka clusters -- `CONFLUENT` for Confluent Kafka clusters on AWS -- `KINESIS` for AWS Kinesis Data Streams -- `S3` for AWS S3 -- `LAMBDA` for AWS Lambda - Azure -- `EVENTHUB` for Azure EventHub. -- `CONFLUENT` for Confluent Kafka clusters on Azure -- `AZURE_BLOB_STORAGE` for Azure Blob Storage - GCP -- `CONFLUENT` for Confluent Kafka clusters on GCP -- `PUBSUB` for Google Cloud Pub/Sub **NO |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStreamConnection
+
+`streams.getStreamConnection`
+
+Return One Stream Connection: returns the details of one stream connection within the specified stream workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.streams.getStreamConnection({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant', connectionName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace to return. |
+| `connectionName` | `string` | Yes | Label that identifies the stream connection to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorMessage` | `string \| null` | No | Connection error message. |
+| `id` | `string \| null` | No | Unique identifier of the connection. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `name` | `string \| null` | No | Human-readable label that identifies the stream connection. For the Sample type, this is the name of the sample source. |
+| `region` | `string \| null` | No | Connection region. |
+| `state` | `string \| null` | No | Connection state. |
+| `type` | `string \| null` | No | Connection type. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStreamFailoverConnection
+
+`streams.getStreamFailoverConnection`
+
+Return One Stream Failover Connection: get one failover connection of the specified stream workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.streams.getStreamFailoverConnection({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	tenantName: 'example-tenant',
+	connectionName: 'example',
+	failoverConnectionId: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace. |
+| `connectionName` | `string` | Yes | Label that identifies the stream connection. |
+| `failoverConnectionId` | `string` | Yes | Label that identifies the stream failover connection id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the connection. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `name` | `string \| null` | No | Human-readable label that identifies the stream connection. |
+| `region` | `string \| null` | No | Connection region. |
+| `state` | `string \| null` | No | Connection state. |
+| `type` | `string \| null` | No | Connection type. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStreamProcessor
+
+`streams.getStreamProcessor`
+
+Return One Stream Processor: get one Stream Processor within the specified stream workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.streams.getStreamProcessor({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant', processorName: 'example-processor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace. |
+| `processorName` | `string` | Yes | Label that identifies the stream processor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the stream processor. |
+| `effectiveTier` | `string \| null` | No | Tier the stream processor is currently running on. The server sets this value from `tier` on create and on every start or restart, may move it within [`minTier`, `maxTier`] while autoscaling is enabled, and restores it to `tier` when autoscaling is disabled. Patching `tier` does not change it directly; the new tier takes effect at the next start or restart. |
+| `eligibleForFailover` | `boolean \| null` | No | Flag that indicates whether the stream processor is eligible for failover. |
+| `failoverEnabled` | `boolean \| null` | No | Flag that enables or disables failover for the stream processor. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `name` | `string \| null` | No | Human-readable name of the stream processor. |
+| `options` | `object \| null` | No | Optional configuration for the stream processor. |
+| `pipeline` | `object[] \| null` | No | Stream aggregation pipeline you want to apply to your streaming data. |
+| `state` | `string \| null` | No | The state of the stream processor. Commonly occurring states are 'CREATED', 'STARTED', 'STOPPED' and 'FAILED'. |
+| `stats` | `object \| null` | No | The stats associated with the stream processor. |
+| `tier` | `string \| null` | No | Baseline tier of the stream processor. The processor starts or restarts on this tier; `effectiveTier` reports the tier it is currently running. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  autoscaling?: {
+    enabled?: boolean | null | null,
+    links?: {
+      href?: string | null,
+      rel?: string | null
+    }[] | null,
+    maxTier?: string | null | null,
+    minTier?: string | null | null
+  } | null | null,
+  dlq?: {
+    coll?: string | null,
+    connectionName?: string | null,
+    db?: string | null,
+    links?: {
+      href?: string | null,
+      rel?: string | null
+    }[] | null
+  } | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pipeline full type">
+
+```text
+Record<string, {
+}>[] | null
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStreamProcessors
+
+`streams.getStreamProcessors`
+
+Return All Stream Processors in One Stream Workspace: returns all Stream Processors within the specified stream workspace, including information on which processors are failover-eligible (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.streams.getStreamProcessors({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  _id?: string | null,
+  effectiveTier?: string | null,
+  eligibleForFailover?: boolean | null,
+  failoverEnabled?: boolean | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  name?: string | null,
+  options?: {
+    autoscaling?: {
+      enabled?: boolean | null | null,
+      links?: {
+        href?: string | null,
+        rel?: string | null
+      }[] | null,
+      maxTier?: string | null | null,
+      minTier?: string | null | null
+    } | null | null,
+    dlq?: {
+      coll?: string | null,
+      connectionName?: string | null,
+      db?: string | null,
+      links?: {
+        href?: string | null,
+        rel?: string | null
+      }[] | null
+    } | null,
+    links?: {
+      href?: string | null,
+      rel?: string | null
+    }[] | null
+  } | null,
+  pipeline?: Record<string, {
+  }>[] | null,
+  state?: string | null,
+  stats?: Record<string, {
+  }> | null,
+  tier?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStreamWorkspace
+
+`streams.getStreamWorkspace`
+
+Return One Stream Workspace: returns the details of one stream workspace within the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.streams.getStreamWorkspace({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace to return. |
+| `includeConnections` | `boolean` | No | Flag to indicate whether connections information should be included in the stream workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the project. |
+| `connections` | `object[] \| null` | No | List of connections configured in the stream workspace. |
+| `dataProcessRegion` | `object \| null` | No | Information about the cloud provider region in which MongoDB Cloud processes the stream. |
+| `failoverRegions` | `object[] \| null` | No | List of failover regions configured for the stream workspace. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the project. |
+| `hostnames` | `string[] \| null` | No | List that contains the hostnames assigned to the stream workspace. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `name` | `string \| null` | No | Label that identifies the stream workspace. |
+| `sampleConnections` | `object \| null` | No | Sample connections to add to SPI. |
+| `streamConfig` | `object \| null` | No | Configuration options for an Atlas Stream Processing Workspace. |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  errorMessage?: string | null,
+  id?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  name?: string | null,
+  region?: string | null,
+  state?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dataProcessRegion full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  region?: string | string | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="failoverRegions full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  region?: string | string | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sampleConnections full type">
+
+```text
+{
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  solar?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="streamConfig full type">
+
+```text
+{
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  maxTierSize?: string | null,
+  tier?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWorkspacePrivateEndpoint
+
+`streams.getWorkspacePrivateEndpoint`
+
+Return One Workspace Private Endpoint for Atlas Stream Processing: returns one private endpoint registered for Atlas Stream Processing in the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.streams.getWorkspacePrivateEndpoint({ groupId: '5f43e7f0a1b2c3d4e5f60718', endpointId: 'vpce-0123456789abcdef0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `endpointId` | `string` | Yes | Unique identifier of your VPC endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerDnsName` | `string \| null` | No | DNS name of your VPC endpoint. |
+| `endpointServiceName` | `string \| null` | No | Name of the Atlas endpoint service your VPC endpoint connects to. Absent when no endpoint service is configured for the endpoint's region. |
+| `id` | `string \| null` | No | Unique identifier of your VPC endpoint. |
+| `provider` | `string \| null` | No | Cloud provider hosting the VPC endpoint. |
+| `region` | `string \| null` | No | Human-readable label identifying the region of your VPC endpoint. |
+| `status` | `string \| null` | No | Status of the endpoint registration. |
+
+
+
+---
+
+## listActivePeeringConnections
+
+`streams.listActivePeeringConnections`
+
+Return All Active Incoming VPC Peering Connections: returns a list of active incoming VPC Peering Connections (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.streams.listActivePeeringConnections({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  _id?: string | null,
+  accepterAccountId?: string | null,
+  accepterCidr?: string | null,
+  accepterVpcId?: string | null,
+  cloudStatus?: string | null,
+  expirationTime?: string | null,
+  groupId?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  localStatus?: string | null,
+  name?: string | null,
+  requesterAccountId?: string | null,
+  requesterCidr?: string | null,
+  requesterVpcId?: string | null,
+  statusMessage?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFailoverConnections
+
+`streams.listFailoverConnections`
+
+Return All Stream Failover Connections: returns all failover connections for the specified connection in a stream workspace (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.streams.listFailoverConnections({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant', connectionName: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace. |
+| `connectionName` | `string` | Yes | Label that identifies the stream connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  name?: string | null,
+  region?: string | null,
+  state?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPrivateLinkConnections
+
+`streams.listPrivateLinkConnections`
+
+Return All Private Link Connections: returns all Private Link connections for the specified project (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.streams.listPrivateLinkConnections({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  _id?: string | null,
+  arn?: string | null,
+  authenticationScheme?: string | null,
+  azureResourceIds?: string[] | null,
+  dnsDomain?: string | null,
+  dnsSubDomain?: string[] | null,
+  errorMessage?: string | null,
+  gcpConnectionIds?: string[] | null,
+  gcpServiceAttachmentUris?: string[] | null,
+  interfaceEndpointId?: string | null,
+  interfaceEndpointName?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  provider?: string | null,
+  providerAccountId?: string | null,
+  region?: string | null,
+  serviceEndpointId?: string | null,
+  state?: string | null,
+  vendor?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStreamConnections
+
+`streams.listStreamConnections`
+
+Return All Connections of the Stream Workspaces: returns all connections of the stream workspace for the specified project (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.streams.listStreamConnections({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  errorMessage?: string | null,
+  id?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  name?: string | null,
+  region?: string | null,
+  state?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStreamWorkspaces
+
+`streams.listStreamWorkspaces`
+
+Return All Stream Workspaces in One Project: returns all stream workspaces for the specified project (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.streams.listStreamWorkspaces({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  _id?: string | null,
+  connections?: {
+    errorMessage?: string | null,
+    id?: string | null,
+    links?: {
+      href?: string | null,
+      rel?: string | null
+    }[] | null,
+    name?: string | null,
+    region?: string | null,
+    state?: string | null,
+    type?: string | null
+  }[] | null,
+  dataProcessRegion?: {
+    cloudProvider?: string | null,
+    links?: {
+      href?: string | null,
+      rel?: string | null
+    }[] | null,
+    region?: string | string | string | null
+  } | null,
+  failoverRegions?: {
+    cloudProvider?: string | null,
+    links?: {
+      href?: string | null,
+      rel?: string | null
+    }[] | null,
+    region?: string | string | string | null
+  }[] | null,
+  groupId?: string | null,
+  hostnames?: string[] | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  name?: string | null,
+  sampleConnections?: {
+    links?: {
+      href?: string | null,
+      rel?: string | null
+    }[] | null,
+    solar?: boolean | null
+  } | null,
+  streamConfig?: {
+    links?: {
+      href?: string | null,
+      rel?: string | null
+    }[] | null,
+    maxTierSize?: string | null,
+    tier?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVpcPeeringConnections
+
+`streams.listVpcPeeringConnections`
+
+Return All VPC Peering Connections: returns a list of incoming VPC Peering Connections (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.streams.listVpcPeeringConnections({ requesterAccountId: 'example', groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requesterAccountId` | `string` | Yes | The Account ID of the VPC Peering connection/s. |
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  _id?: string | null,
+  accepterAccountId?: string | null,
+  accepterCidr?: string | null,
+  accepterVpcId?: string | null,
+  cloudStatus?: string | null,
+  expirationTime?: string | null,
+  groupId?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  localStatus?: string | null,
+  name?: string | null,
+  requesterAccountId?: string | null,
+  requesterCidr?: string | null,
+  requesterVpcId?: string | null,
+  statusMessage?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkspacePrivateEndpoints
+
+`streams.listWorkspacePrivateEndpoints`
+
+Return All Workspace Private Endpoints for Atlas Stream Processing: returns all private endpoints registered for Atlas Stream Processing in the specified project (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.streams.listWorkspacePrivateEndpoints({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  customerDnsName?: string | null,
+  endpointServiceName?: string | null,
+  id?: string | null,
+  provider?: string | null,
+  region?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rejectVpcPeeringConnection
+
+`streams.rejectVpcPeeringConnection`
+
+Reject One Incoming VPC Peering Connection: requests the rejection of an incoming VPC Peering connection
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.streams.rejectVpcPeeringConnection({ groupId: '5f43e7f0a1b2c3d4e5f60718', id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `id` | `string` | Yes | The VPC Peering Connection id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## startStreamProcessor
+
+`streams.startStreamProcessor`
+
+Start One Stream Processor: start a Stream Processor within the specified stream workspace
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.streams.startStreamProcessor({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant', processorName: 'example-processor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace. |
+| `processorName` | `string` | Yes | Label that identifies the stream processor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## startStreamProcessorWith
+
+`streams.startStreamProcessorWith`
+
+Start One Stream Processor With Options: start a Stream Processor within the specified stream workspace
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.streams.startStreamProcessorWith({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant', processorName: 'example-processor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace. |
+| `processorName` | `string` | Yes | Label that identifies the stream processor. |
+| `autoscaling` | `object \| null` | No | Autoscaling configuration for a stream processor. |
+| `failover` | `object` | No | Failover options for starting a stream processor. |
+| `resumeFromCheckpoint` | `boolean` | No | When true or not specified, the stream processor resumes from its last checkpoint. When false, the stream processor starts fresh. |
+| `startAtOperationTime` | `string` | No | The operation time after which the change stream source should begin reporting. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `tier` | `SP50 \| SP30 \| SP10 \| SP5 \| SP2` | No | Baseline processing tier requested by the user. |
+
+<AccordionGroup>
+<Accordion title="autoscaling full type">
+
+```text
+{
+  enabled?: boolean | null,
+  maxTier?: SP50 | SP30 | SP10 | SP5 | SP2 | null,
+  minTier?: SP50 | SP30 | SP10 | SP5 | SP2 | null
+} | null
+```
+</Accordion>
+
+<Accordion title="failover full type">
+
+```text
+{
+  clearCheckpoint?: boolean,
+  dryRun?: boolean,
+  mode?: GRACEFUL | FORCED,
+  region: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## stopStreamProcessor
+
+`streams.stopStreamProcessor`
+
+Stop One Stream Processor: stop a Stream Processor within the specified stream workspace
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.streams.stopStreamProcessor({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant', processorName: 'example-processor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace. |
+| `processorName` | `string` | Yes | Label that identifies the stream processor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## updatePrivateLinkConnection
+
+`streams.updatePrivateLinkConnection`
+
+Update One Private Link Connection: updates one Private Link connection in the specified project
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.streams.updatePrivateLinkConnection({ groupId: '5f43e7f0a1b2c3d4e5f60718', connectionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `connectionId` | `string` | Yes | Unique ID that identifies the Private Link connection. |
+| `dnsDomain` | `string` | No | The domain hostname for the AWS Confluent Serverless Private Link connection. Allowed only when no domain is currently set, or when the connection is in `IDLE` state. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | The ID of the Private Link connection. |
+| `arn` | `string \| null` | No | Amazon Resource Name (ARN). Required for AWS Provider and MSK vendor. |
+| `authenticationScheme` | `string \| null` | No | Authentication mechanism to use with this private networking connection. |
+| `azureResourceIds` | `string[] \| null` | No | Azure Resource IDs of each availability zone for the Azure Confluent cluster. |
+| `dnsDomain` | `string \| null` | No | The domain hostname. Required for the following provider and vendor combinations: - AWS provider with CONFLUENT vendor. - AZURE provider with EVENTHUB or CONFLUENT vendor. |
+| `dnsSubDomain` | `string[] \| null` | No | Sub-Domain name of Confluent cluster. These are typically your availability zones. Required for AWS Provider and CONFLUENT vendor, if your AWS CONFLUENT cluster doesn't use subdomains, you must set this to the empty array []. |
+| `errorMessage` | `string \| null` | No | Error message if the state is FAILED. |
+| `gcpConnectionIds` | `string[] \| null` | No | List of GCP Private Service Connect connection IDs. |
+| `gcpServiceAttachmentUris` | `string[] \| null` | No | Service Attachment URIs of each availability zone for the GCP Confluent cluster. |
+| `interfaceEndpointId` | `string \| null` | No | Interface endpoint ID that is created from the service endpoint ID provided. |
+| `interfaceEndpointName` | `string \| null` | No | Interface endpoint name that is created from the service endpoint ID provided. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `provider` | `string \| null` | No | Cloud provider where the private endpoint's target resource is deployed. Valid values are AWS, AZURE, and GCP. |
+| `providerAccountId` | `string \| null` | No | Account ID from the cloud provider. |
+| `region` | `string \| null` | No | The region of the Provider’s cluster. See [AWS](https://www.mongodb.com/docs/atlas/reference/amazon-aws/#stream-processing-workspaces), [AZURE](https://www.mongodb.com/docs/atlas/reference/microsoft-azure/#stream-processing-workspaces), and [GCP](https://www.mongodb.com/docs/atlas/reference/google-gcp/#stream-processing-workspaces) supported regions. |
+| `serviceEndpointId` | `string \| null` | No | For AZURE EVENTHUB, this is the [namespace endpoint ID](https://learn.microsoft.com/en-us/rest/api/eventhub/namespaces/get). For AWS CONFLUENT cluster, this is the [VPC Endpoint service name](https://docs.confluent.io/cloud/current/networking/private-links/aws-privatelink.html). |
+| `state` | `string \| null` | No | State the connection is in. |
+| `vendor` | `string \| null` | No | Vendor that manages the cloud service. The list of supported vendor values is: - AWS -- `MSK` for AWS MSK Kafka clusters -- `CONFLUENT` for Confluent Kafka clusters on AWS -- `KINESIS` for AWS Kinesis Data Streams -- `S3` for AWS S3 -- `LAMBDA` for AWS Lambda - Azure -- `EVENTHUB` for Azure EventHub. -- `CONFLUENT` for Confluent Kafka clusters on Azure -- `AZURE_BLOB_STORAGE` for Azure Blob Storage - GCP -- `CONFLUENT` for Confluent Kafka clusters on GCP -- `PUBSUB` for Google Cloud Pub/Sub **NO |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStreamConnection
+
+`streams.updateStreamConnection`
+
+Update One Stream Connection: update one connection for the specified stream workspace in the specified project
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.streams.updateStreamConnection({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	tenantName: 'example-tenant',
+	connectionName: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace. |
+| `connectionName` | `string` | Yes | Label that identifies the stream connection. |
+| `body` | `object` | Yes | Settings that define a connection to an external data store. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  region?: string,
+  type?: Kafka | Cluster | Sample | Https | AzureBlobStorage | AWSLambda | AWSKinesisDataStreams | SchemaRegistry | GCPPubSub | DataCatalog
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorMessage` | `string \| null` | No | Connection error message. |
+| `id` | `string \| null` | No | Unique identifier of the connection. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `name` | `string \| null` | No | Human-readable label that identifies the stream connection. For the Sample type, this is the name of the sample source. |
+| `region` | `string \| null` | No | Connection region. |
+| `state` | `string \| null` | No | Connection state. |
+| `type` | `string \| null` | No | Connection type. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStreamFailoverConnection
+
+`streams.updateStreamFailoverConnection`
+
+Update One Stream Failover Connection: update one failover connection of the specified stream workspace
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.streams.updateStreamFailoverConnection({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	tenantName: 'example-tenant',
+	connectionName: 'example',
+	failoverConnectionId: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace. |
+| `connectionName` | `string` | Yes | Label that identifies the stream connection. |
+| `failoverConnectionId` | `string` | Yes | Label that identifies the stream failover connection id. |
+| `body` | `object` | Yes | Settings that define a failover connection to an external data store. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  region?: string,
+  type?: Kafka | Cluster
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the connection. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `name` | `string \| null` | No | Human-readable label that identifies the stream connection. |
+| `region` | `string \| null` | No | Connection region. |
+| `state` | `string \| null` | No | Connection state. |
+| `type` | `string \| null` | No | Connection type. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStreamProcessor
+
+`streams.updateStreamProcessor`
+
+Update One Stream Processor: modify one existing Stream Processor within the specified stream workspace
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.streams.updateStreamProcessor({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant', processorName: 'example-processor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace. |
+| `processorName` | `string` | Yes | Label that identifies the stream processor. |
+| `failoverEnabled` | `boolean` | No | Flag that enables or disables failover for the stream processor. |
+| `name` | `string` | No | New name for the stream processor. |
+| `options` | `object` | No | Additional options for modifying a stream processor. |
+| `pipeline` | `object[]` | No | New pipeline for the stream processor. |
+| `tier` | `SP50 \| SP30 \| SP10 \| SP5 \| SP2` | No | Baseline processing tier requested by the user. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  autoscaling?: {
+    enabled?: boolean | null,
+    maxTier?: SP50 | SP30 | SP10 | SP5 | SP2 | null,
+    minTier?: SP50 | SP30 | SP10 | SP5 | SP2 | null
+  } | null,
+  dlq?: {
+    coll?: string,
+    connectionName?: string,
+    db?: string
+  },
+  resumeFromCheckpoint?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="pipeline full type">
+
+```text
+Record<string, {
+}>[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the stream processor. |
+| `effectiveTier` | `string \| null` | No | Tier the stream processor is currently running on. The server sets this value from `tier` on create and on every start or restart, may move it within [`minTier`, `maxTier`] while autoscaling is enabled, and restores it to `tier` when autoscaling is disabled. Patching `tier` does not change it directly; the new tier takes effect at the next start or restart. |
+| `eligibleForFailover` | `boolean \| null` | No | Flag that indicates whether the stream processor is eligible for failover. |
+| `failoverEnabled` | `boolean \| null` | No | Flag that enables or disables failover for the stream processor. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `name` | `string \| null` | No | Human-readable name of the stream processor. |
+| `options` | `object \| null` | No | Optional configuration for the stream processor. |
+| `pipeline` | `object[] \| null` | No | Stream aggregation pipeline you want to apply to your streaming data. |
+| `state` | `string \| null` | No | The state of the stream processor. Commonly occurring states are 'CREATED', 'STARTED', 'STOPPED' and 'FAILED'. |
+| `stats` | `object \| null` | No | The stats associated with the stream processor. |
+| `tier` | `string \| null` | No | Baseline tier of the stream processor. The processor starts or restarts on this tier; `effectiveTier` reports the tier it is currently running. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  autoscaling?: {
+    enabled?: boolean | null | null,
+    links?: {
+      href?: string | null,
+      rel?: string | null
+    }[] | null,
+    maxTier?: string | null | null,
+    minTier?: string | null | null
+  } | null | null,
+  dlq?: {
+    coll?: string | null,
+    connectionName?: string | null,
+    db?: string | null,
+    links?: {
+      href?: string | null,
+      rel?: string | null
+    }[] | null
+  } | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pipeline full type">
+
+```text
+Record<string, {
+}>[] | null
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStreamWorkspace
+
+`streams.updateStreamWorkspace`
+
+Update One Stream Workspace: update one stream workspace in the specified project
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.streams.updateStreamWorkspace({ groupId: '5f43e7f0a1b2c3d4e5f60718', tenantName: 'example-tenant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `tenantName` | `string` | Yes | Label that identifies the stream workspace to update. |
+| `cloudProvider` | `AWS \| GCP \| AZURE \| TENANT \| SERVERLESS` | No | Human-readable label that identifies the cloud provider. |
+| `failoverRegions` | `object[]` | No | Failover regions for the stream workspace. |
+| `processorStatus` | `object` | No | Desired status change to apply to a tenant's stream processors. |
+| `region` | `SYDNEY_AUS \| MUMBAI_IND \| FRANKFURT_DEU \| DUBLIN_IRL \| LONDON_GBR \| VIRGINIA_USA \| OHIO_USA \| OREGON_USA \| SAOPAULO_BRA \| MONTREAL_CAN \| TOKYO_JPN \| SINGAPORE_SGP \| PARIS_FRA \| SEOUL_KOR \| eastus \| westus \| eastus2 \| westeurope \| brazilsouth \| australiaeast \| northeurope \| eastasia \| southeastasia \| US_CENTRAL1 \| EUROPE_WEST1 \| US_EAST4 \| US_WEST1 \| ASIA_SOUTH1` | No | Name of the cloud provider region hosting Atlas Stream Processing. |
+| `streamConfig` | `object \| null` | No | Configuration options for an Atlas Stream Processing Workspace. |
+
+<AccordionGroup>
+<Accordion title="failoverRegions full type">
+
+```text
+{
+  cloudProvider: AWS | GCP | AZURE | TENANT | SERVERLESS,
+  region: SYDNEY_AUS | MUMBAI_IND | FRANKFURT_DEU | DUBLIN_IRL | LONDON_GBR | VIRGINIA_USA | OHIO_USA | OREGON_USA | SAOPAULO_BRA | MONTREAL_CAN | TOKYO_JPN | SINGAPORE_SGP | PARIS_FRA | SEOUL_KOR | eastus | westus | eastus2 | westeurope | brazilsouth | australiaeast | northeurope | eastasia | southeastasia | US_CENTRAL1 | EUROPE_WEST1 | US_EAST4 | US_WEST1 | ASIA_SOUTH1
+}[]
+```
+</Accordion>
+
+<Accordion title="processorStatus full type">
+
+```text
+{
+  mode?: GRACEFUL | FORCED | null,
+  region?: string | null,
+  status: STARTED | STOPPED | FAILED_OVER
+}
+```
+</Accordion>
+
+<Accordion title="streamConfig full type">
+
+```text
+{
+  maxTierSize?: SP50 | SP30 | SP10 | SP5 | SP2,
+  tier?: SP50 | SP30 | SP10 | SP5 | SP2
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the project. |
+| `connections` | `object[] \| null` | No | List of connections configured in the stream workspace. |
+| `dataProcessRegion` | `object \| null` | No | Information about the cloud provider region in which MongoDB Cloud processes the stream. |
+| `failoverRegions` | `object[] \| null` | No | List of failover regions configured for the stream workspace. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the project. |
+| `hostnames` | `string[] \| null` | No | List that contains the hostnames assigned to the stream workspace. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `name` | `string \| null` | No | Label that identifies the stream workspace. |
+| `sampleConnections` | `object \| null` | No | Sample connections to add to SPI. |
+| `streamConfig` | `object \| null` | No | Configuration options for an Atlas Stream Processing Workspace. |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  errorMessage?: string | null,
+  id?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  name?: string | null,
+  region?: string | null,
+  state?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dataProcessRegion full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  region?: string | string | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="failoverRegions full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  region?: string | string | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sampleConnections full type">
+
+```text
+{
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  solar?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="streamConfig full type">
+
+```text
+{
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  maxTierSize?: string | null,
+  tier?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## withStreamSampleConnections
+
+`streams.withStreamSampleConnections`
+
+Create One Stream Workspace with Sample Connections: creates one stream workspace in the specified project with sample connections
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.streams.withStreamSampleConnections({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the project. |
+| `connections` | `object[] \| null` | No | List of connections configured in the stream workspace. |
+| `dataProcessRegion` | `object \| null` | No | Information about the cloud provider region in which MongoDB Cloud processes the stream. |
+| `failoverRegions` | `object[] \| null` | No | List of failover regions configured for the stream workspace. |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the project. |
+| `hostnames` | `string[] \| null` | No | List that contains the hostnames assigned to the stream workspace. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `name` | `string \| null` | No | Label that identifies the stream workspace. |
+| `sampleConnections` | `object \| null` | No | Sample connections to add to SPI. |
+| `streamConfig` | `object \| null` | No | Configuration options for an Atlas Stream Processing Workspace. |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  errorMessage?: string | null,
+  id?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  name?: string | null,
+  region?: string | null,
+  state?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dataProcessRegion full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  region?: string | string | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="failoverRegions full type">
+
+```text
+{
+  cloudProvider?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  region?: string | string | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sampleConnections full type">
+
+```text
+{
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  solar?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="streamConfig full type">
+
+```text
+{
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  maxTierSize?: string | null,
+  tier?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

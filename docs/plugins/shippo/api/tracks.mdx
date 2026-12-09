@@ -1,0 +1,285 @@
+---
+title: "Shippo API: Tracks"
+sidebarTitle: "Tracks"
+description: "Shippo API reference for Tracks: 2 `shippo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Shippo API reference](/plugins/shippo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`tracks.get`
+
+Read a tracking status and history for a carrier and tracking number
+
+**Risk:** `read`
+
+```ts
+await corsair.shippo.api.tracks.get({ carrier: 'usps', tracking_number: '9205590164917312751089' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrier` | `string` | Yes | Carrier slug, e.g. `usps`, `fedex`, `ups`, `dhl_express`. |
+| `tracking_number` | `string` | Yes | The carrier’s tracking number. |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrier` | `string \| null` | No | — |
+| `tracking_number` | `string \| null` | No | — |
+| `address_from` | `object \| null` | No | — |
+| `address_to` | `object \| null` | No | — |
+| `eta` | `string \| null` | No | — |
+| `original_eta` | `string \| null` | No | — |
+| `servicelevel` | `object \| null` | No | — |
+| `messages` | `string[] \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `tracking_status` | `object \| null` | No | — |
+| `tracking_history` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address_from full type">
+
+```text
+{
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address_to full type">
+
+```text
+{
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="servicelevel full type">
+
+```text
+{
+  name?: string | null,
+  token?: string | null,
+  terms?: string | null,
+  extended_token?: string | null,
+  parent_servicelevel?: {
+    name?: string | null,
+    token?: string | null,
+    terms?: string | null,
+    extended_token?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tracking_status full type">
+
+```text
+{
+  object_id?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  status?: string | null,
+  status_date?: string | null,
+  status_details?: string | null,
+  substatus?: {
+    code?: string | null,
+    text?: string | null,
+    action_required?: boolean | null
+  } | null,
+  location?: {
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tracking_history full type">
+
+```text
+{
+  object_id?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  status?: string | null,
+  status_date?: string | null,
+  status_details?: string | null,
+  substatus?: {
+    code?: string | null,
+    text?: string | null,
+    action_required?: boolean | null
+  } | null,
+  location?: {
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## register
+
+`tracks.register`
+
+Register a tracking number Shippo has not seen, usually from a label bought elsewhere. From then on `track_updated` webhooks fire for it
+
+**Risk:** `write`
+
+```ts
+await corsair.shippo.api.tracks.register({ carrier: 'usps', tracking_number: '9205590164917312751089', metadata: 'Order 000123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrier` | `string` | Yes | Carrier slug, e.g. `usps`. |
+| `tracking_number` | `string` | Yes | — |
+| `metadata` | `string` | No | — |
+| `shippo_account_id` | `string` | No | Sent as `SHIPPO-ACCOUNT-ID`: the managed Shippo account to act on behalf of. Platform accounts only. |
+
+Registers a tracking number Shippo has not seen, usually from a label bought elsewhere. `track_updated` webhooks fire for it afterwards.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `carrier` | `string \| null` | No | — |
+| `tracking_number` | `string \| null` | No | — |
+| `address_from` | `object \| null` | No | — |
+| `address_to` | `object \| null` | No | — |
+| `eta` | `string \| null` | No | — |
+| `original_eta` | `string \| null` | No | — |
+| `servicelevel` | `object \| null` | No | — |
+| `messages` | `string[] \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `tracking_status` | `object \| null` | No | — |
+| `tracking_history` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address_from full type">
+
+```text
+{
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address_to full type">
+
+```text
+{
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="servicelevel full type">
+
+```text
+{
+  name?: string | null,
+  token?: string | null,
+  terms?: string | null,
+  extended_token?: string | null,
+  parent_servicelevel?: {
+    name?: string | null,
+    token?: string | null,
+    terms?: string | null,
+    extended_token?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tracking_status full type">
+
+```text
+{
+  object_id?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  status?: string | null,
+  status_date?: string | null,
+  status_details?: string | null,
+  substatus?: {
+    code?: string | null,
+    text?: string | null,
+    action_required?: boolean | null
+  } | null,
+  location?: {
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tracking_history full type">
+
+```text
+{
+  object_id?: string | null,
+  object_created?: string | null,
+  object_updated?: string | null,
+  status?: string | null,
+  status_date?: string | null,
+  status_details?: string | null,
+  substatus?: {
+    code?: string | null,
+    text?: string | null,
+    action_required?: boolean | null
+  } | null,
+  location?: {
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
