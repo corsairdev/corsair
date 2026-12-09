@@ -234,7 +234,7 @@ export function createMindbodyOperation<Id extends MindbodyOperationId>(
 		// doesn't match it is an error, never replaced with a default.
 		// Webhooks API answers unwrapped, a new subscription's signing key stored
 		// on the tenant, card numbers and other bearer values left out.
-		response = await mindbodyAnswer(ctx, id, response);
+		response = await mindbodyAnswer(ctx, id, response, request);
 		const parsedOutput = (
 			bodyOnly ? getMindbodyResponseBodySchema(id) : getMindbodyOutputSchema(id)
 		).safeParse(response);

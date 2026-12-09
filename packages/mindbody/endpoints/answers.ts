@@ -1,3 +1,5 @@
+import type { MindbodyRequest } from '../client';
+import { scrubMindbodyText } from '../client';
 import type { MindbodyContext } from '../index';
 
 /**
@@ -43,10 +45,16 @@ export function withoutDroppedFields(value: unknown, depth = 0): unknown {
  * The Webhooks API's reference models each answer as
  * `{ isSuccess, errorInformation, value }`; its examples show the value
  * alone, and its error bodies come in PascalCase, so both casings are read.
- * A wrapped answer is unwrapped, and one that says it failed throws.
+ * A wrapped answer is unwrapped, and one that says it failed throws. Its
+ * text arrives in an HTTP 200, past the error-body scrub, so `scrub` takes
+ * out what the call sent, email addresses and phone numbers first.
  */
 // `unknown` because the answer is untrusted JSON.
-export function unwrapPushAnswer(id: string, value: unknown): unknown {
+export function unwrapPushAnswer(
+	id: string,
+	value: unknown,
+	scrub: (text: string) => string,
+): unknown {
 	if (!isRecord(value)) return value;
 	const pick = (name: string) =>
 		Object.hasOwn(value, name)
@@ -73,7 +81,7 @@ export function unwrapPushAnswer(id: string, value: unknown): unknown {
 					.slice(0, 5)
 			: [];
 		throw new Error(
-			`Mindbody ${id} failed${errors.length ? `: ${errors.join('; ')}` : ''}`,
+			`Mindbody ${id} failed${errors.length ? `: ${scrub(errors.join('; '))}` : ''}`,
 		);
 	}
 	return pick('value');
@@ -92,10 +100,44 @@ function keysOf(ctx: MindbodyContext): WebhookKeys | undefined {
 		: undefined;
 }
 
+function wordsOf(value: string | null | undefined): string[] {
+	return (value ?? '').split(/\s+/).filter(Boolean);
+}
+
+/** How many times a key is written again after another writer replaced it. */
+const STORE_ATTEMPTS = 3;
+
+/**
+ * Appends the key, then reads the value back: a write from elsewhere that
+ * replaced it in between (another process) is merged and written again.
+ */
+async function appendSigningKey(
+	keys: WebhookKeys,
+	signingKey: string,
+): Promise<boolean> {
+	try {
+		for (let attempt = 0; attempt < STORE_ATTEMPTS; attempt++) {
+			const words = wordsOf(await keys.get_webhook_signature());
+			if (words.includes(signingKey)) return true;
+			await keys.set_webhook_signature([...words, signingKey].join(' '));
+		}
+		return wordsOf(await keys.get_webhook_signature()).includes(signingKey);
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * Stores in flight per tenant. Each one starts after the last, so two creates
+ * in one process never append to the same stale value.
+ */
+const storing = new Map<string, Promise<boolean>>();
+
 /**
  * Adds a subscription's signing key to the tenant's webhook secret (keys
  * separated by spaces, one per subscription), where the webhook check reads
- * them. False when the tenant has no key store or the write failed.
+ * them. True only when a read after the write holds the key; false when the
+ * tenant has no key store or the write failed.
  */
 export async function storeMindbodySigningKey(
 	ctx: MindbodyContext,
@@ -103,15 +145,15 @@ export async function storeMindbodySigningKey(
 ): Promise<boolean> {
 	const keys = keysOf(ctx);
 	if (!keys || /\s/.test(signingKey)) return false;
+	const tenant = ctx.tenantId ?? 'default';
+	const next = (storing.get(tenant) ?? Promise.resolve(true)).then(() =>
+		appendSigningKey(keys, signingKey),
+	);
+	storing.set(tenant, next);
 	try {
-		const current = (await keys.get_webhook_signature()) ?? '';
-		const words = current.split(/\s+/).filter(Boolean);
-		if (!words.includes(signingKey)) {
-			await keys.set_webhook_signature([...words, signingKey].join(' '));
-		}
-		return true;
-	} catch {
-		return false;
+		return await next;
+	} finally {
+		if (storing.get(tenant) === next) storing.delete(tenant);
 	}
 }
 
@@ -125,9 +167,10 @@ export async function mindbodyAnswer(
 	ctx: MindbodyContext,
 	id: string,
 	response: unknown,
+	request: MindbodyRequest,
 ): Promise<unknown> {
 	const value = id.startsWith('webhookSubscriptions.')
-		? unwrapPushAnswer(id, response)
+		? unwrapPushAnswer(id, response, (text) => scrubMindbodyText(text, request))
 		: response;
 	if (id === 'webhookSubscriptions.create' && isRecord(value)) {
 		const signingKey = value.messageSignatureKey;

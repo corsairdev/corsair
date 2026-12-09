@@ -411,6 +411,102 @@ describe('Mindbody answers', () => {
 		expect(created).toEqual({ subscriptionId: 'x', signatureKeyStored: false });
 	});
 
+	it('keeps both signing keys when two subscriptions are created at once', async () => {
+		const first = 'FirstKey0123456789FirstKey012345';
+		const second = 'SecondKey0123456789SecondKey0123';
+		// Set only inside the key store below, so TypeScript must not narrow it to null.
+		let stored = null as string | null;
+		const later = () => new Promise((done) => setTimeout(done, 5));
+		const keys = {
+			get_webhook_signature: async () => {
+				await later();
+				return stored;
+			},
+			set_webhook_signature: async (value: string) => {
+				await later();
+				stored = value;
+			},
+		};
+		replies(
+			{
+				status: 200,
+				body: { subscriptionId: 'a', messageSignatureKey: first },
+			},
+			{
+				status: 200,
+				body: { subscriptionId: 'b', messageSignatureKey: second },
+			},
+		);
+		const create = createMindbodyOperation('webhookSubscriptions.create');
+		const input = {
+			eventIds: ['client.created'],
+			eventSchemaVersion: 1,
+			webhookUrl: 'https://hooks.studio.acme.com/mindbody',
+		};
+		const created = await Promise.all([
+			create(ctx({ siteId: '-99' }, { keys }), input),
+			create(ctx({ siteId: '-99' }, { keys }), input),
+		]);
+		expect(created.map((item) => item.signatureKeyStored)).toEqual([
+			true,
+			true,
+		]);
+		expect(stored?.split(' ').sort()).toEqual([first, second].sort());
+	});
+
+	it('writes the signing key again when another writer replaced it', async () => {
+		const signingKey = 'AbCdEf0123456789AbCdEf0123456789';
+		const other = 'OtherKey0123456789OtherKey012345';
+		let stored: string | null = null;
+		let writes = 0;
+		const keys = {
+			get_webhook_signature: async () => stored,
+			set_webhook_signature: async (value: string) => {
+				writes++;
+				// The first write is replaced by another process's, made from the old value.
+				stored = writes === 1 ? other : value;
+			},
+		};
+		replies({
+			status: 200,
+			body: { subscriptionId: 'x', messageSignatureKey: signingKey },
+		});
+		const created = await createMindbodyOperation(
+			'webhookSubscriptions.create',
+		)(ctx({ siteId: '-99' }, { keys }), {
+			eventIds: ['client.created'],
+			eventSchemaVersion: 1,
+			webhookUrl: 'https://hooks.studio.acme.com/mindbody',
+		});
+		expect(created).toEqual({ subscriptionId: 'x', signatureKeyStored: true });
+		expect(stored).toBe(`${other} ${signingKey}`);
+		expect(writes).toBe(2);
+	});
+
+	it('scrubs a failed PushApiResult message like an error body', async () => {
+		const subscriptionId = '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c';
+		replies({
+			status: 200,
+			body: {
+				isSuccess: false,
+				errorInformation: [
+					{
+						errorType: 'resourceNotFound',
+						errorMessage: `No subscription ${subscriptionId} for owner@studio.acme.com or +1 415 555 0142`,
+					},
+				],
+				value: null,
+			},
+		});
+		const failure = createMindbodyOperation('webhookSubscriptions.get')(
+			ctx({ siteId: '-99' }),
+			{ subscriptionId },
+		);
+		await expect(failure).rejects.toThrow(
+			'Mindbody webhookSubscriptions.get failed: resourceNotFound: No subscription [REDACTED] for [email] or [phone]',
+		);
+	});
+
 	it('unwraps a PushApiResult answer and throws on a failed one', async () => {
 		replies(
 			{

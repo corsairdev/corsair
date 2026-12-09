@@ -880,3 +880,30 @@ function withoutEchoedValues(body: unknown, depth = 0): unknown {
 	}
 	return result;
 }
+
+/**
+ * Provider text that arrives outside an HTTP error (a Webhooks API answer
+ * that says it failed), with an error body's scrub: every string the call
+ * sent, every email address and every phone number.
+ */
+export function scrubMindbodyText(
+	text: string,
+	request: MindbodyRequest,
+): string {
+	const sent = [
+		...(request.sensitive ?? [])
+			.filter((item) => item.length >= 1)
+			.map((item) => ({
+				text: item,
+				wholeWord: item.length < WHOLE_WORD_BELOW,
+			})),
+		...sentStrings({
+			method: request.method,
+			url: request.path,
+			path: request.pathParameters,
+			query: request.query,
+			body: request.body,
+		}),
+	].sort((a, b) => b.text.length - a.text.length);
+	return scrubText(text, sent);
+}
