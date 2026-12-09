@@ -1,0 +1,18 @@
+import { createCorsair } from 'corsair/core';
+import { enrichlayer } from './index';
+
+const key = process.env.ENRICHLAYER_API_KEY;
+if (!key)
+	process.stderr.write(
+		'Skipping Enrich Layer live tests: ENRICHLAYER_API_KEY is not set\n',
+	);
+
+(key ? describe : describe.skip)('Enrich Layer live API', () => {
+	it('returns the team’s current credit balance', async () => {
+		const { api } = createCorsair({
+			plugins: [enrichlayer({ key })],
+		}).enrichlayer;
+		const result = await api.credits.get({});
+		expect(result.credit_balance).toEqual(expect.any(Number));
+	});
+});

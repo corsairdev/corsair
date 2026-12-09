@@ -1,0 +1,4222 @@
+{
+  "source": "https://enrichlayer.com/docs/api/v2/openapi.json",
+  "fetched": "2026-12-09",
+  "operations": [
+    {
+      "id": "companies.findLogos",
+      "method": "GET",
+      "path": "/v3/company/logo",
+      "tag": "company",
+      "summary": "Company Logo Endpoint",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Company name or domain to search for.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["q"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "companyName": {
+              "description": "Display name of the company.",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "logoUrl": {
+              "description": "Logo image URL.",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "domain": {
+              "description": "Resolved primary domain with the original host.",
+              "type": "object",
+              "properties": {
+                "resolved": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "original": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": ["resolved", "original"],
+              "additionalProperties": false
+            },
+            "industry": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "employeeCount": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "location": {
+              "description": "City, region and country of the company.",
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "city": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "state": {
+                      "description": "State or region as the source gives it: usually a name (for example Washington), sometimes an abbreviation or a code.",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "country": {
+                      "description": "Two-letter country code, for example US.",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["city", "state", "country"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "linkedinUrl": {
+              "description": "Company profile URL.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "companyName",
+            "logoUrl",
+            "domain",
+            "industry",
+            "employeeCount",
+            "location",
+            "linkedinUrl"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "id": "companies.get",
+      "method": "GET",
+      "path": "/api/v2/company",
+      "tag": "Company API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "URL Company Profile to crawl.",
+            "x-corsair-in": "query"
+          },
+          "categories": {
+            "type": "string",
+            "description": "Appends categories data of this company. Default value is `\"exclude\"`. The other acceptable value is `\"include\"`, which will include these categories (if available) for `1` extra credit.",
+            "x-corsair-in": "query"
+          },
+          "funding_data": {
+            "type": "string",
+            "description": "Returns a list of funding rounds that this company has received. Default value is `\"exclude\"`. The other acceptable value is `\"include\"`, which will include these categories (if available) for `1` extra credit.",
+            "x-corsair-in": "query"
+          },
+          "exit_data": {
+            "type": "string",
+            "description": "Returns a list of investment portfolio exits. Default value is `\"exclude\"`. The other acceptable value is `\"include\"`, which will include these categories (if available) for `1` extra credit.",
+            "x-corsair-in": "query"
+          },
+          "acquisitions": {
+            "type": "string",
+            "description": "Provides further enriched data on acquisitions made by this company from external sources. Default value is `\"exclude\"`. The other acceptable value is `\"include\"`, which will include these acquisition data (if available) for `1` extra credit.",
+            "x-corsair-in": "query"
+          },
+          "extra": {
+            "type": "string",
+            "description": "Enriches the Company Profile with extra details from external sources. Details include Crunchbase ranking, contact email, phone number, Facebook account, Twitter account, funding rounds and amount, IPO status, investor information, etc. Default value is `\"exclude\"`. The other acceptable value is `\"include\"`, which will include these extra details (if available) for `1` extra credit.",
+            "x-corsair-in": "query"
+          },
+          "use_cache": {
+            "type": "string",
+            "description": "`if-present` - Fetches profile from cache regardless of age of profile. If profile is not available in cache, API will attempt to source profile externally. `if-recent` (Default) - API will make a best effort to return a fresh profile no older than 29 days. Costs an extra `1` credit on top of the cost of the base endpoint.",
+            "x-corsair-in": "query"
+          },
+          "fallback_to_cache": {
+            "type": "string",
+            "description": "Tweaks the fallback behavior if an error arises from fetching a fresh profile. This parameter accepts the following values: * `on-error` (default value) - Fallback to reading the profile from cache if an error arises. * `never` - Do not ever read profile from cache.",
+            "x-corsair-in": "query"
+          },
+          "live_fetch": {
+            "type": "string",
+            "description": "Tweak the behavior of the API to fetch the fresh profile. This parameter accepts the following values: * `force` - Force the API to fetch the fresh profile. Costs an extra `9` credits on top of the cost of the base endpoint. * `default` (default value) - Do not force the API to fetch the fresh profile. Consider using `use_cache` instead.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["url"]
+      },
+      "output": {
+        "$ref": "LinkedinCompany"
+      }
+    },
+    {
+      "id": "companies.getPicture",
+      "method": "GET",
+      "path": "/api/v2/company/profile-picture",
+      "tag": "Company API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "company_profile_url": {
+            "type": "string",
+            "description": "Profile URL of the company that you are trying to get the profile picture of.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["company_profile_url"]
+      },
+      "output": {
+        "$ref": "ProfilePicture"
+      }
+    },
+    {
+      "id": "companies.resolve",
+      "method": "GET",
+      "path": "/api/v2/company/resolve",
+      "tag": "Company API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "company_location": {
+            "type": "string",
+            "description": "The location / region of company. ISO 3166-1 alpha-2 codes",
+            "x-corsair-in": "query"
+          },
+          "company_domain": {
+            "type": "string",
+            "description": "Company website or Company domain Requires either `company_domain` or `company_name`",
+            "x-corsair-in": "query"
+          },
+          "company_name": {
+            "type": "string",
+            "description": "Company Name Requires either `company_domain` or `company_name`",
+            "x-corsair-in": "query"
+          },
+          "enrich_profile": {
+            "type": "string",
+            "description": "Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require fresh profile data, please chain this API call with the [Company Profile Endpoint](/docs/api/v2/company-api/company-profile) with the `use_cache=if-recent` parameter.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "CompanyUrlEnrichResult"
+      }
+    },
+    {
+      "id": "companies.resolveId",
+      "method": "GET",
+      "path": "/api/v2/company/resolve-id",
+      "tag": "Company API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The company's internal, immutable numeric ID.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "CompanyIDLookupResult"
+      }
+    },
+    {
+      "id": "companies.search",
+      "method": "GET",
+      "path": "/api/v2/search/company",
+      "tag": "Search API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "Filter companies with an office based in this country. This parameter accepts a case-insensitive [Alpha-2 ISO3166 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2).",
+            "x-corsair-in": "query"
+          },
+          "region": {
+            "type": "string",
+            "description": "Filter companies with an office based in this region. A “region” in this context means “state,” “province,” or similar political division, depending on what country you’re querying.",
+            "x-corsair-in": "query"
+          },
+          "city": {
+            "type": "string",
+            "description": "Filter companies based in cities matching the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "type": {
+            "type": "string",
+            "description": "Filter companies of the provided type. Possible values: * `EDUCATIONAL`: Educational Institution * `GOVERNMENT_AGENCY`: Government Agency * `NON_PROFIT` : Nonprofit * `PARTNERSHIP` : Partnership * `PRIVATELY_HELD` : Privately Held * `PUBLIC_COMPANY` : Public Company * `SELF_EMPLOYED` : Self-Employed * `SELF_OWNED` : Sole Proprietorship",
+            "x-corsair-in": "query"
+          },
+          "follower_count_min": {
+            "type": "string",
+            "description": "Filter companies with a follower count of **more than** this value.",
+            "x-corsair-in": "query"
+          },
+          "follower_count_max": {
+            "type": "string",
+            "description": "Filter companies with a follower count **less than** this value.",
+            "x-corsair-in": "query"
+          },
+          "name": {
+            "type": "string",
+            "description": "Filter companies with a name matching the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "industry": {
+            "type": "string",
+            "description": "Filter companies belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values). We also infer a company's industry from various attributes. For example, the primary industry for `https://www.linkedin.com/company/apple` may be `Computers and Electronics Manufacturing`, but we may also classify it under `Software Development`. If you want to filter by the primary industry only, please refer to the `primary_industry` parameter.",
+            "x-corsair-in": "query"
+          },
+          "primary_industry": {
+            "type": "string",
+            "description": "Filter companies that has an industry that matches the provided search expression as the primary industry. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values).",
+            "x-corsair-in": "query"
+          },
+          "specialities": {
+            "type": "string",
+            "description": "Filter companies that have a speciality that matches the provided search expression. Please note that we use the spelling `specialities` rather than `specialties` in this document.",
+            "x-corsair-in": "query"
+          },
+          "employee_count_category": {
+            "type": "string",
+            "description": "Filter companies based on their employee count category. This parameter will take precedence over `employee_count_min` and `employee_count_max` parameters. The valid values are: - `custom` (default): uses `employee_count_min` and `employee_count_max` parameters - `startup`: 1-10 employees - `small`: 11-50 employees - `medium`: 51-250 employees - `large`: 251-1000 employees - `enterprise`: 1001+ employees",
+            "x-corsair-in": "query"
+          },
+          "employee_count_max": {
+            "type": "string",
+            "description": "Filter companies with **at most** this many employees.",
+            "x-corsair-in": "query"
+          },
+          "employee_count_min": {
+            "type": "string",
+            "description": "Filter companies with **at least** this many employees.",
+            "x-corsair-in": "query"
+          },
+          "description": {
+            "type": "string",
+            "description": "Filter companies with a description matching the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "founded_after_year": {
+            "type": "string",
+            "description": "Filter companies founded **after** this year.",
+            "x-corsair-in": "query"
+          },
+          "founded_before_year": {
+            "type": "string",
+            "description": "Filter companies founded **before** this year.",
+            "x-corsair-in": "query"
+          },
+          "funding_amount_max": {
+            "type": "string",
+            "description": "Filter companies that have raised **at most** this much (USD) funding amount.",
+            "x-corsair-in": "query"
+          },
+          "funding_amount_min": {
+            "type": "string",
+            "description": "Filter companies that have raised **at least** this much (USD) funding amount.",
+            "x-corsair-in": "query"
+          },
+          "funding_raised_after": {
+            "type": "string",
+            "description": "Filter companies that have raised funding **after** this date.",
+            "x-corsair-in": "query"
+          },
+          "funding_raised_before": {
+            "type": "string",
+            "description": "Filter companies that have raised funding **before** this date.",
+            "x-corsair-in": "query"
+          },
+          "public_identifier_in_list": {
+            "type": "string",
+            "description": "A list of public identifiers (the identifying portion of the company’s profile URL). The target company’s identifier must be a member of this list.",
+            "x-corsair-in": "query"
+          },
+          "public_identifier_not_in_list": {
+            "type": "string",
+            "description": "A list of public identifiers (the identifying portion of the company’s profile URL). The target company’s identifier must **not** be a member of this list.",
+            "x-corsair-in": "query"
+          },
+          "domain_name": {
+            "type": "string",
+            "description": "Filter companies with a domain name matching the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "string",
+            "pattern": "^(?:[1-9][0-9]?|100)$",
+            "description": "Results per request, from 1 to 100.",
+            "x-corsair-in": "query"
+          },
+          "enrich_profiles": {
+            "type": "string",
+            "description": "Get the company's complete profile data rather than just the URLs to their profiles. Each request respond with a streaming response of profiles. The valid values are: - skip (default): lists company's profile url - enrich: include company's profile data in the list Calling this API endpoint with this parameter would add 1 credit per enriched result returned.",
+            "x-corsair-in": "query"
+          },
+          "use_cache": {
+            "type": "string",
+            "description": "Define the freshness guarantee on the results returned. This parameter accepts the following values: if-present (default value) - Returns result as it is without any freshness guarantee if-recent - Will make a best effort to return results of profiles no older than 29 days. Costs 1 extra credit per result on top of the base cost of the endpoint for users on the Growth or larger subscription. For all other users, it will cost 2 extra credits per result on top of the base cost of the endpoint. Note: If use_cache=if-recent, page_size is limited to a value of 10 or smaller.",
+            "x-corsair-in": "query"
+          },
+          "next_token": {
+            "type": "string",
+            "description": "The token for fetching the next page of results. Take the value of the `next_token` query parameter from the `next_page` URL of the previous response. When this parameter is provided, the search query is restored from the token. Filter parameters are not applied to the search, but they must still be syntactically valid, otherwise the request fails with a 400; only `page_size`, `enrich_profiles` and `use_cache` are honored.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["page_size"]
+      },
+      "output": {
+        "$ref": "CompanySearchResult"
+      }
+    },
+    {
+      "id": "credits.get",
+      "method": "GET",
+      "path": "/api/v2/credit-balance",
+      "tag": "Meta API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "CreditBalance"
+      }
+    },
+    {
+      "id": "emails.checkDisposable",
+      "method": "GET",
+      "path": "/api/v2/disposable-email",
+      "tag": "Contact API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address to check",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["email"]
+      },
+      "output": {
+        "$ref": "DisposableEmail"
+      }
+    },
+    {
+      "id": "emails.findCandidates",
+      "method": "GET",
+      "path": "/v3/email/prospect",
+      "tag": "email",
+      "summary": "Email Prospect Endpoint",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "description": "Full name of the person.",
+            "x-corsair-in": "query"
+          },
+          "first_name": {
+            "type": "string",
+            "description": "First name of the person.",
+            "x-corsair-in": "query"
+          },
+          "last_name": {
+            "type": "string",
+            "description": "Last name of the person.",
+            "x-corsair-in": "query"
+          },
+          "domain": {
+            "type": "string",
+            "description": "Company domain to scope the lookup.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Maximum number of email candidates to return.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["domain"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Resolved person name.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "emails": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "description": "Candidate email address.",
+                  "type": "string"
+                },
+                "normalized": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "validity": {
+                  "description": "Validation verdict for this candidate. Known values: valid, invalid, catchall, malformed (open set — the upstream provider may introduce new verdicts).",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "validatedAt": {
+                  "description": "Date and time of the last validation in UTC, without a zone designator (for example 2026-11-02T04:25:05.509388).",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "gateway": {
+                  "description": "Receiving mail gateway, when identified.",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "isDisposable": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "isConsumer": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "isDomainCatchall": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "mxRecords": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "email",
+                "normalized",
+                "validity",
+                "validatedAt",
+                "gateway",
+                "isDisposable",
+                "isConsumer",
+                "isDomainCatchall",
+                "mxRecords"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["name", "emails"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "emails.findPersonal",
+      "method": "GET",
+      "path": "/api/v2/contact-api/personal-email",
+      "tag": "Contact API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "profile_url": {
+            "type": "string",
+            "description": "The Profile URL from which you wish to extract personal email addresses. Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`.",
+            "x-corsair-in": "query"
+          },
+          "twitter_profile_url": {
+            "type": "string",
+            "description": "The Twitter/X Profile URL from which you wish to extract personal email addresses. Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`.",
+            "x-corsair-in": "query"
+          },
+          "facebook_profile_url": {
+            "type": "string",
+            "description": "The Facebook Profile URL from which you wish to extract personal email addresses. Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`.",
+            "x-corsair-in": "query"
+          },
+          "email_validation": {
+            "type": "string",
+            "description": "How to validate each email. Takes the following values: * `none` (default) - Do not perform email validation. * `fast` - Perform fast email validation (does not cost extra credit). * `precise` - Perform deliverability validation (costs 1 extra credit per email found). For backward-compatibility these are also accepted: * `include` - Equivalent to `precise` * `exclude` - Equivalent to `none`",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "string",
+            "pattern": "^(?:[1-9]|10)$",
+            "description": "Results per request, from 1 to 10.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["page_size"]
+      },
+      "output": {
+        "$ref": "PDLEmailResult"
+      }
+    },
+    {
+      "id": "emails.validate",
+      "method": "GET",
+      "path": "/v3/email/validate",
+      "tag": "email",
+      "summary": "Email Validation Endpoint",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Email address to validate.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["email"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "description": "The address that was validated.",
+            "type": "string"
+          },
+          "emailStatus": {
+            "description": "Validation verdict. Known values: valid, invalid, catchall, malformed (open set — the upstream provider may introduce new verdicts).",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "validatedAt": {
+            "description": "Date and time of the last validation in UTC, without a zone designator (for example 2026-11-02T04:25:05.509388).",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gateway": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "isDisposable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "isConsumer": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "isDomainCatchall": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mxRecords": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "company": {
+            "anyOf": [
+              {
+                "description": "Company enrichment derived from the email domain, when resolvable.",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "industry": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "size": {
+                    "description": "Employee-count range [min, max].",
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "foundedYear": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "hq": {
+                    "type": "object",
+                    "properties": {
+                      "country": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "city": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "postalCode": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "address": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "isHq": {
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "state": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "slug": {
+                    "description": "Universal name id of the company profile.",
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "id": {
+                    "description": "Internal id of the company profile.",
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "type": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "socialLinks": {
+                    "type": "object",
+                    "properties": {
+                      "facebookUrl": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "twitterUrl": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "name",
+                  "industry",
+                  "size",
+                  "foundedYear",
+                  "hq",
+                  "slug",
+                  "id",
+                  "type",
+                  "socialLinks"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "emailStatus",
+          "validatedAt",
+          "gateway",
+          "isDisposable",
+          "isConsumer",
+          "isDomainCatchall",
+          "mxRecords",
+          "company"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "employees.count",
+      "method": "GET",
+      "path": "/api/v2/company/employees/count",
+      "tag": "Company API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "URL of the Company Profile to target.",
+            "x-corsair-in": "query"
+          },
+          "coy_name_match": {
+            "type": "string",
+            "description": "Include profiles that match the company name. The Employee Count Endpoint works by identifying individual profiles with work experience that provides an exact match to the Company Profile URL provided. Including this option also allows profiles with at least one work experience that exactly matches the specified company name to be included. This parameter accepts the following values: * `include` (default value) - Include employees whose profiles match the company name. * `exclude` - Exclude employees by company name match.",
+            "x-corsair-in": "query"
+          },
+          "at_date": {
+            "type": "string",
+            "description": "Time travel back in time and fetch the employee count of a company at any particular date. This parameter takes an ISO8601 timestamp with the representation of \"YYYY-MM-DD\". Costs `1` extra credit on top of the base cost of the endpoint for users on the Growth or larger subscription. For all other users, it will cost `5` extra credits.",
+            "x-corsair-in": "query"
+          },
+          "use_cache": {
+            "type": "string",
+            "description": "`if-present`: The default behavior. Fetches data from cache regardless of age of profile. `if-recent`: API will make a best effort to return a fresh data no older than 29 days. Costs an extra 1 credit on top of the cost of the base endpoint. - Note: When `use_cache=if-recent`, the `estimated_employee_count` parameter must be included with a value of 'include'.",
+            "x-corsair-in": "query"
+          },
+          "estimated_employee_count": {
+            "type": "string",
+            "description": "Option to include a retrieved employee count value from the target company's profile. Valid values are `include` and `exclude`: * `exclude` (default) : To exclude the retrieved employee count. * `include` : To include the retrieved employee count. Costs an extra `1` credit on top of the base cost of the endpoint.",
+            "x-corsair-in": "query"
+          },
+          "employment_status": {
+            "type": "string",
+            "description": "Parameter to tell the API to filter past or current employees. Valid values are `current`, `past`, and `all`: * `current` (default) : count current employees * `past` : count past employees * `all` : count current & past employees",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["url"]
+      },
+      "output": {
+        "$ref": "EmployeeCount"
+      }
+    },
+    {
+      "id": "employees.findByRole",
+      "method": "GET",
+      "path": "/api/v2/find/company/role/",
+      "tag": "People API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "description": "Role of the profile that you are looking up",
+            "x-corsair-in": "query"
+          },
+          "company_name": {
+            "type": "string",
+            "description": "Name of the company that you are searching for",
+            "x-corsair-in": "query"
+          },
+          "enrich_profile": {
+            "type": "string",
+            "description": "Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require fresh profile data, please chain this API call with the [Person Profile Endpoint](#people-api-person-profile-endpoint) with the `use_cache=if-recent` parameter.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["role", "company_name"]
+      },
+      "output": {
+        "$ref": "RoleSearchEnrichedResult"
+      }
+    },
+    {
+      "id": "employees.list",
+      "method": "GET",
+      "path": "/api/v2/company/employees/",
+      "tag": "Company API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "URL of the Company Profile to target.",
+            "x-corsair-in": "query"
+          },
+          "coy_name_match": {
+            "type": "string",
+            "description": "Include profiles that match the company name. The Employee Listing Endpoint works by identifying individual profiles with work experience that provides an exact match to the Company Profile URL provided. Including this option also allows profiles with at least one work experience that exactly matches the specified company name to be included. This parameter accepts the following values: * `include` (default value) - Include employees whose profiles match the company name. * `exclude` - Exclude employees by company name match.",
+            "x-corsair-in": "query"
+          },
+          "use_cache": {
+            "type": "string",
+            "description": "Define the freshness guarantee on the results returned. This parameter accepts the following values: * `if-present` (default value) - Returns result as it is without any freshness guarantee * `if-recent` - Will make a best effort to return results of profiles no older than 29 days. Costs `1` extra credit per result on top of the base cost of the endpoint for users on the Growth or larger subscription. For all other users, it will cost `2` extra credits per result on top of the base cost of the endpoint. *Note: If `use_cache=if-recent`, `page_size` is limited to a value of `10` or smaller.*",
+            "x-corsair-in": "query"
+          },
+          "country": {
+            "type": "string",
+            "description": "Limit the result set to the country locality of the profile. For example, set the parameter of `country=us` if you only want profiles from the US. Or you can set the parameter to `country=us,sg` if you want employees from both the US and Singapore. This parameter accepts a comma-separated case-insensitive values of [Alpha-2 ISO3166 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). Costs an extra `3` credit per result returned.",
+            "x-corsair-in": "query"
+          },
+          "enrich_profiles": {
+            "type": "string",
+            "description": "Get the full profile of employees instead of only their profile urls. Each request respond with a streaming response of profiles. The valid values are: * `skip` (default): lists employee's profile url * `enrich`: lists full profile of employees Calling this API endpoint with this parameter would add `1` credit per employee returned. Employee that is returned without enrichment won't incur any per employee cost.",
+            "x-corsair-in": "query"
+          },
+          "boolean_role_search": {
+            "type": "string",
+            "description": "Filter employees by their title using boolean search expression. This parameter will take precedence over `role_search` parameter if both are provided. The default value of this parameter is `null`. The value provided for this parameter must follow Boolean Search Syntax. It must not exceed 255 characters. This parameter is **case-insensitive**; matching ignores capitalization in both the input and our data. (The base cost of calling this API endpoint with this parameter would be `10` credits. Each employee matched and returned would cost 3 extra credits.)",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "string",
+            "pattern": "^(?:[1-9][0-9]?|100)$",
+            "description": "Results per request, from 1 to 100.",
+            "x-corsair-in": "query"
+          },
+          "employment_status": {
+            "type": "string",
+            "description": "Parameter to tell the API to return past or current employees. Valid values are `current`, `past`, and `all`: * `current` (default) : lists current employees * `past` : lists past employees * `all` : lists current & past employees",
+            "x-corsair-in": "query"
+          },
+          "sort_by": {
+            "type": "string",
+            "description": "Sort employees by recency. Valid values are: * `recently-joined` - Sort employees by their join date. The most recent employee is on the top of the list. * `recently-left` - Sort employees by their departure date. The most recent employee who had just left is on the top of this list. * `oldest` - Returns the oldest employees first. The oldest employee who had joined this company historically is on the top of this list. * `none` - The default value. Do not sort. If this parameter is supplied with a value other than `none`, will add `50` credits to the base cost of the API endpoint regardless number of results returned. It will also add an additional cost of `10` credits per employee returned.",
+            "x-corsair-in": "query"
+          },
+          "resolve_numeric_id": {
+            "type": "string",
+            "description": "Enable support for Company Profile URLs with numerical IDs. This parameter accepts the following values: - `false` (default value) - Will not resolve numerical IDs. - `true` - Enable support for Company Profile URLs with numerical IDs. Costs an extra `2` credit on top of the base cost of the endpoint.",
+            "x-corsair-in": "query"
+          },
+          "after": {
+            "type": "string",
+            "description": "The cursor for fetching the next page of results. Take the value of the `after` query parameter from the `next_page` URL of the previous response.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["url", "page_size"]
+      },
+      "output": {
+        "$ref": "EmployeeList"
+      }
+    },
+    {
+      "id": "employees.search",
+      "method": "GET",
+      "path": "/api/v2/company/employee/search/",
+      "tag": "Company API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "company_profile_url": {
+            "type": "string",
+            "description": "Profile URL of the target company.",
+            "x-corsair-in": "query"
+          },
+          "keyword_boolean": {
+            "type": "string",
+            "description": "Job title keyword to search for in Boolean Search Syntax format. This parameter will take precedence over `keyword_regex` parameter if both are provided. The value provided for this parameter must not exceed 255 characters. This parameter is **case-insensitive**; matching ignores capitalization in both the input and our data.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "string",
+            "pattern": "^(?:[1-9][0-9]?|100)$",
+            "description": "Results per request, from 1 to 100.",
+            "x-corsair-in": "query"
+          },
+          "country": {
+            "type": "string",
+            "description": "Limit the result set to the country locality of the profile. For example, set the parameter of `country=us` if you only want profiles from the US. This parameter accepts a case-insensitive [Alpha-2 ISO3166 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). Costs an extra `3` credit per result returned.",
+            "x-corsair-in": "query"
+          },
+          "enrich_profiles": {
+            "type": "string",
+            "description": "Get the full profile of employees instead of only their profile urls. Each request respond with a streaming response of profiles. The valid values are: * `skip` (default): lists employee's profile url * `enrich`: lists full profile of employees Calling this API endpoint with this parameter would add `1` credit per employee returned.",
+            "x-corsair-in": "query"
+          },
+          "resolve_numeric_id": {
+            "type": "string",
+            "description": "Enable support for Company Profile URLs with numerical IDs. This parameter accepts the following values: - `false` (default value) - Will not resolve numerical IDs. - `true` - Enable support for Company Profile URLs with numerical IDs. Costs an extra `2` credit on top of the base cost of the endpoint.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["company_profile_url", "keyword_boolean", "page_size"]
+      },
+      "output": {
+        "$ref": "EmployeeList"
+      }
+    },
+    {
+      "id": "jobs.count",
+      "method": "GET",
+      "path": "/api/v2/company/job/count",
+      "tag": "Jobs API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "job_type": {
+            "type": "string",
+            "description": "The nature of the job. It accepts the following 7 case-insensitive values only: - `full-time` - `part-time` - `contract` - `internship` - `temporary` - `volunteer` - `anything` (default)",
+            "x-corsair-in": "query"
+          },
+          "experience_level": {
+            "type": "string",
+            "description": "The experience level needed for the job. It accepts the following 6 case-insensitive values only: - `internship` - `entry_level` - `associate` - `mid_senior_level` - `director` - `anything` (default)",
+            "x-corsair-in": "query"
+          },
+          "when": {
+            "type": "string",
+            "description": "The time when the job is posted, It accepts the following case-insensitive values only: - `yesterday` - `past-week` - `past-month` - `anytime` (default)",
+            "x-corsair-in": "query"
+          },
+          "flexibility": {
+            "type": "string",
+            "description": "The flexibility of the job. It accepts the following 3 case insensitive values only: - `remote` - `on-site` - `hybrid` - `anything` (default)",
+            "x-corsair-in": "query"
+          },
+          "geo_id": {
+            "type": "string",
+            "description": "The `geo_id` of the location to search for. For example, `92000000` is the `geo_id` of world wide.",
+            "x-corsair-in": "query"
+          },
+          "keyword": {
+            "type": "string",
+            "description": "The keyword to search for.",
+            "x-corsair-in": "query"
+          },
+          "search_id": {
+            "type": "string",
+            "description": "The `search_id` of the company. You can get the `search_id` of a company via [Company Profile API](#company-api-company-profile-endpoint).",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "JobListCount"
+      }
+    },
+    {
+      "id": "jobs.get",
+      "method": "GET",
+      "path": "/api/v2/job",
+      "tag": "Jobs API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "URL of the a Job Profile to target. The [Job Search](/docs/api/v2/jobs-api/job-search) endpoint can be used to retrieve a job URL.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["url"]
+      },
+      "output": {
+        "$ref": "JobProfile"
+      }
+    },
+    {
+      "id": "jobs.list",
+      "method": "GET",
+      "path": "/api/v2/company/job",
+      "tag": "Jobs API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "job_type": {
+            "type": "string",
+            "description": "The nature of the job. It accepts the following 7 case-insensitive values only: - `full-time` - `part-time` - `contract` - `internship` - `temporary` - `volunteer` - `anything` (default)",
+            "x-corsair-in": "query"
+          },
+          "experience_level": {
+            "type": "string",
+            "description": "The experience level needed for the job. It accepts the following 6 case-insensitive values only: - `internship` - `entry_level` - `associate` - `mid_senior_level` - `director` - `anything` (default)",
+            "x-corsair-in": "query"
+          },
+          "when": {
+            "type": "string",
+            "description": "The time when the job is posted, It accepts the following case-insensitive values only: - `yesterday` - `past-week` - `past-month` - `anytime` (default)",
+            "x-corsair-in": "query"
+          },
+          "flexibility": {
+            "type": "string",
+            "description": "The flexibility of the job. It accepts the following 3 case insensitive values only: - `remote` - `on-site` - `hybrid` - `anything` (default)",
+            "x-corsair-in": "query"
+          },
+          "geo_id": {
+            "type": "string",
+            "description": "The `geo_id` of the location to search for. For example, `92000000` is the `geo_id` of world wide.",
+            "x-corsair-in": "query"
+          },
+          "keyword": {
+            "type": "string",
+            "description": "The keyword to search for.",
+            "x-corsair-in": "query"
+          },
+          "search_id": {
+            "type": "string",
+            "description": "The `search_id` of the company. You can get the `search_id` of a company via [Company Profile API](#company-api-company-profile-endpoint).",
+            "x-corsair-in": "query"
+          },
+          "pagination": {
+            "type": "string",
+            "description": "The token for fetching the next page of results. Take the value of the `pagination` query parameter from the `next_page_api_url` of the previous response.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "JobListPage"
+      }
+    },
+    {
+      "id": "people.get",
+      "method": "GET",
+      "path": "/api/v2/profile",
+      "tag": "People API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "profile_url": {
+            "type": "string",
+            "description": "The Profile URL from which you wish to extract. We support both raw UTF-8 input and URL-encoded input. For example, `https://linkedin.com/in/rodríguez/` and `https://linkedin.com/in/rodr%C3%ADguez/` are both valid. We don't support URLs with a hashed ID, e.g. `https://www.linkedin.com/in/ACwAAExzrQ0Bjqu...` Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`.",
+            "x-corsair-in": "query"
+          },
+          "twitter_profile_url": {
+            "type": "string",
+            "description": "The Twitter/X Profile URL from which you wish to extract person profile URL should be in the format of `https://x.com/<public-identifier>` Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`.",
+            "x-corsair-in": "query"
+          },
+          "facebook_profile_url": {
+            "type": "string",
+            "description": "The Facebook Profile URL from which you wish to extract person profile URL should be in the format of `https://facebook.com/<public-identifier>` Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`.",
+            "x-corsair-in": "query"
+          },
+          "extra": {
+            "type": "string",
+            "description": "Enriches the Person Profile with extra details from external sources. Extra details include gender, birth date, industry and interests. This parameter accepts the following values: - `exclude` (default value) - Does not provide extra data field. - `include` - Append extra data to the person profile object. Costs an extra `1` credit on top of the cost of the base endpoint (if data is available).",
+            "x-corsair-in": "query"
+          },
+          "github_profile_id": {
+            "type": "string",
+            "description": "Enriches the Person Profile with GitHub ID from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide GitHub ID data field. - `include` - Append GitHub ID data to the person profile object. Costs an extra `1` credit on top of the cost of the base endpoint (if data is available).",
+            "x-corsair-in": "query"
+          },
+          "facebook_profile_id": {
+            "type": "string",
+            "description": "Enriches the Person Profile with Facebook ID from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide Facebook ID data field. - `include` - Append Facebook ID data to the person profile object. Costs an extra `1` credit on top of the cost of the base endpoint (if data is available).",
+            "x-corsair-in": "query"
+          },
+          "twitter_profile_id": {
+            "type": "string",
+            "description": "Enriches the Person Profile with Twitter ID from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide Twitter ID data field. - `include` - Append Twitter ID data to the person profile object. Costs an extra `1` credit on top of the cost of the base endpoint (if data is available).",
+            "x-corsair-in": "query"
+          },
+          "personal_contact_number": {
+            "type": "string",
+            "description": "Enriches the Person Profile with personal numbers from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide personal numbers data field. - `include` - Append personal numbers data to the person profile object. Costs an extra `1` credit per personal number returned on top of the cost of the base endpoint (if data is available).",
+            "x-corsair-in": "query"
+          },
+          "personal_email": {
+            "type": "string",
+            "description": "Enriches the Person Profile with personal emails from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide personal emails data field. - `include` - Append personal emails data to the person profile object. Costs an extra `1` credit per email returned on top of the cost of the base endpoint (if data is available).",
+            "x-corsair-in": "query"
+          },
+          "use_cache": {
+            "type": "string",
+            "description": "`if-present` - Fetches profile from cache regardless of age of profile. If profile is not available in cache, API will attempt to source profile externally. `if-recent` (Default) - API will make a best effort to return a fresh profile no older than 29 days. Costs an extra `1` credit on top of the cost of the base endpoint.",
+            "x-corsair-in": "query"
+          },
+          "fallback_to_cache": {
+            "type": "string",
+            "description": "Tweaks the fallback behavior if an error arises from fetching a fresh profile. This parameter accepts the following values: * `on-error` (default value) - Fallback to reading the profile from cache if an error arises. * `never` - Do not ever read profile from cache.",
+            "x-corsair-in": "query"
+          },
+          "live_fetch": {
+            "type": "string",
+            "description": "Tweak the behavior of the API to fetch the fresh profile. This parameter accepts the following values: * `force` - Force the API to fetch the fresh profile. Costs an extra `9` credits on top of the cost of the base endpoint. * `default` (default value) - Do not force the API to fetch the fresh profile. Consider using `use_cache` instead.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "PersonEndpointResponse"
+      }
+    },
+    {
+      "id": "people.getPicture",
+      "method": "GET",
+      "path": "/api/v2/person/profile-picture",
+      "tag": "People API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "person_profile_url": {
+            "type": "string",
+            "description": "Profile URL of the person that you are trying to get the profile picture of.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["person_profile_url"]
+      },
+      "output": {
+        "$ref": "ProfilePicture"
+      }
+    },
+    {
+      "id": "people.resolve",
+      "method": "GET",
+      "path": "/api/v2/profile/resolve",
+      "tag": "People API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "company_domain": {
+            "type": "string",
+            "description": "Company name or domain",
+            "x-corsair-in": "query"
+          },
+          "first_name": {
+            "type": "string",
+            "description": "First name of the user",
+            "x-corsair-in": "query"
+          },
+          "similarity_checks": {
+            "type": "string",
+            "description": "Controls whether the API endpoint performs similarity comparisons between the input parameters and the results or simply returns the closest match. For instance, if you are searching for a person named \"Jane Smith\", and the closest result we have is \"Tom Garcia\", our similarity checks will discard the obviously incorrect result and return `null` instead of a false positive. Include similarity checks to eliminate false positives. However, be aware that this might yield fewer results as false positives are discarded. Credits will still be deducted even if we return `null`. You can choose to skip similarity checks, in which case no credits will be charged if we return `null`. This parameter accepts the following values: * `include` (default) - Perform similarity checks and discard false positives. Credits will be deducted even if we return null . * `skip` - Bypass similarity checks. No credits will be deducted if no results are returned.",
+            "x-corsair-in": "query"
+          },
+          "enrich_profile": {
+            "type": "string",
+            "description": "Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require fresh profile data, please chain this API call with the [People Profile Endpoint](/docs/api/v2/people-api/person-profile) with the `use_cache=if-recent` parameter.",
+            "x-corsair-in": "query"
+          },
+          "location": {
+            "type": "string",
+            "description": "The location of this user. Name of country, city or state.",
+            "x-corsair-in": "query"
+          },
+          "title": {
+            "type": "string",
+            "description": "Title that user is holding at his/her current job",
+            "x-corsair-in": "query"
+          },
+          "last_name": {
+            "type": "string",
+            "description": "Last name of the user",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["company_domain", "first_name"]
+      },
+      "output": {
+        "$ref": "PersonLookupUrlEnrichResult"
+      }
+    },
+    {
+      "id": "people.resolveByEmail",
+      "method": "GET",
+      "path": "/api/v2/profile/resolve/email",
+      "tag": "Contact API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address of the user you want to look up.",
+            "x-corsair-in": "query"
+          },
+          "lookup_depth": {
+            "type": "string",
+            "description": "This parameter describes the depth options for our API lookup function. This endpoint can execute either a superficial or a deep lookup. A **superficial lookup** involves comparing the provided email with entries in our database. This approach tends to yield fewer results and is typically less effective for work-related email addresses. However, it does not consume any credits if no results are returned. On the other hand, a **deep lookup** extends beyond our database to utilize advanced heuristics and identify the individual associated with a given email. This method is particularly recommended for work emails. Please note the following valid values for the depth of the lookup: * `superficial`: No credits are consumed if no results are found. * `deep` (default): Credits are used regardless of whether any results are returned.",
+            "x-corsair-in": "query"
+          },
+          "enrich_profile": {
+            "type": "string",
+            "description": "Enrich the result with a cached profile (if any). Valid values are: * `skip` (default): do not enrich the results with cached profile data. * `enrich`: enriches the result with cached profile data. Calling this API endpoint with this parameter would add `1` additional credit. If you require fresh profile data, please chain this API call with the `linkedin_profile_url` result with the [Person Profile Endpoint](#people-api-person-profile-endpoint) with the `use_cache=if-recent` parameter.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["email"]
+      },
+      "output": {
+        "$ref": "ReverseEmailUrlEnrichResult"
+      }
+    },
+    {
+      "id": "people.resolveByPhone",
+      "method": "GET",
+      "path": "/api/v2/resolve/phone",
+      "tag": "Contact API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "phone_number": {
+            "type": "string",
+            "description": "[E.164 formatted](/docs/guides/e164-phone-format) phone number of the person you want to identify social media profiles of.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["phone_number"]
+      },
+      "output": {
+        "$ref": "ReverseContactNumberResult"
+      }
+    },
+    {
+      "id": "people.search",
+      "method": "GET",
+      "path": "/api/v2/search/person",
+      "tag": "Search API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "Filter people located in this country. This parameter accepts a case-insensitive [Alpha-2 ISO3166 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2).",
+            "x-corsair-in": "query"
+          },
+          "first_name": {
+            "type": "string",
+            "description": "Filter people whose first names match the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "last_name": {
+            "type": "string",
+            "description": "Filter people whose last names match the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "education_field_of_study": {
+            "type": "string",
+            "description": "Filter people with a field of study matching the provided search expression, based on education history.",
+            "x-corsair-in": "query"
+          },
+          "education_degree_name": {
+            "type": "string",
+            "description": "Filter people who earned a degree matching the provided search expression, based on education history.",
+            "x-corsair-in": "query"
+          },
+          "education_school_name": {
+            "type": "string",
+            "description": "Filter people who have attended a school whose name matches the provided search expression, based on education history.",
+            "x-corsair-in": "query"
+          },
+          "education_school_profile_url": {
+            "type": "string",
+            "description": "Filter people who have attended a school with a specific profile URL, based on education history.",
+            "x-corsair-in": "query"
+          },
+          "current_role_title": {
+            "type": "string",
+            "description": "Filter people who are **currently** working as a role whose title matches the provided search expression. You'll be looking for profiles that show a person's current job. However, keep in mind that some of these profiles may not be up-to-date, which means you might sometimes see a person's old job instead of their current job.",
+            "x-corsair-in": "query"
+          },
+          "past_role_title": {
+            "type": "string",
+            "description": "Filter people who have **in the past** worked as a role whose title matches the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "current_role_before": {
+            "type": "string",
+            "description": "Filter people who started their current role **before** this date. You'll be looking for profiles that show a person's current job. However, keep in mind that some of these profiles may not be up-to-date, which means you might sometimes see a person's old job instead of their current job. This parameter takes a ISO8601 date. Default value of this parameter is `null`.",
+            "x-corsair-in": "query"
+          },
+          "current_role_after": {
+            "type": "string",
+            "description": "Filter people who started their current role **after** this date. You'll be looking for profiles that show a person's current job. However, keep in mind that some of these profiles may not be up-to-date, which means you might sometimes see a person's old job instead of their current job. This parameter takes a ISO8601 date. Default value of this parameter is `null`.",
+            "x-corsair-in": "query"
+          },
+          "current_company_profile_url": {
+            "type": "string",
+            "description": "Filter people who are **currently** working at a company represented by this Company Profile URL. Default value of this parameter is `null`.",
+            "x-corsair-in": "query"
+          },
+          "past_company_profile_url": {
+            "type": "string",
+            "description": "Filter people who have **in the past** worked at the company represented by this Company Profile URL. This parameter takes a Company Profile URL. Default value of this parameter is `null`.",
+            "x-corsair-in": "query"
+          },
+          "current_job_description": {
+            "type": "string",
+            "description": "Filter people with **current** job descriptions matching the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "past_job_description": {
+            "type": "string",
+            "description": "Filter people with **past** job descriptions matching the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "current_company_name": {
+            "type": "string",
+            "description": "Filter people who are **currently** working at a company whose name matches the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "past_company_name": {
+            "type": "string",
+            "description": "Filter people who **have previously** worked at a company whose name matches the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "groups": {
+            "type": "string",
+            "description": "Filter people who are members of groups whose names match the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "languages": {
+            "type": "string",
+            "description": "Filter people who list a language matching the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "region": {
+            "type": "string",
+            "description": "Filter people located in a region matching the provided search expression. A “region” in this context means “state,” “province,” or similar political division, depending on what country you’re querying.",
+            "x-corsair-in": "query"
+          },
+          "city": {
+            "type": "string",
+            "description": "Filter people located in a city matching the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "headline": {
+            "type": "string",
+            "description": "Filter people whose headline fields match the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "summary": {
+            "type": "string",
+            "description": "Filter people whose summary fields match the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "industries": {
+            "type": "string",
+            "description": "Person's inferred industry. May sometimes exist when `current_company_industry` does not, but `current_company_industry` should be preferred when it exists.",
+            "x-corsair-in": "query"
+          },
+          "interests": {
+            "type": "string",
+            "description": "Filter people whose interest fields match the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "skills": {
+            "type": "string",
+            "description": "Filter people whose skill fields match the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "skills_all_in_list": {
+            "type": "string",
+            "description": "Filter people whose skill fields match all the skills in the list. This parameter accepts a comma-separated list of skills and returns profiles that include all the skills in the list. This parameter can't be combined with the `skills` parameter. Please only use one of them.",
+            "x-corsair-in": "query"
+          },
+          "current_company_country": {
+            "type": "string",
+            "description": "Filter people who are currently working at a company with an office based in this country. This parameter accepts a case-insensitive [Alpha-2 ISO3166 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2).",
+            "x-corsair-in": "query"
+          },
+          "current_company_region": {
+            "type": "string",
+            "description": "Filter people who are currently working at a company based in a region matching the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "current_company_city": {
+            "type": "string",
+            "description": "Filter people who are currently working at a company based in a city matching the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "current_company_type": {
+            "type": "string",
+            "description": "Filter people who are currently working at a company of the provided type. Possible values: * `EDUCATIONAL`: Educational Institution * `GOVERNMENT_AGENCY`: Government Agency * `NON_PROFIT` : Nonprofit * `PARTNERSHIP` : Partnership * `PRIVATELY_HELD` : Privately Held * `PUBLIC_COMPANY` : Public Company * `SELF_EMPLOYED` : Self-Employed * `SELF_OWNED` : Sole Proprietorship",
+            "x-corsair-in": "query"
+          },
+          "current_company_follower_count_min": {
+            "type": "string",
+            "description": "Filter people who are currently working at a company with a follower count of **more than** this value.",
+            "x-corsair-in": "query"
+          },
+          "current_company_follower_count_max": {
+            "type": "string",
+            "description": "Filter people who are currently working at a company with a follower count **less than** this value.",
+            "x-corsair-in": "query"
+          },
+          "current_company_industry": {
+            "type": "string",
+            "description": "Filter people who are currently working at a company belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values). We also infer a company's industry from various attributes. For example, the primary industry for `https://www.linkedin.com/company/apple` may be `Computers and Electronics Manufacturing`, but we may also classify it under `Software Development`. If you want to filter by the primary industry only, please refer to the `current_company_primary_industry` parameter.",
+            "x-corsair-in": "query"
+          },
+          "current_company_primary_industry": {
+            "type": "string",
+            "description": "Filter people who are currently working at a company belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values).",
+            "x-corsair-in": "query"
+          },
+          "current_company_specialities": {
+            "type": "string",
+            "description": "Filter people who are currently working at a company with a specialty matching the provided search expression. Please note that we use the spelling `specialities` rather than `specialties` in this document.",
+            "x-corsair-in": "query"
+          },
+          "current_company_employee_count_category": {
+            "type": "string",
+            "description": "Filter people who are currently working at a company in this employee count category. This parameter will take precedence over `current_company_employee_count_min` and `current_company_employee_count_max` parameters. The valid values are: - `custom` (default): uses `current_company_employee_count_min` and `current_company_employee_count_max` parameters - `startup`: 1-10 employees - `small`: 11-50 employees - `medium`: 51-250 employees - `large`: 251-1000 employees - `enterprise`: 1001+ employees",
+            "x-corsair-in": "query"
+          },
+          "current_company_employee_count_min": {
+            "type": "string",
+            "description": "Filter people who are currently working at a company with **at least** this many employees.",
+            "x-corsair-in": "query"
+          },
+          "current_company_employee_count_max": {
+            "type": "string",
+            "description": "Filter people who are currently working at a company with **at most** this many employees.",
+            "x-corsair-in": "query"
+          },
+          "current_company_description": {
+            "type": "string",
+            "description": "Filter people who are currently working at a company with a description matching the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "current_company_founded_after_year": {
+            "type": "string",
+            "description": "Filter people who are currently working at a company that was founded **after** this year.",
+            "x-corsair-in": "query"
+          },
+          "current_company_founded_before_year": {
+            "type": "string",
+            "description": "Filter people who are currently working at a company that was founded **before** this year.",
+            "x-corsair-in": "query"
+          },
+          "current_company_funding_amount_min": {
+            "type": "string",
+            "description": "Filter people who are currently working at a company that has raised **at least** this much (USD) funding amount.",
+            "x-corsair-in": "query"
+          },
+          "current_company_funding_amount_max": {
+            "type": "string",
+            "description": "Filter people who are currently working at a company that has raised **at most** this much (USD) funding amount.",
+            "x-corsair-in": "query"
+          },
+          "current_company_funding_raised_after": {
+            "type": "string",
+            "description": "Filter people who are currently working at a company that has raised funding **after** this date.",
+            "x-corsair-in": "query"
+          },
+          "current_company_funding_raised_before": {
+            "type": "string",
+            "description": "Filter people who are currently working at a company that has raised funding **before** this date.",
+            "x-corsair-in": "query"
+          },
+          "current_company_domain_name": {
+            "type": "string",
+            "description": "Filter people who are currently working at a company with a domain name matching the provided search expression.",
+            "x-corsair-in": "query"
+          },
+          "public_identifier_in_list": {
+            "type": "string",
+            "description": "A list of public identifiers (the identifying portion of the person’s profile URL). The target person’s identifier must be a member of this list.",
+            "x-corsair-in": "query"
+          },
+          "public_identifier_not_in_list": {
+            "type": "string",
+            "description": "A list of public identifiers (the identifying portion of the person’s profile URL). The target person’s identifier must **not** be a member of this list.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "string",
+            "pattern": "^(?:[1-9][0-9]?|100)$",
+            "description": "Results per request, from 1 to 100.",
+            "x-corsair-in": "query"
+          },
+          "follower_count_min": {
+            "type": "string",
+            "description": "Filter people with a follower count of **more than** this value.",
+            "x-corsair-in": "query"
+          },
+          "follower_count_max": {
+            "type": "string",
+            "description": "Filter people with a follower count **less than** this value.",
+            "x-corsair-in": "query"
+          },
+          "enrich_profiles": {
+            "type": "string",
+            "description": "Get the person's complete profile data rather than just the URLs to their profiles. Each request respond with a streaming response of profiles. The valid values are: * `skip` (default): lists person's profile url only * `enrich`: include person's profile data in the list Calling this API endpoint with this parameter would add `1` credit per enriched result returned. A profile returned without enrichment will not incur any per-profile charges.",
+            "x-corsair-in": "query"
+          },
+          "use_cache": {
+            "type": "string",
+            "description": "Define the freshness guarantee on the results returned. This parameter accepts the following values: if-present (default value) - Returns result as it is without any freshness guarantee if-recent - Will make a best effort to return results of profiles no older than 29 days. Costs 1 extra credit per result on top of the base cost of the endpoint for users on the Growth or larger subscription. For all other users, it will cost 2 extra credits per result on top of the base cost of the endpoint. Note: If use_cache=if-recent, page_size is limited to a value of 10 or smaller.",
+            "x-corsair-in": "query"
+          },
+          "next_token": {
+            "type": "string",
+            "description": "The token for fetching the next page of results. Take the value of the `next_token` query parameter from the `next_page` URL of the previous response. When this parameter is provided, the search query is restored from the token. Filter parameters are not applied to the search, but they must still be syntactically valid, otherwise the request fails with a 400; only `page_size`, `enrich_profiles` and `use_cache` are honored.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["page_size"]
+      },
+      "output": {
+        "$ref": "PersonSearchResult"
+      }
+    },
+    {
+      "id": "phones.findPersonal",
+      "method": "GET",
+      "path": "/api/v2/contact-api/personal-contact",
+      "tag": "Contact API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "profile_url": {
+            "type": "string",
+            "description": "The Profile URL from which you wish to extract personal contact numbers Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`.",
+            "x-corsair-in": "query"
+          },
+          "twitter_profile_url": {
+            "type": "string",
+            "description": "The Twitter/X Profile URL from which you wish to extract personal contact numbers Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`.",
+            "x-corsair-in": "query"
+          },
+          "facebook_profile_url": {
+            "type": "string",
+            "description": "The Facebook Profile URL from which you wish to extract personal contact numbers Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`.",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "string",
+            "pattern": "^(?:[1-9]|10)$",
+            "description": "Results per request, from 1 to 10.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["page_size"]
+      },
+      "output": {
+        "$ref": "PersonalContactNumbers"
+      }
+    },
+    {
+      "id": "schools.get",
+      "method": "GET",
+      "path": "/api/v2/school",
+      "tag": "School API",
+      "summary": "",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "URL of the School Profile to crawl.",
+            "x-corsair-in": "query"
+          },
+          "use_cache": {
+            "type": "string",
+            "description": "`if-present` The default behavior.Fetches profile from cache regardless of age of profile. If profile is not available in cache, API will attempt to source profile externally. `if-recent` API will make a best effort to return a fresh profile no older than 29 days.Costs an extra `1` credit on top of the cost of the base endpoint.",
+            "x-corsair-in": "query"
+          },
+          "live_fetch": {
+            "type": "string",
+            "description": "Tweak the behavior of the API to fetch the fresh profile. This parameter accepts the following values: * `force` - Force the API to fetch the fresh profile. Costs an extra `9` credits on top of the cost of the base endpoint. * `default` (default value) - Do not force the API to fetch the fresh profile. Consider using `use_cache` instead.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["url"]
+      },
+      "output": {
+        "$ref": "LinkedinSchool"
+      }
+    }
+  ],
+  "definitions": {
+    "AccomplishmentOrg": {
+      "type": "object",
+      "properties": {
+        "starts_at": {
+          "$ref": "Date",
+          "nullable": true
+        },
+        "ends_at": {
+          "$ref": "Date",
+          "nullable": true
+        },
+        "org_name": {
+          "type": "string",
+          "nullable": true
+        },
+        "title": {
+          "type": "string",
+          "nullable": true
+        },
+        "description": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "AcquiredCompany": {
+      "type": "object",
+      "properties": {
+        "linkedin_profile_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Company Profile URL of company that was involved"
+        },
+        "crunchbase_profile_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Crunchbase Profile URL of company that was involved"
+        },
+        "announced_date": {
+          "$ref": "Date",
+          "nullable": true,
+          "description": "Date by which this event was announced"
+        },
+        "price": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Price of acquisition"
+        }
+      }
+    },
+    "Acquisition": {
+      "type": "object",
+      "properties": {
+        "acquired": {
+          "type": "array",
+          "items": {
+            "$ref": "AcquiredCompany"
+          }
+        },
+        "acquired_by": {
+          "$ref": "Acquisitor",
+          "nullable": true
+        }
+      }
+    },
+    "Acquisitor": {
+      "type": "object",
+      "properties": {
+        "linkedin_profile_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Company Profile URL of company that was involved"
+        },
+        "crunchbase_profile_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Crunchbase Profile URL of company that was involved"
+        },
+        "announced_date": {
+          "$ref": "Date",
+          "nullable": true,
+          "description": "Date by which this event was announced"
+        },
+        "price": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Price of acquisition"
+        }
+      }
+    },
+    "Activity": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "nullable": true
+        },
+        "link": {
+          "type": "string",
+          "nullable": true
+        },
+        "activity_status": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "AffiliatedCompany": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "link": {
+          "type": "string",
+          "nullable": true
+        },
+        "industry": {
+          "type": "string",
+          "nullable": true
+        },
+        "location": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "Article": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "nullable": true
+        },
+        "link": {
+          "type": "string",
+          "nullable": true
+        },
+        "published_date": {
+          "$ref": "Date",
+          "nullable": true
+        },
+        "author": {
+          "type": "string",
+          "nullable": true
+        },
+        "image_url": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "Certification": {
+      "type": "object",
+      "properties": {
+        "starts_at": {
+          "$ref": "Date",
+          "nullable": true
+        },
+        "ends_at": {
+          "$ref": "Date",
+          "nullable": true
+        },
+        "name": {
+          "type": "string",
+          "nullable": true,
+          "description": "Name of the course or program."
+        },
+        "license_number": {
+          "type": "string",
+          "nullable": true
+        },
+        "display_source": {
+          "type": "string",
+          "nullable": true
+        },
+        "authority": {
+          "type": "string",
+          "nullable": true,
+          "description": "The organisation body issuing this certificate."
+        },
+        "url": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "CompanyDetails": {
+      "type": "object",
+      "properties": {
+        "crunchbase_profile_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Crunchbase Profile URL of the company"
+        },
+        "ipo_status": {
+          "type": "string",
+          "nullable": true,
+          "description": "IPO status of the company"
+        },
+        "crunchbase_rank": {
+          "type": "integer",
+          "nullable": true,
+          "description": "A measure of prominence of this company by Crunchbase"
+        },
+        "founding_date": {
+          "$ref": "Date",
+          "nullable": true,
+          "description": "Date of founding"
+        },
+        "operating_status": {
+          "type": "string",
+          "nullable": true,
+          "description": "Status of the company's operational status"
+        },
+        "company_type": {
+          "type": "string",
+          "nullable": true,
+          "description": "Type of company"
+        },
+        "contact_email": {
+          "type": "string",
+          "nullable": true,
+          "description": "General contact email of the company"
+        },
+        "phone_number": {
+          "type": "string",
+          "nullable": true,
+          "description": "General contact number of the company"
+        },
+        "facebook_id": {
+          "type": "string",
+          "nullable": true,
+          "description": "ID of the company's official Facebook account"
+        },
+        "twitter_id": {
+          "type": "string",
+          "nullable": true,
+          "description": "ID of the company's official Twitter account"
+        },
+        "number_of_funding_rounds": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Total rounds of funding that this company has raised"
+        },
+        "total_funding_amount": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Total venture capital raised by this company"
+        },
+        "stock_symbol": {
+          "type": "string",
+          "nullable": true,
+          "description": "Stock symbol of this public company"
+        },
+        "ipo_date": {
+          "$ref": "Date",
+          "nullable": true,
+          "description": "The date by which this public company went public"
+        },
+        "number_of_lead_investors": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Total lead investors"
+        },
+        "number_of_investors": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Total investors"
+        },
+        "total_fund_raised": {
+          "type": "integer",
+          "nullable": true,
+          "description": "The total amount of funds raised (by this VC firm) to be deployed as subsidiary investments (applicable only for VC firms)"
+        },
+        "number_of_investments": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Total investments made by this VC firm (applicable only for VC firms)"
+        },
+        "number_of_lead_investments": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Total investments that was led by this VC firm (applicable only for VC firms)"
+        },
+        "number_of_exits": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Total exits by this VC (applicable only for VC firms)"
+        },
+        "number_of_acquisitions": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Total companies acquired by this company"
+        }
+      }
+    },
+    "CompanyIDLookupResult": {
+      "type": "object",
+      "properties": {
+        "vanity_id": {
+          "type": "string",
+          "description": "The unique vanity ID of the profile."
+        }
+      }
+    },
+    "CompanyLocation": {
+      "type": "object",
+      "properties": {
+        "country": {
+          "type": "string",
+          "nullable": true
+        },
+        "city": {
+          "type": "string",
+          "nullable": true
+        },
+        "postal_code": {
+          "type": "string",
+          "nullable": true
+        },
+        "line_1": {
+          "type": "string",
+          "nullable": true
+        },
+        "is_hq": {
+          "type": "boolean"
+        },
+        "state": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "CompanyResult": {
+      "type": "object",
+      "properties": {
+        "linkedin_profile_url": {
+          "type": "string",
+          "description": "The Profile URL of the company"
+        },
+        "profile": {
+          "$ref": "LinkedinCompany",
+          "nullable": true,
+          "description": "If `enrich_profiles=enrich` is specified, the company's entire profile is returned. Otherwise this field will return `null`."
+        },
+        "last_updated": {
+          "type": "string",
+          "nullable": true,
+          "description": "ISO 8601 timestamp since the enriched profile was last retrieved."
+        }
+      }
+    },
+    "CompanySearchResult": {
+      "type": "object",
+      "properties": {
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "CompanyResult"
+          },
+          "description": "A list of CompanyResult objects."
+        },
+        "next_page": {
+          "type": "string",
+          "nullable": true,
+          "description": "The URL to the next page of search results. This will be null for the final page."
+        },
+        "total_result_count": {
+          "type": "integer",
+          "description": "Total number of results found. Not filtered by freshness, as `use_cache=if-recent` only affects served results, not the count calculation."
+        }
+      }
+    },
+    "CompanyType": {
+      "type": "string",
+      "enum": [
+        "EDUCATIONAL_INSTITUTION",
+        "GOVERNMENT_AGENCY",
+        "NON_PROFIT",
+        "PARTNERSHIP",
+        "PRIVATELY_HELD",
+        "PUBLIC_COMPANY",
+        "SELF_EMPLOYED",
+        "SELF_OWNED"
+      ]
+    },
+    "CompanyUpdate": {
+      "type": "object",
+      "properties": {
+        "article_link": {
+          "type": "string",
+          "nullable": true,
+          "description": "The URL for which the post links out to"
+        },
+        "image": {
+          "type": "string",
+          "nullable": true,
+          "description": "The URL to the image to the post (if it exists)"
+        },
+        "posted_on": {
+          "$ref": "Date",
+          "nullable": true
+        },
+        "text": {
+          "type": "string",
+          "nullable": true,
+          "description": "The body of the update"
+        },
+        "total_likes": {
+          "type": "integer",
+          "nullable": true,
+          "description": "The total likes a post has received"
+        }
+      }
+    },
+    "CompanyUrlEnrichResult": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "nullable": true,
+          "description": "The profile URL"
+        },
+        "profile": {
+          "$ref": "LinkedinCompany"
+        },
+        "last_updated": {
+          "type": "string",
+          "nullable": true,
+          "description": "ISO 8601 timestamp since the enriched profile was last retrieved."
+        }
+      }
+    },
+    "Course": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "nullable": true,
+          "description": "Name of the course"
+        },
+        "number": {
+          "type": "string",
+          "nullable": true,
+          "description": "The numerical representation of the course"
+        }
+      }
+    },
+    "CreditBalance": {
+      "type": "object",
+      "properties": {
+        "credit_balance": {
+          "type": "integer",
+          "description": "Your current credit(s)"
+        }
+      }
+    },
+    "Date": {
+      "type": "object",
+      "properties": {
+        "day": {
+          "type": "integer",
+          "nullable": true
+        },
+        "month": {
+          "type": "integer",
+          "nullable": true
+        },
+        "year": {
+          "type": "integer"
+        }
+      }
+    },
+    "DisposableEmail": {
+      "type": "object",
+      "properties": {
+        "is_disposable_email": {
+          "type": "boolean",
+          "description": "Returns a boolean value of the disposable nature of the given email address"
+        },
+        "is_free_email": {
+          "type": "boolean",
+          "description": "Returns a boolean value of the free status of the given email address"
+        }
+      }
+    },
+    "Education": {
+      "type": "object",
+      "properties": {
+        "starts_at": {
+          "$ref": "Date",
+          "nullable": true
+        },
+        "ends_at": {
+          "$ref": "Date",
+          "nullable": true
+        },
+        "field_of_study": {
+          "type": "string",
+          "nullable": true,
+          "description": "The field of study that the user majored in."
+        },
+        "degree_name": {
+          "type": "string",
+          "nullable": true,
+          "description": "The degree that the user obtained."
+        },
+        "school": {
+          "type": "string",
+          "nullable": true,
+          "description": "The school that the user attended."
+        },
+        "school_linkedin_profile_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "The school's profile URL. If present, could be used with [School Profile Endpoint](#school-api-school-profile-endpoint) for more info."
+        },
+        "school_facebook_profile_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "The school's profile URL on Facebook."
+        },
+        "description": {
+          "type": "string",
+          "nullable": true,
+          "description": "Description of the education."
+        },
+        "logo_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "URL of the logo of the organisation."
+        },
+        "grade": {
+          "type": "string",
+          "nullable": true,
+          "description": "The grade that the user obtained."
+        },
+        "activities_and_societies": {
+          "type": "string",
+          "nullable": true,
+          "description": "The activities and societies that the user participated in."
+        }
+      }
+    },
+    "Employee": {
+      "type": "object",
+      "properties": {
+        "profile_url": {
+          "type": "string",
+          "description": "Profile URL of the employee."
+        },
+        "profile": {
+          "$ref": "PublicPerson",
+          "nullable": true,
+          "description": "Enriched profile data of the employee."
+        },
+        "last_updated": {
+          "type": "string",
+          "nullable": true,
+          "description": "ISO 8601 timestamp since the enriched profile was last retrieved."
+        }
+      }
+    },
+    "EmployeeCount": {
+      "type": "object",
+      "properties": {
+        "estimated_employee_count": {
+          "type": "integer",
+          "nullable": true,
+          "description": "The retrieved value of employee count of this company. This value does not respect `employement_status` parameter. It will always return the curent employee count of this company. This value is derived from the number of employees listed on the company profile."
+        },
+        "verified_employee_count": {
+          "type": "integer",
+          "description": "The total number of employees found for this company. This value is derived from the aggregation of employees whose work experience matches the provided input parameter."
+        }
+      }
+    },
+    "EmployeeList": {
+      "type": "object",
+      "properties": {
+        "employees": {
+          "type": "array",
+          "items": {
+            "$ref": "Employee"
+          },
+          "description": "A list of employee profiles (if enriched) and their associated profile URL."
+        },
+        "next_page": {
+          "type": "string",
+          "nullable": true,
+          "description": "The API URI that will lead to the next page of results. This will be null for the final page."
+        }
+      }
+    },
+    "Exit": {
+      "type": "object",
+      "properties": {
+        "linkedin_profile_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Profile URL of the company that has exited"
+        },
+        "crunchbase_profile_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Crunchbase Profile URL of the company that has exited"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true,
+          "description": "Name of the company"
+        }
+      }
+    },
+    "Experience": {
+      "type": "object",
+      "properties": {
+        "starts_at": {
+          "$ref": "Date",
+          "nullable": true
+        },
+        "ends_at": {
+          "$ref": "Date",
+          "nullable": true
+        },
+        "company": {
+          "type": "string",
+          "nullable": true,
+          "description": "The company's display name."
+        },
+        "company_linkedin_profile_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "The company's profile URL. If present, could be used with [Company Profile Endpoint](#company-api-company-profile-endpoint) for more info."
+        },
+        "company_facebook_profile_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "The company's profile URL on Facebook."
+        },
+        "title": {
+          "type": "string",
+          "nullable": true
+        },
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "location": {
+          "type": "string",
+          "nullable": true
+        },
+        "logo_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "URL of the logo of the organisation."
+        }
+      }
+    },
+    "Funding": {
+      "type": "object",
+      "properties": {
+        "funding_type": {
+          "type": "string",
+          "nullable": true,
+          "description": "Type of funding"
+        },
+        "money_raised": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Amount of money raised"
+        },
+        "announced_date": {
+          "$ref": "Date",
+          "nullable": true,
+          "description": "Date of announcement"
+        },
+        "number_of_investor": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Number of investors in this round"
+        },
+        "investor_list": {
+          "type": "array",
+          "items": {
+            "$ref": "Investor"
+          },
+          "nullable": true
+        }
+      }
+    },
+    "HonourAward": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "nullable": true,
+          "description": "Title of the honour/award."
+        },
+        "issuer": {
+          "type": "string",
+          "nullable": true,
+          "description": "The organisation body issuing this honour/award."
+        },
+        "issued_on": {
+          "$ref": "Date",
+          "nullable": true,
+          "description": "Date that this honour/awared was issued."
+        },
+        "description": {
+          "type": "string",
+          "nullable": true,
+          "description": "Description of the honour/award."
+        }
+      }
+    },
+    "InferredSalary": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "number",
+          "nullable": true
+        },
+        "max": {
+          "type": "number",
+          "nullable": true
+        }
+      }
+    },
+    "Investor": {
+      "type": "object",
+      "properties": {
+        "linkedin_profile_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Profile URL of investor"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true,
+          "description": "Name of investor"
+        },
+        "type": {
+          "type": "string",
+          "nullable": true,
+          "description": "Type of investor"
+        }
+      }
+    },
+    "JobCompany": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "nullable": true,
+          "description": "The name of the company."
+        },
+        "url": {
+          "type": "string",
+          "nullable": true,
+          "description": "The Company Profile URL of the job posting company."
+        },
+        "logo": {
+          "type": "string",
+          "nullable": true,
+          "description": "The URL to the logo of this company."
+        }
+      }
+    },
+    "JobListCount": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer"
+        }
+      }
+    },
+    "JobListEntry": {
+      "type": "object",
+      "properties": {
+        "company": {
+          "type": "string",
+          "nullable": true,
+          "description": "The name of the company that posted this job."
+        },
+        "company_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "The Company Profile URL that posted this job."
+        },
+        "job_title": {
+          "type": "string",
+          "nullable": true,
+          "description": "Job title of the posted job."
+        },
+        "job_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Job Profile URL. You can fetch details about this job using this URL via the [Job Profile API Endpoint](/docs/api/v2/jobs-api/job-profile)."
+        },
+        "list_date": {
+          "type": "string",
+          "nullable": true,
+          "description": "The date that this job was listed."
+        },
+        "location": {
+          "type": "string",
+          "nullable": true,
+          "description": "The job location."
+        }
+      }
+    },
+    "JobListPage": {
+      "type": "object",
+      "properties": {
+        "job": {
+          "type": "array",
+          "items": {
+            "$ref": "JobListEntry"
+          }
+        },
+        "next_page_no": {
+          "type": "integer",
+          "nullable": true
+        },
+        "next_page_api_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "The URL to the next page of results. This will be null for the final page."
+        },
+        "previous_page_no": {
+          "type": "integer",
+          "nullable": true
+        },
+        "previous_page_api_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "The URL to the previous page of results. This will be null for the first page."
+        }
+      }
+    },
+    "JobLocation": {
+      "type": "object",
+      "properties": {
+        "country": {
+          "type": "string",
+          "nullable": true,
+          "description": "Full country name."
+        },
+        "region": {
+          "type": "string",
+          "nullable": true,
+          "description": "Region."
+        },
+        "city": {
+          "type": "string",
+          "nullable": true,
+          "description": "The city for the job."
+        },
+        "postal_code": {
+          "type": "string",
+          "nullable": true,
+          "description": "Postal code of the business location for the job."
+        },
+        "latitude": {
+          "type": "number",
+          "nullable": true,
+          "description": "Latitude coordinates of the business location for the job."
+        },
+        "longitude": {
+          "type": "number",
+          "nullable": true,
+          "description": "Longitude coordinates of the business location for the job."
+        },
+        "street": {
+          "type": "string",
+          "nullable": true,
+          "description": "Street address of the business location for the job."
+        }
+      }
+    },
+    "JobProfile": {
+      "type": "object",
+      "properties": {
+        "linkedin_internal_id": {
+          "type": "string",
+          "nullable": true,
+          "description": "The internal ID representation of this job."
+        },
+        "job_description": {
+          "type": "string",
+          "nullable": true,
+          "description": "Description of the posted job."
+        },
+        "apply_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "The URL to apply for this job. Will return `null` when a job is no longer accepting applications."
+        },
+        "title": {
+          "type": "string",
+          "nullable": true,
+          "description": "Title of the posted job."
+        },
+        "location": {
+          "$ref": "JobLocation"
+        },
+        "company": {
+          "$ref": "JobCompany"
+        },
+        "seniority_level": {
+          "type": "string",
+          "nullable": true,
+          "description": "The seniority level for this role."
+        },
+        "industry": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of industries that the company which posted this job lies in."
+        },
+        "employment_type": {
+          "type": "string",
+          "nullable": true,
+          "description": "Type of employment."
+        },
+        "job_functions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of job functions that this role is expected to cover."
+        },
+        "total_applicants": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Total applicants for this job so far."
+        }
+      }
+    },
+    "Language": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "nullable": true,
+          "description": "Name of the language."
+        },
+        "proficiency": {
+          "type": "string",
+          "nullable": true,
+          "description": "Proficiency level of the user in the language. Possible values: - `ELEMENTARY` (Elementary proficiency) - `LIMITED_WORKING` (Limited working proficiency) - `PROFESSIONAL_WORKING` (Professional working proficiency) - `FULL_PROFESSIONAL` (Full professional proficiency) - `NATIVE_OR_BILINGUAL` (Native or bilingual proficiency)"
+        }
+      }
+    },
+    "LinkedinCompany": {
+      "type": "object",
+      "properties": {
+        "linkedin_internal_id": {
+          "type": "string",
+          "description": "Internal and immutable ID of this Company profile."
+        },
+        "description": {
+          "type": "string",
+          "nullable": true,
+          "description": "A textual description of the company."
+        },
+        "website": {
+          "type": "string",
+          "nullable": true,
+          "description": "The URL of the company's website."
+        },
+        "industry": {
+          "type": "string",
+          "nullable": true,
+          "description": "The `industry` attribute, found in a Company profile, describes the industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values)."
+        },
+        "company_size": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "nullable": true
+              },
+              {
+                "type": "integer",
+                "nullable": true
+              }
+            ]
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Sequenced range of company head count"
+        },
+        "company_size_on_linkedin": {
+          "type": "integer",
+          "description": "The size of the company."
+        },
+        "hq": {
+          "$ref": "CompanyLocation",
+          "nullable": true
+        },
+        "company_type": {
+          "$ref": "CompanyType",
+          "nullable": true,
+          "description": "Possible values: `EDUCATIONAL`: Educational Institution `GOVERNMENT_AGENCY`: Government Agency `NON_PROFIT` : Nonprofit `PARTNERSHIP` : Partnership `PRIVATELY_HELD`: Privately Held `PUBLIC_COMPANY`: Public Company `SELF_EMPLOYED`: Self-Employed `SELF_OWNED`: Sole Proprietorship"
+        },
+        "founded_year": {
+          "type": "integer",
+          "nullable": true,
+          "description": "The year the company was founded."
+        },
+        "specialities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of specialities."
+        },
+        "locations": {
+          "type": "array",
+          "items": {
+            "$ref": "CompanyLocation"
+          }
+        },
+        "name": {
+          "type": "string",
+          "nullable": true,
+          "description": "The name of the company."
+        },
+        "tagline": {
+          "type": "string",
+          "nullable": true,
+          "description": "A short, catchy phrase that represents the company's mission or brand."
+        },
+        "universal_name_id": {
+          "type": "string",
+          "nullable": true,
+          "description": "A unique numerical identifier for the company."
+        },
+        "profile_pic_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "The URL of the company's profile picture."
+        },
+        "background_cover_image_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "The URL of the company's background cover image."
+        },
+        "search_id": {
+          "type": "string",
+          "description": "Unique identifier used for search operations."
+        },
+        "similar_companies": {
+          "type": "array",
+          "items": {
+            "$ref": "SimilarCompany"
+          }
+        },
+        "affiliated_companies": {
+          "type": "array",
+          "items": {
+            "$ref": "AffiliatedCompany"
+          }
+        },
+        "updates": {
+          "type": "array",
+          "items": {
+            "$ref": "CompanyUpdate"
+          },
+          "description": "A list of post updates made by the company. This field is not guaranteed to be returned. Do not rely on this attribute in production."
+        },
+        "follower_count": {
+          "type": "integer",
+          "nullable": true,
+          "description": "The number of followers the company has."
+        },
+        "acquisitions": {
+          "$ref": "Acquisition",
+          "nullable": true
+        },
+        "exit_data": {
+          "type": "array",
+          "items": {
+            "$ref": "Exit"
+          },
+          "nullable": true
+        },
+        "extra": {
+          "$ref": "CompanyDetails",
+          "nullable": true,
+          "description": "Company extra when `extra=include`"
+        },
+        "funding_data": {
+          "type": "array",
+          "items": {
+            "$ref": "Funding"
+          },
+          "description": "Company Funding data when `funding_data=include`"
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "nullable": true,
+          "description": "The `categories` attribute is fetched from the company's Crunchbase profile. Values for this attribute are free-form text, and there is no exhaustive list of categories. Consider the categories attribute as \"hints\" regarding the products or services offered by the company."
+        },
+        "customer_list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "nullable": true
+        },
+        "meta": {
+          "$ref": "ProfileMeta",
+          "description": "Profile metadata."
+        }
+      }
+    },
+    "LinkedinSchool": {
+      "type": "object",
+      "properties": {
+        "linkedin_internal_id": {
+          "type": "string",
+          "description": "Internal and immutable ID of this Company profile."
+        },
+        "description": {
+          "type": "string",
+          "nullable": true,
+          "description": "A textual description of the company."
+        },
+        "website": {
+          "type": "string",
+          "nullable": true,
+          "description": "The URL of the company's website."
+        },
+        "industry": {
+          "type": "string",
+          "nullable": true,
+          "description": "The `industry` attribute, found in a Company profile, describes the industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values)."
+        },
+        "company_size": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "nullable": true
+              },
+              {
+                "type": "integer",
+                "nullable": true
+              }
+            ]
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "Sequenced range of company head count"
+        },
+        "company_size_on_linkedin": {
+          "type": "integer",
+          "description": "The size of the company."
+        },
+        "hq": {
+          "$ref": "CompanyLocation",
+          "nullable": true
+        },
+        "company_type": {
+          "$ref": "CompanyType",
+          "nullable": true,
+          "description": "Possible values: `EDUCATIONAL`: Educational Institution `GOVERNMENT_AGENCY`: Government Agency `NON_PROFIT` : Nonprofit `PARTNERSHIP` : Partnership `PRIVATELY_HELD`: Privately Held `PUBLIC_COMPANY`: Public Company `SELF_EMPLOYED`: Self-Employed `SELF_OWNED`: Sole Proprietorship"
+        },
+        "founded_year": {
+          "type": "integer",
+          "nullable": true,
+          "description": "The year the company was founded."
+        },
+        "specialities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of specialities."
+        },
+        "locations": {
+          "type": "array",
+          "items": {
+            "$ref": "CompanyLocation"
+          }
+        },
+        "name": {
+          "type": "string",
+          "nullable": true,
+          "description": "The name of the company."
+        },
+        "tagline": {
+          "type": "string",
+          "nullable": true,
+          "description": "A short, catchy phrase that represents the company's mission or brand."
+        },
+        "universal_name_id": {
+          "type": "string",
+          "nullable": true,
+          "description": "A unique numerical identifier for the company."
+        },
+        "profile_pic_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "The URL of the company's profile picture."
+        },
+        "background_cover_image_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "The URL of the company's background cover image."
+        },
+        "search_id": {
+          "type": "string",
+          "description": "Unique identifier used for search operations."
+        },
+        "similar_companies": {
+          "type": "array",
+          "items": {
+            "$ref": "SimilarCompany"
+          }
+        },
+        "affiliated_companies": {
+          "type": "array",
+          "items": {
+            "$ref": "AffiliatedCompany"
+          }
+        },
+        "updates": {
+          "type": "array",
+          "items": {
+            "$ref": "CompanyUpdate"
+          },
+          "description": "A list of post updates made by the company. This field is not guaranteed to be returned. Do not rely on this attribute in production."
+        },
+        "follower_count": {
+          "type": "integer",
+          "nullable": true,
+          "description": "The number of followers the company has."
+        },
+        "meta": {
+          "$ref": "ProfileMeta",
+          "description": "Profile metadata."
+        }
+      }
+    },
+    "PDLEmailResult": {
+      "type": "object",
+      "properties": {
+        "emails": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of personal emails"
+        },
+        "invalid_emails": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of invalid personal emails"
+        }
+      }
+    },
+    "Patent": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "nullable": true,
+          "description": "Title of the patent."
+        },
+        "issuer": {
+          "type": "string",
+          "nullable": true,
+          "description": "The organisation body that issued the patent."
+        },
+        "issued_on": {
+          "$ref": "Date",
+          "nullable": true,
+          "description": "Date of patent issuance."
+        },
+        "description": {
+          "type": "string",
+          "nullable": true,
+          "description": "Description of the patent."
+        },
+        "application_number": {
+          "type": "string",
+          "nullable": true,
+          "description": "Numerical representation that identifies the patent."
+        },
+        "patent_number": {
+          "type": "string",
+          "nullable": true,
+          "description": "Application number of the patent."
+        },
+        "url": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "PeopleAlsoViewed": {
+      "type": "object",
+      "properties": {
+        "link": {
+          "type": "string",
+          "nullable": true,
+          "description": "URL of the profile. Useable with [Person profile endpoint](#people-api-person-profile-endpoint)"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "summary": {
+          "type": "string",
+          "nullable": true
+        },
+        "location": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "PersonEndpointResponse": {
+      "type": "object",
+      "properties": {
+        "public_identifier": {
+          "type": "string",
+          "nullable": true,
+          "description": "The vanity identifier of the profile."
+        },
+        "profile_pic_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "A link to the user's profile picture."
+        },
+        "background_cover_image_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "A background cover picture"
+        },
+        "first_name": {
+          "type": "string",
+          "nullable": true,
+          "description": "First name of the user."
+        },
+        "last_name": {
+          "type": "string",
+          "nullable": true,
+          "description": "Last name of the user."
+        },
+        "full_name": {
+          "type": "string",
+          "nullable": true,
+          "description": "Full name of the user (`first_name` + `last_name`)"
+        },
+        "follower_count": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Follower count for this profile"
+        },
+        "occupation": {
+          "type": "string",
+          "nullable": true,
+          "description": "The title and company name of the user's current employment."
+        },
+        "headline": {
+          "type": "string",
+          "nullable": true,
+          "description": "The tagline written by the user for his profile."
+        },
+        "summary": {
+          "type": "string",
+          "nullable": true,
+          "description": "A blurb (longer than the tagline) written by the user for his profile."
+        },
+        "location_str": {
+          "type": "string",
+          "nullable": true,
+          "description": "The user's full location string, which may include city, state, and country as represented on the source platform."
+        },
+        "country": {
+          "type": "string",
+          "nullable": true,
+          "description": "The user's country of residence depicted by a 2-letter country code (ISO 3166-1 alpha-2)."
+        },
+        "country_full_name": {
+          "type": "string",
+          "nullable": true,
+          "description": "The user's country of residence, in English words."
+        },
+        "city": {
+          "type": "string",
+          "nullable": true,
+          "description": "The city that the user is living at."
+        },
+        "state": {
+          "type": "string",
+          "nullable": true,
+          "description": "The state that the user is living at."
+        },
+        "experiences": {
+          "type": "array",
+          "items": {
+            "$ref": "Experience"
+          },
+          "description": "The user's list of historic work experiences. This data may be partial due to public access limitations on source platforms."
+        },
+        "education": {
+          "type": "array",
+          "items": {
+            "$ref": "Education"
+          },
+          "description": "The user's list of education background. This data may be partial due to public access limitations on source platforms."
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of languages that the user claims to be familiar with, and has added to his/her profile. Do note that we do not have the proficiency level as that data point is not available on a profile."
+        },
+        "languages_and_proficiencies": {
+          "type": "array",
+          "items": {
+            "$ref": "Language"
+          },
+          "description": "The user's list of languages along with their proficiency level."
+        },
+        "accomplishment_organisations": {
+          "type": "array",
+          "items": {
+            "$ref": "AccomplishmentOrg"
+          },
+          "description": "List of noteworthy organizations that this user is part of."
+        },
+        "accomplishment_publications": {
+          "type": "array",
+          "items": {
+            "$ref": "Publication"
+          },
+          "description": "List of noteworthy publications that this user has partook in."
+        },
+        "accomplishment_honors_awards": {
+          "type": "array",
+          "items": {
+            "$ref": "HonourAward"
+          },
+          "description": "List of noteworthy honours and awards that this user has won."
+        },
+        "accomplishment_patents": {
+          "type": "array",
+          "items": {
+            "$ref": "Patent"
+          },
+          "description": "List of noteworthy patents won by this user."
+        },
+        "accomplishment_courses": {
+          "type": "array",
+          "items": {
+            "$ref": "Course"
+          },
+          "description": "List of noteworthy courses partook by this user."
+        },
+        "accomplishment_projects": {
+          "type": "array",
+          "items": {
+            "$ref": "Project"
+          },
+          "description": "List of noteworthy projects undertaken by this user."
+        },
+        "accomplishment_test_scores": {
+          "type": "array",
+          "items": {
+            "$ref": "TestScore"
+          },
+          "description": "List of noteworthy test scores accomplished by this user."
+        },
+        "volunteer_work": {
+          "type": "array",
+          "items": {
+            "$ref": "VolunteeringExperience"
+          },
+          "description": "List of historic volunteer work experiences."
+        },
+        "certifications": {
+          "type": "array",
+          "items": {
+            "$ref": "Certification"
+          },
+          "description": "List of noteworthy certifications accomplished by this user."
+        },
+        "connections": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Total *count* of connections."
+        },
+        "people_also_viewed": {
+          "type": "array",
+          "items": {
+            "$ref": "PeopleAlsoViewed"
+          },
+          "description": "A list of other profiles closely related to this user."
+        },
+        "recommendations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of recommendations made by other users about this profile."
+        },
+        "activities": {
+          "type": "array",
+          "items": {
+            "$ref": "Activity"
+          },
+          "description": "A list of status activities. This field is not guaranteed to be returned. Do not rely on this attribute in production."
+        },
+        "similarly_named_profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "SimilarProfile"
+          },
+          "description": "A list of other profiles with similar names."
+        },
+        "articles": {
+          "type": "array",
+          "items": {
+            "$ref": "Article"
+          },
+          "description": "A list of content-based articles posted by this user. This field is not guaranteed to be returned. Do not rely on this attribute in production."
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "PersonGroup"
+          },
+          "deprecated": true,
+          "description": "A list of groups that this user is a part of."
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "deprecated": true,
+          "description": "A list of keyword-based skills that this user boasts of on his profile."
+        },
+        "inferred_salary": {
+          "$ref": "InferredSalary",
+          "nullable": true,
+          "deprecated": true,
+          "description": "A salary range inferred from the user's current job title and company."
+        },
+        "gender": {
+          "type": "string",
+          "nullable": true,
+          "deprecated": true,
+          "description": "Gender of the user."
+        },
+        "birth_date": {
+          "$ref": "Date",
+          "nullable": true,
+          "description": "Birth date of the user."
+        },
+        "industry": {
+          "type": "string",
+          "nullable": true,
+          "description": "Industry that the user works in."
+        },
+        "extra": {
+          "$ref": "PersonExtra",
+          "nullable": true,
+          "description": "A bundle of extra data on this user."
+        },
+        "interests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of interests that the user has."
+        },
+        "personal_emails": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of personal emails associated with this user."
+        },
+        "personal_numbers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of personal mobile phone numbers associated with this user."
+        },
+        "meta": {
+          "$ref": "ProfileMeta",
+          "description": "Profile metadata."
+        }
+      }
+    },
+    "PersonExtra": {
+      "type": "object",
+      "properties": {
+        "github_profile_id": {
+          "type": "string",
+          "nullable": true,
+          "description": "This profile's GitHub account."
+        },
+        "facebook_profile_id": {
+          "type": "string",
+          "nullable": true,
+          "description": "This profile's Facebook account."
+        },
+        "twitter_profile_id": {
+          "type": "string",
+          "nullable": true,
+          "description": "This profile's twitter account."
+        },
+        "website": {
+          "type": "string",
+          "nullable": true,
+          "description": "This account's website listed on his profile."
+        }
+      }
+    },
+    "PersonGroup": {
+      "type": "object",
+      "properties": {
+        "profile_pic_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "The URL to the profile picture of this Group"
+        },
+        "name": {
+          "type": "string",
+          "nullable": true,
+          "description": "Name of group for which this user is in"
+        },
+        "url": {
+          "type": "string",
+          "nullable": true,
+          "description": "URL to the Group"
+        }
+      }
+    },
+    "PersonLookupUrlEnrichResult": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "nullable": true,
+          "description": "The profile URL"
+        },
+        "name_similarity_score": {
+          "type": "number",
+          "nullable": true,
+          "description": "A measure of how similar the input name is to the name in the returned profile. Values can range from `0` to `1` , with `0` indicating no similarity and `1` implying high similarity. In cases where a current profile for comparison is not available in our dataset, the result may be `null`."
+        },
+        "company_similarity_score": {
+          "type": "number",
+          "nullable": true,
+          "description": "A measure of how similar the input company name/domain is to the name/domain of past or present companies in the returned profile. The score ranges from `0` to `1` , with `0` signifying no similarity and `1` denoting high similarity. If a relevant profile is unavailable in our dataset for comparison, a `null` score may be returned."
+        },
+        "title_similarity_score": {
+          "type": "number",
+          "nullable": true,
+          "description": "A measure of how similar the input title is to the returned profile's past or present titles. Scores vary from `0` to `1` , where `0` means no similarity and `1` indicates high similarity. If a relevant profile for comparison isn't available in our dataset, a `null` result may occur."
+        },
+        "location_similarity_score": {
+          "type": "number",
+          "nullable": true,
+          "description": "A measure of how similar the input location is to the returned profile's current location. The range is from `0` to `1` , with `0` representing no similarity and `1` signifying high similarity. If there isn't a relevant profile in our dataset for comparison, the score might be `null`."
+        },
+        "profile": {
+          "$ref": "PersonEndpointResponse"
+        },
+        "last_updated": {
+          "type": "string",
+          "nullable": true,
+          "description": "ISO 8601 timestamp since the enriched profile was last retrieved."
+        }
+      }
+    },
+    "PersonResult": {
+      "type": "object",
+      "properties": {
+        "linkedin_profile_url": {
+          "type": "string",
+          "description": "The Profile URL of the person. We return URL-encoded version instead of raw UTF-8 version. For example, `https://www.linkedin.com/in/rodr%C3%ADguez/` instead of `https://www.linkedin.com/in/rodríguez/`."
+        },
+        "profile": {
+          "$ref": "PublicPerson",
+          "nullable": true,
+          "description": "If `enrich_profiles=enrich` is specified, the person's entire profile is returned. Otherwise this field will return `null`."
+        },
+        "last_updated": {
+          "type": "string",
+          "nullable": true,
+          "description": "ISO 8601 timestamp since the enriched profile was last retrieved."
+        }
+      }
+    },
+    "PersonSearchResult": {
+      "type": "object",
+      "properties": {
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "PersonResult"
+          },
+          "description": "A list of PersonResult objects"
+        },
+        "next_page": {
+          "type": "string",
+          "nullable": true,
+          "description": "The URL to the next page of search results. This will be null for the final page."
+        },
+        "total_result_count": {
+          "type": "integer",
+          "description": "Total number of results found. Not filtered by freshness, as `use_cache=if-recent` only affects served results, not the count calculation."
+        }
+      }
+    },
+    "PersonalContactNumbers": {
+      "type": "object",
+      "properties": {
+        "numbers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of contact numbers"
+        }
+      }
+    },
+    "ProfileMeta": {
+      "type": "object",
+      "properties": {
+        "thin_profile": {
+          "type": "boolean",
+          "nullable": true,
+          "description": "If a profile is classified as a thin profile, it means it doesn't contain enough data to be considered a full profile."
+        },
+        "last_updated": {
+          "type": "string",
+          "nullable": true,
+          "description": "ISO 8601 timestamp since the profile was last fetched."
+        }
+      }
+    },
+    "ProfilePicture": {
+      "type": "object",
+      "properties": {
+        "tmp_profile_pic_url": {
+          "type": "string",
+          "description": "A URL to the profile picture."
+        }
+      }
+    },
+    "Project": {
+      "type": "object",
+      "properties": {
+        "starts_at": {
+          "$ref": "Date",
+          "nullable": true
+        },
+        "ends_at": {
+          "$ref": "Date",
+          "nullable": true
+        },
+        "title": {
+          "type": "string",
+          "nullable": true,
+          "description": "Name of the project that has been or is currently being worked on."
+        },
+        "description": {
+          "type": "string",
+          "nullable": true,
+          "description": "Description of the project."
+        },
+        "url": {
+          "type": "string",
+          "nullable": true,
+          "description": "A web location related to the project."
+        }
+      }
+    },
+    "PublicPerson": {
+      "type": "object",
+      "properties": {
+        "public_identifier": {
+          "type": "string",
+          "nullable": true,
+          "description": "The vanity identifier of the profile."
+        },
+        "profile_pic_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "A link to the user's profile picture."
+        },
+        "background_cover_image_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "A background cover picture"
+        },
+        "first_name": {
+          "type": "string",
+          "nullable": true,
+          "description": "First name of the user."
+        },
+        "last_name": {
+          "type": "string",
+          "nullable": true,
+          "description": "Last name of the user."
+        },
+        "full_name": {
+          "type": "string",
+          "nullable": true,
+          "description": "Full name of the user (`first_name` + `last_name`)"
+        },
+        "follower_count": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Follower count for this profile"
+        },
+        "occupation": {
+          "type": "string",
+          "nullable": true,
+          "description": "The title and company name of the user's current employment."
+        },
+        "headline": {
+          "type": "string",
+          "nullable": true,
+          "description": "The tagline written by the user for his profile."
+        },
+        "summary": {
+          "type": "string",
+          "nullable": true,
+          "description": "A blurb (longer than the tagline) written by the user for his profile."
+        },
+        "location_str": {
+          "type": "string",
+          "nullable": true,
+          "description": "The user's full location string, which may include city, state, and country as represented on the source platform."
+        },
+        "country": {
+          "type": "string",
+          "nullable": true,
+          "description": "The user's country of residence depicted by a 2-letter country code (ISO 3166-1 alpha-2)."
+        },
+        "country_full_name": {
+          "type": "string",
+          "nullable": true,
+          "description": "The user's country of residence, in English words."
+        },
+        "city": {
+          "type": "string",
+          "nullable": true,
+          "description": "The city that the user is living at."
+        },
+        "state": {
+          "type": "string",
+          "nullable": true,
+          "description": "The state that the user is living at."
+        },
+        "experiences": {
+          "type": "array",
+          "items": {
+            "$ref": "Experience"
+          },
+          "description": "The user's list of historic work experiences. This data may be partial due to public access limitations on source platforms."
+        },
+        "education": {
+          "type": "array",
+          "items": {
+            "$ref": "Education"
+          },
+          "description": "The user's list of education background. This data may be partial due to public access limitations on source platforms."
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "A list of languages that the user claims to be familiar with, and has added to his/her profile. Do note that we do not have the proficiency level as that data point is not available on a profile."
+        },
+        "languages_and_proficiencies": {
+          "type": "array",
+          "items": {
+            "$ref": "Language"
+          },
+          "description": "The user's list of languages along with their proficiency level."
+        },
+        "accomplishment_organisations": {
+          "type": "array",
+          "items": {
+            "$ref": "AccomplishmentOrg"
+          },
+          "description": "List of noteworthy organizations that this user is part of."
+        },
+        "accomplishment_publications": {
+          "type": "array",
+          "items": {
+            "$ref": "Publication"
+          },
+          "description": "List of noteworthy publications that this user has partook in."
+        },
+        "accomplishment_honors_awards": {
+          "type": "array",
+          "items": {
+            "$ref": "HonourAward"
+          },
+          "description": "List of noteworthy honours and awards that this user has won."
+        },
+        "accomplishment_patents": {
+          "type": "array",
+          "items": {
+            "$ref": "Patent"
+          },
+          "description": "List of noteworthy patents won by this user."
+        },
+        "accomplishment_courses": {
+          "type": "array",
+          "items": {
+            "$ref": "Course"
+          },
+          "description": "List of noteworthy courses partook by this user."
+        },
+        "accomplishment_projects": {
+          "type": "array",
+          "items": {
+            "$ref": "Project"
+          },
+          "description": "List of noteworthy projects undertaken by this user."
+        },
+        "accomplishment_test_scores": {
+          "type": "array",
+          "items": {
+            "$ref": "TestScore"
+          },
+          "description": "List of noteworthy test scores accomplished by this user."
+        },
+        "volunteer_work": {
+          "type": "array",
+          "items": {
+            "$ref": "VolunteeringExperience"
+          },
+          "description": "List of historic volunteer work experiences."
+        },
+        "certifications": {
+          "type": "array",
+          "items": {
+            "$ref": "Certification"
+          },
+          "description": "List of noteworthy certifications accomplished by this user."
+        },
+        "connections": {
+          "type": "integer",
+          "nullable": true,
+          "description": "Total *count* of connections."
+        },
+        "people_also_viewed": {
+          "type": "array",
+          "items": {
+            "$ref": "PeopleAlsoViewed"
+          },
+          "description": "A list of other profiles closely related to this user."
+        },
+        "recommendations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of recommendations made by other users about this profile."
+        },
+        "activities": {
+          "type": "array",
+          "items": {
+            "$ref": "Activity"
+          },
+          "description": "A list of status activities. This field is not guaranteed to be returned. Do not rely on this attribute in production."
+        },
+        "similarly_named_profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "SimilarProfile"
+          },
+          "description": "A list of other profiles with similar names."
+        },
+        "articles": {
+          "type": "array",
+          "items": {
+            "$ref": "Article"
+          },
+          "description": "A list of content-based articles posted by this user. This field is not guaranteed to be returned. Do not rely on this attribute in production."
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "PersonGroup"
+          },
+          "deprecated": true,
+          "description": "A list of groups that this user is a part of."
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "deprecated": true,
+          "description": "A list of keyword-based skills that this user boasts of on his profile."
+        }
+      }
+    },
+    "Publication": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "nullable": true,
+          "description": "Name of the Publication."
+        },
+        "publisher": {
+          "type": "string",
+          "nullable": true,
+          "description": "The publishing organisation body."
+        },
+        "published_on": {
+          "$ref": "Date",
+          "nullable": true,
+          "description": "Date of Publication."
+        },
+        "description": {
+          "type": "string",
+          "nullable": true,
+          "description": "Description of the Publication."
+        },
+        "url": {
+          "type": "string",
+          "nullable": true,
+          "description": "URL of the Publication."
+        }
+      }
+    },
+    "ReverseContactNumberResult": {
+      "type": "object",
+      "properties": {
+        "linkedin_profile_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Returns the closest match of the profile that belongs to this phone number."
+        },
+        "twitter_profile_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Returns the Twitter Profile URL that belongs to this phone number."
+        },
+        "facebook_profile_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Returns the Facebook Profile URL that belongs to this phone number."
+        }
+      }
+    },
+    "ReverseEmailUrlEnrichResult": {
+      "type": "object",
+      "properties": {
+        "linkedin_profile_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Returns the closest match of the profile that belongs to this email address."
+        },
+        "twitter_profile_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Returns the Twitter Profile URL that belongs to this email address."
+        },
+        "facebook_profile_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Returns the Facebook Profile URL that belongs to this email address."
+        },
+        "url": {
+          "type": "string",
+          "nullable": true
+        },
+        "similarity_score": {
+          "type": "number",
+          "nullable": true,
+          "description": "This metric quantifies the degree of resemblance between the queried profile and the retrieved one. Scores range from `0` (no similarity) to `1` (high similarity). In the event that our dataset lacks a pertinent profile for comparison, the assigned score might be `null`."
+        },
+        "backwards_compatibility_notes": {
+          "type": "string",
+          "nullable": true
+        },
+        "profile": {
+          "$ref": "PersonEndpointResponse",
+          "nullable": true
+        },
+        "last_updated": {
+          "type": "string",
+          "nullable": true,
+          "description": "ISO 8601 timestamp since the enriched profile was last retrieved."
+        }
+      }
+    },
+    "RoleSearchEnrichedResult": {
+      "type": "object",
+      "properties": {
+        "linkedin_profile_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "Profile URL of the person that most closely matches the role"
+        },
+        "profile": {
+          "$ref": "PersonEndpointResponse"
+        },
+        "last_updated": {
+          "type": "string",
+          "nullable": true,
+          "description": "ISO 8601 timestamp since the enriched profile was last retrieved."
+        }
+      }
+    },
+    "SimilarCompany": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "link": {
+          "type": "string",
+          "nullable": true
+        },
+        "industry": {
+          "type": "string",
+          "nullable": true
+        },
+        "location": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "SimilarProfile": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "nullable": true
+        },
+        "link": {
+          "type": "string",
+          "nullable": true
+        },
+        "summary": {
+          "type": "string",
+          "nullable": true
+        },
+        "location": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "TestScore": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "nullable": true,
+          "description": "Title of the course for which test score was derived from."
+        },
+        "score": {
+          "type": "string",
+          "nullable": true,
+          "description": "Test score"
+        },
+        "date_on": {
+          "$ref": "Date",
+          "nullable": true,
+          "description": "Date of test was assesed."
+        },
+        "description": {
+          "type": "string",
+          "nullable": true,
+          "description": "Description of the test score."
+        }
+      }
+    },
+    "VolunteeringExperience": {
+      "type": "object",
+      "properties": {
+        "starts_at": {
+          "$ref": "Date",
+          "nullable": true
+        },
+        "ends_at": {
+          "$ref": "Date",
+          "nullable": true
+        },
+        "title": {
+          "type": "string",
+          "nullable": true,
+          "description": "Name of volunteer activity."
+        },
+        "cause": {
+          "type": "string",
+          "nullable": true
+        },
+        "company": {
+          "type": "string",
+          "nullable": true,
+          "description": "The company's display name."
+        },
+        "company_linkedin_profile_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "The company's profile URL. If present, could be used with [Company Profile Endpoint](#company-api-company-profile-endpoint) for more info."
+        },
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "logo_url": {
+          "type": "string",
+          "nullable": true,
+          "description": "URL of the logo of the organisation."
+        }
+      }
+    }
+  }
+}

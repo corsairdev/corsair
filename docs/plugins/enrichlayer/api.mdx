@@ -1,0 +1,3499 @@
+---
+title: "Enrich Layer API reference"
+sidebarTitle: "API"
+description: "API reference for the Enrich Layer plugin in Corsair: every `enrichlayer.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Companies
+
+### findLogos
+
+`companies.findLogos`
+
+Search companies by name or domain and get matches with logo URLs. Enrich Layer reports the charge in X-EnrichLayer-Credit-Cost. The public OpenAPI does not list a fixed credit cost for this operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.companies.findLogos({ q: 'microsoft.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Company name or domain to search for. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  companyName?: string | null | null,
+  logoUrl?: string | null | null,
+  domain?: {
+    resolved?: string | null | null,
+    original?: string | null | null
+  } | null,
+  industry?: string | null | null,
+  employeeCount?: number | null | null,
+  location?: {
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null | null
+  } | null | null,
+  linkedinUrl?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`companies.get`
+
+Cost: 1 credit / successful request, plus 1 credit with `use_cache=if-recent`, the default for new accounts. Get structured data of a Company Profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.companies.get({ url: 'https://www.linkedin.com/company/google/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | URL Company Profile to crawl. |
+| `categories` | `string` | No | Appends categories data of this company. Default value is `"exclude"`. The other acceptable value is `"include"`, which will include these categories (if available) for `1` extra credit. |
+| `funding_data` | `string` | No | Returns a list of funding rounds that this company has received. Default value is `"exclude"`. The other acceptable value is `"include"`, which will include these categories (if available) for `1` extra credit. |
+| `exit_data` | `string` | No | Returns a list of investment portfolio exits. Default value is `"exclude"`. The other acceptable value is `"include"`, which will include these categories (if available) for `1` extra credit. |
+| `acquisitions` | `string` | No | Provides further enriched data on acquisitions made by this company from external sources. Default value is `"exclude"`. The other acceptable value is `"include"`, which will include these acquisition data (if available) for `1` extra credit. |
+| `extra` | `string` | No | Enriches the Company Profile with extra details from external sources. Details include Crunchbase ranking, contact email, phone number, Facebook account, Twitter account, funding rounds and amount, IPO status, investor information, etc. Default value is `"exclude"`. The other acceptable value is `"include"`, which will include these extra details (if available) for `1` extra credit. |
+| `use_cache` | `string` | No | `if-present` - Fetches profile from cache regardless of age of profile. If profile is not available in cache, API will attempt to source profile externally. `if-recent` (Default) - API will make a best effort to return a fresh profile no older than 29 days. Costs an extra `1` credit on top of the cost of the base endpoint. |
+| `fallback_to_cache` | `string` | No | Tweaks the fallback behavior if an error arises from fetching a fresh profile. This parameter accepts the following values: * `on-error` (default value) - Fallback to reading the profile from cache if an error arises. * `never` - Do not ever read profile from cache. |
+| `live_fetch` | `string` | No | Tweak the behavior of the API to fetch the fresh profile. This parameter accepts the following values: * `force` - Force the API to fetch the fresh profile. Costs an extra `9` credits on top of the cost of the base endpoint. * `default` (default value) - Do not force the API to fetch the fresh profile. Consider using `use_cache` instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedin_internal_id` | `string \| null` | No | Internal and immutable ID of this Company profile. |
+| `description` | `string \| null \| null` | No | A textual description of the company. |
+| `website` | `string \| null \| null` | No | The URL of the company's website. |
+| `industry` | `string \| null \| null` | No | The `industry` attribute, found in a Company profile, describes the industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values). |
+| `company_size` | `(number \| null \| number \| null)[] \| null` | No | Sequenced range of company head count |
+| `company_size_on_linkedin` | `number \| null` | No | The size of the company. |
+| `hq` | `object \| null` | No | — |
+| `company_type` | `string \| null \| null` | No | — |
+| `founded_year` | `number \| null \| null` | No | The year the company was founded. |
+| `specialities` | `string[] \| null` | No | A list of specialities. |
+| `locations` | `object[] \| null` | No | — |
+| `name` | `string \| null \| null` | No | The name of the company. |
+| `tagline` | `string \| null \| null` | No | A short, catchy phrase that represents the company's mission or brand. |
+| `universal_name_id` | `string \| null \| null` | No | A unique numerical identifier for the company. |
+| `profile_pic_url` | `string \| null \| null` | No | The URL of the company's profile picture. |
+| `background_cover_image_url` | `string \| null \| null` | No | The URL of the company's background cover image. |
+| `search_id` | `string \| null` | No | Unique identifier used for search operations. |
+| `similar_companies` | `object[] \| null` | No | — |
+| `affiliated_companies` | `object[] \| null` | No | — |
+| `updates` | `object[] \| null` | No | A list of post updates made by the company. This field is not guaranteed to be returned. Do not rely on this attribute in production. |
+| `follower_count` | `number \| null \| null` | No | The number of followers the company has. |
+| `acquisitions` | `object \| null` | No | — |
+| `exit_data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `funding_data` | `object[] \| null` | No | Company Funding data when `funding_data=include` |
+| `categories` | `string[] \| null \| null` | No | The `categories` attribute is fetched from the company's Crunchbase profile. Values for this attribute are free-form text, and there is no exhaustive list of categories. Consider the categories attribute as "hints" regarding the products or services offered by the company. |
+| `customer_list` | `string[] \| null \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hq full type">
+
+```text
+{
+  country?: string | null | null,
+  city?: string | null | null,
+  postal_code?: string | null | null,
+  line_1?: string | null | null,
+  is_hq?: boolean | null,
+  state?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="locations full type">
+
+```text
+{
+  country?: string | null | null,
+  city?: string | null | null,
+  postal_code?: string | null | null,
+  line_1?: string | null | null,
+  is_hq?: boolean | null,
+  state?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="similar_companies full type">
+
+```text
+{
+  name?: string | null | null,
+  link?: string | null | null,
+  industry?: string | null | null,
+  location?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="affiliated_companies full type">
+
+```text
+{
+  name?: string | null | null,
+  link?: string | null | null,
+  industry?: string | null | null,
+  location?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="updates full type">
+
+```text
+{
+  article_link?: string | null | null,
+  image?: string | null | null,
+  posted_on?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  text?: string | null | null,
+  total_likes?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="acquisitions full type">
+
+```text
+{
+  acquired?: {
+    linkedin_profile_url?: string | null | null,
+    crunchbase_profile_url?: string | null | null,
+    announced_date?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    price?: number | null | null
+  }[] | null,
+  acquired_by?: {
+    linkedin_profile_url?: string | null | null,
+    crunchbase_profile_url?: string | null | null,
+    announced_date?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    price?: number | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="exit_data full type">
+
+```text
+{
+  linkedin_profile_url?: string | null | null,
+  crunchbase_profile_url?: string | null | null,
+  name?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  crunchbase_profile_url?: string | null | null,
+  ipo_status?: string | null | null,
+  crunchbase_rank?: number | null | null,
+  founding_date?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  operating_status?: string | null | null,
+  company_type?: string | null | null,
+  contact_email?: string | null | null,
+  phone_number?: string | null | null,
+  facebook_id?: string | null | null,
+  twitter_id?: string | null | null,
+  number_of_funding_rounds?: number | null | null,
+  total_funding_amount?: number | null | null,
+  stock_symbol?: string | null | null,
+  ipo_date?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  number_of_lead_investors?: number | null | null,
+  number_of_investors?: number | null | null,
+  total_fund_raised?: number | null | null,
+  number_of_investments?: number | null | null,
+  number_of_lead_investments?: number | null | null,
+  number_of_exits?: number | null | null,
+  number_of_acquisitions?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="funding_data full type">
+
+```text
+{
+  funding_type?: string | null | null,
+  money_raised?: number | null | null,
+  announced_date?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  number_of_investor?: number | null | null,
+  investor_list?: {
+    linkedin_profile_url?: string | null | null,
+    name?: string | null | null,
+    type?: string | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  thin_profile?: boolean | null | null,
+  last_updated?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getPicture
+
+`companies.getPicture`
+
+Cost: 0 credit / successful request. Get the profile picture of a company. Returns profile pictures from cached company profiles.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.companies.getPicture({ company_profile_url: 'https://www.linkedin.com/company/apple/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_profile_url` | `string` | Yes | Profile URL of the company that you are trying to get the profile picture of. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tmp_profile_pic_url` | `string \| null` | No | A URL to the profile picture. |
+
+
+
+---
+
+### resolve
+
+`companies.resolve`
+
+Cost: 2 credits / successful request. Resolve a Company Profile from company name, domain name, and location. Credits are charged on any 200 response, including when no matching company is found and the result contains a null value.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.companies.resolve({ company_domain: 'accenture.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_location` | `string` | No | The location / region of company. ISO 3166-1 alpha-2 codes |
+| `company_domain` | `string` | No | Company website or Company domain Requires either `company_domain` or `company_name` |
+| `company_name` | `string` | No | Company Name Requires either `company_domain` or `company_name` |
+| `enrich_profile` | `string` | No | Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require fresh profile data, please chain this API call with the [Company Profile Endpoint](/docs/api/v2/company-api/company-profile) with the `use_cache=if-recent` parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null \| null` | No | The profile URL |
+| `profile` | `object \| null` | No | — |
+| `last_updated` | `string \| null \| null` | No | ISO 8601 timestamp since the enriched profile was last retrieved. |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  linkedin_internal_id?: string | null,
+  description?: string | null | null,
+  website?: string | null | null,
+  industry?: string | null | null,
+  company_size?: (number | null | number | null)[] | null,
+  company_size_on_linkedin?: number | null,
+  hq?: {
+    country?: string | null | null,
+    city?: string | null | null,
+    postal_code?: string | null | null,
+    line_1?: string | null | null,
+    is_hq?: boolean | null,
+    state?: string | null | null
+  } | null | null,
+  company_type?: string | null | null,
+  founded_year?: number | null | null,
+  specialities?: string[] | null,
+  locations?: {
+    country?: string | null | null,
+    city?: string | null | null,
+    postal_code?: string | null | null,
+    line_1?: string | null | null,
+    is_hq?: boolean | null,
+    state?: string | null | null
+  }[] | null,
+  name?: string | null | null,
+  tagline?: string | null | null,
+  universal_name_id?: string | null | null,
+  profile_pic_url?: string | null | null,
+  background_cover_image_url?: string | null | null,
+  search_id?: string | null,
+  similar_companies?: {
+    name?: string | null | null,
+    link?: string | null | null,
+    industry?: string | null | null,
+    location?: string | null | null
+  }[] | null,
+  affiliated_companies?: {
+    name?: string | null | null,
+    link?: string | null | null,
+    industry?: string | null | null,
+    location?: string | null | null
+  }[] | null,
+  updates?: {
+    article_link?: string | null | null,
+    image?: string | null | null,
+    posted_on?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    text?: string | null | null,
+    total_likes?: number | null | null
+  }[] | null,
+  follower_count?: number | null | null,
+  acquisitions?: {
+    acquired?: {
+      linkedin_profile_url?: string | null | null,
+      crunchbase_profile_url?: string | null | null,
+      announced_date?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      price?: number | null | null
+    }[] | null,
+    acquired_by?: {
+      linkedin_profile_url?: string | null | null,
+      crunchbase_profile_url?: string | null | null,
+      announced_date?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      price?: number | null | null
+    } | null | null
+  } | null | null,
+  exit_data?: {
+    linkedin_profile_url?: string | null | null,
+    crunchbase_profile_url?: string | null | null,
+    name?: string | null | null
+  }[] | null | null,
+  extra?: {
+    crunchbase_profile_url?: string | null | null,
+    ipo_status?: string | null | null,
+    crunchbase_rank?: number | null | null,
+    founding_date?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    operating_status?: string | null | null,
+    company_type?: string | null | null,
+    contact_email?: string | null | null,
+    phone_number?: string | null | null,
+    facebook_id?: string | null | null,
+    twitter_id?: string | null | null,
+    number_of_funding_rounds?: number | null | null,
+    total_funding_amount?: number | null | null,
+    stock_symbol?: string | null | null,
+    ipo_date?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    number_of_lead_investors?: number | null | null,
+    number_of_investors?: number | null | null,
+    total_fund_raised?: number | null | null,
+    number_of_investments?: number | null | null,
+    number_of_lead_investments?: number | null | null,
+    number_of_exits?: number | null | null,
+    number_of_acquisitions?: number | null | null
+  } | null | null,
+  funding_data?: {
+    funding_type?: string | null | null,
+    money_raised?: number | null | null,
+    announced_date?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    number_of_investor?: number | null | null,
+    investor_list?: {
+      linkedin_profile_url?: string | null | null,
+      name?: string | null | null,
+      type?: string | null | null
+    }[] | null | null
+  }[] | null,
+  categories?: string[] | null | null,
+  customer_list?: string[] | null | null,
+  meta?: {
+    thin_profile?: boolean | null | null,
+    last_updated?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### resolveId
+
+`companies.resolveId`
+
+Cost: 0 credit / successful request. Look up the vanity ID of a company by its numeric ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.companies.resolveId({ id: '1441' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The company's internal, immutable numeric ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vanity_id` | `string \| null` | No | The unique vanity ID of the profile. |
+
+
+
+---
+
+### search
+
+`companies.search`
+
+Cost: 3 credits / Company URL. Search for companies that meet a set of criteria within our exhaustive dataset of company profiles. This API endpoint can return at most 10,000,000 results per search. Each search expression for a parameter is limited to a maximum of 255 characters. Search expressions follow the Boolean Search Syntax. A standard page costs up to 300 credits at 100 results. A fresh or enriched page is limited to 10 results and costs up to 60 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.companies.search({ country: 'US', industry: 'Technology, Information and Internet', page_size: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | Filter companies with an office based in this country. This parameter accepts a case-insensitive [Alpha-2 ISO3166 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). |
+| `region` | `string` | No | Filter companies with an office based in this region. A “region” in this context means “state,” “province,” or similar political division, depending on what country you’re querying. |
+| `city` | `string` | No | Filter companies based in cities matching the provided search expression. |
+| `type` | `string` | No | Filter companies of the provided type. Possible values: * `EDUCATIONAL`: Educational Institution * `GOVERNMENT_AGENCY`: Government Agency * `NON_PROFIT` : Nonprofit * `PARTNERSHIP` : Partnership * `PRIVATELY_HELD` : Privately Held * `PUBLIC_COMPANY` : Public Company * `SELF_EMPLOYED` : Self-Employed * `SELF_OWNED` : Sole Proprietorship |
+| `follower_count_min` | `string` | No | Filter companies with a follower count of **more than** this value. |
+| `follower_count_max` | `string` | No | Filter companies with a follower count **less than** this value. |
+| `name` | `string` | No | Filter companies with a name matching the provided search expression. |
+| `industry` | `string` | No | Filter companies belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values). We also infer a company's industry from various attributes. For example, the primary industry for `https://www.linkedin.com/company/apple` may be `Computers and Electronics Manufacturing`, but we may also classify it under `Software Development`. If you want to filter by the primary industry only, please refer to the `primary_industry` parameter. |
+| `primary_industry` | `string` | No | Filter companies that has an industry that matches the provided search expression as the primary industry. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values). |
+| `specialities` | `string` | No | Filter companies that have a speciality that matches the provided search expression. Please note that we use the spelling `specialities` rather than `specialties` in this document. |
+| `employee_count_category` | `string` | No | Filter companies based on their employee count category. This parameter will take precedence over `employee_count_min` and `employee_count_max` parameters. The valid values are: - `custom` (default): uses `employee_count_min` and `employee_count_max` parameters - `startup`: 1-10 employees - `small`: 11-50 employees - `medium`: 51-250 employees - `large`: 251-1000 employees - `enterprise`: 1001+ employees |
+| `employee_count_max` | `string` | No | Filter companies with **at most** this many employees. |
+| `employee_count_min` | `string` | No | Filter companies with **at least** this many employees. |
+| `description` | `string` | No | Filter companies with a description matching the provided search expression. |
+| `founded_after_year` | `string` | No | Filter companies founded **after** this year. |
+| `founded_before_year` | `string` | No | Filter companies founded **before** this year. |
+| `funding_amount_max` | `string` | No | Filter companies that have raised **at most** this much (USD) funding amount. |
+| `funding_amount_min` | `string` | No | Filter companies that have raised **at least** this much (USD) funding amount. |
+| `funding_raised_after` | `string` | No | Filter companies that have raised funding **after** this date. |
+| `funding_raised_before` | `string` | No | Filter companies that have raised funding **before** this date. |
+| `public_identifier_in_list` | `string` | No | A list of public identifiers (the identifying portion of the company’s profile URL). The target company’s identifier must be a member of this list. |
+| `public_identifier_not_in_list` | `string` | No | A list of public identifiers (the identifying portion of the company’s profile URL). The target company’s identifier must **not** be a member of this list. |
+| `domain_name` | `string` | No | Filter companies with a domain name matching the provided search expression. |
+| `page_size` | `string` | Yes | Results per request, from 1 to 100. |
+| `enrich_profiles` | `string` | No | Get the company's complete profile data rather than just the URLs to their profiles. Each request respond with a streaming response of profiles. The valid values are: - skip (default): lists company's profile url - enrich: include company's profile data in the list Calling this API endpoint with this parameter would add 1 credit per enriched result returned. |
+| `use_cache` | `string` | No | Define the freshness guarantee on the results returned. This parameter accepts the following values: if-present (default value) - Returns result as it is without any freshness guarantee if-recent - Will make a best effort to return results of profiles no older than 29 days. Costs 1 extra credit per result on top of the base cost of the endpoint for users on the Growth or larger subscription. For all other users, it will cost 2 extra credits per result on top of the base cost of the endpoint. Note: If use_cache=if-recent, page_size is limited to a value of 10 or smaller. |
+| `next_token` | `string` | No | The token for fetching the next page of results. Take the value of the `next_token` query parameter from the `next_page` URL of the previous response. When this parameter is provided, the search query is restored from the token. Filter parameters are not applied to the search, but they must still be syntactically valid, otherwise the request fails with a 400; only `page_size`, `enrich_profiles` and `use_cache` are honored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | A list of CompanyResult objects. |
+| `next_page` | `string \| null \| null` | No | The URL to the next page of search results. This will be null for the final page. |
+| `total_result_count` | `number \| null` | No | Total number of results found. Not filtered by freshness, as `use_cache=if-recent` only affects served results, not the count calculation. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  linkedin_profile_url?: string | null,
+  profile?: {
+    linkedin_internal_id?: string | null,
+    description?: string | null | null,
+    website?: string | null | null,
+    industry?: string | null | null,
+    company_size?: (number | null | number | null)[] | null,
+    company_size_on_linkedin?: number | null,
+    hq?: {
+      country?: string | null | null,
+      city?: string | null | null,
+      postal_code?: string | null | null,
+      line_1?: string | null | null,
+      is_hq?: boolean | null,
+      state?: string | null | null
+    } | null | null,
+    company_type?: string | null | null,
+    founded_year?: number | null | null,
+    specialities?: string[] | null,
+    locations?: {
+      country?: string | null | null,
+      city?: string | null | null,
+      postal_code?: string | null | null,
+      line_1?: string | null | null,
+      is_hq?: boolean | null,
+      state?: string | null | null
+    }[] | null,
+    name?: string | null | null,
+    tagline?: string | null | null,
+    universal_name_id?: string | null | null,
+    profile_pic_url?: string | null | null,
+    background_cover_image_url?: string | null | null,
+    search_id?: string | null,
+    similar_companies?: {
+      name?: string | null | null,
+      link?: string | null | null,
+      industry?: string | null | null,
+      location?: string | null | null
+    }[] | null,
+    affiliated_companies?: {
+      name?: string | null | null,
+      link?: string | null | null,
+      industry?: string | null | null,
+      location?: string | null | null
+    }[] | null,
+    updates?: {
+      article_link?: string | null | null,
+      image?: string | null | null,
+      posted_on?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      text?: string | null | null,
+      total_likes?: number | null | null
+    }[] | null,
+    follower_count?: number | null | null,
+    acquisitions?: {
+      acquired?: {
+        linkedin_profile_url?: string | null | null,
+        crunchbase_profile_url?: string | null | null,
+        announced_date?: {
+          day?: number | null | null,
+          month?: number | null | null,
+          year?: number | null
+        } | null | null,
+        price?: number | null | null
+      }[] | null,
+      acquired_by?: {
+        linkedin_profile_url?: string | null | null,
+        crunchbase_profile_url?: string | null | null,
+        announced_date?: {
+          day?: number | null | null,
+          month?: number | null | null,
+          year?: number | null
+        } | null | null,
+        price?: number | null | null
+      } | null | null
+    } | null | null,
+    exit_data?: {
+      linkedin_profile_url?: string | null | null,
+      crunchbase_profile_url?: string | null | null,
+      name?: string | null | null
+    }[] | null | null,
+    extra?: {
+      crunchbase_profile_url?: string | null | null,
+      ipo_status?: string | null | null,
+      crunchbase_rank?: number | null | null,
+      founding_date?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      operating_status?: string | null | null,
+      company_type?: string | null | null,
+      contact_email?: string | null | null,
+      phone_number?: string | null | null,
+      facebook_id?: string | null | null,
+      twitter_id?: string | null | null,
+      number_of_funding_rounds?: number | null | null,
+      total_funding_amount?: number | null | null,
+      stock_symbol?: string | null | null,
+      ipo_date?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      number_of_lead_investors?: number | null | null,
+      number_of_investors?: number | null | null,
+      total_fund_raised?: number | null | null,
+      number_of_investments?: number | null | null,
+      number_of_lead_investments?: number | null | null,
+      number_of_exits?: number | null | null,
+      number_of_acquisitions?: number | null | null
+    } | null | null,
+    funding_data?: {
+      funding_type?: string | null | null,
+      money_raised?: number | null | null,
+      announced_date?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      number_of_investor?: number | null | null,
+      investor_list?: {
+        linkedin_profile_url?: string | null | null,
+        name?: string | null | null,
+        type?: string | null | null
+      }[] | null | null
+    }[] | null,
+    categories?: string[] | null | null,
+    customer_list?: string[] | null | null,
+    meta?: {
+      thin_profile?: boolean | null | null,
+      last_updated?: string | null | null
+    } | null
+  } | null | null,
+  last_updated?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Credits
+
+### get
+
+`credits.get`
+
+Cost: 0 credit / successful request. Get your current credit balance.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.credits.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit_balance` | `number \| null` | No | Your current credit(s) |
+
+
+
+---
+
+## Emails
+
+### checkDisposable
+
+`emails.checkDisposable`
+
+Cost: 0 credit / successful request. Check whether an email address belongs to a disposable email service.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.emails.checkDisposable({ email: 'satya@microsoft.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address to check |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_disposable_email` | `boolean \| null` | No | Returns a boolean value of the disposable nature of the given email address |
+| `is_free_email` | `boolean \| null` | No | Returns a boolean value of the free status of the given email address |
+
+
+
+---
+
+### findCandidates
+
+`emails.findCandidates`
+
+Find work email candidates for a person. Provide `full_name`, `first_name` or `last_name` together with `domain`. Enrich Layer reports the charge in X-EnrichLayer-Credit-Cost. The public OpenAPI does not list a fixed credit cost for this operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.emails.findCandidates({ full_name: 'Satya Nadella', domain: 'microsoft.com', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `full_name` | `string` | No | Full name of the person. |
+| `first_name` | `string` | No | First name of the person. |
+| `last_name` | `string` | No | Last name of the person. |
+| `domain` | `string` | Yes | Company domain to scope the lookup. |
+| `limit` | `number` | No | Maximum number of email candidates to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null \| null` | No | Resolved person name. |
+| `emails` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  email?: string | null,
+  normalized?: string | null | null,
+  validity?: string | null | null,
+  validatedAt?: string | null | null,
+  gateway?: string | null | null,
+  isDisposable?: boolean | null | null,
+  isConsumer?: boolean | null | null,
+  isDomainCatchall?: boolean | null | null,
+  mxRecords?: string[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### findPersonal
+
+`emails.findPersonal`
+
+Cost: 1 credit / email returned. Find personal email addresses associated with a given social media profile. This operation caps each call at 10 results and 10 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.emails.findPersonal({ profile_url: 'https://www.linkedin.com/in/jonathanchan', page_size: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_url` | `string` | No | The Profile URL from which you wish to extract personal email addresses. Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`. |
+| `twitter_profile_url` | `string` | No | The Twitter/X Profile URL from which you wish to extract personal email addresses. Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`. |
+| `facebook_profile_url` | `string` | No | The Facebook Profile URL from which you wish to extract personal email addresses. Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`. |
+| `email_validation` | `string` | No | How to validate each email. Takes the following values: * `none` (default) - Do not perform email validation. * `fast` - Perform fast email validation (does not cost extra credit). * `precise` - Perform deliverability validation (costs 1 extra credit per email found). For backward-compatibility these are also accepted: * `include` - Equivalent to `precise` * `exclude` - Equivalent to `none` |
+| `page_size` | `string` | Yes | Results per request, from 1 to 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[] \| null` | No | A list of personal emails |
+| `invalid_emails` | `string[] \| null` | No | A list of invalid personal emails |
+
+
+
+---
+
+### validate
+
+`emails.validate`
+
+Validate deliverability of an email address; when the domain resolves to a known company, a company enrichment summary is attached. Consumer mailboxes (isConsumer: true) get company: null. Enrich Layer reports the charge in X-EnrichLayer-Credit-Cost. The public OpenAPI does not list a fixed credit cost for this operation.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.emails.validate({ email: 'satya@microsoft.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address to validate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | The address that was validated. |
+| `emailStatus` | `string \| null \| null` | No | Validation verdict. Known values: valid, invalid, catchall, malformed (open set — the upstream provider may introduce new verdicts). |
+| `validatedAt` | `string \| null \| null` | No | Date and time of the last validation in UTC, without a zone designator (for example 2026-11-02T04:25:05.509388). |
+| `gateway` | `string \| null \| null` | No | — |
+| `isDisposable` | `boolean \| null \| null` | No | — |
+| `isConsumer` | `boolean \| null \| null` | No | — |
+| `isDomainCatchall` | `boolean \| null \| null` | No | — |
+| `mxRecords` | `string[] \| null \| null` | No | — |
+| `company` | `object \| null` | No | Company enrichment derived from the email domain, when resolvable. |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  name?: string | null | null,
+  industry?: string | null | null,
+  size?: (number | null)[] | null | null,
+  foundedYear?: number | null | null,
+  hq?: {
+    country?: string | null | null,
+    city?: string | null | null,
+    postalCode?: string | null | null,
+    address?: string | null | null,
+    isHq?: boolean | null | null,
+    state?: string | null | null
+  } | null,
+  slug?: string | null | null,
+  id?: string | null | null,
+  type?: string | null | null,
+  socialLinks?: {
+    facebookUrl?: string | null | null,
+    twitterUrl?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Employees
+
+### count
+
+`employees.count`
+
+Cost: 1 credit / successful request. Get the total number of employees of a company. Returns employee counts from various sources.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.employees.count({ url: 'https://www.linkedin.com/company/apple/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | URL of the Company Profile to target. |
+| `coy_name_match` | `string` | No | Include profiles that match the company name. The Employee Count Endpoint works by identifying individual profiles with work experience that provides an exact match to the Company Profile URL provided. Including this option also allows profiles with at least one work experience that exactly matches the specified company name to be included. This parameter accepts the following values: * `include` (default value) - Include employees whose profiles match the company name. * `exclude` - Exclude employees by company name match. |
+| `at_date` | `string` | No | Time travel back in time and fetch the employee count of a company at any particular date. This parameter takes an ISO8601 timestamp with the representation of "YYYY-MM-DD". Costs `1` extra credit on top of the base cost of the endpoint for users on the Growth or larger subscription. For all other users, it will cost `5` extra credits. |
+| `use_cache` | `string` | No | `if-present`: The default behavior. Fetches data from cache regardless of age of profile. `if-recent`: API will make a best effort to return a fresh data no older than 29 days. Costs an extra 1 credit on top of the cost of the base endpoint. - Note: When `use_cache=if-recent`, the `estimated_employee_count` parameter must be included with a value of 'include'. |
+| `estimated_employee_count` | `string` | No | Option to include a retrieved employee count value from the target company's profile. Valid values are `include` and `exclude`: * `exclude` (default) : To exclude the retrieved employee count. * `include` : To include the retrieved employee count. Costs an extra `1` credit on top of the base cost of the endpoint. |
+| `employment_status` | `string` | No | Parameter to tell the API to filter past or current employees. Valid values are `current`, `past`, and `all`: * `current` (default) : count current employees * `past` : count past employees * `all` : count current & past employees |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `estimated_employee_count` | `number \| null \| null` | No | The retrieved value of employee count of this company. This value does not respect `employement_status` parameter. It will always return the curent employee count of this company. This value is derived from the number of employees listed on the company profile. |
+| `verified_employee_count` | `number \| null` | No | The total number of employees found for this company. This value is derived from the aggregation of employees whose work experience matches the provided input parameter. |
+
+
+
+---
+
+### findByRole
+
+`employees.findByRole`
+
+Cost: 3 credits / successful request. Returns the profile of a person who most closely matches a specified role in a company. For instance, it can identify the "CTO" of "Apple". The endpoint returns a single result that represents the closest match. Credits are charged on any 200 response, including when no matching profile is found. For a detailed comparison, see the [Employee Search Endpoint](#company-api-employee-search-endpoint) or the [Person Search Endpoint](#search-api-person-search-endpoint).
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.employees.findByRole({ role: 'ceo', company_name: 'microsoft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `string` | Yes | Role of the profile that you are looking up |
+| `company_name` | `string` | Yes | Name of the company that you are searching for |
+| `enrich_profile` | `string` | No | Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require fresh profile data, please chain this API call with the [Person Profile Endpoint](#people-api-person-profile-endpoint) with the `use_cache=if-recent` parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedin_profile_url` | `string \| null \| null` | No | Profile URL of the person that most closely matches the role |
+| `profile` | `object \| null` | No | — |
+| `last_updated` | `string \| null \| null` | No | ISO 8601 timestamp since the enriched profile was last retrieved. |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  public_identifier?: string | null | null,
+  profile_pic_url?: string | null | null,
+  background_cover_image_url?: string | null | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  full_name?: string | null | null,
+  follower_count?: number | null | null,
+  occupation?: string | null | null,
+  headline?: string | null | null,
+  summary?: string | null | null,
+  location_str?: string | null | null,
+  country?: string | null | null,
+  country_full_name?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  experiences?: {
+    starts_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    ends_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    company?: string | null | null,
+    company_linkedin_profile_url?: string | null | null,
+    company_facebook_profile_url?: string | null | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    location?: string | null | null,
+    logo_url?: string | null | null
+  }[] | null,
+  education?: {
+    starts_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    ends_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    field_of_study?: string | null | null,
+    degree_name?: string | null | null,
+    school?: string | null | null,
+    school_linkedin_profile_url?: string | null | null,
+    school_facebook_profile_url?: string | null | null,
+    description?: string | null | null,
+    logo_url?: string | null | null,
+    grade?: string | null | null,
+    activities_and_societies?: string | null | null
+  }[] | null,
+  languages?: string[] | null,
+  languages_and_proficiencies?: {
+    name?: string | null | null,
+    proficiency?: string | null | null
+  }[] | null,
+  accomplishment_organisations?: {
+    starts_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    ends_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    org_name?: string | null | null,
+    title?: string | null | null,
+    description?: string | null | null
+  }[] | null,
+  accomplishment_publications?: {
+    name?: string | null | null,
+    publisher?: string | null | null,
+    published_on?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    description?: string | null | null,
+    url?: string | null | null
+  }[] | null,
+  accomplishment_honors_awards?: {
+    title?: string | null | null,
+    issuer?: string | null | null,
+    issued_on?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    description?: string | null | null
+  }[] | null,
+  accomplishment_patents?: {
+    title?: string | null | null,
+    issuer?: string | null | null,
+    issued_on?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    description?: string | null | null,
+    application_number?: string | null | null,
+    patent_number?: string | null | null,
+    url?: string | null | null
+  }[] | null,
+  accomplishment_courses?: {
+    name?: string | null | null,
+    number?: string | null | null
+  }[] | null,
+  accomplishment_projects?: {
+    starts_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    ends_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    url?: string | null | null
+  }[] | null,
+  accomplishment_test_scores?: {
+    name?: string | null | null,
+    score?: string | null | null,
+    date_on?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    description?: string | null | null
+  }[] | null,
+  volunteer_work?: {
+    starts_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    ends_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    title?: string | null | null,
+    cause?: string | null | null,
+    company?: string | null | null,
+    company_linkedin_profile_url?: string | null | null,
+    description?: string | null | null,
+    logo_url?: string | null | null
+  }[] | null,
+  certifications?: {
+    starts_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    ends_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    name?: string | null | null,
+    license_number?: string | null | null,
+    display_source?: string | null | null,
+    authority?: string | null | null,
+    url?: string | null | null
+  }[] | null,
+  connections?: number | null | null,
+  people_also_viewed?: {
+    link?: string | null | null,
+    name?: string | null | null,
+    summary?: string | null | null,
+    location?: string | null | null
+  }[] | null,
+  recommendations?: string[] | null,
+  activities?: {
+    title?: string | null | null,
+    link?: string | null | null,
+    activity_status?: string | null | null
+  }[] | null,
+  similarly_named_profiles?: {
+    name?: string | null | null,
+    link?: string | null | null,
+    summary?: string | null | null,
+    location?: string | null | null
+  }[] | null,
+  articles?: {
+    title?: string | null | null,
+    link?: string | null | null,
+    published_date?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    author?: string | null | null,
+    image_url?: string | null | null
+  }[] | null,
+  groups?: {
+    profile_pic_url?: string | null | null,
+    name?: string | null | null,
+    url?: string | null | null
+  }[] | null,
+  skills?: string[] | null,
+  inferred_salary?: {
+    min?: number | null | null,
+    max?: number | null | null
+  } | null | null,
+  gender?: string | null | null,
+  birth_date?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  industry?: string | null | null,
+  extra?: {
+    github_profile_id?: string | null | null,
+    facebook_profile_id?: string | null | null,
+    twitter_profile_id?: string | null | null,
+    website?: string | null | null
+  } | null | null,
+  interests?: string[] | null,
+  personal_emails?: string[] | null,
+  personal_numbers?: string[] | null,
+  meta?: {
+    thin_profile?: boolean | null | null,
+    last_updated?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`employees.list`
+
+Cost: 3 credits / employee returned. Get a list of employees of a Company. Each call is capped at 100 results or 1,962 credits with title filtering, locality, sorting, and numeric ID resolution. Fresh or enriched pages are capped at 10 results.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.employees.list({ url: 'https://www.linkedin.com/company/microsoft', page_size: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | URL of the Company Profile to target. |
+| `coy_name_match` | `string` | No | Include profiles that match the company name. The Employee Listing Endpoint works by identifying individual profiles with work experience that provides an exact match to the Company Profile URL provided. Including this option also allows profiles with at least one work experience that exactly matches the specified company name to be included. This parameter accepts the following values: * `include` (default value) - Include employees whose profiles match the company name. * `exclude` - Exclude employees by company name match. |
+| `use_cache` | `string` | No | Define the freshness guarantee on the results returned. This parameter accepts the following values: * `if-present` (default value) - Returns result as it is without any freshness guarantee * `if-recent` - Will make a best effort to return results of profiles no older than 29 days. Costs `1` extra credit per result on top of the base cost of the endpoint for users on the Growth or larger subscription. For all other users, it will cost `2` extra credits per result on top of the base cost of the endpoint. *Note: If `use_cache=if-recent`, `page_size` is limited to a value of `10` or smaller.* |
+| `country` | `string` | No | Limit the result set to the country locality of the profile. For example, set the parameter of `country=us` if you only want profiles from the US. Or you can set the parameter to `country=us,sg` if you want employees from both the US and Singapore. This parameter accepts a comma-separated case-insensitive values of [Alpha-2 ISO3166 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). Costs an extra `3` credit per result returned. |
+| `enrich_profiles` | `string` | No | Get the full profile of employees instead of only their profile urls. Each request respond with a streaming response of profiles. The valid values are: * `skip` (default): lists employee's profile url * `enrich`: lists full profile of employees Calling this API endpoint with this parameter would add `1` credit per employee returned. Employee that is returned without enrichment won't incur any per employee cost. |
+| `boolean_role_search` | `string` | No | Filter employees by their title using boolean search expression. This parameter will take precedence over `role_search` parameter if both are provided. The default value of this parameter is `null`. The value provided for this parameter must follow Boolean Search Syntax. It must not exceed 255 characters. This parameter is **case-insensitive**; matching ignores capitalization in both the input and our data. (The base cost of calling this API endpoint with this parameter would be `10` credits. Each employee matched and returned would cost 3 extra credits.) |
+| `page_size` | `string` | Yes | Results per request, from 1 to 100. |
+| `employment_status` | `string` | No | Parameter to tell the API to return past or current employees. Valid values are `current`, `past`, and `all`: * `current` (default) : lists current employees * `past` : lists past employees * `all` : lists current & past employees |
+| `sort_by` | `string` | No | Sort employees by recency. Valid values are: * `recently-joined` - Sort employees by their join date. The most recent employee is on the top of the list. * `recently-left` - Sort employees by their departure date. The most recent employee who had just left is on the top of this list. * `oldest` - Returns the oldest employees first. The oldest employee who had joined this company historically is on the top of this list. * `none` - The default value. Do not sort. If this parameter is supplied with a value other than `none`, will add `50` credits to the base cost of the API endpoint regardless number of results returned. It will also add an additional cost of `10` credits per employee returned. |
+| `resolve_numeric_id` | `string` | No | Enable support for Company Profile URLs with numerical IDs. This parameter accepts the following values: - `false` (default value) - Will not resolve numerical IDs. - `true` - Enable support for Company Profile URLs with numerical IDs. Costs an extra `2` credit on top of the base cost of the endpoint. |
+| `after` | `string` | No | The cursor for fetching the next page of results. Take the value of the `after` query parameter from the `next_page` URL of the previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employees` | `object[] \| null` | No | A list of employee profiles (if enriched) and their associated profile URL. |
+| `next_page` | `string \| null \| null` | No | The API URI that will lead to the next page of results. This will be null for the final page. |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  profile_url?: string | null,
+  profile?: {
+    public_identifier?: string | null | null,
+    profile_pic_url?: string | null | null,
+    background_cover_image_url?: string | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    full_name?: string | null | null,
+    follower_count?: number | null | null,
+    occupation?: string | null | null,
+    headline?: string | null | null,
+    summary?: string | null | null,
+    location_str?: string | null | null,
+    country?: string | null | null,
+    country_full_name?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    experiences?: {
+      starts_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      ends_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      company?: string | null | null,
+      company_linkedin_profile_url?: string | null | null,
+      company_facebook_profile_url?: string | null | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      location?: string | null | null,
+      logo_url?: string | null | null
+    }[] | null,
+    education?: {
+      starts_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      ends_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      field_of_study?: string | null | null,
+      degree_name?: string | null | null,
+      school?: string | null | null,
+      school_linkedin_profile_url?: string | null | null,
+      school_facebook_profile_url?: string | null | null,
+      description?: string | null | null,
+      logo_url?: string | null | null,
+      grade?: string | null | null,
+      activities_and_societies?: string | null | null
+    }[] | null,
+    languages?: string[] | null,
+    languages_and_proficiencies?: {
+      name?: string | null | null,
+      proficiency?: string | null | null
+    }[] | null,
+    accomplishment_organisations?: {
+      starts_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      ends_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      org_name?: string | null | null,
+      title?: string | null | null,
+      description?: string | null | null
+    }[] | null,
+    accomplishment_publications?: {
+      name?: string | null | null,
+      publisher?: string | null | null,
+      published_on?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      description?: string | null | null,
+      url?: string | null | null
+    }[] | null,
+    accomplishment_honors_awards?: {
+      title?: string | null | null,
+      issuer?: string | null | null,
+      issued_on?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      description?: string | null | null
+    }[] | null,
+    accomplishment_patents?: {
+      title?: string | null | null,
+      issuer?: string | null | null,
+      issued_on?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      description?: string | null | null,
+      application_number?: string | null | null,
+      patent_number?: string | null | null,
+      url?: string | null | null
+    }[] | null,
+    accomplishment_courses?: {
+      name?: string | null | null,
+      number?: string | null | null
+    }[] | null,
+    accomplishment_projects?: {
+      starts_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      ends_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      url?: string | null | null
+    }[] | null,
+    accomplishment_test_scores?: {
+      name?: string | null | null,
+      score?: string | null | null,
+      date_on?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      description?: string | null | null
+    }[] | null,
+    volunteer_work?: {
+      starts_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      ends_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      title?: string | null | null,
+      cause?: string | null | null,
+      company?: string | null | null,
+      company_linkedin_profile_url?: string | null | null,
+      description?: string | null | null,
+      logo_url?: string | null | null
+    }[] | null,
+    certifications?: {
+      starts_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      ends_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      name?: string | null | null,
+      license_number?: string | null | null,
+      display_source?: string | null | null,
+      authority?: string | null | null,
+      url?: string | null | null
+    }[] | null,
+    connections?: number | null | null,
+    people_also_viewed?: {
+      link?: string | null | null,
+      name?: string | null | null,
+      summary?: string | null | null,
+      location?: string | null | null
+    }[] | null,
+    recommendations?: string[] | null,
+    activities?: {
+      title?: string | null | null,
+      link?: string | null | null,
+      activity_status?: string | null | null
+    }[] | null,
+    similarly_named_profiles?: {
+      name?: string | null | null,
+      link?: string | null | null,
+      summary?: string | null | null,
+      location?: string | null | null
+    }[] | null,
+    articles?: {
+      title?: string | null | null,
+      link?: string | null | null,
+      published_date?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      author?: string | null | null,
+      image_url?: string | null | null
+    }[] | null,
+    groups?: {
+      profile_pic_url?: string | null | null,
+      name?: string | null | null,
+      url?: string | null | null
+    }[] | null,
+    skills?: string[] | null
+  } | null | null,
+  last_updated?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`employees.search`
+
+Cost: 10 credits / successful request. Search employees of a target company by their job title. This API endpoint is syntactic sugar for the `role_search` parameter under the [Employee Listing Endpoint](#company-api-employee-listing-endpoint). For a detailed comparison, see the [Role Lookup Endpoint](#people-api-role-lookup-endpoint) or the [Person Search Endpoint](#search-api-person-search-endpoint). At most 100 results per call, costing up to 312 credits with locality and numeric ID resolution. Enriched pages are capped at 10 results.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.employees.search({ company_profile_url: 'https://www.linkedin.com/company/microsoft/', keyword_boolean: 'ceo OR cto', page_size: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_profile_url` | `string` | Yes | Profile URL of the target company. |
+| `keyword_boolean` | `string` | Yes | Job title keyword to search for in Boolean Search Syntax format. This parameter will take precedence over `keyword_regex` parameter if both are provided. The value provided for this parameter must not exceed 255 characters. This parameter is **case-insensitive**; matching ignores capitalization in both the input and our data. |
+| `page_size` | `string` | Yes | Results per request, from 1 to 100. |
+| `country` | `string` | No | Limit the result set to the country locality of the profile. For example, set the parameter of `country=us` if you only want profiles from the US. This parameter accepts a case-insensitive [Alpha-2 ISO3166 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). Costs an extra `3` credit per result returned. |
+| `enrich_profiles` | `string` | No | Get the full profile of employees instead of only their profile urls. Each request respond with a streaming response of profiles. The valid values are: * `skip` (default): lists employee's profile url * `enrich`: lists full profile of employees Calling this API endpoint with this parameter would add `1` credit per employee returned. |
+| `resolve_numeric_id` | `string` | No | Enable support for Company Profile URLs with numerical IDs. This parameter accepts the following values: - `false` (default value) - Will not resolve numerical IDs. - `true` - Enable support for Company Profile URLs with numerical IDs. Costs an extra `2` credit on top of the base cost of the endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employees` | `object[] \| null` | No | A list of employee profiles (if enriched) and their associated profile URL. |
+| `next_page` | `string \| null \| null` | No | The API URI that will lead to the next page of results. This will be null for the final page. |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  profile_url?: string | null,
+  profile?: {
+    public_identifier?: string | null | null,
+    profile_pic_url?: string | null | null,
+    background_cover_image_url?: string | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    full_name?: string | null | null,
+    follower_count?: number | null | null,
+    occupation?: string | null | null,
+    headline?: string | null | null,
+    summary?: string | null | null,
+    location_str?: string | null | null,
+    country?: string | null | null,
+    country_full_name?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    experiences?: {
+      starts_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      ends_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      company?: string | null | null,
+      company_linkedin_profile_url?: string | null | null,
+      company_facebook_profile_url?: string | null | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      location?: string | null | null,
+      logo_url?: string | null | null
+    }[] | null,
+    education?: {
+      starts_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      ends_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      field_of_study?: string | null | null,
+      degree_name?: string | null | null,
+      school?: string | null | null,
+      school_linkedin_profile_url?: string | null | null,
+      school_facebook_profile_url?: string | null | null,
+      description?: string | null | null,
+      logo_url?: string | null | null,
+      grade?: string | null | null,
+      activities_and_societies?: string | null | null
+    }[] | null,
+    languages?: string[] | null,
+    languages_and_proficiencies?: {
+      name?: string | null | null,
+      proficiency?: string | null | null
+    }[] | null,
+    accomplishment_organisations?: {
+      starts_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      ends_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      org_name?: string | null | null,
+      title?: string | null | null,
+      description?: string | null | null
+    }[] | null,
+    accomplishment_publications?: {
+      name?: string | null | null,
+      publisher?: string | null | null,
+      published_on?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      description?: string | null | null,
+      url?: string | null | null
+    }[] | null,
+    accomplishment_honors_awards?: {
+      title?: string | null | null,
+      issuer?: string | null | null,
+      issued_on?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      description?: string | null | null
+    }[] | null,
+    accomplishment_patents?: {
+      title?: string | null | null,
+      issuer?: string | null | null,
+      issued_on?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      description?: string | null | null,
+      application_number?: string | null | null,
+      patent_number?: string | null | null,
+      url?: string | null | null
+    }[] | null,
+    accomplishment_courses?: {
+      name?: string | null | null,
+      number?: string | null | null
+    }[] | null,
+    accomplishment_projects?: {
+      starts_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      ends_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      url?: string | null | null
+    }[] | null,
+    accomplishment_test_scores?: {
+      name?: string | null | null,
+      score?: string | null | null,
+      date_on?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      description?: string | null | null
+    }[] | null,
+    volunteer_work?: {
+      starts_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      ends_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      title?: string | null | null,
+      cause?: string | null | null,
+      company?: string | null | null,
+      company_linkedin_profile_url?: string | null | null,
+      description?: string | null | null,
+      logo_url?: string | null | null
+    }[] | null,
+    certifications?: {
+      starts_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      ends_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      name?: string | null | null,
+      license_number?: string | null | null,
+      display_source?: string | null | null,
+      authority?: string | null | null,
+      url?: string | null | null
+    }[] | null,
+    connections?: number | null | null,
+    people_also_viewed?: {
+      link?: string | null | null,
+      name?: string | null | null,
+      summary?: string | null | null,
+      location?: string | null | null
+    }[] | null,
+    recommendations?: string[] | null,
+    activities?: {
+      title?: string | null | null,
+      link?: string | null | null,
+      activity_status?: string | null | null
+    }[] | null,
+    similarly_named_profiles?: {
+      name?: string | null | null,
+      link?: string | null | null,
+      summary?: string | null | null,
+      location?: string | null | null
+    }[] | null,
+    articles?: {
+      title?: string | null | null,
+      link?: string | null | null,
+      published_date?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      author?: string | null | null,
+      image_url?: string | null | null
+    }[] | null,
+    groups?: {
+      profile_pic_url?: string | null | null,
+      name?: string | null | null,
+      url?: string | null | null
+    }[] | null,
+    skills?: string[] | null
+  } | null | null,
+  last_updated?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Jobs
+
+### count
+
+`jobs.count`
+
+Cost: 2 credits / successful request. Count the number of jobs posted by a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.jobs.count({ search_id: '1035' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_type` | `string` | No | The nature of the job. It accepts the following 7 case-insensitive values only: - `full-time` - `part-time` - `contract` - `internship` - `temporary` - `volunteer` - `anything` (default) |
+| `experience_level` | `string` | No | The experience level needed for the job. It accepts the following 6 case-insensitive values only: - `internship` - `entry_level` - `associate` - `mid_senior_level` - `director` - `anything` (default) |
+| `when` | `string` | No | The time when the job is posted, It accepts the following case-insensitive values only: - `yesterday` - `past-week` - `past-month` - `anytime` (default) |
+| `flexibility` | `string` | No | The flexibility of the job. It accepts the following 3 case insensitive values only: - `remote` - `on-site` - `hybrid` - `anything` (default) |
+| `geo_id` | `string` | No | The `geo_id` of the location to search for. For example, `92000000` is the `geo_id` of world wide. |
+| `keyword` | `string` | No | The keyword to search for. |
+| `search_id` | `string` | No | The `search_id` of the company. You can get the `search_id` of a company via [Company Profile API](#company-api-company-profile-endpoint). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+### get
+
+`jobs.get`
+
+Cost: 2 credits / successful request. Get structured data of a Job Profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.jobs.get({ url: 'https://www.linkedin.com/jobs/view/4222036951/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | URL of the a Job Profile to target. The [Job Search](/docs/api/v2/jobs-api/job-search) endpoint can be used to retrieve a job URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedin_internal_id` | `string \| null \| null` | No | The internal ID representation of this job. |
+| `job_description` | `string \| null \| null` | No | Description of the posted job. |
+| `apply_url` | `string \| null \| null` | No | The URL to apply for this job. Will return `null` when a job is no longer accepting applications. |
+| `title` | `string \| null \| null` | No | Title of the posted job. |
+| `location` | `object \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `seniority_level` | `string \| null \| null` | No | The seniority level for this role. |
+| `industry` | `string[] \| null` | No | A list of industries that the company which posted this job lies in. |
+| `employment_type` | `string \| null \| null` | No | Type of employment. |
+| `job_functions` | `string[] \| null` | No | A list of job functions that this role is expected to cover. |
+| `total_applicants` | `number \| null \| null` | No | Total applicants for this job so far. |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  country?: string | null | null,
+  region?: string | null | null,
+  city?: string | null | null,
+  postal_code?: string | null | null,
+  latitude?: number | null | null,
+  longitude?: number | null | null,
+  street?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  name?: string | null | null,
+  url?: string | null | null,
+  logo?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`jobs.list`
+
+Cost: 2 credits / successful request. List jobs posted by a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.jobs.list({ search_id: '1035' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_type` | `string` | No | The nature of the job. It accepts the following 7 case-insensitive values only: - `full-time` - `part-time` - `contract` - `internship` - `temporary` - `volunteer` - `anything` (default) |
+| `experience_level` | `string` | No | The experience level needed for the job. It accepts the following 6 case-insensitive values only: - `internship` - `entry_level` - `associate` - `mid_senior_level` - `director` - `anything` (default) |
+| `when` | `string` | No | The time when the job is posted, It accepts the following case-insensitive values only: - `yesterday` - `past-week` - `past-month` - `anytime` (default) |
+| `flexibility` | `string` | No | The flexibility of the job. It accepts the following 3 case insensitive values only: - `remote` - `on-site` - `hybrid` - `anything` (default) |
+| `geo_id` | `string` | No | The `geo_id` of the location to search for. For example, `92000000` is the `geo_id` of world wide. |
+| `keyword` | `string` | No | The keyword to search for. |
+| `search_id` | `string` | No | The `search_id` of the company. You can get the `search_id` of a company via [Company Profile API](#company-api-company-profile-endpoint). |
+| `pagination` | `string` | No | The token for fetching the next page of results. Take the value of the `pagination` query parameter from the `next_page_api_url` of the previous response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object[] \| null` | No | — |
+| `next_page_no` | `number \| null \| null` | No | — |
+| `next_page_api_url` | `string \| null \| null` | No | The URL to the next page of results. This will be null for the final page. |
+| `previous_page_no` | `number \| null \| null` | No | — |
+| `previous_page_api_url` | `string \| null \| null` | No | The URL to the previous page of results. This will be null for the first page. |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  company?: string | null | null,
+  company_url?: string | null | null,
+  job_title?: string | null | null,
+  job_url?: string | null | null,
+  list_date?: string | null | null,
+  location?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## People
+
+### get
+
+`people.get`
+
+Cost: 1 credit / successful request, plus 1 credit with `use_cache=if-recent`, the default for new accounts. Get structured data of a Person Profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.people.get({ profile_url: 'https://linkedin.com/in/satyanadella/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_url` | `string` | No | The Profile URL from which you wish to extract. We support both raw UTF-8 input and URL-encoded input. For example, `https://linkedin.com/in/rodríguez/` and `https://linkedin.com/in/rodr%C3%ADguez/` are both valid. We don't support URLs with a hashed ID, e.g. `https://www.linkedin.com/in/ACwAAExzrQ0Bjqu...` Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`. |
+| `twitter_profile_url` | `string` | No | The Twitter/X Profile URL from which you wish to extract person profile URL should be in the format of `https://x.com/<public-identifier>` Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`. |
+| `facebook_profile_url` | `string` | No | The Facebook Profile URL from which you wish to extract person profile URL should be in the format of `https://facebook.com/<public-identifier>` Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`. |
+| `extra` | `string` | No | Enriches the Person Profile with extra details from external sources. Extra details include gender, birth date, industry and interests. This parameter accepts the following values: - `exclude` (default value) - Does not provide extra data field. - `include` - Append extra data to the person profile object. Costs an extra `1` credit on top of the cost of the base endpoint (if data is available). |
+| `github_profile_id` | `string` | No | Enriches the Person Profile with GitHub ID from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide GitHub ID data field. - `include` - Append GitHub ID data to the person profile object. Costs an extra `1` credit on top of the cost of the base endpoint (if data is available). |
+| `facebook_profile_id` | `string` | No | Enriches the Person Profile with Facebook ID from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide Facebook ID data field. - `include` - Append Facebook ID data to the person profile object. Costs an extra `1` credit on top of the cost of the base endpoint (if data is available). |
+| `twitter_profile_id` | `string` | No | Enriches the Person Profile with Twitter ID from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide Twitter ID data field. - `include` - Append Twitter ID data to the person profile object. Costs an extra `1` credit on top of the cost of the base endpoint (if data is available). |
+| `personal_contact_number` | `string` | No | Enriches the Person Profile with personal numbers from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide personal numbers data field. - `include` - Append personal numbers data to the person profile object. Costs an extra `1` credit per personal number returned on top of the cost of the base endpoint (if data is available). |
+| `personal_email` | `string` | No | Enriches the Person Profile with personal emails from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide personal emails data field. - `include` - Append personal emails data to the person profile object. Costs an extra `1` credit per email returned on top of the cost of the base endpoint (if data is available). |
+| `use_cache` | `string` | No | `if-present` - Fetches profile from cache regardless of age of profile. If profile is not available in cache, API will attempt to source profile externally. `if-recent` (Default) - API will make a best effort to return a fresh profile no older than 29 days. Costs an extra `1` credit on top of the cost of the base endpoint. |
+| `fallback_to_cache` | `string` | No | Tweaks the fallback behavior if an error arises from fetching a fresh profile. This parameter accepts the following values: * `on-error` (default value) - Fallback to reading the profile from cache if an error arises. * `never` - Do not ever read profile from cache. |
+| `live_fetch` | `string` | No | Tweak the behavior of the API to fetch the fresh profile. This parameter accepts the following values: * `force` - Force the API to fetch the fresh profile. Costs an extra `9` credits on top of the cost of the base endpoint. * `default` (default value) - Do not force the API to fetch the fresh profile. Consider using `use_cache` instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `public_identifier` | `string \| null \| null` | No | The vanity identifier of the profile. |
+| `profile_pic_url` | `string \| null \| null` | No | A link to the user's profile picture. |
+| `background_cover_image_url` | `string \| null \| null` | No | A background cover picture |
+| `first_name` | `string \| null \| null` | No | First name of the user. |
+| `last_name` | `string \| null \| null` | No | Last name of the user. |
+| `full_name` | `string \| null \| null` | No | Full name of the user (`first_name` + `last_name`) |
+| `follower_count` | `number \| null \| null` | No | Follower count for this profile |
+| `occupation` | `string \| null \| null` | No | The title and company name of the user's current employment. |
+| `headline` | `string \| null \| null` | No | The tagline written by the user for his profile. |
+| `summary` | `string \| null \| null` | No | A blurb (longer than the tagline) written by the user for his profile. |
+| `location_str` | `string \| null \| null` | No | The user's full location string, which may include city, state, and country as represented on the source platform. |
+| `country` | `string \| null \| null` | No | The user's country of residence depicted by a 2-letter country code (ISO 3166-1 alpha-2). |
+| `country_full_name` | `string \| null \| null` | No | The user's country of residence, in English words. |
+| `city` | `string \| null \| null` | No | The city that the user is living at. |
+| `state` | `string \| null \| null` | No | The state that the user is living at. |
+| `experiences` | `object[] \| null` | No | The user's list of historic work experiences. This data may be partial due to public access limitations on source platforms. |
+| `education` | `object[] \| null` | No | The user's list of education background. This data may be partial due to public access limitations on source platforms. |
+| `languages` | `string[] \| null` | No | A list of languages that the user claims to be familiar with, and has added to his/her profile. Do note that we do not have the proficiency level as that data point is not available on a profile. |
+| `languages_and_proficiencies` | `object[] \| null` | No | The user's list of languages along with their proficiency level. |
+| `accomplishment_organisations` | `object[] \| null` | No | List of noteworthy organizations that this user is part of. |
+| `accomplishment_publications` | `object[] \| null` | No | List of noteworthy publications that this user has partook in. |
+| `accomplishment_honors_awards` | `object[] \| null` | No | List of noteworthy honours and awards that this user has won. |
+| `accomplishment_patents` | `object[] \| null` | No | List of noteworthy patents won by this user. |
+| `accomplishment_courses` | `object[] \| null` | No | List of noteworthy courses partook by this user. |
+| `accomplishment_projects` | `object[] \| null` | No | List of noteworthy projects undertaken by this user. |
+| `accomplishment_test_scores` | `object[] \| null` | No | List of noteworthy test scores accomplished by this user. |
+| `volunteer_work` | `object[] \| null` | No | List of historic volunteer work experiences. |
+| `certifications` | `object[] \| null` | No | List of noteworthy certifications accomplished by this user. |
+| `connections` | `number \| null \| null` | No | Total *count* of connections. |
+| `people_also_viewed` | `object[] \| null` | No | A list of other profiles closely related to this user. |
+| `recommendations` | `string[] \| null` | No | List of recommendations made by other users about this profile. |
+| `activities` | `object[] \| null` | No | A list of status activities. This field is not guaranteed to be returned. Do not rely on this attribute in production. |
+| `similarly_named_profiles` | `object[] \| null` | No | A list of other profiles with similar names. |
+| `articles` | `object[] \| null` | No | A list of content-based articles posted by this user. This field is not guaranteed to be returned. Do not rely on this attribute in production. |
+| `groups` | `object[] \| null` | No | A list of groups that this user is a part of. |
+| `skills` | `string[] \| null` | No | A list of keyword-based skills that this user boasts of on his profile. |
+| `inferred_salary` | `object \| null` | No | — |
+| `gender` | `string \| null \| null` | No | Gender of the user. |
+| `birth_date` | `object \| null` | No | — |
+| `industry` | `string \| null \| null` | No | Industry that the user works in. |
+| `extra` | `object \| null` | No | — |
+| `interests` | `string[] \| null` | No | A list of interests that the user has. |
+| `personal_emails` | `string[] \| null` | No | A list of personal emails associated with this user. |
+| `personal_numbers` | `string[] \| null` | No | A list of personal mobile phone numbers associated with this user. |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="experiences full type">
+
+```text
+{
+  starts_at?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  ends_at?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  company?: string | null | null,
+  company_linkedin_profile_url?: string | null | null,
+  company_facebook_profile_url?: string | null | null,
+  title?: string | null | null,
+  description?: string | null | null,
+  location?: string | null | null,
+  logo_url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="education full type">
+
+```text
+{
+  starts_at?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  ends_at?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  field_of_study?: string | null | null,
+  degree_name?: string | null | null,
+  school?: string | null | null,
+  school_linkedin_profile_url?: string | null | null,
+  school_facebook_profile_url?: string | null | null,
+  description?: string | null | null,
+  logo_url?: string | null | null,
+  grade?: string | null | null,
+  activities_and_societies?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="languages_and_proficiencies full type">
+
+```text
+{
+  name?: string | null | null,
+  proficiency?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="accomplishment_organisations full type">
+
+```text
+{
+  starts_at?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  ends_at?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  org_name?: string | null | null,
+  title?: string | null | null,
+  description?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="accomplishment_publications full type">
+
+```text
+{
+  name?: string | null | null,
+  publisher?: string | null | null,
+  published_on?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  description?: string | null | null,
+  url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="accomplishment_honors_awards full type">
+
+```text
+{
+  title?: string | null | null,
+  issuer?: string | null | null,
+  issued_on?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  description?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="accomplishment_patents full type">
+
+```text
+{
+  title?: string | null | null,
+  issuer?: string | null | null,
+  issued_on?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  description?: string | null | null,
+  application_number?: string | null | null,
+  patent_number?: string | null | null,
+  url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="accomplishment_courses full type">
+
+```text
+{
+  name?: string | null | null,
+  number?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="accomplishment_projects full type">
+
+```text
+{
+  starts_at?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  ends_at?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  title?: string | null | null,
+  description?: string | null | null,
+  url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="accomplishment_test_scores full type">
+
+```text
+{
+  name?: string | null | null,
+  score?: string | null | null,
+  date_on?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  description?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="volunteer_work full type">
+
+```text
+{
+  starts_at?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  ends_at?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  title?: string | null | null,
+  cause?: string | null | null,
+  company?: string | null | null,
+  company_linkedin_profile_url?: string | null | null,
+  description?: string | null | null,
+  logo_url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="certifications full type">
+
+```text
+{
+  starts_at?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  ends_at?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  name?: string | null | null,
+  license_number?: string | null | null,
+  display_source?: string | null | null,
+  authority?: string | null | null,
+  url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="people_also_viewed full type">
+
+```text
+{
+  link?: string | null | null,
+  name?: string | null | null,
+  summary?: string | null | null,
+  location?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="activities full type">
+
+```text
+{
+  title?: string | null | null,
+  link?: string | null | null,
+  activity_status?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="similarly_named_profiles full type">
+
+```text
+{
+  name?: string | null | null,
+  link?: string | null | null,
+  summary?: string | null | null,
+  location?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="articles full type">
+
+```text
+{
+  title?: string | null | null,
+  link?: string | null | null,
+  published_date?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  author?: string | null | null,
+  image_url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  profile_pic_url?: string | null | null,
+  name?: string | null | null,
+  url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="inferred_salary full type">
+
+```text
+{
+  min?: number | null | null,
+  max?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="birth_date full type">
+
+```text
+{
+  day?: number | null | null,
+  month?: number | null | null,
+  year?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  github_profile_id?: string | null | null,
+  facebook_profile_id?: string | null | null,
+  twitter_profile_id?: string | null | null,
+  website?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  thin_profile?: boolean | null | null,
+  last_updated?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getPicture
+
+`people.getPicture`
+
+Cost: 0 credit / successful request. Get the profile picture of a person. Returns profile pictures from cached people profiles.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.people.getPicture({ person_profile_url: 'https://www.linkedin.com/in/williamhgates/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `person_profile_url` | `string` | Yes | Profile URL of the person that you are trying to get the profile picture of. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tmp_profile_pic_url` | `string \| null` | No | A URL to the profile picture. |
+
+
+
+---
+
+### resolve
+
+`people.resolve`
+
+Cost: 2 credits / successful request. Look up a person with a name and company information. Credits are charged by default even when no match is found; use `similarity_checks=skip` to avoid charges on null results.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.people.resolve({ company_domain: 'gatesfoundation.org', first_name: 'Bill' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_domain` | `string` | Yes | Company name or domain |
+| `first_name` | `string` | Yes | First name of the user |
+| `similarity_checks` | `string` | No | Controls whether the API endpoint performs similarity comparisons between the input parameters and the results or simply returns the closest match. For instance, if you are searching for a person named "Jane Smith", and the closest result we have is "Tom Garcia", our similarity checks will discard the obviously incorrect result and return `null` instead of a false positive. Include similarity checks to eliminate false positives. However, be aware that this might yield fewer results as false positives are discarded. Credits will still be deducted even if we return `null`. You can choose to skip similarity checks, in which case no credits will be charged if we return `null`. This parameter accepts the following values: * `include` (default) - Perform similarity checks and discard false positives. Credits will be deducted even if we return null . * `skip` - Bypass similarity checks. No credits will be deducted if no results are returned. |
+| `enrich_profile` | `string` | No | Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require fresh profile data, please chain this API call with the [People Profile Endpoint](/docs/api/v2/people-api/person-profile) with the `use_cache=if-recent` parameter. |
+| `location` | `string` | No | The location of this user. Name of country, city or state. |
+| `title` | `string` | No | Title that user is holding at his/her current job |
+| `last_name` | `string` | No | Last name of the user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null \| null` | No | The profile URL |
+| `name_similarity_score` | `number \| null \| null` | No | A measure of how similar the input name is to the name in the returned profile. Values can range from `0` to `1` , with `0` indicating no similarity and `1` implying high similarity. In cases where a current profile for comparison is not available in our dataset, the result may be `null`. |
+| `company_similarity_score` | `number \| null \| null` | No | A measure of how similar the input company name/domain is to the name/domain of past or present companies in the returned profile. The score ranges from `0` to `1` , with `0` signifying no similarity and `1` denoting high similarity. If a relevant profile is unavailable in our dataset for comparison, a `null` score may be returned. |
+| `title_similarity_score` | `number \| null \| null` | No | A measure of how similar the input title is to the returned profile's past or present titles. Scores vary from `0` to `1` , where `0` means no similarity and `1` indicates high similarity. If a relevant profile for comparison isn't available in our dataset, a `null` result may occur. |
+| `location_similarity_score` | `number \| null \| null` | No | A measure of how similar the input location is to the returned profile's current location. The range is from `0` to `1` , with `0` representing no similarity and `1` signifying high similarity. If there isn't a relevant profile in our dataset for comparison, the score might be `null`. |
+| `profile` | `object \| null` | No | — |
+| `last_updated` | `string \| null \| null` | No | ISO 8601 timestamp since the enriched profile was last retrieved. |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  public_identifier?: string | null | null,
+  profile_pic_url?: string | null | null,
+  background_cover_image_url?: string | null | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  full_name?: string | null | null,
+  follower_count?: number | null | null,
+  occupation?: string | null | null,
+  headline?: string | null | null,
+  summary?: string | null | null,
+  location_str?: string | null | null,
+  country?: string | null | null,
+  country_full_name?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  experiences?: {
+    starts_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    ends_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    company?: string | null | null,
+    company_linkedin_profile_url?: string | null | null,
+    company_facebook_profile_url?: string | null | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    location?: string | null | null,
+    logo_url?: string | null | null
+  }[] | null,
+  education?: {
+    starts_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    ends_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    field_of_study?: string | null | null,
+    degree_name?: string | null | null,
+    school?: string | null | null,
+    school_linkedin_profile_url?: string | null | null,
+    school_facebook_profile_url?: string | null | null,
+    description?: string | null | null,
+    logo_url?: string | null | null,
+    grade?: string | null | null,
+    activities_and_societies?: string | null | null
+  }[] | null,
+  languages?: string[] | null,
+  languages_and_proficiencies?: {
+    name?: string | null | null,
+    proficiency?: string | null | null
+  }[] | null,
+  accomplishment_organisations?: {
+    starts_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    ends_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    org_name?: string | null | null,
+    title?: string | null | null,
+    description?: string | null | null
+  }[] | null,
+  accomplishment_publications?: {
+    name?: string | null | null,
+    publisher?: string | null | null,
+    published_on?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    description?: string | null | null,
+    url?: string | null | null
+  }[] | null,
+  accomplishment_honors_awards?: {
+    title?: string | null | null,
+    issuer?: string | null | null,
+    issued_on?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    description?: string | null | null
+  }[] | null,
+  accomplishment_patents?: {
+    title?: string | null | null,
+    issuer?: string | null | null,
+    issued_on?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    description?: string | null | null,
+    application_number?: string | null | null,
+    patent_number?: string | null | null,
+    url?: string | null | null
+  }[] | null,
+  accomplishment_courses?: {
+    name?: string | null | null,
+    number?: string | null | null
+  }[] | null,
+  accomplishment_projects?: {
+    starts_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    ends_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    url?: string | null | null
+  }[] | null,
+  accomplishment_test_scores?: {
+    name?: string | null | null,
+    score?: string | null | null,
+    date_on?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    description?: string | null | null
+  }[] | null,
+  volunteer_work?: {
+    starts_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    ends_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    title?: string | null | null,
+    cause?: string | null | null,
+    company?: string | null | null,
+    company_linkedin_profile_url?: string | null | null,
+    description?: string | null | null,
+    logo_url?: string | null | null
+  }[] | null,
+  certifications?: {
+    starts_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    ends_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    name?: string | null | null,
+    license_number?: string | null | null,
+    display_source?: string | null | null,
+    authority?: string | null | null,
+    url?: string | null | null
+  }[] | null,
+  connections?: number | null | null,
+  people_also_viewed?: {
+    link?: string | null | null,
+    name?: string | null | null,
+    summary?: string | null | null,
+    location?: string | null | null
+  }[] | null,
+  recommendations?: string[] | null,
+  activities?: {
+    title?: string | null | null,
+    link?: string | null | null,
+    activity_status?: string | null | null
+  }[] | null,
+  similarly_named_profiles?: {
+    name?: string | null | null,
+    link?: string | null | null,
+    summary?: string | null | null,
+    location?: string | null | null
+  }[] | null,
+  articles?: {
+    title?: string | null | null,
+    link?: string | null | null,
+    published_date?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    author?: string | null | null,
+    image_url?: string | null | null
+  }[] | null,
+  groups?: {
+    profile_pic_url?: string | null | null,
+    name?: string | null | null,
+    url?: string | null | null
+  }[] | null,
+  skills?: string[] | null,
+  inferred_salary?: {
+    min?: number | null | null,
+    max?: number | null | null
+  } | null | null,
+  gender?: string | null | null,
+  birth_date?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  industry?: string | null | null,
+  extra?: {
+    github_profile_id?: string | null | null,
+    facebook_profile_id?: string | null | null,
+    twitter_profile_id?: string | null | null,
+    website?: string | null | null
+  } | null | null,
+  interests?: string[] | null,
+  personal_emails?: string[] | null,
+  personal_numbers?: string[] | null,
+  meta?: {
+    thin_profile?: boolean | null | null,
+    last_updated?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### resolveByEmail
+
+`people.resolveByEmail`
+
+Cost: 3 credits / successful request. Resolve a person profile from an email address. Works with both personal and work email addresses. Credits are charged by default (`lookup_depth=deep`) even when no match is found; use `lookup_depth=superficial` to avoid charges on null results.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.people.resolveByEmail({ email: 'satya@microsoft.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address of the user you want to look up. |
+| `lookup_depth` | `string` | No | This parameter describes the depth options for our API lookup function. This endpoint can execute either a superficial or a deep lookup. A **superficial lookup** involves comparing the provided email with entries in our database. This approach tends to yield fewer results and is typically less effective for work-related email addresses. However, it does not consume any credits if no results are returned. On the other hand, a **deep lookup** extends beyond our database to utilize advanced heuristics and identify the individual associated with a given email. This method is particularly recommended for work emails. Please note the following valid values for the depth of the lookup: * `superficial`: No credits are consumed if no results are found. * `deep` (default): Credits are used regardless of whether any results are returned. |
+| `enrich_profile` | `string` | No | Enrich the result with a cached profile (if any). Valid values are: * `skip` (default): do not enrich the results with cached profile data. * `enrich`: enriches the result with cached profile data. Calling this API endpoint with this parameter would add `1` additional credit. If you require fresh profile data, please chain this API call with the `linkedin_profile_url` result with the [Person Profile Endpoint](#people-api-person-profile-endpoint) with the `use_cache=if-recent` parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedin_profile_url` | `string \| null \| null` | No | Returns the closest match of the profile that belongs to this email address. |
+| `twitter_profile_url` | `string \| null \| null` | No | Returns the Twitter Profile URL that belongs to this email address. |
+| `facebook_profile_url` | `string \| null \| null` | No | Returns the Facebook Profile URL that belongs to this email address. |
+| `url` | `string \| null \| null` | No | — |
+| `similarity_score` | `number \| null \| null` | No | This metric quantifies the degree of resemblance between the queried profile and the retrieved one. Scores range from `0` (no similarity) to `1` (high similarity). In the event that our dataset lacks a pertinent profile for comparison, the assigned score might be `null`. |
+| `backwards_compatibility_notes` | `string \| null \| null` | No | — |
+| `profile` | `object \| null` | No | — |
+| `last_updated` | `string \| null \| null` | No | ISO 8601 timestamp since the enriched profile was last retrieved. |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  public_identifier?: string | null | null,
+  profile_pic_url?: string | null | null,
+  background_cover_image_url?: string | null | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  full_name?: string | null | null,
+  follower_count?: number | null | null,
+  occupation?: string | null | null,
+  headline?: string | null | null,
+  summary?: string | null | null,
+  location_str?: string | null | null,
+  country?: string | null | null,
+  country_full_name?: string | null | null,
+  city?: string | null | null,
+  state?: string | null | null,
+  experiences?: {
+    starts_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    ends_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    company?: string | null | null,
+    company_linkedin_profile_url?: string | null | null,
+    company_facebook_profile_url?: string | null | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    location?: string | null | null,
+    logo_url?: string | null | null
+  }[] | null,
+  education?: {
+    starts_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    ends_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    field_of_study?: string | null | null,
+    degree_name?: string | null | null,
+    school?: string | null | null,
+    school_linkedin_profile_url?: string | null | null,
+    school_facebook_profile_url?: string | null | null,
+    description?: string | null | null,
+    logo_url?: string | null | null,
+    grade?: string | null | null,
+    activities_and_societies?: string | null | null
+  }[] | null,
+  languages?: string[] | null,
+  languages_and_proficiencies?: {
+    name?: string | null | null,
+    proficiency?: string | null | null
+  }[] | null,
+  accomplishment_organisations?: {
+    starts_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    ends_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    org_name?: string | null | null,
+    title?: string | null | null,
+    description?: string | null | null
+  }[] | null,
+  accomplishment_publications?: {
+    name?: string | null | null,
+    publisher?: string | null | null,
+    published_on?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    description?: string | null | null,
+    url?: string | null | null
+  }[] | null,
+  accomplishment_honors_awards?: {
+    title?: string | null | null,
+    issuer?: string | null | null,
+    issued_on?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    description?: string | null | null
+  }[] | null,
+  accomplishment_patents?: {
+    title?: string | null | null,
+    issuer?: string | null | null,
+    issued_on?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    description?: string | null | null,
+    application_number?: string | null | null,
+    patent_number?: string | null | null,
+    url?: string | null | null
+  }[] | null,
+  accomplishment_courses?: {
+    name?: string | null | null,
+    number?: string | null | null
+  }[] | null,
+  accomplishment_projects?: {
+    starts_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    ends_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    url?: string | null | null
+  }[] | null,
+  accomplishment_test_scores?: {
+    name?: string | null | null,
+    score?: string | null | null,
+    date_on?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    description?: string | null | null
+  }[] | null,
+  volunteer_work?: {
+    starts_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    ends_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    title?: string | null | null,
+    cause?: string | null | null,
+    company?: string | null | null,
+    company_linkedin_profile_url?: string | null | null,
+    description?: string | null | null,
+    logo_url?: string | null | null
+  }[] | null,
+  certifications?: {
+    starts_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    ends_at?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    name?: string | null | null,
+    license_number?: string | null | null,
+    display_source?: string | null | null,
+    authority?: string | null | null,
+    url?: string | null | null
+  }[] | null,
+  connections?: number | null | null,
+  people_also_viewed?: {
+    link?: string | null | null,
+    name?: string | null | null,
+    summary?: string | null | null,
+    location?: string | null | null
+  }[] | null,
+  recommendations?: string[] | null,
+  activities?: {
+    title?: string | null | null,
+    link?: string | null | null,
+    activity_status?: string | null | null
+  }[] | null,
+  similarly_named_profiles?: {
+    name?: string | null | null,
+    link?: string | null | null,
+    summary?: string | null | null,
+    location?: string | null | null
+  }[] | null,
+  articles?: {
+    title?: string | null | null,
+    link?: string | null | null,
+    published_date?: {
+      day?: number | null | null,
+      month?: number | null | null,
+      year?: number | null
+    } | null | null,
+    author?: string | null | null,
+    image_url?: string | null | null
+  }[] | null,
+  groups?: {
+    profile_pic_url?: string | null | null,
+    name?: string | null | null,
+    url?: string | null | null
+  }[] | null,
+  skills?: string[] | null,
+  inferred_salary?: {
+    min?: number | null | null,
+    max?: number | null | null
+  } | null | null,
+  gender?: string | null | null,
+  birth_date?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  industry?: string | null | null,
+  extra?: {
+    github_profile_id?: string | null | null,
+    facebook_profile_id?: string | null | null,
+    twitter_profile_id?: string | null | null,
+    website?: string | null | null
+  } | null | null,
+  interests?: string[] | null,
+  personal_emails?: string[] | null,
+  personal_numbers?: string[] | null,
+  meta?: {
+    thin_profile?: boolean | null | null,
+    last_updated?: string | null | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### resolveByPhone
+
+`people.resolveByPhone`
+
+Cost: 3 credits / successful request. No credits are charged when no social media profiles are found. Find social media profiles from a contact phone number.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.people.resolveByPhone({ phone_number: '+14155552671' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | Yes | [E.164 formatted](/docs/guides/e164-phone-format) phone number of the person you want to identify social media profiles of. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedin_profile_url` | `string \| null \| null` | No | Returns the closest match of the profile that belongs to this phone number. |
+| `twitter_profile_url` | `string \| null \| null` | No | Returns the Twitter Profile URL that belongs to this phone number. |
+| `facebook_profile_url` | `string \| null \| null` | No | Returns the Facebook Profile URL that belongs to this phone number. |
+
+
+
+---
+
+### search
+
+`people.search`
+
+Cost: 3 credits / Profile URL. Search for people who meet a set of criteria within our exhaustive dataset of people profiles. This API endpoint can return at most 10,000,000 results per search. Each search expression for a parameter is limited to a maximum of 255 characters. Search expressions follow the Boolean Search Syntax. A standard page costs up to 300 credits at 100 results. A fresh or enriched page is limited to 10 results and costs up to 60 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.people.search({ country: 'US', current_role_title: 'Software Engineer', page_size: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | Filter people located in this country. This parameter accepts a case-insensitive [Alpha-2 ISO3166 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). |
+| `first_name` | `string` | No | Filter people whose first names match the provided search expression. |
+| `last_name` | `string` | No | Filter people whose last names match the provided search expression. |
+| `education_field_of_study` | `string` | No | Filter people with a field of study matching the provided search expression, based on education history. |
+| `education_degree_name` | `string` | No | Filter people who earned a degree matching the provided search expression, based on education history. |
+| `education_school_name` | `string` | No | Filter people who have attended a school whose name matches the provided search expression, based on education history. |
+| `education_school_profile_url` | `string` | No | Filter people who have attended a school with a specific profile URL, based on education history. |
+| `current_role_title` | `string` | No | Filter people who are **currently** working as a role whose title matches the provided search expression. You'll be looking for profiles that show a person's current job. However, keep in mind that some of these profiles may not be up-to-date, which means you might sometimes see a person's old job instead of their current job. |
+| `past_role_title` | `string` | No | Filter people who have **in the past** worked as a role whose title matches the provided search expression. |
+| `current_role_before` | `string` | No | Filter people who started their current role **before** this date. You'll be looking for profiles that show a person's current job. However, keep in mind that some of these profiles may not be up-to-date, which means you might sometimes see a person's old job instead of their current job. This parameter takes a ISO8601 date. Default value of this parameter is `null`. |
+| `current_role_after` | `string` | No | Filter people who started their current role **after** this date. You'll be looking for profiles that show a person's current job. However, keep in mind that some of these profiles may not be up-to-date, which means you might sometimes see a person's old job instead of their current job. This parameter takes a ISO8601 date. Default value of this parameter is `null`. |
+| `current_company_profile_url` | `string` | No | Filter people who are **currently** working at a company represented by this Company Profile URL. Default value of this parameter is `null`. |
+| `past_company_profile_url` | `string` | No | Filter people who have **in the past** worked at the company represented by this Company Profile URL. This parameter takes a Company Profile URL. Default value of this parameter is `null`. |
+| `current_job_description` | `string` | No | Filter people with **current** job descriptions matching the provided search expression. |
+| `past_job_description` | `string` | No | Filter people with **past** job descriptions matching the provided search expression. |
+| `current_company_name` | `string` | No | Filter people who are **currently** working at a company whose name matches the provided search expression. |
+| `past_company_name` | `string` | No | Filter people who **have previously** worked at a company whose name matches the provided search expression. |
+| `groups` | `string` | No | Filter people who are members of groups whose names match the provided search expression. |
+| `languages` | `string` | No | Filter people who list a language matching the provided search expression. |
+| `region` | `string` | No | Filter people located in a region matching the provided search expression. A “region” in this context means “state,” “province,” or similar political division, depending on what country you’re querying. |
+| `city` | `string` | No | Filter people located in a city matching the provided search expression. |
+| `headline` | `string` | No | Filter people whose headline fields match the provided search expression. |
+| `summary` | `string` | No | Filter people whose summary fields match the provided search expression. |
+| `industries` | `string` | No | Person's inferred industry. May sometimes exist when `current_company_industry` does not, but `current_company_industry` should be preferred when it exists. |
+| `interests` | `string` | No | Filter people whose interest fields match the provided search expression. |
+| `skills` | `string` | No | Filter people whose skill fields match the provided search expression. |
+| `skills_all_in_list` | `string` | No | Filter people whose skill fields match all the skills in the list. This parameter accepts a comma-separated list of skills and returns profiles that include all the skills in the list. This parameter can't be combined with the `skills` parameter. Please only use one of them. |
+| `current_company_country` | `string` | No | Filter people who are currently working at a company with an office based in this country. This parameter accepts a case-insensitive [Alpha-2 ISO3166 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). |
+| `current_company_region` | `string` | No | Filter people who are currently working at a company based in a region matching the provided search expression. |
+| `current_company_city` | `string` | No | Filter people who are currently working at a company based in a city matching the provided search expression. |
+| `current_company_type` | `string` | No | Filter people who are currently working at a company of the provided type. Possible values: * `EDUCATIONAL`: Educational Institution * `GOVERNMENT_AGENCY`: Government Agency * `NON_PROFIT` : Nonprofit * `PARTNERSHIP` : Partnership * `PRIVATELY_HELD` : Privately Held * `PUBLIC_COMPANY` : Public Company * `SELF_EMPLOYED` : Self-Employed * `SELF_OWNED` : Sole Proprietorship |
+| `current_company_follower_count_min` | `string` | No | Filter people who are currently working at a company with a follower count of **more than** this value. |
+| `current_company_follower_count_max` | `string` | No | Filter people who are currently working at a company with a follower count **less than** this value. |
+| `current_company_industry` | `string` | No | Filter people who are currently working at a company belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values). We also infer a company's industry from various attributes. For example, the primary industry for `https://www.linkedin.com/company/apple` may be `Computers and Electronics Manufacturing`, but we may also classify it under `Software Development`. If you want to filter by the primary industry only, please refer to the `current_company_primary_industry` parameter. |
+| `current_company_primary_industry` | `string` | No | Filter people who are currently working at a company belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values). |
+| `current_company_specialities` | `string` | No | Filter people who are currently working at a company with a specialty matching the provided search expression. Please note that we use the spelling `specialities` rather than `specialties` in this document. |
+| `current_company_employee_count_category` | `string` | No | Filter people who are currently working at a company in this employee count category. This parameter will take precedence over `current_company_employee_count_min` and `current_company_employee_count_max` parameters. The valid values are: - `custom` (default): uses `current_company_employee_count_min` and `current_company_employee_count_max` parameters - `startup`: 1-10 employees - `small`: 11-50 employees - `medium`: 51-250 employees - `large`: 251-1000 employees - `enterprise`: 1001+ employees |
+| `current_company_employee_count_min` | `string` | No | Filter people who are currently working at a company with **at least** this many employees. |
+| `current_company_employee_count_max` | `string` | No | Filter people who are currently working at a company with **at most** this many employees. |
+| `current_company_description` | `string` | No | Filter people who are currently working at a company with a description matching the provided search expression. |
+| `current_company_founded_after_year` | `string` | No | Filter people who are currently working at a company that was founded **after** this year. |
+| `current_company_founded_before_year` | `string` | No | Filter people who are currently working at a company that was founded **before** this year. |
+| `current_company_funding_amount_min` | `string` | No | Filter people who are currently working at a company that has raised **at least** this much (USD) funding amount. |
+| `current_company_funding_amount_max` | `string` | No | Filter people who are currently working at a company that has raised **at most** this much (USD) funding amount. |
+| `current_company_funding_raised_after` | `string` | No | Filter people who are currently working at a company that has raised funding **after** this date. |
+| `current_company_funding_raised_before` | `string` | No | Filter people who are currently working at a company that has raised funding **before** this date. |
+| `current_company_domain_name` | `string` | No | Filter people who are currently working at a company with a domain name matching the provided search expression. |
+| `public_identifier_in_list` | `string` | No | A list of public identifiers (the identifying portion of the person’s profile URL). The target person’s identifier must be a member of this list. |
+| `public_identifier_not_in_list` | `string` | No | A list of public identifiers (the identifying portion of the person’s profile URL). The target person’s identifier must **not** be a member of this list. |
+| `page_size` | `string` | Yes | Results per request, from 1 to 100. |
+| `follower_count_min` | `string` | No | Filter people with a follower count of **more than** this value. |
+| `follower_count_max` | `string` | No | Filter people with a follower count **less than** this value. |
+| `enrich_profiles` | `string` | No | Get the person's complete profile data rather than just the URLs to their profiles. Each request respond with a streaming response of profiles. The valid values are: * `skip` (default): lists person's profile url only * `enrich`: include person's profile data in the list Calling this API endpoint with this parameter would add `1` credit per enriched result returned. A profile returned without enrichment will not incur any per-profile charges. |
+| `use_cache` | `string` | No | Define the freshness guarantee on the results returned. This parameter accepts the following values: if-present (default value) - Returns result as it is without any freshness guarantee if-recent - Will make a best effort to return results of profiles no older than 29 days. Costs 1 extra credit per result on top of the base cost of the endpoint for users on the Growth or larger subscription. For all other users, it will cost 2 extra credits per result on top of the base cost of the endpoint. Note: If use_cache=if-recent, page_size is limited to a value of 10 or smaller. |
+| `next_token` | `string` | No | The token for fetching the next page of results. Take the value of the `next_token` query parameter from the `next_page` URL of the previous response. When this parameter is provided, the search query is restored from the token. Filter parameters are not applied to the search, but they must still be syntactically valid, otherwise the request fails with a 400; only `page_size`, `enrich_profiles` and `use_cache` are honored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | A list of PersonResult objects |
+| `next_page` | `string \| null \| null` | No | The URL to the next page of search results. This will be null for the final page. |
+| `total_result_count` | `number \| null` | No | Total number of results found. Not filtered by freshness, as `use_cache=if-recent` only affects served results, not the count calculation. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  linkedin_profile_url?: string | null,
+  profile?: {
+    public_identifier?: string | null | null,
+    profile_pic_url?: string | null | null,
+    background_cover_image_url?: string | null | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null,
+    full_name?: string | null | null,
+    follower_count?: number | null | null,
+    occupation?: string | null | null,
+    headline?: string | null | null,
+    summary?: string | null | null,
+    location_str?: string | null | null,
+    country?: string | null | null,
+    country_full_name?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    experiences?: {
+      starts_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      ends_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      company?: string | null | null,
+      company_linkedin_profile_url?: string | null | null,
+      company_facebook_profile_url?: string | null | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      location?: string | null | null,
+      logo_url?: string | null | null
+    }[] | null,
+    education?: {
+      starts_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      ends_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      field_of_study?: string | null | null,
+      degree_name?: string | null | null,
+      school?: string | null | null,
+      school_linkedin_profile_url?: string | null | null,
+      school_facebook_profile_url?: string | null | null,
+      description?: string | null | null,
+      logo_url?: string | null | null,
+      grade?: string | null | null,
+      activities_and_societies?: string | null | null
+    }[] | null,
+    languages?: string[] | null,
+    languages_and_proficiencies?: {
+      name?: string | null | null,
+      proficiency?: string | null | null
+    }[] | null,
+    accomplishment_organisations?: {
+      starts_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      ends_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      org_name?: string | null | null,
+      title?: string | null | null,
+      description?: string | null | null
+    }[] | null,
+    accomplishment_publications?: {
+      name?: string | null | null,
+      publisher?: string | null | null,
+      published_on?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      description?: string | null | null,
+      url?: string | null | null
+    }[] | null,
+    accomplishment_honors_awards?: {
+      title?: string | null | null,
+      issuer?: string | null | null,
+      issued_on?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      description?: string | null | null
+    }[] | null,
+    accomplishment_patents?: {
+      title?: string | null | null,
+      issuer?: string | null | null,
+      issued_on?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      description?: string | null | null,
+      application_number?: string | null | null,
+      patent_number?: string | null | null,
+      url?: string | null | null
+    }[] | null,
+    accomplishment_courses?: {
+      name?: string | null | null,
+      number?: string | null | null
+    }[] | null,
+    accomplishment_projects?: {
+      starts_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      ends_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      title?: string | null | null,
+      description?: string | null | null,
+      url?: string | null | null
+    }[] | null,
+    accomplishment_test_scores?: {
+      name?: string | null | null,
+      score?: string | null | null,
+      date_on?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      description?: string | null | null
+    }[] | null,
+    volunteer_work?: {
+      starts_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      ends_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      title?: string | null | null,
+      cause?: string | null | null,
+      company?: string | null | null,
+      company_linkedin_profile_url?: string | null | null,
+      description?: string | null | null,
+      logo_url?: string | null | null
+    }[] | null,
+    certifications?: {
+      starts_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      ends_at?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      name?: string | null | null,
+      license_number?: string | null | null,
+      display_source?: string | null | null,
+      authority?: string | null | null,
+      url?: string | null | null
+    }[] | null,
+    connections?: number | null | null,
+    people_also_viewed?: {
+      link?: string | null | null,
+      name?: string | null | null,
+      summary?: string | null | null,
+      location?: string | null | null
+    }[] | null,
+    recommendations?: string[] | null,
+    activities?: {
+      title?: string | null | null,
+      link?: string | null | null,
+      activity_status?: string | null | null
+    }[] | null,
+    similarly_named_profiles?: {
+      name?: string | null | null,
+      link?: string | null | null,
+      summary?: string | null | null,
+      location?: string | null | null
+    }[] | null,
+    articles?: {
+      title?: string | null | null,
+      link?: string | null | null,
+      published_date?: {
+        day?: number | null | null,
+        month?: number | null | null,
+        year?: number | null
+      } | null | null,
+      author?: string | null | null,
+      image_url?: string | null | null
+    }[] | null,
+    groups?: {
+      profile_pic_url?: string | null | null,
+      name?: string | null | null,
+      url?: string | null | null
+    }[] | null,
+    skills?: string[] | null
+  } | null | null,
+  last_updated?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Phones
+
+### findPersonal
+
+`phones.findPersonal`
+
+Cost: 1 credit / contact number returned. Find personal phone numbers associated with a given social media profile. This operation caps each call at 10 results and 10 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.phones.findPersonal({ profile_url: 'https://www.linkedin.com/in/jonathanchan', page_size: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_url` | `string` | No | The Profile URL from which you wish to extract personal contact numbers Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`. |
+| `twitter_profile_url` | `string` | No | The Twitter/X Profile URL from which you wish to extract personal contact numbers Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`. |
+| `facebook_profile_url` | `string` | No | The Facebook Profile URL from which you wish to extract personal contact numbers Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`. |
+| `page_size` | `string` | Yes | Results per request, from 1 to 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numbers` | `string[] \| null` | No | A list of contact numbers |
+
+
+
+---
+
+## Schools
+
+### get
+
+`schools.get`
+
+Cost: 1 credit / successful request. Get structured data of a School Profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.schools.get({ url: 'https://www.linkedin.com/school/mit' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | URL of the School Profile to crawl. |
+| `use_cache` | `string` | No | `if-present` The default behavior.Fetches profile from cache regardless of age of profile. If profile is not available in cache, API will attempt to source profile externally. `if-recent` API will make a best effort to return a fresh profile no older than 29 days.Costs an extra `1` credit on top of the cost of the base endpoint. |
+| `live_fetch` | `string` | No | Tweak the behavior of the API to fetch the fresh profile. This parameter accepts the following values: * `force` - Force the API to fetch the fresh profile. Costs an extra `9` credits on top of the cost of the base endpoint. * `default` (default value) - Do not force the API to fetch the fresh profile. Consider using `use_cache` instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkedin_internal_id` | `string \| null` | No | Internal and immutable ID of this Company profile. |
+| `description` | `string \| null \| null` | No | A textual description of the company. |
+| `website` | `string \| null \| null` | No | The URL of the company's website. |
+| `industry` | `string \| null \| null` | No | The `industry` attribute, found in a Company profile, describes the industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values). |
+| `company_size` | `(number \| null \| number \| null)[] \| null` | No | Sequenced range of company head count |
+| `company_size_on_linkedin` | `number \| null` | No | The size of the company. |
+| `hq` | `object \| null` | No | — |
+| `company_type` | `string \| null \| null` | No | — |
+| `founded_year` | `number \| null \| null` | No | The year the company was founded. |
+| `specialities` | `string[] \| null` | No | A list of specialities. |
+| `locations` | `object[] \| null` | No | — |
+| `name` | `string \| null \| null` | No | The name of the company. |
+| `tagline` | `string \| null \| null` | No | A short, catchy phrase that represents the company's mission or brand. |
+| `universal_name_id` | `string \| null \| null` | No | A unique numerical identifier for the company. |
+| `profile_pic_url` | `string \| null \| null` | No | The URL of the company's profile picture. |
+| `background_cover_image_url` | `string \| null \| null` | No | The URL of the company's background cover image. |
+| `search_id` | `string \| null` | No | Unique identifier used for search operations. |
+| `similar_companies` | `object[] \| null` | No | — |
+| `affiliated_companies` | `object[] \| null` | No | — |
+| `updates` | `object[] \| null` | No | A list of post updates made by the company. This field is not guaranteed to be returned. Do not rely on this attribute in production. |
+| `follower_count` | `number \| null \| null` | No | The number of followers the company has. |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hq full type">
+
+```text
+{
+  country?: string | null | null,
+  city?: string | null | null,
+  postal_code?: string | null | null,
+  line_1?: string | null | null,
+  is_hq?: boolean | null,
+  state?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="locations full type">
+
+```text
+{
+  country?: string | null | null,
+  city?: string | null | null,
+  postal_code?: string | null | null,
+  line_1?: string | null | null,
+  is_hq?: boolean | null,
+  state?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="similar_companies full type">
+
+```text
+{
+  name?: string | null | null,
+  link?: string | null | null,
+  industry?: string | null | null,
+  location?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="affiliated_companies full type">
+
+```text
+{
+  name?: string | null | null,
+  link?: string | null | null,
+  industry?: string | null | null,
+  location?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="updates full type">
+
+```text
+{
+  article_link?: string | null | null,
+  image?: string | null | null,
+  posted_on?: {
+    day?: number | null | null,
+    month?: number | null | null,
+    year?: number | null
+  } | null | null,
+  text?: string | null | null,
+  total_likes?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  thin_profile?: boolean | null | null,
+  last_updated?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
