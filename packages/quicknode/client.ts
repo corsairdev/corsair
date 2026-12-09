@@ -171,13 +171,35 @@ export async function makeQuickNodeRequest(
 
 const REDACTED = '[REDACTED]';
 
-const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+/**
+ * Starts only where a run of address characters starts, so a long run without
+ * `@` is read once rather than once per character.
+ */
+const EMAIL =
+	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 /**
  * International (`+1 415 555 0100`), North American (`(415) 555-0100`) and
  * bare-digit (`14155550100`) phone numbers.
  */
 const PHONE =
 	/\+\d[\d ().-]{5,18}\d|(?<!\w)\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?!\w)|(?<![\w.])\d{10,15}(?![\w.])/g;
+/**
+ * National numbers with a trunk 0 (`020 7946 0958`, `(020) 7946 0958`,
+ * `06 12 34 56 78`). A match is kept when it has too few or too many digits to
+ * be a phone number, so short codes and long ids stay readable.
+ */
+const NATIONAL_PHONE =
+	/(?<![\w.+-])(?:\(0\d{1,4}\)|0\d{1,4})(?:[ -]\d{2,8}){1,4}(?![\w-]|\.\d)/g;
+
+function scrubText(text: string): string {
+	return text
+		.replace(EMAIL, REDACTED)
+		.replace(PHONE, REDACTED)
+		.replace(NATIONAL_PHONE, (match) => {
+			const digits = match.replace(/\D/g, '').length;
+			return digits >= 9 && digits <= 13 ? REDACTED : match;
+		});
+}
 
 /**
  * Emails and phone numbers in an error body are people's data even when this
@@ -187,7 +209,7 @@ const PHONE =
 function scrubContacts(value: unknown, depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
-		return value.replace(EMAIL, REDACTED).replace(PHONE, REDACTED);
+		return scrubText(value);
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubContacts(item, depth + 1));
