@@ -127,6 +127,15 @@ export function createTikTokOperation<Id extends TikTokOperationId>(
 			const value = valid[field.name];
 			delete valid[field.name];
 			if (value === undefined) continue;
+			if (
+				field.in === 'path' &&
+				typeof value !== 'string' &&
+				typeof value !== 'number'
+			) {
+				throw new Error(
+					`Invalid input for tiktok ${id}: ${field.name} must be a string or number`,
+				);
+			}
 			if (value === null) continue;
 			switch (field.in) {
 				case 'path':
@@ -138,6 +147,16 @@ export function createTikTokOperation<Id extends TikTokOperationId>(
 				case 'query':
 					query[field.wire] = queryValue(value, field.join);
 					break;
+			}
+		}
+
+		// Every placeholder in the route needs its value: an untyped path field can
+		// be left out without the schema noticing.
+		for (const [, placeholder] of operation.path.matchAll(/\{([^}]+)\}/g)) {
+			if (placeholder && !(placeholder in pathParameters)) {
+				throw new Error(
+					`Invalid input for tiktok ${id}: ${placeholder} is required`,
+				);
 			}
 		}
 
