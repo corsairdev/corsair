@@ -60,6 +60,7 @@ export const BaseProviders = [
 	'anonyflow',
 	'anthropicadministrator',
 	'anyapi',
+	'anymailfinder',
 	'apaleo',
 	'api2pdf',
 	'apibible',
@@ -1137,6 +1138,7 @@ export const ProviderDisplayNames = {
 	anonyflow: 'Anonyflow',
 	anthropicadministrator: 'Anthropic Administrator',
 	anyapi: 'AnyAPI',
+	anymailfinder: 'Anymail Finder',
 	apaleo: 'Apaleo',
 	api2pdf: 'API2PDF',
 	apibible: 'API.Bible',
@@ -2221,6 +2223,7 @@ export type AllProviders =
 	| 'anonyflow'
 	| 'anthropicadministrator'
 	| 'anyapi'
+	| 'anymailfinder'
 	| 'apaleo'
 	| 'api2pdf'
 	| 'apibible'
