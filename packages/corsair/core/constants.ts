@@ -220,6 +220,7 @@ export const BaseProviders = [
 	'companieshouse',
 	'companyenrich',
 	'composio',
+	'configcat',
 	'confluence',
 	'connecteam',
 	'constantcontact',
@@ -1270,6 +1271,7 @@ export const ProviderDisplayNames = {
 	companieshouse: 'Companies House',
 	companyenrich: 'CompanyEnrich',
 	composio: 'Composio',
+	configcat: 'ConfigCat',
 	confluence: 'Confluence',
 	connecteam: 'Connecteam',
 	constantcontact: 'Constant Contact',
@@ -2327,6 +2329,7 @@ export type AllProviders =
 	| 'companieshouse'
 	| 'companyenrich'
 	| 'composio'
+	| 'configcat'
 	| 'confluence'
 	| 'connecteam'
 	| 'constantcontact'
