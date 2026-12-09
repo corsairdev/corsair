@@ -297,10 +297,13 @@ export function scrubContacts(value: unknown, depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is scrubbed by its own type.
 		const result: Record<string, unknown> = {};
+		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
 			const name = scrubContacts(key, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
-				scrubContacts(inner, depth + 1);
+			result[name === key ? key : `${REDACTED}#${renamed++}`] = scrubContacts(
+				inner,
+				depth + 1,
+			);
 		}
 		return result;
 	}
@@ -339,7 +342,7 @@ export function withoutRequestData(
 	// A proxy can send its own reason phrase: it is scrubbed like the body.
 	const scrubbedStatus = opaque
 		? ''
-		: withoutEmails(scrubSent(error.statusText, sent));
+		: scrubContacts(withoutEmails(scrubSent(error.statusText, sent)));
 	const statusText = typeof scrubbedStatus === 'string' ? scrubbedStatus : '';
 	const message = opaque
 		? `Creatomate ${error.status}: details dropped (the request nests too deeply to check them for the values it sent)`
