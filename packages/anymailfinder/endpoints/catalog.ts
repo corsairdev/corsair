@@ -59,7 +59,7 @@ export const anymailfinderEndpointMeta = {
 	'bulkSearches.create': {
 		riskLevel: 'read',
 		description:
-			'Start a bulk search over a table of up to 100,000 rows. The columns mapped decide the search: names with a company (or a LinkedIn URL) find people, a domain or company with decision_maker_category finds decision makers, a domain or company alone finds company emails, and an email column alone verifies emails. Free to start; credits are charged when the results are first downloaded. Follow it with bulkSearches.get.',
+			'Start a bulk search over a table of up to 100,000 rows. The columns mapped decide the search: names with a company (or a LinkedIn URL) find people, a domain or company with decision_maker_category finds decision makers, a domain or company alone finds company emails, and an email column alone verifies emails. Free to start; credits are charged when the results are first downloaded, up to 2 a row: at worst 200,000 credits for 100,000 decision-maker rows. bulkSearches.get shows the amount first. Follow it with bulkSearches.get.',
 	},
 	'bulkSearches.download': {
 		riskLevel: 'read',
