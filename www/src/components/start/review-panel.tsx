@@ -7,7 +7,7 @@ import { Check } from './pick-panel';
 import { ClientIcon } from './start-icons';
 import type { PassageApi } from './use-passage';
 
-/** Step 3: the agents this URL goes into (as many as they use), and what the URL above is. */
+/** Step 2: the agents this URL goes into (as many as they use), and what the URL above is. */
 export function ReviewPanel({ api }: { api: PassageApi }) {
 	const { p, send } = api;
 	return (
@@ -63,11 +63,11 @@ export function ReviewPanel({ api }: { api: PassageApi }) {
 					onClick={() => send({ type: 'goto', step: 'pick' })}
 					className="ml-auto font-medium text-[#1c1c1c] underline-offset-4 hover:underline"
 				>
-					Change apps
+					{p.apps.length ? 'Change apps' : 'Pick apps now'}
 				</button>
 				<p className="w-full text-[#1c1c1c66]">
-					You&apos;ll sign in once. Then you connect each app with your own
-					account.
+					You&apos;ll sign in once. Then your agent asks which apps you use and
+					gives you a sign-in link for each.
 				</p>
 			</div>
 		</div>

@@ -14,7 +14,7 @@ import type { PassageApi } from './use-passage';
 
 const SEARCH_LIMIT = 18;
 
-/** Step 2: the apps this URL reaches, up to 8. A skill's apps lead the shelf. */
+/** Off step 2, optional: the apps this URL starts with, up to 8. A skill's apps lead the shelf. */
 export function PickPanel({
 	api,
 	catalog,

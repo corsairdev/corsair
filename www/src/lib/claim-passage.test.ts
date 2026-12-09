@@ -116,8 +116,8 @@ describe('claim', () => {
 		assert.equal(blocker(typed('yuv')), null);
 	});
 
-	it('advances to pick on a valid handle', () => {
-		assert.equal(claimed().step, 'pick');
+	it('goes straight to the last step on a valid handle', () => {
+		assert.equal(claimedBare().step, 'review');
 	});
 });
 
@@ -166,10 +166,15 @@ describe('pick', () => {
 		assert.ok(!p.apps.includes('hubspot'));
 	});
 
-	it('needs at least one app to continue', () => {
+	// The agent connects the apps after sign-in, so none have to be picked here.
+	it('lets a visit with no apps through', () => {
 		const p = claimedBare();
-		assert.equal(blocker(p), 'no-apps');
-		assert.equal(advance(p, { type: 'next' }).step, 'pick');
+		assert.equal(p.step, 'review');
+		assert.deepEqual(p.apps, []);
+		assert.equal(blocker(p), null);
+		const picking = advance(p, { type: 'goto', step: 'pick' });
+		assert.equal(picking.step, 'pick');
+		assert.equal(blocker(picking), null);
 	});
 
 	it('adds and removes agents from the list only, keeping at least one', () => {
@@ -193,8 +198,10 @@ describe('pick', () => {
 describe('review', () => {
 	const reviewed = () => advance(claimed(), { type: 'next' });
 
-	it('is reached from pick', () => {
-		assert.equal(reviewed().step, 'review');
+	it('is where picking apps returns to', () => {
+		const picking = advance(reviewed(), { type: 'goto', step: 'pick' });
+		assert.equal(picking.step, 'pick');
+		assert.equal(advance(picking, { type: 'next' }).step, 'review');
 	});
 
 	it('edits the link name with the link rules', () => {
@@ -213,13 +220,13 @@ describe('review', () => {
 });
 
 describe('back and goto', () => {
-	it('steps back one at a time and stops at the name step', () => {
-		let p = advance(claimed(), { type: 'next' });
-		p = advance(p, { type: 'back' });
-		assert.equal(p.step, 'pick');
-		p = advance(p, { type: 'back' });
+	it('steps back to the name step and stops there', () => {
+		let p = advance(claimed(), { type: 'back' });
 		assert.equal(p.step, 'claim');
 		assert.equal(advance(p, { type: 'back' }).step, 'claim');
+		// Picking apps is a side step off the last one, so Back returns there.
+		p = advance(claimed(), { type: 'goto', step: 'pick' });
+		assert.equal(advance(p, { type: 'back' }).step, 'review');
 	});
 
 	it('keeps the draft when going back', () => {
@@ -275,7 +282,7 @@ describe('save and restore', () => {
 				saved.replace(/"apps":\[[^\]]*\]/, '"apps":[]'),
 				CHROME,
 			).step,
-			'pick',
+			'review',
 		);
 	});
 
@@ -350,9 +357,9 @@ describe('a link prefills the passage', () => {
 		);
 	});
 
-	it('starts a name from the homepage at the app picker, whatever step the link names', () => {
+	it('starts a name from the homepage at the last step, whatever step the link names', () => {
 		assert.deepEqual(restore('?handle=acme', null, CHROME), {
-			step: 'pick',
+			step: 'review',
 			handle: 'acme',
 			link: 'work',
 			apps: [],
@@ -365,7 +372,7 @@ describe('a link prefills the passage', () => {
 			CHROME,
 		);
 		assert.deepEqual(p, {
-			step: 'pick',
+			step: 'review',
 			handle: 'acme',
 			link: 'work',
 			apps: ['gmail', 'slack'],
@@ -374,13 +381,13 @@ describe('a link prefills the passage', () => {
 		});
 	});
 
-	it('starts at the name step without a name, keeping the apps for the picker', () => {
+	it('starts at the name step without a name, keeping the apps from the link', () => {
 		const p = restore('?apps=gmail,slack', null, CHROME);
 		assert.equal(p.step, 'claim');
 		const picked = advance(advance(p, { type: 'typeHandle', raw: 'acme' }), {
 			type: 'next',
 		});
-		assert.equal(picked.step, 'pick');
+		assert.equal(picked.step, 'review');
 		assert.deepEqual(picked.apps, ['gmail', 'slack']);
 		assert.equal(blocker(picked), null);
 	});
@@ -401,7 +408,7 @@ describe('a link prefills the passage', () => {
 		const p = restore('?apps=gmail&handle=acme&client=cursor', mine, CHROME);
 		assert.deepEqual(
 			[p.step, p.handle, p.link, p.apps, p.clients],
-			['pick', 'acme', 'side', ['gmail'], ['cursor']],
+			['review', 'acme', 'side', ['gmail'], ['cursor']],
 		);
 	});
 
