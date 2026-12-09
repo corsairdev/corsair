@@ -1,0 +1,87 @@
+import { ApiError } from 'corsair/http';
+import { withoutRequestData } from './client';
+
+function failed(
+	request: ConstructorParameters<typeof ApiError>[0],
+	body: unknown,
+) {
+	return new ApiError(
+		request,
+		{
+			url: 'https://api.example/contacts',
+			ok: false,
+			status: 422,
+			statusText: 'Unprocessable Entity',
+			body,
+		},
+		'Unprocessable Entity',
+	);
+}
+
+describe('rebuilt errors', () => {
+	it('drops phone numbers the call never sent', () => {
+		const error = withoutRequestData(
+			failed(
+				{ method: 'GET', url: '/contacts' },
+				{
+					message:
+						'Duplicate of Maya Okafor (+1 415-555-0142, (415) 555-0199, 415.555.0123); retry in 30 seconds on 2026-12-08',
+				},
+			),
+			'key-7d1e9c',
+			'https://api.example',
+		);
+		expect(error.message).not.toMatch(/555/);
+		expect(error.message).toContain('[phone]');
+		expect(error.message).toContain('retry in 30 seconds on 2026-12-08');
+	});
+
+	it('drops a sent value whole when it holds an email', () => {
+		const note = 'Call jane@example.com about Dana Whitfield';
+		const error = withoutRequestData(
+			failed(
+				{ method: 'POST', url: '/contacts', body: { note } },
+				{ message: `note "${note}" is too long` },
+			),
+			'key-7d1e9c',
+			'https://api.example',
+		);
+		expect(error.message).not.toContain('Dana Whitfield');
+		expect(error.message).not.toContain('jane@example.com');
+		expect(error.message).toContain('is too long');
+	});
+
+	it('drops an email the call never sent whole when it holds a sent value', () => {
+		const error = withoutRequestData(
+			failed(
+				{ method: 'POST', url: '/contacts', body: { company: 'Northwind' } },
+				{ message: 'jane.doe@Northwind.example is already a member' },
+			),
+			'key-7d1e9c',
+			'https://api.example',
+		);
+		expect(error.message).not.toContain('jane.doe');
+		expect(error.message).not.toContain('Northwind');
+		expect(error.message).toContain('[email] is already a member');
+	});
+
+	it('treats every field and file name of an upload as sent', () => {
+		const form = new FormData();
+		form.append('note', 'Knee rehab intake for Maya');
+		form.append('file', new Blob(['%PDF-1.7']), 'maya-okafor-intake.pdf');
+		const error = withoutRequestData(
+			failed(
+				{ method: 'POST', url: '/contacts', body: form },
+				{
+					message:
+						'maya-okafor-intake.pdf is too large; note "Knee rehab intake for Maya" kept',
+				},
+			),
+			'key-7d1e9c',
+			'https://api.example',
+		);
+		expect(error.message).not.toContain('maya-okafor-intake.pdf');
+		expect(error.message).not.toContain('Knee rehab intake for Maya');
+		expect(error.message).toContain('is too large');
+	});
+});
