@@ -164,7 +164,8 @@ export function wufoo<const T extends WufooPluginOptions>(
 				);
 			}
 			if (source !== 'endpoint') return '';
-			const optionKey = local?.key;
+			// An empty key option means none: the stored key is used.
+			const optionKey = local?.key || undefined;
 			// The key and subdomain options are one account: a stored subdomain
 			// may be another account's, so the key option never goes to it.
 			if (optionKey && !local?.subdomain) {

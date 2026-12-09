@@ -151,8 +151,15 @@ export function refusedSubmission(response: unknown): string | undefined {
 	// `unknown` because the answer's fields are narrowed one by one.
 	const body = response as Record<string, unknown>;
 	if (String(body.Success) !== '0') return undefined;
+	// Tags are dropped, then any `<` or `>` left over (a tag split by another
+	// one, such as `<scr<b>ipt>`), so no markup survives into the message.
 	const plain = (text: unknown) =>
-		typeof text === 'string' ? text.replace(/<[^>]*>/g, '').trim() : '';
+		typeof text === 'string'
+			? text
+					.replace(/<[^>]*>/g, '')
+					.replace(/[<>]/g, '')
+					.trim()
+			: '';
 	const fieldErrors = Array.isArray(body.FieldErrors)
 		? body.FieldErrors.map((entry) => {
 				if (typeof entry !== 'object' || entry === null) return '';

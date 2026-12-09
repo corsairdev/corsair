@@ -36,6 +36,9 @@ export function wufooOrigin(subdomain: string): string {
 		} catch {
 			throw new Error(SUBDOMAIN_ERROR);
 		}
+		// A pasted URL names its host: only a Wufoo one is accepted, so
+		// `https://intranet/` isn't read as the label `intranet`.
+		if (!host.endsWith('.wufoo.com')) throw new Error(SUBDOMAIN_ERROR);
 	}
 	// Everything from the first slash on (a path), cut by index: a regex here
 	// would backtrack over a long run of slashes (CodeQL js/polynomial-redos).

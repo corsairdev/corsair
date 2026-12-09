@@ -148,6 +148,28 @@ describe('wufoo plugin', () => {
 		expect(JSON.stringify(thrown)).not.toContain('p4ss');
 		expect((thrown as { input?: unknown }).input).toBeUndefined();
 		expect((thrown as { cause?: unknown }).cause).toBeUndefined();
+		// A pasted URL on another host; a bare label is still a label.
+		expect(() => wufooOrigin('https://intranet/')).toThrow(
+			'Wufoo account subdomain',
+		);
+		expect(wufooOrigin('intranet')).toBe('https://intranet.wufoo.com');
+	});
+
+	it('uses the stored key when the key option is empty', async () => {
+		const plugin = wufoo({ key: '', subdomain: 'acme' });
+		await expect(
+			keyBuilderOf(plugin)(
+				{
+					tenantId: 'default',
+					options: plugin.options,
+					keys: {
+						get_api_key: () => Promise.resolve('stored'),
+						get_subdomain: () => Promise.resolve('acme'),
+					},
+				},
+				'endpoint',
+			),
+		).resolves.toBe('stored');
 	});
 
 	it('sends the key option only with the subdomain option, never to a stored subdomain', async () => {
