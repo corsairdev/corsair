@@ -2440,17 +2440,17 @@ export const pingoneEndpointMeta = {
 	'activities.get': {
 		riskLevel: 'read',
 		description:
-			'You can get data for one audit activity by specifying the audit activity ID. The this call returns information associated with the specified audit activity. Needs the PingOne permission `audit_reporting:read:activity`.',
+			'You can get data for one audit activity by specifying the audit activity ID. This call returns information associated with the specified audit activity. Needs the PingOne permission `audit_reporting:read:activity`.',
 	},
 	'activities.list': {
 		riskLevel: 'read',
 		description:
-			'You can get all audit activity events for a selected environment. The this call accepts SCIM filtering expressions to fine-tune the response. The following sample shows the `GET /environments/{envID}/activities?filter=recordedAt gt "2018-08-20T00:00:00Z" AND recordedAt lt "2018-08-22T23:59:00Z"` operation to return all audit activity events for the specified environment. The filtering expression designates a time period between "2018-08-20" and "2018-08-22". If the activity event is initiated by an administrator on other administrators, this will be indicated in the response by the `adminIdentityEvent` tag value. Needs the PingOne permission `audit_reporting:read:activity`.',
+			'You can get all audit activity events for a selected environment. This call accepts SCIM filtering expressions to fine-tune the response. The filtering expression designates a time period between "2018-08-20" and "2018-08-22". If the activity event is initiated by an administrator on other administrators, this will be indicated in the response by the `adminIdentityEvent` tag value. Needs the PingOne permission `audit_reporting:read:activity`.',
 	},
 	'activities.listResources': {
 		riskLevel: 'read',
 		description:
-			'You can get all audit activity resources for a selected environment. The this call accepts SCIM filtering expressions to fine-tune the response. Note: By default, this endpoint only returns the most recent 14 days of events. To access data older than 14 days, the Restore activities operation must be executed first. The following sample shows the `GET /environments/{envID}/activityResources?filter=resourceType eq "POPULATION"&limit=200` operation to return a list of activity resources for the specified environment. The filtering expression limits the results to resources where the `resourceType` is equal to `"POPULATION"`. The limit parameter specifies a maximum of 200 items are returned in the response. Needs the PingOne permission `audit_reporting:read:activity`.',
+			'You can get all audit activity resources for a selected environment. This call accepts SCIM filtering expressions to fine-tune the response. Note: By default, this endpoint only returns the most recent 14 days of events. To access data older than 14 days, the Restore activities operation must be executed first. The filtering expression limits the results to resources where the `resourceType` is equal to `"POPULATION"`. The limit parameter specifies a maximum of 200 items are returned in the response. Needs the PingOne permission `audit_reporting:read:activity`.',
 	},
 	'activities.restore': {
 		riskLevel: 'destructive',
@@ -2460,7 +2460,7 @@ export const pingoneEndpointMeta = {
 	'activities.search': {
 		riskLevel: 'read',
 		description:
-			'You can use a `POST` request to get filtered audit activity events for a selected environment while removing sensitive or personal filtering information from the request URL. The following sample shows this call, which specifies a SCIM filtering expression in the request body. Needs the PingOne permission `audit_reporting:read:activity`.',
+			'You can use a `POST` request to get filtered audit activity events for a selected environment while removing sensitive or personal filtering information from the request URL. Needs the PingOne permission `audit_reporting:read:activity`.',
 	},
 	'adminConfig.get': {
 		riskLevel: 'read',
@@ -2470,7 +2470,7 @@ export const pingoneEndpointMeta = {
 	'adminConfig.update': {
 		riskLevel: 'destructive',
 		description:
-			'This this call updates the administrator sign-on configuration for the environment to *require* PingOne MFA for administrator sign-ons. Needs the PingOne permission `admin:update:config`. The reference documents these request shapes: enhanced; external IdP; populations (hybrid).',
+			'This call updates the administrator sign-on configuration for the environment to *require* PingOne MFA for administrator sign-ons. Needs the PingOne permission `admin:update:config`. The reference documents these request shapes: enhanced; external IdP; populations (hybrid).',
 	},
 	'agreements.create': {
 		riskLevel: 'write',
@@ -2762,7 +2762,7 @@ export const pingoneEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"This example sends a DELETE request to the `deviceRequirements` endpoint to clear the device requirement settings for the PingID app. This request completely remove the object that represents the device requirements. If you subsequently send a READ request, you will get an error that the object can't be found. Note that the ID of the PingID app must be included in the URL of the request. Needs the PingOne permission `applications:delete:application`.",
+			"Clears the device requirement settings for the PingID app. This request completely remove the object that represents the device requirements. If you subsequently send a READ request, you will get an error that the object can't be found. Note that the ID of the PingID app must be included in the URL of the request. Needs the PingOne permission `applications:delete:application`.",
 	},
 	'applications.deletePreviousSecret': {
 		riskLevel: 'destructive',
@@ -2848,12 +2848,12 @@ export const pingoneEndpointMeta = {
 	'applications.listSignons': {
 		riskLevel: 'read',
 		description:
-			'You can get the authentications per application counts for a selected environment over a specified time period. The this call must specify a `filter` expression that designates a date for the `occurredAt` attribute. The `samplePeriod`, and `samplePeriodCount` query parameters are expected values in the request URL, but they are not part of the `filter` expression. The `limit` request parameter is optional and can be omitted. Note: If the `limit` query parameter is omitted from the request, its value is set to 100 by default. When the `endDate` in the response is determined to overlap the current date, the `partial` attribute shows that the response represents a shorter duration than requested by the `samplePeriod` and `samplePeriodCount`. The request shows the `partial` attribute in the response. Needs the PingOne permission `audit_reporting:read:activity`.',
+			'You can get the authentications per application counts for a selected environment over a specified time period. This call must specify a `filter` expression that designates a date for the `occurredAt` attribute. The `samplePeriod`, and `samplePeriodCount` query parameters are expected values in the request URL, but they are not part of the `filter` expression. The `limit` request parameter is optional and can be omitted. Note: If the `limit` query parameter is omitted from the request, its value is set to 100 by default. When the `endDate` in the response is determined to overlap the current date, the `partial` attribute shows that the response represents a shorter duration than requested by the `samplePeriod` and `samplePeriodCount`. The request shows the `partial` attribute in the response. Needs the PingOne permission `audit_reporting:read:activity`.',
 	},
 	'applications.pushCredentials.create': {
 		riskLevel: 'destructive',
 		description:
-			'This sample uses this call to create the push credentials for an Android native application that uses Huawei Mobile Services. Needs the PingOne permission `applications:create:pushCredentials`. The reference documents these request shapes: APNS; FCM_HTTP_V1; HMS.',
+			'Creates the push credentials of a native application, which PingOne uses to send its MFA push notifications: Apple Push Notification service (`APNS`: `key`, `teamId` and the signing `token`), Firebase Cloud Messaging (`FCM_HTTP_V1`: `googleServiceAccountCredentials`) or Huawei Mobile Services (`HMS`: `clientId` and `clientSecret`). Needs the PingOne permission `applications:create:pushCredentials`. The reference documents these request shapes: APNS; FCM_HTTP_V1; HMS.',
 	},
 	'applications.pushCredentials.delete': {
 		riskLevel: 'destructive',
@@ -2879,7 +2879,7 @@ export const pingoneEndpointMeta = {
 	'applications.roleAssignments.create': {
 		riskLevel: 'destructive',
 		description:
-			'You can manage the roles assigned to specific applications. When you assign a role to an application, you provide the attribute values required to identify the role and designate the role assignment scope for this application. Use this call to create the role assignment for the application in the specified environment resource. The request URL identifies the environment ID and application ID. The request body specifies the `role` ID and the `scope` attribute values. The `scope` attribute provides the resource ID and resource type to designate the role assignment scope associated with this application. In this sample, the scope `type` is `ORGANIZATION` and the specific organization to which the role assignment scope applies is specified in the `id` value. Needs the PingOne permission `applicationRoles:create:applicationRoleAssignment`.',
+			'You can manage the roles assigned to specific applications. When you assign a role to an application, you provide the attribute values required to identify the role and designate the role assignment scope for this application. Use this call to create the role assignment for the application in the specified environment resource. The request URL identifies the environment ID and application ID. The request body specifies the `role` ID and the `scope` attribute values. The `scope` attribute provides the resource ID and resource type to designate the role assignment scope associated with this application. Needs the PingOne permission `applicationRoles:create:applicationRoleAssignment`.',
 	},
 	'applications.roleAssignments.delete': {
 		riskLevel: 'destructive',
@@ -2974,28 +2974,28 @@ export const pingoneEndpointMeta = {
 	'authorizationModules.create': {
 		riskLevel: 'write',
 		description:
-			'The POST `{apiPath}/v1/environments/{envID}/authorizationModules` request creates a new authorization module. Needs the PingOne permission `authz:create:authorizationModule`.',
+			'Creates a new authorization module. Needs the PingOne permission `authz:create:authorizationModule`.',
 	},
 	'authorizationModules.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'The DELETE `{apiPath}/v1/environments/{envID}/authorizationModules/{moduleId}` operation deletes the authorization module specified by its ID in the request URL. Note: You cannot delete the Default module or modules with a `type` of `API Access Management`. You also cannot delete a module or module version tag that is deployed to a decision endpoint (SaaS) or an Authorize Gateway (Hybrid). When successful, the DELETE request returns a code `204 No Content` message. Needs the PingOne permission `authz:delete:authorizationModule`.',
+			'Deletes the authorization module specified by its ID in the request URL. Note: You cannot delete the Default module or modules with a `type` of `API Access Management`. You also cannot delete a module or module version tag that is deployed to a decision endpoint (SaaS) or an Authorize Gateway (Hybrid). When successful, the DELETE request returns a code `204 No Content` message. Needs the PingOne permission `authz:delete:authorizationModule`.',
 	},
 	'authorizationModules.get': {
 		riskLevel: 'read',
 		description:
-			'The GET `{apiPath}/v1/environments/{envID}/authorizationModules/{moduleId}` operation returns data for the authorization module identified by its ID in the request URL. Needs the PingOne permission `authz:read:authorizationModule`.',
+			'Returns data for the authorization module identified by its ID in the request URL. Needs the PingOne permission `authz:read:authorizationModule`.',
 	},
 	'authorizationModules.list': {
 		riskLevel: 'read',
 		description:
-			'The GET `{apiPath}/v1/environments/{envID}/authorizationModules` operation returns all authorization modules associated with the environment. Needs the PingOne permission `authz:read:authorizationModule`.',
+			'Returns all authorization modules associated with the environment. Needs the PingOne permission `authz:read:authorizationModule`.',
 	},
 	'authorizationModules.update': {
 		riskLevel: 'write',
 		description:
-			'The PUT `{apiPath}/v1/environments/{envID}/authorizationModules/{moduleId}` request updates the authorization module specified by its ID in the request URL. Needs the PingOne permission `authz:update:authorizationModule`.',
+			'Updates the authorization module specified by its ID in the request URL. Needs the PingOne permission `authz:update:authorizationModule`.',
 	},
 	'authorizationVersions.get': {
 		riskLevel: 'read',
@@ -3127,7 +3127,7 @@ export const pingoneEndpointMeta = {
 	'credentialIssuerProfile.update': {
 		riskLevel: 'write',
 		description:
-			"An environment can have only one issuer of credentials. Use this call to change any properties of the environment's credential issuer profile. The example responses show updates from: 1. Adding a credential signing object to the profile 2. Adding a web-based decentralized identifier (DID) method with verifiable history (`did:webvh`) to the profile Needs the PingOne permission `credentialsIssuance:update:issuerProfile`.",
+			'Updates the credential issuer profile of the environment (an environment has one issuer of credentials). Any property of the profile can change, for example adding a credential signing key or a web-based decentralized identifier method with verifiable history (`did:webvh`). Needs the PingOne permission `credentialsIssuance:update:issuerProfile`.',
 	},
 	'credentialSigningKeys.create': {
 		riskLevel: 'destructive',
@@ -3174,7 +3174,7 @@ export const pingoneEndpointMeta = {
 	'credentialTypes.issuanceRules.applyStagedChanges': {
 		riskLevel: 'destructive',
 		description:
-			'Applies the changes staged by the specified credential issuance rule for the specified credential type in the specified environment. If an action is set to `PERIODIC` and the service has not yet reached the end of the period, this operation performs staged changes for actions set to `PERIODIC` and for actions set to `ON_DEMAND`. The reverse is not true. If an action is set to `ON_DEMAND`, you must use this operation to perform staged changes for those actions. The first example shows the response to a request with a body identifying specific actions. The second example shows the response to a request without a request body.',
+			'Applies the changes staged by the specified credential issuance rule for the specified credential type in the specified environment. If an action is set to `PERIODIC` and the service has not yet reached the end of the period, this operation performs staged changes for actions set to `PERIODIC` and for actions set to `ON_DEMAND`. The reverse is not true. If an action is set to `ON_DEMAND`, you must use this operation to perform staged changes for those actions.',
 	},
 	'credentialTypes.issuanceRules.create': {
 		riskLevel: 'write',
@@ -3240,7 +3240,7 @@ export const pingoneEndpointMeta = {
 	'credentialTypes.versions.list': {
 		riskLevel: 'read',
 		description:
-			'Returns all of the versions of a specified type of credentials available for issuance. A credential type corresponds to a card type presented by the compatible wallet app. The request accepts a SCIM filter expression for the `version` property (equates to `version.number` in the Credential types data model) to retrieve a subset of all versions. Comparison is numeric. The filter supports the SCIM attribute operator: `eq` (equal). Other attribute operators and logical operators are not supported. The first example response is from a request that had no filter. The second example response is from a request that had the filter in the top row of the *Example filters* table. Needs the PingOne permission `credentialsIssuance:read:credentialType`.',
+			'Returns all of the versions of a specified type of credentials available for issuance. A credential type corresponds to a card type presented by the compatible wallet app. The request accepts a SCIM filter expression for the `version` property (equates to `version.number` in the Credential types data model) to retrieve a subset of all versions. Comparison is numeric. The filter supports the SCIM attribute operator: `eq` (equal). Other attribute operators and logical operators are not supported. Needs the PingOne permission `credentialsIssuance:read:credentialType`.',
 	},
 	'customDomains.create': {
 		riskLevel: 'write',
@@ -3251,7 +3251,7 @@ export const pingoneEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Note: Before (or after) you delete a custom domain resource, it is recommended that you remove the CNAME record that you created for this domain from the DNS manager. This step is optional. The sample shows this call to delete the custom domain resource entity specified by its ID in the request URL. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `branding:delete:customDomain`.',
+			'Note: Before (or after) you delete a custom domain resource, it is recommended that you remove the CNAME record that you created for this domain from the DNS manager. This step is optional. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `branding:delete:customDomain`.',
 	},
 	'customDomains.get': {
 		riskLevel: 'read',
@@ -3261,7 +3261,7 @@ export const pingoneEndpointMeta = {
 	'customDomains.importCertificate': {
 		riskLevel: 'destructive',
 		description:
-			'Imports the SSL certificate used by the custom domain resource. The request is valid when the `status` property value is set to `SSL_CERTIFICATE_REQUIRED` or `ACTIVE`. This operation uses the `application/vnd.pingidentity.certificate.import+json` custom media type as the content type in the request header. | | The `certificate`, `intermediateCertificates`, and `privateKey` property values in the request body must be expressed as a single line. To account for line breaks in the text, you must use the `\\n` newline escape characters to represent a line break. For example, the following `certificate` text:',
+			'Imports the SSL certificate used by the custom domain resource. The request is valid when the `status` property value is set to `SSL_CERTIFICATE_REQUIRED` or `ACTIVE`. This operation uses the `application/vnd.pingidentity.certificate.import+json` custom media type as the content type in the request header. The `certificate`, `intermediateCertificates`, and `privateKey` property values in the request body must be expressed as a single line. To account for line breaks in the text, you must use the `\\n` newline escape characters to represent a line break.',
 	},
 	'customDomains.list': {
 		riskLevel: 'read',
@@ -3271,7 +3271,7 @@ export const pingoneEndpointMeta = {
 	'customDomains.update': {
 		riskLevel: 'destructive',
 		description:
-			'Updates the custom domain resource specified by its ID in the request URL. This request allows modifications to the `mtlsEnabled` property and impacts only the inbound traffic policies configured with MTLS Thumbprint. Note: When using `PUT /environments/{envID}/customDomains/{customDomainID}` to change the value of the `mtlsEnabled` field, the change can take up to ten minutes before MTLS is enabled or disabled for the custom domain. Note: A `migrated` attribute is returned in the response body if the `status` is `ACTIVE`. This attribute is only for informational purposes while PingOne undergoes custom domain infrastructure changes, and will be removed in the future. Refer to Custom domain infrastructure changes in the PingOne administrator guide for more information on the infrastructure changes. Needs the PingOne permission `branding:update:customDomain`.',
+			'Updates the custom domain resource specified by its ID in the request URL. This request allows modifications to the `mtlsEnabled` property and impacts only the inbound traffic policies configured with MTLS Thumbprint. Note: When using customDomains.update to change the value of the `mtlsEnabled` field, the change can take up to ten minutes before MTLS is enabled or disabled for the custom domain. Note: A `migrated` attribute is returned in the response body if the `status` is `ACTIVE`. This attribute is only for informational purposes while PingOne undergoes custom domain infrastructure changes, and will be removed in the future. Refer to Custom domain infrastructure changes in the PingOne administrator guide for more information on the infrastructure changes. Needs the PingOne permission `branding:update:customDomain`.',
 	},
 	'customDomains.verify': {
 		riskLevel: 'write',
@@ -3297,7 +3297,7 @@ export const pingoneEndpointMeta = {
 	'customRoles.list': {
 		riskLevel: 'read',
 		description:
-			'Returns all custom roles for the environment, and the list of permissions associated with the role. Optionally, you can specify: The request without the SCIM filter criteria to return all custom roles and all built-in roles with their associated permissions.; The SCIM filter criteria to return only the built-in roles with their associated permissions by calling `GET /environments/{envID}/roles?filter=%28type+eq+%22PLATFORM%22%29`. Needs the PingOne permission `permissions:read:roles`.',
+			'Returns all custom roles for the environment, and the list of permissions associated with the role. Optionally, you can specify: The request without the SCIM filter criteria to return all custom roles and all built-in roles with their associated permissions.; The SCIM filter criteria to return only the built-in roles with their associated permissions by calling `customRoles.list?filter=%28type+eq+%22PLATFORM%22%29`. Needs the PingOne permission `permissions:read:roles`.',
 	},
 	'customRoles.update': {
 		riskLevel: 'destructive',
@@ -3317,7 +3317,7 @@ export const pingoneEndpointMeta = {
 	'dataExplorations.listEntries': {
 		riskLevel: 'read',
 		description:
-			'Returns the results for a defined report. The example uses the `entries` endpoint in order to have the results returned in the body of the response (rather than a file). The first page of results is included in the `entries` object. If there are additional pages of results that have to be retrieved, the response will include a `next` object. Use the value of `next.href` as the URL for the next GET request.',
+			'Returns the results for a defined report. The first page of results is included in the `entries` object. If there are additional pages of results that have to be retrieved, the response will include a `next` object. Use the value of `next.href` as the URL for the next GET request.',
 	},
 	'davinciApplications.create': {
 		riskLevel: 'destructive',
@@ -3389,7 +3389,7 @@ export const pingoneEndpointMeta = {
 	'decisionEndpoints.create': {
 		riskLevel: 'write',
 		description:
-			'There are two create options. You can configure a policy decision endpoint to reference a specific policy version. Or, you can configure a policy decision endpoint that is always up-to-date. In cases where a specific policy version is defined in the request, the policy decision service fetches the policy configuration at that version from the policy editor service and stores it locally. When no policy version is defined (always up-to-date), the decision endpoint is recorded in the local database with no policy configuration. Access to the policy editor service is not required in this case. The following sample shows this call to create a new policy decision endpoint resource associated with the environment specified in the request URL. The request body specifies the `name`, `description`, `authorizationVersion` (the policy version), and `recordRecentRequests` attributes.',
+			'There are two create options. You can configure a policy decision endpoint to reference a specific policy version. Or, you can configure a policy decision endpoint that is always up-to-date. In cases where a specific policy version is defined in the request, the policy decision service fetches the policy configuration at that version from the policy editor service and stores it locally. When no policy version is defined (always up-to-date), the decision endpoint is recorded in the local database with no policy configuration. Access to the policy editor service is not required in this case. The request body specifies the `name`, `description`, `authorizationVersion` (the policy version), and `recordRecentRequests` attributes.',
 	},
 	'decisionEndpoints.delete': {
 		riskLevel: 'destructive',
@@ -3430,7 +3430,7 @@ export const pingoneEndpointMeta = {
 	'decisionEndpoints.update': {
 		riskLevel: 'destructive',
 		description:
-			'Updating a policy decision endpoint is essentially the same as a create operation: it associates an endpoint with a specific policy version, or it defines it as always up-to-date. In the former case, the policy configuration is fetched from the Policy Editor Service and stored locally; in the latter case, no policy configuration is stored. Note: An existing endpoint may be reconfigured from a fixed policy version to a status of always up-to-date, or from always up-to-date to a fixed version. The this call modifies the attributes of the specified policy decision endpoint resource. The sample shows an update to the `name`, `description`, `authorizationVersion`, and `recordRecentRequests` attributes. Needs the PingOne permission `authz:update:decisionendpoint`.',
+			'Updating a policy decision endpoint is essentially the same as a create operation: it associates an endpoint with a specific policy version, or it defines it as always up-to-date. In the former case, the policy configuration is fetched from the Policy Editor Service and stored locally; in the latter case, no policy configuration is stored. Note: An existing endpoint may be reconfigured from a fixed policy version to a status of always up-to-date, or from always up-to-date to a fixed version. This call modifies the attributes of the specified policy decision endpoint resource. Needs the PingOne permission `authz:update:decisionendpoint`.',
 	},
 	'deviceAuthenticationPolicies.create': {
 		riskLevel: 'destructive',
@@ -3456,7 +3456,7 @@ export const pingoneEndpointMeta = {
 	'deviceAuthenticationPolicies.migrateFido2': {
 		riskLevel: 'destructive',
 		description:
-			'This example uses the `deviceAuthenticationPolicies` endpoint with content type: *application/vnd.pingidentity.deviceAuthenticationPolicy.fido2.migrate+json* to carry out a batch migration of device authentication policies associated with the previous FIDO policy format (device authentication policies that have FIDO Biometrics or Security Key enabled). The response contains a collection of the updated device authentication policies. Note: When you run a migration request, all of the MFA policies that require an update will be updated, even if they are not explicitly included in the body of the request. You only have to include the MFA policies that you want to associate with a specific enhanced FIDO policy. Any MFA policies that will just use the default FIDO policy can be left out. Needs the PingOne permission `mfa:update:deviceAuthenticationPolicy`.',
+			'Migrates, in one batch, the device authentication (MFA) policies that still use the previous FIDO policy format (FIDO Biometrics or Security Key enabled) to FIDO2 policies. Sent with the content type `application/vnd.pingidentity.deviceAuthenticationPolicy.fido2.migrate+json`; the response is the collection of updated device authentication policies. Every MFA policy that needs the update is migrated, even one the body leaves out: list only the policies that should use a specific FIDO2 policy, and the others get the default FIDO2 policy. Needs the PingOne permission `mfa:update:deviceAuthenticationPolicy`.',
 	},
 	'deviceAuthenticationPolicies.update': {
 		riskLevel: 'destructive',
@@ -3524,7 +3524,7 @@ export const pingoneEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'| | * Before you delete a trusted email domain resource, all associated email addresses must be deleted.; Before (or after) you delete a trusted email domain resource, it is recommended that you remove the CNAME record that you created for this domain from the DNS manager. This step is optional. | The sample shows this call to delete the trusted email domain resource entity specified by its ID in the request URL. When successful, the `DELETE` request returns a code `204 Successfully deleted. No Content` message. Needs the PingOne permission `notifications:delete:emailDomain`.',
+			'Deletes the trusted email domain specified by its ID in the request URL. Its trusted email addresses must be deleted first. Removing the CNAME record created for the domain from your DNS is recommended (optional), before or after. PingOne answers 204 No Content when done. Needs the PingOne permission `notifications:delete:emailDomain`.',
 	},
 	'emailDomains.deleteMailFromDomain': {
 		riskLevel: 'destructive',
@@ -3545,7 +3545,7 @@ export const pingoneEndpointMeta = {
 	'emailDomains.getMailFromDomain': {
 		riskLevel: 'read',
 		description:
-			'Gets the details for the MAIL FROM domain that you defined for the specified trusted email domain. You must send this GET request after creating a custom MAIL FROM domain in order to retrieve the MX record that you have to add to your DNS records in order to use the feature. The SPF record is also modified so you must also send a GET request with the `{apiPath}/v1/environments/{envID}/emailDomains/{emailDomainID}/spf` endpoint to obtain the updated SPF record to put in your DNS. Refer to the MAIL FROM domain data model for property descriptions. Needs the PingOne permission `notifications:read:emailDomain`.',
+			"Returns the custom MAIL FROM domain defined for the trusted email domain, with the MX record to add to your DNS to use it. Setting a MAIL FROM domain also changes the domain's SPF record, which emailDomains.getSpfStatus returns. Needs the PingOne permission `notifications:read:emailDomain`.",
 	},
 	'emailDomains.getOwnershipStatus': {
 		riskLevel: 'read',
@@ -3560,7 +3560,7 @@ export const pingoneEndpointMeta = {
 	'emailDomains.list': {
 		riskLevel: 'read',
 		description:
-			'PingOne supports the ability to configure one trusted email domain for each environment. The this call returns a list of zero or one trusted email domain resources associated with the specified environment resource. Needs the PingOne permission `notifications:read:emailDomain`.',
+			'PingOne supports the ability to configure one trusted email domain for each environment. This call returns a list of zero or one trusted email domain resources associated with the specified environment resource. Needs the PingOne permission `notifications:read:emailDomain`.',
 	},
 	'emailDomains.trustedEmails.activate': {
 		riskLevel: 'write',
@@ -3632,17 +3632,17 @@ export const pingoneEndpointMeta = {
 	'environments.getTotalIdentities': {
 		riskLevel: 'read',
 		description:
-			'You can get the total count of unique identities associated with a selected environment for a specified time period (per day). The this call must provide a SCIM filtering expression in the request URL that designates a date range. The sample specifies a date range from 2019-03-01 through 2019-04-01 (sample size of 32 days). Needs the PingOne permission `orgmgt:read:environment`.',
+			'You can get the total count of unique identities associated with a selected environment for a specified time period (per day). This call must provide a SCIM filtering expression in the request URL that designates a date range. Needs the PingOne permission `orgmgt:read:environment`.',
 	},
 	'environments.list': {
 		riskLevel: 'read',
 		description:
-			'You can get all environment resources for an organization, a selected set of environments (using a filter), or a specific environment. The sample shows this call to return all environments associated with the organization. This request supports the `limit` parameter (for example, `?limit=1`). You can also use `limit` in conjunction with an `eq` SCIM filtering expression that includes `organization.id` or `license.id` (for example, `?filter=license.id eq "34f0efac-21d9-4a17-8a35-196bb3362983"&limit=1`. If you use `limit` with other supported SCIM filtering options, `limit` is ignored. The `GET /environments` and `GET /environments/{envID}` endpoints allow an `expand` query parameter on the `billOfMaterials` embedded resource. Queries that expand `billOfMaterials` show the licensed product information encapsulated in the environment\'s Bill of Materials as an `_embedded` resource.',
+			'You can get all environment resources for an organization, a selected set of environments (using a filter), or a specific environment. This request supports the `limit` parameter (for example, `?limit=1`). You can also use `limit` in conjunction with an `eq` SCIM filtering expression that includes `organization.id` or `license.id` (for example, `?filter=license.id eq "34f0efac-21d9-4a17-8a35-196bb3362983"&limit=1`. If you use `limit` with other supported SCIM filtering options, `limit` is ignored. The `GET /environments` and environments.get endpoints allow an `expand` query parameter on the `billOfMaterials` embedded resource. Queries that expand `billOfMaterials` show the licensed product information encapsulated in the environment\'s Bill of Materials as an `_embedded` resource.',
 	},
 	'environments.update': {
 		riskLevel: 'destructive',
 		description:
-			"To update the configuration of your environment, you can use this call to modify the attributes of the specified environment. The sample shows an update to the `name` and `description` attributes. Note: The environment's `region` attribute cannot be modified in a `PUT` request. The `region` attribute value is defined when the environment resource is created (`POST` request) and cannot be changed. Needs the PingOne permission `orgmgt:update:environment`.",
+			"To update the configuration of your environment, you can use this call to modify the attributes of the specified environment. Note: The environment's `region` attribute cannot be modified in a `PUT` request. The `region` attribute value is defined when the environment resource is created (`POST` request) and cannot be changed. Needs the PingOne permission `orgmgt:update:environment`.",
 	},
 	'environments.updateBillOfMaterials': {
 		riskLevel: 'destructive',
@@ -3657,7 +3657,7 @@ export const pingoneEndpointMeta = {
 	'environments.updateType': {
 		riskLevel: 'destructive',
 		description:
-			'To update the configuration of your environment, you can use this call to change the environment type. The example shows a `SANDBOX` environment resource `type` is changed to `PRODUCTION`. Note: Once you have promoted a `SANDBOX` environment to a `PRODUCTION` environment, you cannot then demote the environment back to `SANDBOX`.If you have a trial license, you cannot create `PRODUCTION` environments or promote `SANDBOX` environments to `PRODUCTION`. Needs the PingOne permission `orgmgt:update:environment`.',
+			'To update the configuration of your environment, you can use this call to change the environment type. Note: Once you have promoted a `SANDBOX` environment to a `PRODUCTION` environment, you cannot then demote the environment back to `SANDBOX`.If you have a trial license, you cannot create `PRODUCTION` environments or promote `SANDBOX` environments to `PRODUCTION`. Needs the PingOne permission `orgmgt:update:environment`.',
 	},
 	'experiences.create': {
 		riskLevel: 'write',
@@ -3730,7 +3730,7 @@ export const pingoneEndpointMeta = {
 	'fido2Policies.list': {
 		riskLevel: 'read',
 		description:
-			'Retrieves all the FIDO policies for an environment. The response includes an array called `fido2Policies`, which contains the details of each of the defined FIDO policies. This example includes the parameter `expand=deviceAuthenticationPolicies` in the query URL, so the response includes `_embedded.deviceAuthenticationPolicies` in the details for each policy. This array contains the name and ID of each device authentication policy that uses that FIDO policy. Needs the PingOne permission `mfa:read:fidoPolicy`.',
+			'Returns all FIDO2 policies of the environment in `fido2Policies`. With `expand=deviceAuthenticationPolicies`, each policy also lists in `_embedded.deviceAuthenticationPolicies` the name and ID of the device authentication policies that use it. Needs the PingOne permission `mfa:read:fidoPolicy`.',
 	},
 	'fido2Policies.update': {
 		riskLevel: 'destructive',
@@ -3797,12 +3797,12 @@ export const pingoneEndpointMeta = {
 	'flows.import': {
 		riskLevel: 'write',
 		description:
-			'Imports an existing flow when the the `Content-Type` header is set to `application/vnd.pingidentity.flow.import+json`. The `flowInfo` property in the request body specifies the flow definition for the import operation. Note: The import action supports two custom content types, one for the current DaVinci flow data model and one for the DaVinci legacy data model. The custom `Content-Type` header in this example applies to flows that use the current data model described in this topic and in DaVinci Admin flows. Needs the PingOne permission `davinci:create:dvFlows`.',
+			'Imports a DaVinci flow that uses the current flow data model, sent with the content type `application/vnd.pingidentity.flow.import+json`; `flowInfo` holds the flow definition. flows.importLegacy imports a flow in the DaVinci legacy data model. Needs the PingOne permission `davinci:create:dvFlows`.',
 	},
 	'flows.importLegacy': {
 		riskLevel: 'write',
 		description:
-			'Imports an existing DaVinci legacy flow when the `Content-Type` header is set to `application/vnd.pingidentity.flowversion.import.legacy+json`. The `flowInfo` property in the request body specifies the flow definition for the import operation. Note: The import action supports two custom content types, one for the current DaVinci flow data model and one for the DaVinci legacy data model. The custom `Content-Type` header in this example applies to legacy flows in which the payload of the body adheres to the data model defined by DaVinci legacy endpoints. Needs the PingOne permission `davinci:create:dvFlows`.',
+			'Imports a DaVinci flow in the legacy data model (the payload of the DaVinci legacy endpoints), sent with the content type `application/vnd.pingidentity.flowversion.import.legacy+json`; `flowInfo` holds the flow definition. flows.import imports a flow in the current data model. Needs the PingOne permission `davinci:create:dvFlows`.',
 	},
 	'flows.list': {
 		riskLevel: 'read',
@@ -3863,7 +3863,7 @@ export const pingoneEndpointMeta = {
 	'forms.create': {
 		riskLevel: 'write',
 		description:
-			'Creates a new forms resource in the environment identified by its ID in the request URL. This sample shows a basic form that can be customized to include additional form fields. The `components.fields.label` attribute is a nested JSON structure. This structure is designed to store a series of text and translatable keys (as well as rich text). In this example, the label includes an object with a `type` key and value of `i18n` with a key called `fields.user.email.label` and a default translation of `Email Address`. Likewise, the submit button has a key of `button.text` with a default translation of `Submit`. Needs the PingOne permission `formBuilder:create:form`.',
+			"Creates a form in the environment. `components.fields` lists its fields; a field's `label` is a nested JSON structure of text and translatable keys (`i18n`, with a default translation) that can also hold rich text. Needs the PingOne permission `formBuilder:create:form`.",
 	},
 	'forms.delete': {
 		riskLevel: 'destructive',
@@ -3951,7 +3951,7 @@ export const pingoneEndpointMeta = {
 	'gateways.roleAssignments.create': {
 		riskLevel: 'destructive',
 		description:
-			"You can manage the roles assigned to gateways to provide access to resources in environments other than the gateway's environment. When you assign a role to a gateway, you provide the attribute values required to identify the role and designate the role assignment scope for this gateway. The sample shows this call to create the role assignment for the gateway in the specified environment resource. The request URL identifies the environment ID and gateway ID. The request body specifies the `role` ID and the `scope` attribute values. The `scope` attribute provides the resource ID and resource type to designate the role assignment scope associated with this application. In this sample, the scope `type` is `ENVIRONMENT` and the specific environment to which the role assignment scope applies is specified in the `id` value.",
+			"You can manage the roles assigned to gateways to provide access to resources in environments other than the gateway's environment. When you assign a role to a gateway, you provide the attribute values required to identify the role and designate the role assignment scope for this gateway. The request URL identifies the environment ID and gateway ID. The request body specifies the `role` ID and the `scope` attribute values. The `scope` attribute provides the resource ID and resource type to designate the role assignment scope associated with this application.",
 	},
 	'gateways.roleAssignments.delete': {
 		riskLevel: 'destructive',
@@ -3971,7 +3971,7 @@ export const pingoneEndpointMeta = {
 	'gateways.update': {
 		riskLevel: 'destructive',
 		description:
-			'Updates the property values of the specified gateway resource. Needs the PingOne permission `gateways:update:gateway`. The reference documents these request shapes: Update LDAP gateway; Update RADIUS gateway; Update authorize gateway.',
+			'Updates the property values of the specified gateway (LDAP, RADIUS or PingOne Authorize). This plugin removes the LDAP `bindPassword`, the Kerberos `serviceAccountPassword` and the RADIUS `defaultSharedSecret` and `radiusClients[].sharedSecret` from gateway answers, so an update that has to send them again takes them from where they are kept, not from gateways.get. Needs the PingOne permission `gateways:update:gateway`. The reference documents these request shapes: Update LDAP gateway; Update RADIUS gateway; Update authorize gateway.',
 	},
 	'groups.create': {
 		riskLevel: 'write',
@@ -4099,7 +4099,7 @@ export const pingoneEndpointMeta = {
 	'identityProviders.list': {
 		riskLevel: 'destructive',
 		description:
-			'Returns a list of all identity provider resources for the specified environment resource. This operation allows SCIM filtering on the `name` and `id` properties with the `eq` (equal) and `co` (contains) operators. For example, the following filter returns the identity provider resources whose `name` attribute value contains the string "demo idp":',
+			'Returns all identity providers of the environment. A SCIM filter can match `name` and `id` with `eq` (equal) or `co` (contains), for example `name co "demo idp"`. Needs the PingOne permission `identityProviders:read:identityProvider`.',
 	},
 	'identityProviders.update': {
 		riskLevel: 'destructive',
@@ -4131,7 +4131,7 @@ export const pingoneEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'You can perform a `DELETE` operation on an inbound traffic policy resource to remove it from the environment. The sample shows this call to delete the inbound traffic policy from the specified environment. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `traffic:delete:inboundTrafficPolicy`.',
+			'You can perform a `DELETE` operation on an inbound traffic policy resource to remove it from the environment. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `traffic:delete:inboundTrafficPolicy`.',
 	},
 	'inboundTrafficPolicies.get': {
 		riskLevel: 'read',
@@ -4166,7 +4166,7 @@ export const pingoneEndpointMeta = {
 	'integrations.versions.getAsset': {
 		riskLevel: 'read',
 		description:
-			'Downloads the integration asset specified by *{integrationID}* and *{integrationVersionID}*. To complete the download, the endpoint will redirect to a time-limited presigned URL with response code "307 Temporary Redirect". Response headers will include: | Key | Value | | Content-Type | `application/zip` or `application/x-zip-compressed` | | Content-Disposition | attachment;filename={version.name}-{version.number}.zip | | x-amz-meta-etag | sha256 hash you can use as integrity check | Note: The maximum download size is 50 MB. Needs the PingOne permission `integrations:read:integration`.',
+			'Downloads the integration asset specified by *{integrationID}* and *{integrationVersionID}*. To complete the download, the endpoint will redirect to a time-limited presigned URL with response code "307 Temporary Redirect". Response headers will include: | Key | Value Content-Type | `application/zip` or `application/x-zip-compressed` Content-Disposition | attachment;filename={version.name}-{version.number}.zip x-amz-meta-etag | sha256 hash you can use as integrity check | Note: The maximum download size is 50 MB. Needs the PingOne permission `integrations:read:integration`.',
 	},
 	'integrations.versions.getAttribute': {
 		riskLevel: 'read',
@@ -4233,17 +4233,17 @@ export const pingoneEndpointMeta = {
 	'keys.exportJwks': {
 		riskLevel: 'read',
 		description:
-			'To get a JSON web key set (JWKS) from a specific encryption-decryption key pair, this call returns a JSON file. This operation requires an `Accept` header in the request that specifies `application/jwk-set+json`. The sample shows the JSON response, which includes the following `keys` property claims: `kty`: The key type.; `kid`: The key ID, a value that identifies the ID of the corresponding encryption-decryption key pair.; `n`: The modulus value for the RSA public key.; `e`: The RSA public exponent. Needs the PingOne permission `certmgt:read:certificate`.',
+			"Exports the public key of one encryption-decryption key pair as a JSON web key set (JWKS), asked for with `Accept: application/jwk-set+json` and returned as a file. Each entry of `keys` holds `kty` (the key type), `kid` (the key pair's ID) and, for an RSA key, `n` (the modulus) and `e` (the public exponent). Needs the PingOne permission `certmgt:read:certificate`.",
 	},
 	'keys.exportPem': {
 		riskLevel: 'read',
 		description:
-			'To export a certificate from a specified key pair, this call downloads a certificate file in the specified file format. This operation requires an `Accept` header in the request that specifies `application/x-x509-ca-cert`. The sample shows an export operation to download a certificate in X509 PEM format. The exported certificate file has a .crt file extension. Needs the PingOne permission `certmgt:read:key`.',
+			'To export a certificate from a specified key pair, this call downloads a certificate file in the specified file format. This operation requires an `Accept` header in the request that specifies `application/x-x509-ca-cert`. The exported certificate file has a .crt file extension. Needs the PingOne permission `certmgt:read:key`.',
 	},
 	'keys.exportPkcs7': {
 		riskLevel: 'read',
 		description:
-			'To export a certificate from a specified key pair, this call downloads a certificate file in the specified file format. This operation requires an `Accept` header in the request that specifies `application/x-pkcs7-certificates`. The sample shows an export operation to download a certificate in PKCS7 DER format. The downloaded certificate file has a .p7b file extension. Needs the PingOne permission `certmgt:read:key`.',
+			'To export a certificate from a specified key pair, this call downloads a certificate file in the specified file format. This operation requires an `Accept` header in the request that specifies `application/x-pkcs7-certificates`. The downloaded certificate file has a .p7b file extension. Needs the PingOne permission `certmgt:read:key`.',
 	},
 	'keys.get': {
 		riskLevel: 'read',
@@ -4258,7 +4258,7 @@ export const pingoneEndpointMeta = {
 	'keys.list': {
 		riskLevel: 'read',
 		description:
-			'Returns a list of all key resources for the specified environment. The sample returns the complete list of key resources associated with the environment ID specified in the request URL. This operation allows SCIM filtering on the `algorithm` and `status` properties with the `eq` operator. The following sample returns the list of valid key resources associated with the environment ID specified in the request URL:',
+			'Returns a list of all key resources for the specified environment. This operation allows SCIM filtering on the `algorithm` and `status` properties with the `eq` operator.',
 	},
 	'keys.listApplications': {
 		riskLevel: 'read',
@@ -4289,7 +4289,7 @@ export const pingoneEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'You can perform a `DELETE` operation on the language resource to remove it from the environment. The sample shows this call to delete the language from the specified environment. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `langmgt:delete:language`.',
+			'You can perform a `DELETE` operation on the language resource to remove it from the environment. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `langmgt:delete:language`.',
 	},
 	'languages.get': {
 		riskLevel: 'read',
@@ -4350,23 +4350,23 @@ export const pingoneEndpointMeta = {
 	'mfaSettings.get': {
 		riskLevel: 'read',
 		description:
-			'The operation this call returns the MFA settings for an environment, including the maximum allowed devices per user. Needs the PingOne permission `mfa:read:mfaSettings`.',
+			'This call returns the MFA settings for an environment, including the maximum allowed devices per user. Needs the PingOne permission `mfa:read:mfaSettings`.',
 	},
 	'mfaSettings.reset': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'The operation this call resets the MFA settings for an environment, including the maximum allowed devices per user. Needs the PingOne permission `mfa:delete:mfaSettings`.',
+			'This call resets the MFA settings for an environment, including the maximum allowed devices per user. Needs the PingOne permission `mfa:delete:mfaSettings`.',
 	},
 	'mfaSettings.update': {
 		riskLevel: 'destructive',
 		description:
-			'The operation this call updates the MFA settings for an environment. In this example, the following MFA settings are updated: Number of failures before lockout; Lockout duration; Maximum number of devices allowed per user; The pairing key format to use; Enabling of phone extensions; Enabling of MFA by default for new users Needs the PingOne permission `mfa:update:mfaSettings`.',
+			'Updates the MFA settings of the environment: `lockout` (the `failureCount` before a lockout and its `durationSeconds`), `pairing` (`maxAllowedDevices` per user and the `pairingKeyFormat`), `phoneExtensions.enabled` and `users.mfaEnabled` (MFA on by default for new users). A lockout change applies to every user in the environment. Needs the PingOne permission `mfa:update:mfaSettings`.',
 	},
 	'notifications.testPush': {
 		riskLevel: 'destructive',
 		description:
-			'This example uses the `notifications` endpoint with the query parameter `sync=true` to test push notifications for a mobile application. If the push was successfully received, the `status` field in the response will be `SENT`. If there was a problem, a standard error response will be returned, containing details of the cause. You must set `data.type` to `DRY` for the test to work correctly. Needs the PingOne permission `notifications:create:notification`.',
+			'Tests push notifications for a mobile application. If the push was successfully received, the `status` field in the response will be `SENT`. If there was a problem, a standard error response will be returned, containing details of the cause. You must set `data.type` to `DRY` for the test to work correctly. Needs the PingOne permission `notifications:create:notification`.',
 	},
 	'notificationsPolicies.create': {
 		riskLevel: 'destructive',
@@ -4408,22 +4408,22 @@ export const pingoneEndpointMeta = {
 	'notificationsSettings.update': {
 		riskLevel: 'destructive',
 		description:
-			'Updates the notifications settings for the specified environment. If an administrator sets a trusted email domain and trusted email address, then the `from` attribute must be configured to have email notifications sent using the trusted email address. Configuration of the `replyTo` attribute is optional. This sample shows how to update the `from.address` and `replyTo.address` attribute values to designate trusted email addresses. Note: If you omit the `from` and `replyTo` attributes from the `PUT` request body, the trusted email address values are removed and the `from` attribute value is reset to the PingOne default `noreply@pingidentity.com`. Needs the PingOne permission `notifications:update:notificationsSettings`.',
+			'Updates the notifications settings for the specified environment. If an administrator sets a trusted email domain and trusted email address, then the `from` attribute must be configured to have email notifications sent using the trusted email address. Configuration of the `replyTo` attribute is optional. Note: If you omit the `from` and `replyTo` attributes from the `PUT` request body, the trusted email address values are removed and the `from` attribute value is reset to the PingOne default `noreply@pingidentity.com`. Needs the PingOne permission `notifications:update:notificationsSettings`.',
 	},
 	'oathJobs.createTokens': {
 		riskLevel: 'destructive',
 		description:
-			'Submits a job to create multiple tokens. The same endpoint can be used to submit a job to revoke multiple tokens. The body contains an array called `tokens` with each object in the array containing the same fields you would use to create a single token. This example creates both HOTP and TOTP tokens. Note that the `hashAlgorithm` parameter is included only for the TOTP tokens because currently only \\`HmacSHA1\\`is supported for HOTP tokens. To check on the status of a submitted job, provide the returned job ID in the URL: `{apiPathTest}/environments/{envID}/oathJobs/{oathTokenCreationJobID}` Needs the PingOne permission `mfa:create:oathToken`.',
+			'Submits a job that creates several OATH tokens. Each object of the `tokens` array takes the fields of oathTokens.create; HOTP and TOTP tokens can be mixed, and `hashAlgorithm` applies to TOTP tokens only (HOTP supports only `HmacSHA1`). oathJobs.get with the returned job ID reports its progress. Needs the PingOne permission `mfa:create:oathToken`.',
 	},
 	'oathJobs.get': {
 		riskLevel: 'read',
 		description:
-			'Checks the status of an OATH token revoke job by including the job ID in the URL: `{apiPathTest}/environments/{envID}/oathJobs/{oathTokenCreationJobID}`. Needs the PingOne permission `mfa:read:oathJob`. The reference documents these request shapes: Check status of OATH token creation job; Check status of OATH token revoke job.',
+			'Returns the status of an OATH token job: a create job (oathJobs.createTokens) or a revoke job (oathJobs.revokeTokens), identified by the job ID that call returned. Needs the PingOne permission `mfa:read:oathJob`. The reference documents these request shapes: Check status of OATH token creation job; Check status of OATH token revoke job.',
 	},
 	'oathJobs.revokeTokens': {
 		riskLevel: 'destructive',
 		description:
-			'Submits a job to revoke multiple tokens. The body contains an array called `tokenIds`, consisting of the IDs of the tokens that you want to revoke. The ID to use is the value that was returned in the `id` field of the response when the OATH token was created. To check on the status of a submitted job, provide the returned job ID in the URL: `{apiPathTest}/environments/{envID}/oathJobs/{oathTokenRevokeJobID}` Needs the PingOne permission `mfa:delete:oathToken`.',
+			'Submits a job that revokes several OATH tokens: `tokenIds` lists their IDs (the `id` returned when each token was created). oathJobs.get with the returned job ID reports its progress. Needs the PingOne permission `mfa:delete:oathToken`.',
 	},
 	'oathTokens.create': {
 		riskLevel: 'destructive',
@@ -4434,12 +4434,12 @@ export const pingoneEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Revokes a single OATH token by including the OATH token ID in the URL: `{apiPathTest}/environments/{envID}/oathTokens/{oathTokenID}`. The ID to include in the URL is the value that was returned in the `id` field of the response when the OATH token was created. Note that the token will be revoked even if it is currently paired with a user. In such cases, unpairing is carried out automatically. Needs the PingOne permission `mfa:delete:oathToken`.',
+			'Revokes a single OATH token identified by the OATH token ID. The ID to include in the URL is the value that was returned in the `id` field of the response when the OATH token was created. Note that the token will be revoked even if it is currently paired with a user. In such cases, unpairing is carried out automatically. Needs the PingOne permission `mfa:delete:oathToken`.',
 	},
 	'oathTokens.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieves the details of a single OATH token by including the OATH token ID in the URL: `{apiPathTest}/environments/{envID}/oathTokens/{oathTokenID}`. The ID to include in the URL is the value that was returned in the `id` field of the response when the OATH token was created. The response includes the basic information for the OATH token such as serial number and OTP length as well as TOTP-specific and HOTP-specific information such as time step and counter. Needs the PingOne permission `mfa:read:oathToken`.',
+			'Retrieves the details of a single OATH token identified by the OATH token ID. The ID to include in the URL is the value that was returned in the `id` field of the response when the OATH token was created. The response includes the basic information for the OATH token such as serial number and OTP length as well as TOTP-specific and HOTP-specific information such as time step and counter. Needs the PingOne permission `mfa:read:oathToken`.',
 	},
 	'oathTokens.list': {
 		riskLevel: 'read',
@@ -4449,7 +4449,7 @@ export const pingoneEndpointMeta = {
 	'oathTokens.resync': {
 		riskLevel: 'write',
 		description:
-			'Resyncs an OATH token by including the OATH token ID in the URL: `{apiPathTest}/environments/{envID}/oathTokens/{oathTokenID}`. The ID to include in the URL is the value that was returned in the `id` field of the response when the OATH token was created. You can resync a token by providing two OTPs in the body of the request, or by sending two requests, each containing a single OTP. In both cases, the OTPs you provide must be consecutive (in terms of counters for HOTP, and in terms of time steps for TOTP). The Content-Type header must be set to `application/vnd.pingidentity.device.resync+json`. Needs the PingOne permission `mfa:update:oathToken`.',
+			'Resyncs an OATH token identified by the OATH token ID. The ID to include in the URL is the value that was returned in the `id` field of the response when the OATH token was created. You can resync a token by providing two OTPs in the body of the request, or by sending two requests, each containing a single OTP. In both cases, the OTPs you provide must be consecutive (in terms of counters for HOTP, and in terms of time steps for TOTP). The Content-Type header must be set to `application/vnd.pingidentity.device.resync+json`. Needs the PingOne permission `mfa:update:oathToken`.',
 	},
 	'organizations.get': {
 		riskLevel: 'read',
@@ -4464,7 +4464,7 @@ export const pingoneEndpointMeta = {
 	'organizations.licenses.get': {
 		riskLevel: 'read',
 		description:
-			'Views a license associated with the specified organization. The following sample shows the operation to get information about a single license. The license ID is specified in the request URL. Needs the PingOne permission `licensing:read:license`.',
+			'Views a license associated with the specified organization. The license ID is specified in the request URL. Needs the PingOne permission `licensing:read:license`.',
 	},
 	'organizations.licenses.getActiveIdentityCounts': {
 		riskLevel: 'read',
@@ -4552,12 +4552,12 @@ export const pingoneEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'You can perform a `DELETE` operation on the population resource to remove it from the environment. A population can only be deleted if it does not have any associated users and it is not the default population. You can verify that the population resource is empty and not set as the default environment by calling this call to view the `userCount` and `default` values. The sample shows the `DELETE /environments/{envID}/populations/{populationID}` operation to delete the empty population from the specified environment. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `dir:delete:population`.',
+			'You can perform a `DELETE` operation on the population resource to remove it from the environment. A population can only be deleted if it does not have any associated users and it is not the default population. You can verify that the population resource is empty and not set as the default environment by calling this call to view the `userCount` and `default` values. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `dir:delete:population`.',
 	},
 	'populations.get': {
 		riskLevel: 'read',
 		description:
-			'Views a population in the specified environment. The example shows the operation to get information about a single population. The population ID is specified in the request URL. Needs the PingOne permission `dir:read:population`.',
+			'Views a population in the specified environment. The population ID is specified in the request URL. Needs the PingOne permission `dir:read:population`.',
 	},
 	'populations.getDefaultIdentityProvider': {
 		riskLevel: 'read',
@@ -4567,7 +4567,7 @@ export const pingoneEndpointMeta = {
 	'populations.list': {
 		riskLevel: 'read',
 		description:
-			'Returns the complete list of population resources associated with the specified environment. The returned data includes the `id`, which is the population ID required for many user-related API calls. It also shows the `userCount` attribute, which identifies the number of users associated with the population. You can extend the request by: Adding a paging value to limit the number of resources displayed per page. For example: `GET /environments/{envID}/populations?limit=100`.; Adding a SCIM filter for a population ID or population name to display only those resources associated with the specified population. Only the `id` and `name` parameters are supported. For example: `GET /environments/{envID}/populations?filter=id eq "60971d3b-cc5a-4601-9c44-2be541f91bf1"` or `GET /environments/{envID}/populations?filter=name sw "dev"`.; Adding both of the above.',
+			'Returns the complete list of population resources associated with the specified environment. The returned data includes the `id`, which is the population ID required for many user-related API calls. It also shows the `userCount` attribute, which identifies the number of users associated with the population. You can extend the request by: Adding a paging value to limit the number of resources displayed per page. For example: `populations.list?limit=100`.; Adding a SCIM filter for a population ID or population name to display only those resources associated with the specified population. Only the `id` and `name` parameters are supported. For example: `populations.list?filter=id eq "60971d3b-cc5a-4601-9c44-2be541f91bf1"` or `populations.list?filter=name sw "dev"`.; Adding both of the above.',
 	},
 	'populations.update': {
 		riskLevel: 'destructive',
@@ -4608,7 +4608,7 @@ export const pingoneEndpointMeta = {
 	'promotionConfiguration.get': {
 		riskLevel: 'read',
 		description:
-			"Use GET `{apiPath}/v1/environments/{envID}/promotionConfiguration` to return the default target environment you've set for promotions. Before calling this request, you need to have used PUT `{apiPath}/v1/environments/{envID}/promotionConfiguration` to set the target environment. Returns 204 No Content when no configuration is set for the environment. Needs the PingOne permission `promotion:read:promotionConfiguration`.",
+			'Returns the default target environment set for promotions (promotionConfiguration.update sets it). PingOne answers 204 No Content when the environment has no promotion configuration. Needs the PingOne permission `promotion:read:promotionConfiguration`.',
 	},
 	'promotionConfiguration.update': {
 		riskLevel: 'write',
@@ -4618,100 +4618,100 @@ export const pingoneEndpointMeta = {
 	'promotionMappings.get': {
 		riskLevel: 'read',
 		description:
-			'Use the GET `{apiPath}/v1/environments/{envID}/promotionMappings/{targetEnvID}` request to return the mappings to the target environment used for the source environment by the Promotion service. Because promotion mappings can be automatically generated, this gives you a method to always know what resources have been mapped to the target environment. Refer to Create promotion for how mappings can be automatically generated. For any subsequent promotions, the Promotions service uses these mappings to identify the correct target resource to update. This is so even if information or settings for the source resource have been updated. Returns 404 NOT_FOUND when no mappings exist for the source and target pair. Needs the PingOne permission `promotion:read:promotion`.',
+			'Returns the mappings to the target environment used for the source environment by the Promotion service. Because promotion mappings can be automatically generated, this gives you a method to always know what resources have been mapped to the target environment. Refer to Create promotion for how mappings can be automatically generated. For any subsequent promotions, the Promotions service uses these mappings to identify the correct target resource to update. This is so even if information or settings for the source resource have been updated. Returns 404 NOT_FOUND when no mappings exist for the source and target pair. Needs the PingOne permission `promotion:read:promotion`.',
 	},
 	'promotionVariableDeclarations.create': {
 		riskLevel: 'write',
 		description:
-			'Use the POST `{apiPath}/v1/environments/{envID}/promotionVariableDeclarations` request to declare (assign a value to) a promotion variable for use in the specified environment. You must first have defined the promotion variable using the Create variable definition request. Note: When creating or updating promotion variable declarations, if the bound resource attribute is classified as sensitive (such as for client secrets or passwords), the associated variable definition in the target environment must also be marked as sensitive (the `isSensitive` attribute set to `true`). If it is not, the request fails with a validation error. Needs the PingOne permission `promotion:create:promotionVariable`.',
+			'Declares (assign a value to) a promotion variable for use in the specified environment. You must first have defined the promotion variable using the Create variable definition request. Note: When creating or updating promotion variable declarations, if the bound resource attribute is classified as sensitive (such as for client secrets or passwords), the associated variable definition in the target environment must also be marked as sensitive (the `isSensitive` attribute set to `true`). If it is not, the request fails with a validation error. Needs the PingOne permission `promotion:create:promotionVariable`.',
 	},
 	'promotionVariableDeclarations.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Use the DELETE `{apiPath}/v1/environments/{envID}/promotionVariableDeclarations/{configResourceID}` request to delete all promotion variables in the environment for the specified configuration resource. A 204 response indicates a successful deletion. Needs the PingOne permission `promotion:delete:promotionVariable`.',
+			'Deletes all promotion variables in the environment for the specified configuration resource. A 204 response indicates a successful deletion. Needs the PingOne permission `promotion:delete:promotionVariable`.',
 	},
 	'promotionVariableDeclarations.get': {
 		riskLevel: 'read',
 		description:
-			'Use the GET `{apiPath}/v1/environments/{envID}/promotionVariableDeclarations/{configResourceID}` request to return the promotion variables declared for the specified configuration resource in the environment. Needs the PingOne permission `promotion:read:promotionVariable`.',
+			'Returns the promotion variables declared for the specified configuration resource in the environment. Needs the PingOne permission `promotion:read:promotionVariable`.',
 	},
 	'promotionVariableDeclarations.list': {
 		riskLevel: 'read',
 		description:
-			'Use the GET `{apiPath}/v1/environments/{envID}/promotionVariableDeclarations` request to return a collection (an object) containing all promotion variables declared for the specified configuration resource in the environment. Needs the PingOne permission `promotion:read:promotionVariable`.',
+			'Returns a collection (an object) containing all promotion variables declared for the specified configuration resource in the environment. Needs the PingOne permission `promotion:read:promotionVariable`.',
 	},
 	'promotionVariableDeclarations.replace': {
 		riskLevel: 'write',
 		description:
-			'Use the PUT `{apiPath}/v1/environments/{envID}/promotionVariableDeclarations/{configResourceID}` request to update a promotion declaration in the specified environment. Note: When creating or updating promotion variable declarations, if the bound resource attribute is classified as sensitive (such as for client secrets or passwords), the associated variable definition in the target environment must also be marked as sensitive (the `isSensitive` attribute set to `true`). If it is not, the request fails with a validation error. Needs the PingOne permission `promotion:update:promotionVariable`.',
+			'Updates a promotion declaration in the specified environment. Note: When creating or updating promotion variable declarations, if the bound resource attribute is classified as sensitive (such as for client secrets or passwords), the associated variable definition in the target environment must also be marked as sensitive (the `isSensitive` attribute set to `true`). If it is not, the request fails with a validation error. Needs the PingOne permission `promotion:update:promotionVariable`.',
 	},
 	'promotionVariableDeclarations.update': {
 		riskLevel: 'write',
 		description:
-			'Use the PATCH `{apiPath}/v1/environments/{envID}/promotionVariableDeclarations/{configResourceID}` request to update a promotion declaration in the specified environment using the PATCH method. Note: When creating or updating promotion variable declarations, if the bound resource attribute is classified as sensitive (such as for client secrets or passwords), the associated variable definition in the target environment must also be marked as sensitive (the `isSensitive` attribute set to `true`). If it is not, the request fails with a validation error. Needs the PingOne permission `promotion:update:promotionVariable`.',
+			'Updates a promotion declaration in the specified environment using the PATCH method. Note: When creating or updating promotion variable declarations, if the bound resource attribute is classified as sensitive (such as for client secrets or passwords), the associated variable definition in the target environment must also be marked as sensitive (the `isSensitive` attribute set to `true`). If it is not, the request fails with a validation error. Needs the PingOne permission `promotion:update:promotionVariable`.',
 	},
 	'promotionVariableDefinitions.create': {
 		riskLevel: 'write',
 		description:
-			"Use the POST `{apiPath}/v1/environments/{envID}/promotionVariableDefinitions` request to define a promotion variable to be used in the specified environment. At this point, the promotion variable isn't associated with a configuration resource property. The next step is to use the Create variable declaration request to associate the promotion variable you've defined with a configuration resource property. Needs the PingOne permission `promotion:create:promotionVariable`.",
+			"Defines a promotion variable to be used in the specified environment. At this point, the promotion variable isn't associated with a configuration resource property. The next step is to use the Create variable declaration request to associate the promotion variable you've defined with a configuration resource property. Needs the PingOne permission `promotion:create:promotionVariable`.",
 	},
 	'promotionVariableDefinitions.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Use the DELETE `{apiPath}/v1/environments/{envID}/promotionVariableDefinitions/{definitionName}` request to delete the specified promotion variable definition. A 204 response indicates a successful deletion. Needs the PingOne permission `promotion:delete:promotionVariable`.',
+			'Deletes the specified promotion variable definition. A 204 response indicates a successful deletion. Needs the PingOne permission `promotion:delete:promotionVariable`.',
 	},
 	'promotionVariableDefinitions.get': {
 		riskLevel: 'read',
 		description:
-			"Use the GET `{apiPath}/v1/environments/{envID}/promotionVariableDefinitions{definitionName}` request to return the specified promotion variable defined for the environment. Any variable attributes having `isSensitive` set to `true` are masked in the response, and aren't available to any caller, including administrators. Refer to Variable definitions data model. Needs the PingOne permission `promotion:read:promotionVariable`.",
+			"Returns the specified promotion variable defined for the environment. Any variable attributes having `isSensitive` set to `true` are masked in the response, and aren't available to any caller, including administrators. Refer to Variable definitions data model. Needs the PingOne permission `promotion:read:promotionVariable`.",
 	},
 	'promotionVariableDefinitions.list': {
 		riskLevel: 'read',
 		description:
-			"Use the GET `{apiPath}/v1/environments/{envID}/promotionVariableDefinitions` request to return all promotion variables defined for the specified environment. Any variable attributes having `isSensitive` set to `true` are masked in the response, and aren't available to any caller, including administrators. Refer to Variable definitions data model. Needs the PingOne permission `promotion:read:promotionVariable`.",
+			"Returns all promotion variables defined for the specified environment. Any variable attributes having `isSensitive` set to `true` are masked in the response, and aren't available to any caller, including administrators. Refer to Variable definitions data model. Needs the PingOne permission `promotion:read:promotionVariable`.",
 	},
 	'promotionVariableDefinitions.update': {
 		riskLevel: 'write',
 		description:
-			'Use the PUT `{apiPath}/v1/environments/{envID}/promotionVariableDefinitions{definitionName}` request to update a promotion variable definition in the environment. Needs the PingOne permission `promotion:update:promotionVariable`.',
+			'Updates a promotion variable definition in the environment. Needs the PingOne permission `promotion:update:promotionVariable`.',
 	},
 	'promotionVariables.listResources': {
 		riskLevel: 'read',
 		description:
-			'Use the GET `{apiPath}/v1/environments/{envID}/variableResources` request to return the resources in the environment that can have promotion variables created for them. Refer to Variable resources for the list of supported resources for use as promotion variables. Needs the PingOne permission `promotion:read:snapshot`.',
+			'Returns the resources in the environment that can have promotion variables created for them. Refer to Variable resources for the list of supported resources for use as promotion variables. Needs the PingOne permission `promotion:read:snapshot`.',
 	},
 	'promotions.create': {
 		riskLevel: 'write',
 		description:
-			"Use POST `{apiPath}/v1/environments/{envID}/promotions` to create a promotion for the specified configuration resource or resources in the source and target environments. You need to have the Promotion Admin role for both the source and target environments. When you create a promotion, you've the option to specify a snapshot of the configuration resource or resources for the source or target environments, or allow the Configuration Management service to automatically generate snapshots for both. You've also the option to specify a mapping between the source and target configuration resource or resources. If you don't specify a mapping, the source and target environment snapshots are compared, and a mapping between the source and target configuration resources is automatically calculated.",
+			"Creates a promotion for the specified configuration resource or resources in the source and target environments. You need to have the Promotion Admin role for both the source and target environments. When you create a promotion, you've the option to specify a snapshot of the configuration resource or resources for the source or target environments, or allow the Configuration Management service to automatically generate snapshots for both. You've also the option to specify a mapping between the source and target configuration resource or resources. If you don't specify a mapping, the source and target environment snapshots are compared, and a mapping between the source and target configuration resources is automatically calculated.",
 	},
 	'promotions.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Use the DELETE `{apiPath}/v1/environments/{envID}/promotions/{promotionID}` request to delete the specified promotion. A 204 response indicates a successful deletion. Only promotions having a `status` of NEW or READY can be deleted. Promotions having PREPARING, IN_PROGRESS, VALIDATION_FAILED, COMPLETED, ERROR and ROLLED_BACK `status` values will return 400. Needs the PingOne permission `promotion:delete:promotion`.',
+			'Deletes the specified promotion. A 204 response indicates a successful deletion. Only promotions having a `status` of NEW or READY can be deleted. Promotions having PREPARING, IN_PROGRESS, VALIDATION_FAILED, COMPLETED, ERROR and ROLLED_BACK `status` values will return 400. Needs the PingOne permission `promotion:delete:promotion`.',
 	},
 	'promotions.get': {
 		riskLevel: 'read',
 		description:
-			'Use the GET `{apiPath}/v1/environments/{envID}/promotions/{promotionID}` request to return the details for the specified promotion. Included in the response is the automatically generated promotion plan for the promotion. The promotion plan returned is a collection of promotion operations, though without the payload for each operation. The promotion plan either remains to be executed, or has already been executed if the promotion is completed. Refer to Read promotion steps to get the promotion plan operations including the payload for each operation. Needs the PingOne permission `promotion:read:promotion`.',
+			'Returns the details for the specified promotion. Included in the response is the automatically generated promotion plan for the promotion. The promotion plan returned is a collection of promotion operations, though without the payload for each operation. The promotion plan either remains to be executed, or has already been executed if the promotion is completed. Refer to Read promotion steps to get the promotion plan operations including the payload for each operation. Needs the PingOne permission `promotion:read:promotion`.',
 	},
 	'promotions.getStatus': {
 		riskLevel: 'read',
 		description:
-			'Use the GET `{apiPath}/v1/environments/{envID}/promotions/{promotionID}/status` request to return the status information for the specified promotion. The status value can be: `NEW`, `PREPARING`, `ADDITIONAL_SNAPSHOTS_REQUESTED`, `READY`, `IN_PROGRESS`, `VALIDATION_FAILED`, `COMPLETED`, `ERROR`, `ROLLED_BACK`, `ROLLBACK_NEW`, `ROLLBACK_PREPARING`. Needs the PingOne permission `promotion:read:promotion`.',
+			'Returns the status information for the specified promotion. The status value can be: `NEW`, `PREPARING`, `ADDITIONAL_SNAPSHOTS_REQUESTED`, `READY`, `IN_PROGRESS`, `VALIDATION_FAILED`, `COMPLETED`, `ERROR`, `ROLLED_BACK`, `ROLLBACK_NEW`, `ROLLBACK_PREPARING`. Needs the PingOne permission `promotion:read:promotion`.',
 	},
 	'promotions.list': {
 		riskLevel: 'read',
 		description:
-			'Use the GET `{apiPath}/v1/environments/{envID}/promotions` request to return the details for all promotions. Needs the PingOne permission `promotion:read:promotion`.',
+			'Returns the details for all promotions. Needs the PingOne permission `promotion:read:promotion`.',
 	},
 	'promotions.listSteps': {
 		riskLevel: 'read',
 		description:
-			'Use the GET `{apiPath}/v1/environments/{envID}/promotions/{promotionID}/promotionSteps` request to return the operations used for a promotion plan, including the payload for each operation. Refer to Read one promotion to get information about the promotion. The process of promoting a resource or resources from a source environment to a target environment involves calling PingOne APIs to perform the operations in the target environment. These are the promotion steps returned. Pagination is supported for response using the query parameters. Needs the PingOne permission `promotion:read:promotion`.',
+			'Returns the operations used for a promotion plan, including the payload for each operation. Refer to Read one promotion to get information about the promotion. The process of promoting a resource or resources from a source environment to a target environment involves calling PingOne APIs to perform the operations in the target environment. These are the promotion steps returned. Pagination is supported for response using the query parameters. Needs the PingOne permission `promotion:read:promotion`.',
 	},
 	'promotions.rollBack': {
 		riskLevel: 'destructive',
@@ -4721,12 +4721,12 @@ export const pingoneEndpointMeta = {
 	'promotions.start': {
 		riskLevel: 'destructive',
 		description:
-			'Use POST `{apiPath}/v1/environments/{envID}/promotions/{promotionID}` with the Content-Type set to `application/vnd.pingidentity.promotion.execute+json` request to trigger the promotion operation for the specified promotion. The promotion `status` must be READY or VALIDATION_FAILED, and have 1 - 100 `selectedResources`. Rollback promotions are exempt from the `selectedResources` rule, but must be the most recent COMPLETED/ERROR promotion. Needs the PingOne permission `promotion:create:promotion`.',
+			"Starts the specified promotion, sent with the content type `application/vnd.pingidentity.promotion.execute+json`. The promotion's `status` must be READY or VALIDATION_FAILED, with 1 to 100 `selectedResources`; a rollback promotion is exempt from the `selectedResources` rule but must follow the most recent COMPLETED or ERROR promotion. Needs the PingOne permission `promotion:create:promotion`.",
 	},
 	'promotions.update': {
 		riskLevel: 'write',
 		description:
-			'Use the PATCH `{apiPath}/v1/environments/{envID}/promotions/{promotionID}` request to update the promotion details for the specified promotion. The request body can contain only `description`, `resourceMapping`, `selectedResources`, and `excludedResources`. The target environment cannot be changed, so is not needed in the request body.',
+			'Updates the promotion details for the specified promotion. The request body can contain only `description`, `resourceMapping`, `selectedResources`, and `excludedResources`. The target environment cannot be changed, so is not needed in the request body.',
 	},
 	'propagation.mappings.delete': {
 		riskLevel: 'destructive',
@@ -5092,7 +5092,7 @@ export const pingoneEndpointMeta = {
 	'resources.scopes.list': {
 		riskLevel: 'read',
 		description:
-			'To get the list of scopes associated with a specified resource, this call returns data for the scopes associated with the resource entity ID specified in the request URL. Note: To get all scopes for all resources, you can use `GET /environments/{envID}/resources` with the `?expand=scopes` query parameter appended to the request. The response data lists all scopes and shows the scope sub-resource data in the `_embedded` section of the response. Needs the PingOne permission `resources:read:scope`.',
+			"Returns the scopes of the resource specified by its ID in the request URL. resources.list with `expand=scopes` returns the scopes of every resource, in each resource's `_embedded` section. Needs the PingOne permission `resources:read:scope`.",
 	},
 	'resources.scopes.update': {
 		riskLevel: 'write',
@@ -5102,7 +5102,7 @@ export const pingoneEndpointMeta = {
 	'resources.update': {
 		riskLevel: 'write',
 		description:
-			'Updates the property values of the identified resource entity. The request body specifies updated property values for the resource `name` and `audience`. Any property values not specified in the request body are cleared. The response returns a `200 OK` message, and it shows the updated property data for the modified resource entity. In this example, the `description` property value was cleared. The `accessTokenValiditySeconds` property value was cleared and reset to the default value of 3600. The `name` and `audience` properties were modified to the values specified in the request body. Needs the PingOne permission `resources:update:resource`.',
+			'Updates the property values of the identified resource entity. The request body specifies updated property values for the resource `name` and `audience`. Any property values not specified in the request body are cleared. The response returns a `200 OK` message, and it shows the updated property data for the modified resource entity. The `accessTokenValiditySeconds` property value was cleared and reset to the default value of 3600. The `name` and `audience` properties were modified to the values specified in the request body. Needs the PingOne permission `resources:update:resource`.',
 	},
 	'riskEvaluations.create': {
 		riskLevel: 'write',
@@ -5122,17 +5122,17 @@ export const pingoneEndpointMeta = {
 	'riskFeedback.send': {
 		riskLevel: 'write',
 		description:
-			'This sample uses the `riskFeedback` endpoint to send feedback regarding the results of a single risk evaluation that was carried out. The body of the request includes the required `occurredFrom` field but does not include the `occurredTo` field, which is required only when `subject.type` is set to TIME_RANGE. The Content-Type header request is set to `application/vnd.pingidentity.risk.feedback.v2+json`. This instructs PingOne to use risk evaluation feedback v2. The reference documents these request shapes: time range.',
+			'Sends feedback regarding the results of a single risk evaluation that was carried out. The body of the request includes the required `occurredFrom` field but does not include the `occurredTo` field, which is required only when `subject.type` is set to TIME_RANGE. The Content-Type header request is set to `application/vnd.pingidentity.risk.feedback.v2+json`. This instructs PingOne to use risk evaluation feedback v2. The reference documents these request shapes: time range.',
 	},
 	'riskFeedback.sendBulk': {
 		riskLevel: 'write',
 		description:
-			'This sample uses the `riskFeedback` endpoint to send feedback regarding the results of two risk evaluations that were carried out. The body of the request includes the required `occurredFrom` field but does not include the `occurredTo` field, which is required only when `subject.type` is set to TIME_RANGE. The Content-Type header request is set to `application/vnd.pingidentity.risk.feedback.bulk.v2+json`. This instructs PingOne to use risk evaluation feedback v2 and indicates that the request includes multiple feedback items (bulk mode).',
+			'Sends feedback regarding the results of two risk evaluations that were carried out. The body of the request includes the required `occurredFrom` field but does not include the `occurredTo` field, which is required only when `subject.type` is set to TIME_RANGE. The Content-Type header request is set to `application/vnd.pingidentity.risk.feedback.bulk.v2+json`. This instructs PingOne to use risk evaluation feedback v2 and indicates that the request includes multiple feedback items (bulk mode).',
 	},
 	'riskPolicySets.create': {
 		riskLevel: 'destructive',
 		description:
-			'Adds a new risk policy set to the specified environment. This example uses the Scores approach for combining the individual predictors. Note that `condition.type` is set to AGGREGATED_SCORES, and that the request contains the array `condition.aggregatedScores` rather than `condition.aggregatedWeights`. Needs the PingOne permission `risk:create:policy`. The reference documents these request shapes: - targeted policy NO scores (PingID users); - targeted policy with mitigations.',
+			'Adds a risk policy set to the environment. Its predictors are combined by scores (`condition.type` AGGREGATED_SCORES with `condition.aggregatedScores`) or by weights (`condition.aggregatedWeights`), and a targeted policy can carry mitigations. Needs the PingOne permission `risk:create:policy`. The reference documents these request shapes: targeted policy NO scores (PingID users); targeted policy with mitigations.',
 	},
 	'riskPolicySets.delete': {
 		riskLevel: 'destructive',
@@ -5153,12 +5153,12 @@ export const pingoneEndpointMeta = {
 	'riskPolicySets.reorder': {
 		riskLevel: 'destructive',
 		description:
-			'This examples uses this call with the header `application/vnd.pingidentity.policysets.reorder+json` to change the order defined for the targeted risk policies in the environment. The new order for the targeted policies is specified in the `targetedRiskPolicySetsOrder` array. There is no need to include the ID of the fallback risk policy in the array. Needs the PingOne permission `risk:update:policy`.',
+			'Changes the order of the targeted risk policies in the environment, sent with the content type `application/vnd.pingidentity.policysets.reorder+json`. `targetedRiskPolicySetsOrder` lists the policy IDs in the new order; the fallback risk policy is left out. Needs the PingOne permission `risk:update:policy`.',
 	},
 	'riskPolicySets.update': {
 		riskLevel: 'destructive',
 		description:
-			'The `UPDATE {apiPath}/v1/environments/{envID}/riskPolicySets/{riskPolicySetID}` operation updates the risk policy set identified by its ID in the request URL. You can use this request to add the `triggers` object to a policy set to enable staging of another policy set. Needs the PingOne permission `risk:update:policy`.',
+			'Updates the risk policy set identified by its ID in the request URL. You can use this request to add the `triggers` object to a policy set to enable staging of another policy set. Needs the PingOne permission `risk:update:policy`.',
 	},
 	'riskPredictors.create': {
 		riskLevel: 'write',
@@ -5214,7 +5214,7 @@ export const pingoneEndpointMeta = {
 	'schemas.attributes.create': {
 		riskLevel: 'write',
 		description:
-			'Adds a new custom attribute to a specified schema resource. An attribute can support multiple values if the `multiValued` property is set to true. If the `multiValued` property is set to false or is null, the User object will contain the attribute value as a single value. If `multiValued` is set to true, the value in the User object will be an array. When searches are performed on User schema data, a user will match if any value of a `multiValued` attribute is part of the search criteria. Note: The sample request shows an `regexValidation` property with its value returned by the request. It also shows an `enumeratedValue` property (for demonstration purposes) that is commented out because the service does not support both of these properties in the same `POST` request. Needs the PingOne permission `dir:update:schema`.',
+			'Adds a new custom attribute to a specified schema resource. An attribute can support multiple values if the `multiValued` property is set to true. If the `multiValued` property is set to false or is null, the User object will contain the attribute value as a single value. If `multiValued` is set to true, the value in the User object will be an array. When searches are performed on User schema data, a user will match if any value of a `multiValued` attribute is part of the search criteria. Note: It also shows an `enumeratedValue` property (for demonstration purposes) that is commented out because the service does not support both of these properties in the same `POST` request. Needs the PingOne permission `dir:update:schema`.',
 	},
 	'schemas.attributes.delete': {
 		riskLevel: 'destructive',
@@ -5225,7 +5225,7 @@ export const pingoneEndpointMeta = {
 	'schemas.attributes.get': {
 		riskLevel: 'read',
 		description:
-			'To get data for a single attribute resource, the this call returns data only for the attribute resource with the ID specified in the request URL. Custom string attributes in user resource requests You can use custom string attributes in a filtering expression to fine-tune the user response data. The following sample shows a `GET /environments/{envID}/users` request that returns users with a `shirtSize` custom attribute value set to `Large`.',
+			'Returns the schema attribute specified by its ID in the request URL. A custom string attribute can be used in a user filter, for example users.list with `shirtSize eq "Large"`. Needs the PingOne permission `dir:read:schema`.',
 	},
 	'schemas.attributes.list': {
 		riskLevel: 'read',
@@ -5240,12 +5240,12 @@ export const pingoneEndpointMeta = {
 	'schemas.attributes.update': {
 		riskLevel: 'write',
 		description:
-			'For schema attribute updates, both `PUT` and `PATCH` contracts are supported. The following sample shows this call to update existing attribute properties. For the `PATCH` operation, the update operation targets only those attribute property values specified in the request body. Attribute properties omitted from the request body are not updated or removed. An attribute can support multiple values if the `multiValued` property is set to true. If the `multiValued` property is set to false or is null, the User object will contain the attribute value as a single value. If `multiValued` is set to true, the value in the User object will be an array. When searches are performed on User schema data, a user will match if any value of a `multiValued` attribute is part of the search criteria. Needs the PingOne permission `dir:update:schema`.',
+			'For schema attribute updates, both `PUT` and `PATCH` contracts are supported. For the `PATCH` operation, the update operation targets only those attribute property values specified in the request body. Attribute properties omitted from the request body are not updated or removed. An attribute can support multiple values if the `multiValued` property is set to true. If the `multiValued` property is set to false or is null, the User object will contain the attribute value as a single value. If `multiValued` is set to true, the value in the User object will be an array. When searches are performed on User schema data, a user will match if any value of a `multiValued` attribute is part of the search criteria. Needs the PingOne permission `dir:update:schema`.',
 	},
 	'schemas.get': {
 		riskLevel: 'read',
 		description:
-			'To get data for a single schema resource, this call returns data only for the schema resource with the ID specified in the request URL. You can also retrieve the specified schema with its attributes expanded using `GET /environments/{envID}/schemas/{schemaID}?expand=attributes`. The output returned represents the schema for a single resource and all its attributes. Attributes and their values are listed in the `_embedded` links. Needs the PingOne permission `dir:read:schema`.',
+			'To get data for a single schema resource, this call returns data only for the schema resource with the ID specified in the request URL. You can also retrieve the specified schema with its attributes expanded using `schemas.get?expand=attributes`. The output returned represents the schema for a single resource and all its attributes. Attributes and their values are listed in the `_embedded` links. Needs the PingOne permission `dir:read:schema`.',
 	},
 	'schemas.list': {
 		riskLevel: 'read',
@@ -5307,7 +5307,7 @@ export const pingoneEndpointMeta = {
 	'signOnPolicies.create': {
 		riskLevel: 'destructive',
 		description:
-			"Creates a new sign-on policy resource. In the request body, the `name` property is required, and the sign-on policy name must be unique within the environment. All other properties are optional. The `default` property is set automatically to `false`. You can't set `default` to true when you first create the sign-on policy. You'll need to use `PUT /environments/{envID}/signOnPolicies/{policyID}` to set `default` to true. Needs the PingOne permission `authn:create:signOnPolicy`.",
+			"Creates a new sign-on policy resource. In the request body, the `name` property is required, and the sign-on policy name must be unique within the environment. All other properties are optional. The `default` property is set automatically to `false`. You can't set `default` to true when you first create the sign-on policy. You'll need to use signOnPolicies.update to set `default` to true. Needs the PingOne permission `authn:create:signOnPolicy`.",
 	},
 	'signOnPolicies.delete': {
 		riskLevel: 'destructive',
@@ -5333,32 +5333,32 @@ export const pingoneEndpointMeta = {
 	'snapshots.create': {
 		riskLevel: 'write',
 		description:
-			'Use POST `{apiPath}/v1/environments/{envID}/snapshots` to generate a snapshot of a configuration resource. The resource is identified by the `baseResourceURL` property in the request body. The configuration resource, and optionally all of its dependencies (using the `expand=all` query parameter), are then stored by the Configuration Management service. Subsequent calls to the request POST `{apiPath}/v1/environments/{envID}/snapshots` for the same configuration resource generates a new version of the configuration resource each time the request is called, identified by a new snapshot ID. Needs the PingOne permission `promotion:create:snapshot`.',
+			'Generates a snapshot of a configuration resource, identified by `baseResourceURL`; with `expand=all` its dependencies are stored with it. Each later call for the same resource stores a new version with a new snapshot ID. Needs the PingOne permission `promotion:create:snapshot`.',
 	},
 	'snapshots.getLatest': {
 		riskLevel: 'read',
 		description:
-			"Use GET `{apiPath}/v1/environments/{envID}/snapshots/{configResourceID}` to return the latest snapshot information for the specified configuration resource. Any `configuration` attributes specified that contain sensitive information in plain text (such as, display names, client secrets, passwords) are masked in the response, and aren't available to any caller, even administrators. Refer to Snapshots data model. Needs the PingOne permission `promotion:read:snapshot`.",
+			"Returns the latest snapshot information for the specified configuration resource. Any `configuration` attributes specified that contain sensitive information in plain text (such as, display names, client secrets, passwords) are masked in the response, and aren't available to any caller, even administrators. Refer to Snapshots data model. Needs the PingOne permission `promotion:read:snapshot`.",
 	},
 	'snapshots.listEmbedded': {
 		riskLevel: 'read',
 		description:
-			"Use GET `{apiPath}/v1/environments/{envID}/snapshots/{configResourceID}/embeddedSnapshots` to return the list of embedded snapshots for the configuration resource. An embedded snapshot is a snapshot created when you call POST `{apiPath}/v1/environments/{envID}/promotions` to create a promotion. Any `configuration` attributes specified that contain sensitive information in plain text (such as, display names, client secrets, passwords) are masked in the response, and aren't available to any caller, even administrators. Refer to Snapshots data model. Pagination's supported for the list of embedded snapshots. There are `next` links in the response `_links` section that you can use to get the next page of embedded snapshots. Needs the PingOne permission `promotion:read:snapshot`.",
+			"Returns the list of embedded snapshots for the configuration resource. An embedded snapshot is a snapshot created when you call promotions.create to create a promotion. Any `configuration` attributes specified that contain sensitive information in plain text (such as, display names, client secrets, passwords) are masked in the response, and aren't available to any caller, even administrators. Refer to Snapshots data model. Pagination's supported for the list of embedded snapshots. There are `next` links in the response `_links` section that you can use to get the next page of embedded snapshots. Needs the PingOne permission `promotion:read:snapshot`.",
 	},
 	'snapshots.versions.get': {
 		riskLevel: 'read',
 		description:
-			"Use GET `{apiPath}/v1/environments/{envID}/snapshots/{configResourceID}/versions/{snapshotID}` to return the version information for the snapshot of the specified configuration resource. Any `configuration` attributes specified that contain sensitive information in plain text (such as, display names, client secrets, passwords) are masked in the response, and aren't available to any caller, even administrators. Refer to Snapshots data model. Needs the PingOne permission `promotion:read:snapshot`.",
+			"Returns the version information for the snapshot of the specified configuration resource. Any `configuration` attributes specified that contain sensitive information in plain text (such as, display names, client secrets, passwords) are masked in the response, and aren't available to any caller, even administrators. Refer to Snapshots data model. Needs the PingOne permission `promotion:read:snapshot`.",
 	},
 	'snapshots.versions.list': {
 		riskLevel: 'read',
 		description:
-			"Use GET `{apiPath}/v1/environments/{envID}/snapshots/{configResourceID}/versions` to return the version information for all versions of the snapshot of the specified configuration resource. Any `configuration` attributes specified that contain sensitive information in plain text (such as, display names, client secrets, passwords) are masked in the response, and aren't available to any caller, even administrators. Refer to Snapshots data model. Needs the PingOne permission `promotion:read:snapshot`.",
+			"Returns the version information for all versions of the snapshot of the specified configuration resource. Any `configuration` attributes specified that contain sensitive information in plain text (such as, display names, client secrets, passwords) are masked in the response, and aren't available to any caller, even administrators. Refer to Snapshots data model. Needs the PingOne permission `promotion:read:snapshot`.",
 	},
 	'snapshots.versions.listEmbedded': {
 		riskLevel: 'read',
 		description:
-			"Returns the list of embedded snapshots for the specified configuration resource. An embedded snapshot is a snapshot created when you call POST `{apiPath}/v1/environments/{envID}/promotions` to create a promotion. Any `configuration` attributes specified that contain sensitive information in plain text (such as, display names, client secrets, passwords) are masked in the response, and aren't available to any caller, even administrators. Refer to Snapshots data model. Pagination's supported for the list of embedded snapshots. There are `next` links in the response `_links` section that you can use to get the next page of embedded snapshots. Plus, count and size attributes are available now. Needs the PingOne permission `promotion:read:snapshot`.",
+			"Returns the list of embedded snapshots for the specified configuration resource. An embedded snapshot is a snapshot created when you call promotions.create to create a promotion. Any `configuration` attributes specified that contain sensitive information in plain text (such as, display names, client secrets, passwords) are masked in the response, and aren't available to any caller, even administrators. Refer to Snapshots data model. Pagination's supported for the list of embedded snapshots. There are `next` links in the response `_links` section that you can use to get the next page of embedded snapshots. Plus, count and size attributes are available now. Needs the PingOne permission `promotion:read:snapshot`.",
 	},
 	'ssoCookieSettings.get': {
 		riskLevel: 'read',
@@ -5384,7 +5384,7 @@ export const pingoneEndpointMeta = {
 	'subscriptions.get': {
 		riskLevel: 'destructive',
 		description:
-			'Views a subscriptions in the specified environment. The following sample shows the operation to get information about a single subscriptions. Needs the PingOne permission `subscriptions:read:subscription`.',
+			'Returns one webhook subscription of the environment, specified by its ID in the request URL, with its destination (`connectionDetails.url`) and HTTP headers (`connectionDetails.headers`). Needs the PingOne permission `subscriptions:read:subscription`.',
 	},
 	'subscriptions.list': {
 		riskLevel: 'destructive',
@@ -5416,7 +5416,7 @@ export const pingoneEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'The operation this call with the required filter `variant eq {variantName}` bulk deletes all contents that meet the filter requirements. No other filters are supported. Needs the PingOne permission `notifications:delete:templateContent`.',
+			'Deletes, in bulk, every content of the notification template whose `variant` matches the required filter `variant eq "{variantName}"` (no other filter is supported). Needs the PingOne permission `notifications:delete:templateContent`.',
 	},
 	'templates.contents.get': {
 		riskLevel: 'read',
@@ -5436,7 +5436,7 @@ export const pingoneEndpointMeta = {
 	'templates.contents.updateVariants': {
 		riskLevel: 'write',
 		description:
-			'The operation this call with the required filter `variant eq {variantName}` bulk changes the value of `variant` for all contents that meet the filter requirements. The `variant` value in the filter is the current value. The `variant` value in the request body is the new value. The new value is returned in the response. No other filters are supported.; Refer to Notifications and Notifications templates for important overview information. Needs the PingOne permission `notifications:update:templateContent`.',
+			'Renames a variant in bulk: every content of the notification template matched by the required filter `variant eq "{variantName}"` (the current value) gets the `variant` given in the body (the new value), which the response returns. No other filter is supported. Needs the PingOne permission `notifications:update:templateContent`.',
 	},
 	'templates.get': {
 		riskLevel: 'read',
@@ -5508,7 +5508,7 @@ export const pingoneEndpointMeta = {
 	'translations.update': {
 		riskLevel: 'write',
 		description:
-			'Updates the specified localized UI strings. When successful, this operation returns a `200 OK` status message, and an empty response body. It does not return the updated translated strings for the language in the response. To restore the PingOne provided translation for a string, you can submit a `PUT` request without providing the `translatedText` property in the request body:',
+			'Updates the specified localized UI strings. PingOne answers 200 OK with an empty body; the updated strings are not returned. A string sent without `translatedText` goes back to the translation PingOne provides. Needs the PingOne permission `langmgt:update:language`.',
 	},
 	'trustedIssuers.create': {
 		riskLevel: 'destructive',
@@ -5560,7 +5560,7 @@ export const pingoneEndpointMeta = {
 	'userActivities.list': {
 		riskLevel: 'read',
 		description:
-			'Returns the counts for successful and failed sign-on actions as well as a count for password resets over a designated period of time. If a `startDate` and `endDate` filtering parameter is not specified, the request returns all user activity information for the past 30 days. To fine-tune the result data, you can specify a SCIM filtering expression to designate specific date ranges and sample sizes. In the sample, the SCIM filter (URL-encoded) returns data showing the user-activities that occurred from a `startDate` of "2018-02-17" to an `endDate` of "2018-02-23". Note: If your `startDate` and `endDate` filter values are less than or equal to five days, then the result data defaults to a `sampleSize` value of `HOURS`. The response data shows the collected event list for each hour interval. Needs the PingOne permission `audit_reporting:read:activity`.',
+			'Returns the counts for successful and failed sign-on actions as well as a count for password resets over a designated period of time. If a `startDate` and `endDate` filtering parameter is not specified, the request returns all user activity information for the past 30 days. To fine-tune the result data, you can specify a SCIM filtering expression to designate specific date ranges and sample sizes. Note: If your `startDate` and `endDate` filter values are less than or equal to five days, then the result data defaults to a `sampleSize` value of `HOURS`. The response data shows the collected event list for each hour interval. Needs the PingOne permission `audit_reporting:read:activity`.',
 	},
 	'users.agreementConsents.accept': {
 		riskLevel: 'destructive',
@@ -5615,7 +5615,7 @@ export const pingoneEndpointMeta = {
 	'users.credentialOffers.get': {
 		riskLevel: 'destructive',
 		description:
-			'After a user registers and authenticates with the credential issuer, they can request verifiable credentials. The first step in OpenID4VCI credential issuance is to POST a request for verifiable credentials from the issuer. The response to that request includes a link to retrieve the same information using this this call. A credential offer is valid for 30 minutes. Needs the PingOne permission `credentialsIssuance:read:openid4vciOffer`.',
+			'Returns a verifiable credential offer (OpenID4VCI) made to the user: the same answer as users.credentialOffers.create, which a wallet redeems for the credential. An offer is valid for 30 minutes. Needs the PingOne permission `credentialsIssuance:read:openid4vciOffer`.',
 	},
 	'users.credentials.create': {
 		riskLevel: 'destructive',
@@ -5662,7 +5662,7 @@ export const pingoneEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'To delete a user resource from the directory, you need to specify the environment and user IDs. The sample shows this call to remove the specified user resource from the directory. For successful delete operations, a `204 NO CONTENT` message is returned by the request. Note: To provide a user self-service delete functionality, use Delete linked account. Needs the PingOne permission `dir:delete:user`.',
+			'To delete a user resource from the directory, you need to specify the environment and user IDs. For successful delete operations, a `204 NO CONTENT` message is returned by the request. Note: To provide a user self-service delete functionality, use Delete linked account. Needs the PingOne permission `dir:delete:user`.',
 	},
 	'users.deleteIdentityAssurance': {
 		riskLevel: 'destructive',
@@ -5673,7 +5673,7 @@ export const pingoneEndpointMeta = {
 	'users.devices.activate': {
 		riskLevel: 'destructive',
 		description:
-			"Devices with a `status` of `ACTIVATION_REQUIRED` are activated using a valid one-time password (OTP). The OTP is sent to the phone number or email address specified in the device resource's properties. The sample shows this call to activate the device specified in the request URL. This operation uses the `application/vnd.pingidentity.device.activate+json` custom content type in the request header to specify the activation action. When the activation action is completed successfully, the response returns a `200 OK` message and the device `status` property is changed to `ACTIVE`. Needs the PingOne permission `mfa:update:device`. The reference documents these request shapes: FIDO2; OATH token; PingID desktop.",
+			"Devices with a `status` of `ACTIVATION_REQUIRED` are activated using a valid one-time password (OTP). The OTP is sent to the phone number or email address specified in the device resource's properties. This operation uses the `application/vnd.pingidentity.device.activate+json` custom content type in the request header to specify the activation action. When the activation action is completed successfully, the response returns a `200 OK` message and the device `status` property is changed to `ACTIVE`. Needs the PingOne permission `mfa:update:device`. The reference documents these request shapes: FIDO2; OATH token; PingID desktop.",
 	},
 	'users.devices.block': {
 		riskLevel: 'destructive',
@@ -5683,13 +5683,13 @@ export const pingoneEndpointMeta = {
 	'users.devices.create': {
 		riskLevel: 'destructive',
 		description:
-			'This example uses a this call to create a remembered device. Needs the PingOne permission `mfa:create:createTestDevice`, `mfa:create:device`. The reference documents these request shapes: Create MFA user device (FIDO2); Create MFA user device (OATH token); Create MFA user device (PingID desktop); Create MFA user device (SMS); Create MFA user device (TOTP); Create MFA user device (WhatsApp); Create MFA user device (email); Create MFA user device (voice); Create MFA user device for testing; Create remember me device.',
+			'Creates an MFA device for the user, of the `type` given: SMS, voice, email, WhatsApp, TOTP, FIDO2, OATH token, PingID desktop, or a remembered device. A device that needs activation comes back with `status` `ACTIVATION_REQUIRED` (users.devices.activate); `testMode` creates a test device. Needs the PingOne permission `mfa:create:createTestDevice`, `mfa:create:device`. The reference documents these request shapes: Create MFA user device (FIDO2); Create MFA user device (OATH token); Create MFA user device (PingID desktop); Create MFA user device (SMS); Create MFA user device (TOTP); Create MFA user device (WhatsApp); Create MFA user device (email); Create MFA user device (voice); Create MFA user device for testing; Create remember me device.',
 	},
 	'users.devices.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Devices are deactivated by deleting the device. The sample shows this call to remove the device specified in the request URL. When the device is removed successfully, the response returns a `204 Successfully deleted` message. Note: If devices are ordered and the default device is deleted, the second device on the order list becomes the default device. For more information, refer to Setting device order. Needs the PingOne permission `mfa:delete:device`.',
+			'Devices are deactivated by deleting the device. When the device is removed successfully, the response returns a `204 Successfully deleted` message. Note: If devices are ordered and the default device is deleted, the second device on the order list becomes the default device. For more information, refer to Setting device order. Needs the PingOne permission `mfa:delete:device`.',
 	},
 	'users.devices.get': {
 		riskLevel: 'read',
@@ -5699,17 +5699,17 @@ export const pingoneEndpointMeta = {
 	'users.devices.list': {
 		riskLevel: 'read',
 		description:
-			'Returns a list of all device resources associated with the specified user. If a device is inactive, the `status` property is set to `ACTIVATION_REQUIRED` and the `_links` property includes the `activate` link. The response shows data for an inactive device. Note: If devices are ordered, `GET /environments/{envID}/users/{userID}/devices` returns the devices in their current order, with the default device listed first. If devices are not ordered, the device list returned by `GET /environments/{envID}/users/{userID}/devices` does not reflect any order. For more information, refer to Setting device order. The results from this operation can be filtered and expanded. For more information, refer to Filtering result data and Expanding result data. Needs the PingOne permission `mfa:read:device`.',
+			'Returns a list of all device resources associated with the specified user. If a device is inactive, the `status` property is set to `ACTIVATION_REQUIRED` and the `_links` property includes the `activate` link. The response shows data for an inactive device. Note: If devices are ordered, users.devices.list returns the devices in their current order, with the default device listed first. If devices are not ordered, the device list returned by users.devices.list does not reflect any order. For more information, refer to Setting device order. The results from this operation can be filtered and expanded. For more information, refer to Filtering result data and Expanding result data. Needs the PingOne permission `mfa:read:device`.',
 	},
 	'users.devices.resendPairingCode': {
 		riskLevel: 'destructive',
 		description:
-			'For situations where a user did not receive the one-time passcode (OTP) that was sent for pairing a device, you can resend the OTP. The URL to use is: `{apiPath}/v1/environments/{envID}/users/{userID}/devices/{deviceID}` Set the `Content-Type` header to `application/vnd.pingidentity.device.sendActivationCode+json` `{deviceID}` in the URL is the ID that was returned in the initial request to create the MFA device. Nothing needs to be included in the body of the request. Needs the PingOne permission `mfa:update:device`.',
+			'Sends the one-time passcode (OTP) for pairing an MFA device again, for a user who did not receive it. Sent with the content type `application/vnd.pingidentity.device.sendActivationCode+json` and no body; `deviceID` is the ID returned when the device was created. Needs the PingOne permission `mfa:update:device`.',
 	},
 	'users.devices.resetOrder': {
 		riskLevel: 'destructive',
 		description:
-			"The operation this call with required header `Content-type: application/vnd.pingidentity.devices.order.remove+json` removes the ordering on a user's active devices. With the execution of this operation, the user no longer has a default device. For more information, refer to Setting device order. Needs the PingOne permission `mfa:delete:device`.",
+			"Removes the order of the user's active MFA devices, sent with the content type `application/vnd.pingidentity.devices.order.remove+json`, so the user no longer has a default device. Needs the PingOne permission `mfa:delete:device`.",
 	},
 	'users.devices.sendLogs': {
 		riskLevel: 'write',
@@ -5719,7 +5719,7 @@ export const pingoneEndpointMeta = {
 	'users.devices.setOrder': {
 		riskLevel: 'destructive',
 		description:
-			"The operation this call with required header `Content-type: application/vnd.pingidentity.devices.reorder+json` explicitly orders a user's active devices according to the request body. The device listed first becomes the default device. After you set the device order, subsequently activated devices are appended to the end of the order list. You can reorder devices with this operation as many times as needed. For more information, refer to Setting device order. Needs the PingOne permission `mfa:update:device`.",
+			"Orders the user's active MFA devices as listed in the body, sent with the content type `application/vnd.pingidentity.devices.reorder+json`; the first device becomes the default. Devices activated later are added at the end of the order. Needs the PingOne permission `mfa:update:device`.",
 	},
 	'users.devices.unblock': {
 		riskLevel: 'destructive',
@@ -5734,7 +5734,7 @@ export const pingoneEndpointMeta = {
 	'users.devices.updateNickname': {
 		riskLevel: 'write',
 		description:
-			'The operation this call updates `nickname`, the only mutable property for a device. Needs the PingOne permission `mfa:update:device`.',
+			"Updates the device's `nickname`, the only property of a device that can change. Needs the PingOne permission `mfa:update:device`.",
 	},
 	'users.digitalWallets.create': {
 		riskLevel: 'write',
@@ -5840,7 +5840,7 @@ export const pingoneEndpointMeta = {
 	'users.groups.remove': {
 		riskLevel: 'destructive',
 		description:
-			'Removes one user from a group. You can use this operation on users that were directly added to the group with POST {apiPath}/v1/environments/{envID}/users/{userID}/memberOfGroups. You cannot use this operation to remove users that were indirectly added to the group with the `userFilter` property. For more information, refer to Group membership. For more information about groups, refer to Groups. Needs the PingOne permission `dir:delete:groupMembership`.',
+			'Removes one user from a group. You can use this operation on users that were directly added to the group with users.groups.add. You cannot use this operation to remove users that were indirectly added to the group with the `userFilter` property. For more information, refer to Group membership. For more information about groups, refer to Groups. Needs the PingOne permission `dir:delete:groupMembership`.',
 	},
 	'users.import': {
 		riskLevel: 'destructive',
@@ -5861,7 +5861,7 @@ export const pingoneEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'A linked account is the connection between a user and an external identity provider. The following sample shows this call to delete the linked account specified by its ID in the request URL. The linked account is deleted for the user identified in the request URL. When successful, the `DELETE` request returns a code `204 No Content` message. Note: Users who authenticate with an authoritative identity provider cannot self-service delete their linked accounts. Their `user.identityProvider.id` attribute is not `null` and their `user.identityProvider.type` attribute is not `PING_ONE`. Needs the PingOne permission `dir:delete:userLinkedAccounts`.',
+			'A linked account is the connection between a user and an external identity provider. The linked account is deleted for the user identified in the request URL. When successful, the `DELETE` request returns a code `204 No Content` message. Note: Users who authenticate with an authoritative identity provider cannot self-service delete their linked accounts. Their `user.identityProvider.id` attribute is not `null` and their `user.identityProvider.type` attribute is not `PING_ONE`. Needs the PingOne permission `dir:delete:userLinkedAccounts`.',
 	},
 	'users.linkedAccounts.get': {
 		riskLevel: 'read',
@@ -5886,7 +5886,7 @@ export const pingoneEndpointMeta = {
 	'users.lockAccount': {
 		riskLevel: 'destructive',
 		description:
-			"The this call is called by an administrator or an application to lock a user's account. This operation uses the `application/vnd.pingidentity.account.lock+json` custom media type as the content type in the request header. The sample shows the `POST /environments/{envID}/users/{userID}` operation to lock an account for the user identified by the user ID and environment ID. This operation takes an optional `unlockAt` property to include a timestamp that specifies when the user account will be unlocked automatically. If `unlockAt` is not set or is in the past, the user account is not locked. This `POST` request returns a `200 OK` message when successful and generates a `USER.LOCKED` event. When `unlockAt` expires, the user is unlocked but this action does not generate a `USER.UNLOCKED` event. Needs the PingOne permission `dir:lock:userAccount`.",
+			"Locks a user's account, sent with the content type `application/vnd.pingidentity.account.lock+json`. The optional `unlockAt` timestamp unlocks the account automatically; when `unlockAt` is not set or is in the past, the account is not locked. Generates a `USER.LOCKED` event (the unlock at `unlockAt` generates no `USER.UNLOCKED` event). Needs the PingOne permission `dir:lock:userAccount`.",
 	},
 	'users.matchIdentityRecord': {
 		riskLevel: 'destructive',
@@ -5896,7 +5896,7 @@ export const pingoneEndpointMeta = {
 	'users.oathTokens.resync': {
 		riskLevel: 'write',
 		description:
-			'Resyncs an OATH token paired with a user by including the OATH token ID and the user ID in the URL: `{apiPathTest}/environments/{envID}/users/{userID}/oathTokens/{oathTokenID}`. The token ID to include in the URL is the value that was returned in the `id` field of the response when the OATH token was created. You can resync a token by providing two OTPs in the body of the request, or by sending two requests, each containing a single OTP. In both cases, the OTPs you provide must be consecutive (in terms of counters for HOTP, and in terms of time steps for TOTP). The Content-Type header must be set to `application/vnd.pingidentity.device.resync+json`. Needs the PingOne permission `mfa:update:oathToken`.',
+			'Resyncs an OATH token paired with a user identified by the OATH token ID and the user ID. The token ID to include in the URL is the value that was returned in the `id` field of the response when the OATH token was created. You can resync a token by providing two OTPs in the body of the request, or by sending two requests, each containing a single OTP. In both cases, the OTPs you provide must be consecutive (in terms of counters for HOTP, and in terms of time steps for TOTP). The Content-Type header must be set to `application/vnd.pingidentity.device.resync+json`. Needs the PingOne permission `mfa:update:oathToken`.',
 	},
 	'users.oauthConsents.get': {
 		riskLevel: 'read',
@@ -5932,7 +5932,7 @@ export const pingoneEndpointMeta = {
 	'users.pairingKeys.get': {
 		riskLevel: 'destructive',
 		description:
-			'The sample shows this call return information about the pairing key resource specified by its ID in the request URL. Needs the PingOne permission `mfa:read:pairingKey`.',
+			'Returns the MFA pairing key specified by its ID in the request URL, including the key a device uses to pair with the user. Needs the PingOne permission `mfa:read:pairingKey`.',
 	},
 	'users.patchOperations': {
 		riskLevel: 'destructive',
@@ -5942,7 +5942,7 @@ export const pingoneEndpointMeta = {
 	'users.recoverPassword': {
 		riskLevel: 'destructive',
 		description:
-			'The this call is called to recover a forgotten password and set a new password. The request body requires the `recoveryCode` and `newPassword` attributes. This operation uses the `application/vnd.pingidentity.password.recover+json` custom media type as the content type in the request header. The sample shows the `POST /environments/{envID}/users/{userID}/password` operation to recover a password for the user identified by the environment ID and user ID. Note: The password reset failure count is set at five (5) failed attempts with a given code. After five failed attempts, the response returns a `Maximum password recovery failures exceeded` error message. Initiating another password recovery process resets the failure count and allows the API to be called again. The new password recovery process starts by calling the Send (resend) recovery code endpoint.',
+			'Recovers a forgotten password and sets a new one, sent with the content type `application/vnd.pingidentity.password.recover+json`: the body takes the `recoveryCode` the user received (users.sendPasswordRecoveryCode) and the `newPassword`. After five failed attempts with one code PingOne answers `Maximum password recovery failures exceeded`; sending a new recovery code resets the count. Needs the PingOne permission `dir:recover:userPassword`.',
 	},
 	'users.replace': {
 		riskLevel: 'destructive',
@@ -5962,12 +5962,12 @@ export const pingoneEndpointMeta = {
 	'users.resetPassword': {
 		riskLevel: 'destructive',
 		description:
-			"Password update requests are structured differently based on whether the password update is a self change or an administrative change. The this call is called in both cases, but the request body for the self-change operation requires a value for the `currentPassword` attribute while this administrative-change operation does not. Both operations use `application/vnd.pingidentity.password.reset+json` as the content type in the request header. When successful, it returns a `200 OK` message, generates a `USER.UNLOCKED` event, and resets the MFA lockout counter if the user's account was not already locked by MFA. Note: For an administrative reset, the password becomes unlocked, but other account lockout mechanisms are not unlocked.",
+			'Sets a new password for the user as an administrator (no `currentPassword`, which a self change needs), sent with the content type `application/vnd.pingidentity.password.reset+json`. Generates a `USER.UNLOCKED` event and resets the MFA lockout counter if the account was not already locked by MFA; the password unlocks, but other account lockouts stay. Needs the PingOne permission `dir:set:userPassword`.',
 	},
 	'users.roleAssignments.create': {
 		riskLevel: 'destructive',
 		description:
-			"You can manage the roles assigned to specific users. When you assign a role to a user, you provide the attribute values required to identify the role and designate the role assignment scope for this user. The sample shows this call to create the role assignment for the user in the specified environment resource. The request URL identifies the environment ID and user ID. The request body specifies the `role.id` and the `scope` attribute values. Refer to Roles for the types of roles available, and how to get the associated role IDs. For example, if you want to assign an admin user one or more of PingOne's built-in admin roles, call Read all built-in admin roles, and search the response for the Built-in admin role you want to assign. The `scope` attribute provides the resource ID and resource type to designate the role assignment scope associated with this actor.",
+			"You can manage the roles assigned to specific users. When you assign a role to a user, you provide the attribute values required to identify the role and designate the role assignment scope for this user. The request URL identifies the environment ID and user ID. The request body specifies the `role.id` and the `scope` attribute values. Refer to Roles for the types of roles available, and how to get the associated role IDs. For example, if you want to assign an admin user one or more of PingOne's built-in admin roles, call Read all built-in admin roles, and search the response for the Built-in admin role you want to assign. The `scope` attribute provides the resource ID and resource type to designate the role assignment scope associated with this actor.",
 	},
 	'users.roleAssignments.delete': {
 		riskLevel: 'destructive',
@@ -5982,7 +5982,7 @@ export const pingoneEndpointMeta = {
 	'users.roleAssignments.list': {
 		riskLevel: 'read',
 		description:
-			"Users in PingOne can be assigned one or more roles. You can view the roles assigned to a specific user, and you can view the role assignment scopes that define the limitations of each role. This call returns the list of roles assigned to the user identified by the user's ID. To see the name of the role and the permissions associated with each assigned role, use the `expand=role` query parameter to include this data in the response (`GET /environments/{envID}/users/{userID}/roleAssignments?expand=role`). Needs the PingOne permission `permissions:read:userRoleAssignments`.",
+			"Users in PingOne can be assigned one or more roles. You can view the roles assigned to a specific user, and you can view the role assignment scopes that define the limitations of each role. This call returns the list of roles assigned to the user identified by the user's ID. To see the name of the role and the permissions associated with each assigned role, use the `expand=role` query parameter to include this data in the response (`users.roleAssignments.list?expand=role`). Needs the PingOne permission `permissions:read:userRoleAssignments`.",
 	},
 	'users.sendEmailVerification': {
 		riskLevel: 'destructive',
@@ -5992,7 +5992,7 @@ export const pingoneEndpointMeta = {
 	'users.sendPasswordRecoveryCode': {
 		riskLevel: 'destructive',
 		description:
-			"The this call is called to recover a forgotten password. It sends a one-time-password (OTP) that is used to reset the password. The OTP is a randomly generated (not configurable) eight-character alphanumeric string (case-insensitive) sent to the user's email address, and the code is valid for five minutes. This operation uses the `application/vnd.pingidentity.password.sendRecoveryCode+json` custom media type as the content type in the request header. Note: This operation cannot be used if the user is disabled or if the password status is `NO_PASSWORD` or `PASSWORD_LOCKED_OUT`. The sample shows the `POST /environments/{envID}/users/{userID}/password` operation to recover a password for the user identified by the environment ID and user ID.",
+			"Starts the recovery of a forgotten password: sends the user's email address a one-time password (OTP), a random eight-character alphanumeric code (not case-sensitive) that is valid for five minutes, for users.recoverPassword. Sent with the content type `application/vnd.pingidentity.password.sendRecoveryCode+json`. Not available when the user is disabled or the password status is `NO_PASSWORD` or `PASSWORD_LOCKED_OUT`. Needs the PingOne permission `dir:recover:userPassword`.",
 	},
 	'users.sendVerificationCode': {
 		riskLevel: 'destructive',
@@ -6018,7 +6018,7 @@ export const pingoneEndpointMeta = {
 	'users.setEnabled': {
 		riskLevel: 'destructive',
 		description:
-			"You can modify the user's `enabled` attribute value by calling this call. The sample shows the `PUT /environments/{envID}/users/{(userID}}/enabled` operation to disable the user resource's ability to authenticate. Needs the PingOne permission `dir:update:userEnabled`.",
+			"Sets the user's `enabled` attribute: `false` stops the user from authenticating, `true` allows it again. Needs the PingOne permission `dir:update:userEnabled`.",
 	},
 	'users.setGatewayPassword': {
 		riskLevel: 'destructive',
@@ -6048,17 +6048,17 @@ export const pingoneEndpointMeta = {
 	'users.unlockAccount': {
 		riskLevel: 'destructive',
 		description:
-			"The this call is called by an administrator or an application to unlock a user's account. This operation uses the `application/vnd.pingidentity.account.unlock+json` custom media type as the content type in the request header. The sample shows the `POST /environments/{envID}/users/{userID}` operation to unlock an account for the user identified by the user ID and environment ID. This `POST` request does not require any attribute values in the request body. It returns a `200 OK` message when successful, generates a `USER.UNLOCKED` event, and resets the MFA lockout counter if the user's account was locked. Needs the PingOne permission `dir:unlock:userAccount`.",
+			"Unlocks a user's account, sent with the content type `application/vnd.pingidentity.account.unlock+json` and no body. Generates a `USER.UNLOCKED` event and resets the MFA lockout counter if the account was locked. Needs the PingOne permission `dir:unlock:userAccount`.",
 	},
 	'users.unlockPassword': {
 		riskLevel: 'destructive',
 		description:
-			"The this call is called by an administrator or an application to unlock a user's password. This operation uses the `application/vnd.pingidentity.password.unlock` custom media type as the content type in the request header. The sample shows the `POST /environments/{envID}/users/{userID}/password` operation to unlock a password for the user identified by the user ID and environment ID. This `POST` request does not require any attribute values in the request body. It returns a `200 OK` message when successful, generates a `PASSWORD.UNLOCKED` event, and resets the MFA lockout counter if the user's account was not already locked by MFA. Note: If the password lockout is the only reason for an account lockout, and the password unlock action causes the account to become unlocked, this event will also result in a `USER.UNLOCKED` event. Needs the PingOne permission `dir:unlock:userPassword`.",
+			"Unlocks a user's password, sent with the content type `application/vnd.pingidentity.password.unlock` and no body. Generates a `PASSWORD.UNLOCKED` event and resets the MFA lockout counter if the account was not already locked by MFA; when the password lockout was the only reason the account was locked, the account unlocks too (a `USER.UNLOCKED` event). Needs the PingOne permission `dir:unlock:userPassword`.",
 	},
 	'users.update': {
 		riskLevel: 'destructive',
 		description:
-			'Updates existing user properties. For the `PATCH` operation, the update operation targets only those attributes specified in the request body. Attributes omitted from the request body are not updated or removed. If the user does not have update access to an attribute, a `403 Forbidden` error is returned if an update is attempted for that attribute. All values for attributes with `multiValued` set to true are replaced with the provided data. For example, if a user has the following data set for the `locales` attribute:',
+			'Updates existing user properties. For the `PATCH` operation, the update operation targets only those attributes specified in the request body. Attributes omitted from the request body are not updated or removed. If the user does not have update access to an attribute, a `403 Forbidden` error is returned if an update is attempted for that attribute. All values for attributes with `multiValued` set to true are replaced with the provided data.',
 	},
 	'users.updateIdentityProvider': {
 		riskLevel: 'destructive',
@@ -6068,7 +6068,7 @@ export const pingoneEndpointMeta = {
 	'users.updatePopulation': {
 		riskLevel: 'destructive',
 		description:
-			'To move a user from one population to another, you need to know the ID of the new population resource to associate with the user. To retrieve the list of all population IDs for a specified environment, you can call this call method. The sample shows the `PUT /environments/{envID}/users/{userID}/population` operation to associate the user with the different population. In the request body, the `id` attribute value is the population ID for the new population to associate with the user. Needs the PingOne permission `dir:update:population`.',
+			"Moves the user to another population: `id` is the new population's ID (populations.list returns them). Needs the PingOne permission `dir:update:population`.",
 	},
 	'users.updateVerifyStatus': {
 		riskLevel: 'write',
@@ -6176,12 +6176,12 @@ export const pingoneEndpointMeta = {
 	'users.verifyTransactions.getMetadata': {
 		riskLevel: 'read',
 		description:
-			'Get one result of identity data submitted by, and returned from verification for, a specified user with this call. The response differs by the `type` and `provider` that returned the result. Refer to Metadata-specific data model for the data model of each response. The example responses include: 1. Amazon (facial comparision) 2. Babel Street and Biographic matcher (biographic matching) 3. IDRND (liveness detection) 4. IDRND (injection attack detection) 5. Mitek (document authentication) 6. Signicat (document authentication) 7. Veriff (document authentication) and Mitek (AAMVA check) with retry, successful 8. Veriff (document authentication) and Mitek (AAMVA check) with retry, failed due to unsupported document 9. TransUnion (data-based identity verification) 10. Data Zoo (data-based identity verification) 11. TransUnion (device ownership verification) 12.',
+			"Returns one verification metadata result of a user's PingOne Verify transaction: the identity data the user submitted and what the verification provider returned. The response differs by `type` and `provider`, for example facial comparison, liveness or injection attack detection, document authentication, biographic matching, data-based identity verification or device ownership verification. Needs the PingOne permission `idverifications:get:verifiedUserData`.",
 	},
 	'users.verifyTransactions.getVerifiedData': {
 		riskLevel: 'destructive',
 		description:
-			'Get the complete data for a type of verified data submitted by the specified user with this call. The type of data returned is the `type` of the `{verifiedDataID}` submitted. Use Read all user verified data to get all verified data for the `{transactionID}` to find the `id` of the `type` sought. The response differs based on the `type` of the verified data. Refer to the Verified data data model for the properties returned for each `type`. The example responses show verified data from: 1. Government identity document verifications. 2. Biographic matching. 3. End user client type. 4. Aadhaar verification. 5. TransUnion verification. 6. Phone verification. 7. Email verification. 8. OpenID Connect for Identity Assurance (OIDC4IDA or IDA) claims. 9. NFC government identity document verification. Needs the PingOne permission `idverifications:get:verifiedUserData`.',
+			'Returns the complete data of one verified data item the user submitted in a PingOne Verify transaction. Its `type` decides the properties returned, for example a government identity document, biographic matching, an Aadhaar, phone or email verification, an NFC document or OpenID Connect for Identity Assurance claims. users.verifyTransactions.listVerifiedData returns the `id` of each type in the transaction. Needs the PingOne permission `idverifications:get:verifiedUserData`.',
 	},
 	'users.verifyTransactions.list': {
 		riskLevel: 'read',
@@ -6257,7 +6257,7 @@ export const pingoneEndpointMeta = {
 	'verifyPolicies.create': {
 		riskLevel: 'write',
 		description:
-			'Create a new verify policy for the specified environment with this call. The first example response returns when `.provider.auto` is `Veriff`. The second example response returns when `.provider.auto` is not provided. The third example shows an Aadhaar-enabled policy. Needs the PingOne permission `idverifications:create:verifyPolicy`.',
+			'Creates a PingOne Verify policy in the environment. Needs the PingOne permission `idverifications:create:verifyPolicy`.',
 	},
 	'verifyPolicies.delete': {
 		riskLevel: 'destructive',
@@ -6273,21 +6273,21 @@ export const pingoneEndpointMeta = {
 	'verifyPolicies.list': {
 		riskLevel: 'read',
 		description:
-			'Returns all of the verify policies in the environment. The request accepts a SCIM filter expression for the `name` property to retrieve a subset of all policies. Comparisons are case insensitive. The filter supports the SCIM attribute operators: `eq` (equal), `ne` (not equal), `co` (contains), `sw` (starts with), `ew` (ends with), and `pr` (present; not null or empty). Other attribute operators and logical operators are not supported. The first example response is from a request that had no filter. The second example response is from a request that had the filter in the top row of the *Example filters* table. Needs the PingOne permission `idverifications:read:verifyPolicy`.',
+			'Returns all of the verify policies in the environment. The request accepts a SCIM filter expression for the `name` property to retrieve a subset of all policies. Comparisons are case insensitive. The filter supports the SCIM attribute operators: `eq` (equal), `ne` (not equal), `co` (contains), `sw` (starts with), `ew` (ends with), and `pr` (present; not null or empty). Other attribute operators and logical operators are not supported. Needs the PingOne permission `idverifications:read:verifyPolicy`.',
 	},
 	'verifyPolicies.update': {
 		riskLevel: 'write',
 		description:
-			'Update a verify policy for the specified environment with this call. Use this request to change the default verify policy for the environment. Simply set `default` to `true`. Note: You cannot use this call to set `default` to `false`. You must use this call to set `default` on a different verify policy to `true`, which also clears `default` of `true` on the previous default verify policy. The first example response returns when `.provider.auto` is `Veriff`. The second example response returns when `.provider.auto` is not provided. The third example shows an Aadhaar-enabled policy. Needs the PingOne permission `idverifications:update:verifyPolicy`.',
+			"Updates a PingOne Verify policy of the environment. Setting `default` to `true` makes it the environment's default verify policy and clears `default` on the previous one; `default` cannot be set to `false` (make another policy the default instead). Needs the PingOne permission `idverifications:update:verifyPolicy`.",
 	},
 	'whatsAppDeliverySettings.get': {
 		riskLevel: 'read',
 		description:
-			'This example uses `GET environments/{envID}/notificationsSettings/instantMessagingDeliverySettings/whatsApp` to retrieve the settings for WhatsApp delivery. Note that you can only use a single WhatsApp account for an environment so there is no need to provide any sort of additional ID in the URL. Needs the PingOne permission `notifications:read:notificationsSettings`. The reference documents these request shapes: including templates.',
+			'Retrieves the settings for WhatsApp delivery. Note that you can only use a single WhatsApp account for an environment so there is no need to provide any sort of additional ID in the URL. Needs the PingOne permission `notifications:read:notificationsSettings`. The reference documents these request shapes: including templates.',
 	},
 	'whatsAppDeliverySettings.update': {
 		riskLevel: 'destructive',
 		description:
-			'This example uses `PUT environments/{envID}/notificationsSettings/instantMessagingDeliverySettings/whatsApp` to configure a WhatsApp account to use for PingOne notifications. Needs the PingOne permission `notifications:update:notificationsSettings`. The reference documents these request shapes: specify number.',
+			'Configures a WhatsApp account to use for PingOne notifications. Needs the PingOne permission `notifications:update:notificationsSettings`. The reference documents these request shapes: specify number.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof pingoneEndpointsNested>;
