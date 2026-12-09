@@ -548,6 +548,7 @@ export const BaseProviders = [
 	'litescrape',
 	'livesession',
 	'lob',
+	'logbrew',
 	'logodev',
 	'lokalise',
 	'looker',
@@ -1567,6 +1568,7 @@ export const ProviderDisplayNames = {
 	litescrape: 'LiteScrape',
 	livesession: 'LiveSession',
 	lob: 'Lob',
+	logbrew: 'LogBrew',
 	logodev: 'Logo.dev',
 	lokalise: 'Lokalise',
 	looker: 'Looker',
@@ -2593,6 +2595,7 @@ export type AllProviders =
 	| 'litescrape'
 	| 'livesession'
 	| 'lob'
+	| 'logbrew'
 	| 'logodev'
 	| 'lokalise'
 	| 'looker'
