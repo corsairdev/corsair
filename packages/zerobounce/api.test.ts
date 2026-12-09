@@ -75,15 +75,17 @@ describeIfKey('ZeroBounce live API', () => {
 			target: 'domain',
 			value: `run-${Date.now().toString(36)}.corsairplugintest.com`,
 		} as const;
-		const added = Outputs.addFilter.parse(await api.filters.add(rule));
-		expect(added.success).toBe(true);
+		// The add sits inside the try: if ZeroBounce saves the rule but the
+		// response is lost, the delete still runs.
 		try {
+			const added = Outputs.addFilter.parse(await api.filters.add(rule));
+			expect(added.success).toBe(true);
 			Outputs.listFilters.parse(await api.filters.list({}));
 		} finally {
 			const deleted = Outputs.deleteFilter.parse(
 				await api.filters.delete(rule),
 			);
-			expect(deleted.success).toBe(true);
+			expect(deleted.message).toMatch(/successfully deleted|does not exist/i);
 		}
 	}, 60_000);
 
