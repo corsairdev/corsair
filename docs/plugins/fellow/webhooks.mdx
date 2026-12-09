@@ -1,0 +1,470 @@
+---
+title: "Fellow webhooks"
+sidebarTitle: "Webhooks"
+description: "Fellow incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Fellow plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/fellow/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `actionItems`
+  - `assigned` (`actionItems.assigned`)
+  - `completed` (`actionItems.completed`)
+- `aiNotes`
+  - `generated` (`aiNotes.generated`)
+  - `sharedToChannel` (`aiNotes.sharedToChannel`)
+- `challenge` (`challenge`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Action Items
+
+### Assigned
+
+`actionItems.assigned`
+
+An action item gained an assignee, including when it was created with assignees (`action_item.assigned`). A user webhook gets one event per newly added assignee, sent to that assignee; a workspace webhook one per change. Fellow holds action item events about 30 seconds and sends the final state.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `action_item.assigned` | Yes | — |
+| `scope` | `workspace` | No | `workspace` on a workspace webhook's deliveries; absent on a user webhook's. |
+| `id` | `string` | Yes | The action item id. Read it with actionItems.get. |
+| `text` | `string \| null` | No | — |
+| `assignees` | `object[] \| null` | No | Every assignee on the item, not only the newly added one. |
+| `completion_type` | `string \| null` | No | `any` (any assignee can complete it) or `all` (all must complete it). |
+| `status` | `string \| null` | No | `Incomplete`, `Done` or `Archived`. |
+| `due_date` | `string \| null` | No | YYYY-MM-DD, or null. |
+| `note_id` | `string \| null` | No | — |
+| `ai_generated` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```ts
+{
+  id: string,
+  full_name?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event_type: action_item.assigned,
+  scope?: workspace,
+  id: string,
+  text?: string | null,
+  assignees?: {
+    id: string,
+    full_name?: string | null,
+    email?: string | null
+  }[] | null,
+  completion_type?: string | null,
+  status?: string | null,
+  due_date?: string | null,
+  note_id?: string | null,
+  ai_generated?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fellow({
+    webhookHooks: {
+        actionItems: {
+            assigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Completed
+
+`actionItems.completed`
+
+An action item was marked done (`action_item.completed`); archiving doesn't send it. A user webhook gets one event per assignee with `assignee_id`, `assignee_name` and `assignee_email`; a workspace webhook one per completion with an `assignees` list.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `action_item.completed` | Yes | — |
+| `scope` | `workspace` | No | `workspace` on a workspace webhook's deliveries; absent on a user webhook's. |
+| `id` | `string` | Yes | The action item id. Read it with actionItems.get. |
+| `text` | `string \| null` | No | — |
+| `assignee_id` | `string \| null` | No | The assignee this delivery is for (user webhooks only). |
+| `assignee_name` | `string \| null` | No | — |
+| `assignee_email` | `string \| null` | No | — |
+| `assignees` | `object[] \| null` | No | Every assignee (workspace webhooks only; [] for an item with none). |
+| `note_id` | `string \| null` | No | — |
+| `stream_id` | `string \| null` | No | The note's channel; null without a note or channel. |
+| `stream_title` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `done` | `boolean \| null` | No | — |
+| `wont_do` | `boolean \| null` | No | The stored archive flag; can be true for an item archived and later marked done. |
+| `event_id` | `string \| null` | No | — |
+| `event_title` | `string \| null` | No | — |
+| `event_start` | `string \| null` | No | — |
+| `event_end` | `string \| null` | No | — |
+| `ai_generated` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```ts
+{
+  id: string,
+  full_name?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event_type: action_item.completed,
+  scope?: workspace,
+  id: string,
+  text?: string | null,
+  assignee_id?: string | null,
+  assignee_name?: string | null,
+  assignee_email?: string | null,
+  assignees?: {
+    id: string,
+    full_name?: string | null,
+    email?: string | null
+  }[] | null,
+  note_id?: string | null,
+  stream_id?: string | null,
+  stream_title?: string | null,
+  due_date?: string | null,
+  done?: boolean | null,
+  wont_do?: boolean | null,
+  event_id?: string | null,
+  event_title?: string | null,
+  event_start?: string | null,
+  event_end?: string | null,
+  ai_generated?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fellow({
+    webhookHooks: {
+        actionItems: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Ai Notes
+
+### Generated
+
+`aiNotes.generated`
+
+Fellow generated AI notes from a meeting recording (`ai_note.generated`): the note id, the calendar event, the AI notes and agenda as Markdown, the transcript and the attendees. A user webhook gets notes its user can see; a workspace webhook (`scope: workspace`) gets every note in the workspace.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `ai_note.generated` | Yes | — |
+| `scope` | `workspace` | No | `workspace` on a workspace webhook's deliveries; absent on a user webhook's. |
+| `id` | `string` | Yes | The note id. Read it with notes.get. |
+| `event_id` | `string \| null` | No | The calendar event GUID; null when the note has no calendar event. |
+| `event_title` | `string \| null` | No | The event title, else the recording title, else "". |
+| `event_start` | `string \| null` | No | — |
+| `event_end` | `string \| null` | No | — |
+| `recording_start` | `string \| null` | No | — |
+| `recording_end` | `string \| null` | No | — |
+| `recap_url` | `string \| null` | No | The recap page in Fellow; "" when the note has no recording. |
+| `organizer_email` | `string \| null` | No | — |
+| `ai_notes` | `string \| null` | No | The AI notes as Markdown; "" when the note has no recording. |
+| `agenda_notes` | `string \| null` | No | — |
+| `has_external_attendees` | `boolean \| null` | No | — |
+| `transcript` | `string \| null` | No | The transcript as text; "" without a recording and on zero-day retention workspaces. |
+| `is_user_who_started_recording` | `boolean \| null` | No | Whether the webhook's user started the recording (user webhooks only). |
+| `attendees` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```ts
+{
+  name?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event_type: ai_note.generated,
+  scope?: workspace,
+  id: string,
+  event_id?: string | null,
+  event_title?: string | null,
+  event_start?: string | null,
+  event_end?: string | null,
+  recording_start?: string | null,
+  recording_end?: string | null,
+  recap_url?: string | null,
+  organizer_email?: string | null,
+  ai_notes?: string | null,
+  agenda_notes?: string | null,
+  has_external_attendees?: boolean | null,
+  transcript?: string | null,
+  is_user_who_started_recording?: boolean | null,
+  attendees?: {
+    name?: string | null,
+    email?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fellow({
+    webhookHooks: {
+        aiNotes: {
+            generated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Shared To Channel
+
+`aiNotes.sharedToChannel`
+
+An AI note was shared to a channel (`ai_note.shared_to_channel`): the same fields as aiNotes.generated plus `channel_id`. A user webhook gets shares to channels its user belongs to.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `ai_note.shared_to_channel` | Yes | — |
+| `scope` | `workspace` | No | `workspace` on a workspace webhook's deliveries; absent on a user webhook's. |
+| `id` | `string` | Yes | The note id. Read it with notes.get. |
+| `event_id` | `string \| null` | No | The calendar event GUID; null when the note has no calendar event. |
+| `event_title` | `string \| null` | No | The event title, else the recording title, else "". |
+| `event_start` | `string \| null` | No | — |
+| `event_end` | `string \| null` | No | — |
+| `recording_start` | `string \| null` | No | — |
+| `recording_end` | `string \| null` | No | — |
+| `recap_url` | `string \| null` | No | The recap page in Fellow; "" when the note has no recording. |
+| `organizer_email` | `string \| null` | No | — |
+| `ai_notes` | `string \| null` | No | The AI notes as Markdown; "" when the note has no recording. |
+| `agenda_notes` | `string \| null` | No | — |
+| `has_external_attendees` | `boolean \| null` | No | — |
+| `transcript` | `string \| null` | No | The transcript as text; "" without a recording and on zero-day retention workspaces. |
+| `is_user_who_started_recording` | `boolean \| null` | No | Whether the webhook's user started the recording (user webhooks only). |
+| `attendees` | `object[] \| null` | No | — |
+| `channel_id` | `string \| null` | No | The channel the note was shared to. |
+
+<AccordionGroup>
+<Accordion title="attendees full type">
+
+```ts
+{
+  name?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event_type: ai_note.shared_to_channel,
+  scope?: workspace,
+  id: string,
+  event_id?: string | null,
+  event_title?: string | null,
+  event_start?: string | null,
+  event_end?: string | null,
+  recording_start?: string | null,
+  recording_end?: string | null,
+  recap_url?: string | null,
+  organizer_email?: string | null,
+  ai_notes?: string | null,
+  agenda_notes?: string | null,
+  has_external_attendees?: boolean | null,
+  transcript?: string | null,
+  is_user_who_started_recording?: boolean | null,
+  attendees?: {
+    name?: string | null,
+    email?: string | null
+  }[] | null,
+  channel_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fellow({
+    webhookHooks: {
+        aiNotes: {
+            sharedToChannel: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Challenge
+
+### Challenge
+
+`challenge`
+
+Fellow's URL check, sent unsigned to a webhook's URL when webhooks.create or webhooks.update sets it: `{ type: 'url_verification', challenge }`. Fellow creates the webhook only when the answer's body is the challenge as plain text, within 10 seconds. The result carries it in `returnToSender.challenge` with a `text/plain` content type: write that text as the response body. Works with processWebhook (self-hosted); Hub delivery needs Hub support.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `url_verification` | Yes | — |
+| `challenge` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  challenge: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fellow({
+    webhookHooks: {
+        challenge: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+

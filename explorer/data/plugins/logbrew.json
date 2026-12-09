@@ -1,0 +1,849 @@
+{
+  "id": "logbrew",
+  "displayName": "LogBrew",
+  "description": "Error tracking, logs and tracing - read projects, grouped issues and their occurrences, structured logs, traces with span summaries, and release health.",
+  "npmPackageName": "@corsair-dev/logbrew",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 9,
+    "webhooks": 0,
+    "db": 2
+  },
+  "docsUrl": "https://docs.logbrew.co/reference/telemetry-api",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "logbrew.api.issues.get",
+      "shortPath": "issues.get",
+      "description": "Read one issue: message, stack trace, attributes, occurrence count, status, priority and assignee",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fingerprint",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "severity",
+            "optional": false,
+            "type": "info | warning | error | critical"
+          },
+          {
+            "key": "triage",
+            "optional": false,
+            "type": "{ effective_severity: info | warning | error | critical, ignored: boolean, rule_applied: boolean }"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stack_trace",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "attributes",
+            "optional": false,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "environment",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "release",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "service_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trace_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "span_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "next_action",
+            "optional": true,
+            "type": "{ code: string, target: string } | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "unresolved | resolved | archived"
+          },
+          {
+            "key": "occurrence_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "first_seen_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "last_seen_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "priority",
+            "optional": false,
+            "type": "high | medium | low"
+          },
+          {
+            "key": "priority_source",
+            "optional": false,
+            "type": "manual | derived"
+          },
+          {
+            "key": "assignee",
+            "optional": false,
+            "type": "{ type: user, user_id: string, name: string | null, email: string } | { type: team, team_id: string, slug: string, name: string } | null"
+          },
+          {
+            "key": "diagnostics",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "symbolication",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logbrew.api.issues.list",
+      "shortPath": "issues.list",
+      "description": "List grouped error issues, newest first, filtered by project, status, severity, priority, assignee, release, environment and time",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string",
+            "description": "Read 1 project"
+          },
+          {
+            "key": "project_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Read an exact set of 2 to 50 projects"
+          },
+          {
+            "key": "service_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "release",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "environment",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string",
+            "description": "Start: a duration such as 24h or 7d, or an RFC3339 time"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "Exclusive end as an RFC3339 time"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "unresolved | resolved | archived"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "info | warning | error | critical"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "high | medium | low"
+          },
+          {
+            "key": "assignee",
+            "optional": true,
+            "type": "string",
+            "description": "me, none, my_teams, a user ID, or team:<team_id>"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "{ time: string, id: string } | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issues",
+            "optional": false,
+            "type": "{ id: string, project_id: string, fingerprint: string, severity: info | warning | error | critical, triage: { effective_severity: info | warning | error | critical, ignored: boolean, rule_applied: boolean }, title: string, message?: string | null, stack_trace?: string | null, attributes: Record<string, any>, environment?: string | null, release?: string | null, service_name?: string | null, trace_id?: string | null, span_id?: string | null, next_action?: { code: string, target: string } | null, status: unresolved | resolved | archived, occurrence_count: number, first_seen_at: string, last_seen_at: string, priority: high | medium | low, priority_source: manual | derived, assignee: { type: user, user_id: string, name: string | null, email: string } | { type: team, team_id: string, slug: string, name: string } | null, diagnostics?: Record<string, any>, symbolication?: Record<string, any> }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": false,
+            "type": "{ time: string, id: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logbrew.api.issues.listEvents",
+      "shortPath": "issues.listEvents",
+      "description": "List the occurrences of one issue, newest first, with exception data and breadcrumbs",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "{ time: string, id: string } | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ id: string, issue_id: string, project_id: string, severity: info | warning | error | critical, title: string, message?: string | null, stack_trace?: string | null, attributes: Record<string, any>, diagnostics?: Record<string, any>, environment?: string | null, release?: string | null, service_name?: string | null, trace_id?: string | null, span_id?: string | null, occurred_at: string, sdk_name?: string | null, sdk_version?: string | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": false,
+            "type": "{ time: string, id: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logbrew.api.logs.list",
+      "shortPath": "logs.list",
+      "description": "List structured logs, newest first, filtered by severity, message text, trace, service, release, environment and time",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string",
+            "description": "Read 1 project"
+          },
+          {
+            "key": "project_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Read an exact set of 2 to 50 projects"
+          },
+          {
+            "key": "service_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "release",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "environment",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string",
+            "description": "Start: a duration such as 24h or 7d, or an RFC3339 time"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "Exclusive end as an RFC3339 time"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "info | warning | error | critical"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | ignored | all",
+            "description": "active (default) hides logs that a log rule ignores"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Text in the log message"
+          },
+          {
+            "key": "trace_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "{ time: string, id: string } | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "logs",
+            "optional": false,
+            "type": "{ id: string, project_id: string, level: info | warning | error | critical, severity: info | warning | error | critical, triage: { effective_severity: info | warning | error | critical, ignored: boolean, rule_applied: boolean }, source?: string | null, message: string, attributes: Record<string, any>, occurred_at: string, environment?: string | null, release?: string | null, trace_id: string | null, span_id: string | null, service_name?: string | null, sdk_name?: string | null, sdk_version?: string | null, next_action?: { code: string, target: string } | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": false,
+            "type": "{ time: string, id: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logbrew.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "List the projects the token can read, with setup status and the latest release and environment",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, provider?: string | null, provider_project_id?: string | null, provider_project_slug?: string | null, is_active?: boolean | null, access?: { kind: string, organization_id: string | null, role_id?: string | null, role_name?: string | null, permissions: string[] } | null, language?: string | null, setup_status?: string | null, setup_started_at?: string | null, first_telemetry_seen_at?: string | null, last_seen_at?: string | null, last_release?: string | null, last_environment?: string | null, created_at: string }[]"
+      }
+    },
+    {
+      "path": "logbrew.api.releases.list",
+      "shortPath": "releases.list",
+      "description": "List releases per project, environment and service, with issue, log and span counts and trace error rate",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string",
+            "description": "Read 1 project"
+          },
+          {
+            "key": "project_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Read an exact set of 2 to 50 projects"
+          },
+          {
+            "key": "service_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "release",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "environment",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string",
+            "description": "Start: a duration such as 24h or 7d, or an RFC3339 time"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "Exclusive end as an RFC3339 time"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "{ time: string, project_id: string, release: string, environment: string, service_name: string } | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "releases",
+            "optional": false,
+            "type": "{ project_id: string, release: string, environment?: string | null, service_name?: string | null, issue_count: number, log_count: number, trace_span_count: number, action_count: number, metric_count: number, first_seen_at: string, last_seen_at: string, trace_health: { status: unknown | no_errors_observed | errors_observed, trace_count: number, error_trace_count: number, error_rate_basis_points: number }, next_action?: { code: string, target: string } | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": false,
+            "type": "{ time: string, project_id: string, release: string, environment: string, service_name: string } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logbrew.api.traces.get",
+      "shortPath": "traces.get",
+      "description": "List the spans of one trace in start-time order",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "release",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "environment",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, project_id: string, trace_id: string, span_id: string, parent_span_id: string | null, name: string, operation?: string | null, status: string | null, started_at: string, duration_ms: number, attributes: Record<string, any>, environment?: string | null, release?: string | null, service_name?: string | null, sdk_name?: string | null, sdk_version?: string | null }[]"
+      }
+    },
+    {
+      "path": "logbrew.api.traces.getSummary",
+      "shortPath": "traces.getSummary",
+      "description": "Summarize one trace: root span, error spans, services, duration and the slowest path",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "release",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "environment",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trace_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "span_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "error_span_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "service_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "project_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "started_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "duration_ms",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "root_span",
+            "optional": false,
+            "type": "{ span_id: string, parent_span_id: string | null, name: string, operation?: string | null, status: string | null, started_at: string, duration_ms: number, service_name?: string | null } | null"
+          },
+          {
+            "key": "slowest_child_span",
+            "optional": false,
+            "type": "{ span_id: string, parent_span_id: string | null, name: string, operation?: string | null, status: string | null, started_at: string, duration_ms: number, service_name?: string | null } | null"
+          },
+          {
+            "key": "slowest_path",
+            "optional": false,
+            "type": "{ span_id: string, parent_span_id: string | null, name: string, operation?: string | null, status: string | null, started_at: string, duration_ms: number, service_name?: string | null }[]"
+          },
+          {
+            "key": "error_spans",
+            "optional": false,
+            "type": "{ span_id: string, parent_span_id: string | null, name: string, operation?: string | null, status: string | null, started_at: string, duration_ms: number, service_name?: string | null }[]"
+          },
+          {
+            "key": "services",
+            "optional": false,
+            "type": "{ service_name: string | null, span_count: number, error_span_count: number, max_duration_ms: number }[]"
+          },
+          {
+            "key": "releases",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "environments",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "logbrew.api.traces.list",
+      "shortPath": "traces.list",
+      "description": "Find traces by project, status, minimum duration, service, release, environment and time",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string",
+            "description": "Read 1 project"
+          },
+          {
+            "key": "project_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Read an exact set of 2 to 50 projects"
+          },
+          {
+            "key": "service_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "release",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "environment",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string",
+            "description": "Start: a duration such as 24h or 7d, or an RFC3339 time"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "Exclusive end as an RFC3339 time"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "error | ok",
+            "description": "error: traces with at least 1 error span"
+          },
+          {
+            "key": "min_duration_ms",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "{ time: string, trace_id: string } | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "traces",
+            "optional": false,
+            "type": "{ trace_id: string, project_ids: string[], root_span_name?: string | null, root_service_name?: string | null, root_operation?: string | null, span_count: number, error_span_count: number, service_count: number, started_at: string, duration_ms: number, services: string[], releases: string[], environments: string[], next_action?: { code: string, target: string } | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": false,
+            "type": "{ time: string, trace_id: string } | null"
+          },
+          {
+            "key": "naming_quality",
+            "optional": true,
+            "type": "{ evaluated_traces: number, meaningful_name_traces: number, generic_name_traces: number, unmatched_route_traces: number, generic_operation_traces: number, truncated: boolean, next_action: { code: string, target: string } | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [
+    {
+      "path": "logbrew.db.issues.search",
+      "entityName": "issues",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "project_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "title",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "severity",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "status",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "priority",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "occurrence_count",
+          "type": "number",
+          "operators": ["equals", "gt", "gte", "lt", "lte", "in"]
+        },
+        {
+          "field": "environment",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "release",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "service_name",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "first_seen_at",
+          "type": "date",
+          "operators": ["equals", "before", "after", "between"]
+        },
+        {
+          "field": "last_seen_at",
+          "type": "date",
+          "operators": ["equals", "before", "after", "between"]
+        }
+      ]
+    },
+    {
+      "path": "logbrew.db.projects.search",
+      "entityName": "projects",
+      "filters": [
+        {
+          "field": "entity_id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "id",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "name",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "language",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "setup_status",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "last_release",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "last_environment",
+          "type": "string",
+          "operators": ["equals", "contains", "startsWith", "endsWith", "in"]
+        },
+        {
+          "field": "last_seen_at",
+          "type": "date",
+          "operators": ["equals", "before", "after", "between"]
+        },
+        {
+          "field": "created_at",
+          "type": "date",
+          "operators": ["equals", "before", "after", "between"]
+        }
+      ]
+    }
+  ]
+}

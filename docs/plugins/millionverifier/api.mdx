@@ -1,0 +1,359 @@
+---
+title: "MillionVerifier API reference"
+sidebarTitle: "API"
+description: "API reference for MillionVerifier: every `millionverifier.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getCredits
+
+`account.getCredits`
+
+Read the credits left on the account (credits, bulk_credits, renewing_credits) and the plan number. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.millionverifier.api.account.getCredits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number \| null` | No | Remaining credits |
+| `bulk_credits` | `number \| null` | No | Remaining credits, same as "credits" |
+| `renewing_credits` | `number \| null` | No | — |
+| `plan` | `number \| null` | No | — |
+
+
+
+---
+
+## Emails
+
+### verify
+
+`emails.verify`
+
+Verify one email address in real time: result (ok, catch_all, unknown, disposable, invalid), quality, subresult, free/role flags, a did-you-mean suggestion and the credits left. Costs 1 credit, except risky results (catch_all, unknown).
+
+**Risk:** `read`
+
+```ts
+await corsair.millionverifier.api.emails.verify({ email: 'support@millionverifier.com', timeout: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address that needs to be verified |
+| `timeout` | `number` | No | Time in seconds to terminate the connection in case no response recevied from the recipient server. You can set between 2 and 60 seconds. Default timeout is 20 seconds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | The verified email address. |
+| `quality` | `string \| null` | No | The quality of the email address. |
+| `result` | `string \| null` | No | The result of email verification. |
+| `resultcode` | `number \| null` | No | The result of email verification as an integer. 1 (ok), 2 (catch_all), 3 (unknown), 4 (error), 5 (disposable), 6 (invalid) |
+| `subresult` | `string \| null` | No | Subresult of email verification. |
+| `free` | `boolean \| null` | No | True if the email address is provided by a free email service such as Gmail or Yahoo. |
+| `role` | `boolean \| null` | No | True if the email address if linked to a role as opposed to a person. For example: admin@, sales@ |
+| `didyoumean` | `string \| null` | No | Autocorrection suggestion for common typos. |
+| `credits` | `number \| null` | No | Remaining credits in your account. |
+| `executiontime` | `number \| null` | No | The time in milliseconds for the email verification. |
+| `error` | `string \| null` | No | Error message displayed here if result is "error". |
+| `livemode` | `boolean \| null` | No | Whether the request was made with a real or demo API key |
+
+
+
+---
+
+## Files
+
+### delete
+
+`files.delete`
+
+Delete an uploaded file and its report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.millionverifier.api.files.delete({ file_id: '0193a7b2-5c1d-7e4f-9a8b-1c2d3e4f5a6b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The file id that files.upload or files.list returned (a UUID; older files have a number). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `any \| null` | No | Result of the request |
+| `error` | `any \| null` | No | Error message if the request resulted in an error |
+
+
+
+---
+
+### download
+
+`files.download`
+
+Download a finished file's report as CSV text: all rows, the ok ones, ok and catch-all, unknown, invalid, or a custom mix of results and free/role flags.
+
+**Risk:** `read`
+
+```ts
+await corsair.millionverifier.api.files.download({ file_id: '0193a7b2-5c1d-7e4f-9a8b-1c2d3e4f5a6b', filter: 'all' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The file id that files.upload or files.list returned (a UUID; older files have a number). |
+| `filter` | `ok \| ok_and_catch_all \| unknown \| invalid \| all \| custom` | Yes | Download only filtered results |
+| `statuses` | `(ok \| catch_all \| unknown \| invalid \| disposable)[]` | No | With filter 'custom': only these results. Left out, all of them. |
+| `free` | `0 \| 1` | No | When the 'custom' filter is used, this option decides whether to filter for free domains or not. If omitted, both type of domains will be in the results |
+| `role` | `0 \| 1` | No | When the 'custom' filter is used, this option decides whether to filter for role emails or not. If omitted, both type of emails will be in the results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type MillionVerifier answered with. |
+
+
+
+---
+
+### get
+
+`files.get`
+
+Read one uploaded file's progress and counts: status, percent, unique emails, ok, catch_all, disposable, invalid, unknown, credits used and the estimated time left.
+
+**Risk:** `read`
+
+```ts
+await corsair.millionverifier.api.files.get({ file_id: '0193a7b2-5c1d-7e4f-9a8b-1c2d3e4f5a6b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The file id that files.upload or files.list returned (a UUID; older files have a number). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `any \| null` | No | The ID of the uploaded file |
+| `file_name` | `any \| null` | No | The name of the uploaded file |
+| `status` | `any \| null` | No | The status of the verification |
+| `unique_emails` | `any \| null` | No | The number of unique emails found in the file |
+| `updated_at` | `any \| null` | No | The last update of the file |
+| `createdate` | `any \| null` | No | The date of creation |
+| `percent` | `any \| null` | No | Progress percentage |
+| `total_rows` | `any \| null` | No | Total rows in the file |
+| `verified` | `any \| null` | No | Amount of verified |
+| `unverified` | `any \| null` | No | Amount of unverified |
+| `ok` | `any \| null` | No | Amount of ok emails |
+| `catch_all` | `any \| null` | No | Amount of catch all emails |
+| `disposable` | `any \| null` | No | Amount of disposable emails |
+| `invalid` | `any \| null` | No | Amount of invalid emails |
+| `unknown` | `any \| null` | No | Amount of unknown emails |
+| `reverify` | `any \| null` | No | Amount of emails that needs to be reverified |
+| `credit` | `any \| null` | No | Amount of credits needed for the verification of the file |
+| `estimated_time_sec` | `any \| null` | No | Amount of estimated seconds it will take to verify the file |
+| `error` | `any \| null` | No | Any errors that happened with the file |
+
+
+
+---
+
+### list
+
+`files.list`
+
+List uploaded files, newest first, up to 50 per page, filtered by id, name, state, dates, progress or errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.millionverifier.api.files.list({
+	limit: 25,
+	status: ['finished'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Offset for pagination |
+| `limit` | `number` | No | The amount of files to show on one page. Defaults to 50, which is also the maximum amount that can be used for limit |
+| `id` | `string[]` | No | Only these file ids. |
+| `name` | `string` | No | Only files whose name contains this text. |
+| `status` | `(in_progress \| error \| finished \| canceled \| paused \| in_queue_to_start)[]` | No | Only files in these states. |
+| `updated_at_from` | `string` | No | Filter for files that were updated after the given date time (yyyy-MM-dd HH:mm:ss). |
+| `updated_at_to` | `string` | No | Filter for files that were updated before the given date time (yyyy-MM-dd HH:mm:ss). |
+| `createdate_from` | `string` | No | Filter for files that were created after the given date time (yyyy-MM-dd HH:mm:ss). |
+| `createdate_to` | `string` | No | Filter for files that were created before the given date time (yyyy-MM-dd HH:mm:ss). |
+| `percent_from` | `number` | No | Filter for files that has a progress over the given percentage |
+| `percent_to` | `number` | No | Filter for files that has a progress below the given percentage |
+| `has_error` | `0 \| 1` | No | "1": only files that had an error; "0": only files without. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[] \| null` | No | An array of files |
+| `total` | `any \| null` | No | The amount of total files matching the given filters |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```ts
+{
+  file_id?: any | null,
+  file_name?: any | null,
+  status?: any | null,
+  unique_emails?: any | null,
+  updated_at?: any | null,
+  createdate?: any | null,
+  percent?: any | null,
+  total_rows?: any | null,
+  verified?: any | null,
+  unverified?: any | null,
+  ok?: any | null,
+  catch_all?: any | null,
+  disposable?: any | null,
+  invalid?: any | null,
+  unknown?: any | null,
+  reverify?: any | null,
+  credit?: any | null,
+  estimated_time_sec?: any | null,
+  error?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### stop
+
+`files.stop`
+
+Stop a file that is being verified. Emails already verified stay in its report, which can be downloaded a few seconds later; the rest are not verified.
+
+**Risk:** `write`
+
+```ts
+await corsair.millionverifier.api.files.stop({ file_id: '0193a7b2-5c1d-7e4f-9a8b-1c2d3e4f5a6b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The file id that files.upload or files.list returned (a UUID; older files have a number). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `any \| null` | No | Result of the request |
+| `error` | `any \| null` | No | Error message if the request resulted in an error |
+
+
+
+---
+
+### upload
+
+`files.upload`
+
+Upload a list of emails for bulk verification, as a list or as the text of a .txt/.csv file, at most 10,000 emails per call. Verification starts at once and spends up to 1 credit per unique email (risky results are not charged), so at worst 10,000 credits a call. The list and its report stay stored at MillionVerifier until files.delete. The answer is the file record with its file_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.millionverifier.api.files.upload({
+	file_name: 'corsair-test.txt',
+	emails: ['support@millionverifier.com', 'info@millionverifier.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_name` | `string` | Yes | The name the file gets in MillionVerifier, ending in .txt or .csv. |
+| `emails` | `string[]` | No | The emails to verify (at most 10,000), sent as a .txt file with one email per line. Give exactly one of emails or content. |
+| `content` | `string` | No | The text of a .txt or .csv file holding the emails: at most 10,000 rows with an email and 5,000,000 characters. Other CSV columns are kept in the report. Give exactly one of emails or content. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `any \| null` | No | The ID of the uploaded file |
+| `file_name` | `any \| null` | No | The name of the uploaded file |
+| `status` | `any \| null` | No | The status of the verification |
+| `unique_emails` | `any \| null` | No | Number of unique emails in file |
+| `updated_at` | `any \| null` | No | The last update of the file |
+| `createdate` | `any \| null` | No | The date of creation |
+| `percent` | `any \| null` | No | Progress percentage |
+| `total_rows` | `any \| null` | No | Total rows in the file |
+| `verified` | `any \| null` | No | Amount of verified |
+| `unverified` | `any \| null` | No | Amount of unverified |
+| `ok` | `any \| null` | No | Amount of ok emails |
+| `catch_all` | `any \| null` | No | Amount of catch all emails |
+| `disposable` | `any \| null` | No | Amount of disposable emails |
+| `invalid` | `any \| null` | No | Amount of invalid emails |
+| `unknown` | `any \| null` | No | Amount of unknown emails |
+| `reverify` | `any \| null` | No | Amount of emails that needs to be reverified |
+| `credit` | `any \| null` | No | Amount of credits needed for the verification of the file |
+| `estimated_time_sec` | `any \| null` | No | Amount of estimated seconds it will take to verify the file |
+| `error` | `any \| null` | No | Error message |
+| `credits` | `any \| null` | No | Available credits |
+
+
+
+---
+

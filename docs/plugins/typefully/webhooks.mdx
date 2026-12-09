@@ -1,0 +1,612 @@
+---
+title: "Typefully webhooks"
+sidebarTitle: "Webhooks"
+description: "Typefully incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Typefully plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/typefully/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `draftCreated` (`draftCreated`)
+- `draftDeleted` (`draftDeleted`)
+- `draftPlanned` (`draftPlanned`)
+- `draftPublished` (`draftPublished`)
+- `draftScheduled` (`draftScheduled`)
+- `draftStatusChanged` (`draftStatusChanged`)
+- `draftTagsChanged` (`draftTagsChanged`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Draft Created
+
+### Draft Created
+
+`draftCreated`
+
+A new draft was created in a social set the user can access. `data` is the draft (drafts.get).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `draft.created` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id: number,
+  social_set_id: number,
+  status: string,
+  created_at: string,
+  preview: string,
+  private_url: string,
+  platforms: {
+  },
+  tags?: string[],
+  scheduled_date?: string | null,
+  published_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event: draft.created,
+  data: {
+    id: number,
+    social_set_id: number,
+    status: string,
+    created_at: string,
+    preview: string,
+    private_url: string,
+    platforms: {
+    },
+    tags?: string[],
+    scheduled_date?: string | null,
+    published_at?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+typefully({
+    webhookHooks: {
+        draftCreated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Draft Deleted
+
+### Draft Deleted
+
+`draftDeleted`
+
+A draft was deleted. `data` is the draft as it was before deletion.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `draft.deleted` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id: number,
+  social_set_id: number,
+  status: string,
+  created_at: string,
+  preview: string,
+  private_url: string,
+  platforms: {
+  },
+  tags?: string[],
+  scheduled_date?: string | null,
+  published_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event: draft.deleted,
+  data: {
+    id: number,
+    social_set_id: number,
+    status: string,
+    created_at: string,
+    preview: string,
+    private_url: string,
+    platforms: {
+    },
+    tags?: string[],
+    scheduled_date?: string | null,
+    published_at?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+typefully({
+    webhookHooks: {
+        draftDeleted: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Draft Planned
+
+### Draft Planned
+
+`draftPlanned`
+
+A draft was planned: dated on the queue and calendar but inert until confirmed into a real schedule. `data` is the draft.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `draft.planned` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id: number,
+  social_set_id: number,
+  status: string,
+  created_at: string,
+  preview: string,
+  private_url: string,
+  platforms: {
+  },
+  tags?: string[],
+  scheduled_date?: string | null,
+  published_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event: draft.planned,
+  data: {
+    id: number,
+    social_set_id: number,
+    status: string,
+    created_at: string,
+    preview: string,
+    private_url: string,
+    platforms: {
+    },
+    tags?: string[],
+    scheduled_date?: string | null,
+    published_at?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+typefully({
+    webhookHooks: {
+        draftPlanned: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Draft Published
+
+### Draft Published
+
+`draftPublished`
+
+A draft was published to one or more platforms; `data` has the published URLs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `draft.published` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id: number,
+  social_set_id: number,
+  status: string,
+  created_at: string,
+  preview: string,
+  private_url: string,
+  platforms: {
+  },
+  tags?: string[],
+  scheduled_date?: string | null,
+  published_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event: draft.published,
+  data: {
+    id: number,
+    social_set_id: number,
+    status: string,
+    created_at: string,
+    preview: string,
+    private_url: string,
+    platforms: {
+    },
+    tags?: string[],
+    scheduled_date?: string | null,
+    published_at?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+typefully({
+    webhookHooks: {
+        draftPublished: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Draft Scheduled
+
+### Draft Scheduled
+
+`draftScheduled`
+
+A draft was scheduled to publish at its `scheduled_date`. `data` is the draft.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `draft.scheduled` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id: number,
+  social_set_id: number,
+  status: string,
+  created_at: string,
+  preview: string,
+  private_url: string,
+  platforms: {
+  },
+  tags?: string[],
+  scheduled_date?: string | null,
+  published_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event: draft.scheduled,
+  data: {
+    id: number,
+    social_set_id: number,
+    status: string,
+    created_at: string,
+    preview: string,
+    private_url: string,
+    platforms: {
+    },
+    tags?: string[],
+    scheduled_date?: string | null,
+    published_at?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+typefully({
+    webhookHooks: {
+        draftScheduled: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Draft Status Changed
+
+### Draft Status Changed
+
+`draftStatusChanged`
+
+A draft's status changed. It is sent alongside draft.planned, draft.scheduled and draft.published. `data` is the draft.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `draft.status_changed` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id: number,
+  social_set_id: number,
+  status: string,
+  created_at: string,
+  preview: string,
+  private_url: string,
+  platforms: {
+  },
+  tags?: string[],
+  scheduled_date?: string | null,
+  published_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event: draft.status_changed,
+  data: {
+    id: number,
+    social_set_id: number,
+    status: string,
+    created_at: string,
+    preview: string,
+    private_url: string,
+    platforms: {
+    },
+    tags?: string[],
+    scheduled_date?: string | null,
+    published_at?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+typefully({
+    webhookHooks: {
+        draftStatusChanged: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Draft Tags Changed
+
+### Draft Tags Changed
+
+`draftTagsChanged`
+
+Tags were added to or removed from a draft. `data` is the draft with its tag slugs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `draft.tags_changed` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id: number,
+  social_set_id: number,
+  status: string,
+  created_at: string,
+  preview: string,
+  private_url: string,
+  platforms: {
+  },
+  tags?: string[],
+  scheduled_date?: string | null,
+  published_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```ts
+{
+  event: draft.tags_changed,
+  data: {
+    id: number,
+    social_set_id: number,
+    status: string,
+    created_at: string,
+    preview: string,
+    private_url: string,
+    platforms: {
+    },
+    tags?: string[],
+    scheduled_date?: string | null,
+    published_at?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+typefully({
+    webhookHooks: {
+        draftTagsChanged: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+

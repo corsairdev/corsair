@@ -1,0 +1,3693 @@
+---
+title: "SimpleLocalize API reference"
+sidebarTitle: "API"
+description: "API reference for SimpleLocalize: every `simplelocalize.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Activity
+
+### list
+
+`activity.list`
+
+Lists the project's latest activity (imports, exports, edits, auto-translations, publications, up to the 500 newest), with who, when and how many keys. Page size defaults to 10, at most 50.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.activity.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  type?: string | null,
+  source?: string | null,
+  user?: string | null,
+  numberOfKeys?: number | null,
+  numberOfLanguages?: number | null,
+  numberOfChanges?: number | null,
+  running?: boolean | null,
+  environment?: {
+    key?: string | null,
+    name?: string | null,
+    color?: string | null
+  } | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listChanges
+
+`activity.listChanges`
+
+Lists the changes of one activity entry: each key's old and new key or text, language and action.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.activity.listChanges({ activityId: '6a2f9c0d7e3b4a1f8c5d2e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activityId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  action?: string | null,
+  key?: string | null,
+  namespace?: string | null,
+  oldNamespace?: string | null,
+  oldKey?: string | null,
+  newNamespace?: string | null,
+  newKey?: string | null,
+  word?: string | null,
+  oldWord?: string | null,
+  language?: string | null,
+  overrideKey?: string | null,
+  reviewStatus?: string | null,
+  deprecatedAt?: string | null,
+  occurred?: string | null,
+  autoTranslatedBy?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Auto Translation
+
+### startJobs
+
+`autoTranslation.startJobs`
+
+Starts auto-translation jobs for the given languages (all target languages when omitted), with each language's configured provider, and returns the jobs (jobs.get follows them). Uses the project's auto-translation quota. options: FORCE_REPLACE overwrites existing translations, REPLACE_OUTDATED only outdated ones, AUTO_PUBLISH publishes when done, EXCLUDE_VARIABLES and USE_TRANSLATION_KEYS change what is sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplelocalize.api.autoTranslation.startJobs({
+	languageKeys: ['de', 'fr'],
+	options: ['REPLACE_OUTDATED'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `languageKeys` | `string[]` | No | Project language keys to translate into (the target languages); every language is translated when omitted. Each language uses its own auto-translation settings, from its last auto-translation job. |
+| `options` | `(FORCE_REPLACE \| AUTO_PUBLISH \| EXCLUDE_VARIABLES \| USE_TRANSLATION_KEYS \| REPLACE_OUTDATED)[]` | No | Options for auto-translation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  jobId?: string | null,
+  progress?: number | null,
+  state?: string | null,
+  type?: string | null,
+  message?: string | null,
+  started?: string | null,
+  metadata?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### translateText
+
+`autoTranslation.translateText`
+
+Translates a text into one project language with that language's configured provider, without storing it; sourceLanguage and context are optional. Counts against the auto-translation quota, except a text translated in the last 7 days (cached).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplelocalize.api.autoTranslation.translateText({ text: 'Pay now', targetLanguage: 'de', context: 'Button label on a checkout page' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | Text to translate |
+| `targetLanguage` | `string` | Yes | Project language key to translate the text into. The translation provider is taken from the auto-translation settings of this language. |
+| `sourceLanguage` | `string` | No | Project language key of the text. The project default language is used when not provided. |
+| `context` | `string` | No | Context used by AI providers for a better translation, e.g. where the text is displayed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  translatedText?: string | null,
+  provider?: string | null,
+  cached?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### translateTextWithProvider
+
+`autoTranslation.translateTextWithProvider`
+
+Translates a text with a provider you name (GOOGLE_TRANSLATE, DEEPL, OPEN_AI, OPEN_ROUTER, CUSTOM_AI, ANTHROPIC or GEMINI) into targetLanguage, without storing it. targetProjectLanguage and sourceProjectLanguage apply the project languages' settings; deeplFormality and description tune the result. Uses the auto-translation quota or the provider key in the project settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplelocalize.api.autoTranslation.translateTextWithProvider({
+	sourceText: 'Pay now',
+	sourceLanguage: 'en',
+	targetLanguage: 'de',
+	translationProvider: 'DEEPL',
+	deeplFormality: 'less',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetLanguage` | `string` | Yes | Provider target language key |
+| `targetProjectLanguage` | `string` | No | Project target language key (optional). It's required to load additional information about the target language (e.g. DeepL glossary). |
+| `deeplFormality` | `default \| more \| less` | No | DeepL formality |
+| `description` | `string` | No | Description that will be used as a context for translation. It's useful for better translation quality. |
+| `translationProvider` | `GOOGLE_TRANSLATE \| DEEPL \| OPEN_AI \| OPEN_ROUTER \| CUSTOM_AI \| ANTHROPIC \| GEMINI` | Yes | Provider for auto-translation |
+| `sourceText` | `string` | Yes | Source text to translate |
+| `sourceProjectLanguage` | `string` | No | Project source language key (optional). It's required to load additional information about the source language (e.g. DeepL glossary). |
+| `sourceLanguage` | `string` | No | Provider source language key (optional). If not provided, the source language will be detected automatically. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  translatedText?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Comments
+
+### create
+
+`comments.create`
+
+Adds a comment to one translation (key, namespace, language), posted as the personal token's user, who needs write access to the language. Project members can see it in the editor. Needs a personal token (personal_access_token or the personalAccessToken option).
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.comments.create({
+	key: 'checkout.pay_button',
+	namespace: 'checkout',
+	language: 'de',
+	content: 'Is \'Jetzt bezahlen\' too long for the mobile button?',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | No | Namespace of the translation key |
+| `key` | `string` | Yes | Translation key |
+| `language` | `string` | Yes | Language key the comment is for |
+| `content` | `string` | Yes | Comment content |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`comments.list`
+
+Lists the comments on one translation (key, namespace and language): author, content and time. Paged with page (from 0) and size. Needs a personal token (personal_access_token or the personalAccessToken option).
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.comments.list({ key: 'checkout.pay_button', language: 'de' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | No | — |
+| `key` | `string` | Yes | — |
+| `language` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `pageDetails` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  content?: string | null,
+  votes?: number | null,
+  userVote?: number | null,
+  suggestedTranslation?: string | null,
+  suggestedTranslationApprovedAt?: string | null,
+  author?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    role?: string | null,
+    profileImageUrl?: string | null,
+    isAnonymous?: boolean | null,
+    acceptedSuggestions?: number | null
+  } | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  canDelete?: boolean | null,
+  canModify?: boolean | null,
+  canIgnore?: boolean | null,
+  modifiedAt?: string | null,
+  ignoredAt?: string | null,
+  link?: string | null,
+  namespace?: string | null,
+  translationKey?: string | null,
+  languageKey?: string | null,
+  sourceText?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageDetails full type">
+
+```ts
+{
+  totalElements?: number | null,
+  totalPages?: number | null,
+  currentPage?: number | null,
+  hasNext?: boolean | null,
+  first?: boolean | null,
+  last?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Contributors
+
+### invite
+
+`contributors.invite`
+
+Invites a person to a project by email, as TRANSLATOR, DEVELOPER or ADMIN; SimpleLocalize emails them an invitation link. Translators can be limited to languages, tags and customers: each assignedLanguages, assignedTags and assignedCustomers entry takes access ALLOW or DENY, as do defaultLanguageAccess, defaultTagAccess and defaultCustomerAccess, and permissions are ALLOW or DENY each. Needs a paid plan; limited to 1 request per second. Needs a personal token (personal_access_token or the personalAccessToken option).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplelocalize.api.contributors.invite({ projectToken: 'a3f9c27e5b8d41f0e6c2b7d9a1e4f508', email: 'translator@simplelocalize.io', role: 'TRANSLATOR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectToken` | `string` | Yes | — |
+| `email` | `string` | Yes | Email of the contributor. Must be a valid email address. |
+| `role` | `TRANSLATOR \| ADMIN \| DEVELOPER` | Yes | Role of the contributor. Only 'TRANSLATOR' role allows to define assigned languages, tags, and customers. 'DEVELOPER' has the same access as 'ADMIN', except for the project Settings tab and managing project members. |
+| `assignedLanguages` | `object[]` | No | Assigned languages with access levels. Only applicable if role is 'TRANSLATOR'. |
+| `defaultLanguageAccess` | `ALLOW \| DENY` | No | Default access level for languages. Only applicable if role is 'TRANSLATOR'. |
+| `assignedTags` | `object[]` | No | Assigned tags with access levels. Only applicable if role is 'TRANSLATOR'. |
+| `defaultTagAccess` | `ALLOW \| DENY` | No | Default access level for tags. Only applicable if role is 'TRANSLATOR'. |
+| `assignedCustomers` | `object[]` | No | Assigned customers with access levels. Only applicable if role is 'TRANSLATOR'. |
+| `defaultCustomerAccess` | `ALLOW \| DENY` | No | Default access level for customers. Only applicable if role is 'TRANSLATOR'. |
+| `permissions` | `object[]` | No | List of permissions for the contributor. If not provided, default permissions will be assigned based on the role. |
+
+<AccordionGroup>
+<Accordion title="assignedLanguages full type">
+
+```ts
+{
+  key: string,
+  access: ALLOW | DENY
+}[]
+```
+</Accordion>
+
+<Accordion title="assignedTags full type">
+
+```ts
+{
+  name: string,
+  access: ALLOW | DENY
+}[]
+```
+</Accordion>
+
+<Accordion title="assignedCustomers full type">
+
+```ts
+{
+  key: string,
+  access: ALLOW | DENY
+}[]
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```ts
+{
+  key: AUTO_TRANSLATE | CHANGE_TRANSLATIONS | REVIEW_TRANSLATIONS | PUBLISH_TRANSLATIONS | PUBLISH_TO_OTHER_ENVIRONMENTS | MANAGE_TRANSLATION_KEYS | MANAGE_LANGUAGES | IMPORT_FILES | EXPORT_FILES | VIEW_ACTIVITY | VIEW_REPORTS | ACCESS_COMMENTS | CHANGE_CUSTOMER_TRANSLATIONS | REVIEW_CUSTOMER_TRANSLATIONS | CHANGE_DESCRIPTION,
+  access: ALLOW | DENY
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`contributors.list`
+
+Lists a project's contributors: name, email, status (ACCEPTED or INVITED), role (TRANSLATOR, ADMIN or OWNER) and, for translators, their permissions and the languages, tags and customers they can access. Needs a paid plan. Needs a personal token (personal_access_token or the personalAccessToken option).
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.contributors.list({ projectToken: 'a3f9c27e5b8d41f0e6c2b7d9a1e4f508' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectToken` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  name?: string | null,
+  email?: string | null,
+  status?: string | null,
+  role?: string | null,
+  permissions?: {
+    key?: string | null,
+    access?: string | null
+  }[] | null,
+  assignedLanguages?: {
+    key?: string | null,
+    access?: string | null
+  }[] | null,
+  defaultLanguageAccess?: string | null,
+  assignedTags?: {
+    name?: string | null,
+    access?: string | null
+  }[] | null,
+  defaultTagAccess?: string | null,
+  assignedCustomers?: {
+    key?: string | null,
+    access?: string | null
+  }[] | null,
+  defaultCustomerAccess?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`contributors.remove`
+
+Removes a contributor (by email) from a project; they lose access at once. Needs a paid plan. Needs a personal token (personal_access_token or the personalAccessToken option).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.simplelocalize.api.contributors.remove({ projectToken: 'a3f9c27e5b8d41f0e6c2b7d9a1e4f508', email: 'translator@simplelocalize.io' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectToken` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+## Customers
+
+### create
+
+`customers.create`
+
+Creates a customer, for translations that differ per customer: key, optional display name and description. Returns the customer. Customers need the Business plan; the Community plan answers 402 Upgrade your plan.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.customers.create({ key: 'acme', displayName: 'Acme Inc.', description: 'Acme\'s own wording for the checkout' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `displayName` | `string` | No | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  key?: string | null,
+  displayName?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`customers.delete`
+
+Deletes a customer with its customer-specific translations.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.simplelocalize.api.customers.delete({ customerKey: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`customers.get`
+
+Returns one customer by key: display name and description.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.customers.get({ customerKey: 'acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  key?: string | null,
+  displayName?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`customers.list`
+
+Lists the project's customers (per-customer translation variants): key, display name and description.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.customers.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  key?: string | null,
+  displayName?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`customers.update`
+
+Updates a customer's key, display name or description. Returns the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.customers.update({ customerKey: 'acme', displayName: 'Acme Corporation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerKey` | `string` | Yes | — |
+| `key` | `string` | No | — |
+| `displayName` | `string` | No | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  key?: string | null,
+  displayName?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Environments
+
+### create
+
+`environments.create`
+
+Creates a custom Translation Hosting environment: a unique key (not _latest or _production), a name and a color. Returns nothing. Custom environments need a paid plan; the Community plan answers 402 Upgrade your plan.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.environments.create({ key: 'staging', name: 'Staging', color: '1E88E5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | Unique key for the environment. Must be lowercase, contain only letters, numbers, and dashes. |
+| `name` | `string` | Yes | Name of the environment. Can contain letters, numbers, spaces, underscores, and dashes. |
+| `color` | `string` | Yes | Color of the environment in hex format for Web UI. Must be 6 characters long and valid hex color. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+### getStatus
+
+`environments.getStatus`
+
+Returns one Translation Hosting environment (_latest, _production or a custom key): number of keys and languages, last publication and its hosted file URLs. Answers 404 until the environment's first publication.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.environments.getStatus({ environmentKey: '_latest' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  numberOfKeys?: number | null,
+  numberOfLanguages?: number | null,
+  numberOfNonEmptyTranslations?: number | null,
+  createdAt?: string | null,
+  labels?: string[] | null,
+  resources?: {
+    link?: string | null,
+    customer?: string | null,
+    language?: string | null,
+    namespace?: string | null,
+    size?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`environments.list`
+
+Lists the project's Translation Hosting environments (_latest, _production and custom ones) with their key, name, color, number of keys, last publication and hosted file URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.environments.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  key?: string | null,
+  name?: string | null,
+  color?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### publish
+
+`environments.publish`
+
+Publishes translations to a Translation Hosting environment; apps loading from it get them at once. _latest takes the editor's translations (labels, and translationKeys to publish only up to 100 key and namespace pairs); _production takes _latest's; a custom key takes what its project settings say. Limited to 10 requests a minute per project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplelocalize.api.environments.publish({
+	environmentKey: '_latest',
+	labels: ['release-2026-12'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentKey` | `string` | Yes | — |
+| `labels` | `string[]` | No | — |
+| `translationKeys` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="translationKeys full type">
+
+```ts
+{
+  key: string,
+  namespace?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+## Files
+
+### export
+
+`files.export`
+
+Exports translations in downloadFormat and returns download links (one file, or one per language or namespace with downloadOptions SPLIT_BY_LANGUAGES or SPLIT_BY_NAMESPACES), filtered by languageKeys, tags, namespace or customerId. Other options include INCLUDE_DESCRIPTIONS, ONLY_NOT_TRANSLATED and ONLY_TRANSLATED. Limited to 60 requests a minute per project.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.files.export({
+	downloadFormat: 'single-language-json',
+	downloadOptions: ['SPLIT_BY_LANGUAGES'],
+	languageKeys: ['de', 'fr'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `downloadFormat` | `android \| android-strings \| android-xml \| csv-translations \| tsv \| excel \| java-properties \| localizable-xcstrings \| localizable-strings \| localizable-strings-dict \| po-pot \| php-array \| string-resources \| simplelocalize-json \| single-language-json \| multi-language-json \| javascript \| module-exports \| yaml \| qt-linguist \| resx` | No | — |
+| `downloadOptions` | `(SPLIT_BY_LANGUAGES \| SPLIT_BY_NAMESPACES \| INCLUDE_DESCRIPTIONS \| ONLY_NOT_TRANSLATED \| ONLY_TRANSLATED \| WRITE_NESTED \| ESCAPE_NEW_LINES \| ESCAPE_SINGLE_QUOTES \| ZIP_FILES \| SHEETS_AS_NAMESPACES \| MULTI_LANGUAGE \| LANGUAGES_NESTED)[]` | No | — |
+| `languageKeys` | `string[]` | No | — |
+| `tags` | `string[]` | No | — |
+| `languageOrder` | `string[]` | No | — |
+| `customerId` | `string` | No | — |
+| `namespace` | `string` | No | — |
+| `sort` | `DEFAULT \| NEWEST_KEYS_FIRST \| NEWEST_KEYS_LAST \| NAMESPACES \| IMPORT_ORDER` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  files?: {
+    url?: string | null,
+    namespace?: string | null,
+    language?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### import
+
+`files.import`
+
+Imports a translation file (multipart field file) in uploadFormat (e.g. single-language-json, multi-language-json, yaml, android-strings, localizable-xcstrings, java-properties). languageKey names the language for single-language formats; namespace, tags and customerId apply to what's imported. importOptions: REPLACE_TRANSLATION_IF_FOUND overwrites existing translations, PUBLISH_AFTER_IMPORT publishes to Translation Hosting at once. Returns counts of keys and translations found and changed. Limited to 60 requests a minute per project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplelocalize.api.files.import({
+	uploadFormat: 'single-language-json',
+	languageKey: 'de',
+	file: { base64: 'eyJjaGVja291dC5wYXlfYnV0dG9uIjogIkpldHp0IGJlemFobGVuIn0=', filename: 'de.json', contentType: 'application/json' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadFormat` | `android \| android-strings \| android-xml \| csv-translations \| tsv \| excel \| java-properties \| localizable-xcstrings \| localizable-strings \| localizable-strings-dict \| po-pot \| php-array \| string-resources \| simplelocalize-json \| single-language-json \| multi-language-json \| javascript \| module-exports \| yaml \| qt-linguist \| resx` | Yes | — |
+| `importOptions` | `(PUBLISH_AFTER_IMPORT \| REPLACE_TRANSLATION_IF_FOUND \| TRIM_LEADING_TRAILING_SPACES \| UNESCAPE_NEW_LINES \| UNESCAPE_SINGLE_QUOTES \| SHEETS_AS_NAMESPACES \| MULTI_LANGUAGE \| LANGUAGES_NESTED)[]` | No | — |
+| `languageKey` | `string` | No | — |
+| `customerId` | `string` | No | — |
+| `namespace` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `file` | `string \| object \| custom` | Yes | The translation file to import. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  numberOfKeysFound?: number | null,
+  numberOfUniqueKeysFound?: number | null,
+  foundLanguages?: {
+    key?: string | null,
+    name?: string | null,
+    isDefault?: boolean | null,
+    order?: number | null,
+    flag?: string | null,
+    access?: string | null,
+    translationProvider?: string | null,
+    providerLanguage?: string | null,
+    sourceLanguage?: string | null,
+    deeplFormality?: string | null,
+    isLocked?: boolean | null,
+    attributes?: Record<string, any> | null,
+    context?: string | null,
+    fallbackLanguage?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listFormats
+
+`files.listFormats`
+
+Lists the file formats SimpleLocalize imports and exports (the uploadFormat and downloadFormat values), with their options. SimpleLocalize answers it without a token, but the plugin still needs a connected account: it sends the project API key like every other call.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.files.listFormats({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  fileFormats?: {
+    value?: string | null,
+    multiLanguageSupport?: boolean | null,
+    deprecated?: boolean | null,
+    beta?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Glossary
+
+### delete
+
+`glossary.delete`
+
+Deletes a glossary entry, found by its source term (sourceText), with all its translations.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.simplelocalize.api.glossary.delete({ sourceText: 'checkout' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceText` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`glossary.list`
+
+Lists the project's glossary entries, sorted by source term: each term with its source language, case sensitivity and translations (with accepted alternative forms) per target language.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.glossary.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  sourceText?: string | null,
+  sourceLanguage?: string | null,
+  caseSensitive?: boolean | null,
+  targets?: {
+    targetLanguage?: string | null,
+    targetText?: string | null,
+    forms?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upsert
+
+`glossary.upsert`
+
+Adds a glossary entry (sourceText in sourceLanguage, with translations per targets[].targetLanguage); an entry with the same sourceText is updated instead. caseSensitive makes QA checks match exact capitalization; targets[].forms lists accepted plural or case forms. Each target takes targetLanguage and targetText. Languages must exist in the project.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.glossary.upsert({
+	sourceText: 'checkout',
+	sourceLanguage: 'en',
+	caseSensitive: false,
+	targets: [{ targetLanguage: 'de', targetText: 'Kasse' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceText` | `string` | Yes | Term in the source language |
+| `sourceLanguage` | `string` | Yes | Source language key, must exist in the project |
+| `caseSensitive` | `boolean` | No | When true, quality checks match the term and its translations exactly as written, including capitalization. Omitted: keeps the current value for an existing term, false for a new one |
+| `targets` | `object[]` | Yes | Translations of the term, one per target language |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```ts
+{
+  targetLanguage: string,
+  targetText?: string,
+  forms?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  sourceText?: string | null,
+  sourceLanguage?: string | null,
+  caseSensitive?: boolean | null,
+  targets?: {
+    targetLanguage?: string | null,
+    targetText?: string | null,
+    forms?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Hosting
+
+### updateCustomStorage
+
+`hosting.updateCustomStorage`
+
+Sets where Translation Hosting publishes files: SimpleLocalize's CDN (provider NONE), or the project's own Amazon S3 (accessKey, secretKey, region, bucket), Azure Blob Storage (accountName, accountKey, containerName) or Google Cloud Storage (credentialsJson, bucket) with an optional pathPrefix. SimpleLocalize checks the connection first and keeps the old settings if it fails.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplelocalize.api.hosting.updateCustomStorage({ provider: 'NONE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `NONE \| AMAZON_S3 \| AZURE_BLOB_STORAGE \| GOOGLE_CLOUD_STORAGE` | Yes | Custom translation hosting provider. Use 'NONE' to disable custom hosting. |
+| `accessKey` | `string` | No | AWS S3 access key |
+| `secretKey` | `string` | No | AWS S3 secret key |
+| `region` | `string` | No | AWS S3 region |
+| `bucket` | `string` | No | AWS S3 bucket name |
+| `accountName` | `string` | No | Azure Storage account name |
+| `accountKey` | `string` | No | Azure Storage account key |
+| `containerName` | `string` | No | Azure Blob Storage container name |
+| `credentialsJson` | `string` | No | Google Cloud Storage credentials JSON |
+| `pathPrefix` | `string` | No | Optional path prefix (folder) in the bucket/container where translation files are stored |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+## Jobs
+
+### get
+
+`jobs.get`
+
+Returns one job by its jobId (from jobs.list, qa.runChecks or autoTranslation.startJobs): type, status, progress and timing.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.jobs.get({ jobId: '6a2f9c1e8b7d4a3c5e0f1b2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  jobId?: string | null,
+  progress?: number | null,
+  status?: string | null,
+  type?: string | null,
+  source?: string | null,
+  message?: string | null,
+  createdAt?: string | null,
+  metadata?: Record<string, string> | null,
+  errorDetails?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`jobs.list`
+
+Lists the project's jobs (auto-translation, QA checks and others) with their type, status and progress, optionally by status.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.jobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  jobId?: string | null,
+  progress?: number | null,
+  status?: string | null,
+  type?: string | null,
+  source?: string | null,
+  message?: string | null,
+  createdAt?: string | null,
+  metadata?: Record<string, string> | null,
+  errorDetails?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Languages
+
+### create
+
+`languages.create`
+
+Adds a language to the project: key (e.g. de, pt-BR, en_US; the key your translation files use) and an optional display name. Returns the language.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.languages.create({ key: 'de', name: 'German' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  key?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`languages.delete`
+
+Removes a language from the project with all its translations.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.simplelocalize.api.languages.delete({ languageKey: 'de' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `languageKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`languages.get`
+
+Returns one project language by key: its name and whether it is the default.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.languages.get({ languageKey: 'de' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `languageKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  key?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`languages.list`
+
+Lists the project's languages with their key, name and whether each is the default.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.languages.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  key?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`languages.update`
+
+Renames a project language's key or name, or makes it the default language (isDefault). Returns the language.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.languages.update({ languageKey: 'de', name: 'German (Germany)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `languageKey` | `string` | Yes | — |
+| `key` | `string` | No | — |
+| `name` | `string` | No | — |
+| `isDefault` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  key?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Project
+
+### get
+
+`project.get`
+
+Returns the API key's project: name, project token, languages, namespaces, key and translation counts per language, plan and usage.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.project.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  name?: string | null,
+  projectToken?: string | null,
+  languages?: {
+    key?: string | null,
+    name?: string | null,
+    isDefault?: boolean | null,
+    translationProvider?: string | null,
+    providerLanguage?: string | null
+  }[] | null,
+  customers?: {
+    key?: string | null
+  }[] | null,
+  namespaces?: {
+    name?: string | null
+  }[] | null,
+  environments?: {
+    name?: string | null,
+    key?: string | null,
+    color?: string | null
+  }[] | null,
+  keys?: number | null,
+  unpublishedChanges?: number | null,
+  translatedPercentage?: number | null,
+  lastActivityAt?: string | null,
+  lastEditedAt?: string | null,
+  createdAt?: string | null,
+  translatedKeysByLanguage?: Record<string, number> | null,
+  hostingResources?: {
+    path?: string | null,
+    namespace?: string | null,
+    language?: string | null,
+    customerId?: string | null,
+    key?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getAccess
+
+`project.getAccess`
+
+Returns the personal token user's role in a project, the permissions it allows and the languages they can access. projectToken names the project (sent as X-Project-Token). Needs a personal token (personal_access_token or the personalAccessToken option).
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.project.getAccess({ projectToken: 'a3f9c27e5b8d41f0e6c2b7d9a1e4f508' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectToken` | `string` | Yes | The project's token (projects.list, project.get), naming the project to read. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  role?: string | null,
+  permissions?: string[] | null,
+  languages?: {
+    key?: string | null,
+    access?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getSettings
+
+`project.getSettings`
+
+Returns the project settings by section: name, AI, auto-translation (with the AI context), Translation Hosting, QA checks, community suggestions and tasks. Translation provider API keys come back masked as **** (empty when not set).
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.project.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  name?: string | null,
+  ai?: {
+    aiEnabled?: boolean | null
+  } | null,
+  autoTranslation?: {
+    exclusionDialect?: string | null,
+    exclusionCharacters?: string | null,
+    excludedWords?: string | null,
+    deeplApiKey?: string | null,
+    googleTranslateApiKey?: string | null,
+    aiContext?: string | null,
+    applyMemoryMatches?: boolean | null,
+    allowLargeAutoTranslate?: boolean | null,
+    openAiSettings?: {
+      apiKey?: string | null,
+      model?: string | null,
+      systemPrompt?: string | null
+    } | null,
+    deeplSettings?: {
+      context?: string | null
+    } | null,
+    customAiSettings?: {
+      apiKey?: string | null,
+      baseUrl?: string | null,
+      endpoint?: string | null,
+      model?: string | null,
+      systemPrompt?: string | null
+    } | null,
+    openRouterSettings?: {
+      apiKey?: string | null,
+      model?: string | null,
+      systemPrompt?: string | null
+    } | null,
+    anthropicSettings?: {
+      apiKey?: string | null,
+      model?: string | null
+    } | null,
+    geminiSettings?: {
+      apiKey?: string | null,
+      model?: string | null
+    } | null
+  } | null,
+  translationHosting?: {
+    cdnMissingTranslations?: string | null,
+    cdnFallbackTranslations?: string | null,
+    cdnWriteNested?: boolean | null,
+    cdnEnabled?: boolean | null,
+    cdnPublicationLabels?: boolean | null,
+    cdnPublishLanguagesList?: boolean | null,
+    cdnPublishCustomersList?: boolean | null,
+    cdnPublishTranslationsIndex?: boolean | null,
+    cdnPublishTranslationsPerLanguage?: boolean | null,
+    cdnPublishTranslationsPerCustomer?: boolean | null,
+    cdnPublishTranslationsPerTag?: boolean | null
+  } | null,
+  qaChecks?: {
+    checksEnabled?: boolean | null,
+    ignoredCheckTypes?: {
+      type?: string | null,
+      ignored?: boolean | null
+    }[] | null
+  } | null,
+  suggestions?: {
+    enabled?: boolean | null,
+    anonymousEnabled?: boolean | null,
+    name?: string | null,
+    website?: string | null,
+    welcomeMessage?: string | null,
+    logoUrl?: string | null,
+    languageAccess?: {
+      key?: string | null,
+      level?: string | null
+    }[] | null
+  } | null,
+  tasks?: {
+    tasksEnabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getSetup
+
+`project.getSetup`
+
+Returns the project's setup steps with their status, and what an app needs to load its translations: the project token, languages, namespaces and Translation Hosting URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.project.getSetup({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  steps?: {
+    step?: string | null,
+    done?: boolean | null
+  }[] | null,
+  completed?: number | null,
+  total?: number | null,
+  integration?: {
+    projectToken?: string | null,
+    projectName?: string | null,
+    defaultLanguage?: string | null,
+    languages?: string[] | null,
+    namespaces?: string[] | null,
+    cdnUrls?: Record<string, string> | null,
+    publishedEnvironments?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateSettings
+
+`project.updateSettings`
+
+Updates the sections and fields present in the body (same shape as project.getSettings) and returns the settings; everything else stays. A masked key (****) keeps the stored provider key and an empty string removes it. Changing translationHosting marks every hosted file as changed, so the next publication republishes them all. Needs the project API key, or the personal token of the owner or an administrator.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplelocalize.api.project.updateSettings({ name: 'Checkout web app' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `ai` | `object` | No | — |
+| `autoTranslation` | `object` | No | — |
+| `translationHosting` | `object` | No | — |
+| `qaChecks` | `object` | No | — |
+| `suggestions` | `object` | No | — |
+| `tasks` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="ai full type">
+
+```ts
+{
+  aiEnabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="autoTranslation full type">
+
+```ts
+{
+  exclusionCharacters?: string,
+  excludedWords?: string,
+  deeplApiKey?: string,
+  googleTranslateApiKey?: string,
+  aiContext?: string,
+  applyMemoryMatches?: boolean,
+  allowLargeAutoTranslate?: boolean,
+  openAiSettings?: {
+    apiKey?: string,
+    model?: string,
+    systemPrompt?: string
+  },
+  deeplSettings?: {
+    context?: string
+  },
+  openRouterSettings?: {
+    apiKey?: string,
+    model?: string,
+    systemPrompt?: string
+  },
+  customAiSettings?: {
+    apiKey?: string,
+    baseUrl?: string,
+    endpoint?: string,
+    model?: string,
+    systemPrompt?: string
+  },
+  anthropicSettings?: {
+    apiKey?: string,
+    model?: string
+  },
+  geminiSettings?: {
+    apiKey?: string,
+    model?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="translationHosting full type">
+
+```ts
+{
+  cdnMissingTranslations?: USE_EMPTY_STRING | EXCLUDE,
+  cdnFallbackTranslations?: DEFAULT_LANGUAGE | NONE,
+  cdnWriteNested?: boolean,
+  environmentsOrder?: string[],
+  cdnEnabled?: boolean,
+  cdnPublicationLabels?: boolean,
+  cdnPublishLanguagesList?: boolean,
+  cdnPublishCustomersList?: boolean,
+  cdnPublishTranslationsIndex?: boolean,
+  cdnPublishTranslationsPerLanguage?: boolean,
+  cdnPublishTranslationsPerCustomer?: boolean,
+  cdnPublishTranslationsPerTag?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="qaChecks full type">
+
+```ts
+{
+  checksEnabled?: boolean,
+  ignoredCheckTypes?: {
+    type?: CAPITALIZATION | PUNCTUATION | WHITESPACE | LENGTH | LINEBREAK | VARIABLE | HTML | UNICODE | REPETITION | LINK | EMAIL | ICU_MESSAGE_FORMAT | MEANING | GLOSSARY | JSON,
+    ignored?: boolean
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="suggestions full type">
+
+```ts
+{
+  enabled?: boolean,
+  anonymousEnabled?: boolean,
+  name?: string,
+  website?: string,
+  welcomeMessage?: string,
+  languageAccess?: {
+    key?: string,
+    level?: OPEN | CLOSE | HIDE
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```ts
+{
+  tasksEnabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  name?: string | null,
+  ai?: {
+    aiEnabled?: boolean | null
+  } | null,
+  autoTranslation?: {
+    exclusionDialect?: string | null,
+    exclusionCharacters?: string | null,
+    excludedWords?: string | null,
+    deeplApiKey?: string | null,
+    googleTranslateApiKey?: string | null,
+    aiContext?: string | null,
+    applyMemoryMatches?: boolean | null,
+    allowLargeAutoTranslate?: boolean | null,
+    openAiSettings?: {
+      apiKey?: string | null,
+      model?: string | null,
+      systemPrompt?: string | null
+    } | null,
+    deeplSettings?: {
+      context?: string | null
+    } | null,
+    customAiSettings?: {
+      apiKey?: string | null,
+      baseUrl?: string | null,
+      endpoint?: string | null,
+      model?: string | null,
+      systemPrompt?: string | null
+    } | null,
+    openRouterSettings?: {
+      apiKey?: string | null,
+      model?: string | null,
+      systemPrompt?: string | null
+    } | null,
+    anthropicSettings?: {
+      apiKey?: string | null,
+      model?: string | null
+    } | null,
+    geminiSettings?: {
+      apiKey?: string | null,
+      model?: string | null
+    } | null
+  } | null,
+  translationHosting?: {
+    cdnMissingTranslations?: string | null,
+    cdnFallbackTranslations?: string | null,
+    cdnWriteNested?: boolean | null,
+    cdnEnabled?: boolean | null,
+    cdnPublicationLabels?: boolean | null,
+    cdnPublishLanguagesList?: boolean | null,
+    cdnPublishCustomersList?: boolean | null,
+    cdnPublishTranslationsIndex?: boolean | null,
+    cdnPublishTranslationsPerLanguage?: boolean | null,
+    cdnPublishTranslationsPerCustomer?: boolean | null,
+    cdnPublishTranslationsPerTag?: boolean | null
+  } | null,
+  qaChecks?: {
+    checksEnabled?: boolean | null,
+    ignoredCheckTypes?: {
+      type?: string | null,
+      ignored?: boolean | null
+    }[] | null
+  } | null,
+  suggestions?: {
+    enabled?: boolean | null,
+    anonymousEnabled?: boolean | null,
+    name?: string | null,
+    website?: string | null,
+    welcomeMessage?: string | null,
+    logoUrl?: string | null,
+    languageAccess?: {
+      key?: string | null,
+      level?: string | null
+    }[] | null
+  } | null,
+  tasks?: {
+    tasksEnabled?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Projects
+
+### create
+
+`projects.create`
+
+Creates a project owned by the personal token's user and returns it with its new project token and API key (a secret). Needs a personal token (personal_access_token or the personalAccessToken option).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplelocalize.api.projects.create({ name: 'Checkout' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  name?: string | null,
+  languages?: {
+    key?: string | null,
+    name?: string | null,
+    isDefault?: boolean | null,
+    order?: number | null,
+    flag?: string | null,
+    access?: string | null,
+    translationProvider?: string | null,
+    providerLanguage?: string | null,
+    sourceLanguage?: string | null,
+    deeplFormality?: string | null,
+    isLocked?: boolean | null,
+    attributes?: Record<string, any> | null,
+    context?: string | null,
+    fallbackLanguage?: string | null
+  }[] | null,
+  customers?: {
+    key?: string | null,
+    description?: string | null,
+    displayName?: string | null
+  }[] | null,
+  projectToken?: string | null,
+  apiKey?: string | null,
+  keys?: number | null,
+  unpublishedChanges?: number | null,
+  translatedPercentage?: number | null,
+  translatedKeysByLanguage?: Record<string, number> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`projects.list`
+
+Lists the projects of the personal token's user, each with its name, project token, API key, languages, key and translation counts, plan and role. The answer holds every project's API key, a secret. Needs a personal token (personal_access_token or the personalAccessToken option).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.simplelocalize.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `alphabetical \| translation_progress \| number_of_keys \| number_of_languages \| number_of_members \| last_edited \| last_activity \| created` | No | Select sorting method, default is alphabetical, case insensitive |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  name?: string | null,
+  projectToken?: string | null,
+  apiKey?: string | null,
+  languages?: {
+    key?: string | null,
+    name?: string | null,
+    isDefault?: boolean | null,
+    translationProvider?: string | null,
+    providerLanguage?: string | null
+  }[] | null,
+  customers?: {
+    key?: string | null
+  }[] | null,
+  namespaces?: {
+    name?: string | null
+  }[] | null,
+  keys?: number | null,
+  unpublishedChanges?: number | null,
+  translatedPercentage?: number | null,
+  lastActivityAt?: string | null,
+  lastEditedAt?: string | null,
+  createdAt?: string | null,
+  translatedKeysByLanguage?: Record<string, number> | null,
+  features?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Qa
+
+### countIssues
+
+`qa.countIssues`
+
+Counts the project's open QA issues by language, check type and severity.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.qa.countIssues({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  groups?: {
+    languageKey?: string | null,
+    type?: string | null,
+    severity?: string | null,
+    issues?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listTranslationsWithIssues
+
+`qa.listTranslationsWithIssues`
+
+Lists translations with open QA issues, most severe first: key, namespace, language, text, check type, severity and how often the issue was found. Filter by language, check type or severity. Customer-specific translations are left out. Paged with page (from 0) and size.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.qa.listTranslationsWithIssues({ language: 'de', size: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string` | No | — |
+| `type` | `CAPITALIZATION \| PUNCTUATION \| WHITESPACE \| LENGTH \| LINEBREAK \| VARIABLE \| HTML \| UNICODE \| REPETITION \| LINK \| EMAIL \| ICU_MESSAGE_FORMAT \| MEANING \| GLOSSARY \| JSON` | No | — |
+| `severity` | `HINT \| LOW \| MEDIUM \| HIGH` | No | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `pageDetails` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  key?: string | null,
+  namespace?: string | null,
+  language?: string | null,
+  text?: string | null,
+  type?: string | null,
+  severity?: string | null,
+  issues?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageDetails full type">
+
+```ts
+{
+  totalElements?: number | null,
+  totalPages?: number | null,
+  currentPage?: number | null,
+  hasNext?: boolean | null,
+  first?: boolean | null,
+  last?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### runChecks
+
+`qa.runChecks`
+
+Starts a job that runs QA checks over the whole project (placeholders, glossary terms, length, spelling and more); follow it with jobs.get (its jobId).
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.qa.runChecks({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  jobId?: string | null,
+  progress?: number | null,
+  status?: string | null,
+  type?: string | null,
+  source?: string | null,
+  message?: string | null,
+  createdAt?: string | null,
+  metadata?: Record<string, string> | null,
+  errorDetails?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Reports
+
+### getMembersActivity
+
+`reports.getMembersActivity`
+
+Returns each project member's activity between startDate and endDate (default: the current month): translation changes, reviews, words translated and reviewed by hand in the Translation Editor (counted in the source language) and hours in the editor. Lists members' names and emails. projectToken names the project (sent as X-Project-Token). Needs a personal token (personal_access_token or the personalAccessToken option).
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.reports.getMembersActivity({ projectToken: 'a3f9c27e5b8d41f0e6c2b7d9a1e4f508', startDate: '2026-12-01', endDate: '2026-12-08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | — |
+| `endDate` | `string` | No | — |
+| `projectToken` | `string` | Yes | The project's token (projects.list, project.get), naming the project to read. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  name?: string | null,
+  email?: string | null,
+  changes?: number | null,
+  reviews?: number | null,
+  translatedWords?: number | null,
+  reviewedWords?: number | null,
+  hours?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Screenshots
+
+### create
+
+`screenshots.create`
+
+Uploads one screenshot (base64 PNG or JPEG, with a name) and attaches it to several translation keys at once (translationKeys: key and namespace pairs). ocr can list texts found on the image.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.screenshots.create({
+	base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+	name: 'checkout-page.png',
+	translationKeys: [{ key: 'checkout.pay_button', namespace: 'checkout' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base64` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `ocr` | `string[]` | No | — |
+| `translationKeys` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="translationKeys full type">
+
+```ts
+{
+  key: string,
+  namespace?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+## Suggestions
+
+### create
+
+`suggestions.create`
+
+Suggests a translation for one key and language. With a personal token it is attributed to that user; without one it is anonymous, which works only when the project allows anonymous suggestions for the language.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.suggestions.create({
+	key: 'checkout.pay_button',
+	namespace: 'checkout',
+	language: 'de',
+	suggestedTranslation: 'Jetzt zahlen',
+	content: 'Shorter, fits the mobile button.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | No | Namespace of the translation key |
+| `key` | `string` | Yes | Translation key |
+| `language` | `string` | Yes | Language key the suggestion is for |
+| `suggestedTranslation` | `string` | Yes | Suggested translation text |
+| `content` | `string` | Yes | Comment explaining the suggestion |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`suggestions.list`
+
+Lists the community suggestions for one translation (key, namespace and language): suggested text, author (when not anonymous), votes and time. Paged with page (from 0) and size. A personal token is optional.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.suggestions.list({ key: 'checkout.pay_button', language: 'de' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | No | — |
+| `key` | `string` | Yes | — |
+| `language` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `pageDetails` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  content?: string | null,
+  votes?: number | null,
+  userVote?: number | null,
+  suggestedTranslation?: string | null,
+  suggestedTranslationApprovedAt?: string | null,
+  author?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    role?: string | null,
+    profileImageUrl?: string | null,
+    isAnonymous?: boolean | null,
+    acceptedSuggestions?: number | null
+  } | null,
+  createdAt?: string | null,
+  deletedAt?: string | null,
+  canDelete?: boolean | null,
+  canModify?: boolean | null,
+  canIgnore?: boolean | null,
+  modifiedAt?: string | null,
+  ignoredAt?: string | null,
+  link?: string | null,
+  namespace?: string | null,
+  translationKey?: string | null,
+  languageKey?: string | null,
+  sourceText?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageDetails full type">
+
+```ts
+{
+  totalElements?: number | null,
+  totalPages?: number | null,
+  currentPage?: number | null,
+  hasNext?: boolean | null,
+  first?: boolean | null,
+  last?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tags
+
+### create
+
+`tags.create`
+
+Creates a tag: name (2 to 16 letters, digits, spaces, _, - or .) and color (6 hex digits without #, e.g. FF5733). Fails if the tag exists.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.tags.create({ name: 'checkout', color: 'FF5733' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Tag name: 2 to 16 letters, digits, spaces, _, - or . |
+| `color` | `string` | No | Tag color: 6 hex digits without #, e.g. FF5733. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+### delete
+
+`tags.delete`
+
+Deletes a tag and removes it from every translation key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.simplelocalize.api.tags.delete({ tagName: 'checkout' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+### list
+
+`tags.list`
+
+Lists the project's tags with their name and color.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.tags.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  name?: string | null,
+  color?: string | null,
+  usageCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`tags.update`
+
+Renames a tag: name is required and must differ from the current name (SimpleLocalize refuses the same name), and color (6 hex digits without #) can change with it. Keys keep the tag under its new name. Fails if the tag doesn't exist.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.tags.update({ tagName: 'checkout', name: 'checkout-v2', color: '1E88E5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tagName` | `string` | Yes | — |
+| `name` | `string` | Yes | The tag's new name (required; it must differ from the current one): 2 to 16 letters, digits, spaces, _, - or . |
+| `color` | `string` | No | Tag color: 6 hex digits without #, e.g. FF5733. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+## Translation Keys
+
+### create
+
+`translationKeys.create`
+
+Creates a translation key in the project; fails if the key already exists in that namespace. namespace (default namespace when omitted), description (editable in the editor) and codeDescription (read-only there) are optional, up to 500 characters each; charactersLimit caps translation length.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.translationKeys.create({
+	key: 'checkout.pay_button',
+	namespace: 'checkout',
+	description: 'Label of the pay button on the checkout page',
+	charactersLimit: 24,
+	tags: ['checkout'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `description` | `string` | No | — |
+| `codeDescription` | `string` | No | — |
+| `charactersLimit` | `number` | No | — |
+| `lock` | `boolean` | No | — |
+| `deprecated` | `boolean` | No | — |
+| `tags` | `string[]` | No | — |
+| `attributes` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+### createMany
+
+`translationKeys.createMany`
+
+Creates up to 100 translation keys in one call, each as in translationKeys.create. Keys that already exist don't fail the call: the answer lists the failures.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.translationKeys.createMany({
+	translationKeys: [{ key: 'checkout.pay_button', namespace: 'checkout' }, { key: 'checkout.total', namespace: 'checkout' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `translationKeys` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="translationKeys full type">
+
+```ts
+{
+  key: string,
+  namespace?: string,
+  description?: string,
+  codeDescription?: string,
+  charactersLimit?: number,
+  lock?: boolean,
+  deprecated?: boolean,
+  tags?: string[],
+  attributes?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  failures?: {
+    entry?: {
+      key?: string | null,
+      language?: string | null,
+      text?: string | null,
+      customerId?: string | null,
+      namespace?: string | null,
+      reviewStatus?: string | null
+    } | null,
+    message?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`translationKeys.delete`
+
+Deletes a translation key, found by key and namespace, with its translations in every language.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.simplelocalize.api.translationKeys.delete({ key: 'checkout.pay_button' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+### deleteById
+
+`translationKeys.deleteById`
+
+Deletes a translation key by ID, with its translations in every language. Fails if the key doesn't exist.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.simplelocalize.api.translationKeys.deleteById({ id: 'tk_8f3k2m9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+### deleteMany
+
+`translationKeys.deleteMany`
+
+Deletes up to 100 translation keys (key and namespace each) with their translations. Missing keys don't fail the call: the answer lists the failures.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.simplelocalize.api.translationKeys.deleteMany({
+	translationKeys: [{ key: 'checkout.pay_button' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `translationKeys` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="translationKeys full type">
+
+```ts
+{
+  key: string,
+  namespace?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  failures?: {
+    entry?: {
+      key?: string | null,
+      language?: string | null,
+      text?: string | null,
+      customerId?: string | null,
+      namespace?: string | null,
+      reviewStatus?: string | null
+    } | null,
+    message?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`translationKeys.get`
+
+Returns one translation key by key and namespace (empty namespace when omitted) with its metadata: description, code description, character limit, tags, lock, screenshots and last seen date.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.translationKeys.get({ key: 'checkout.pay_button' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  key?: string | null,
+  namespace?: string | null,
+  description?: string | null,
+  codeDescription?: string | null,
+  createdAt?: string | null,
+  createdSource?: string | null,
+  lastSeenAt?: string | null,
+  lastSeenSource?: string | null,
+  charactersLimit?: number | null,
+  tags?: {
+    name?: string | null,
+    color?: string | null
+  }[] | null,
+  deprecated?: boolean | null,
+  attributes?: Record<string, any> | null,
+  codeReferences?: string[] | null,
+  codeReferencesCount?: number | null,
+  screenshotUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`translationKeys.list`
+
+Lists the project's translation keys with their metadata (description, code description, character limit, tags, lock, screenshots, last seen), filtered by exact key or namespace (case-sensitive). Page size defaults to 100, at most 2,500. Paged with page (from 0) and size.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.translationKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | No | — |
+| `namespace` | `string` | No | — |
+| `sort` | `last_seen_at \| modified_at \| created_at \| deprecated_at` | No | — |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | Message |
+| `status` | `number \| null` | No | Status code |
+| `data` | `object[] \| null` | No | Response data |
+| `pageDetails` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  key?: string | null,
+  namespace?: string | null,
+  description?: string | null,
+  codeDescription?: string | null,
+  createdAt?: string | null,
+  createdSource?: string | null,
+  lastSeenAt?: string | null,
+  lastSeenSource?: string | null,
+  charactersLimit?: number | null,
+  deprecated?: boolean | null,
+  attributes?: Record<string, any> | null,
+  codeReferences?: string[] | null,
+  codeReferencesCount?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageDetails full type">
+
+```ts
+{
+  totalElements?: number | null,
+  totalPages?: number | null,
+  currentPage?: number | null,
+  hasNext?: boolean | null,
+  first?: boolean | null,
+  last?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listAll
+
+`translationKeys.listAll`
+
+Lists every translation key of the project with only its ID, key and namespace, without paging. id narrows it to one key.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.translationKeys.listAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  key?: string | null,
+  namespace?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`translationKeys.update`
+
+Updates a translation key found by its current key and namespace: bodyKey and bodyNamespace rename or move it; description and code description (500 characters each), character limit (-1 clears it), tags, attributes, code references, deprecated, or lock: true to stop changes to it. Fails if the key doesn't exist or the new key and namespace are taken.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.translationKeys.update({
+	key: 'checkout.pay_button',
+	namespace: 'checkout',
+	description: 'Label of the pay button on the checkout page',
+	tags: ['checkout'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `bodyKey` | `string` | No | — |
+| `bodyNamespace` | `string` | No | — |
+| `description` | `string` | No | — |
+| `codeDescription` | `string` | No | — |
+| `charactersLimit` | `number` | No | — |
+| `deprecated` | `boolean` | No | — |
+| `lock` | `boolean` | No | — |
+| `tags` | `string[]` | No | — |
+| `attributes` | `Record<string, any>` | No | — |
+| `codeReferences` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+### updateById
+
+`translationKeys.updateById`
+
+Updates a translation key by its ID (translationKeys.listAll): key, namespace, description, code description or character limit (-1 clears it). Null and empty fields are left as they are. Fails if the new key and namespace are taken.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.translationKeys.updateById({ id: 'tk_8f3k2m9q', charactersLimit: 24 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `key` | `string` | No | — |
+| `namespace` | `string` | No | — |
+| `description` | `string` | No | — |
+| `codeDescription` | `string` | No | — |
+| `charactersLimit` | `number` | No | — |
+| `deprecated` | `boolean` | No | — |
+| `lock` | `boolean` | No | — |
+| `tags` | `string[]` | No | — |
+| `attributes` | `Record<string, any>` | No | — |
+| `codeReferences` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+### updateDescription
+
+`translationKeys.updateDescription`
+
+Sets the editor description of a translation key found by key and namespace; description '' clears it (null is not accepted). Up to 500 characters.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.translationKeys.updateDescription({ key: 'checkout.pay_button', namespace: 'checkout', description: 'Shown on the last checkout step' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+### uploadScreenshot
+
+`translationKeys.uploadScreenshot`
+
+Attaches a screenshot (base64 PNG or JPEG, up to 2 MB) to a translation key found by key and namespace, replacing any screenshot it had. Fails if the key doesn't exist.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.translationKeys.uploadScreenshot({ key: 'checkout.pay_button', namespace: 'checkout', base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `base64` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+### uploadScreenshotFile
+
+`translationKeys.uploadScreenshotFile`
+
+Attaches a screenshot file (multipart, PNG or JPEG, up to 4 MB) to a translation key found by key and namespace, replacing any screenshot it had. Fails if the key doesn't exist.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.translationKeys.uploadScreenshotFile({
+	key: 'checkout.pay_button',
+	namespace: 'checkout',
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', filename: 'checkout-page.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+## Translations
+
+### list
+
+`translations.list`
+
+Lists translations (key, namespace, language, text, review status, last change), filtered by key, namespace, language, text status, review status or customer, or searched by text or text-and-key (3 characters at least; a search returns at most 10). version REVIEWED returns each translation's last reviewed text. Customer filters need the Business plan. Paged with page (from 0) and size. Page size defaults to 100, at most 2,500.
+
+**Risk:** `read`
+
+```ts
+await corsair.simplelocalize.api.translations.list({ language: 'de', reviewStatus: 'NOT_REVIEWED', size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | No | Filter by translation key |
+| `namespace` | `string` | No | Filter by namespace |
+| `language` | `string` | No | Filter by language key |
+| `text` | `string` | No | Search by translation text (case-insensitive, uses 'contains'). Minimum length: 3 characters. Limits results to 10. |
+| `query` | `string` | No | Search by translation text or translation key (case-insensitive, uses 'contains'). Minimum length: 3 characters. Limits results to 10. |
+| `textStatus` | `EMPTY \| NOT_EMPTY \| ""` | No | Filter by translation text status |
+| `customerId` | `string` | No | Filter by customer id (Business plan only) |
+| `baseOnly` | `boolean` | No | Use `true` to get translations without customer translations, default value is `false` (Business plan only) |
+| `reviewStatus` | `REVIEWED \| NOT_REVIEWED \| ""` | No | Filter by review status |
+| `page` | `number` | No | Page number |
+| `size` | `number` | No | Page size |
+| `sortBy` | `"" \| lastModifiedAt` | No | Sort by field |
+| `sortOrder` | `asc \| desc` | No | Sort order |
+| `version` | `REVIEWED` | No | Use `REVIEWED` to get last reviewed version of translations if exists, otherwise it returns empty text |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `pageDetails` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  key?: string | null,
+  namespace?: string | null,
+  language?: string | null,
+  customerId?: string | null,
+  text?: string | null,
+  reviewStatus?: string | null,
+  review?: {
+    by?: string | null,
+    at?: string | null
+  } | null,
+  lastModifiedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageDetails full type">
+
+```ts
+{
+  totalElements?: number | null,
+  totalPages?: number | null,
+  currentPage?: number | null,
+  hasNext?: boolean | null,
+  first?: boolean | null,
+  last?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`translations.update`
+
+Sets one translation's text and review status (REVIEWED or NOT_REVIEWED), found by key, namespace and language (and customerId for a customer translation). text is required: to change only the review status, send the current text. Without reviewStatus the translation becomes NOT_REVIEWED. Fails if the key, language or customer doesn't exist.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.translations.update({
+	key: 'checkout.pay_button',
+	namespace: 'checkout',
+	language: 'de',
+	text: 'Jetzt bezahlen',
+	reviewStatus: 'REVIEWED',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `language` | `string` | Yes | — |
+| `text` | `string` | Yes | — |
+| `customerId` | `string` | No | — |
+| `namespace` | `string` | No | — |
+| `reviewStatus` | `REVIEWED \| NOT_REVIEWED \| ""` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SimpleLocalize accepted the call; it answered with no body. |
+
+
+
+---
+
+### updateMany
+
+`translations.updateMany`
+
+Updates up to 100 translations in one call, each as in translations.update (text is required; an omitted reviewStatus resets it to NOT_REVIEWED). Failed items don't fail the call: the answer lists them with their error.
+
+**Risk:** `write`
+
+```ts
+await corsair.simplelocalize.api.translations.updateMany({
+	translations: [{
+		key: 'checkout.pay_button',
+		namespace: 'checkout',
+		language: 'de',
+		text: 'Jetzt bezahlen',
+		reviewStatus: 'REVIEWED',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `translations` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="translations full type">
+
+```ts
+{
+  key: string,
+  language: string,
+  text: string,
+  customerId?: string,
+  namespace?: string,
+  reviewStatus?: REVIEWED | NOT_REVIEWED | ""
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  failures?: {
+    entry?: {
+      key?: string | null,
+      language?: string | null,
+      text?: string | null,
+      customerId?: string | null,
+      namespace?: string | null,
+      reviewStatus?: string | null
+    } | null,
+    message?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
