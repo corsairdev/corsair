@@ -2,7 +2,7 @@ import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { mailersendErrorMessage, mailersendRetryWaitMs } from './client';
 import { errorHandlers } from './error-handlers';
-import { mailersend } from './index';
+import { createMailerSendOperation, mailersend } from './index';
 
 // Literal requests and responses from MailerSend's API reference
 // (developers.mailersend.com/llms-full.txt: "Send an email", "Send bulk
@@ -398,6 +398,177 @@ describe('MailerSend rate limits', () => {
 
 	it('never retries an error that is not a MailerSend 429', () => {
 		expect(mailersendRetryWaitMs(new Error('network down'), 1)).toBeUndefined();
+	});
+});
+
+describe('MailerSend signing secrets (never returned)', () => {
+	// "Create a webhook" and "Create an inbound route" answers, with the
+	// secret MailerSend generates for each (llms-full.txt).
+	const webhook = {
+		id: '00m1qzwen4s4dzrp',
+		url: 'https://www.yourdomain.com/webhook',
+		events: ['activity.sent', 'activity.delivered'],
+		name: 'Webhook',
+		enabled: true,
+		editable: false,
+		secret: 'your-webhook-signing-secret',
+		created_at: '2020-06-10 10:10:14',
+		updated_at: '2020-06-10 10:10:14',
+	};
+	const inboundRoute = {
+		id: 'v57gn2j67qlr6z4d',
+		name: 'Test name',
+		address: 'imxbbppzn7cbhak9lef5@inbound.mailersend.net',
+		enabled: true,
+		forwards: [
+			{
+				type: 'webhook',
+				value: 'https://www.mailersend.com/hook',
+				secret: 'jYhafQeTihgw0qWclkUA7cbqTG3Zfh2j',
+			},
+			{ type: 'email', value: 'support@yourdomain.com', secret: null },
+		],
+	};
+	const json = (body: unknown, status = 200) =>
+		new Response(JSON.stringify(body), {
+			status,
+			headers: { 'content-type': 'application/json' },
+		});
+
+	function tenant(stored: string | null, fail = false) {
+		const set = jest.fn(async (_value: string) => {
+			if (fail) throw new Error('store failed');
+		});
+		const ctx = {
+			key,
+			options: {},
+			tenantId: 'northwind',
+			keys: {
+				get_api_key: async () => key,
+				set_api_key: async () => {},
+				get_webhook_signature: async () => stored,
+				set_webhook_signature: set,
+			},
+			// `unknown` because a test context fills only what operations read.
+		} as unknown as Parameters<ReturnType<typeof createMailerSendOperation>>[0];
+		return { ctx, set };
+	}
+	// `unknown` because each operation takes and returns its own shapes.
+	const run = (id: string, ctx: unknown, input: unknown) =>
+		(
+			createMailerSendOperation(id as 'webhooks.create') as unknown as (
+				ctx: unknown,
+				input: unknown,
+			) => Promise<unknown>
+		)(ctx, input);
+
+	it("stores a new webhook's secret on the tenant and leaves it out of the answer", async () => {
+		record(() => json({ data: webhook }, 201));
+		const { ctx, set } = tenant('msws_existing');
+		const result = await run('webhooks.create', ctx, {
+			url: webhook.url,
+			name: webhook.name,
+			events: webhook.events,
+			domain_id: 'yzx8ql9e5vpf7k8r',
+		});
+		expect(JSON.stringify(result)).not.toContain(webhook.secret);
+		expect(result).toMatchObject({
+			signing_secret_stored: true,
+			data: { id: webhook.id },
+		});
+		expect(set).toHaveBeenCalledWith(`msws_existing ${webhook.secret}`);
+	});
+
+	it('stores a secret once, however often the webhook is updated', async () => {
+		record(() => json({ data: webhook }));
+		const { ctx, set } = tenant(`msws_existing ${webhook.secret}`);
+		await expect(
+			run('webhooks.update', ctx, { webhook_id: webhook.id, name: 'Renamed' }),
+		).resolves.toMatchObject({ signing_secret_stored: true });
+		expect(set).not.toHaveBeenCalled();
+	});
+
+	it('says so when the secret could not be stored, still without returning it', async () => {
+		record(() => json({ data: webhook }, 201));
+		const { ctx } = tenant(null, true);
+		const result = await run('webhooks.create', ctx, {
+			url: webhook.url,
+			name: webhook.name,
+			events: webhook.events,
+			domain_id: 'yzx8ql9e5vpf7k8r',
+		});
+		expect(result).toMatchObject({ signing_secret_stored: false });
+		expect(JSON.stringify(result)).not.toContain(webhook.secret);
+	});
+
+	it("stores an inbound route's webhook forward secret", async () => {
+		record(() => json({ data: inboundRoute }, 201));
+		const { ctx, set } = tenant(null);
+		const result = await run('inboundRoutes.create', ctx, {
+			domain_id: '7nxe3yjmeq28vp0k',
+			name: 'Test name',
+			domain_enabled: true,
+			inbound_domain: 'test.mailersend.com',
+			inbound_priority: 100,
+			match_filter: { type: 'match_all' },
+			forwards: [{ type: 'webhook', value: 'https://www.mailersend.com/hook' }],
+		});
+		expect(set).toHaveBeenCalledWith('jYhafQeTihgw0qWclkUA7cbqTG3Zfh2j');
+		expect(result).toMatchObject({
+			signing_secret_stored: true,
+			data: {
+				forwards: [
+					{ type: 'webhook', value: 'https://www.mailersend.com/hook' },
+					{ type: 'email', value: 'support@yourdomain.com' },
+				],
+			},
+		});
+		expect(JSON.stringify(result)).not.toContain('"secret"');
+	});
+
+	it.each([
+		[
+			'webhooks.list',
+			{ domain_id: 'yzx8ql9e5vpf7k8r' },
+			{ data: [webhook, { ...webhook, id: 'second' }] },
+		],
+		['webhooks.get', { webhook_id: webhook.id }, { data: webhook }],
+		[
+			'inboundRoutes.get',
+			{ inbound_id: inboundRoute.id },
+			{ data: inboundRoute },
+		],
+		[
+			'smsInboundRoutes.get',
+			{ sms_inbound_id: '7z3m5jgrogdpyo6n' },
+			{
+				data: {
+					id: '7z3m5jgrogdpyo6n',
+					name: 'Inbound',
+					secret: 'jYhafQeTihgw0qWclkUA7cbqTG3Zfh2j',
+				},
+			},
+		],
+		[
+			'smtpUsers.get',
+			{ domain_id: '7nxe3yjmeq28vp0k', smtp_user_id: '7z3m5jgrogdpyo6n' },
+			{
+				data: {
+					id: '7z3m5jgrogdpyo6n',
+					username: 'MS_xxx@test.mlsender.net',
+					password: 'smtp-password-value',
+				},
+			},
+		],
+	])('%s drops the secret and stores nothing', async (id, input, body) => {
+		record(() => json(body));
+		const { ctx, set } = tenant(null);
+		const result = await run(id, ctx, input);
+		const text = JSON.stringify(result);
+		expect(text).not.toContain('"secret"');
+		expect(text).not.toContain('"password"');
+		expect(text).not.toContain('signing_secret_stored');
+		expect(set).not.toHaveBeenCalled();
 	});
 });
 

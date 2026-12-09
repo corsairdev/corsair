@@ -355,10 +355,19 @@ describe('MailerSend webhook secret', () => {
 			Promise.resolve(`${firstSecret} ${secondSecret}`),
 	};
 
-	it('uses the webhookSecret option for the default tenant', async () => {
+	it('reads the webhookSecret option and the stored secrets for the default tenant', async () => {
 		await expect(
 			keyBuilderOf(mailersend({ webhookSecret: 'msws_option' }))(
 				{ authType: 'api_key', keys },
+				'webhook',
+			),
+		).resolves.toBe(`msws_option ${firstSecret} ${secondSecret}`);
+		await expect(
+			keyBuilderOf(mailersend({ webhookSecret: 'msws_option' }))(
+				{
+					authType: 'api_key',
+					keys: { get_webhook_signature: () => Promise.resolve(null) },
+				},
 				'webhook',
 			),
 		).resolves.toBe('msws_option');

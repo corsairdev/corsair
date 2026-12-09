@@ -2537,7 +2537,6 @@ export type MailerSendOperationOutputs = {
 			forwards?: Array<{
 				type?: string | null;
 				value?: string | null;
-				secret?: string | null;
 			}> | null;
 			priority?: number | null;
 			mxValues?: {
@@ -2548,6 +2547,8 @@ export type MailerSendOperationOutputs = {
 			match_type?: string | null;
 			include_attachments?: boolean | null;
 		} | null;
+		/** True when MailerSend's answer carried the signing secret it generated and Corsair stored it on this tenant, where the webhook check reads it; the secret itself is never returned. False when no secret came back or it could not be stored: copy it from the MailerSend dashboard into… */
+		signing_secret_stored?: boolean | null;
 	};
 	'inboundRoutes.delete': {
 		/** MailerSend accepted the call; it answered with no body. */
@@ -2570,7 +2571,6 @@ export type MailerSendOperationOutputs = {
 			forwards?: Array<{
 				type?: string | null;
 				value?: string | null;
-				secret?: string | null;
 			}> | null;
 			priority?: number | null;
 			mxValues?: {
@@ -2599,7 +2599,6 @@ export type MailerSendOperationOutputs = {
 			forwards?: Array<{
 				type?: string | null;
 				value?: string | null;
-				secret?: string | null;
 			}> | null;
 			priority?: number | null;
 			mxValues?: {
@@ -2649,7 +2648,6 @@ export type MailerSendOperationOutputs = {
 			forwards?: Array<{
 				type?: string | null;
 				value?: string | null;
-				secret?: string | null;
 			}> | null;
 			priority?: number | null;
 			mxValues?: {
@@ -2660,6 +2658,8 @@ export type MailerSendOperationOutputs = {
 			match_type?: string | null;
 			include_attachments?: boolean | null;
 		} | null;
+		/** True when MailerSend's answer carried the signing secret it generated and Corsair stored it on this tenant, where the webhook check reads it; the secret itself is never returned. False when no secret came back or it could not be stored: copy it from the MailerSend dashboard into… */
+		signing_secret_stored?: boolean | null;
 	};
 	'invites.delete': {
 		/** MailerSend accepted the call; it answered with no body. */
@@ -3129,7 +3129,6 @@ export type MailerSendOperationOutputs = {
 			} | null;
 			forward_url?: string | null;
 			enabled?: boolean | null;
-			secret?: string | null;
 			created_at?: string | null;
 		} | null;
 	};
@@ -3147,7 +3146,6 @@ export type MailerSendOperationOutputs = {
 			} | null;
 			forward_url?: string | null;
 			enabled?: boolean | null;
-			secret?: string | null;
 			created_at?: string | null;
 			sms_number?: {
 				id?: string | null;
@@ -3167,7 +3165,6 @@ export type MailerSendOperationOutputs = {
 			} | null;
 			forward_url?: string | null;
 			enabled?: boolean | null;
-			secret?: string | null;
 			created_at?: string | null;
 		}> | null;
 		links?: {
@@ -3196,7 +3193,6 @@ export type MailerSendOperationOutputs = {
 			} | null;
 			forward_url?: string | null;
 			enabled?: boolean | null;
-			secret?: string | null;
 			created_at?: string | null;
 		} | null;
 	};
@@ -3374,6 +3370,8 @@ export type MailerSendOperationOutputs = {
 				created_at?: string | null;
 			} | null;
 		} | null;
+		/** True when MailerSend's answer carried the signing secret it generated and Corsair stored it on this tenant, where the webhook check reads it; the secret itself is never returned. False when no secret came back or it could not be stored: copy it from the MailerSend dashboard into… */
+		signing_secret_stored?: boolean | null;
 	};
 	'smsWebhooks.delete': {
 		/** MailerSend accepted the call; it answered with no body. */
@@ -3450,6 +3448,8 @@ export type MailerSendOperationOutputs = {
 				created_at?: string | null;
 			} | null;
 		} | null;
+		/** True when MailerSend's answer carried the signing secret it generated and Corsair stored it on this tenant, where the webhook check reads it; the secret itself is never returned. False when no secret came back or it could not be stored: copy it from the MailerSend dashboard into… */
+		signing_secret_stored?: boolean | null;
 	};
 	'smtpUsers.create': {
 		data?: {
@@ -4309,7 +4309,6 @@ export type MailerSendOperationOutputs = {
 			version?: number | null;
 			enabled?: boolean | null;
 			editable?: boolean | null;
-			secret?: string | null;
 			created_at?: string | null;
 			updated_at?: string | null;
 			domain?: {
@@ -4349,6 +4348,8 @@ export type MailerSendOperationOutputs = {
 				totals?: Array<MailerSendJsonValue> | null;
 			} | null;
 		} | null;
+		/** True when MailerSend's answer carried the signing secret it generated and Corsair stored it on this tenant, where the webhook check reads it; the secret itself is never returned. False when no secret came back or it could not be stored: copy it from the MailerSend dashboard into… */
+		signing_secret_stored?: boolean | null;
 	};
 	'webhooks.delete': {
 		/** MailerSend accepted the call; it answered with no body. */
@@ -4363,7 +4364,6 @@ export type MailerSendOperationOutputs = {
 			version?: number | null;
 			enabled?: boolean | null;
 			editable?: boolean | null;
-			secret?: string | null;
 			created_at?: string | null;
 			updated_at?: string | null;
 			domain?: {
@@ -4413,7 +4413,6 @@ export type MailerSendOperationOutputs = {
 			version?: number | null;
 			enabled?: boolean | null;
 			editable?: boolean | null;
-			secret?: string | null;
 			created_at?: string | null;
 			updated_at?: string | null;
 			domain?: {
@@ -4484,7 +4483,6 @@ export type MailerSendOperationOutputs = {
 			version?: number | null;
 			enabled?: boolean | null;
 			editable?: boolean | null;
-			secret?: string | null;
 			created_at?: string | null;
 			updated_at?: string | null;
 			domain?: {
@@ -4524,6 +4522,8 @@ export type MailerSendOperationOutputs = {
 				totals?: Array<MailerSendJsonValue> | null;
 			} | null;
 		} | null;
+		/** True when MailerSend's answer carried the signing secret it generated and Corsair stored it on this tenant, where the webhook check reads it; the secret itself is never returned. False when no secret came back or it could not be stored: copy it from the MailerSend dashboard into… */
+		signing_secret_stored?: boolean | null;
 	};
 	'whatsapp.getInboundMessage': {
 		data?: {

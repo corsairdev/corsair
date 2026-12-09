@@ -43,8 +43,9 @@ export type MailerSendPluginOptions = {
 	/**
 	 * The default tenant's webhook signing secret(s): the secret MailerSend
 	 * generated for each webhook, inbound route forward and SMS webhook,
-	 * separated by spaces. Other tenants store theirs as the account's
-	 * `webhook_signature`.
+	 * separated by spaces. Read along with the secrets stored on the tenant
+	 * (`webhook_signature`), which is where other tenants keep theirs and
+	 * where webhooks.create stores a new webhook's secret.
 	 */
 	webhookSecret?: string;
 	errorHandlers?: CorsairErrorHandler;
@@ -151,13 +152,15 @@ export function mailersend<const T extends MailerSendPluginOptions>(
 		keyBuilder: async (ctx: MailerSendKeyBuilderContext, source) => {
 			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source === 'webhook') {
-				// The signing secrets of the account's webhooks and inbound forwards.
-				if (isDefaultTenant && options.webhookSecret) {
-					return options.webhookSecret;
-				}
-				return (
-					(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature())) ?? ''
-				);
+				// The signing secrets of the account's webhooks and inbound forwards:
+				// those stored on the tenant (webhooks.create and inboundRoutes.create
+				// store theirs), plus the webhookSecret option for the default tenant.
+				const stored =
+					(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature())) ??
+					'';
+				return [isDefaultTenant ? options.webhookSecret : undefined, stored]
+					.filter(Boolean)
+					.join(' ');
 			}
 			if (source !== 'endpoint') return '';
 			if (isDefaultTenant && options.key) return options.key;

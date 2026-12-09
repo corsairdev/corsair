@@ -19,6 +19,102 @@ import type {
 	MailerSendOperationOutputs,
 } from './operation-types';
 
+/**
+ * Answers that carry a credential MailerSend minted, and where: the signing
+ * secret of a webhook (`data.secret`), an inbound route's webhook forwards
+ * (`data.forwards[].secret`), an SMS inbound route or SMS webhook
+ * (`data.secret`, undocumented for SMS webhooks), and an SMTP user's password
+ * on a read (undocumented there; `smtpUsers.create`, which makes the user and
+ * is destructive, returns it once). None of these is returned.
+ */
+const MINTED_CREDENTIALS: Partial<
+	Record<MailerSendOperationId, { at: 'item' | 'forwards'; key: string }>
+> = {
+	'webhooks.create': { at: 'item', key: 'secret' },
+	'webhooks.get': { at: 'item', key: 'secret' },
+	'webhooks.list': { at: 'item', key: 'secret' },
+	'webhooks.update': { at: 'item', key: 'secret' },
+	'inboundRoutes.create': { at: 'forwards', key: 'secret' },
+	'inboundRoutes.get': { at: 'forwards', key: 'secret' },
+	'inboundRoutes.list': { at: 'forwards', key: 'secret' },
+	'inboundRoutes.update': { at: 'forwards', key: 'secret' },
+	'smsInboundRoutes.create': { at: 'item', key: 'secret' },
+	'smsInboundRoutes.get': { at: 'item', key: 'secret' },
+	'smsInboundRoutes.list': { at: 'item', key: 'secret' },
+	'smsInboundRoutes.update': { at: 'item', key: 'secret' },
+	'smsWebhooks.create': { at: 'item', key: 'secret' },
+	'smsWebhooks.get': { at: 'item', key: 'secret' },
+	'smsWebhooks.list': { at: 'item', key: 'secret' },
+	'smsWebhooks.update': { at: 'item', key: 'secret' },
+	'smtpUsers.get': { at: 'item', key: 'password' },
+	'smtpUsers.list': { at: 'item', key: 'password' },
+};
+
+/**
+ * Made or changed here, so the secret is stored on this tenant, where the
+ * webhook check reads it (`signing_secret_stored` says whether it was).
+ */
+const STORES_SIGNING_SECRET: ReadonlySet<string> = new Set([
+	'webhooks.create',
+	'webhooks.update',
+	'inboundRoutes.create',
+	'inboundRoutes.update',
+	'smsWebhooks.create',
+	'smsWebhooks.update',
+]);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Removes the credentials MailerSend minted from an answer (in place) and
+ * returns them.
+ */
+export function takeMintedCredentials(id: string, response: unknown): string[] {
+	const where = MINTED_CREDENTIALS[id as MailerSendOperationId];
+	if (!where || !isRecord(response)) return [];
+	const found: string[] = [];
+	const take = (holder: unknown) => {
+		if (!isRecord(holder) || !(where.key in holder)) return;
+		const value = holder[where.key];
+		if (typeof value === 'string' && value.trim()) found.push(value.trim());
+		delete holder[where.key];
+	};
+	const items = Array.isArray(response.data) ? response.data : [response.data];
+	for (const item of items) {
+		if (where.at === 'item') take(item);
+		else if (isRecord(item) && Array.isArray(item.forwards)) {
+			for (const forward of item.forwards) take(forward);
+		}
+	}
+	return found;
+}
+
+/**
+ * Adds signing secrets to the ones stored on this tenant (separated by
+ * spaces, as the webhook check reads them). False when there was none to
+ * store or the store failed.
+ */
+async function storeSigningSecrets(
+	ctx: MailerSendContext,
+	secrets: string[],
+): Promise<boolean> {
+	if (secrets.length === 0) return false;
+	try {
+		const stored = ((await ctx.keys.get_webhook_signature()) ?? '')
+			.split(/\s+/)
+			.filter(Boolean);
+		const added = secrets.filter((secret) => !stored.includes(secret));
+		if (added.length > 0) {
+			await ctx.keys.set_webhook_signature([...stored, ...added].join(' '));
+		}
+		return true;
+	} catch {
+		return false;
+	}
+}
+
 export type MailerSendOperationEndpoint<Id extends MailerSendOperationId> =
 	CorsairEndpoint<
 		MailerSendContext,
@@ -237,6 +333,17 @@ export function createMailerSendOperation<Id extends MailerSendOperationId>(
 				throw new Error(`MailerSend ${id} answered without a valid JSON body`);
 			}
 			response = result;
+		}
+
+		// Signing secrets and passwords MailerSend minted never reach the caller;
+		// a webhook or inbound route made or changed here keeps its secret on
+		// this tenant instead.
+		const minted = takeMintedCredentials(id, response);
+		if (STORES_SIGNING_SECRET.has(id) && isRecord(response)) {
+			response = {
+				...response,
+				signing_secret_stored: await storeSigningSecrets(ctx, minted),
+			};
 		}
 
 		// The output schema is built from the documented response; a body that
