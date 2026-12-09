@@ -37,7 +37,7 @@ export type SkyvernPluginOptions = {
 	/** Extra Skyvern API keys used to sign webhooks for the default tenant. */
 	webhookKeys?: readonly string[];
 	/**
-	 * Override the Skyvern API base URL for the default tenant, for example to use a proxy.
+	 * Override the Skyvern API URL for the default tenant, including a self-hosted server.
 	 */
 	baseUrl?: string;
 	hooks?: InternalSkyvernPlugin['hooks'];

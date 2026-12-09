@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
+import type { SkyvernKeyBuilderContext, SkyvernPluginOptions } from '../index';
 import { skyvern } from '../index';
 
 const key = 'skyvern-test-signing-key';
@@ -72,4 +73,56 @@ it('uses the key from the named account for delivery verification', async () => 
 	expect(await resolve({ ...ctx, tenantId: 'default' }, 'webhook')).toBe(
 		'skyvern-test-signing-key skyvern-default-second-key',
 	);
+});
+
+it('accepts only the named tenant’s signing key and supports new run types', async () => {
+	const plugin = skyvern<SkyvernPluginOptions>({ key });
+	const client = createCorsair({
+		multiTenancy: true,
+		plugins: [
+			{
+				...plugin,
+				keyBuilder: (
+					ctx: SkyvernKeyBuilderContext,
+					source: 'webhook' | 'endpoint',
+				) =>
+					plugin.keyBuilder!(
+						{
+							...ctx,
+							keys: {
+								...ctx.keys!,
+								get_api_key: async () => `skyvern-test-${ctx.tenantId}`,
+								get_webhook_signature: async () => null,
+							},
+						},
+						source,
+					),
+			},
+		],
+	});
+	const body = JSON.stringify({
+		...task,
+		status: 'completed',
+		run_type: 'new_engine',
+	});
+	const sign = (tenant: string) => ({
+		'x-skyvern-signature': createHmac('sha256', `skyvern-test-${tenant}`)
+			.update(body)
+			.digest('hex'),
+	});
+	expect(
+		await processWebhook(client, sign('a'), body, { tenantId: 'a' }),
+	).toMatchObject({
+		response: { success: true },
+	});
+	expect(
+		await processWebhook(client, sign('b'), body, { tenantId: 'b' }),
+	).toMatchObject({
+		response: { success: true },
+	});
+	expect(
+		await processWebhook(client, sign('a'), body, { tenantId: 'b' }),
+	).toMatchObject({
+		response: { success: false, statusCode: 401 },
+	});
 });

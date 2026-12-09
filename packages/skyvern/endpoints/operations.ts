@@ -6,7 +6,6 @@ import { makeSkyvernRequest, SKYVERN_UPLOAD_MAX_BYTES } from '../client';
 import type { SkyvernContext } from '../index';
 import type { SkyvernOperationDefinition } from './manifest';
 import {
-	customerMapKeys,
 	getSkyvernInputSchema,
 	getSkyvernOutputSchema,
 	MASKED_KEY,
@@ -19,6 +18,8 @@ import type {
 	SkyvernOperationInputs,
 	SkyvernOperationOutputs,
 } from './operation-types';
+
+import { sanitizeSkyvernRead } from './sanitize';
 
 export type SkyvernOperationEndpoint<Id extends SkyvernOperationId> =
 	CorsairEndpoint<
@@ -318,8 +319,6 @@ export function createSkyvernOperation<Id extends SkyvernOperationId>(
 				? { responseType: 'binary' as const }
 				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
-			...(operation.singleAttempt ? { singleAttempt: true } : {}),
-			sensitive: customerMapKeys(operation.input, parsedInput.data),
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];
@@ -372,7 +371,9 @@ export function createSkyvernOperation<Id extends SkyvernOperationId>(
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
-		const parsedOutput = getSkyvernOutputSchema(id).safeParse(response);
+		const parsedOutput = getSkyvernOutputSchema(id).safeParse(
+			sanitizeSkyvernRead(id, response),
+		);
 		if (!parsedOutput.success) {
 			throw new Error(
 				`Skyvern ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

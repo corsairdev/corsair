@@ -15,8 +15,8 @@ export type SkyvernJsonValue =
 	| { [key: string]: SkyvernJsonValue | undefined };
 
 export const SKYVERN_OPERATION_IDS = [
-	'agentRuns.list',
-	'agentRuns.listByAgent',
+	'runs.listAgents',
+	'runs.listByAgent',
 	'agents.create',
 	'agents.delete',
 	'agents.get',
@@ -79,6 +79,8 @@ export const SKYVERN_OPERATION_IDS = [
 	'smsNumbers.provision',
 	'smsNumbers.release',
 	'smsNumbers.search',
+	'tasks.downloadFiles',
+	'tasks.login',
 	'tasks.run',
 	'twilioCredentials.connect',
 	'twilioCredentials.disconnect',
@@ -4464,8 +4466,14 @@ export type SkyvernWorkflowTriggerBlock = {
 	> | null;
 };
 
+export type SkyvernSkyvernSchemasCredentialTypeCredentialTypeInput =
+	| 'skyvern'
+	| 'bitwarden'
+	| '1password'
+	| 'azure_vault';
+
 export type SkyvernOperationInputs = {
-	'agentRuns.list': {
+	'runs.listAgents': {
 		/** Page number for pagination. */
 		page?: number;
 		/** Number of runs to return per page. */
@@ -4481,7 +4489,7 @@ export type SkyvernOperationInputs = {
 		/** Only include runs created strictly before this timestamp (ISO 8601; a value without an offset is read as UTC). Without created_at_start, a free-text search_key covers the 30 days before this timestamp. */
 		created_at_end?: string | null;
 	};
-	'agentRuns.listByAgent': {
+	'runs.listByAgent': {
 		workflow_id: string;
 		/** Page number for pagination. */
 		page?: number;
@@ -5067,6 +5075,90 @@ export type SkyvernOperationInputs = {
 	'smsNumbers.search': {
 		area_code?: string | null;
 	};
+	'tasks.downloadFiles': {
+		/** Website URL */
+		url?: string | null;
+		/** Webhook URL to send status updates */
+		webhook_url?: string | null;
+		/** Proxy location to use */
+		proxy_location?: SkyvernProxyLocationInput | null;
+		/** Identifier for TOTP (Time-based One-Time Password) if required */
+		totp_identifier?: string | null;
+		/** TOTP URL to fetch one-time passwords */
+		totp_url?: string | null;
+		/** ID of the browser session to use, which is prefixed by `pbs_` e.g. `pbs_123456` */
+		browser_session_id?: string | null;
+		/** ID of a browser profile to reuse for this run */
+		browser_profile_id?: string | null;
+		/** When true, start this run from a fresh, empty browser and ignore any saved browser memory — no memory is read or written. A verified sign-in during the run still updates the credential's saved login. */
+		start_fresh_browser?: boolean;
+		/** The CDP address for the task. */
+		browser_address?: string | null;
+		/** Additional HTTP headers to include in requests */
+		extra_http_headers?: Record<string, string> | null;
+		/** HTTP headers attached ONLY to the CDP WebSocket handshake when connecting to a remote browser via browser_address. Never forwarded to target websites. */
+		cdp_connect_headers?: Record<string, string> | null;
+		/** Maximum number of times to scroll for screenshots */
+		max_screenshot_scrolling_times?: number | null;
+		/** Instructions for navigating to and downloading the file */
+		navigation_goal: string;
+		/** Complete filename for the downloaded file. Supports {{ original_filename }}, which keeps the name the site gave the file, so {{ original_filename }} alone preserves it and prefix_{{ original_filename }} prefixes it. The source extension is used unless the configured filename includes an… */
+		download_suffix?: string | null;
+		/** Timeout in seconds for the download operation */
+		download_timeout?: number | null;
+		/** Maximum number of steps to execute */
+		max_steps_per_run?: number | null;
+	};
+	'tasks.login': {
+		/** Website URL */
+		url?: string | null;
+		/** Webhook URL to send status updates */
+		webhook_url?: string | null;
+		/** Proxy location to use */
+		proxy_location?: SkyvernProxyLocationInput | null;
+		/** Identifier for TOTP (Time-based One-Time Password) if required */
+		totp_identifier?: string | null;
+		/** TOTP URL to fetch one-time passwords */
+		totp_url?: string | null;
+		/** ID of the browser session to use, which is prefixed by `pbs_` e.g. `pbs_123456` */
+		browser_session_id?: string | null;
+		/** ID of a browser profile to reuse for this run */
+		browser_profile_id?: string | null;
+		/** When true, start this run from a fresh, empty browser and ignore any saved browser memory — no memory is read or written. A verified sign-in during the run still updates the credential's saved login. */
+		start_fresh_browser?: boolean;
+		/** The CDP address for the task. */
+		browser_address?: string | null;
+		/** Additional HTTP headers to include in requests */
+		extra_http_headers?: Record<string, string> | null;
+		/** HTTP headers attached ONLY to the CDP WebSocket handshake when connecting to a remote browser via browser_address. Never forwarded to target websites. */
+		cdp_connect_headers?: Record<string, string> | null;
+		/** Maximum number of times to scroll for screenshots */
+		max_screenshot_scrolling_times?: number | null;
+		/** Where to get the credential from */
+		credential_type: SkyvernSkyvernSchemasCredentialTypeCredentialTypeInput;
+		/** Login instructions. Skyvern has default prompt/instruction for login if this field is not provided. */
+		prompt?: string | null;
+		/** ID of the Skyvern credential to use for login. */
+		credential_id?: string | null;
+		/** Bitwarden collection ID. You can find it in the Bitwarden collection URL. e.g. `https://vault.bitwarden.com/vaults/collection_id/items` */
+		bitwarden_collection_id?: string | null;
+		/** Bitwarden item ID */
+		bitwarden_item_id?: string | null;
+		/** 1Password vault ID */
+		onepassword_vault_id?: string | null;
+		/** 1Password item ID */
+		onepassword_item_id?: string | null;
+		/** 1Password item field id or label to treat as the TOTP secret, overriding 1Password's own field-type detection */
+		onepassword_totp_field_name?: string | null;
+		/** Azure Vault Name */
+		azure_vault_name?: string | null;
+		/** Azure Vault username key */
+		azure_vault_username_key?: string | null;
+		/** Azure Vault password key */
+		azure_vault_password_key?: string | null;
+		/** Azure Vault TOTP secret key */
+		azure_vault_totp_secret_key?: string | null;
+	};
 	'tasks.run': {
 		/** The goal or task description for Skyvern to accomplish */
 		prompt: string;
@@ -5143,8 +5235,8 @@ export type SkyvernOperationInputs = {
 };
 
 export type SkyvernOperationOutputs = {
-	'agentRuns.list': Array<SkyvernWorkflowRun>;
-	'agentRuns.listByAgent': Array<SkyvernWorkflowRun>;
+	'runs.listAgents': Array<SkyvernWorkflowRun>;
+	'runs.listByAgent': Array<SkyvernWorkflowRun>;
 	'agents.create': SkyvernWorkflow;
 	'agents.delete': SkyvernJsonValue;
 	'agents.get': SkyvernWorkflow;
@@ -5220,6 +5312,8 @@ export type SkyvernOperationOutputs = {
 	'smsNumbers.provision': SkyvernOrganizationPhoneNumberResponse;
 	'smsNumbers.release': SkyvernOrganizationPhoneNumberResponse;
 	'smsNumbers.search': Array<SkyvernAvailableManagedPhoneNumber>;
+	'tasks.downloadFiles': SkyvernWorkflowRunResponse;
+	'tasks.login': SkyvernWorkflowRunResponse;
 	'tasks.run': SkyvernTaskRunResponse;
 	'twilioCredentials.connect': SkyvernTwilioCredentialResponse;
 	'twilioCredentials.disconnect': Record<string, boolean>;

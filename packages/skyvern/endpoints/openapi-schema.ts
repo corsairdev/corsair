@@ -596,36 +596,7 @@ export function skyvernInputFields(id: string): readonly SkyvernInputField[] {
  * collected.
  */
 // `unknown` because the walk pairs a validated value with its raw JSON Schema.
-export function customerMapKeys(
-	schema: unknown,
-	value: unknown,
-	depth = 0,
-): string[] {
-	if (depth > 10 || value === null || typeof value !== 'object') return [];
-	const options = alternatives(schema);
-	if (Array.isArray(value)) {
-		const items = options.find((option) => option.items !== undefined)?.items;
-		return value.flatMap((item) => customerMapKeys(items, item, depth + 1));
-	}
-	const keys: string[] = [];
-	for (const [key, inner] of Object.entries(value)) {
-		const declared = options.find(
-			(option) => isRecord(option.properties) && key in option.properties,
-		);
-		if (declared && isRecord(declared.properties)) {
-			keys.push(...customerMapKeys(declared.properties[key], inner, depth + 1));
-			continue;
-		}
-		keys.push(key);
-		const map = options.find((option) =>
-			isRecord(option.additionalProperties),
-		)?.additionalProperties;
-		keys.push(...customerMapKeys(map, inner, depth + 1));
-	}
-	return keys;
-}
 
-/** Shown in place of a map key (a metadata key, a header name) in an issue path. */
 export const MASKED_KEY = '<key>';
 
 /** The schemas a value may match: the schema itself, or each union member. */

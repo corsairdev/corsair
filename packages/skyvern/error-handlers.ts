@@ -86,7 +86,7 @@ export const errorHandlers = {
 			return code !== undefined && code >= 500;
 		},
 		// Only reads are retried: a write may already have happened, and
-		// Skyvern documents no idempotency keys.
+		// Agent creation accepts an idempotency key. Other mutations may run twice.
 		handler: async (error: Error) =>
 			isRead(error)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }

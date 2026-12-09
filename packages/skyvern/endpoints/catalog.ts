@@ -9,10 +9,6 @@ import { skyvernSchemaEntry } from './openapi-schema';
 import { createSkyvernOperation as op } from './operations';
 
 export const skyvernEndpointsNested = {
-	agentRuns: {
-		list: op('agentRuns.list'),
-		listByAgent: op('agentRuns.listByAgent'),
-	},
 	agents: {
 		create: op('agents.create'),
 		delete: op('agents.delete'),
@@ -80,6 +76,8 @@ export const skyvernEndpointsNested = {
 		get: op('runs.get'),
 		getTimeline: op('runs.getTimeline'),
 		list: op('runs.list'),
+		listAgents: op('runs.listAgents'),
+		listByAgent: op('runs.listByAgent'),
 		replayWebhook: op('runs.replayWebhook'),
 		retry: op('runs.retry'),
 	},
@@ -104,6 +102,8 @@ export const skyvernEndpointsNested = {
 		search: op('smsNumbers.search'),
 	},
 	tasks: {
+		downloadFiles: op('tasks.downloadFiles'),
+		login: op('tasks.login'),
 		run: op('tasks.run'),
 	},
 	twilioCredentials: {
@@ -120,8 +120,8 @@ export const skyvernEndpointsNested = {
 } as const;
 
 export const skyvernEndpointSchemas = {
-	'agentRuns.list': skyvernSchemaEntry('agentRuns.list'),
-	'agentRuns.listByAgent': skyvernSchemaEntry('agentRuns.listByAgent'),
+	'runs.listAgents': skyvernSchemaEntry('runs.listAgents'),
+	'runs.listByAgent': skyvernSchemaEntry('runs.listByAgent'),
 	'agents.create': skyvernSchemaEntry('agents.create'),
 	'agents.delete': skyvernSchemaEntry('agents.delete'),
 	'agents.get': skyvernSchemaEntry('agents.get'),
@@ -186,6 +186,8 @@ export const skyvernEndpointSchemas = {
 	'smsNumbers.provision': skyvernSchemaEntry('smsNumbers.provision'),
 	'smsNumbers.release': skyvernSchemaEntry('smsNumbers.release'),
 	'smsNumbers.search': skyvernSchemaEntry('smsNumbers.search'),
+	'tasks.login': skyvernSchemaEntry('tasks.login'),
+	'tasks.downloadFiles': skyvernSchemaEntry('tasks.downloadFiles'),
 	'tasks.run': skyvernSchemaEntry('tasks.run'),
 	'twilioCredentials.connect': skyvernSchemaEntry('twilioCredentials.connect'),
 	'twilioCredentials.disconnect': skyvernSchemaEntry(
@@ -201,20 +203,20 @@ export const skyvernEndpointSchemas = {
 } satisfies RequiredPluginEndpointSchemas<typeof skyvernEndpointsNested>;
 
 export const skyvernEndpointMeta = {
-	'agentRuns.list': {
-		riskLevel: 'destructive',
+	'runs.listAgents': {
+		riskLevel: 'read',
 		description:
 			"List workflow runs across all workflows for the current organization. Results are paginated and can be filtered by status, search_key, and error_code. All filters are combined with AND logic — a run must match every supplied filter to be returned. ### search_key A case-insensitive substring search that matches against any of the following fields: | Searched field | Description | |---|---| | `workflow_run_id` | The unique run identifier (e.g. `wr_123…`) | | `workflow_permanent_id` | The permanent ID of the workflow that ran (e.g. `wpid_123…`) | | Workflow title | The title of the workflow that ran | | Parameter key | The `key` of any workflow parameter definition associated with the run | | Parameter description | The `description` of any workflow parameter definition | | Run parameter value | The actual value supplied for any parameter when the run was created | | `extra_http_headers` | Extra HTTP headers attached to the run (header names, and values that are a bare `{{ parameter }}` reference) | | `webhook_callback_url` | The webhook URL the run posts its result to | Soft-deleted parameter definitions are excluded from key/description matching. A run is returned if any of the fields above contain the search term. A complete identifier also matches the run that used it, by exact equality: | Identifier | Description | |---|---| | `browser_profile_id` | The browser profile the run used (e.g. `bp_123…`) | | `browser_session_id` | The browser session the run used (e.g. `pbs_123…`) | | Credential id | A credential the run used (e.g. `cred_123…`) | | `workflow_run_id` | The run itself (e.g. `wr_123…`) | | Task id | The workflow run the task ran in, when that run is top-level (e.g. `tsk_123…`) | A complete browser profile, browser session, workflow run or task id is matched against those identifiers only, not the text fields above. A credential id matches a run when it is the run's sequential credential, the credential the run selected from a pool or fell back to, or the credential bound by a credential parameter on the run's workflow version when the run was created and the run recorded no selection for that parameter. Other pool and fallback members the run did not use do not match. ### Default search window A `search_key` other than a complete browser profile, browser session, workflow run or task id is matched only against runs created in the 30 days before `created_at_end` (or before now) unless the request supplies `created_at_start`. This includes complete credential ids. Supply `created_at_start` (and optionally `created_at_end`) to search a different range. Explicit bounds apply to every search, complete ids included. Listings without `search_key` are not windowed. To fetch one run by its id, use `GET /v1/runs/{run_id}`. ### created_at_start / created_at_end Optional ISO 8601 bounds on the run's creation time: `created_at_start` is inclusive and `created_at_end` is exclusive. A timestamp without an offset is read as UTC. ### error_code An exact-match filter against the `error_code` field inside each task's `errors` JSON array. A run matches if any of its tasks contains an error object with a matching `error_code` value. Error codes are user-defined strings set during workflow execution (e.g. `INVALID_CREDENTIALS`, `LOGIN_FAILED`, `CAPTCHA_DETECTED`). ### Combining filters All query parameters use AND logic: - `?status=failed` — only failed runs - `?status=failed&error_code=LOGIN_FAILED` — failed runs and have a LOGIN_FAILED error - `?status=failed&error_code=LOGIN_FAILED&search_key=prod_credential` — all three conditions must match (searched over the last 30 days) - `?search_key=prod_credential&created_at_start=2026-01-01T00:00:00Z&created_at_end=2026-02-01T00:00:00Z` — search one explicit month.",
 	},
-	'agentRuns.listByAgent': {
-		riskLevel: 'destructive',
+	'runs.listByAgent': {
+		riskLevel: 'read',
 		description:
 			"List runs for a specific workflow. Supports filtering by status, search_key, and error_code. All filters are combined with AND logic. Unindexed free-text searches can paginate only through the first 1,000 matching runs. Split larger exports into narrower `created_at_start`/`created_at_end` windows or use a complete run/task ID. ### search_key Case-insensitive substring search across: workflow run ID, parameter key, parameter description, run parameter value, extra HTTP headers and webhook callback URL. A run is returned if any of these fields match. Soft-deleted parameter definitions are excluded from key/description matching. A complete browser profile ID, browser session ID or credential ID matches the run that used it exactly (no substring match). A complete workflow run ID matches that run. A complete task ID matches the workflow run the task ran in, when this list includes that run, or the standalone task itself where standalone tasks are listed. A complete browser profile, browser session, workflow run or task ID is matched against those identifiers only, not the text fields. A credential ID matches when it is the run's sequential credential, the credential the run selected from a pool or fell back to, or the credential bound by a credential parameter on the run's workflow version when the run was created and the run recorded no selection for it. The workflow title and workflow permanent ID are matched as well. ### error_code Exact-match filter on the `error_code` field inside each task's `errors` JSON array. A run matches if any of its tasks contains an error with a matching `error_code`. ### include_child_runs Child runs — runs this workflow started from inside another workflow run — are excluded by default, so the history shows only top-level runs. Pass `include_child_runs=true` to list them as well; every run carries a `parent_workflow_run_id` that is `null` for top-level runs.",
 	},
 	'agents.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create the initial version of a Skyvern agent and define its blocks and parameters.',
+			'Create an agent with its first set of blocks and parameters. Accepts an optional idempotency key.',
 	},
 	'agents.delete': {
 		riskLevel: 'destructive',
@@ -223,26 +225,27 @@ export const skyvernEndpointMeta = {
 	'agents.get': {
 		riskLevel: 'read',
 		description:
-			"Fetch a single agent definition by its permanent id, optionally pinned to a specific version. Returns the agent's blocks, parameters, and metadata.",
+			'Fetch an agent definition by permanent ID and optional version. HTTP request headers and bodies are masked.',
 	},
 	'agents.list': {
 		riskLevel: 'read',
 		description:
-			'Get all workflows with the latest version for the organization. Search semantics: - If `search_key` is provided, its value is used as a unified search term for `workflows.title`, `folders.title`, and workflow parameter metadata (key, description, and default_value for `WorkflowParameterModel`). - Falls back to deprecated `title` (title-only search) if `search_key` is not provided. - Parameter metadata search excludes soft-deleted parameter rows across all parameter tables.',
+			'List agent definitions for the organization. HTTP request headers and bodies are masked.',
 	},
 	'agents.listVersions': {
 		riskLevel: 'read',
-		description: 'Get all versions of a workflow by its permanent ID.',
+		description:
+			'List saved versions of an agent. HTTP request headers and bodies are masked.',
 	},
 	'agents.move': {
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			"Update a workflow's folder assignment for the latest version.",
 	},
 	'agents.run': {
 		riskLevel: 'destructive',
 		description:
-			'Start a billable execution of an agent with its input configuration and optional callback.',
+			'Start a billable execution of an agent with supplied run inputs, optional browser configuration and callback.',
 	},
 	'agents.update': {
 		riskLevel: 'destructive',
@@ -255,19 +258,19 @@ export const skyvernEndpointMeta = {
 			'Download the raw content of an artifact (supports bundled artifacts).',
 	},
 	'artifacts.list': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'List the files created during a run, including screenshots and recordings.',
+			'List artifact metadata for a run. Use the artifact ID with artifacts.download to retrieve its bytes.',
 	},
 	'auditEvents.export': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'Export audit events for the authenticated organization as JSON. Only organization admins and full API keys may export. The default window is the last 90 days, with timezone-aware since/until bounds, newest-first keyset pagination, and a maximum page size of 500.',
+			'Export organization audit events within a date range as JSON.',
 	},
 	'auditEvents.exportRunActivity': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'Export top-level workflow runs for the authenticated organization as JSON. Only organization admins and full API keys may export. The default window is the last 90 days, with timezone-aware since/until bounds, newest-first keyset pagination, and a maximum page size of 500.',
+			'Export organization run activity within a date range as JSON.',
 	},
 	'browserProfiles.create': {
 		riskLevel: 'destructive',
@@ -333,15 +336,15 @@ export const skyvernEndpointMeta = {
 		description: 'Creates a new credential for the current organization.',
 	},
 	'credentials.delete': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Deletes a specific credential by its ID.',
 	},
 	'credentials.get': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Retrieves a specific credential by its ID.',
 	},
 	'credentials.list': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Retrieves a paginated list of credentials for the current organization.',
 	},
@@ -394,7 +397,7 @@ export const skyvernEndpointMeta = {
 			'Start a workflow run that extracts structured details from a job posting.',
 	},
 	'jobApplications.listRuns': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'List workflow runs started by job recipe requests.',
 	},
 	'jobApplications.submit': {
@@ -412,15 +415,15 @@ export const skyvernEndpointMeta = {
 			'Cancel multiple runs (tasks or workflows) in a single request.',
 	},
 	'runs.get': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Get run information (task run, workflow run).',
 	},
 	'runs.getTimeline': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description: 'Get timeline for a run (workflow run or task_v2 run).',
 	},
 	'runs.list': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Paginate tasks and agent runs across the organization and filter by run status or creation date.',
 	},
@@ -448,7 +451,7 @@ export const skyvernEndpointMeta = {
 			'Permanently delete a schedule so it never triggers again. Returns an acknowledgement flag.',
 	},
 	'schedules.disable': {
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Pause a schedule so it stops triggering runs, without deleting it. Returns the updated schedule.',
 	},
@@ -500,6 +503,16 @@ export const skyvernEndpointMeta = {
 		riskLevel: 'read',
 		description:
 			'Search for available US Skyvern-managed SMS numbers, optionally by area code.',
+	},
+	'tasks.login': {
+		riskLevel: 'destructive',
+		description:
+			'Start a billable browser sign-in with a stored Skyvern, Bitwarden, 1Password or Azure Vault credential. Poll the returned run ID.',
+	},
+	'tasks.downloadFiles': {
+		riskLevel: 'destructive',
+		description:
+			'Start a billable browser task that follows navigation instructions to download a file. Poll the returned run ID.',
 	},
 	'tasks.run': {
 		riskLevel: 'destructive',

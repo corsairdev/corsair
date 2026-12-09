@@ -96,3 +96,139 @@ it('sends the tenant key using x-api-key', async () => {
 		new Headers(fetch.mock.calls[0]?.[1]?.headers).has('authorization'),
 	).toBe(false);
 });
+
+it('starts a login run with a stored Skyvern credential', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			run_id: 'wr_123',
+			status: 'queued',
+			run_type: 'workflow_run',
+		}),
+	);
+	expect(
+		await api().tasks.login({
+			url: 'https://example.com',
+			credential_type: 'skyvern',
+			credential_id: 'cred_123',
+		}),
+	).toHaveProperty('run_id', 'wr_123');
+	expect(fetch).toHaveBeenCalledWith(
+		'https://api.skyvern.com/v1/run/tasks/login',
+		expect.objectContaining({
+			method: 'POST',
+			body: '{"url":"https://example.com","credential_type":"skyvern","credential_id":"cred_123"}',
+		}),
+	);
+});
+
+it('starts a file download run using the documented suffix', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			run_id: 'wr_123',
+			status: 'queued',
+			run_type: 'workflow_run',
+		}),
+	);
+	expect(
+		await api().tasks.downloadFiles({
+			url: 'https://example.com/downloads',
+			navigation_goal: 'Click Download PDF',
+			download_suffix: 'report.pdf',
+		}),
+	).toHaveProperty('run_id', 'wr_123');
+	expect(fetch).toHaveBeenCalledWith(
+		'https://api.skyvern.com/v1/run/tasks/download_files',
+		expect.objectContaining({
+			method: 'POST',
+			body: '{"url":"https://example.com/downloads","navigation_goal":"Click Download PDF","download_suffix":"report.pdf"}',
+		}),
+	);
+});
+
+it('masks HTTP request headers and bodies inside live agent definitions and loops', async () => {
+	const http = {
+		block_type: 'http_request',
+		label: 'precheck',
+		headers: { Authorization: 'Bearer stored-token' },
+		body: { secret: 'stored-body' },
+	};
+	const workflow = {
+		workflow_permanent_id: 'wpid_123',
+		workflow_definition: {
+			parameters: [],
+			blocks: [
+				http,
+				{ block_type: 'for_loop', label: 'retry', loop_blocks: [http] },
+			],
+		},
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(workflow));
+	const result = await api().agents.get({ workflow_permanent_id: 'wpid_123' });
+	const masked = { ...http, headers: { Authorization: '***' }, body: '***' };
+	expect(result.workflow_definition?.blocks).toEqual([
+		masked,
+		{ block_type: 'for_loop', label: 'retry', loop_blocks: [masked] },
+	]);
+});
+
+it('returns run metadata and strips signed links and its live browser address', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			run_id: 'wr_123',
+			status: 'completed',
+			run_type: 'workflow_run',
+			downloaded_files: [
+				{
+					filename: 'report.pdf',
+					url: 'https://example.test/download?token=private',
+				},
+			],
+			recording_url: 'https://example.test/recording?token=private',
+			screenshot_urls: ['https://example.test/screenshot?token=private'],
+			run_request: {
+				browser_address: 'wss://example.test/browser?token=private',
+			},
+		}),
+	);
+	const result = await api().runs.get({ run_id: 'wr_123' });
+	expect(result).toMatchObject({ run_id: 'wr_123', status: 'completed' });
+	expect(JSON.stringify(result)).not.toContain('token=private');
+});
+
+it('returns a named tenant to Skyvern Cloud when the default tenant uses a proxy', async () => {
+	const plugin = skyvern({ baseUrl: 'https://skyvern.example.test' });
+	const tenant = createCorsair({
+		multiTenancy: true,
+		plugins: [{ ...plugin, keyBuilder: async () => 'named-account-key' }],
+	}).withTenant('named');
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ version: 'b7fdd9a' }));
+	await tenant.skyvern.api.server.getVersion({});
+	expect(fetch).toHaveBeenCalledWith(
+		'https://api.skyvern.com/v1/version',
+		expect.objectContaining({ method: 'GET' }),
+	);
+});
+
+it('retries a short Skyvern browser startup limit', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					detail: 'Too many browser sessions starting at once',
+					error_code: 'too_many_starting_browser_sessions',
+				},
+				{ status: 429, headers: { 'Retry-After': '0' } },
+			),
+		)
+		.mockResolvedValueOnce(Response.json({ browser_session_id: 'pbs_123' }));
+	expect(await api().browserSessions.create({ timeout: 30 })).toHaveProperty(
+		'browser_session_id',
+		'pbs_123',
+	);
+	expect(fetch).toHaveBeenCalledTimes(2);
+});

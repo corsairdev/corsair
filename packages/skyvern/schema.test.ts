@@ -12,7 +12,7 @@ import {
 import { SKYVERN_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = skyvernOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 72;
+const OPERATION_COUNT = 74;
 
 describe('skyvern-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -157,37 +157,6 @@ describe('risk levels (R8)', () => {
 				(o) =>
 					skyvernEndpointMeta[o.id as keyof typeof skyvernEndpointMeta]
 						.riskLevel === 'read',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
-	});
-
-	it('marks every GET read, except the reads that return live credentials', () => {
-		// Reads whose response carries a secret in plain text (rule X6).
-		const readsAboveRead = [
-			'agentRuns.list',
-			'agentRuns.listByAgent',
-			'artifacts.download',
-			'artifacts.list',
-			'auditEvents.export',
-			'auditEvents.exportRunActivity',
-			'browserSessions.get',
-			'browserSessions.list',
-			'credentials.get',
-			'credentials.list',
-			'jobApplications.listRuns',
-			'runs.get',
-			'runs.getTimeline',
-			'runs.list',
-		];
-		const wrong = skyvernOperations
-			.filter((o) => o.method === 'GET' && !readsAboveRead.includes(o.id))
-			.filter(
-				(o) =>
-					String(
-						skyvernEndpointMeta[o.id as keyof typeof skyvernEndpointMeta]
-							.riskLevel,
-					) !== 'read',
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);

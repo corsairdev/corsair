@@ -3,237 +3,6 @@
   "fetched": "2026-12-09",
   "operations": [
     {
-      "id": "agentRuns.list",
-      "method": "GET",
-      "path": "/v1/agents/runs",
-      "tag": "Runs",
-      "summary": "Get all runs",
-      "request": "none",
-      "response": "json",
-      "singleAttempt": true,
-      "input": {
-        "type": "object",
-        "properties": {
-          "page": {
-            "type": "integer",
-            "maximum": 1000000,
-            "minimum": 1,
-            "description": "Page number for pagination.",
-            "default": 1,
-            "x-corsair-in": "query"
-          },
-          "page_size": {
-            "type": "integer",
-            "maximum": 1000,
-            "minimum": 1,
-            "description": "Number of runs to return per page.",
-            "default": 10,
-            "x-corsair-in": "query"
-          },
-          "status": {
-            "anyOf": [
-              {
-                "type": "array",
-                "items": {
-                  "$ref": "WorkflowRunStatus"
-                }
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Filter by one or more run statuses.",
-            "x-corsair-in": "query"
-          },
-          "search_key": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 500
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Case-insensitive substring search across: workflow run ID, parameter key, parameter description, run parameter value, extra HTTP headers and webhook callback URL. A run is returned if any of these fields match. Soft-deleted parameter definitions are excluded from key/description matching. A complete browser profile ID, browser session ID or credential ID matches the run that used it exactly (no substring match). A complete workflow run ID matches that run. A complete task ID matches the workflow run the task ran in, when this list includes that run, or the standalone task itself where standalone tasks are listed. A complete browser profile, browser session, workflow run or task ID is matched against those identifiers only, not the text fields. A credential ID matches when it is the run's sequential credential, the credential the run selected from a pool or fell back to, or the credential bound by a credential parameter on the run's workflow version when the run was created and the run recorded no selection for it. The workflow title and workflow permanent ID are matched as well. Without created_at_start, a search other than a complete browser profile, browser session, workflow run or task ID covers only runs created in the 30 days before created_at_end (or before now).",
-            "x-corsair-in": "query"
-          },
-          "error_code": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 500
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Exact-match filter on the error_code field inside each task's errors JSON array. A run matches if any of its tasks contains an error with a matching error_code. Error codes are user-defined strings set during workflow execution.",
-            "x-corsair-in": "query"
-          },
-          "created_at_start": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only include runs created at or after this timestamp (ISO 8601; a value without an offset is read as UTC). Supplying it replaces the 30-day default window of a free-text search_key.",
-            "x-corsair-in": "query"
-          },
-          "created_at_end": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only include runs created strictly before this timestamp (ISO 8601; a value without an offset is read as UTC). Without created_at_start, a free-text search_key covers the 30 days before this timestamp.",
-            "x-corsair-in": "query"
-          }
-        }
-      },
-      "output": {
-        "type": "array",
-        "items": {
-          "$ref": "WorkflowRun"
-        }
-      }
-    },
-    {
-      "id": "agentRuns.listByAgent",
-      "method": "GET",
-      "path": "/v1/agents/{workflow_id}/runs",
-      "tag": "Runs",
-      "summary": "Get all runs by agent",
-      "request": "none",
-      "response": "json",
-      "singleAttempt": true,
-      "input": {
-        "type": "object",
-        "properties": {
-          "workflow_id": {
-            "type": "string",
-            "x-corsair-in": "path"
-          },
-          "page": {
-            "type": "integer",
-            "maximum": 1000000,
-            "minimum": 1,
-            "description": "Page number for pagination.",
-            "default": 1,
-            "x-corsair-in": "query"
-          },
-          "page_size": {
-            "type": "integer",
-            "maximum": 1000,
-            "minimum": 1,
-            "description": "Number of runs to return per page.",
-            "default": 10,
-            "x-corsair-in": "query"
-          },
-          "status": {
-            "anyOf": [
-              {
-                "type": "array",
-                "items": {
-                  "$ref": "WorkflowRunStatus"
-                }
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Filter by one or more run statuses.",
-            "x-corsair-in": "query"
-          },
-          "search_key": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 500
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Case-insensitive substring search across: workflow run ID, parameter key, parameter description, run parameter value, extra HTTP headers and webhook callback URL. A run is returned if any of these fields match. Soft-deleted parameter definitions are excluded from key/description matching. A complete browser profile ID, browser session ID or credential ID matches the run that used it exactly (no substring match). A complete workflow run ID matches that run. A complete task ID matches the workflow run the task ran in, when this list includes that run, or the standalone task itself where standalone tasks are listed. A complete browser profile, browser session, workflow run or task ID is matched against those identifiers only, not the text fields. A credential ID matches when it is the run's sequential credential, the credential the run selected from a pool or fell back to, or the credential bound by a credential parameter on the run's workflow version when the run was created and the run recorded no selection for it. The workflow title and workflow permanent ID are matched as well.",
-            "x-corsair-in": "query"
-          },
-          "error_code": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 500
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Exact-match filter on the error_code field inside each task's errors JSON array. A run matches if any of its tasks contains an error with a matching error_code. Error codes are user-defined strings set during workflow execution.",
-            "x-corsair-in": "query"
-          },
-          "created_at_start": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only include runs created at or after this UTC timestamp (ISO 8601).",
-            "x-corsair-in": "query"
-          },
-          "created_at_end": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only include runs created strictly before this UTC timestamp (ISO 8601).",
-            "x-corsair-in": "query"
-          },
-          "tags": {
-            "anyOf": [
-              {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "maxItems": 20
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Filter by run tags. Each term is a label (`production`), a group (`env:*`), or a group:label (`env:prod`). Repeat the param or comma-separate (`?tags=env:prod,env:staging`). AND across distinct terms, OR within a group's labels (`?tags=customer:acme,env:prod,env:staging` -> customer=acme AND env in (prod, staging)). A label term matches the value across any/no group. Matches current tag values only.",
-            "x-corsair-in": "query"
-          },
-          "include_child_runs": {
-            "type": "boolean",
-            "description": "Include child workflow runs — runs started from inside another workflow run. Excluded by default so the history shows only top-level runs.",
-            "default": false,
-            "x-corsair-in": "query"
-          }
-        },
-        "required": ["workflow_id"]
-      },
-      "output": {
-        "type": "array",
-        "items": {
-          "$ref": "WorkflowRun"
-        }
-      }
-    },
-    {
       "id": "agents.create",
       "method": "POST",
       "path": "/v1/agents",
@@ -241,7 +10,6 @@
       "summary": "Create a new agent",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -307,7 +75,6 @@
       "summary": "Delete an agent",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -329,7 +96,6 @@
       "summary": "Get an agent by id",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -370,7 +136,6 @@
       "summary": "Get all agents",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -486,7 +251,6 @@
       "summary": "Get agent versions",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -517,7 +281,6 @@
       "summary": "Update agent folder",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -553,7 +316,6 @@
       "summary": "Run an agent",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -846,7 +608,6 @@
       "summary": "Update an agent",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -893,7 +654,6 @@
       "request": "none",
       "response": "file",
       "fileTypes": ["application/octet-stream"],
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -913,7 +673,6 @@
       "summary": "Get artifacts for a run",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -954,7 +713,6 @@
       "summary": "Export organization audit events",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1051,7 +809,6 @@
       "summary": "Export workflow run activity",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1115,7 +872,6 @@
       "summary": "Create a browser profile",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1203,7 +959,6 @@
       "summary": "Delete browser profile",
       "request": "none",
       "response": "empty",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1224,7 +979,6 @@
       "summary": "Get browser profile",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1248,7 +1002,6 @@
       "summary": "Get browser profile usage",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1272,7 +1025,6 @@
       "summary": "List browser profiles",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1337,7 +1089,6 @@
       "summary": "Update browser profile",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1418,7 +1169,6 @@
       "summary": "Close a session",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1440,7 +1190,6 @@
       "summary": "Create a session",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1586,7 +1335,6 @@
       "request": "json",
       "response": "json",
       "emptyOk": true,
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1615,7 +1363,6 @@
       "summary": "Get a session",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1639,7 +1386,6 @@
       "summary": "Get active browser sessions",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {}
@@ -1659,7 +1405,6 @@
       "summary": "Update a session",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1687,7 +1432,6 @@
       "summary": "List selectable browser types",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {}
@@ -1707,7 +1451,6 @@
       "summary": "Create credential",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1825,7 +1568,6 @@
       "summary": "Delete credential",
       "request": "none",
       "response": "empty",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1846,7 +1588,6 @@
       "summary": "Get credential by ID",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1870,7 +1611,6 @@
       "summary": "Get all credentials",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1944,7 +1684,6 @@
       "summary": "Send TOTP code",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2052,7 +1791,6 @@
       "summary": "Update credential",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2175,7 +1913,6 @@
       "summary": "Delete File",
       "request": "none",
       "response": "empty",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2195,7 +1932,6 @@
       "summary": "Upload a file",
       "request": "multipart",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2229,7 +1965,6 @@
       "summary": "Create folder",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2265,7 +2000,6 @@
       "summary": "Delete folder",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2296,7 +2030,6 @@
       "summary": "Get folder",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2320,7 +2053,6 @@
       "summary": "Get folders",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2369,7 +2101,6 @@
       "summary": "Update folder",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2417,7 +2148,6 @@
       "summary": "Extract a job application posting",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2485,7 +2215,6 @@
       "summary": "List job recipe runs",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2519,7 +2248,6 @@
       "summary": "Apply to a job",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2688,7 +2416,6 @@
       "summary": "Cancel a run by id",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2710,7 +2437,6 @@
       "summary": "Bulk cancel runs",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2737,7 +2463,6 @@
       "summary": "Get run info by id",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2768,7 +2493,6 @@
       "summary": "Get run timeline",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2795,7 +2519,6 @@
       "summary": "List runs",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2915,6 +2638,235 @@
       }
     },
     {
+      "id": "runs.listAgents",
+      "method": "GET",
+      "path": "/v1/agents/runs",
+      "tag": "Runs",
+      "summary": "Get all runs",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "maximum": 1000000,
+            "minimum": 1,
+            "description": "Page number for pagination.",
+            "default": 1,
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "maximum": 1000,
+            "minimum": 1,
+            "description": "Number of runs to return per page.",
+            "default": 10,
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "WorkflowRunStatus"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filter by one or more run statuses.",
+            "x-corsair-in": "query"
+          },
+          "search_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Case-insensitive substring search across: workflow run ID, parameter key, parameter description, run parameter value, extra HTTP headers and webhook callback URL. A run is returned if any of these fields match. Soft-deleted parameter definitions are excluded from key/description matching. A complete browser profile ID, browser session ID or credential ID matches the run that used it exactly (no substring match). A complete workflow run ID matches that run. A complete task ID matches the workflow run the task ran in, when this list includes that run, or the standalone task itself where standalone tasks are listed. A complete browser profile, browser session, workflow run or task ID is matched against those identifiers only, not the text fields. A credential ID matches when it is the run's sequential credential, the credential the run selected from a pool or fell back to, or the credential bound by a credential parameter on the run's workflow version when the run was created and the run recorded no selection for it. The workflow title and workflow permanent ID are matched as well. Without created_at_start, a search other than a complete browser profile, browser session, workflow run or task ID covers only runs created in the 30 days before created_at_end (or before now).",
+            "x-corsair-in": "query"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Exact-match filter on the error_code field inside each task's errors JSON array. A run matches if any of its tasks contains an error with a matching error_code. Error codes are user-defined strings set during workflow execution.",
+            "x-corsair-in": "query"
+          },
+          "created_at_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only include runs created at or after this timestamp (ISO 8601; a value without an offset is read as UTC). Supplying it replaces the 30-day default window of a free-text search_key.",
+            "x-corsair-in": "query"
+          },
+          "created_at_end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only include runs created strictly before this timestamp (ISO 8601; a value without an offset is read as UTC). Without created_at_start, a free-text search_key covers the 30 days before this timestamp.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "WorkflowRun"
+        }
+      }
+    },
+    {
+      "id": "runs.listByAgent",
+      "method": "GET",
+      "path": "/v1/agents/{workflow_id}/runs",
+      "tag": "Runs",
+      "summary": "Get all runs by agent",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workflow_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "maximum": 1000000,
+            "minimum": 1,
+            "description": "Page number for pagination.",
+            "default": 1,
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "maximum": 1000,
+            "minimum": 1,
+            "description": "Number of runs to return per page.",
+            "default": 10,
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "WorkflowRunStatus"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filter by one or more run statuses.",
+            "x-corsair-in": "query"
+          },
+          "search_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Case-insensitive substring search across: workflow run ID, parameter key, parameter description, run parameter value, extra HTTP headers and webhook callback URL. A run is returned if any of these fields match. Soft-deleted parameter definitions are excluded from key/description matching. A complete browser profile ID, browser session ID or credential ID matches the run that used it exactly (no substring match). A complete workflow run ID matches that run. A complete task ID matches the workflow run the task ran in, when this list includes that run, or the standalone task itself where standalone tasks are listed. A complete browser profile, browser session, workflow run or task ID is matched against those identifiers only, not the text fields. A credential ID matches when it is the run's sequential credential, the credential the run selected from a pool or fell back to, or the credential bound by a credential parameter on the run's workflow version when the run was created and the run recorded no selection for it. The workflow title and workflow permanent ID are matched as well.",
+            "x-corsair-in": "query"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Exact-match filter on the error_code field inside each task's errors JSON array. A run matches if any of its tasks contains an error with a matching error_code. Error codes are user-defined strings set during workflow execution.",
+            "x-corsair-in": "query"
+          },
+          "created_at_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only include runs created at or after this UTC timestamp (ISO 8601).",
+            "x-corsair-in": "query"
+          },
+          "created_at_end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only include runs created strictly before this UTC timestamp (ISO 8601).",
+            "x-corsair-in": "query"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filter by run tags. Each term is a label (`production`), a group (`env:*`), or a group:label (`env:prod`). Repeat the param or comma-separate (`?tags=env:prod,env:staging`). AND across distinct terms, OR within a group's labels (`?tags=customer:acme,env:prod,env:staging` -> customer=acme AND env in (prod, staging)). A label term matches the value across any/no group. Matches current tag values only.",
+            "x-corsair-in": "query"
+          },
+          "include_child_runs": {
+            "type": "boolean",
+            "description": "Include child workflow runs — runs started from inside another workflow run. Excluded by default so the history shows only top-level runs.",
+            "default": false,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["workflow_id"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "WorkflowRun"
+        }
+      }
+    },
+    {
       "id": "runs.replayWebhook",
       "method": "POST",
       "path": "/v1/runs/{run_id}/retry_webhook",
@@ -2923,7 +2875,6 @@
       "request": "json",
       "response": "json",
       "bodyField": "body",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2944,7 +2895,8 @@
             "x-corsair-in": "rawBody"
           }
         },
-        "required": ["run_id"]
+        "required": ["run_id"],
+        "additionalProperties": false
       },
       "output": {
         "$ref": "RunWebhookReplayResponse"
@@ -2958,7 +2910,6 @@
       "summary": "Retry a run",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -3008,7 +2959,6 @@
       "summary": "Cancel a one-time agent schedule",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -3035,7 +2985,6 @@
       "summary": "Create a schedule for an agent",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -3148,7 +3097,6 @@
       "summary": "Delete an agent schedule",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -3175,7 +3123,6 @@
       "summary": "Disable an agent schedule",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -3202,7 +3149,6 @@
       "summary": "Enable an agent schedule",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -3229,7 +3175,6 @@
       "summary": "Get an agent schedule by id",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -3256,7 +3201,6 @@
       "summary": "List all schedules for the organization",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -3313,7 +3257,6 @@
       "summary": "List schedules for an agent",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -3336,7 +3279,6 @@
       "summary": "Update an agent schedule",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -3457,7 +3399,6 @@
       "summary": "Get server version",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {}
@@ -3477,7 +3418,6 @@
       "summary": "List managed SMS numbers",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {}
@@ -3497,7 +3437,6 @@
       "summary": "Provision managed SMS number",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -3520,7 +3459,6 @@
       "summary": "Release managed SMS number",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -3543,7 +3481,6 @@
       "summary": "Search available managed SMS numbers",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -3571,6 +3508,468 @@
       }
     },
     {
+      "id": "tasks.downloadFiles",
+      "method": "POST",
+      "path": "/v1/run/tasks/download_files",
+      "tag": "Agents",
+      "summary": "File Download Task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Website URL"
+          },
+          "webhook_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Webhook URL to send status updates"
+          },
+          "proxy_location": {
+            "anyOf": [
+              {
+                "$ref": "ProxyLocation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Proxy location to use"
+          },
+          "totp_identifier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Identifier for TOTP (Time-based One-Time Password) if required"
+          },
+          "totp_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "TOTP URL to fetch one-time passwords"
+          },
+          "browser_session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ID of the browser session to use, which is prefixed by `pbs_` e.g. `pbs_123456`"
+          },
+          "browser_profile_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ID of a browser profile to reuse for this run"
+          },
+          "start_fresh_browser": {
+            "type": "boolean",
+            "description": "When true, start this run from a fresh, empty browser and ignore any saved browser memory — no memory is read or written. A verified sign-in during the run still updates the credential's saved login.",
+            "default": false
+          },
+          "browser_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The CDP address for the task."
+          },
+          "extra_http_headers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Additional HTTP headers to include in requests"
+          },
+          "cdp_connect_headers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "HTTP headers attached ONLY to the CDP WebSocket handshake when connecting to a remote browser via browser_address. Never forwarded to target websites."
+          },
+          "max_screenshot_scrolling_times": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Maximum number of times to scroll for screenshots"
+          },
+          "navigation_goal": {
+            "type": "string",
+            "description": "Instructions for navigating to and downloading the file"
+          },
+          "download_suffix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Complete filename for the downloaded file. Supports {{ original_filename }}, which keeps the name the site gave the file, so {{ original_filename }} alone preserves it and prefix_{{ original_filename }} prefixes it. The source extension is used unless the configured filename includes an extension, which overrides it. {{ original_filename }} must be a standalone interpolation without filters or other transformations."
+          },
+          "download_timeout": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Timeout in seconds for the download operation"
+          },
+          "max_steps_per_run": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Maximum number of steps to execute"
+          }
+        },
+        "required": ["navigation_goal"]
+      },
+      "output": {
+        "$ref": "WorkflowRunResponse"
+      }
+    },
+    {
+      "id": "tasks.login",
+      "method": "POST",
+      "path": "/v1/run/tasks/login",
+      "tag": "Agents",
+      "summary": "Login Task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Website URL"
+          },
+          "webhook_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Webhook URL to send status updates"
+          },
+          "proxy_location": {
+            "anyOf": [
+              {
+                "$ref": "ProxyLocation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Proxy location to use"
+          },
+          "totp_identifier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Identifier for TOTP (Time-based One-Time Password) if required"
+          },
+          "totp_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "TOTP URL to fetch one-time passwords"
+          },
+          "browser_session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ID of the browser session to use, which is prefixed by `pbs_` e.g. `pbs_123456`"
+          },
+          "browser_profile_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ID of a browser profile to reuse for this run"
+          },
+          "start_fresh_browser": {
+            "type": "boolean",
+            "description": "When true, start this run from a fresh, empty browser and ignore any saved browser memory — no memory is read or written. A verified sign-in during the run still updates the credential's saved login.",
+            "default": false
+          },
+          "browser_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The CDP address for the task."
+          },
+          "extra_http_headers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Additional HTTP headers to include in requests"
+          },
+          "cdp_connect_headers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "HTTP headers attached ONLY to the CDP WebSocket handshake when connecting to a remote browser via browser_address. Never forwarded to target websites."
+          },
+          "max_screenshot_scrolling_times": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Maximum number of times to scroll for screenshots"
+          },
+          "credential_type": {
+            "$ref": "skyvern__schemas__credential_type__CredentialType",
+            "description": "Where to get the credential from"
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Login instructions. Skyvern has default prompt/instruction for login if this field is not provided."
+          },
+          "credential_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ID of the Skyvern credential to use for login."
+          },
+          "bitwarden_collection_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Bitwarden collection ID. You can find it in the Bitwarden collection URL. e.g. `https://vault.bitwarden.com/vaults/collection_id/items`"
+          },
+          "bitwarden_item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Bitwarden item ID"
+          },
+          "onepassword_vault_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "1Password vault ID"
+          },
+          "onepassword_item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "1Password item ID"
+          },
+          "onepassword_totp_field_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "1Password item field id or label to treat as the TOTP secret, overriding 1Password's own field-type detection"
+          },
+          "azure_vault_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Azure Vault Name"
+          },
+          "azure_vault_username_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Azure Vault username key"
+          },
+          "azure_vault_password_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Azure Vault password key"
+          },
+          "azure_vault_totp_secret_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Azure Vault TOTP secret key"
+          }
+        },
+        "required": ["credential_type"]
+      },
+      "output": {
+        "$ref": "WorkflowRunResponse"
+      }
+    },
+    {
       "id": "tasks.run",
       "method": "POST",
       "path": "/v1/run/tasks",
@@ -3578,7 +3977,6 @@
       "summary": "Run a task",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -3871,7 +4269,6 @@
       "summary": "Connect Twilio credentials",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -3893,7 +4290,6 @@
       "summary": "Disconnect Twilio credentials",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {}
@@ -3913,7 +4309,6 @@
       "summary": "Get Twilio credentials",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {}
@@ -3930,7 +4325,6 @@
       "summary": "Disable Twilio phone number",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -3952,7 +4346,6 @@
       "summary": "Enable Twilio phone number",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -3988,7 +4381,6 @@
       "summary": "List Twilio phone numbers",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {}
@@ -4008,7 +4400,6 @@
       "summary": "List registered phone numbers",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {}
@@ -24278,6 +24669,10 @@
       "type": "string",
       "enum": ["password", "credit_card", "secret"],
       "description": "Type of credential stored in the system."
+    },
+    "skyvern__schemas__credential_type__CredentialType": {
+      "type": "string",
+      "enum": ["skyvern", "bitwarden", "1password", "azure_vault"]
     }
   }
 }

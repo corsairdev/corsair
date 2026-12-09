@@ -1,12 +1,392 @@
 ---
 title: "Skyvern API: Tasks"
 sidebarTitle: "Tasks"
-description: "Skyvern API reference for Tasks: 1 `skyvern.api.*` operation with input and output types."
+description: "Skyvern API reference for Tasks: 3 `skyvern.api.*` operations with input and output types."
 ---
 
 <Info>
 Part of the [Skyvern API reference](/plugins/skyvern/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## downloadFiles
+
+`tasks.downloadFiles`
+
+Start a billable browser task that follows navigation instructions to download a file. Poll the returned run ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.tasks.downloadFiles({ url: 'https://example.com/downloads', navigation_goal: 'Navigate to the downloads page and click the Download PDF button', download_suffix: 'report.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Website URL |
+| `webhook_url` | `string \| null` | No | Webhook URL to send status updates |
+| `proxy_location` | `RESIDENTIAL \| US-CA \| US-NY \| US-TX \| US-FL \| US-WA \| RESIDENTIAL_ES \| RESIDENTIAL_IE \| RESIDENTIAL_GB \| RESIDENTIAL_IN \| RESIDENTIAL_JP \| RESIDENTIAL_FR \| RESIDENTIAL_DE \| RESIDENTIAL_NZ \| RESIDENTIAL_ZA \| RESIDENTIAL_AR \| RESIDENTIAL_AU \| RESIDENTIAL_BR \| RESIDENTIAL_TR \| RESIDENTIAL_CA \| RESIDENTIAL_MX \| RESIDENTIAL_IT \| RESIDENTIAL_NL \| RESIDENTIAL_PH \| RESIDENTIAL_KR \| RESIDENTIAL_SA \| RESIDENTIAL_ISP \| NONE \| null` | No | Proxy location to use |
+| `totp_identifier` | `string \| null` | No | Identifier for TOTP (Time-based One-Time Password) if required |
+| `totp_url` | `string \| null` | No | TOTP URL to fetch one-time passwords |
+| `browser_session_id` | `string \| null` | No | ID of the browser session to use, which is prefixed by `pbs_` e.g. `pbs_123456` |
+| `browser_profile_id` | `string \| null` | No | ID of a browser profile to reuse for this run |
+| `start_fresh_browser` | `boolean` | No | When true, start this run from a fresh, empty browser and ignore any saved browser memory — no memory is read or written. A verified sign-in during the run still updates the credential's saved login. |
+| `browser_address` | `string \| null` | No | The CDP address for the task. |
+| `extra_http_headers` | `Record<string, string> \| null` | No | Additional HTTP headers to include in requests |
+| `cdp_connect_headers` | `Record<string, string> \| null` | No | HTTP headers attached ONLY to the CDP WebSocket handshake when connecting to a remote browser via browser_address. Never forwarded to target websites. |
+| `max_screenshot_scrolling_times` | `number \| null` | No | Maximum number of times to scroll for screenshots |
+| `navigation_goal` | `string` | Yes | Instructions for navigating to and downloading the file |
+| `download_suffix` | `string \| null` | No | Complete filename for the downloaded file. Supports &#123;&#123; original_filename &#125;&#125;, which keeps the name the site gave the file, so &#123;&#123; original_filename &#125;&#125; alone preserves it and prefix_&#123;&#123; original_filename &#125;&#125; prefixes it. The source extension is used unless the configured filename includes an extension, which overrides it. &#123;&#123; original_filename &#125;&#125; must be a standalone interpolation without filters or other transformations. |
+| `download_timeout` | `number \| null` | No | Timeout in seconds for the download operation |
+| `max_steps_per_run` | `number \| null` | No | Maximum number of steps to execute |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string \| null` | No | Unique identifier for this run. Run ID starts with `tsk_` for task runs and `wr_` for workflow runs. |
+| `status` | `string \| null` | No | — |
+| `output` | `object \| any[] \| string \| null` | No | Output data from the run, if any. Format/schema depends on the data extracted by the run. |
+| `downloaded_files` | `object[] \| null` | No | List of files downloaded during the run |
+| `recording_url` | `string \| null \| null` | No | URL to the recording of the run |
+| `recording_archived` | `boolean \| null` | No | True when the recording exists but has been archived to cold storage and is not currently accessible. |
+| `screenshot_urls` | `string[] \| null \| null` | No | List of last n screenshot URLs in reverse chronological order - the first one the list is the latest screenshot. |
+| `failure_reason` | `string \| null \| null` | No | Reason for failure if the run failed or terminated |
+| `created_at` | `string \| null` | No | Timestamp when this run was created |
+| `modified_at` | `string \| null` | No | Timestamp when this run was last modified |
+| `queued_at` | `string \| null \| null` | No | Timestamp when this run was queued |
+| `started_at` | `string \| null \| null` | No | Timestamp when this run started execution |
+| `finished_at` | `string \| null \| null` | No | Timestamp when this run finished |
+| `app_url` | `string \| null \| null` | No | URL to the application UI where the run can be viewed |
+| `browser_session_id` | `string \| null \| null` | No | ID of the Skyvern persistent browser session used for this run |
+| `browser_profile_id` | `string \| null \| null` | No | ID of the browser profile used for this run |
+| `max_screenshot_scrolls` | `number \| null \| null` | No | The maximum number of scrolls for the post action screenshot. When it's None or 0, it takes the current viewpoint screenshot |
+| `script_run` | `object \| null` | No | The script run result |
+| `errors` | `object[] \| null` | No | The errors for the run |
+| `step_count` | `number \| null \| null` | No | Total number of steps executed in this run |
+| `run_type` | `string \| null` | No | Type of run - always workflow_run for workflow runs |
+| `attempt` | `number \| null` | No | One-based number of the current workflow run attempt |
+| `retry_pending` | `boolean \| null` | No | Whether another attempt is scheduled for this workflow run |
+| `next_attempt_at` | `string \| null \| null` | No | Timestamp when the next workflow run attempt is scheduled |
+| `attempts` | `object[] \| null` | No | Attempts recorded for this workflow run |
+| `run_with` | `string \| null` | No | Whether the workflow run was executed with agent or code |
+| `ai_fallback` | `boolean \| null \| null` | No | Whether to fallback to AI if code run fails. |
+| `script_id` | `string \| null \| null` | No | ID of the cached script used for this workflow run, if any. |
+| `browser_seed_source` | `string \| null \| null` | No | Which layer of the seed-precedence chain seeded this run's browser (provenance). |
+| `browser_settings_receipt` | `object \| null` | No | The timezone the run's browser reported against the one its workflow version requested. Null when the version requests no browser settings or the browser has not been measured yet. |
+| `run_request` | `object \| null` | No | The original request parameters used to start this workflow run |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+} | any[] | string | null | null
+```
+</Accordion>
+
+<Accordion title="downloaded_files full type">
+
+```text
+{
+  url?: string | null,
+  checksum?: string | null | null,
+  filename?: string | null | null,
+  file_size?: number | null | null,
+  modified_at?: string | null | null,
+  artifact_id?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="script_run full type">
+
+```text
+{
+  ai_fallback_triggered?: boolean | null,
+  script_id?: string | null | null,
+  script_revision_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="attempts full type">
+
+```text
+{
+  attempt_number?: number | null,
+  status?: string | null,
+  failure_reason?: string | null | null,
+  error_codes?: string[] | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  retry_decision?: string | null | null,
+  decision_reason?: string | null | null,
+  next_attempt_at?: string | null | null,
+  webhook_sent_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="browser_settings_receipt full type">
+
+```text
+{
+  requested_timezone_id?: string | null,
+  actual_timezone_id?: string | null | null,
+  source?: string | null,
+  status?: string | null,
+  warning?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="run_request full type">
+
+```text
+{
+  workflow_id?: string | null,
+  parameters?: {
+  } | null | null,
+  title?: string | null | null,
+  proxy_location?: string | {
+    country?: string | null,
+    subdivision?: string | null | null,
+    city?: string | null | null,
+    isISP?: boolean | null
+  } | {
+  } | null | null,
+  webhook_url?: string | null | null,
+  totp_url?: string | null | null,
+  totp_identifier?: string | null | null,
+  otp_request_id?: string | null | null,
+  browser_session_id?: string | null | null,
+  reuse_browser_session?: boolean | null | null,
+  browser_profile_id?: string | null | null,
+  start_fresh_browser?: boolean | null,
+  max_screenshot_scrolls?: number | null | null,
+  max_elapsed_time_minutes?: number | null | null,
+  extra_http_headers?: Record<string, string> | null | null,
+  cdp_connect_headers?: Record<string, string> | null | null,
+  browser_address?: string | null | null,
+  ai_fallback?: boolean | null | null,
+  run_with?: string | null | null,
+  browser_type?: string | null | null,
+  run_metadata?: Record<string, string> | null | null,
+  file_ids?: string[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## login
+
+`tasks.login`
+
+Start a billable browser sign-in with a stored Skyvern, Bitwarden, 1Password or Azure Vault credential. Poll the returned run ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skyvern.api.tasks.login({ url: 'https://example.com', credential_type: 'skyvern', credential_id: 'cred_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Website URL |
+| `webhook_url` | `string \| null` | No | Webhook URL to send status updates |
+| `proxy_location` | `RESIDENTIAL \| US-CA \| US-NY \| US-TX \| US-FL \| US-WA \| RESIDENTIAL_ES \| RESIDENTIAL_IE \| RESIDENTIAL_GB \| RESIDENTIAL_IN \| RESIDENTIAL_JP \| RESIDENTIAL_FR \| RESIDENTIAL_DE \| RESIDENTIAL_NZ \| RESIDENTIAL_ZA \| RESIDENTIAL_AR \| RESIDENTIAL_AU \| RESIDENTIAL_BR \| RESIDENTIAL_TR \| RESIDENTIAL_CA \| RESIDENTIAL_MX \| RESIDENTIAL_IT \| RESIDENTIAL_NL \| RESIDENTIAL_PH \| RESIDENTIAL_KR \| RESIDENTIAL_SA \| RESIDENTIAL_ISP \| NONE \| null` | No | Proxy location to use |
+| `totp_identifier` | `string \| null` | No | Identifier for TOTP (Time-based One-Time Password) if required |
+| `totp_url` | `string \| null` | No | TOTP URL to fetch one-time passwords |
+| `browser_session_id` | `string \| null` | No | ID of the browser session to use, which is prefixed by `pbs_` e.g. `pbs_123456` |
+| `browser_profile_id` | `string \| null` | No | ID of a browser profile to reuse for this run |
+| `start_fresh_browser` | `boolean` | No | When true, start this run from a fresh, empty browser and ignore any saved browser memory — no memory is read or written. A verified sign-in during the run still updates the credential's saved login. |
+| `browser_address` | `string \| null` | No | The CDP address for the task. |
+| `extra_http_headers` | `Record<string, string> \| null` | No | Additional HTTP headers to include in requests |
+| `cdp_connect_headers` | `Record<string, string> \| null` | No | HTTP headers attached ONLY to the CDP WebSocket handshake when connecting to a remote browser via browser_address. Never forwarded to target websites. |
+| `max_screenshot_scrolling_times` | `number \| null` | No | Maximum number of times to scroll for screenshots |
+| `credential_type` | `skyvern \| bitwarden \| 1password \| azure_vault` | Yes | — |
+| `prompt` | `string \| null` | No | Login instructions. Skyvern has default prompt/instruction for login if this field is not provided. |
+| `credential_id` | `string \| null` | No | ID of the Skyvern credential to use for login. |
+| `bitwarden_collection_id` | `string \| null` | No | Bitwarden collection ID. You can find it in the Bitwarden collection URL. e.g. `https://vault.bitwarden.com/vaults/collection_id/items` |
+| `bitwarden_item_id` | `string \| null` | No | Bitwarden item ID |
+| `onepassword_vault_id` | `string \| null` | No | 1Password vault ID |
+| `onepassword_item_id` | `string \| null` | No | 1Password item ID |
+| `onepassword_totp_field_name` | `string \| null` | No | 1Password item field id or label to treat as the TOTP secret, overriding 1Password's own field-type detection |
+| `azure_vault_name` | `string \| null` | No | Azure Vault Name |
+| `azure_vault_username_key` | `string \| null` | No | Azure Vault username key |
+| `azure_vault_password_key` | `string \| null` | No | Azure Vault password key |
+| `azure_vault_totp_secret_key` | `string \| null` | No | Azure Vault TOTP secret key |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string \| null` | No | Unique identifier for this run. Run ID starts with `tsk_` for task runs and `wr_` for workflow runs. |
+| `status` | `string \| null` | No | — |
+| `output` | `object \| any[] \| string \| null` | No | Output data from the run, if any. Format/schema depends on the data extracted by the run. |
+| `downloaded_files` | `object[] \| null` | No | List of files downloaded during the run |
+| `recording_url` | `string \| null \| null` | No | URL to the recording of the run |
+| `recording_archived` | `boolean \| null` | No | True when the recording exists but has been archived to cold storage and is not currently accessible. |
+| `screenshot_urls` | `string[] \| null \| null` | No | List of last n screenshot URLs in reverse chronological order - the first one the list is the latest screenshot. |
+| `failure_reason` | `string \| null \| null` | No | Reason for failure if the run failed or terminated |
+| `created_at` | `string \| null` | No | Timestamp when this run was created |
+| `modified_at` | `string \| null` | No | Timestamp when this run was last modified |
+| `queued_at` | `string \| null \| null` | No | Timestamp when this run was queued |
+| `started_at` | `string \| null \| null` | No | Timestamp when this run started execution |
+| `finished_at` | `string \| null \| null` | No | Timestamp when this run finished |
+| `app_url` | `string \| null \| null` | No | URL to the application UI where the run can be viewed |
+| `browser_session_id` | `string \| null \| null` | No | ID of the Skyvern persistent browser session used for this run |
+| `browser_profile_id` | `string \| null \| null` | No | ID of the browser profile used for this run |
+| `max_screenshot_scrolls` | `number \| null \| null` | No | The maximum number of scrolls for the post action screenshot. When it's None or 0, it takes the current viewpoint screenshot |
+| `script_run` | `object \| null` | No | The script run result |
+| `errors` | `object[] \| null` | No | The errors for the run |
+| `step_count` | `number \| null \| null` | No | Total number of steps executed in this run |
+| `run_type` | `string \| null` | No | Type of run - always workflow_run for workflow runs |
+| `attempt` | `number \| null` | No | One-based number of the current workflow run attempt |
+| `retry_pending` | `boolean \| null` | No | Whether another attempt is scheduled for this workflow run |
+| `next_attempt_at` | `string \| null \| null` | No | Timestamp when the next workflow run attempt is scheduled |
+| `attempts` | `object[] \| null` | No | Attempts recorded for this workflow run |
+| `run_with` | `string \| null` | No | Whether the workflow run was executed with agent or code |
+| `ai_fallback` | `boolean \| null \| null` | No | Whether to fallback to AI if code run fails. |
+| `script_id` | `string \| null \| null` | No | ID of the cached script used for this workflow run, if any. |
+| `browser_seed_source` | `string \| null \| null` | No | Which layer of the seed-precedence chain seeded this run's browser (provenance). |
+| `browser_settings_receipt` | `object \| null` | No | The timezone the run's browser reported against the one its workflow version requested. Null when the version requests no browser settings or the browser has not been measured yet. |
+| `run_request` | `object \| null` | No | The original request parameters used to start this workflow run |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+} | any[] | string | null | null
+```
+</Accordion>
+
+<Accordion title="downloaded_files full type">
+
+```text
+{
+  url?: string | null,
+  checksum?: string | null | null,
+  filename?: string | null | null,
+  file_size?: number | null | null,
+  modified_at?: string | null | null,
+  artifact_id?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="script_run full type">
+
+```text
+{
+  ai_fallback_triggered?: boolean | null,
+  script_id?: string | null | null,
+  script_revision_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="attempts full type">
+
+```text
+{
+  attempt_number?: number | null,
+  status?: string | null,
+  failure_reason?: string | null | null,
+  error_codes?: string[] | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  retry_decision?: string | null | null,
+  decision_reason?: string | null | null,
+  next_attempt_at?: string | null | null,
+  webhook_sent_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="browser_settings_receipt full type">
+
+```text
+{
+  requested_timezone_id?: string | null,
+  actual_timezone_id?: string | null | null,
+  source?: string | null,
+  status?: string | null,
+  warning?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="run_request full type">
+
+```text
+{
+  workflow_id?: string | null,
+  parameters?: {
+  } | null | null,
+  title?: string | null | null,
+  proxy_location?: string | {
+    country?: string | null,
+    subdivision?: string | null | null,
+    city?: string | null | null,
+    isISP?: boolean | null
+  } | {
+  } | null | null,
+  webhook_url?: string | null | null,
+  totp_url?: string | null | null,
+  totp_identifier?: string | null | null,
+  otp_request_id?: string | null | null,
+  browser_session_id?: string | null | null,
+  reuse_browser_session?: boolean | null | null,
+  browser_profile_id?: string | null | null,
+  start_fresh_browser?: boolean | null,
+  max_screenshot_scrolls?: number | null | null,
+  max_elapsed_time_minutes?: number | null | null,
+  extra_http_headers?: Record<string, string> | null | null,
+  cdp_connect_headers?: Record<string, string> | null | null,
+  browser_address?: string | null | null,
+  ai_fallback?: boolean | null | null,
+  run_with?: string | null | null,
+  browser_type?: string | null | null,
+  run_metadata?: Record<string, string> | null | null,
+  file_ids?: string[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
 
 ## run
 

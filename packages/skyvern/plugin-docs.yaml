@@ -7,7 +7,7 @@ category: web
 description: "Run Skyvern browser tasks and agents, manage browser sessions, and inspect run results, schedules, folders and artifacts."
 recommendedAuth: api_key
 overviewNote: |
-  Skyvern charges credits for browser tasks, agent runs and persistent sessions. Terminal run notifications are signed with a Skyvern API key. The five terminal states are completed, failed, terminated, timed_out and canceled. Give each tenant its own callback URL using the tenantId query parameter for self-hosted processWebhook routing.
+  This plugin targets Skyvern Cloud for connected accounts. A self-hosted server can be configured for the default tenant with baseUrl. Skyvern charges credits for browser tasks, agent runs and persistent sessions. Terminal run notifications are signed with a Skyvern API key. The five terminal states are completed, failed, terminated, timed_out and canceled. Give each tenant its own callback URL using the tenantId query parameter for self-hosted processWebhook routing.
 examples:
   read:
     path: folders.list
@@ -18,9 +18,9 @@ examples:
     title: Create a folder for invoice agents
     args: {"title": "Invoice Processing"}
 apiExamples:
-  agentRuns.list:
+  runs.listAgents:
     args: {"page": 1, "page_size": 10}
-  agentRuns.listByAgent:
+  runs.listByAgent:
     args: {"workflow_id": "wpid_123"}
   agents.create:
     args: {"yaml_definition": "title: Invoice Processing\nworkflow_definition:\n  parameters: []\n  blocks: []"}
@@ -73,7 +73,7 @@ apiExamples:
   browserTypes.list:
     args: {}
   credentials.create:
-    args: {"name": "Invoice Processing", "credential_type": "password", "credential": {"username": "invoice-operator"}}
+    args: {"name": "Invoice portal sign-in", "credential_type": "password", "credential": {"username": "invoice-operator", "password": "REPLACE_WITH_PASSWORD"}}
   credentials.delete:
     args: {"credential_id": "cred_123"}
   credentials.get:
@@ -81,9 +81,9 @@ apiExamples:
   credentials.list:
     args: {"page": 1, "page_size": 10}
   credentials.sendTotp:
-    args: {"totp_identifier": "invoice-automation", "content": "Your verification code is 123456."}
+    args: {"totp_identifier": "john.doe@example.com", "content": "Your verification code is 123456."}
   credentials.update:
-    args: {"credential_id": "cred_123", "name": "Invoice Processing", "credential_type": "password", "credential": {"username": "invoice-operator"}}
+    args: {"credential_id": "cred_123", "name": "Invoice portal sign-in", "credential_type": "password", "credential": {"username": "invoice-operator", "password": "REPLACE_WITH_PASSWORD"}}
   files.delete:
     args: {"file_id": "file_123"}
   files.upload:
@@ -103,7 +103,7 @@ apiExamples:
   jobApplications.listRuns:
     args: {}
   jobApplications.submit:
-    args: {"job_url": "https://www.skyvern.com/careers", "custom_prompt": "Use the résumé to fill in the application.", "resume_url": "https://www.ietf.org/rfc/rfc9110.pdf"}
+    args: {"job_url": "https://www.skyvern.com/careers", "custom_prompt": "Use the résumé to fill in the application.", "resume_url": "https://example.com/documents/resume.pdf"}
   runs.cancel:
     args: {"run_id": "tsk_v2_123"}
   runs.cancelMany:
@@ -146,10 +146,14 @@ apiExamples:
     args: {"phone_number_id": "pn_123"}
   smsNumbers.search:
     args: {}
+  tasks.downloadFiles:
+    args: {"url": "https://example.com/downloads", "navigation_goal": "Navigate to the downloads page and click the Download PDF button", "download_suffix": "report.pdf"}
+  tasks.login:
+    args: {"url": "https://example.com", "credential_type": "skyvern", "credential_id": "cred_123"}
   tasks.run:
     args: {"prompt": "Extract the top post title", "url": "https://news.ycombinator.com/"}
   twilioCredentials.connect:
-    args: {"credential": {"account_sid": "AC00000000000000000000000000000000"}}
+    args: {"credential": {"account_sid": "AC00000000000000000000000000000000", "auth_token": "YOUR_TWILIO_AUTH_TOKEN"}}
   twilioCredentials.disconnect:
     args: {}
   twilioCredentials.get:

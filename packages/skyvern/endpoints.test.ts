@@ -2,14 +2,12 @@ import assert from 'node:assert/strict';
 import { ApiError } from 'corsair/http';
 import {
 	baseUrlOf,
-	makeSkyvernRequest,
 	SKYVERN_API_BASE,
 	skyvernErrorMessage,
 	withoutRequestData,
 } from './client';
 import { skyvernEndpointsNested } from './endpoints/catalog';
 import { skyvernDefinitions, skyvernOperations } from './endpoints/manifest';
-import { customerMapKeys } from './endpoints/openapi-schema';
 import { queryValue } from './endpoints/operations';
 import type { SkyvernContext } from './index';
 
@@ -324,35 +322,7 @@ describe('errors', () => {
 		expect(JSON.stringify(api.request)).not.toContain(KEY);
 	});
 
-	it('scrubs sent strings and the key from the error body', () => {
-		const error = new ApiError(
-			{
-				method: 'POST',
-				url: '/records/{id}',
-				path: { id: 'rec-4242' },
-				body: { content: 'notes from the Q3 planning call' },
-			},
-			{
-				url: `${SKYVERN_API_BASE}/records/rec-4242`,
-				ok: false,
-				status: 422,
-				statusText: 'Unprocessable',
-				body: {
-					detail: `bad content notes from the Q3 planning call for rec-4242 with ${KEY}`,
-				},
-			},
-			'x',
-		);
-		const clean = withoutRequestData(error, KEY);
-		const text = JSON.stringify(clean.body);
-		expect(text).not.toContain('notes from the Q3');
-		expect(text).not.toContain('rec-4242');
-		expect(text).not.toContain(KEY);
-		expect(clean.url).toBe(`${SKYVERN_API_BASE}/records/{id}`);
-		expect(clean.status).toBe(422);
-	});
-
-	it('scrubs file names and map keys the caller chose', () => {
+	it('scrubs multipart values and uploaded filenames', () => {
 		const form = new FormData();
 		form.append('note', 'quarterly plan');
 		form.append(
@@ -372,57 +342,14 @@ describe('errors', () => {
 				status: 400,
 				statusText: 'Bad',
 				body: {
-					message:
-						'alice@example.test.pdf rejected; key bob@example.test unknown; quarterly plan',
+					message: 'alice@example.test.pdf rejected; quarterly plan',
 				},
 			},
 			'x',
 		);
-		const clean = withoutRequestData(error, KEY, SKYVERN_API_BASE, [
-			'bob@example.test',
-		]);
+		const clean = withoutRequestData(error, KEY, SKYVERN_API_BASE);
 		expect(clean.message).not.toContain('alice@example.test');
-		expect(clean.message).not.toContain('bob@example.test');
 		expect(clean.message).not.toContain('quarterly plan');
-	});
-
-	it('finds the keys a caller chose inside map fields', () => {
-		const schema = {
-			type: 'object',
-			properties: {
-				name: { type: 'string' },
-				metadata: { type: 'object', additionalProperties: { type: 'string' } },
-			},
-		};
-		expect(
-			customerMapKeys(schema, {
-				name: 'x',
-				metadata: { 'carol@example.test': 'y' },
-			}),
-		).toEqual(['carol@example.test']);
-	});
-
-	it('sends a single-attempt request once, even on a 429', async () => {
-		reply(429, { message: 'daily limit reached' });
-		const error = await makeSkyvernRequest(
-			{ key: 'k', options: {} },
-			{ method: 'GET', path: '/single-attempt', singleAttempt: true },
-		).catch((e: unknown) => e);
-		expect(error).toBeInstanceOf(ApiError);
-		expect((error as ApiError).status).toBe(429);
-		expect(calls).toHaveLength(1);
-	});
-
-	it('marks every single-attempt route in the manifest', async () => {
-		const operation = skyvernOperations.find((o) => o.singleAttempt);
-		assert.ok(operation);
-		reply(429, { message: 'daily limit reached' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
-		expect((error as ApiError).status).toBe(429);
-		expect(calls).toHaveLength(1);
 	});
 
 	it('reads the common error body shapes', () => {

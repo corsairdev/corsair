@@ -17,18 +17,9 @@ const descriptions = {
 } as const;
 type Event = keyof typeof descriptions;
 
-const runTypes = [
-	'task_v1',
-	'task_v2',
-	'task_v3',
-	'workflow_run',
-	'openai_cua',
-	'anthropic_cua',
-	'ui_tars',
-] as const;
 const envelope = z.looseObject({
 	run_id: z.string().min(1),
-	run_type: z.enum(runTypes),
+	run_type: z.string().min(1),
 	output: z.unknown().optional(),
 	failure_reason: z.string().nullish(),
 	failure_category: z.string().nullish(),
