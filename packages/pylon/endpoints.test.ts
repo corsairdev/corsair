@@ -268,7 +268,7 @@ describe('errors', () => {
 		expect(error).toBeInstanceOf(ApiError);
 		const api = error as ApiError;
 		expect(api.status).toBe(400);
-		expect(api.message).toBe('Pylon 400: bad thing');
+		expect(api.message).toBe('Pylon 400: Bad Request');
 		expect(JSON.stringify(api.body)).not.toContain('echoed secret');
 		expect(api.request.headers).toBeUndefined();
 		expect(JSON.stringify(api.request)).not.toContain(KEY);
@@ -322,7 +322,7 @@ describe('errors', () => {
 		expect(Date.now() - started).toBeLessThan(500);
 		const text = JSON.stringify(clean.body);
 		expect(text).not.toContain('jane.doe');
-		expect(text).toContain('[email] is already a member');
+		expect(text).not.toContain('already a member');
 	});
 
 	it('scrubs file names and map keys the caller chose', () => {

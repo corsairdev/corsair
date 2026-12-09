@@ -380,7 +380,7 @@ describe('Pylon requests', () => {
 });
 
 describe('Pylon errors', () => {
-	it("keeps the errors page's wrong-region message and drops the token", async () => {
+	it("answers a wrong-region token with Pylon's documented meaning and drops the token", async () => {
 		respond([
 			[
 				401,
@@ -399,13 +399,17 @@ describe('Pylon errors', () => {
 		).catch((caught: unknown) => caught);
 		expect(error).toBeInstanceOf(ApiError);
 		expect((error as ApiError).status).toBe(401);
-		expect((error as ApiError).message).toContain(
-			'https://api.eu.usepylon.com',
+		expect((error as ApiError).message).toBe(
+			'Pylon 401: The token belongs to the other region: store the other `region` (`us` or `eu`).',
 		);
+		expect((error as ApiError).body).toMatchObject({
+			code: 'wrong_region_token',
+			request_id: 'req_12',
+		});
 		expect(JSON.stringify(error)).not.toContain(LEGACY_TOKEN);
 	});
 
-	it('keeps an invalid_filter message and drops the values sent', async () => {
+	it('answers invalid_filter with its documented meaning and drops the values sent', async () => {
 		respond([
 			[
 				400,
@@ -424,7 +428,9 @@ describe('Pylon errors', () => {
 			} as never,
 		).catch((caught: unknown) => caught);
 		expect((error as ApiError).status).toBe(400);
-		expect((error as ApiError).message).toContain('related_object');
+		expect((error as ApiError).message).toBe(
+			"Pylon 400: The request's filter is invalid",
+		);
 		expect(JSON.stringify((error as ApiError).body)).not.toContain(
 			'jane@acme.com',
 		);
@@ -600,7 +606,7 @@ describe('Pylon risk levels', () => {
 		expect(sent).toHaveLength(0);
 	});
 
-	it('drops the query string of a signed link Pylon names in an error, keeping host and path', async () => {
+	it('drops the text, and the signed link in it, of an error without a code', async () => {
 		respond([
 			[
 				404,
@@ -615,13 +621,14 @@ describe('Pylon risk levels', () => {
 		const error = await createPylonOperation('issues.get')(context(US_TOKEN), {
 			id: ISSUE_ID,
 		}).catch((caught: unknown) => caught);
-		expect((error as ApiError).message).toContain(
-			'https://assets.usepylon.com/att_9/export.csv?[REDACTED]',
-		);
-		expect(JSON.stringify((error as ApiError).body)).not.toContain('5f1c9e2a');
+		expect((error as ApiError).message).toBe('Pylon 404: Not Found');
+		expect((error as ApiError).body).toEqual({
+			errors: ['Not Found'],
+			request_id: 'req_23',
+		});
 	});
 
-	it('keeps the 422 when a validation entry names its location with an object', async () => {
+	it('keeps the 422 status when a validation entry names its location with an object', async () => {
 		respond([
 			[
 				422,
@@ -638,9 +645,7 @@ describe('Pylon risk levels', () => {
 		}).catch((caught: unknown) => caught);
 		expect(error).toBeInstanceOf(ApiError);
 		expect((error as ApiError).status).toBe(422);
-		expect((error as ApiError).message).toBe(
-			'Pylon 422: title: field required',
-		);
+		expect((error as ApiError).message).toBe('Pylon 422: Unprocessable Entity');
 	});
 
 	it('scrubs map keys at any depth, and needs an output schema on every JSON route', () => {

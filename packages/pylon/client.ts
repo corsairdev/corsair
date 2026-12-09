@@ -274,7 +274,8 @@ const MAX_ERROR_DEPTH = 6;
  * is rebuilt without it (and without request headers, which carry the API
  * key), keeping the status and rate-limit fields the error handlers and
  * core's retries read. Strings the call sent are also scrubbed from the error
- * body, in case Pylon quotes them back.
+ * body, in case Pylon quotes them back, and Pylon's own text is replaced by
+ * what it documents for the error code (pylonErrorBody).
  *
  * Core also writes a bare status text ("Not Found") for the common statuses,
  * which hides Pylon's reason. The message is rebuilt from the error body.
@@ -292,7 +293,10 @@ export function withoutRequestData(
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
+	const body = pylonErrorBody(
+		scrubSent(withoutEchoedValues(error.body), sent),
+		error.status,
+	);
 	const message = pylonErrorMessage(
 		error.status,
 		statusDescription(error.status),
@@ -322,6 +326,156 @@ export function withoutRequestData(
 			rateLimitLimit: error.rateLimitLimit,
 		},
 	);
+}
+
+/**
+ * Pylon's documented error codes and what each means (its Errors page,
+ * 2026-12-08). Pylon: "`code` is stable. Branch on it." and "`errors` is not
+ * stable... we reword them freely. Some are translated". Its own text can
+ * name a customer the call never sent, so it never leaves the transport.
+ */
+const PYLON_ERROR_CODES: Record<string, string> = {
+	invalid_authorization_header:
+		'The Authorization header is missing or does not use the Bearer scheme.',
+	invalid_api_token: 'The API token was rejected.',
+	invalid_oauth_token: 'The OAuth token was rejected.',
+	wrong_region_token:
+		'The token belongs to the other region: store the other `region` (`us` or `eu`).',
+	organization_deactivated: 'The organization has been deactivated.',
+	organization_suspended: "The organization's subscription is suspended.",
+	organization_inactive:
+		'The organization is deactivated or its subscription is suspended.',
+	invalid_webhook_credentials:
+		'The webhook ID or its bearer token was rejected.',
+	permission_denied:
+		"The token's role lacks the permissions this endpoint requires.",
+	oauth_not_permitted:
+		'This endpoint cannot be called with an OAuth token; use an API token.',
+	duplicate_object: 'The object already exists; its ID is in `exists_id`.',
+	invalid_filter: "The request's filter is invalid",
+	invalid_user_id:
+		"The `user_id` sent doesn't match a user in the organization.",
+	not_found: 'The request path does not correspond to an API endpoint.',
+	method_not_allowed: 'The endpoint does not support this HTTP method.',
+	payload_too_large: "The request body exceeds the endpoint's size limit.",
+	invalid_request_body:
+		'The request body could not be read, or is not valid JSON.',
+	recipients_suppressed:
+		"Every To recipient of the email is on the organization's suppression list.",
+	email_bounced: 'The email provider rejected a recipient as inactive.',
+	internal_issue_reply_not_allowed:
+		'A customer-facing reply was attempted on an internal issue; post an internal note instead.',
+	rate_limited: 'The rate limit for this route was exceeded.',
+	internal_error:
+		'An unexpected error occurred; retry, or contact Pylon support with the `request_id`.',
+};
+
+/** Filter problems whose `allowed` and `suggestion` name fields, operators or relationships, not values. */
+const FILTER_VOCABULARY_CODES = new Set([
+	'unknown_field',
+	'unknown_operator',
+	'operator_not_allowed',
+	'unknown_relationship',
+]);
+
+const ERROR_CODE = /^[a-z][a-z0-9_]{0,63}$/;
+const OPAQUE_ID = /^[\w-]{1,128}$/;
+const FILTER_PATH = /^\$[\w.[\]]{0,200}$/;
+const FILTER_NAME = /^[\w.]{1,100}$/;
+
+type PylonFilterProblem = {
+	code: string;
+	path?: string;
+	field?: string;
+	operator?: string;
+	allowed?: string[];
+	suggestion?: string;
+};
+
+function filterProblem(entry: unknown): PylonFilterProblem[] {
+	if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
+		return [];
+	}
+	// `unknown` because each field of Pylon's problem is checked below.
+	const fields = entry as Record<string, unknown>;
+	const name = (value: unknown) =>
+		typeof value === 'string' && FILTER_NAME.test(value) ? value : undefined;
+	if (typeof fields.code !== 'string' || !ERROR_CODE.test(fields.code)) {
+		return [];
+	}
+	const vocabulary = FILTER_VOCABULARY_CODES.has(fields.code);
+	const allowed = Array.isArray(fields.allowed)
+		? fields.allowed.flatMap((value) => name(value) ?? []).slice(0, 100)
+		: [];
+	const path =
+		typeof fields.path === 'string' && FILTER_PATH.test(fields.path)
+			? fields.path
+			: undefined;
+	const field = name(fields.field);
+	const operator = name(fields.operator);
+	const suggestion = vocabulary ? name(fields.suggestion) : undefined;
+	return [
+		{
+			code: fields.code,
+			...(path ? { path } : {}),
+			...(field ? { field } : {}),
+			...(operator ? { operator } : {}),
+			...(vocabulary && allowed.length > 0 ? { allowed } : {}),
+			...(suggestion ? { suggestion } : {}),
+		},
+	];
+}
+
+/**
+ * Pylon answers an error as `{errors, request_id, code}` (plus `exists_id` or
+ * `filter_errors` for some codes). The rebuilt body keeps the code, the
+ * request id, `exists_id` and the filter problems' structured fields; its one
+ * message is what Pylon documents for the code, or the status description
+ * when there is no documented code.
+ */
+function pylonErrorBody(
+	body: unknown,
+	status: number,
+): Record<string, unknown> {
+	const fields =
+		typeof body === 'object' && body !== null && !Array.isArray(body)
+			? // `unknown` because an error body's fields are narrowed one by one below.
+				(body as Record<string, unknown>)
+			: {};
+	const opaque = (value: unknown) =>
+		typeof value === 'string' && OPAQUE_ID.test(value) ? value : undefined;
+	const code =
+		typeof fields.code === 'string' && ERROR_CODE.test(fields.code)
+			? fields.code
+			: undefined;
+	const problems =
+		code === 'invalid_filter' && Array.isArray(fields.filter_errors)
+			? fields.filter_errors.slice(0, 20).flatMap(filterProblem)
+			: [];
+	const meaning = code ? PYLON_ERROR_CODES[code] : undefined;
+	const listed = problems
+		.map(
+			(problem) =>
+				`${problem.code}${problem.path ? ` at ${problem.path}` : ''}${
+					problem.suggestion ? ` (did you mean ${problem.suggestion}?)` : ''
+				}`,
+		)
+		.join('; ');
+	const reason = meaning
+		? listed
+			? `${meaning}: ${listed}`
+			: meaning
+		: statusDescription(status);
+	const requestId = opaque(fields.request_id);
+	const existsId =
+		code === 'duplicate_object' ? opaque(fields.exists_id) : undefined;
+	return {
+		...(code ? { code } : {}),
+		errors: [reason],
+		...(requestId ? { request_id: requestId } : {}),
+		...(existsId ? { exists_id: existsId } : {}),
+		...(problems.length > 0 ? { filter_errors: problems } : {}),
+	};
 }
 
 const STATUS_TEXT: Record<number, string> = {

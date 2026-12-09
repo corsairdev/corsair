@@ -36,8 +36,8 @@ describe('rebuilt errors', () => {
 			'https://api.example',
 		);
 		expect(error.message).not.toMatch(/555/);
-		expect(error.message).toContain('[phone]');
-		expect(error.message).toContain('retry in 30 seconds on 2026-12-08');
+		expect(error.message).not.toContain('Maya Okafor');
+		expect(error.message).toBe('Pylon 422: Unprocessable Entity');
 	});
 
 	it('drops a sent value whole when it holds an email', () => {
@@ -52,7 +52,7 @@ describe('rebuilt errors', () => {
 		);
 		expect(error.message).not.toContain('Dana Whitfield');
 		expect(error.message).not.toContain('jane@northwind.example');
-		expect(error.message).toContain('is too long');
+		expect(error.message).toBe('Pylon 422: Unprocessable Entity');
 	});
 
 	it('drops an email the call never sent whole when it holds a sent value', () => {
@@ -66,7 +66,7 @@ describe('rebuilt errors', () => {
 		);
 		expect(error.message).not.toContain('jane.doe');
 		expect(error.message).not.toContain('Northwind');
-		expect(error.message).toContain('[email] is already a member');
+		expect(error.message).toBe('Pylon 422: Unprocessable Entity');
 	});
 
 	it('drops an echoed body_html that holds an email under any key, and the query of a signed link', () => {
@@ -91,8 +91,8 @@ describe('rebuilt errors', () => {
 		expect(text).not.toContain('jane@northwind.example');
 		expect(text).not.toContain('ops@northwind.example');
 		expect(text).not.toContain('sig=abc123');
-		expect(text).toContain('https://files.usepylon.com/a/b?[REDACTED]');
-		expect(error.message).toContain('is invalid; ask [email]');
+		expect(text).not.toContain('files.usepylon.com');
+		expect(error.message).toBe('Pylon 422: Unprocessable Entity');
 	});
 
 	it('treats every field and file name of an upload as sent', () => {
@@ -112,7 +112,102 @@ describe('rebuilt errors', () => {
 		);
 		expect(error.message).not.toContain('maya-okafor-intake.pdf');
 		expect(error.message).not.toContain('Knee rehab intake for Maya');
-		expect(error.message).toContain('is too large');
+		expect(error.message).toBe('Pylon 422: Unprocessable Entity');
+	});
+
+	it("replaces Pylon's text with what it documents for the code, keeping the ids", () => {
+		const error = withoutRequestData(
+			failed(
+				{ method: 'POST', url: '/accounts', body: { name: 'Northwind' } },
+				{
+					errors: ['An account for Maya Okafor (Northwind) already exists'],
+					request_id: '1867f3d2-c360-4fe3-b17b-1e94cd955227',
+					code: 'duplicate_object',
+					exists_id: 'acc_7a1f2c',
+				},
+			),
+			'key-7d1e9c',
+			'https://api.example',
+		);
+		expect(`${error.message} ${JSON.stringify(error.body)}`).not.toMatch(
+			/Maya|Okafor|Northwind/,
+		);
+		expect(error.message).toBe(
+			'Pylon 422: The object already exists; its ID is in `exists_id`.',
+		);
+		expect(error.body).toEqual({
+			code: 'duplicate_object',
+			errors: ['The object already exists; its ID is in `exists_id`.'],
+			request_id: '1867f3d2-c360-4fe3-b17b-1e94cd955227',
+			exists_id: 'acc_7a1f2c',
+		});
+	});
+
+	it('keeps only the status for an answer without a documented code', () => {
+		for (const body of [
+			{ errors: ['Contact Maya Okafor is archived'], code: 'contact_archived' },
+			{ errors: ['Contact Maya Okafor is archived'] },
+			'Contact Maya Okafor is archived',
+		]) {
+			const error = withoutRequestData(
+				failed({ method: 'POST', url: '/contacts' }, body),
+				'key-7d1e9c',
+				'https://api.example',
+			);
+			expect(`${error.message} ${JSON.stringify(error.body)}`).not.toContain(
+				'Maya',
+			);
+			expect(error.message).toBe('Pylon 422: Unprocessable Entity');
+		}
+	});
+
+	it('lists filter problems by code, path and field name, without their text or values', () => {
+		const error = withoutRequestData(
+			failed(
+				{ method: 'POST', url: '/issues/search', body: { filter: {} } },
+				{
+					errors: ['Invalid filter field: stat. Did you mean state?'],
+					code: 'invalid_filter',
+					filter_errors: [
+						{
+							code: 'unknown_field',
+							path: '$.subfilters[1]',
+							message: 'Invalid filter field: stat. Did you mean state?',
+							field: 'stat',
+							operator: 'in',
+							allowed: ['account_id', 'state'],
+							suggestion: 'state',
+						},
+						{
+							code: 'invalid_value',
+							path: '$.subfilters[2]',
+							message: 'Maya Okafor is not a requester',
+							field: 'requester_id',
+							allowed: ['maya.okafor'],
+							suggestion: 'maya.okafor',
+						},
+					],
+				},
+			),
+			'key-7d1e9c',
+			'https://api.example',
+		);
+		expect(`${error.message} ${JSON.stringify(error.body)}`).not.toMatch(
+			/Maya|maya|Invalid filter field/,
+		);
+		expect(error.message).toBe(
+			"Pylon 422: The request's filter is invalid: unknown_field at $.subfilters[1] (did you mean state?); invalid_value at $.subfilters[2]",
+		);
+		expect(error.body).toMatchObject({
+			filter_errors: [
+				{
+					code: 'unknown_field',
+					field: 'stat',
+					allowed: ['account_id', 'state'],
+				},
+				{ code: 'invalid_value', field: 'requester_id' },
+			],
+		});
 	});
 });
 
