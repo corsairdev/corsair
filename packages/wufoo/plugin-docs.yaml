@@ -14,7 +14,7 @@ overviewNote: |
 
   Limits (wufoo.github.io/docs, "Restrictions" and "HTTP Status Codes"): "We currently restrict API usage per key, per day"; per Wufoo's pricing page a Free plan gets 100 requests a day, Starter 10,000, Professional 25,000, Advanced 50,000 and Ultimate 100,000. Past it Wufoo answers 421 "You have exceeded your daily API usage". Entry submissions are also limited to "50 submissions per Wufoo User in a 5 minute sliding window" (429 "Slow Down ... Try again in a few minutes"). Neither clears within seconds, so the plugin doesn't retry them and the error says which limit was hit.
 
-  Webhooks: `webhooks.add` points a form's new entries at a URL; webhooks need a paid plan (Wufoo: "PAID FEATURE: Integrations are only available on paid plans"; a free account gets 402). Wufoo signs nothing: each delivery carries the webhook's handshake key as the `HandshakeKey` form field. Store a handshake key on the account first as the webhook secret (`webhook_signature`; several, comma-separated, for an account with several webhooks), or pass `webhookSecret` for the default tenant. `webhooks.add` sends the first stored key as the new webhook's `handshakeKey` (the secret never passes through the agent) and refuses to run when none is stored. The destination receives that key, so point `webhooks.add` only at this tenant's own Corsair webhook URL. The plugin refuses a delivery whose `HandshakeKey` matches none of the stored keys. Deliveries name no account (without `metadata` not even the form), so give each tenant its own URL with `?tenantId=<tenant>`. This works with processWebhook (self-hosted); Hub delivery needs Hub support.
+  Webhooks: `webhooks.add` points a form's new entries at a URL; webhooks need a paid plan (Wufoo: "PAID FEATURE: Integrations are only available on paid plans"; a free account gets 402). Wufoo signs nothing: each delivery carries the webhook's handshake key as the `HandshakeKey` form field. Store a handshake key on the account first as the webhook secret (`webhook_signature`; several, comma-separated, for an account with several webhooks), or pass `webhookSecret` for the default tenant. `webhooks.add` sends the first stored key as the new webhook's `handshakeKey` (the secret never passes through the agent) and refuses to run when none is stored. The destination receives that key, so point `webhooks.add` only at this tenant's own Corsair webhook URL. The plugin refuses a delivery whose `HandshakeKey` matches none of the stored keys. Deliveries name no account (without `metadata` not even the form), so give each tenant its own URL with `?tenantId=<tenant>`. Give each tenant handshake keys that no other tenant stores: a destination that receives tenant A's key could post entries to tenant B's URL if B stored the same key, and separate URLs don't stop that. This works with processWebhook (self-hosted); Hub delivery needs Hub support.
 examples:
   read:
     path: entries.list
@@ -56,6 +56,6 @@ apiExamples:
   users.list:
     args: {}
   webhooks.add:
-    args: {"identifier": "s1afea8b1vk0jf7", "url": "https://www.wufoo.com", "metadata": true}
+    args: {"identifier": "s1afea8b1vk0jf7", "url": "https://your-app.example.com/api/webhook?tenantId=acme", "metadata": true}
   webhooks.delete:
     args: {"identifier": "s1afea8b1vk0jf7", "webhookHash": "h1elg2i41wauer1"}
