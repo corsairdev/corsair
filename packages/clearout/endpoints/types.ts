@@ -6,7 +6,7 @@ import type {
 } from './operation-types';
 
 // Inputs and outputs of every operation, keyed by its Corsair name
-// (`projects.tasks.create`, `invoices.list`).
+// (`account.getCredits`, `account.getCredits`).
 
 export type ClearoutEndpointInputs = ClearoutOperationInputs;
 export type ClearoutEndpointOutputs = ClearoutOperationOutputs;

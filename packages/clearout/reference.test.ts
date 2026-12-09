@@ -168,3 +168,95 @@ it('uses the named account’s reserved API origin ahead of the default tenant o
 	).resolves.toMatchObject({ status: 'success' });
 	expect(mock).toHaveBeenCalledTimes(1);
 });
+
+it.each([
+	[
+		'https://api.clearout.io/v2/email_finder/bulk',
+		'Name,Domain\nSteven Morris,apple.com',
+		'clearout-finder.csv',
+		'610097bf5c6d3469958acd29',
+	],
+	[
+		'https://api.clearout.io/v2/email_verify/bulk',
+		'Email\ntest@clearout.io',
+		'clearout-verifier.csv',
+		'5d076c8e3b53f9b0f3cf6abb',
+	],
+])(
+	'uploads a CSV file part and returns the list ID at %s',
+	async (url, csv, filename, listId) => {
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementationOnce(async (input, options) => {
+				expect(String(input)).toBe(url);
+				expect(options?.method).toBe('POST');
+				expect(new Headers(options?.headers).has('Content-Type')).toBe(false);
+				expect(new Headers(options?.headers).get('Authorization')).toBe(
+					`Bearer ${key}`,
+				);
+				expect(options?.body).toBeInstanceOf(FormData);
+				const form = options?.body as FormData;
+				expect([...form.keys()]).toEqual(['file']);
+				const file = form.get('file');
+				expect(file).toBeInstanceOf(File);
+				expect(file).toMatchObject({ name: filename, type: 'text/csv' });
+				expect(await (file as File).text()).toBe(csv);
+				return Response.json({ status: 'success', data: { list_id: listId } });
+			});
+		const lists =
+			filename === 'clearout-finder.csv'
+				? api.finderLists
+				: api.verificationLists;
+		await expect(lists.start({ csv })).resolves.toMatchObject({
+			data: { list_id: listId },
+		});
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+);
+
+it.each([
+	[
+		'finder',
+		'https://api.clearout.io/v2/email_finder/bulk/progress_status?list_id=5d076c8e3b53f9b0f3cf6abb',
+	],
+	[
+		'verify',
+		'https://api.clearout.io/v2/email_verify/bulk/progress_status?list_id=5d076c8e3b53f9b0f3cf6abb',
+	],
+])(
+	'polls %s by the list ID and returns the documented percentile',
+	async (kind, url) => {
+		const data = { progress_status: 'running', percentile: 18 };
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementationOnce(wire('GET', url, { status: 'success', data }));
+		const lists = kind === 'finder' ? api.finderLists : api.verificationLists;
+		await expect(
+			lists.getStatus({ list_id: '5d076c8e3b53f9b0f3cf6abb' }),
+		).resolves.toMatchObject({ data });
+	},
+);
+
+it.each([
+	['finder', 'https://api.clearout.io/v2/email_finder/download/result'],
+	['verify', 'https://api.clearout.io/v2/download/result'],
+])(
+	'requests a %s download using the documented POST body',
+	async (kind, url) => {
+		const data = { url: 'https://downloads.example.com/clearout-export.csv' };
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementationOnce(
+				wire(
+					'POST',
+					url,
+					{ status: 'success', data },
+					{ list_id: '5d076c8e3b53f9b0f3cf6abb' },
+				),
+			);
+		const lists = kind === 'finder' ? api.finderLists : api.verificationLists;
+		await expect(
+			lists.download({ list_id: '5d076c8e3b53f9b0f3cf6abb' }),
+		).resolves.toMatchObject({ data });
+	},
+);
