@@ -34,6 +34,27 @@ describe('mailersend-manifest.json', () => {
 		expect(routes.size).toBe(OPERATION_COUNT - 5);
 	});
 
+	it("shares each suppression list's DELETE route between its own deleteMany and deleteAll only", () => {
+		const lists = {
+			blocklist: '/suppressions/blocklist',
+			hardBounces: '/suppressions/hard-bounces',
+			onHoldList: '/suppressions/on-hold-list',
+			spamComplaints: '/suppressions/spam-complaints',
+			unsubscribes: '/suppressions/unsubscribes',
+		};
+		for (const [list, path] of Object.entries(lists)) {
+			expect(
+				mailersendOperations
+					.filter((o) => o.method === 'DELETE' && o.path === path)
+					.map((o) => o.id)
+					.sort(),
+			).toEqual([
+				`suppressions.${list}.deleteAll`,
+				`suppressions.${list}.deleteMany`,
+			]);
+		}
+	});
+
 	it('resolves every schema reference', () => {
 		const missing = new Set<string>();
 		// `unknown` because the walk covers raw JSON Schema documents.

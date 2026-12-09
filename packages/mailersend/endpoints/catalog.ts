@@ -941,7 +941,7 @@ export const mailersendEndpointMeta = {
 	'suppressions.blocklist.list': {
 		riskLevel: 'read',
 		description:
-			'Retrieve the recipients in a blocklist of an account or domain by passing the blocklist ID.',
+			"List the recipients on the blocklist. Pass `domain_id` for one domain's list, or leave it out for the account's; `page` and `limit` page through it.",
 	},
 	'suppressions.hardBounces.add': {
 		riskLevel: 'destructive',
@@ -961,7 +961,7 @@ export const mailersendEndpointMeta = {
 	'suppressions.hardBounces.list': {
 		riskLevel: 'read',
 		description:
-			'Retrieve the hard bounced recipients of an account or domain by passing its ID.',
+			"List the hard-bounced recipients. Pass `domain_id` for one domain's list, or leave it out for the account's; `page` and `limit` page through it.",
 	},
 	'suppressions.onHoldList.deleteAll': {
 		riskLevel: 'destructive',
@@ -978,7 +978,7 @@ export const mailersendEndpointMeta = {
 	'suppressions.onHoldList.list': {
 		riskLevel: 'read',
 		description:
-			'Retrieve on hold recipients for an account or domain by passing its ID.',
+			"List the recipients on hold. Pass `domain_id` for one domain's list, or leave it out for the account's; `page` and `limit` page through it.",
 	},
 	'suppressions.spamComplaints.add': {
 		riskLevel: 'destructive',
@@ -998,7 +998,7 @@ export const mailersendEndpointMeta = {
 	'suppressions.spamComplaints.list': {
 		riskLevel: 'read',
 		description:
-			'Retrieve the recipients who have made a spam complaint for an account or domain by passing its ID.',
+			"List the recipients who made a spam complaint. Pass `domain_id` for one domain's list, or leave it out for the account's; `page` and `limit` page through it.",
 	},
 	'suppressions.unsubscribes.add': {
 		riskLevel: 'destructive',
@@ -1018,7 +1018,7 @@ export const mailersendEndpointMeta = {
 	'suppressions.unsubscribes.list': {
 		riskLevel: 'read',
 		description:
-			'Retrieve the unsubscribed recipients for an account or domain by passing its ID.',
+			"List the unsubscribed recipients. Pass `domain_id` for one domain's list, or leave it out for the account's; `page` and `limit` page through it.",
 	},
 	'templates.create': {
 		riskLevel: 'write',

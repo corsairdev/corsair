@@ -355,6 +355,14 @@ export async function makeMailerSendSendRequest(
 				`MailerSend answered POST ${options.path} with HTTP ${response.status}, not the 202 that confirms a send; nothing confirms it was queued`,
 			);
 		}
+		if (
+			body !== undefined &&
+			(typeof body !== 'object' || body === null || Array.isArray(body))
+		) {
+			throw new Error(
+				`MailerSend answered POST ${options.path} with a body that is not a JSON object; nothing confirms it was queued`,
+			);
+		}
 		return {
 			body,
 			messageId: response.headers.get(route.id),
@@ -634,7 +642,8 @@ export function mailersendErrorMessage(
 	// "The given data was invalid." says nothing on its own: the fields do. A
 	// message that is the one field's own reason becomes `field: reason`.
 	const invalid = fieldErrors(fields.errors);
-	if (reason && invalid) {
+	if (!reason && invalid) reason = invalid.join('; ');
+	else if (reason && invalid) {
 		reason =
 			invalid.length === 1 && invalid[0]?.endsWith(`: ${reason}`)
 				? invalid[0]
@@ -677,7 +686,7 @@ const WHOLE_WORD_BELOW = 6;
  * length counts.
  */
 const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$|personali[sz]ation/i;
 
 type SentString = { text: string; wholeWord: boolean };
 

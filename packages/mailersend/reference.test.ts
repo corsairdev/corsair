@@ -114,6 +114,22 @@ describe('MailerSend requests', () => {
 		});
 	});
 
+	it('refuses a 202 whose body is JSON but not an object', async () => {
+		record(
+			() =>
+				new Response('[]', {
+					status: 202,
+					headers: {
+						'content-type': 'application/json',
+						'x-message-id': '5e42957d51f1d94a1070a733',
+					},
+				}),
+		);
+		await expect(api().emails.send(email)).rejects.toThrow(
+			'MailerSend answered POST /email with a body that is not a JSON object; nothing confirms it was queued',
+		);
+	});
+
 	it('returns the SMS id from X-SMS-Message-Id', async () => {
 		const calls = record(
 			() =>
@@ -375,6 +391,14 @@ describe('MailerSend errors', () => {
 		);
 	});
 
+	it('names the fields of a 422 that has no message', () => {
+		expect(
+			mailersendErrorMessage(422, 'Unprocessable Entity', {
+				errors: { 'from.email': ['Sender domain must be verified.'] },
+			}),
+		).toBe('MailerSend 422: from.email: Sender domain must be verified.');
+	});
+
 	it("names the field once when the message is that field's reason", () => {
 		// GET /sms-webhooks without its number, as the live run answered.
 		expect(
@@ -396,6 +420,28 @@ describe('MailerSend errors', () => {
 		await api().smsWebhooks.list({ sms_number_id: '7z3m5jgrogdpyo6n' });
 		expect(new URL(calls[0]?.url ?? '').searchParams.get('sms_number_id')).toBe(
 			'7z3m5jgrogdpyo6n',
+		);
+	});
+
+	it('scrubs a one-character personalization value from an error', async () => {
+		record(() =>
+			Response.json(
+				{ message: 'Variable firstName value 李 is not allowed.' },
+				{ status: 422 },
+			),
+		);
+		const error = await failure(
+			api().emails.send({
+				...email,
+				personalization: [
+					{ email: 'john@mailersend.com', data: { firstName: '李' } },
+				],
+			}),
+		);
+		if (!(error instanceof ApiError)) throw new Error('Expected an ApiError');
+		// The variable name is the caller's own map key, so it goes too.
+		expect(error.message).toBe(
+			'MailerSend 422: Variable [REDACTED] value [REDACTED] is not allowed.',
 		);
 	});
 
