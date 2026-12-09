@@ -617,6 +617,7 @@ export const BaseProviders = [
 	'mrscraper',
 	'mural',
 	'mux',
+	'mxtechnologies',
 	'mxtoolbox',
 	'n8n',
 	'nango',
@@ -1645,6 +1646,7 @@ export const ProviderDisplayNames = {
 	mrscraper: 'MrScraper',
 	mural: 'Mural',
 	mux: 'Mux',
+	mxtechnologies: 'MX Technologies',
 	mxtoolbox: 'MXToolbox',
 	n8n: 'n8n',
 	nango: 'Nango',
@@ -2680,6 +2682,7 @@ export type AllProviders =
 	| 'mrscraper'
 	| 'mural'
 	| 'mux'
+	| 'mxtechnologies'
 	| 'mxtoolbox'
 	| 'n8n'
 	| 'nango'
