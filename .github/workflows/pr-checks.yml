@@ -15,6 +15,13 @@ permissions:
   pull-requests: write
   issues: write
 
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+  # Jest's ignore pattern for every turbo test run. Turbo hashes a task's
+  # arguments, so the turbo-cache job must pass exactly the same ones to find
+  # the hashes of the current test tasks.
+  TEST_PATH_IGNORE: 'api\.test\.ts$|(^|/)integration\.test\.ts$'
+
 jobs:
   plugin-gate:
     name: Plugin PR Gate
@@ -49,14 +56,16 @@ jobs:
       www_test_filter: ${{ steps.scope.outputs.www_test_filter }}
       adapters_filter: ${{ steps.scope.outputs.adapters_filter }}
       plugin: ${{ steps.scope.outputs.plugin }}
+      build_matrix: ${{ steps.scope.outputs.build_matrix }}
+      test_matrix: ${{ steps.scope.outputs.test_matrix }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24.x'
+      # Turbo works out which packages a change affects (affected.ts). Also
+      # sets up node and the root's dependencies (yaml, below).
+      - uses: ./.github/actions/turbo-bin
 
       - name: Classify PR scope
         id: scope
@@ -70,14 +79,11 @@ jobs:
         run: node -e "JSON.parse(require('node:fs').readFileSync('docs/docs.json', 'utf8'))"
 
       # Docs-only PRs (one plugin's plugin-docs.yaml and its pages) also skip
-      # validate:plugins, so run its plugin-docs.yaml rule here. Only the yaml
-      # parser is installed, outside the workspace.
+      # validate:plugins, so run its plugin-docs.yaml rule here. Its yaml
+      # parser is a root dependency, installed above from the lockfile.
       - name: Check plugin-docs.yaml (docs-only lane)
         if: steps.scope.outputs.skip_heavy == 'true'
-        run: |
-          npm install --no-save --no-package-lock --ignore-scripts --prefix "$RUNNER_TEMP/plugin-docs-check" yaml@2.8.1
-          ln -s "$RUNNER_TEMP/plugin-docs-check/node_modules" node_modules
-          node --experimental-strip-types scripts/check-plugin-docs-yaml.ts
+        run: node --experimental-strip-types scripts/check-plugin-docs-yaml.ts
 
   checks:
     name: Static checks
@@ -132,6 +138,8 @@ jobs:
           scripts/pr-review/loop.test.ts
           scripts/release-changelog.test.mjs
           scripts/pr-review/package-shards.test.ts
+          scripts/pr-review/affected.test.ts
+          scripts/pr-review/prune-turbo-cache.test.ts
           scripts/pr-review/pr-scope.test.ts
           scripts/plugin-docs-requirements.test.ts
           scripts/plugin-docs-urls.test.ts
@@ -153,20 +161,21 @@ jobs:
           PACKAGES: ${{ needs.scope.outputs.lane == 'plugin' && format('packages/{0}', needs.scope.outputs.plugin) || '' }}
 
   build:
-    name: Build
+    name: Build (${{ matrix.shard }})
     needs: scope
     # plugin-gate runs only on pull requests. On a push to main it is skipped,
     # and GitHub skips every job downstream of a skipped job unless the job's
     # `if` checks status itself, so check the scope result directly.
-    if: ${{ !cancelled() && needs.scope.result == 'success' && needs.scope.outputs.skip_heavy != 'true' && needs.scope.outputs.lane != 'www' }}
+    # An empty matrix means no package is affected.
+    if: ${{ !cancelled() && needs.scope.result == 'success' && needs.scope.outputs.skip_heavy != 'true' && needs.scope.outputs.lane != 'www' && needs.scope.outputs.build_matrix != '[]' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    # The full lane builds every package, so it splits them across four jobs
-    # like the tests (package-shards.ts).
+    # The full lane builds only the packages the change affects, split into as
+    # many shards as that needs (affected.ts); other lanes build one package.
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(needs.scope.outputs.lane == 'full' && '["1","2","3","4"]' || '["1"]') }}
+        include: ${{ fromJSON(needs.scope.outputs.build_matrix) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -178,39 +187,61 @@ jobs:
           turbo_filter: ${{ needs.scope.outputs.turbo_filter }}
           www_install_filter: ${{ needs.scope.outputs.www_install_filter }}
 
-      - name: Turbo cache
-        uses: actions/cache@v4
+      # One turbo cache for every shard, build and test, saved only by the
+      # turbo-cache job on main: GitHub caps a repo's caches at 10 GB, and a
+      # PR's entries can't be read by other PRs, so saving them pushed main's
+      # entries out. PRs restore main's newest.
+      - name: Restore turbo cache
+        uses: actions/cache/restore@v4
         with:
           path: .turbo
-          key: turbo-build-${{ runner.os }}-shard${{ matrix.shard }}-${{ github.event_name == 'pull_request' && format('pr-{0}-', github.event.pull_request.number) || '' }}${{ github.sha }}
-          restore-keys: turbo-build-${{ runner.os }}-shard${{ matrix.shard }}-
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-
 
       - name: Build
         run: |
-          if [ "$LANE" = full ]; then
-            mapfile -t FILTERS < <(node --experimental-strip-types scripts/pr-review/package-shards.ts "$SHARD" 4 build)
-          else
-            FILTERS=("--filter=$TURBO_FILTER")
+          read -ra FILTERS <<< "$FILTERS_LIST"
+          # Never run turbo unfiltered: that builds the whole repo.
+          if [ "${#FILTERS[@]}" -eq 0 ]; then
+            echo "::error::Shard ${SHARD} has no packages"
+            exit 1
           fi
-          pnpm exec turbo build "${FILTERS[@]}"
+          pnpm exec turbo build --summarize "${FILTERS[@]}"
         env:
-          LANE: ${{ needs.scope.outputs.lane }}
+          FILTERS_LIST: ${{ matrix.filters }}
           SHARD: ${{ matrix.shard }}
-          TURBO_FILTER: ${{ needs.scope.outputs.turbo_filter }}
+
+      # On main, hand this shard's entries to the turbo-cache job. Only the
+      # tasks it used: the rest came from the restored cache.
+      - name: Keep only this run's turbo cache entries
+        if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        run: node --experimental-strip-types scripts/pr-review/prune-turbo-cache.ts .turbo
+
+      - name: Upload this shard's turbo cache entries
+        if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: turbo-cache-build-${{ matrix.shard }}
+          path: .turbo/cache
+          retention-days: 1
+          # Entries are already zstd archives.
+          compression-level: 0
+          if-no-files-found: ignore
 
   test:
-    name: Test
+    name: Test (${{ matrix.shard }})
     needs: scope
     # plugin-gate runs only on pull requests. On a push to main it is skipped,
     # and GitHub skips every job downstream of a skipped job unless the job's
     # `if` checks status itself, so check the scope result directly.
-    if: ${{ !cancelled() && needs.scope.result == 'success' && needs.scope.outputs.skip_heavy != 'true' }}
+    # An empty matrix means no package is affected.
+    if: ${{ !cancelled() && needs.scope.result == 'success' && needs.scope.outputs.skip_heavy != 'true' && needs.scope.outputs.test_matrix != '[]' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(needs.scope.outputs.lane == 'full' && '["1","2","3","4"]' || '["1"]') }}
+        include: ${{ fromJSON(needs.scope.outputs.test_matrix) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -222,44 +253,105 @@ jobs:
           turbo_filter: ${{ needs.scope.outputs.turbo_filter }}
           www_install_filter: ${{ needs.scope.outputs.www_install_filter }}
 
-      - name: Turbo cache
-        uses: actions/cache@v4
+      # The same cache as the build job's; see there.
+      - name: Restore turbo cache
+        uses: actions/cache/restore@v4
         with:
           path: .turbo
-          # Shard goes before the sha: restore-keys match on a prefix, and turbo
-          # hashes the --shard argument, so each shard can only reuse its own
-          # entries.
-          key: turbo-test-${{ runner.os }}-shard${{ matrix.shard }}-${{ github.event_name == 'pull_request' && format('pr-{0}-', github.event.pull_request.number) || '' }}${{ github.sha }}
-          restore-keys: turbo-test-${{ runner.os }}-shard${{ matrix.shard }}-
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-
 
-      # The full lane gives each shard whole packages (package-shards.ts), so a
-      # package starts jest once instead of once per shard. www runs its
-      # node:test suite separately below, never sharded.
+      # The full lane gives each shard whole affected packages (affected.ts),
+      # so a package starts jest once. A shard with no filters exists only to
+      # run www's tests below; www's node:test suite is never sharded.
       - name: Run tests
+        if: matrix.filters != ''
         run: |
-          if [ "$LANE" = full ]; then
-            mapfile -t FILTERS < <(node --experimental-strip-types scripts/pr-review/package-shards.ts "$SHARD" 4 test)
-          else
-            FILTERS=("--filter=$TURBO_FILTER")
-          fi
-          pnpm exec turbo test "${FILTERS[@]}" -- --passWithNoTests --ci \
-            --testPathIgnorePatterns='api\.test\.ts$|(^|/)integration\.test\.ts$'
+          read -ra FILTERS <<< "$FILTERS_LIST"
+          pnpm exec turbo test --summarize "${FILTERS[@]}" -- --passWithNoTests --ci \
+            --testPathIgnorePatterns="$TEST_PATH_IGNORE"
         env:
           CI: true
           SKIP_PG_TESTS: 1
-          LANE: ${{ needs.scope.outputs.lane }}
-          SHARD: ${{ matrix.shard }}
-          TURBO_FILTER: ${{ needs.scope.outputs.turbo_filter }}
+          FILTERS_LIST: ${{ matrix.filters }}
 
       - name: Run www tests
         if: needs.scope.outputs.www_test_filter != '' && matrix.shard == '1'
         run: >-
-          pnpm exec turbo test ${{ needs.scope.outputs.www_test_filter }}
+          pnpm exec turbo test --summarize ${{ needs.scope.outputs.www_test_filter }}
           -- --passWithNoTests --ci
-          --testPathIgnorePatterns="api\.test\.ts$|(^|/)integration\.test\.ts$"
+          --testPathIgnorePatterns="$TEST_PATH_IGNORE"
         env:
           CI: true
           SKIP_PG_TESTS: 1
+
+      - name: Keep only this run's turbo cache entries
+        if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        run: node --experimental-strip-types scripts/pr-review/prune-turbo-cache.ts .turbo
+
+      - name: Upload this shard's turbo cache entries
+        if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: turbo-cache-test-${{ matrix.shard }}
+          path: .turbo/cache
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: ignore
+
+  # Combines every shard's entries into the one cache all shards restore, so a
+  # later run finds a package's results whichever shard produced them. Keeps
+  # each task's current entry from earlier runs too, and drops entries no
+  # current task can use, so the cache stays about one entry per task.
+  turbo-cache:
+    name: Save turbo cache
+    needs: [scope, build, test]
+    # After the shards whatever their result: tasks that passed are kept.
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.scope.result == 'success' && (needs.scope.outputs.build_matrix != '[]' || needs.scope.outputs.test_matrix != '[]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/turbo-bin
+
+      - name: Restore turbo cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-
+
+      # The hashes every build and test task has at this commit, with the
+      # same env and arguments as the shards use. Needs no node_modules.
+      - name: Hash the current tasks
+        run: |
+          "$TURBO_BIN" run build --dry=json > "$RUNNER_TEMP/build-tasks.json"
+          "$TURBO_BIN" run test --dry=json -- --passWithNoTests --ci \
+            --testPathIgnorePatterns="$TEST_PATH_IGNORE" > "$RUNNER_TEMP/test-tasks.json"
+        env:
+          CI: true
+          SKIP_PG_TESTS: 1
+
+      - name: Drop restored entries no current task uses
+        run: >-
+          node --experimental-strip-types scripts/pr-review/prune-turbo-cache.ts .turbo
+          "$RUNNER_TEMP/build-tasks.json" "$RUNNER_TEMP/test-tasks.json"
+
+      - name: Add this run's entries from every shard
+        uses: actions/download-artifact@v4
+        with:
+          pattern: turbo-cache-*
+          path: .turbo/cache
+          merge-multiple: true
+
+      - name: Save turbo cache
+        uses: actions/cache/save@v4
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ github.sha }}
 
   ci:
     name: CI Checks
@@ -269,8 +361,9 @@ jobs:
     timeout-minutes: 5
     steps:
       # scope must succeed (a skipped scope means the plugin gate failed);
-      # checks, build and test skip on the docs-only skip-heavy lane, and
-      # build also skips on the www lane.
+      # checks, build and test skip on the docs-only skip-heavy lane; build
+      # also skips on the www lane, and build and test when the change
+      # affects no package.
       - name: Verify required jobs passed
         run: |
           if [ "${{ needs.scope.result }}" != "success" ]; then
