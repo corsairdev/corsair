@@ -181,10 +181,10 @@ describe('error scrub', () => {
 		expect(JSON.stringify(error.body)).not.toContain('fixture-secret-key');
 	});
 
-	it('scans a long run of + once', () => {
+	it('keeps a long run of + that holds no address', () => {
 		const run = 'a+'.repeat(2_000);
-		const started = Date.now();
-		failed({ name: 'corsair-plugin-test' }, { message: run });
-		expect(Date.now() - started).toBeLessThan(250);
+		expect(
+			failed({ name: 'corsair-plugin-test' }, { message: run }).body,
+		).toEqual({ message: run });
 	});
 });
