@@ -1,0 +1,165 @@
+---
+title: "CometAPI API: Kling Audio"
+sidebarTitle: "Kling Audio"
+description: "CometAPI API reference for Kling Audio: 3 `cometapi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CometAPI API reference](/plugins/cometapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## generateFromText
+
+`klingAudio.generateFromText`
+
+Submit a text prompt and duration, then poll the returned task id through the generic Kling query route.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingAudio.generateFromText({ prompt: 'Soft ambient ocean waves at sunrise.', duration: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | Text prompt describing the audio to generate. Max 200 characters. |
+| `duration` | `number` | Yes | Duration of the generated audio in seconds. Range: 3.0–10.0, supports one decimal place. |
+| `external_task_id` | `string` | No | Optional user-defined task ID for your own tracking. Does not replace the system-generated task ID. Must be unique per account. |
+| `callback_url` | `string` | No | Webhook URL for task status notifications. The server sends a callback when the task status changes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Error code; specific error code definition |
+| `message` | `string \| null` | No | Error message |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  task_status?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateFromVideo
+
+`klingAudio.generateFromVideo`
+
+Submit either a Kling `video_id` or an accessible `video_url`, then poll the returned task id through the generic Kling query route.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingAudio.generateFromVideo({ video_url: 'https://xxxxx.mp4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_task_id` | `string` | No | Optional user-defined task ID for your own tracking. Does not replace the system-generated task ID. Must be unique per account. |
+| `callback_url` | `string` | No | Webhook URL for task status notifications. The server sends a callback when the task status changes. |
+| `video_id` | `string` | No | ID of a Kling-generated video. Only videos created within the last 30 days with a duration of 3–20 seconds are supported. Mutually exclusive with `video_url` — exactly one must be provided. |
+| `video_url` | `string` | No | Accessible URL of the source video. Accepted formats: MP4, MOV. Max 100 MB, 720p or 1080p resolution, duration 3–20 seconds. Mutually exclusive with `video_id` — exactly one must be provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Error code; specific error code definition |
+| `message` | `string \| null` | No | Error message |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  task_status?: string | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## synthesize
+
+`klingAudio.synthesize`
+
+Call Kling TTS via CometAPI POST /kling/v1/audio/tts to convert text to speech with multilingual voices, plus fixes for voice_id not found errors.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.klingAudio.synthesize({
+	text: 'Welcome to CometAPI!',
+	voice_id: 'genshin_vindi2',
+	voice_language: 'zh',
+	voice_speed: 1.2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | Text to synthesize into speech. Max 1000 characters. |
+| `voice_id` | `string` | Yes | Voice preset ID. Determines the speaker voice used for synthesis. See the Kling documentation for available voice IDs and their supported languages. |
+| `voice_language` | `string` | Yes | Language of the selected voice. Must match the language supported by the chosen `voice_id`. Values: `zh` (Chinese) or `en` (English). |
+| `voice_speed` | `number` | No | Speech rate multiplier. Range 0.8–2.0 (one decimal place). Values outside this range are clamped automatically. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Response code. `0` means the task request was accepted. |
+| `message` | `string \| null` | No | Response message. |
+| `request_id` | `string \| null` | No | Request identifier returned by CometAPI when present. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  task_status?: string | null,
+  task_info?: {
+  } | null,
+  task_status_msg?: string | null | null,
+  created_at?: number | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

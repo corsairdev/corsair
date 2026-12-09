@@ -1,0 +1,124 @@
+---
+title: "CometAPI API: Flux"
+sidebarTitle: "Flux"
+description: "CometAPI API reference for Flux: 2 `cometapi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CometAPI API reference](/plugins/cometapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## generate
+
+`flux.generate`
+
+Generate an image with a native BFL-format request. Set the JSON boolean `async` to `false` to wait for the finished image in this response. A successful synchronous response contains `status: "Ready"` and `result.sample`. Set `async` to `true` or omit it to submit asynchronously, then poll `GET /flux/v1/get_result?id=...` with the top-level response `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.flux.generate({
+	model: 'flux-2-pro',
+	prompt: 'A clean editorial photograph of a red ceramic teapot on a pale blue table, a small yellow lemon on the right, soft window light, no text.',
+	seed: 424242,
+	width: 1280,
+	height: 768,
+	output_format: 'png',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | FLUX.2 model ID in the URL path. Check `/v1/models` or the Models page for account availability. |
+| `prompt` | `string` | Yes | Text prompt describing the image or reference-image edit. |
+| `async` | `boolean` | No | Controls whether generation returns asynchronously. Set `false` to wait for the finished image and read `result.sample` from the successful response. Set `true` or omit this field to receive a task ID for polling. Use a JSON boolean, not a string. Do not combine `false` with `webhook_url` or `webhook_secret`. |
+| `input_image` | `string` | No | Public HTTPS URL of the first reference image. Replace the example URL with a publicly accessible image. This editing field is available for the FLUX.2 models covered by this reference. |
+| `input_image_2` | `string` | No | Public HTTPS URL of a second reference image for `flux-2-pro`. Replace the example URL and also send `input_image`. |
+| `seed` | `number` | No | Optional seed value. A completed result can report the used seed; that field alone does not establish repeatable output. |
+| `width` | `number` | No | Requested output width in pixels. Use a dimension supported by the selected model. |
+| `height` | `number` | No | Requested output height in pixels. Use a dimension supported by the selected model. |
+| `output_format` | `string` | No | Requested output image format supported by the selected model. The examples use `png`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID to pass to `GET /flux/v1/get_result?id=...`. |
+| `status` | `string \| null` | No | Task state. A successful synchronous response returns `Ready`. An asynchronous submission can return `Pending` while generation continues. |
+| `result` | `object \| null` | No | Generation result. A successful synchronous response contains the finished image. An asynchronous submission can return an empty or null result. |
+| `polling_url` | `string \| null \| null` | No | Response-supplied convenience URL when returned. Clients should poll the documented CometAPI result route by the top-level `id`. |
+| `cost` | `number \| null \| null` | No | Numeric billing coefficient when returned. This field is not documented as a currency or credit amount. |
+| `input_mp` | `number \| null \| null` | No | Input image megapixels when returned. |
+| `output_mp` | `number \| null \| null` | No | Output image megapixels when returned. |
+| `progress` | `number \| null \| null` | No | Task progress when returned. |
+| `details` | `any \| null` | No | Additional task details when returned. |
+| `preview` | `any \| null` | No | Task preview data when returned. |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  sample?: string | null,
+  seed?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`flux.get`
+
+Poll a native FLUX task with the top-level `id` returned by `POST /flux/v1/{model}`. `Ready` is the successful terminal state. Stop on `Error`, `Failed`, `Failure`, `Task not found`, `Request Moderated`, or `Content Moderated`; continue polling other states only within a bounded client timeout.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.flux.get({ id: 'video_682013db' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Top-level task ID returned by the FLUX create endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | FLUX task ID. |
+| `status` | `string \| null` | No | Task state. `Ready` is successful. Known failure states include `Error`, `Failed`, `Failure`, `Task not found`, `Request Moderated`, and `Content Moderated`. |
+| `result` | `object \| null` | No | Generation result. It can be null or omitted while the task is still running. |
+| `progress` | `number \| null \| null` | No | Task progress when returned. |
+| `details` | `any \| null` | No | Additional task details when returned. |
+| `preview` | `any \| null` | No | Task preview data when returned. |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  seed?: number | null,
+  prompt?: string | null,
+  sample?: string | null,
+  start_time?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

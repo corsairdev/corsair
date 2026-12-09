@@ -1,0 +1,187 @@
+---
+title: "CometAPI API: Videos"
+sidebarTitle: "Videos"
+description: "CometAPI API reference for Videos: 3 `cometapi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CometAPI API reference](/plugins/cometapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`videos.download`
+
+Download the generated MP4 file after a Flux 3 video task reaches completed status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.videos.download({ task_id: '<task_id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | Task ID returned by POST /v1/videos. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## generate
+
+`videos.generate`
+
+Create a Flux 3 video from text, one reference image URL, or opening and closing frames.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.videos.generate({ model: 'flux-3', prompt: 'A quiet cedar forest at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `flux-3` | Yes | Model ID for this route. Use flux-3. |
+| `prompt` | `string` | Yes | Text that describes the scene, motion, camera behavior, and visual details that the video should preserve. |
+| `seconds` | `number` | No | Requested clip duration in whole seconds. Set seconds explicitly to an integer from 5 through 20. |
+| `size` | `1280x720 \| 1920x1080` | No | Resolution preset in exact WxH form. Use 1280x720 for the 720p tier or 1920x1080 for the 1080p tier. Encoded dimensions can be codec-aligned; image-to-video framing can follow the reference image. |
+| `input_reference` | `string \| string[]` | No | Reference image URLs. Send one publicly accessible HTTPS image URL per input_reference field. For multiple images, repeat the field in keyframe order, up to 10 URLs. This field accepts URLs only. Keep it separate from first_frame and last_frame. |
+| `first_frame` | `string \| object \| custom` | No | Opening-frame image as one publicly accessible HTTPS URL or one PNG or JPEG file. Keep each file at or below 20 MiB (20 × 1024 × 1024 bytes). Send the field once, using either a URL or a file. Pair with last_frame to set both boundaries. Keep frame inputs separate from input_reference. |
+| `last_frame` | `string \| object \| custom` | No | Closing-frame image as one publicly accessible HTTPS URL or one PNG or JPEG file. Keep each file at or below 20 MiB (20 × 1024 × 1024 bytes). Send the field once, using either a URL or a file. To specify the closing image through this endpoint, send last_frame together with first_frame. Keep frame inputs separate from input_reference. |
+
+<AccordionGroup>
+<Accordion title="first_frame full type">
+
+```text
+string | string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="last_frame full type">
+
+```text
+string | string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID. Use this value as task_id in retrieve and content requests. |
+| `task_id` | `string \| null` | No | Compatibility alias for id. This field can be omitted from retrieve responses. |
+| `object` | `string \| null` | No | Object type for the asynchronous video task. |
+| `model` | `string \| null` | No | Model ID that the task uses. |
+| `status` | `string \| null` | No | Task lifecycle status. Poll until the value is completed or failed. |
+| `progress` | `number \| null` | No | Task progress as a coarse percentage. |
+| `created_at` | `number \| null` | No | Task creation time as a Unix timestamp in seconds. |
+| `completed_at` | `number \| null` | No | Task completion time as a Unix timestamp in seconds when the task provides one. |
+| `expires_at` | `number \| null` | No | Result expiration time as a Unix timestamp in seconds when the task provides one. |
+| `video_url` | `string \| null` | No | Video delivery URL. This field appears on completed tasks. |
+| `error` | `object \| null` | No | Failure details. This field appears when the task fails. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`videos.get`
+
+Read the state of a Flux 3 video task that was created through POST /v1/videos.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.videos.get({ task_id: '<task_id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | Task ID returned by POST /v1/videos. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID. Use this value as task_id in retrieve and content requests. |
+| `task_id` | `string \| null` | No | Compatibility alias for id. This field can be omitted from retrieve responses. |
+| `object` | `string \| null` | No | Object type for the asynchronous video task. |
+| `model` | `string \| null` | No | Model ID that the task uses. |
+| `status` | `string \| null` | No | Task lifecycle status. Poll until the value is completed or failed. |
+| `progress` | `number \| null` | No | Task progress as a coarse percentage. |
+| `created_at` | `number \| null` | No | Task creation time as a Unix timestamp in seconds. |
+| `completed_at` | `number \| null` | No | Task completion time as a Unix timestamp in seconds when the task provides one. |
+| `expires_at` | `number \| null` | No | Result expiration time as a Unix timestamp in seconds when the task provides one. |
+| `video_url` | `string \| null` | No | Video delivery URL. This field appears on completed tasks. |
+| `error` | `object \| null` | No | Failure details. This field appears when the task fails. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

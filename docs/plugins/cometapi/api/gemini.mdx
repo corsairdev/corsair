@@ -1,0 +1,139 @@
+---
+title: "CometAPI API: Gemini"
+sidebarTitle: "Gemini"
+description: "CometAPI API reference for Gemini: 1 `cometapi.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [CometAPI API reference](/plugins/cometapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## generateContent
+
+`gemini.generateContent`
+
+Generate and edit images with Gemini Nano Banana models via CometAPI — supports gemini-nano-banana-3, up to 8K resolution, transparent backgrounds, multi-turn editing, and Thinking.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.gemini.generateContent({
+	model: 'gpt-6-astra',
+	contents: [{
+		role: 'user',
+		parts: [{ text: 'A Monarch butterfly anatomical sketch on textured parchment' }],
+	}],
+	generationConfig: {
+		responseModalities: ['TEXT', 'IMAGE'],
+		imageConfig: { aspectRatio: '1:1', imageSize: '1K' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The Gemini image model to use (for example, `gemini-nano-banana-3`, `gemini-nano-banana-2.1`, `gemini-3.1-flash-lite-image`, `gemini-3.1-flash-image`, or `gemini-3-pro-image`). See the [Models page](/overview/models) for current options. |
+| `contents` | `object[]` | Yes | Conversation turns. Each item has a `role` ("user" or "model") and `parts` array containing text and/or image data. |
+| `generationConfig` | `object` | No | Controls generation behavior — output modalities, image resolution, background transparency, thinking, etc. |
+| `tools` | `object[]` | No | Optional tools. Pass `[{"google_search": {}}]` to enable Google Search grounding for real-time information in generated images. |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+  role?: user | model,
+  parts?: {
+    text?: string,
+    inline_data?: {
+      mime_type?: image/jpeg | image/png | image/webp,
+      data?: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="generationConfig full type">
+
+```text
+{
+  responseModalities?: (TEXT | IMAGE)[],
+  imageConfig?: {
+    aspectRatio?: string,
+    imageSize?: 512px | 1K | 2K | 4K | 8K,
+    background?: AUTO | OPAQUE | TRANSPARENT
+  },
+  thinkingConfig?: {
+    thinkingLevel?: MINIMAL | MEDIUM | HIGH,
+    includeThoughts?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  google_search?: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidates` | `object[] \| null` | No | — |
+| `usageMetadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="candidates full type">
+
+```text
+{
+  content?: {
+    role?: string | null,
+    parts?: {
+      text?: string | null,
+      inlineData?: {
+        mimeType?: string | null,
+        data?: string | null
+      } | null,
+      thought?: boolean | null,
+      thoughtSignature?: string | null
+    }[] | null
+  } | null,
+  finishReason?: string | null,
+  index?: number | null,
+  safetyRatings?: {
+    category?: string | null,
+    probability?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usageMetadata full type">
+
+```text
+{
+  promptTokenCount?: number | null,
+  candidatesTokenCount?: number | null,
+  totalTokenCount?: number | null,
+  thoughtsTokenCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

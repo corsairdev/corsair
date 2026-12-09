@@ -223,6 +223,7 @@ export const BaseProviders = [
 	'coinmarketcap',
 	'coinranking',
 	'collegefootballdata',
+	'cometapi',
 	'commcare',
 	'companieshouse',
 	'companyenrich',
@@ -1320,6 +1321,7 @@ export const ProviderDisplayNames = {
 	coinmarketcap: 'CoinMarketCap',
 	coinranking: 'Coinranking',
 	collegefootballdata: 'College Football Data',
+	cometapi: 'CometAPI',
 	commcare: 'CommCare',
 	companieshouse: 'Companies House',
 	companyenrich: 'CompanyEnrich',
@@ -2424,6 +2426,7 @@ export type AllProviders =
 	| 'coinmarketcap'
 	| 'coinranking'
 	| 'collegefootballdata'
+	| 'cometapi'
 	| 'commcare'
 	| 'companieshouse'
 	| 'companyenrich'

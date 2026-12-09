@@ -1,0 +1,171 @@
+---
+title: "CometAPI API: Replicate"
+sidebarTitle: "Replicate"
+description: "CometAPI API reference for Replicate: 2 `cometapi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CometAPI API reference](/plugins/cometapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPrediction
+
+`replicate.createPrediction`
+
+Submit a prediction request using a model id in the path and a provider-specific `input` object in the body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.replicate.createPrediction({
+	models: 'black-forest-labs/flux-1.1-pro',
+	input: {
+		prompt: 'A paper boat floating on calm water at sunrise.',
+		aspect_ratio: '1:1',
+		output_format: 'webp',
+		output_quality: 80,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `models` | `string` | Yes | Replicate model id, for example `black-forest-labs/flux-schnell` or `black-forest-labs/flux-kontext-pro`. |
+| `input` | `object` | Yes | Provider-specific model input. Keep all parameters inside this object. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  prompt: string,
+  aspect_ratio?: string,
+  output_format?: webp | png | jpg | jpeg,
+  output_quality?: number,
+  input_image?: string,
+  input_images?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `input` | `object \| null` | No | — |
+| `logs` | `string \| null` | No | — |
+| `output` | `string[] \| null \| null` | No | — |
+| `data_removed` | `boolean \| null` | No | — |
+| `error` | `string \| null \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `urls` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="urls full type">
+
+```text
+{
+  cancel?: string | null,
+  get?: string | null,
+  stream?: string | null,
+  web?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPrediction
+
+`replicate.getPrediction`
+
+Use the prediction id returned by the create endpoint. Keep polling until `output` is populated or `error` is not null.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.replicate.getPrediction({ id: 'video_682013db' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Prediction id returned by the create endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `logs` | `string \| null` | No | — |
+| `urls` | `object \| null` | No | — |
+| `error` | `string \| null \| null` | No | — |
+| `input` | `object \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `output` | `string[] \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `metrics` | `object \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `started_at` | `string \| null \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `data_removed` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="urls full type">
+
+```text
+{
+  get?: string | null,
+  cancel?: string | null,
+  stream?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  image_count?: number | null,
+  predict_time?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

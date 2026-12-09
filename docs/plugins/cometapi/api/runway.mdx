@@ -1,0 +1,971 @@
+---
+title: "CometAPI API: Runway"
+sidebarTitle: "Runway"
+description: "CometAPI API reference for Runway: 12 `cometapi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CometAPI API reference](/plugins/cometapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## animateCharacter
+
+`runway.animateCharacter`
+
+Submit the request and save the returned id. Retrieve task details to read the status and output URLs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.runway.animateCharacter({
+	model: 'act_two',
+	character: { type: 'image', uri: 'https://example.com/character.jpg' },
+	reference: { type: 'video', uri: 'https://example.com/performance.mp4' },
+	bodyControl: true,
+	expressionIntensity: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `act_two` | Yes | Model ID for this request. |
+| `character` | `object` | Yes | Character image or video to animate. Keep a recognizable face visible and inside the frame. |
+| `reference` | `object` | Yes | Reference video containing the performance to apply. The video must be 3 to 30 seconds long. |
+| `bodyControl` | `boolean` | No | Set true to request body movements and gestures in addition to facial expressions. Omit to leave this option unspecified; false is treated as omission. |
+| `expressionIntensity` | `number` | No | Expression intensity from 1 through 5. Higher values request stronger expressions. Omit for 3; 0 is treated as omission. |
+| `seed` | `number` | No | Sampling seed. Omit for a random seed; 0 is treated as omission. |
+| `ratio` | `1280:720 \| 720:1280 \| 960:960 \| 1104:832 \| 832:1104 \| 1584:672` | No | Optional requested frame dimensions. |
+| `contentModeration` | `object` | No | Content moderation settings. Omit to use the standard settings. |
+
+<AccordionGroup>
+<Accordion title="character full type">
+
+```text
+{
+  type: image,
+  uri: string | string
+} | {
+  type: video,
+  uri: string | string
+}
+```
+</Accordion>
+
+<Accordion title="reference full type">
+
+```text
+{
+  type: video,
+  uri: string | string
+}
+```
+</Accordion>
+
+<Accordion title="contentModeration full type">
+
+```text
+{
+  publicFigureThreshold: auto | low
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID for GET /runwayml/v1/tasks/&#123;id&#125;. |
+| `status` | `string \| null` | No | Task state, when returned. |
+| `createdAt` | `string \| null` | No | Task submission timestamp, when returned. |
+| `output` | `string[] \| null` | No | Result URLs, when returned. |
+| `failure` | `string \| null` | No | Failure explanation, when returned. |
+| `failureCode` | `string \| null` | No | Machine-readable failure code, when returned. |
+| `estimatedCost` | `object \| null` | No | Task estimate metadata, when returned. |
+| `cost` | `object \| null` | No | Task cost metadata, when returned. |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## dubVoice
+
+`runway.dubVoice`
+
+Translate spoken audio into a target language with the Runway API. Save the returned id and retrieve the task to obtain its output.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.runway.dubVoice({ model: 'eleven_voice_dubbing', audioUri: 'https://your-audio-host/source-speech.mp3', targetLang: 'es' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `eleven_voice_dubbing` | Yes | Model ID for this request. |
+| `audioUri` | `string \| string` | Yes | Audio input as an accessible HTTPS URL or base64 data URI. |
+| `targetLang` | `en \| hi \| pt \| zh \| es \| fr \| de \| ja \| ar \| ru \| ko \| id \| it \| nl \| tr \| pl \| sv \| fil \| ms \| ro \| uk \| el \| cs \| da \| fi \| bg \| hr \| sk \| ta` | Yes | The target language code to dub the audio to (e.g., "es" for Spanish, "fr" for French). |
+| `disableVoiceCloning` | `boolean` | No | Set true to use a generic voice instead of cloning the source voice. Omit or use false for the model default. |
+| `dropBackgroundAudio` | `boolean` | No | Set true to remove background audio from the dubbed output. Omit or use false for the model default. |
+| `numSpeakers` | `number` | No | Number of speakers in the source audio. Supply a positive integer or omit it for automatic detection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID for GET /runwayml/v1/tasks/&#123;id&#125;. |
+| `status` | `string \| null` | No | Task state, when returned. |
+| `createdAt` | `string \| null` | No | Task submission timestamp, when returned. |
+| `output` | `string[] \| null` | No | Result URLs, when returned. |
+| `failure` | `string \| null` | No | Failure explanation, when returned. |
+| `failureCode` | `string \| null` | No | Machine-readable failure code, when returned. |
+| `estimatedCost` | `object \| null` | No | Task estimate metadata, when returned. |
+| `cost` | `object \| null` | No | Task cost metadata, when returned. |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateFromImage
+
+`runway.generateFromImage`
+
+Submit a JSON request and save the returned id. Use GET /runwayml/v1/tasks/&#123;id&#125; to retrieve the result.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.runway.generateFromImage({
+	model: 'gen4.5',
+	promptImage: 'https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg',
+	promptText: 'The cat turns toward the camera.',
+	ratio: '1280:720',
+	duration: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `gen4.5 \| gen4_turbo` | Yes | Model ID for this request variant. |
+| `promptText` | `string \| string` | No | — |
+| `promptImage` | `string \| object[]` | Yes | Image to use as the first frame. Supply a media URI or a one-item array with position set to first. |
+| `seed` | `number` | No | Optional sampling seed. Use a positive integer for an explicit seed. Omission or 0 selects a random seed. |
+| `ratio` | `1280:720 \| 720:1280 \| 1104:832 \| 960:960 \| 832:1104 \| 1584:672` | Yes | Requested output dimensions, expressed as width:height. Choose a value listed for this model and endpoint. |
+| `duration` | `number` | No | Requested video duration in whole seconds, from 2 through 10. |
+| `contentModeration` | `object` | No | Optional content moderation settings. Omit the object to use standard moderation. |
+| `outputFormat` | `mp4 \| prores \| png_sequence \| hdr10 \| hlg \| sdr_rec709_10bit \| hdr_pq_12bit_master \| hdr_prores \| hdr_png_sequence \| hdr_exr_sequence \| hdr_exr_acescg_sequence_1_3 \| hdr_exr_acescg_sequence_2_0` | No | Output encoding. Omit for mp4 (H.264). prores returns MOV; png_sequence returns a PNG ZIP; sdr_rec709_10bit returns 10-bit Rec.709 HEVC. hdr10 and hlg return 10-bit HDR MP4; hdr_pq_12bit_master returns 12-bit HEVC MOV; hdr_prores returns HDR ProRes MOV. The HDR PNG/EXR sequence formats return ZIP archives; the ACEScg variants target the named ACES version. |
+| `proresProfile` | `422 \| 4444 \| 422 Proxy \| 422 LT \| 422 HQ \| 4444 XQ` | No | Profile for outputFormat prores or hdr_prores. Omit for 4444 with prores, or 422 HQ with hdr_prores. hdr_prores accepts only 422, 422 HQ, or 4444. Omit this field for other formats. |
+
+<AccordionGroup>
+<Accordion title="promptImage full type">
+
+```text
+string | string | {
+  uri: string | string,
+  position: first
+}[]
+```
+</Accordion>
+
+<Accordion title="contentModeration full type">
+
+```text
+{
+  publicFigureThreshold: auto | low
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID for GET /runwayml/v1/tasks/&#123;id&#125;. |
+| `status` | `string \| null` | No | Task state, when returned. |
+| `createdAt` | `string \| null` | No | Task submission timestamp, when returned. |
+| `output` | `string[] \| null` | No | Result URLs, when returned. |
+| `failure` | `string \| null` | No | Failure explanation, when returned. |
+| `failureCode` | `string \| null` | No | Machine-readable failure code, when returned. |
+| `estimatedCost` | `object \| null` | No | Task estimate metadata, when returned. |
+| `cost` | `object \| null` | No | Task cost metadata, when returned. |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateFromText
+
+`runway.generateFromText`
+
+Submit a JSON request and save the returned id. Use GET /runwayml/v1/tasks/&#123;id&#125; to retrieve the result.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.runway.generateFromText({
+	model: 'gen4.5',
+	promptText: 'A paper boat drifts on calm water at sunrise.',
+	ratio: '1280:720',
+	duration: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `gen4.5` | Yes | Model ID for this request variant. |
+| `promptText` | `string` | Yes | Describe the requested scene or motion in 1 to 1,000 UTF-16 code units. |
+| `ratio` | `1280:720 \| 720:1280` | Yes | Requested output dimensions, expressed as width:height. Choose a value listed for this model and endpoint. |
+| `duration` | `number` | Yes | Requested video duration in whole seconds, from 2 through 10. |
+| `seed` | `number` | No | Optional sampling seed. Use a positive integer for an explicit seed. Omission or 0 selects a random seed. |
+| `contentModeration` | `object` | No | Optional content moderation settings. Omit the object to use standard moderation. |
+| `outputFormat` | `mp4 \| prores \| png_sequence \| hdr10 \| hlg \| sdr_rec709_10bit \| hdr_pq_12bit_master \| hdr_prores \| hdr_png_sequence \| hdr_exr_sequence \| hdr_exr_acescg_sequence_1_3 \| hdr_exr_acescg_sequence_2_0` | No | Output encoding. Omit for mp4 (H.264). prores returns MOV; png_sequence returns a PNG ZIP; sdr_rec709_10bit returns 10-bit Rec.709 HEVC. hdr10 and hlg return 10-bit HDR MP4; hdr_pq_12bit_master returns 12-bit HEVC MOV; hdr_prores returns HDR ProRes MOV. The HDR PNG/EXR sequence formats return ZIP archives; the ACEScg variants target the named ACES version. |
+| `proresProfile` | `422 \| 4444 \| 422 Proxy \| 422 LT \| 422 HQ \| 4444 XQ` | No | Profile for outputFormat prores or hdr_prores. Omit for 4444 with prores, or 422 HQ with hdr_prores. hdr_prores accepts only 422, 422 HQ, or 4444. Omit this field for other formats. |
+
+<AccordionGroup>
+<Accordion title="contentModeration full type">
+
+```text
+{
+  publicFigureThreshold: auto | low
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID for GET /runwayml/v1/tasks/&#123;id&#125;. |
+| `status` | `string \| null` | No | Task state, when returned. |
+| `createdAt` | `string \| null` | No | Task submission timestamp, when returned. |
+| `output` | `string[] \| null` | No | Result URLs, when returned. |
+| `failure` | `string \| null` | No | Failure explanation, when returned. |
+| `failureCode` | `string \| null` | No | Machine-readable failure code, when returned. |
+| `estimatedCost` | `object \| null` | No | Task estimate metadata, when returned. |
+| `cost` | `object \| null` | No | Task cost metadata, when returned. |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateImage
+
+`runway.generateImage`
+
+Submit a JSON request and save the returned id. Use GET /runwayml/v1/tasks/&#123;id&#125; to retrieve the result.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.runway.generateImage({
+	model: 'gen4_image',
+	promptText: 'A watercolor portrait of @cat_ref.',
+	ratio: '1024:1024',
+	referenceImages: [{ uri: 'https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg', tag: 'cat_ref' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `gen4_image \| gen4_image_turbo` | Yes | Model ID for this request variant. |
+| `promptText` | `string` | Yes | Describe the requested scene or motion in 1 to 1,000 UTF-16 code units. |
+| `seed` | `number` | No | Optional sampling seed. Use a positive integer for an explicit seed. Omission or 0 selects a random seed. |
+| `ratio` | `1024:1024 \| 1080:1080 \| 1168:880 \| 1360:768 \| 1440:1080 \| 1080:1440 \| 1808:768 \| 1920:1080 \| 1080:1920 \| 2112:912 \| 1280:720 \| 720:1280 \| 720:720 \| 960:720 \| 720:960 \| 1680:720` | Yes | Requested output dimensions, expressed as width:height. Choose a value listed for this model and endpoint. |
+| `referenceImages` | `object[]` | No | — |
+| `contentModeration` | `object` | No | Optional content moderation settings. Omit the object to use standard moderation. |
+
+<AccordionGroup>
+<Accordion title="referenceImages full type">
+
+```text
+{
+  uri: string | string,
+  tag?: string
+}[] | {
+  uri: string | string,
+  tag?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="contentModeration full type">
+
+```text
+{
+  publicFigureThreshold: auto | low
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID for GET /runwayml/v1/tasks/&#123;id&#125;. |
+| `status` | `string \| null` | No | Task state, when returned. |
+| `createdAt` | `string \| null` | No | Task submission timestamp, when returned. |
+| `output` | `string[] \| null` | No | Result URLs, when returned. |
+| `failure` | `string \| null` | No | Failure explanation, when returned. |
+| `failureCode` | `string \| null` | No | Machine-readable failure code, when returned. |
+| `estimatedCost` | `object \| null` | No | Task estimate metadata, when returned. |
+| `cost` | `object \| null` | No | Task cost metadata, when returned. |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateSound
+
+`runway.generateSound`
+
+Generate sound effects or audio scenes from a text prompt with the Runway API. Save the returned id and retrieve the task to obtain its output.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.runway.generateSound({
+	model: 'eleven_text_to_sound_v2',
+	promptText: 'Gentle rain falling on a wooden roof with distant thunder.',
+	duration: 5.5,
+	loop: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `eleven_text_to_sound_v2 \| seed_audio` | Yes | Model ID for this request. |
+| `promptText` | `string \| string` | Yes | — |
+| `duration` | `number` | No | Sound effect duration in seconds, from 0.5 to 30. Fractional seconds are accepted. Omit this field to choose duration from the prompt. |
+| `loop` | `boolean` | No | Set true to request a sound effect that loops seamlessly. Defaults to false. |
+| `referenceAudios` | `(string \| string)[]` | No | Up to three audio references. Refer to them in promptText as @Audio1, @Audio2, and @Audio3 in array order. |
+| `speechRate` | `number` | No | Relative speech speed: negative values slow speech, positive values speed it up. Omit or use 0 for normal speed. |
+| `loudnessRate` | `number` | No | Relative loudness: negative values reduce volume, positive values increase it. Omit or use 0 for normal loudness. |
+| `pitchRate` | `number` | No | Pitch shift in semitones: negative values lower pitch, positive values raise it. Omit or use 0 for unchanged pitch. |
+| `sampleRate` | `8000 \| 16000 \| 24000 \| 32000 \| 44100 \| 48000` | No | Output sample rate in Hz. |
+| `outputFormat` | `wav \| mp3 \| ogg_opus` | No | Output audio container/format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID for GET /runwayml/v1/tasks/&#123;id&#125;. |
+| `status` | `string \| null` | No | Task state, when returned. |
+| `createdAt` | `string \| null` | No | Task submission timestamp, when returned. |
+| `output` | `string[] \| null` | No | Result URLs, when returned. |
+| `failure` | `string \| null` | No | Failure explanation, when returned. |
+| `failureCode` | `string \| null` | No | Machine-readable failure code, when returned. |
+| `estimatedCost` | `object \| null` | No | Task estimate metadata, when returned. |
+| `cost` | `object \| null` | No | Task cost metadata, when returned. |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`runway.get`
+
+Retrieve a task created through /runwayml/v1 using an API key from the same CometAPI account. A newly created task may not yet include status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.runway.get({ id: 'video_682013db' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Task ID returned by a /runwayml/v1 creation request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID returned by a Runway task-creation request. |
+| `status` | `string \| null` | No | Task state, when available. Poll until SUCCEEDED, FAILED, or CANCELLED. |
+| `createdAt` | `string \| null` | No | Task submission timestamp, when available. |
+| `progress` | `number \| null` | No | Fraction completed, when reported for a running task. |
+| `output` | `string[] \| null` | No | Result URLs for a succeeded task. Download the assets promptly for storage. |
+| `failure` | `string \| null` | No | Failure explanation, when present on a failed task. |
+| `failureCode` | `string \| null` | No | Machine-readable failure code, when present. |
+| `estimatedCost` | `object \| null` | No | Task estimate metadata, when returned. |
+| `cost` | `object \| null` | No | Task cost metadata, when returned. |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## isolateVoice
+
+`runway.isolateVoice`
+
+Separate speech from background audio with the Runway API. Save the returned id and retrieve the task to obtain its output.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.runway.isolateVoice({ model: 'eleven_voice_isolation', audioUri: 'https://your-audio-host/source-speech.mp3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `eleven_voice_isolation` | Yes | Model ID for this request. |
+| `audioUri` | `string \| string` | Yes | Audio input as an accessible HTTPS URL or base64 data URI. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID for GET /runwayml/v1/tasks/&#123;id&#125;. |
+| `status` | `string \| null` | No | Task state, when returned. |
+| `createdAt` | `string \| null` | No | Task submission timestamp, when returned. |
+| `output` | `string[] \| null` | No | Result URLs, when returned. |
+| `failure` | `string \| null` | No | Failure explanation, when returned. |
+| `failureCode` | `string \| null` | No | Machine-readable failure code, when returned. |
+| `estimatedCost` | `object \| null` | No | Task estimate metadata, when returned. |
+| `cost` | `object \| null` | No | Task cost metadata, when returned. |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## synthesizeSpeech
+
+`runway.synthesizeSpeech`
+
+Convert text into speech with a preset voice or reference audio using the Runway API. Save the returned id and retrieve the task to obtain its output.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.runway.synthesizeSpeech({
+	model: 'eleven_multilingual_v2',
+	promptText: 'Welcome to our audio guide. Let us begin the tour.',
+	voice: { type: 'runway-preset', presetId: 'Maya' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `eleven_multilingual_v2 \| eleven_v3 \| eleven_v4 \| seed_audio` | Yes | Model ID for this request. |
+| `promptText` | `string \| string \| string \| string` | Yes | — |
+| `voice` | `object` | No | — |
+| `stability` | `number \| number` | No | — |
+| `similarityBoost` | `number \| number` | No | — |
+| `style` | `number \| number` | No | — |
+| `speed` | `number \| number` | No | — |
+| `useSpeakerBoost` | `boolean \| boolean` | No | — |
+| `languageCode` | `string \| string` | No | — |
+| `applyTextNormalization` | `auto \| on \| off` | No | How to normalize spoken text, such as reading numbers as words: auto, on, or off. |
+| `seed` | `number \| number` | No | — |
+| `previousText` | `string` | No | Text that comes before this request, so speech can continue from an earlier generation. |
+| `nextText` | `string` | No | Text that comes after this request, so speech can lead into a later generation. |
+| `speechRate` | `number` | No | Relative speech speed: negative values slow speech, positive values speed it up. Omit or use 0 for normal speed. |
+| `loudnessRate` | `number` | No | Relative loudness: negative values reduce volume, positive values increase it. Omit or use 0 for normal loudness. |
+| `pitchRate` | `number` | No | Pitch shift in semitones: negative values lower pitch, positive values raise it. Omit or use 0 for unchanged pitch. |
+| `sampleRate` | `8000 \| 16000 \| 24000 \| 32000 \| 44100 \| 48000` | No | Output sample rate in Hz. |
+| `outputFormat` | `wav \| mp3 \| ogg_opus` | No | Output audio container/format. |
+
+<AccordionGroup>
+<Accordion title="voice full type">
+
+```text
+{
+  type: runway-preset,
+  presetId: Maya | Arjun | Serene | Bernard | Billy | Mark | Clint | Mabel | Chad | Leslie | Eleanor | Elias | Elliot | Grungle | Brodie | Sandra | Kirk | Kylie | Lara | Lisa | Malachi | Marlene | Martin | Miriam | Monster | Paula | Pip | Rusty | Ragnar | Xylar | Maggie | Jack | Katie | Noah | James | Rina | Ella | Mariah | Frank | Claudia | Niki | Vincent | Kendrick | Myrna | Tom | Wanda | Benjamin | Kiana | Rachel
+} | {
+  type: reference-audio,
+  audioUri: string | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID for GET /runwayml/v1/tasks/&#123;id&#125;. |
+| `status` | `string \| null` | No | Task state, when returned. |
+| `createdAt` | `string \| null` | No | Task submission timestamp, when returned. |
+| `output` | `string[] \| null` | No | Result URLs, when returned. |
+| `failure` | `string \| null` | No | Failure explanation, when returned. |
+| `failureCode` | `string \| null` | No | Machine-readable failure code, when returned. |
+| `estimatedCost` | `object \| null` | No | Task estimate metadata, when returned. |
+| `cost` | `object \| null` | No | Task cost metadata, when returned. |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transformSpeech
+
+`runway.transformSpeech`
+
+Convert recorded dialogue into a selected voice with the Runway API. Save the returned id and retrieve the task to obtain its output.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.runway.transformSpeech({
+	model: 'eleven_multilingual_sts_v2',
+	media: { type: 'audio', uri: 'https://your-audio-host/source-speech.mp3' },
+	voice: { type: 'runway-preset', presetId: 'Maya' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `eleven_multilingual_sts_v2` | Yes | Model ID for this request. |
+| `removeBackgroundNoise` | `boolean` | No | Set true to remove background noise from the generated speech. Omit or use false for the model default. |
+| `media` | `object` | Yes | Audio or video file containing the dialogue to convert. |
+| `voice` | `object` | Yes | The voice to use for the generated speech. |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  type: audio,
+  uri: string | string
+} | {
+  type: video,
+  uri: string | string
+}
+```
+</Accordion>
+
+<Accordion title="voice full type">
+
+```text
+{
+  type: runway-preset,
+  presetId: Maya | Arjun | Serene | Bernard | Billy | Mark | Clint | Mabel | Chad | Leslie | Eleanor | Elias | Elliot | Grungle | Brodie | Sandra | Kirk | Kylie | Lara | Lisa | Malachi | Marlene | Martin | Miriam | Monster | Paula | Pip | Rusty | Ragnar | Xylar | Maggie | Jack | Katie | Noah | James | Rina | Ella | Mariah | Frank | Claudia | Niki | Vincent | Kendrick | Myrna | Tom | Wanda | Benjamin | Kiana | Rachel
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID for GET /runwayml/v1/tasks/&#123;id&#125;. |
+| `status` | `string \| null` | No | Task state, when returned. |
+| `createdAt` | `string \| null` | No | Task submission timestamp, when returned. |
+| `output` | `string[] \| null` | No | Result URLs, when returned. |
+| `failure` | `string \| null` | No | Failure explanation, when returned. |
+| `failureCode` | `string \| null` | No | Machine-readable failure code, when returned. |
+| `estimatedCost` | `object \| null` | No | Task estimate metadata, when returned. |
+| `cost` | `object \| null` | No | Task cost metadata, when returned. |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transformVideo
+
+`runway.transformVideo`
+
+Submit the request and save the returned id. Retrieve task details to read the status and output URLs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.runway.transformVideo({ model: 'aleph2', videoUri: 'https://example.com/source-video.mp4', promptText: 'Turn the daytime scene into a snowy winter evening.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `aleph2` | Yes | Model ID for this request. |
+| `videoUri` | `string \| string` | Yes | Input video to edit, with a maximum duration of 30 seconds. Use an accessible HTTPS URL or a Base64 data URI with an encoded size of up to 5 MB. |
+| `promptText` | `string` | No | Optional instruction describing the edit, from 1 to 1,000 characters. Can be omitted when using keyframes. |
+| `keyframes` | `object[] \| null` | No | One to five timed guidance images. Each image uses exactly one of seconds or at. Omit when no guidance images are needed; an empty array or null is treated as omission. |
+| `targetAspectRatio` | `16:9 \| 4:3 \| 3:2 \| 1:1 \| 2:3 \| 3:4 \| 9:16 \| 21:9` | No | Target aspect ratio for expansion. The input video and keyframes are letterboxed to this shape before generation. |
+| `ratio` | `string` | No | Deprecated aspect-ratio field. Use targetAspectRatio instead. |
+| `seed` | `number` | No | Sampling seed. Omit for a random seed; 0 is treated as omission. |
+| `outputFormat` | `mp4 \| prores \| png_sequence \| sdr_rec709_10bit` | No | Output format: mp4 for H.264 MP4, prores for ProRes MOV, png_sequence for a ZIP of PNG frames, or sdr_rec709_10bit for 10-bit Rec.709 HEVC MP4. Omit for mp4. |
+| `proresProfile` | `422 \| 4444 \| 422 Proxy \| 422 LT \| 422 HQ \| 4444 XQ` | No | ProRes profile. Include only with outputFormat set to prores; omit for 4444. The 4444 and 4444 XQ profiles have an opaque alpha channel. |
+| `contentModeration` | `object` | No | Content moderation settings. Omit to use the standard settings. |
+
+<AccordionGroup>
+<Accordion title="keyframes full type">
+
+```text
+(
+  {
+    uri: string | string,
+    seconds: number,
+    range?: {
+      start_seconds: number,
+      end_seconds: number
+    }
+  } | {
+    uri: string | string,
+    at: number,
+    range?: {
+      start_seconds: number,
+      end_seconds: number
+    }
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="contentModeration full type">
+
+```text
+{
+  publicFigureThreshold: auto | low
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID for GET /runwayml/v1/tasks/&#123;id&#125;. |
+| `status` | `string \| null` | No | Task state, when returned. |
+| `createdAt` | `string \| null` | No | Task submission timestamp, when returned. |
+| `output` | `string[] \| null` | No | Result URLs, when returned. |
+| `failure` | `string \| null` | No | Failure explanation, when returned. |
+| `failureCode` | `string \| null` | No | Machine-readable failure code, when returned. |
+| `estimatedCost` | `object \| null` | No | Task estimate metadata, when returned. |
+| `cost` | `object \| null` | No | Task cost metadata, when returned. |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upscale
+
+`runway.upscale`
+
+Submit the request and save the returned id. Retrieve task details to read the status and output URLs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.runway.upscale({ model: 'magnific_video_upscaler_creative', videoUri: 'https://example.com/source-video.mp4', resolution: '2k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `magnific_video_upscaler_creative` | Yes | Model ID for this request. |
+| `videoUri` | `string \| string` | Yes | Video to upscale, with a maximum duration of 30 seconds. Use an accessible HTTPS URL or a Base64 data URI with an encoded size of up to 5 MB. |
+| `resolution` | `720p \| 1k \| 2k \| 4k` | No | Target output resolution. Omit for 2k. |
+| `creativity` | `number` | No | Amount of generated detail to add. Use 1 through 100 for an explicit setting. Omit to use the model default; 0 is treated as omission. |
+| `sharpen` | `number` | No | Sharpness intensity. Use 1 through 100 for an explicit setting. Omit to use the model default; 0 is treated as omission. |
+| `smartGrain` | `number` | No | Grain and texture enhancement intensity. Use 1 through 100 for an explicit setting. Omit to use the model default; 0 is treated as omission. |
+| `flavor` | `vivid \| natural` | No | Processing style: vivid emphasizes color and detail; natural favors faithful reproduction. |
+| `fpsBoost` | `boolean` | No | Set true to request an increased output frame rate. Omit to leave this option unspecified; false is treated as omission. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID for GET /runwayml/v1/tasks/&#123;id&#125;. |
+| `status` | `string \| null` | No | Task state, when returned. |
+| `createdAt` | `string \| null` | No | Task submission timestamp, when returned. |
+| `output` | `string[] \| null` | No | Result URLs, when returned. |
+| `failure` | `string \| null` | No | Failure explanation, when returned. |
+| `failureCode` | `string \| null` | No | Machine-readable failure code, when returned. |
+| `estimatedCost` | `object \| null` | No | Task estimate metadata, when returned. |
+| `cost` | `object \| null` | No | Task cost metadata, when returned. |
+
+<AccordionGroup>
+<Accordion title="estimatedCost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost full type">
+
+```text
+{
+  credits?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

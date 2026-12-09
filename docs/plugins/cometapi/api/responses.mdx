@@ -1,0 +1,298 @@
+---
+title: "CometAPI API: Responses"
+sidebarTitle: "Responses"
+description: "CometAPI API reference for Responses: 1 `cometapi.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [CometAPI API reference](/plugins/cometapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`responses.create`
+
+Send text, images, files, or conversation history to a model with the Responses API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.responses.create({
+	model: 'gpt-6-astra',
+	input: 'Tell me a three sentence bedtime story about a unicorn.',
+	reasoning: { effort: 'low' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Model ID to use for this request. See the [Models page](/overview/models) for current options. |
+| `input` | `string \| object[]` | Yes | Text, image, or file inputs to the model, used to generate a response. Can be a simple string for text-only input, or an array of input items for multimodal content (images, files) and multi-turn conversations. |
+| `instructions` | `string` | No | A system (or developer) message inserted into the model's context. When used with `previous_response_id`, instructions from the previous response are not carried over — this makes it easy to swap system messages between turns. |
+| `background` | `boolean` | No | Whether to run the model response in the background. Background responses do not return output directly — you retrieve the result later via the response ID. |
+| `context_management` | `object[]` | No | Context management configuration for this request. Controls how the model manages context when the conversation exceeds the context window. |
+| `conversation` | `string \| object \| null` | No | The conversation this response belongs to. Items from the conversation are prepended to `input` for context. Input and output items are automatically added to the conversation after the response completes. Cannot be used with `previous_response_id`. |
+| `include` | `(web_search_call.action.sources \| code_interpreter_call.outputs \| computer_call_output.output.image_url \| file_search_call.results \| message.input_image.image_url \| message.output_text.logprobs \| reasoning.encrypted_content)[]` | No | Additional output data to include in the response. Use this to request extra information that is not included by default. |
+| `max_output_tokens` | `number` | No | An upper bound for the number of tokens that can be generated for a response, including visible output tokens and reasoning tokens. |
+| `max_tool_calls` | `number` | No | The maximum number of total calls to built-in tools that can be processed in a response. This limit applies across all built-in tool calls, not per individual tool. Any further tool call attempts by the model will be ignored. |
+| `metadata` | `Record<string, string>` | No | Set of up to 16 key-value pairs that can be attached to the response. Useful for storing additional information in a structured format. Keys have a maximum length of 64 characters; values have a maximum length of 512 characters. |
+| `parallel_tool_calls` | `boolean` | No | Whether to allow the model to run tool calls in parallel. |
+| `previous_response_id` | `string` | No | An ID for a stored response that is accessible to the selected model and request context. Cannot be combined with conversation. The conversation-history example sends prior input and output items explicitly. |
+| `prompt` | `object` | No | Reference to a prompt template and its variables. |
+| `prompt_cache_key` | `string` | No | A key used to cache responses for similar requests, helping optimize cache hit rates. Replaces the deprecated `user` field for caching purposes. |
+| `prompt_cache_retention` | `in_memory \| 24h` | No | Legacy prompt-cache retention setting. Refer to the selected model documentation for prompt_cache_options and supported retention settings. |
+| `reasoning` | `object` | No | Reasoning configuration for the selected model. |
+| `safety_identifier` | `string` | No | A stable identifier for your end-users, used to help detect policy violations. Should be a hashed username or email — do not send identifying information directly. |
+| `service_tier` | `auto \| default \| flex \| priority` | No | Specifies the processing tier for the request. When set, the response will include the actual `service_tier` used. - `auto`: Uses the tier configured in project settings (default behavior). - `default`: Standard pricing and performance. - `flex`: Flexible processing with potential cost savings. - `priority`: Priority processing with faster response times. |
+| `store` | `boolean` | No | Request response storage for later retrieval, when supported by the selected model and request context. |
+| `stream` | `false` | No | Use the default JSON response. |
+| `stream_options` | `object` | No | Options for streaming responses. Only set this when `stream` is `true`. |
+| `temperature` | `number` | No | Sampling temperature. Omit this field for GPT-6 Astra. |
+| `text` | `object` | No | Configuration for text output. Use this to request structured JSON output via JSON mode or JSON Schema. |
+| `tool_choice` | `string \| object` | No | Controls how the model selects which tool(s) to call. - `auto` (default): The model decides whether and which tools to call. - `none`: The model will not call any tools. - `required`: The model must call at least one tool. - An object specifying a particular tool to use. |
+| `tools` | `object[]` | No | Tools available to the model. This page demonstrates web_search and custom function tools. Other tool types require their own configuration; see the official tool reference. |
+| `top_logprobs` | `number` | No | Number of token alternatives to include for models supporting log probabilities. Requires message.output_text.logprobs in include. Omit for GPT-6 Astra. |
+| `top_p` | `number` | No | Nucleus sampling threshold. Omit this field for GPT-6 Astra. For sampling overrides, adjust either top_p or temperature. |
+| `truncation` | `auto \| disabled` | No | The truncation strategy for handling inputs that exceed the model's context window. - `auto`: The model truncates the input by dropping items from the beginning of the conversation to fit. - `disabled` (default): The request fails with a 400 error if the input exceeds the context window. |
+| `user` | `string` | No | Deprecated. Use `safety_identifier` and `prompt_cache_key` instead. A stable identifier for your end-user. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+string | {
+}[]
+```
+</Accordion>
+
+<Accordion title="context_management full type">
+
+```text
+{
+  type?: string,
+  compact_threshold?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="conversation full type">
+
+```text
+string | {
+} | null
+```
+</Accordion>
+
+<Accordion title="prompt full type">
+
+```text
+{
+  id?: string,
+  variables?: Record<string, string>,
+  version?: string
+}
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+{
+  effort?: string,
+  generate_summary?: auto | concise | detailed,
+  summary?: auto | concise | detailed
+}
+```
+</Accordion>
+
+<Accordion title="stream_options full type">
+
+```text
+{
+  include_obfuscation?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="text full type">
+
+```text
+{
+  format?: {
+    type?: text | json_object | json_schema,
+    name?: string,
+    schema?: {
+    },
+    strict?: boolean
+  },
+  verbosity?: low | medium | high
+}
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+string | {
+}
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the response. |
+| `object` | `string \| null` | No | The object type, always `response`. |
+| `created_at` | `number \| null` | No | Unix timestamp (in seconds) of when the response was created. |
+| `status` | `string \| null` | No | The status of the response. |
+| `background` | `boolean \| null` | No | Whether the response was run in the background. |
+| `completed_at` | `number \| null \| null` | No | Unix timestamp of when the response was completed, or `null` if still in progress. |
+| `error` | `object \| null` | No | Error information if the response failed, or `null` on success. |
+| `incomplete_details` | `object \| null` | No | Details about why the response is incomplete, if applicable. |
+| `instructions` | `string \| null \| null` | No | The system instructions used for this response. |
+| `max_output_tokens` | `number \| null \| null` | No | The maximum output token limit that was applied. |
+| `model` | `string \| null` | No | The model used for the response. |
+| `output` | `object[] \| null` | No | An array of output items generated by the model. Each item can be a message, function call, or other output type. |
+| `parallel_tool_calls` | `boolean \| null` | No | Whether parallel tool calls were enabled. |
+| `previous_response_id` | `string \| null \| null` | No | The ID of the previous response, if this is a multi-turn conversation. |
+| `reasoning` | `object \| null` | No | The reasoning configuration that was used. |
+| `service_tier` | `string \| null` | No | The service tier actually used to process the request. |
+| `store` | `boolean \| null` | No | Whether the response was stored. |
+| `temperature` | `number \| null` | No | The temperature value used. |
+| `text` | `object \| null` | No | The text configuration used. |
+| `tool_choice` | `string \| object \| null` | No | The tool choice setting used. |
+| `tools` | `object[] \| null` | No | The tools that were available for this response. |
+| `top_p` | `number \| null` | No | The `top_p` value used. |
+| `truncation` | `string \| null` | No | The truncation strategy used. |
+| `usage` | `object \| null` | No | Token usage statistics for this response. |
+| `user` | `string \| null \| null` | No | The user identifier, if provided. |
+| `metadata` | `Record<string, string> \| null` | No | The metadata attached to this response. |
+| `content_filters` | `any[] \| null \| null` | No | Content filter results applied to the response, if any. |
+| `frequency_penalty` | `number \| null` | No | The frequency penalty applied to the request. |
+| `max_tool_calls` | `number \| null \| null` | No | Maximum number of tool calls allowed, if set. |
+| `presence_penalty` | `number \| null` | No | The presence penalty applied to the request. |
+| `prompt_cache_key` | `string \| null \| null` | No | Cache key for prompt caching, if applicable. |
+| `prompt_cache_retention` | `string \| null \| null` | No | Prompt cache retention policy, if applicable. |
+| `safety_identifier` | `string \| null \| null` | No | Safety system identifier for the response, if applicable. |
+| `top_logprobs` | `number \| null` | No | Number of top log probabilities returned per token position. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="incomplete_details full type">
+
+```text
+{
+  reason?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  status?: string | null,
+  role?: string | null,
+  content?: {
+    type?: string | null,
+    text?: string | null,
+    annotations?: {
+    }[] | null,
+    logprobs?: {
+    }[] | null
+  }[] | null,
+  name?: string | null,
+  arguments?: string | null,
+  call_id?: string | null,
+  phase?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+{
+  effort?: string | null | null,
+  summary?: string | null | null,
+  context?: string | null | null,
+  mode?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="text full type">
+
+```text
+{
+  format?: {
+    type?: string | null
+  } | null,
+  verbosity?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+string | {
+} | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  input_tokens?: number | null,
+  input_tokens_details?: {
+    cached_tokens?: number | null,
+    cache_write_tokens?: number | null
+  } | null,
+  output_tokens?: number | null,
+  output_tokens_details?: {
+    reasoning_tokens?: number | null
+  } | null,
+  total_tokens?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

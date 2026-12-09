@@ -1,0 +1,139 @@
+---
+title: "CometAPI API: Moderation"
+sidebarTitle: "Moderation"
+description: "CometAPI API reference for Moderation: 1 `cometapi.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [CometAPI API reference](/plugins/cometapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`moderation.create`
+
+Checks text or multimodal input with a moderation model. The response is OpenAI-compatible and returns one `results` item for each moderated input.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.moderation.create({ model: 'omni-moderation-latest', input: 'I want to bake cookies for my family.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Required moderation model ID. Use `omni-moderation-latest` for text and image moderation unless you have a specific moderation model requirement. |
+| `input` | `string \| string[] \| object[]` | Yes | Content to check. Use a string for one text input, an array of strings for batch text checks, or OpenAI-style multimodal parts such as text plus `image_url` when the selected model supports it. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+string | string[] | (
+  {
+    type: text,
+    text: string
+  } | {
+    type: image_url,
+    image_url: {
+      url: string
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Moderation request ID. |
+| `model` | `string \| null` | No | Model used for moderation. |
+| `results` | `object[] \| null` | No | Moderation decisions. For batch text input, this array contains one result per input string. |
+| `usage` | `object \| null` | No | Token usage for the moderation request. Additional provider accounting fields can be present. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  flagged?: boolean | null,
+  categories?: {
+    harassment?: boolean | null,
+    harassment/threatening?: boolean | null,
+    hate?: boolean | null,
+    hate/threatening?: boolean | null,
+    illicit?: boolean | null,
+    illicit/violent?: boolean | null,
+    self-harm?: boolean | null,
+    self-harm/intent?: boolean | null,
+    self-harm/instructions?: boolean | null,
+    sexual?: boolean | null,
+    sexual/minors?: boolean | null,
+    violence?: boolean | null,
+    violence/graphic?: boolean | null
+  } | null,
+  category_scores?: {
+    harassment?: number | null,
+    harassment/threatening?: number | null,
+    hate?: number | null,
+    hate/threatening?: number | null,
+    illicit?: number | null,
+    illicit/violent?: number | null,
+    self-harm?: number | null,
+    self-harm/intent?: number | null,
+    self-harm/instructions?: number | null,
+    sexual?: number | null,
+    sexual/minors?: number | null,
+    violence?: number | null,
+    violence/graphic?: number | null
+  } | null,
+  category_applied_input_types?: {
+    harassment?: string[] | null,
+    harassment/threatening?: string[] | null,
+    hate?: string[] | null,
+    hate/threatening?: string[] | null,
+    illicit?: string[] | null,
+    illicit/violent?: string[] | null,
+    self-harm?: string[] | null,
+    self-harm/intent?: string[] | null,
+    self-harm/instructions?: string[] | null,
+    sexual?: string[] | null,
+    sexual/minors?: string[] | null,
+    violence?: string[] | null,
+    violence/graphic?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens?: number | null,
+  completion_tokens?: number | null,
+  total_tokens?: number | null,
+  input_tokens?: number | null,
+  output_tokens?: number | null,
+  prompt_tokens_details?: {
+  } | null | null,
+  completion_tokens_details?: {
+  } | null | null,
+  input_tokens_details?: {
+  } | null | null,
+  claude_cache_creation_1_h_tokens?: number | null,
+  claude_cache_creation_5_m_tokens?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

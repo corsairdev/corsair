@@ -1,0 +1,63 @@
+---
+title: "CometAPI API: Translations"
+sidebarTitle: "Translations"
+description: "CometAPI API reference for Translations: 1 `cometapi.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [CometAPI API reference](/plugins/cometapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`translations.create`
+
+Use CometAPI POST /v1/audio/translations to translate spoken audio into English text with a selected translation model and response format.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.translations.create({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+	model: 'gpt-6-astra',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The audio file to translate. Supported formats: flac, mp3, mp4, mpeg, mpga, m4a, ogg, wav, webm. |
+| `model` | `string` | Yes | The audio translation model to use. Choose a current speech model from the [Models page](/overview/models). |
+| `prompt` | `string` | No | Optional text to guide the model's style or continue a previous audio segment. The prompt should be in English. |
+| `response_format` | `json \| text \| srt \| verbose_json \| vtt` | No | The output format for the translation. |
+| `temperature` | `number` | No | Sampling temperature between 0 and 1. Higher values produce more random output; lower values are more focused. When set to 0, the model auto-adjusts temperature using log probability. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string \| null` | No | The translated text in English. |
+
+
+
+---

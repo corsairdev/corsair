@@ -1,0 +1,270 @@
+---
+title: "CometAPI API: Images"
+sidebarTitle: "Images"
+description: "CometAPI API reference for Images: 3 `cometapi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CometAPI API reference](/plugins/cometapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## edit
+
+`images.edit`
+
+Upload one or more source images, optionally include a mask, and request an edited result with a text instruction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.images.edit({
+	image: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+	prompt: 'A quiet cedar forest at sunrise',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `string \| object \| custom` | Yes | Source image file. Start with one PNG or JPG input for the simplest flow. |
+| `prompt` | `string` | Yes | Edit instruction describing the change you want. |
+| `model` | `string` | No | The image editing model to use. Choose a supported model from the [Models page](/overview/models). |
+| `mask` | `string \| object \| custom` | No | Optional PNG mask. Transparent areas mark the regions to edit. The mask dimensions must match the source image exactly. |
+| `n` | `string` | No | Number of edited images to return. |
+| `quality` | `high \| medium \| low` | No | Quality setting for models that support it. |
+| `response_format` | `url \| b64_json` | No | Requested response container when supported by the selected model. GPT image edit models return `data[].b64_json`; use `output_format` to choose the encoded image type. |
+| `output_format` | `string` | No | Encoded image type for GPT image edit results returned in `data[].b64_json`. For example, use `jpeg` for a JPEG payload. |
+| `size` | `string` | No | Requested output size when supported by the selected model. |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="mask full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `number \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `background` | `string \| null` | No | Background mode returned by models that expose it. |
+| `output_format` | `string \| null` | No | Encoded image type returned by GPT image models. |
+| `quality` | `string \| null` | No | Quality level returned by models that expose it. |
+| `size` | `string \| null` | No | Output size returned by models that expose it. |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens?: number | null,
+  completion_tokens?: number | null,
+  total_tokens?: number | null,
+  prompt_tokens_details?: {
+    cached_tokens_details?: {
+    } | null
+  } | null,
+  completion_tokens_details?: {
+  } | null,
+  input_tokens?: number | null,
+  output_tokens?: number | null,
+  input_tokens_details?: {
+    image_tokens?: number | null,
+    text_tokens?: number | null,
+    cached_tokens_details?: {
+    } | null
+  } | null,
+  claude_cache_creation_5_m_tokens?: number | null,
+  claude_cache_creation_1_h_tokens?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  b64_json?: string | null,
+  url?: string | null,
+  revised_prompt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generate
+
+`images.generate`
+
+Generate images from a text prompt using OpenAI-compatible request shapes on CometAPI. For the latest model-specific output controls and parameter support, refer to the OpenAI image generation guide: https://developers.openai.com/api/docs/guides/image-generation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.images.generate({
+	model: 'gpt-image-2.6-flare',
+	prompt: 'A paper boat floating on calm water at sunrise.',
+	quality: 'low',
+	size: '1024x1024',
+	output_format: 'jpeg',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string \| grok-imagine-image \| grok-imagine-image-quality \| grok-imagine-image-2.0 \| string` | Yes | — |
+| `prompt` | `string \| string \| string` | Yes | — |
+| `n` | `number \| number` | No | — |
+| `quality` | `string \| low \| medium` | No | — |
+| `complexity` | `low \| medium \| high` | No | Planning effort before rendering for `gpt-image-2.6-sunburst` and `gpt-image-2.6-flare`, independent of `quality`. Defaults to `high` when omitted. Lower values run faster for simpler scenes; higher values help with dense text and complex layouts. |
+| `background` | `transparent \| opaque \| auto` | No | Background mode for the generated image. Set `transparent` to generate an isolated subject with no background fill; this requires `output_format` set to `png` or `webp`, and returns an error with `jpeg`. Set `opaque` for a solid background, or `auto` to let the model decide. Supported on `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare`, `gpt-image-2.5-sunburst`, and `gpt-image-2.5-flare`. |
+| `output_compression` | `number` | No | Compression level for the output image, from 0 to 100. Applies when `output_format` is `webp` or `jpeg`. Lower values produce smaller files with more compression artifacts. |
+| `moderation` | `low \| auto` | No | Content moderation level for GPT image models. `low` is less restrictive; `auto` is the default. |
+| `partial_images` | `number` | No | Number of partial images to emit while a streaming response is in progress, from 0 to 3. Each partial image arrives as an `image_generation.partial_image` event before the final `image_generation.completed` event. Applies when `stream` is `true`. |
+| `size` | `string \| string` | No | — |
+| `response_format` | `url \| b64_json \| string` | No | — |
+| `output_format` | `string` | No | The encoded image type for GPT image model results: `png` (default), `jpeg`, or `webp`. `gpt-image-2.6-sunburst` and `gpt-image-2.6-flare` also support animated `gif` output. See the OpenAI image generation guide for current GPT image output controls. |
+| `frame_count` | `number` | No | Number of animation frames when `output_format` is `gif` on `gpt-image-2.6-sunburst` and `gpt-image-2.6-flare`, from 2 to 16. Defaults to 9 when omitted. GIF output does not support `stream`, `partial_images`, or `output_compression`. |
+| `frame_duration_ms` | `number` | No | Delay per frame in milliseconds when `output_format` is `gif`, from 20 to 2000 (rounded to 10 ms). Defaults to 200 when omitted. |
+| `stream` | `false` | No | Use the default JSON response. |
+| `async` | `boolean \| true` | No | — |
+| `aspect_ratio` | `1:1 \| 3:4 \| 4:3 \| 9:16 \| 16:9 \| 2:3 \| 3:2 \| 9:19.5 \| 19.5:9 \| 9:20 \| 20:9 \| 1:2 \| 2:1 \| auto` | No | The output shape. Use `auto` to let the model select the aspect ratio. |
+| `resolution` | `1k \| 2k` | No | The requested output resolution. Image 2.0 uses `1k` when this field is omitted. |
+| `watermark` | `boolean` | No | Whether to request a visible watermark on the generated image. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created?: number | null,
+  background?: string | null,
+  model?: string | null,
+  output_format?: string | null,
+  quality?: string | null,
+  size?: string | null,
+  usage?: {
+    input_tokens?: number | null,
+    output_tokens?: number | null,
+    total_tokens?: number | null,
+    input_tokens_details?: {
+      image_tokens?: number | null,
+      text_tokens?: number | null
+    } | null,
+    output_tokens_details?: {
+      image_tokens?: number | null,
+      text_tokens?: number | null
+    } | null
+  } | null,
+  data?: {
+    url?: string | null,
+    b64_json?: string | null,
+    revised_prompt?: string | null
+  }[] | null
+} | {
+  code?: string | null,
+  message?: string | null,
+  data?: {
+    task_id?: string | null,
+    status?: string | null,
+    data?: {
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`images.get`
+
+Poll an async image generation task by task ID. Use the `task_id` returned by an async `POST /v1/images/generations` request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.images.get({ task_id: '<task_id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | Task ID returned in `data.task_id` by the async create request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | Request status code. Successful task lookups return `success`. |
+| `message` | `string \| null` | No | Optional status message. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: string | null,
+  status?: string | null,
+  data?: {
+    url?: string | null,
+    b64_json?: string | null,
+    revised_prompt?: string | null
+  }[] | null,
+  fail_reason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
