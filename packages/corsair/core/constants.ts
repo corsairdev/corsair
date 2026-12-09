@@ -245,6 +245,7 @@ export const BaseProviders = [
 	'craftmypdf',
 	'crawl4ai',
 	'crawlbase',
+	'creatomate',
 	'crisp',
 	'crowdin',
 	'crowterminal',
@@ -1337,6 +1338,7 @@ export const ProviderDisplayNames = {
 	craftmypdf: 'CraftMyPDF',
 	crawl4ai: 'Crawl4AI',
 	crawlbase: 'Crawlbase',
+	creatomate: 'Creatomate',
 	crisp: 'Crisp',
 	crowdin: 'Crowdin',
 	crowterminal: 'CrowTerminal',
@@ -2436,6 +2438,7 @@ export type AllProviders =
 	| 'craftmypdf'
 	| 'crawl4ai'
 	| 'crawlbase'
+	| 'creatomate'
 	| 'crisp'
 	| 'crowdin'
 	| 'crowterminal'
