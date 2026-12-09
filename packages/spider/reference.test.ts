@@ -675,6 +675,30 @@ describe('error scrubbing edges', () => {
 		expect(error.message).toContain('no results near');
 	});
 
+	it('scrubs sent coordinates echoed as JSON numbers, keeping other numbers', async () => {
+		respond(
+			json(400, {
+				error: 'no results',
+				latitude: 40.712776,
+				longitude: -74.005974,
+				count: 0,
+			}),
+		);
+		const error = (await rejection(
+			api.web.search({
+				search: 'coffee',
+				latitude: 40.712776,
+				longitude: -74.005974,
+			}),
+		)) as ApiError;
+		expect(error.body).toEqual({
+			error: 'no results',
+			latitude: '[REDACTED]',
+			longitude: '[REDACTED]',
+			count: 0,
+		});
+	});
+
 	it('gives a renamed key a name the error body does not already use', () => {
 		const error = withoutRequestData(
 			new ApiError(

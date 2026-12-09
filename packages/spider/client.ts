@@ -375,7 +375,7 @@ const WHOLE_WORD_BELOW = 6;
  * length counts.
  */
 const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$|latitude|longitude|^lat$|^lng$|^lon$/i;
+	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$|name$|latitude|longitude|^lat$|^lng$|^lon$/i;
 
 type SentString = { text: string; wholeWord: boolean };
 
@@ -422,6 +422,39 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		.sort((a, b) => b.text.length - a.text.length);
 }
 
+/**
+ * Scrub budget charged for each pass on top of the text it scans, so a body
+ * of many tiny strings is bounded by the pattern runs it causes too.
+ */
+const PASS_COST = 32;
+
+/** Each sent list's texts, to match a number in an error body exactly. */
+const sentTextSets = new WeakMap<SentString[], Set<string>>();
+
+function sentTexts(sent: SentString[]): Set<string> {
+	let texts = sentTextSets.get(sent);
+	if (!texts) {
+		texts = new Set(sent.map((item) => item.text));
+		sentTextSets.set(sent, texts);
+	}
+	return texts;
+}
+
+/** Each short sent string's whole-word pattern, built once per sent list. */
+const wholeWordPatterns = new WeakMap<SentString, RegExp>();
+
+function wholeWordPattern(item: SentString): RegExp {
+	let pattern = wholeWordPatterns.get(item);
+	if (!pattern) {
+		pattern = new RegExp(
+			`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
+			'g',
+		);
+		wholeWordPatterns.set(item, pattern);
+	}
+	return pattern;
+}
+
 function escapeRegExp(text: string): string {
 	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -432,21 +465,22 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (sent.length === 0) return value;
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
+		// An empty string can't hold a sent value.
+		if (value === '') return value;
 		let text = value;
 		for (const item of sent) {
-			scrubWorkLeft -= text.length;
+			scrubWorkLeft -= text.length + PASS_COST;
 			if (scrubWorkLeft < 0) throw new ScrubBudgetSpent();
 			text = item.wholeWord
-				? text.replace(
-						new RegExp(
-							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
-							'g',
-						),
-						REDACTED,
-					)
+				? text.replace(wholeWordPattern(item), REDACTED)
 				: text.split(item.text).join(REDACTED);
 		}
 		return text;
+	}
+	// A sent number (a coordinate, a phone number) can come back as a JSON
+	// number; only an exact match is replaced.
+	if (typeof value === 'number' && sentTexts(sent).has(String(value))) {
+		return REDACTED;
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
