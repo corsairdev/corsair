@@ -124,6 +124,31 @@ describe('toMessageChanges', () => {
 		]);
 	});
 
+	it('keeps the rich fields Slack sends on a new or edited message', () => {
+		const rich = {
+			blocks: [{ type: 'rich_text' }],
+			files: [{ id: 'F1', name: 'spec.pdf' }],
+			attachments: [{ fallback: 'link' }],
+			bot_profile: { name: 'Deploy Bot' },
+		};
+		const [created] = message({ ...posted, ...rich });
+		expect(created?.data).toEqual(expect.objectContaining(rich));
+		const [edited] = message({
+			type: 'message',
+			subtype: 'message_changed',
+			channel: 'C1',
+			event_ts: '1796660100.000400',
+			message: {
+				type: 'message',
+				user: 'U1',
+				text: 'x',
+				ts: '1796660000.000100',
+				...rich,
+			},
+		});
+		expect(edited?.data).toEqual(expect.objectContaining(rich));
+	});
+
 	it('falls back to event_ts for updatedAt when the edit carries no timestamp', () => {
 		const changes = message({
 			type: 'message',

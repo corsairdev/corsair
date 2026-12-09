@@ -7,14 +7,23 @@ import {
 	LegalSubsection,
 	legalLinkClassName,
 } from '@/components/legal/legal-document';
+import { socialMetadata } from '@/lib/social-metadata';
+
+const TITLE = 'Privacy Policy';
+const DESCRIPTION =
+	'How Corsair handles information for hub.corsair.dev, the Corsair SDK, Corsair Cloud, and related services.';
 
 export const metadata: Metadata = {
-	title: 'Privacy Policy',
-	description:
-		'How Corsair handles information for hub.corsair.dev, the Corsair SDK, Corsair Cloud, and related services.',
+	title: TITLE,
+	description: DESCRIPTION,
 	alternates: {
 		canonical: '/privacy-policy',
 	},
+	...socialMetadata({
+		title: TITLE,
+		description: DESCRIPTION,
+		path: '/privacy-policy',
+	}),
 };
 
 const CONTACT_EMAIL = 'team@corsair.dev';

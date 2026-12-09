@@ -1,4 +1,4 @@
-import { logEventFromContext } from 'corsair/core';
+import { logEventFromContext, saveChanges } from 'corsair/core';
 import type { LinearWebhooks } from '../index';
 import { createLinearMatch, verifyLinearWebhookSignature } from './types';
 
@@ -36,17 +36,26 @@ export const projectCreate: LinearWebhooks['projectCreate'] = {
 		if (ctx.db.projects && event.data.id) {
 			try {
 				const data = event.data;
-				const entity = await ctx.db.projects.upsertByEntityId(data.id, {
-					...data,
-					completedAt: data.completedAt ? new Date(data.completedAt) : null,
-					canceledAt: data.canceledAt ? new Date(data.canceledAt) : null,
-					createdAt: new Date(data.createdAt ?? ''),
-					updatedAt: new Date(data.updatedAt ?? ''),
-					startDate: data.startDate ? new Date(data.startDate) : null,
-					targetDate: data.targetDate ? new Date(data.targetDate) : null,
-				});
+				const saved = await saveChanges(ctx, [
+					{
+						type: 'projects',
+						id: data.id,
+						newerBy: 'updatedAt',
+						data: {
+							...data,
+							completedAt: data.completedAt ? new Date(data.completedAt) : null,
+							canceledAt: data.canceledAt ? new Date(data.canceledAt) : null,
+							createdAt: new Date(data.createdAt ?? ''),
+							updatedAt: new Date(data.updatedAt ?? ''),
+							startDate: data.startDate ? new Date(data.startDate) : null,
+							targetDate: data.targetDate ? new Date(data.targetDate) : null,
+						},
+					},
+				]);
 
-				corsairEntityId = entity?.id || '';
+				if ('success' in saved)
+					console.warn('Failed to save project to database:', saved.error);
+				else corsairEntityId = saved.corsairEntityId;
 			} catch (error) {
 				console.warn('Failed to save project to database:', error);
 			}
@@ -101,17 +110,26 @@ export const projectUpdate: LinearWebhooks['projectUpdate'] = {
 		if (ctx.db.projects && event.data.id) {
 			try {
 				const data = event.data;
-				const entity = await ctx.db.projects.upsertByEntityId(data.id, {
-					...data,
-					completedAt: data.completedAt ? new Date(data.completedAt) : null,
-					canceledAt: data.canceledAt ? new Date(data.canceledAt) : null,
-					createdAt: new Date(data.createdAt ?? ''),
-					startDate: data.startDate ? new Date(data.startDate) : null,
-					targetDate: data.targetDate ? new Date(data.targetDate) : null,
-					updatedAt: new Date(data.updatedAt ?? ''),
-				});
+				const saved = await saveChanges(ctx, [
+					{
+						type: 'projects',
+						id: data.id,
+						newerBy: 'updatedAt',
+						data: {
+							...data,
+							completedAt: data.completedAt ? new Date(data.completedAt) : null,
+							canceledAt: data.canceledAt ? new Date(data.canceledAt) : null,
+							createdAt: new Date(data.createdAt ?? ''),
+							startDate: data.startDate ? new Date(data.startDate) : null,
+							targetDate: data.targetDate ? new Date(data.targetDate) : null,
+							updatedAt: new Date(data.updatedAt ?? ''),
+						},
+					},
+				]);
 
-				corsairEntityId = entity?.id || '';
+				if ('success' in saved)
+					console.warn('Failed to update project in database:', saved.error);
+				else corsairEntityId = saved.corsairEntityId;
 			} catch (error) {
 				console.warn('Failed to update project in database:', error);
 			}
