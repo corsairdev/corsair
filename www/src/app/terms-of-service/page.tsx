@@ -147,9 +147,9 @@ export default function TermsOfServicePage() {
 						. If your Customer Application offers YouTube features to End Users,
 						you must tell them that using those features means agreeing to the
 						YouTube Terms of Service. In Corsair Cloud, Corsair makes a change
-						on YouTube, such as an upload, comment, or reply, only after you or
-						your End User approve that specific change in Corsair, as described
-						in our{' '}
+						on YouTube, such as an upload, comment, or reply, only after the
+						person whose YouTube account it is approves that specific change in
+						Corsair, as described in our{' '}
 						<Link href="/privacy-policy" className={legalLinkClassName}>
 							Privacy Policy
 						</Link>
