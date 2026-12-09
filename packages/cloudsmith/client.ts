@@ -254,11 +254,20 @@ function scrubNational(run: string): string {
 		current = '';
 		count = 0;
 	};
+	// Digits from each part to the end: a trunk group starts a new number only
+	// when enough digits follow for one (`020 794609 08` stays one number).
+	let left = run.replace(/\D/g, '').length;
 	for (const part of parts) {
 		const digits = part.replace(/\D/g, '').length;
-		if (count >= 9 && (TRUNK.test(part) || count + digits > 13)) flush();
+		if (
+			count >= 9 &&
+			((TRUNK.test(part) && left >= 9) || count + digits > 13)
+		) {
+			flush();
+		}
 		current += part;
 		count += digits;
+		left -= digits;
 	}
 	flush();
 	return out;
@@ -279,6 +288,16 @@ function scrubText(text: string): string {
 /** A field named for a contact detail (`phone`, `owner_email`, `mobile`) holds one whatever its type. */
 const CONTACT_KEY = /e-?mail|phone|mobile|msisdn|fax|telephone/i;
 
+/** A value under a contact key: strings and numbers are dropped, arrays item by item. */
+// `unknown` because the error body is untrusted provider JSON.
+function contactValue(value: unknown, depth: number): unknown {
+	if (typeof value === 'string' || typeof value === 'number') return REDACTED;
+	if (Array.isArray(value) && depth <= MAX_ERROR_DEPTH) {
+		return value.map((item) => contactValue(item, depth + 1));
+	}
+	return scrubContacts(value, depth);
+}
+
 function scrubContacts(value: unknown, depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
@@ -291,13 +310,19 @@ function scrubContacts(value: unknown, depth = 0): unknown {
 		// `unknown` because each field is scrubbed by its own type.
 		const result: Record<string, unknown> = {};
 		let renamed = 0;
+		// Generated names skip the object's own keys, so no entry is overwritten.
+		const taken = new Set(Object.keys(value));
+		const fresh = () => {
+			let name = `${REDACTED}#${renamed++}`;
+			while (taken.has(name) || name in result) {
+				name = `${REDACTED}#${renamed++}`;
+			}
+			return name;
+		};
 		for (const [key, inner] of Object.entries(value)) {
 			const name = scrubContacts(key, depth + 1) as string;
-			const contact =
-				CONTACT_KEY.test(key) &&
-				(typeof inner === 'string' || typeof inner === 'number');
-			result[name === key ? key : `${REDACTED}#${renamed++}`] = contact
-				? REDACTED
+			result[name === key ? key : fresh()] = CONTACT_KEY.test(key)
+				? contactValue(inner, depth + 1)
 				: scrubContacts(inner, depth + 1);
 		}
 		return result;
@@ -328,6 +353,13 @@ export function withoutRequestData(
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sensitive
 			.filter((text) => text.length >= 2)
+			.flatMap((text) => {
+				// A provider can quote the request URL, where the value is percent-encoded.
+				const encoded = encodedForm(text);
+				return encoded !== undefined && encoded !== text
+					? [text, encoded]
+					: [text];
+			})
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
@@ -656,14 +688,19 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		// `unknown` because each field is scrubbed by its own type.
 		const result: Record<string, unknown> = {};
 		let renamed = 0;
+		// Generated names skip the object's own keys, so no entry is overwritten.
+		const taken = new Set(Object.keys(value));
+		const fresh = () => {
+			let name = `${REDACTED}#${renamed++}`;
+			while (taken.has(name) || name in result) {
+				name = `${REDACTED}#${renamed++}`;
+			}
+			return name;
+		};
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
 			const name = scrubSent(key, sent, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${renamed++}`] = scrubSent(
-				inner,
-				sent,
-				depth + 1,
-			);
+			result[name === key ? key : fresh()] = scrubSent(inner, sent, depth + 1);
 		}
 		return result;
 	}
