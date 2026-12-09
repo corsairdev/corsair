@@ -21026,23 +21026,51 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'agreements.languages.get': PingOneAgreementLanguage;
-	'agreements.languages.list': PingOneEntityArray;
+	'agreements.languages.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			languages?: Array<PingOneEntityArrayEmbeddedLanguagesInner> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'agreements.languages.update': PingOneAgreementLanguage;
-	'agreements.list': PingOneEntityArray;
+	'agreements.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			agreements?: Array<PingOneAgreement> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'agreements.revisions.create': PingOneAgreementLanguageRevision;
 	'agreements.revisions.delete': {
 		/** PingOne accepted the call; it answered with no body. */
 		success: true;
 	};
 	'agreements.revisions.get': PingOneAgreementLanguageRevision;
-	'agreements.revisions.list': PingOneEntityArray;
+	'agreements.revisions.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			revisions?: Array<PingOneAgreementLanguageRevision> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'agreements.update': PingOneAgreement;
 	'alertChannels.create': PingOneAlertChannel;
 	'alertChannels.delete': {
 		/** PingOne accepted the call; it answered with no body. */
 		success: true;
 	};
-	'alertChannels.list': PingOneEntityArray;
+	'alertChannels.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			alertChannels?: Array<PingOneAlertChannel> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'alertChannels.update': PingOneAlertChannel;
 	'apiServers.create': PingOneAPIServer;
 	'apiServers.delete': {
@@ -21074,25 +21102,53 @@ export type PingOneOperationOutputs = {
 	};
 	'apiServers.get': PingOneAPIServer;
 	'apiServers.getDeployment': PingOneAPIServerDeployment;
-	'apiServers.list': PingOneAuthorizeEntityArray;
+	'apiServers.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			apiServers?: Array<PingOneAPIServer> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'apiServers.operations.create': PingOneAPIServerOperation;
 	'apiServers.operations.delete': {
 		/** PingOne accepted the call; it answered with no body. */
 		success: true;
 	};
 	'apiServers.operations.get': PingOneAPIServerOperation;
-	'apiServers.operations.list': PingOneAuthorizeEntityArray;
+	'apiServers.operations.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			operations?: Array<PingOneAPIServerOperation> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'apiServers.operations.update': PingOneAPIServerOperation;
 	'apiServers.update': PingOneAPIServer;
 	'applicationResources.get': PingOneApplicationResource;
-	'applicationResources.list': PingOneAuthorizeEntityArray;
+	'applicationResources.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			resources?: Array<PingOneApplicationResource> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'applicationResources.permissions.create': PingOneApplicationResourcePermission;
 	'applicationResources.permissions.delete': {
 		/** PingOne accepted the call; it answered with no body. */
 		success: true;
 	};
 	'applicationResources.permissions.get': PingOneApplicationResourcePermission;
-	'applicationResources.permissions.list': PingOneAuthorizeEntityArray;
+	'applicationResources.permissions.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			permissions?: Array<PingOneEntityArrayEmbeddedPermissionsInner> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'applicationResources.permissions.update': PingOneApplicationResourcePermission;
 	'applicationRoles.create': PingOneApplicationRole;
 	'applicationRoles.delete': {
@@ -21100,14 +21156,35 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'applicationRoles.get': PingOneApplicationRole;
-	'applicationRoles.list': PingOneAuthorizeEntityArray;
-	'applicationRoles.listAssignments': PingOneAuthorizeEntityArray;
+	'applicationRoles.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			roles?: Array<PingOneApplicationRole> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
+	'applicationRoles.listAssignments': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			assignments?: Array<PingOneApplicationRoleAssignment> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'applicationRoles.permissions.create': PingOneApplicationRolePermission;
 	'applicationRoles.permissions.delete': {
 		/** PingOne accepted the call; it answered with no body. */
 		success: true;
 	};
-	'applicationRoles.permissions.list': PingOneAuthorizeEntityArray;
+	'applicationRoles.permissions.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			permissions?: Array<PingOneEntityArrayEmbeddedPermissionsInner> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'applicationRoles.update': PingOneApplicationRole;
 	'applicationRoles.users.get': {
 		_links?: {
@@ -21204,7 +21281,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'applications.attributes.get': PingOneApplicationAttributeMapping;
-	'applications.attributes.list': PingOneEntityArray;
+	'applications.attributes.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			attributes?: Array<PingOneEntityArrayEmbeddedAttributesInner> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'applications.attributes.update': PingOneApplicationAttributeMapping;
 	'applications.create': PingOneCreateApplication201Response;
 	'applications.delete': {
@@ -21225,7 +21309,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'applications.flowPolicyAssignments.get': PingOneFlowPolicyAssignment;
-	'applications.flowPolicyAssignments.list': PingOneEntityArray;
+	'applications.flowPolicyAssignments.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			flowPolicyAssignments?: Array<PingOneFlowPolicyAssignment> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'applications.flowPolicyAssignments.update': PingOneFlowPolicyAssignment;
 	'applications.get': PingOneReadOneApplication200Response;
 	'applications.getDeviceRequirements': {
@@ -21279,9 +21370,23 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'applications.grants.get': PingOneApplicationResourceGrant;
-	'applications.grants.list': PingOneEntityArray;
+	'applications.grants.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			grants?: Array<PingOneApplicationResourceGrant> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'applications.grants.update': PingOneApplicationResourceGrant;
-	'applications.list': PingOneEntityArray;
+	'applications.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			applications?: Array<PingOneReadOneApplication200Response> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'applications.listSignons': PingOneJsonValue;
 	'applications.pushCredentials.create': PingOneMFAPushCredentialResponse;
 	'applications.pushCredentials.delete': {
@@ -21289,7 +21394,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'applications.pushCredentials.get': PingOneMFAPushCredentialResponse;
-	'applications.pushCredentials.list': PingOneMfaEntityArray;
+	'applications.pushCredentials.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			pushCredentials?: Array<PingOneMFAPushCredentialResponse> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'applications.pushCredentials.update': PingOneMFAPushCredentialResponse;
 	'applications.roleAssignments.create': PingOneRoleAssignment;
 	'applications.roleAssignments.delete': {
@@ -21297,7 +21409,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'applications.roleAssignments.get': PingOneRoleAssignment;
-	'applications.roleAssignments.list': PingOneEntityArray;
+	'applications.roleAssignments.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			roleAssignments?: Array<PingOneRoleAssignment> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'applications.rotateSecret': PingOneApplicationSecret;
 	'applications.setSecret': {
 		_links?: {
@@ -21322,7 +21441,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'applications.signOnPolicyAssignments.get': PingOneSignOnPolicyAssignment;
-	'applications.signOnPolicyAssignments.list': PingOneEntityArray;
+	'applications.signOnPolicyAssignments.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			signOnPolicyAssignments?: Array<PingOneSignOnPolicyAssignment> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'applications.signOnPolicyAssignments.update': PingOneSignOnPolicyAssignment;
 	'applications.trustedIssuerAssignments.create': {
 		id?: string | null;
@@ -21683,8 +21809,22 @@ export type PingOneOperationOutputs = {
 	'certificates.exportPem': FileOutput;
 	'certificates.exportPkcs7': FileOutput;
 	'certificates.get': PingOneCertificate;
-	'certificates.list': PingOneEntityArray;
-	'certificates.listApplications': PingOneEntityArray;
+	'certificates.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			certificates?: Array<PingOneCertificate> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
+	'certificates.listApplications': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			applications?: Array<PingOneReadOneApplication200Response> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'certificates.listIdentityProviders': {
 		_links?: {
 			environment?: {
@@ -21909,13 +22049,31 @@ export type PingOneOperationOutputs = {
 	};
 	'credentialTypes.issuanceRules.getUsageCounts': PingOneCredentialIssuanceRuleUsageCounts;
 	'credentialTypes.issuanceRules.getUsageDetails': PingOneCredentialIssuanceRuleUsageDetails;
-	'credentialTypes.issuanceRules.list': PingOneCredentialsEntityArray;
+	'credentialTypes.issuanceRules.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			issuanceRules?: Array<PingOneCredentialIssuanceRule> | null;
+		} | null;
+		size?: number | null;
+	};
 	'credentialTypes.issuanceRules.listStagedChanges': PingOneCredentialIssuanceRuleStagedChange;
 	'credentialTypes.issuanceRules.update': PingOneCredentialIssuanceRule;
-	'credentialTypes.list': PingOneCredentialsEntityArray;
+	'credentialTypes.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			items?: Array<PingOneEntityArrayEmbeddedItemsInner> | null;
+		} | null;
+		size?: number | null;
+	};
 	'credentialTypes.update': PingOneCredentialType;
 	'credentialTypes.versions.get': PingOneCredentialTypeVersion;
-	'credentialTypes.versions.list': PingOneCredentialsEntityArray;
+	'credentialTypes.versions.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			versions?: Array<PingOneCredentialTypeVersion> | null;
+		} | null;
+		size?: number | null;
+	};
 	'customDomains.create': PingOneCustomDomain;
 	'customDomains.delete': {
 		/** PingOne accepted the call; it answered with no body. */
@@ -21939,7 +22097,14 @@ export type PingOneOperationOutputs = {
 		} | null;
 		migrated?: boolean | null;
 	};
-	'customDomains.list': PingOneEntityArray;
+	'customDomains.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			customDomains?: Array<PingOneCustomDomain> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'customDomains.update': {
 		_links?: {
 			self?: {
@@ -21979,7 +22144,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'customRoles.get': PingOneCustomAdminRole;
-	'customRoles.list': PingOneEntityArray;
+	'customRoles.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			roles?: Array<PingOneEntityArrayEmbeddedRolesInner> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'customRoles.update': PingOneCustomAdminRole;
 	'dataExplorations.create': {
 		_links?: {
@@ -22264,7 +22436,14 @@ export type PingOneOperationOutputs = {
 		}> | null;
 	};
 	'decisionEndpoints.get': PingOneDecisionEndpoint;
-	'decisionEndpoints.list': PingOneAuthorizeEntityArray;
+	'decisionEndpoints.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			decisionEndpoints?: Array<PingOneDecisionEndpoint> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'decisionEndpoints.recentDecisions.get': {
 		id?: string | null;
 		deploymentPackageId?: string | null;
@@ -22359,7 +22538,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'deviceAuthenticationPolicies.get': PingOneDeviceAuthenticationPolicy;
-	'deviceAuthenticationPolicies.list': PingOneMfaEntityArray;
+	'deviceAuthenticationPolicies.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			deviceAuthenticationPolicies?: Array<PingOneDeviceAuthenticationPolicy> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'deviceAuthenticationPolicies.migrateFido2': {
 		_links?: {
 			environment?: {
@@ -22488,7 +22674,13 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'digitalWalletApplications.get': PingOneDigitalWalletApplication;
-	'digitalWalletApplications.list': PingOneCredentialsEntityArray;
+	'digitalWalletApplications.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			digitalWalletApplications?: Array<PingOneDigitalWalletApplication> | null;
+		} | null;
+		size?: number | null;
+	};
 	'digitalWalletApplications.update': PingOneDigitalWalletApplication;
 	'earlyAccessFeatures.list': {
 		_links?: {
@@ -22556,7 +22748,14 @@ export type PingOneOperationOutputs = {
 	};
 	'emailDomains.getOwnershipStatus': PingOneEmailDomainOwnershipStatus;
 	'emailDomains.getSpfStatus': PingOneEmailDomainSPFStatus;
-	'emailDomains.list': PingOneEntityArray;
+	'emailDomains.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			emailDomains?: Array<PingOneEmailDomain> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'emailDomains.trustedEmails.activate': {
 		_links?: {
 			self?: {
@@ -22588,7 +22787,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'emailDomains.trustedEmails.get': PingOneEmailDomainTrustedEmail;
-	'emailDomains.trustedEmails.list': PingOneEntityArray;
+	'emailDomains.trustedEmails.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			trustedEmails?: Array<PingOneEmailDomainTrustedEmail> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'emailDomains.trustedEmails.resendCode': {
 		_links?: {
 			self?: {
@@ -23207,7 +23413,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'fido2Policies.get': PingOneFIDO2Policy;
-	'fido2Policies.list': PingOneMfaEntityArray;
+	'fido2Policies.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			fido2Policies?: Array<PingOneFIDO2Policy> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'fido2Policies.update': PingOneFIDO2Policy;
 	'fidoDevicesMetadata.create': PingOneFIDODevice;
 	'fidoDevicesMetadata.delete': {
@@ -23215,9 +23428,23 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'fidoDevicesMetadata.get': PingOneFIDODevice;
-	'fidoDevicesMetadata.list': PingOneMfaEntityArray;
+	'fidoDevicesMetadata.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			fidoDevicesMetadata?: Array<PingOneFIDODevice> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'flowPolicies.get': PingOneP1v31comPingidentityPingoneApplicationFlowPolicyAssignmentModelFlowPolicyDTO;
-	'flowPolicies.list': PingOneEntityArray;
+	'flowPolicies.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			flowPolicies?: Array<PingOneFlowPolicy> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'flows.clone': {
 		_links?: {
 			self?: {
@@ -23834,7 +24061,14 @@ export type PingOneOperationOutputs = {
 		created?: string | null;
 		modified?: string | null;
 	};
-	'forms.list': PingOneEntityArray;
+	'forms.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			forms?: Array<PingOneForm> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'forms.update': PingOneForm;
 	'gateways.create': PingOneCreateGateway201Response;
 	'gateways.credentials.create': PingOneGatewayCredential;
@@ -23843,22 +24077,50 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'gateways.credentials.get': PingOneGatewayCredential;
-	'gateways.credentials.list': PingOneEntityArray;
+	'gateways.credentials.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			credentials?: Array<PingOneGatewayCredential> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'gateways.delete': {
 		/** PingOne accepted the call; it answered with no body. */
 		success: true;
 	};
 	'gateways.get': PingOneCreateGateway201Response;
 	'gateways.instances.get': PingOneGatewayInstance;
-	'gateways.instances.list': PingOneEntityArray;
-	'gateways.list': PingOneEntityArray;
+	'gateways.instances.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			gatewayInstances?: Array<PingOneGatewayInstance> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
+	'gateways.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			gateways?: Array<PingOneEntityArrayEmbeddedGatewaysInner> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'gateways.roleAssignments.create': PingOneRoleAssignment;
 	'gateways.roleAssignments.delete': {
 		/** PingOne accepted the call; it answered with no body. */
 		success: true;
 	};
 	'gateways.roleAssignments.get': PingOneRoleAssignment;
-	'gateways.roleAssignments.list': PingOneEntityArray;
+	'gateways.roleAssignments.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			roleAssignments?: Array<PingOneRoleAssignment> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'gateways.update': PingOneCreateGateway201Response;
 	'groups.create': PingOneGroup;
 	'groups.delete': {
@@ -23887,7 +24149,14 @@ export type PingOneOperationOutputs = {
 			} | null;
 		} | null;
 	};
-	'groups.list': PingOneEntityArray;
+	'groups.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			groups?: Array<PingOneGroup> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'groups.listSyncedRules': {
 		_embedded?: {
 			syncedRules?: Array<{
@@ -23920,7 +24189,14 @@ export type PingOneOperationOutputs = {
 	};
 	'groups.parentGroups.add': PingOneGroupNesting;
 	'groups.parentGroups.get': PingOneGroupNesting;
-	'groups.parentGroups.list': PingOneEntityArray;
+	'groups.parentGroups.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			groupMemberships?: Array<PingOneGroupMembership> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'groups.parentGroups.remove': {
 		/** PingOne accepted the call; it answered with no body. */
 		success: true;
@@ -23931,7 +24207,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'groups.roleAssignments.get': PingOneRoleAssignment;
-	'groups.roleAssignments.list': PingOneEntityArray;
+	'groups.roleAssignments.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			roleAssignments?: Array<PingOneRoleAssignment> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'groups.update': PingOneGroup;
 	'identityProviders.attributes.create': PingOneIdentityProviderAttribute;
 	'identityProviders.attributes.delete': {
@@ -23939,7 +24222,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'identityProviders.attributes.get': PingOneIdentityProviderAttribute;
-	'identityProviders.attributes.list': PingOneEntityArray;
+	'identityProviders.attributes.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			attributes?: Array<PingOneEntityArrayEmbeddedAttributesInner> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'identityProviders.attributes.update': PingOneIdentityProviderAttribute;
 	'identityProviders.create': PingOneIdentityProvider;
 	'identityProviders.delete': {
@@ -23965,7 +24255,14 @@ export type PingOneOperationOutputs = {
 		userinfo_signing_alg_values_supported?: Array<string> | null;
 	};
 	'identityProviders.get': PingOneIdentityProvider;
-	'identityProviders.list': PingOneEntityArray;
+	'identityProviders.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			identityProviders?: Array<PingOneIdentityProvider> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'identityProviders.update': PingOneIdentityProvider;
 	'images.create': PingOneImage;
 	'images.delete': {
@@ -24107,12 +24404,33 @@ export type PingOneOperationOutputs = {
 		} | null;
 	};
 	'integrations.get': PingOneIntegration;
-	'integrations.list': PingOneEntityArray;
+	'integrations.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			integrations?: Array<PingOneIntegration> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'integrations.versions.get': PingOneIntegrationVersion;
 	'integrations.versions.getAsset': FileOutput;
 	'integrations.versions.getAttribute': PingOneIntegrationVersionAttribute;
-	'integrations.versions.list': PingOneEntityArray;
-	'integrations.versions.listAttributes': PingOneEntityArray;
+	'integrations.versions.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			versions?: Array<PingOneIntegrationVersion> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
+	'integrations.versions.listAttributes': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			attributes?: Array<PingOneEntityArrayEmbeddedAttributesInner> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'keyRotationPolicies.create': PingOneKeyRotationPolicy;
 	'keyRotationPolicies.delete': {
 		/** PingOne accepted the call; it answered with no body. */
@@ -24130,7 +24448,14 @@ export type PingOneOperationOutputs = {
 			n?: string | null;
 		}> | null;
 	};
-	'keyRotationPolicies.list': PingOneEntityArray;
+	'keyRotationPolicies.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			keyRotationPolicies?: Array<PingOneKeyRotationPolicy> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'keyRotationPolicies.update': PingOneKeyRotationPolicy;
 	'keys.create': PingOneCertificate;
 	'keys.delete': {
@@ -24170,8 +24495,22 @@ export type PingOneOperationOutputs = {
 		} | null;
 		default?: boolean | null;
 	};
-	'keys.list': PingOneEntityArray;
-	'keys.listApplications': PingOneEntityArray;
+	'keys.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			keys?: Array<PingOneCertificate> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
+	'keys.listApplications': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			applications?: Array<PingOneReadOneApplication200Response> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'keys.listIdentityProviders': {
 		_links?: {
 			environment?: {
@@ -24235,7 +24574,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'languages.get': PingOneLanguage;
-	'languages.list': PingOneEntityArray;
+	'languages.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			languages?: Array<PingOneEntityArrayEmbeddedLanguagesInner> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'languages.status.create': PingOneLanguageLocalizationStatus;
 	'languages.status.delete': {
 		/** PingOne accepted the call; it answered with no body. */
@@ -24328,7 +24674,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'notificationsPolicies.get': PingOneNotificationsPolicy;
-	'notificationsPolicies.list': PingOneEntityArray;
+	'notificationsPolicies.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			notificationsPolicies?: Array<PingOneNotificationsPolicy> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'notificationsPolicies.update': PingOneNotificationsPolicy;
 	'notificationsSettings.get': PingOneNotificationsSettings;
 	'notificationsSettings.reset': PingOneNotificationsSettings;
@@ -24516,16 +24869,37 @@ export type PingOneOperationOutputs = {
 	'organizations.licenses.get': PingOneLicense;
 	'organizations.licenses.getActiveIdentityCounts': PingOneJsonValue;
 	'organizations.licenses.getName': PingOneLicenseName;
-	'organizations.licenses.list': PingOneEntityArray;
+	'organizations.licenses.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			licenses?: Array<PingOneLicense> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'organizations.licenses.updateName': PingOneLicenseName;
-	'organizations.list': PingOneEntityArray;
+	'organizations.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			organizations?: Array<PingOneOrganization> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'passwordPolicies.create': PingOnePasswordPolicy;
 	'passwordPolicies.delete': {
 		/** PingOne accepted the call; it answered with no body. */
 		success: true;
 	};
 	'passwordPolicies.get': PingOnePasswordPolicy;
-	'passwordPolicies.list': PingOneEntityArray;
+	'passwordPolicies.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			passwordPolicies?: Array<PingOnePasswordPolicy> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'passwordPolicies.update': PingOnePasswordPolicy;
 	'phoneDeliverySettings.create': PingOneNotificationsSettingsPhoneDeliverySettings;
 	'phoneDeliverySettings.delete': {
@@ -24533,7 +24907,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'phoneDeliverySettings.get': PingOneNotificationsSettingsPhoneDeliverySettings;
-	'phoneDeliverySettings.list': PingOneEntityArray;
+	'phoneDeliverySettings.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			phoneDeliverySettings?: Array<PingOneNotificationsSettingsPhoneDeliverySettings> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'phoneDeliverySettings.update': PingOneNotificationsSettingsPhoneDeliverySettings;
 	'populations.create': PingOnePopulation;
 	'populations.delete': {
@@ -24542,7 +24923,14 @@ export type PingOneOperationOutputs = {
 	};
 	'populations.get': PingOnePopulation;
 	'populations.getDefaultIdentityProvider': PingOnePopulationDefaultIdp;
-	'populations.list': PingOneEntityArray;
+	'populations.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			populations?: Array<PingOnePopulation> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'populations.update': PingOnePopulation;
 	'populations.updateDefaultIdentityProvider': PingOnePopulationDefaultIdp;
 	'presentationSessions.create': {
@@ -25337,7 +25725,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'propagation.plans.get': PingOneIdentityPropagationPlan;
-	'propagation.plans.list': PingOneEntityArray;
+	'propagation.plans.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			plans?: Array<PingOneIdentityPropagationPlan> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'propagation.plans.listRules': PingOneJsonValue;
 	'propagation.plans.update': PingOneIdentityPropagationPlan;
 	'propagation.provisioningSyncs.importGroups': {
@@ -30530,7 +30925,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'propagation.stores.get': PingOnePropagationStore;
-	'propagation.stores.list': PingOneEntityArray;
+	'propagation.stores.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			stores?: Array<PingOneJsonValue> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'propagation.stores.testConnection': {
 		/** PingOne accepted the call; it answered with no body. */
 		success: true;
@@ -30542,7 +30944,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'rateLimitIpConfigs.get': PingOneRateLimitConfiguration;
-	'rateLimitIpConfigs.list': PingOneEntityArray;
+	'rateLimitIpConfigs.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			rateLimitIpConfigs?: Array<PingOneRateLimitConfiguration> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'recaptchaV2Config.get': (PingOneRecaptchaConfiguration) | { /** PingOne accepted the call; it answered with no body. */ success: true; };
 	'recaptchaV2Config.reset': {
 		/** PingOne accepted the call; it answered with no body. */
@@ -30555,7 +30964,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'resources.applicationResources.get': PingOneResourceApplicationResource;
-	'resources.applicationResources.list': PingOneEntityArray;
+	'resources.applicationResources.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			resources?: Array<PingOneEntityArrayEmbeddedResourcesInner> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'resources.applicationResources.update': PingOneResourceApplicationResource;
 	'resources.attributes.create': PingOneResourceAttribute;
 	'resources.attributes.delete': {
@@ -30563,7 +30979,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'resources.attributes.get': PingOneResourceAttribute;
-	'resources.attributes.list': PingOneEntityArray;
+	'resources.attributes.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			attributes?: Array<PingOneEntityArrayEmbeddedAttributesInner> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'resources.attributes.update': PingOneResourceAttribute;
 	'resources.create': PingOneResource;
 	'resources.delete': {
@@ -30576,8 +30999,22 @@ export type PingOneOperationOutputs = {
 	};
 	'resources.get': PingOneResource;
 	'resources.getSecret': PingOneResourceSecret;
-	'resources.list': PingOneEntityArray;
-	'resources.listApplicationPermissions': PingOneEntityArray;
+	'resources.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			resources?: Array<PingOneEntityArrayEmbeddedResourcesInner> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
+	'resources.listApplicationPermissions': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			permissions?: Array<PingOneResourceApplicationPermission> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'resources.rotateSecret': PingOneResourceSecret;
 	'resources.scopes.create': PingOneResourceScope;
 	'resources.scopes.delete': {
@@ -30585,7 +31022,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'resources.scopes.get': PingOneResourceScope;
-	'resources.scopes.list': PingOneEntityArray;
+	'resources.scopes.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			scopes?: Array<PingOneResourceScope> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'resources.scopes.update': PingOneResourceScope;
 	'resources.update': PingOneResource;
 	'riskEvaluations.create': PingOneRiskEvaluation;
@@ -30676,7 +31120,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'riskPolicySets.get': PingOneRiskPolicySet;
-	'riskPolicySets.list': PingOneRiskEntityArray;
+	'riskPolicySets.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			riskPolicySets?: Array<PingOneRiskPolicySet> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'riskPolicySets.reorder': {
 		_links?: {
 			environment?: {
@@ -30774,7 +31225,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'riskPredictors.get': PingOneRiskPredictor;
-	'riskPredictors.list': PingOneRiskEntityArray;
+	'riskPredictors.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			riskPredictors?: Array<PingOneRiskPredictor> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'riskPredictors.update': PingOneRiskPredictor;
 	'riskSettings.get': PingOneRiskSettings;
 	'riskSettings.update': PingOneRiskSettings;
@@ -30793,18 +31251,39 @@ export type PingOneOperationOutputs = {
 		} | null;
 	};
 	'roles.get': PingOneRole;
-	'roles.list': PingOneEntityArray;
+	'roles.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			roles?: Array<PingOneEntityArrayEmbeddedRolesInner> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'schemas.attributes.create': PingOneSchemaAttribute;
 	'schemas.attributes.delete': {
 		/** PingOne accepted the call; it answered with no body. */
 		success: true;
 	};
 	'schemas.attributes.get': PingOneSchemaAttribute;
-	'schemas.attributes.list': PingOneEntityArray;
+	'schemas.attributes.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			attributes?: Array<PingOneEntityArrayEmbeddedAttributesInner> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'schemas.attributes.replace': PingOneSchemaAttribute;
 	'schemas.attributes.update': PingOneSchemaAttribute;
 	'schemas.get': PingOneSchema;
-	'schemas.list': PingOneEntityArray;
+	'schemas.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			schemas?: Array<PingOneSchema> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'sessions.delete': {
 		/** PingOne accepted the call; it answered with no body. */
 		success: true;
@@ -30944,7 +31423,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'signOnPolicies.actions.get': PingOneSignOnPolicyAction;
-	'signOnPolicies.actions.list': PingOneEntityArray;
+	'signOnPolicies.actions.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			actions?: Array<PingOneSignOnPolicyAction> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'signOnPolicies.actions.update': PingOneSignOnPolicyAction;
 	'signOnPolicies.create': PingOneSignOnPolicy;
 	'signOnPolicies.delete': {
@@ -30952,7 +31438,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'signOnPolicies.get': PingOneSignOnPolicy;
-	'signOnPolicies.list': PingOneEntityArray;
+	'signOnPolicies.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			signOnPolicies?: Array<PingOneSignOnPolicy> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'signOnPolicies.update': PingOneSignOnPolicy;
 	'snapshots.create': FileOutput;
 	'snapshots.getLatest': FileOutput;
@@ -31312,7 +31805,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'subscriptions.get': PingOneSubscription;
-	'subscriptions.list': PingOneEntityArray;
+	'subscriptions.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			subscriptions?: Array<PingOneSubscription> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'subscriptions.test': {
 		status?: string | null;
 		lastAttemptedAt?: string | null;
@@ -31331,11 +31831,32 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'templates.contents.get': PingOneTemplateContent;
-	'templates.contents.list': PingOneEntityArray;
+	'templates.contents.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			contents?: Array<PingOneTemplateContent> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'templates.contents.update': PingOneTemplateContent;
-	'templates.contents.updateVariants': PingOneEntityArray;
+	'templates.contents.updateVariants': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			contents?: Array<PingOneTemplateContent> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'templates.get': PingOneTemplate;
-	'templates.list': PingOneEntityArray;
+	'templates.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			templates?: Array<PingOneTemplate> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'themes.create': PingOneBrandingTheme;
 	'themes.delete': {
 		/** PingOne accepted the call; it answered with no body. */
@@ -31343,7 +31864,14 @@ export type PingOneOperationOutputs = {
 	};
 	'themes.get': PingOneBrandingTheme;
 	'themes.getDefault': PingOneBrandingThemeDefault;
-	'themes.list': PingOneEntityArray;
+	'themes.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			themes?: Array<PingOneBrandingTheme> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'themes.migrate': {
 		_links?: {
 			self?: {
@@ -31454,7 +31982,14 @@ export type PingOneOperationOutputs = {
 		code?: string | null;
 		message?: string | null;
 	};
-	'translations.get': PingOneEntityArray;
+	'translations.get': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			translations?: Array<PingOneLocaleTranslation> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'translations.update': (PingOneLocaleTranslations) | { /** PingOne accepted the call; it answered with no body. */ success: true; };
 	'trustedIssuers.create': {
 		id?: string | null;
@@ -31688,7 +32223,14 @@ export type PingOneOperationOutputs = {
 		/** PingOne accepted the call; it answered with no body. */
 		success: true;
 	};
-	'users.applicationRoles.list': PingOneEntityArray;
+	'users.applicationRoles.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			roles?: Array<PingOneEntityArrayEmbeddedRolesInner> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'users.checkPassword': PingOneJsonValue;
 	'users.create': PingOneUser;
 	'users.credentialOffers.create': {
@@ -31826,8 +32368,20 @@ export type PingOneOperationOutputs = {
 		protocol?: string | null;
 		formats?: Array<string> | null;
 	};
-	'users.credentials.list': PingOneCredentialsEntityArray;
-	'users.credentials.listWallets': PingOneCredentialsEntityArray;
+	'users.credentials.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			items?: Array<PingOneEntityArrayEmbeddedItemsInner> | null;
+		} | null;
+		size?: number | null;
+	};
+	'users.credentials.listWallets': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			provisionedCredentials?: Array<PingOneProvisionedCredential> | null;
+		} | null;
+		size?: number | null;
+	};
 	'users.credentials.revoke': {
 		_links?: {
 			self?: {
@@ -32023,8 +32577,20 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'users.digitalWallets.get': PingOneCredentialDigitalWallet;
-	'users.digitalWallets.list': PingOneCredentialsEntityArray;
-	'users.digitalWallets.listCredentials': PingOneCredentialsEntityArray;
+	'users.digitalWallets.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			digitalWallets?: Array<PingOneCredentialDigitalWallet> | null;
+		} | null;
+		size?: number | null;
+	};
+	'users.digitalWallets.listCredentials': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			provisionedCredentials?: Array<PingOneProvisionedCredential> | null;
+		} | null;
+		size?: number | null;
+	};
 	'users.digitalWallets.update': PingOneCredentialDigitalWallet;
 	'users.forcePasswordChange': {
 		_links?: {
@@ -32172,7 +32738,14 @@ export type PingOneOperationOutputs = {
 	'users.getVerifyStatus': PingOneJsonValue;
 	'users.groups.add': PingOneGroupMembership;
 	'users.groups.get': PingOneGroupMembership;
-	'users.groups.list': PingOneEntityArray;
+	'users.groups.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			groupMemberships?: Array<PingOneGroupMembership> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'users.groups.remove': {
 		/** PingOne accepted the call; it answered with no body. */
 		success: true;
@@ -32419,7 +32992,14 @@ export type PingOneOperationOutputs = {
 	};
 	'users.linkedAccounts.get': PingOneJsonValue;
 	'users.linkedAccounts.list': PingOneJsonValue;
-	'users.list': PingOneEntityArray;
+	'users.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			users?: Array<PingOneUser> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'users.listSyncedRules': {
 		_embedded?: {
 			syncedRules?: Array<{
@@ -33041,7 +33621,14 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'users.roleAssignments.get': PingOneRoleAssignment;
-	'users.roleAssignments.list': PingOneEntityArray;
+	'users.roleAssignments.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			roleAssignments?: Array<PingOneRoleAssignment> | null;
+		} | null;
+		count?: number | null;
+		size?: number | null;
+	};
 	'users.sendEmailVerification': {
 		_links?: {
 			self?: {
@@ -34382,7 +34969,13 @@ export type PingOneOperationOutputs = {
 		success: true;
 	};
 	'verifyPolicies.get': PingOneVerifyPolicy;
-	'verifyPolicies.list': PingOneVerifyEntityArray;
+	'verifyPolicies.list': {
+		_links?: { [key: string]: PingOneLinksHATEOASValue } | null;
+		_embedded?: {
+			verifyPolicies?: Array<PingOneVerifyPolicy> | null;
+		} | null;
+		size?: number | null;
+	};
 	'verifyPolicies.update': PingOneVerifyPolicy;
 	'whatsAppDeliverySettings.get': {
 		_links?: {
