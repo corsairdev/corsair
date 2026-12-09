@@ -184,6 +184,25 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 const building = new Set<string>();
 
 // `unknown` is necessary because schema conversion starts with untrusted provider JSON.
+/** String limits a union field declares beside its oneOf/anyOf, for its string members. */
+const FIELD_LIMITS = ['pattern', 'minLength', 'maxLength', 'format'] as const;
+
+// `unknown` because members come from provider JSON.
+function withFieldLimits(
+	member: unknown,
+	field: Record<string, unknown>,
+): unknown {
+	if (!isRecord(member) || member.type !== 'string') return member;
+	const limits = FIELD_LIMITS.filter(
+		(key) => field[key] !== undefined && member[key] === undefined,
+	);
+	if (limits.length === 0) return member;
+	return {
+		...member,
+		...Object.fromEntries(limits.map((key) => [key, field[key]])),
+	};
+}
+
 function schemaFromOpenApi(
 	value: unknown,
 	mode: SchemaMode,
@@ -247,7 +266,9 @@ function schemaFromOpenApi(
 		const members = list.filter((member) => !isNullSchema(member));
 		if (members.length > 0 && members.every(isConstraintOnly)) break;
 		const schema = unionOf(
-			members.map((member) => schemaFromOpenApi(member, mode, cache)),
+			members.map((member) =>
+				schemaFromOpenApi(withFieldLimits(member, value), mode, cache),
+			),
 		);
 		const isNullable = nullable || members.length !== list.length;
 		return withDescription(isNullable ? schema.nullable() : schema, value);
