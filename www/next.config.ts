@@ -126,6 +126,11 @@ const nextConfig: NextConfig = {
 	// catch-all — first match wins.
 	async rewrites() {
 		return [
+			// Each blog post as markdown, next to its page (app/blog-md).
+			{
+				source: '/blog/:slug.md',
+				destination: '/blog-md/:slug',
+			},
 			// Agents are told to read SKILL.md as often as skill.md.
 			{
 				source: '/SKILL.md',
