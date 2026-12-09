@@ -49,6 +49,8 @@ jobs:
       www_test_filter: ${{ steps.scope.outputs.www_test_filter }}
       adapters_filter: ${{ steps.scope.outputs.adapters_filter }}
       plugin: ${{ steps.scope.outputs.plugin }}
+      build_matrix: ${{ steps.scope.outputs.build_matrix }}
+      test_matrix: ${{ steps.scope.outputs.test_matrix }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,11 +60,21 @@ jobs:
         with:
           node-version: '24.x'
 
+      # Turbo works out which packages a change affects (affected.ts). Only
+      # turbo itself is installed, at the lockfile's version, outside the
+      # workspace; it needs no node_modules to list packages.
+      - name: Install turbo
+        run: |
+          version=$(grep -m1 -oE '^  turbo@[0-9][^:]*' pnpm-lock.yaml | sed 's/^  turbo@//')
+          npm install --no-save --no-package-lock --ignore-scripts --prefix "$RUNNER_TEMP/turbo" "turbo@$version"
+          echo "TURBO_BIN=$RUNNER_TEMP/turbo/node_modules/.bin/turbo" >> "$GITHUB_ENV"
+
       - name: Classify PR scope
         id: scope
         run: node --experimental-strip-types scripts/pr-review/pr-scope-main.ts
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TURBO_TELEMETRY_DISABLED: 1
 
       # Docs-only PRs skip the build job and its lint, so check here that the
       # docs nav still parses; generate:docs and the docs site both read it.
@@ -132,6 +144,8 @@ jobs:
           scripts/pr-review/loop.test.ts
           scripts/release-changelog.test.mjs
           scripts/pr-review/package-shards.test.ts
+          scripts/pr-review/affected.test.ts
+          scripts/pr-review/prune-turbo-cache.test.ts
           scripts/pr-review/pr-scope.test.ts
           scripts/plugin-docs-requirements.test.ts
           scripts/plugin-docs-urls.test.ts
@@ -153,20 +167,21 @@ jobs:
           PACKAGES: ${{ needs.scope.outputs.lane == 'plugin' && format('packages/{0}', needs.scope.outputs.plugin) || '' }}
 
   build:
-    name: Build
+    name: Build (${{ matrix.shard }})
     needs: scope
     # plugin-gate runs only on pull requests. On a push to main it is skipped,
     # and GitHub skips every job downstream of a skipped job unless the job's
     # `if` checks status itself, so check the scope result directly.
-    if: ${{ !cancelled() && needs.scope.result == 'success' && needs.scope.outputs.skip_heavy != 'true' && needs.scope.outputs.lane != 'www' }}
+    # An empty matrix means no package is affected.
+    if: ${{ !cancelled() && needs.scope.result == 'success' && needs.scope.outputs.skip_heavy != 'true' && needs.scope.outputs.lane != 'www' && needs.scope.outputs.build_matrix != '[]' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    # The full lane builds every package, so it splits them across four jobs
-    # like the tests (package-shards.ts).
+    # The full lane builds only the packages the change affects, split into as
+    # many shards as that needs (affected.ts); other lanes build one package.
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(needs.scope.outputs.lane == 'full' && '["1","2","3","4"]' || '["1"]') }}
+        include: ${{ fromJSON(needs.scope.outputs.build_matrix) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -178,39 +193,55 @@ jobs:
           turbo_filter: ${{ needs.scope.outputs.turbo_filter }}
           www_install_filter: ${{ needs.scope.outputs.www_install_filter }}
 
-      - name: Turbo cache
-        uses: actions/cache@v4
+      # Only main saves the cache: GitHub caps a repo's caches at 10 GB, and a
+      # PR's entries can't be read by other PRs, so saving them pushed main's
+      # entries out. Any shard's newest entry is useful (all hold core's build).
+      - name: Restore turbo cache
+        uses: actions/cache/restore@v4
         with:
           path: .turbo
-          key: turbo-build-${{ runner.os }}-shard${{ matrix.shard }}-${{ github.event_name == 'pull_request' && format('pr-{0}-', github.event.pull_request.number) || '' }}${{ github.sha }}
-          restore-keys: turbo-build-${{ runner.os }}-shard${{ matrix.shard }}-
+          key: turbo-build-${{ runner.os }}-${{ github.sha }}-${{ matrix.shard }}
+          restore-keys: turbo-build-${{ runner.os }}-
 
       - name: Build
         run: |
-          if [ "$LANE" = full ]; then
-            mapfile -t FILTERS < <(node --experimental-strip-types scripts/pr-review/package-shards.ts "$SHARD" 4 build)
-          else
-            FILTERS=("--filter=$TURBO_FILTER")
+          read -ra FILTERS <<< "$FILTERS_LIST"
+          # Never run turbo unfiltered: that builds the whole repo.
+          if [ "${#FILTERS[@]}" -eq 0 ]; then
+            echo "::error::Shard ${SHARD} has no packages"
+            exit 1
           fi
-          pnpm exec turbo build "${FILTERS[@]}"
+          pnpm exec turbo build --summarize "${FILTERS[@]}"
         env:
-          LANE: ${{ needs.scope.outputs.lane }}
+          FILTERS_LIST: ${{ matrix.filters }}
           SHARD: ${{ matrix.shard }}
-          TURBO_FILTER: ${{ needs.scope.outputs.turbo_filter }}
+          TURBO_TELEMETRY_DISABLED: 1
+
+      - name: Keep only this run's turbo cache entries
+        if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        run: node --experimental-strip-types scripts/pr-review/prune-turbo-cache.ts .turbo
+
+      - name: Save turbo cache
+        if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .turbo
+          key: turbo-build-${{ runner.os }}-${{ github.sha }}-${{ matrix.shard }}
 
   test:
-    name: Test
+    name: Test (${{ matrix.shard }})
     needs: scope
     # plugin-gate runs only on pull requests. On a push to main it is skipped,
     # and GitHub skips every job downstream of a skipped job unless the job's
     # `if` checks status itself, so check the scope result directly.
-    if: ${{ !cancelled() && needs.scope.result == 'success' && needs.scope.outputs.skip_heavy != 'true' }}
+    # An empty matrix means no package is affected.
+    if: ${{ !cancelled() && needs.scope.result == 'success' && needs.scope.outputs.skip_heavy != 'true' && needs.scope.outputs.test_matrix != '[]' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(needs.scope.outputs.lane == 'full' && '["1","2","3","4"]' || '["1"]') }}
+        include: ${{ fromJSON(needs.scope.outputs.test_matrix) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -222,44 +253,50 @@ jobs:
           turbo_filter: ${{ needs.scope.outputs.turbo_filter }}
           www_install_filter: ${{ needs.scope.outputs.www_install_filter }}
 
-      - name: Turbo cache
-        uses: actions/cache@v4
+      # Only main saves the cache; see the build job.
+      - name: Restore turbo cache
+        uses: actions/cache/restore@v4
         with:
           path: .turbo
-          # Shard goes before the sha: restore-keys match on a prefix, and turbo
-          # hashes the --shard argument, so each shard can only reuse its own
-          # entries.
-          key: turbo-test-${{ runner.os }}-shard${{ matrix.shard }}-${{ github.event_name == 'pull_request' && format('pr-{0}-', github.event.pull_request.number) || '' }}${{ github.sha }}
-          restore-keys: turbo-test-${{ runner.os }}-shard${{ matrix.shard }}-
+          key: turbo-test-${{ runner.os }}-${{ github.sha }}-${{ matrix.shard }}
+          restore-keys: turbo-test-${{ runner.os }}-
 
-      # The full lane gives each shard whole packages (package-shards.ts), so a
-      # package starts jest once instead of once per shard. www runs its
-      # node:test suite separately below, never sharded.
+      # The full lane gives each shard whole affected packages (affected.ts),
+      # so a package starts jest once. A shard with no filters exists only to
+      # run www's tests below; www's node:test suite is never sharded.
       - name: Run tests
+        if: matrix.filters != ''
         run: |
-          if [ "$LANE" = full ]; then
-            mapfile -t FILTERS < <(node --experimental-strip-types scripts/pr-review/package-shards.ts "$SHARD" 4 test)
-          else
-            FILTERS=("--filter=$TURBO_FILTER")
-          fi
-          pnpm exec turbo test "${FILTERS[@]}" -- --passWithNoTests --ci \
+          read -ra FILTERS <<< "$FILTERS_LIST"
+          pnpm exec turbo test --summarize "${FILTERS[@]}" -- --passWithNoTests --ci \
             --testPathIgnorePatterns='api\.test\.ts$|(^|/)integration\.test\.ts$'
         env:
           CI: true
           SKIP_PG_TESTS: 1
-          LANE: ${{ needs.scope.outputs.lane }}
-          SHARD: ${{ matrix.shard }}
-          TURBO_FILTER: ${{ needs.scope.outputs.turbo_filter }}
+          FILTERS_LIST: ${{ matrix.filters }}
+          TURBO_TELEMETRY_DISABLED: 1
 
       - name: Run www tests
         if: needs.scope.outputs.www_test_filter != '' && matrix.shard == '1'
         run: >-
-          pnpm exec turbo test ${{ needs.scope.outputs.www_test_filter }}
+          pnpm exec turbo test --summarize ${{ needs.scope.outputs.www_test_filter }}
           -- --passWithNoTests --ci
           --testPathIgnorePatterns="api\.test\.ts$|(^|/)integration\.test\.ts$"
         env:
           CI: true
           SKIP_PG_TESTS: 1
+          TURBO_TELEMETRY_DISABLED: 1
+
+      - name: Keep only this run's turbo cache entries
+        if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        run: node --experimental-strip-types scripts/pr-review/prune-turbo-cache.ts .turbo
+
+      - name: Save turbo cache
+        if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .turbo
+          key: turbo-test-${{ runner.os }}-${{ github.sha }}-${{ matrix.shard }}
 
   ci:
     name: CI Checks
@@ -269,8 +306,9 @@ jobs:
     timeout-minutes: 5
     steps:
       # scope must succeed (a skipped scope means the plugin gate failed);
-      # checks, build and test skip on the docs-only skip-heavy lane, and
-      # build also skips on the www lane.
+      # checks, build and test skip on the docs-only skip-heavy lane; build
+      # also skips on the www lane, and build and test when the change
+      # affects no package.
       - name: Verify required jobs passed
         run: |
           if [ "${{ needs.scope.result }}" != "success" ]; then
