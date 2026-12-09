@@ -65,7 +65,7 @@ A document or image goes in `<space>/downloads/<name>.<ext>`, or in a subfolder 
 
 ## Files live in the repo
 
-Corsair keeps files only in the repo; there is no separate Files store. `upload_file` adds a file under `<space>/downloads/`, and a script passes the file's repo path wherever an app takes a file. Read a file's text with the `repo` tool.
+Corsair keeps files only in the repo; there is no separate Files store. `upload_file` adds a file under `<space>/downloads/`, and a script passes the file's repo path wherever an app takes a file. Read a file's text with the `repo` tool. A link without `repo` (a Read-mode link, for one) opens it with `search`: find the file, then pass its id in `ids` to get it in full.
 
 ## Never
 
