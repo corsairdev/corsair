@@ -149,6 +149,26 @@ it('removes emails and phone numbers from error messages', async () => {
 	expect(JSON.stringify(error.body)).not.toMatch(/555|example\.com/);
 });
 
+// X31: a 5xx is retried on reads only; sip.generatePassword is a GET that makes a new password.
+it('retries a 5xx on a read but not on a GET that makes something', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	fetch.mockClear();
+	fetch
+		.mockImplementationOnce(async () =>
+			Response.json({ status: 'error', message: 'Internal' }, { status: 500 }),
+		)
+		.mockImplementationOnce(async () => Response.json({ prompts: [] }));
+	await expect(api.prompts.list({})).resolves.toEqual({ prompts: [] });
+	expect(fetch).toHaveBeenCalledTimes(2);
+
+	fetch.mockReset();
+	fetch.mockImplementation(async () =>
+		Response.json({ status: 'error', message: 'Internal' }, { status: 500 }),
+	);
+	await expect(api.sip.generatePassword({})).rejects.toThrow('Bland 500');
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
 // API reference "Call Details": GET /v1/calls/{call_id}; `encrypted_key` is a header.
 it('reads a call, sending encrypted_key as a header', async () => {
 	const call = {

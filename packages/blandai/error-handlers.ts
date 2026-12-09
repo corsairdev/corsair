@@ -27,9 +27,7 @@ const READ_ROUTES = new Set(
 
 function isRead(error: Error): boolean {
 	if (!(error instanceof ApiError)) return false;
-	const method = error.request?.method;
-	if (method === 'GET') return true;
-	return READ_ROUTES.has(`${method} ${error.request?.url}`);
+	return READ_ROUTES.has(`${error.request?.method} ${error.request?.url}`);
 }
 
 export const errorHandlers = {
@@ -40,8 +38,8 @@ export const errorHandlers = {
 			const msg = text(error);
 			return msg.includes('too many requests') || msg.includes('rate limit');
 		},
-		// Core's request() has already retried this 429 (three times, honouring
-		// Retry-After) before it reaches a handler. Retrying the endpoint again
+		// makeBlandaiRequest has already retried this 429 (three times, waiting at
+		// most a minute) before it reaches a handler. Retrying the endpoint again
 		// would multiply the attempts.
 		handler: async () => ({ maxRetries: 0 }),
 	},
@@ -87,8 +85,8 @@ export const errorHandlers = {
 			const code = status(error);
 			return code !== undefined && code >= 500;
 		},
-		// Only reads are retried: a write may already have happened, and
-		// Bland documents no idempotency keys.
+		// Only read-rated routes are retried: a write may already have happened,
+		// and a GET can make something (sip.generatePassword).
 		handler: async (error: Error) =>
 			isRead(error)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
