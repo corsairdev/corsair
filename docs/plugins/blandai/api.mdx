@@ -16270,9 +16270,9 @@ await corsair.blandai.api.numbers.setVoicePool({
 
 `numbers.update`
 
-Update your inbound agent's settings, prompt and other details.
+Update your inbound agent's settings, prompt and other details. Marked destructive (X63): `webhook` sends every inbound call's transcript and details on this number to that URL.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.blandai.api.numbers.update({ phone_number: 'example', prompt: 'example' });
@@ -21129,9 +21129,9 @@ await corsair.blandai.api.sms.sendBatch({
 
 `sms.updateConfig`
 
-Update the SMS configuration for a phone number owned by the authenticated user. Updating a number's messaging settings requires an Enterprise plan or an Agent Phone Plan. This endpoint doesn't attach a number to a V2 agent. It has no `agent_id` parameter and drops one without an error. To run an agent on the number, use Attach Numbers to Agent (https://docs.bland.ai/api-v2/post/agents-id-inbound-attach). On a number attached to an agent or a persona, replies don't use `objective`, `tools`, `temperature`, `pathway_id`, `pathway_version`, or `start_node_id`. `webhook`, the timeout fields, and `summary_prompt` still apply. `disposition_ids` and `citation_schema_ids` don't run on a conversation that runs an agent. The agent's Dispositions (https://docs.bland.ai/agents/dispositions) run instead.
+Update the SMS configuration for a phone number owned by the authenticated user. Updating a number's messaging settings requires an Enterprise plan or an Agent Phone Plan. This endpoint doesn't attach a number to a V2 agent. It has no `agent_id` parameter and drops one without an error. To run an agent on the number, use Attach Numbers to Agent (https://docs.bland.ai/api-v2/post/agents-id-inbound-attach). On a number attached to an agent or a persona, replies don't use `objective`, `tools`, `temperature`, `pathway_id`, `pathway_version`, or `start_node_id`. `webhook`, the timeout fields, and `summary_prompt` still apply. `disposition_ids` and `citation_schema_ids` don't run on a conversation that runs an agent. The agent's Dispositions (https://docs.bland.ai/agents/dispositions) run instead. Marked destructive (X63): `webhook` receives every agent reply on the number with the chat history.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.blandai.api.sms.updateConfig({ phone_number: 'example' });
@@ -21256,9 +21256,9 @@ await corsair.blandai.api.sms.updateNumber({});
 
 `sms.updateWebhook`
 
-Update the webhook for a given phone number. Enterprise Feature - SMS is only available on Enterprise plans. Contact your Bland representative for access.
+Update the webhook for a given phone number. Enterprise Feature - SMS is only available on Enterprise plans. Contact your Bland representative for access. Marked destructive (X63): the URL receives every SMS event on the number (incoming messages, agent replies, status changes).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.blandai.api.sms.updateWebhook({});
@@ -21646,9 +21646,9 @@ await corsair.blandai.api.smsConversations.getWebhook({ conversationId: 'example
 
 `smsConversations.handOff`
 
-Pause the agent on a conversation so a human can take over the thread. Enterprise Feature - SMS is only available on Enterprise plans. Hands a live messaging thread to a human. After this call:. - The agent stops replying on this conversation. Inbound messages are still stored, and each one still fires the message webhook (https://docs.bland.ai/tutorials/post-call-webhooks#sms-webhooks) with `sender: "USER"`, so your system sees every reply in real time. - The inactivity timeout is suspended. - Your human replies on the same thread, from the same number, with Send Message on Conversation (https://docs.bland.ai/api-v1/post/sms-conversations-messages). - A `status: "human_handoff"` webhook fires once at the transition.
+Pause the agent on a conversation so a human can take over the thread. Enterprise Feature - SMS is only available on Enterprise plans. Hands a live messaging thread to a human. After this call:. - The agent stops replying on this conversation. Inbound messages are still stored, and each one still fires the message webhook (https://docs.bland.ai/tutorials/post-call-webhooks#sms-webhooks) with `sender: "USER"`, so your system sees every reply in real time. - The inactivity timeout is suspended. - Your human replies on the same thread, from the same number, with Send Message on Conversation (https://docs.bland.ai/api-v1/post/sms-conversations-messages). - A `status: "human_handoff"` webhook fires once at the transition. Marked destructive (X63): the agent stops answering, and `webhook` replaces where the conversation's messages go.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.blandai.api.smsConversations.handOff({ conversation_id: 'example' });
@@ -26990,9 +26990,9 @@ await corsair.blandai.api.webAgents.list({});
 
 `webAgents.update`
 
-Update your web agent's settings, prompt and other details.
+Update your web agent's settings, prompt and other details. Marked destructive (X63): `webhook` receives the data of every web call the agent takes.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.blandai.api.webAgents.update({ agent_id: 'example', prompt: 'example' });

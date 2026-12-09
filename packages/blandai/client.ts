@@ -173,7 +173,9 @@ function configFor(base: string, key: string, timeoutMs?: number) {
 }
 
 /**
- * Core retries a 429 three times, honoring `Retry-After` in seconds, with a backoff of 1, 2 and 4 seconds when the header is missing.
+ * A 429 is retried three times, after its `Retry-After` (seconds) or after 1,
+ * 2 and 4 seconds when the header is missing. The retries run in
+ * makeBlandaiRequest, not in core, so a wait can be capped.
  */
 export const BLANDAI_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -193,8 +195,9 @@ function mediaTypeFor(options: BlandaiRequest): string | undefined {
 }
 
 /**
- * Sends one Bland call through core's transport, which retries a 429 three
- * times (honouring Retry-After) and raises `ApiError` with the status.
+ * Sends one Bland call through core's transport and raises `ApiError` with
+ * the status. A 429 is retried here (see BLANDAI_RATE_LIMIT_CONFIG), never
+ * past BLANDAI_MAX_RETRY_WAIT_MS.
  */
 export async function makeBlandaiRequest(
 	ctx: BlandaiCallContext,
@@ -216,17 +219,44 @@ export async function makeBlandaiRequest(
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
 	try {
-		return await request<unknown>(config, requestOptions, {
-			rateLimitConfig: options.singleAttempt
-				? { ...BLANDAI_RATE_LIMIT_CONFIG, maxRetries: 0 }
-				: BLANDAI_RATE_LIMIT_CONFIG,
-		});
+		const attempts = options.singleAttempt
+			? 1
+			: BLANDAI_RATE_LIMIT_CONFIG.maxRetries + 1;
+		for (let attempt = 1; ; attempt++) {
+			try {
+				return await request<unknown>(config, requestOptions, {
+					rateLimitConfig: { ...BLANDAI_RATE_LIMIT_CONFIG, maxRetries: 0 },
+				});
+			} catch (error) {
+				const wait =
+					error instanceof ApiError && error.status === 429
+						? retryWaitMs(error, attempt)
+						: undefined;
+				if (wait === undefined || attempt >= attempts) throw error;
+				await new Promise((resolve) => setTimeout(resolve, wait));
+			}
+		}
 	} catch (error) {
 		if (error instanceof ApiError) {
 			throw withoutRequestData(error, ctx.key, base, options.sensitive);
 		}
 		throw error;
 	}
+}
+
+/** The longest `Retry-After` a call waits out; Bland's plan caps reset hourly or daily. */
+export const BLANDAI_MAX_RETRY_WAIT_MS = 60_000;
+
+/** How long to wait before retrying a 429, or undefined when the wait is too long to hold the call. */
+function retryWaitMs(error: ApiError, attempt: number): number | undefined {
+	const given = error.retryAfter;
+	if (given === undefined || given <= 0) {
+		return (
+			BLANDAI_RATE_LIMIT_CONFIG.initialRetryDelay *
+			BLANDAI_RATE_LIMIT_CONFIG.backoffMultiplier ** (attempt - 1)
+		);
+	}
+	return given <= BLANDAI_MAX_RETRY_WAIT_MS ? given : undefined;
 }
 
 const REDACTED = '[REDACTED]';
@@ -257,7 +287,7 @@ export function withoutRequestData(
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
+	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
 	const message = blandaiErrorMessage(error.status, error.statusText, body);
 	return new ApiError(
 		{
@@ -497,6 +527,36 @@ export function withoutQuery(url: string): string {
 }
 
 /** Fields an error body may use to echo back what was sent. */
+const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+/** E.164 (`+14155550100`) and North American (`(415) 555-0100`, `415-555-0100`) numbers. */
+const PHONE = /\+\d{7,15}\b|(?<![\w])\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?![\w])/g;
+
+/**
+ * Emails and phone numbers in an error body are people's data even when this
+ * call did not send them (a number on a block list, a contact's email).
+ */
+// `unknown` because the error body is untrusted provider JSON.
+function scrubContacts(value: unknown, depth = 0): unknown {
+	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (typeof value === 'string') {
+		return value.replace(EMAIL, REDACTED).replace(PHONE, REDACTED);
+	}
+	if (Array.isArray(value)) {
+		return value.map((item) => scrubContacts(item, depth + 1));
+	}
+	if (typeof value === 'object' && value !== null) {
+		// `unknown` because each field is scrubbed by its own type.
+		const result: Record<string, unknown> = {};
+		for (const [key, inner] of Object.entries(value)) {
+			const name = scrubContacts(key, depth + 1) as string;
+			result[name === key ? key : `${REDACTED}#${Object.keys(result).length}`] =
+				scrubContacts(inner, depth + 1);
+		}
+		return result;
+	}
+	return value;
+}
+
 const ECHO_KEYS = new Set(['value', 'values', 'input', 'received', 'params']);
 
 /** Drops fields a validation error may use to echo back what was sent. */

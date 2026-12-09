@@ -2239,9 +2239,9 @@ export const blandaiEndpointMeta = {
 		description: 'Replace the voice pool on an inbound number.',
 	},
 	'numbers.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Update your inbound agent's settings, prompt and other details.",
+			"Update your inbound agent's settings, prompt and other details. Marked destructive (X63): `webhook` sends every inbound call's transcript and details on this number to that URL.",
 	},
 	'numbers.updateLabel': {
 		riskLevel: 'write',
@@ -2658,9 +2658,9 @@ export const blandaiEndpointMeta = {
 			"Send SMS messages to a large list of recipients from a pre-uploaded CSV file. Processing is handled asynchronously via a background workflow. Enterprise Feature - SMS batch sending is only available on Enterprise plans. Contact your Bland representative for access. Each conversation runs whatever `agent_number` is assigned to. A batch takes no pathway, persona, or agent of its own, and migration splits don't apply to it. To send a batch from a V2 agent, attach `agent_number` to the agent with Attach Numbers to Agent (https://docs.bland.ai/api-v2/post/agents-id-inbound-attach). If that agent's Messages channel is turned off, for the agent or for this number, the request fails with `403` and error code `CHANNEL_DISABLED`. Sends a real text message to every recipient.",
 	},
 	'sms.updateConfig': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Update the SMS configuration for a phone number owned by the authenticated user. Updating a number's messaging settings requires an Enterprise plan or an Agent Phone Plan. This endpoint doesn't attach a number to a V2 agent. It has no `agent_id` parameter and drops one without an error. To run an agent on the number, use Attach Numbers to Agent (https://docs.bland.ai/api-v2/post/agents-id-inbound-attach). On a number attached to an agent or a persona, replies don't use `objective`, `tools`, `temperature`, `pathway_id`, `pathway_version`, or `start_node_id`. `webhook`, the timeout fields, and `summary_prompt` still apply. `disposition_ids` and `citation_schema_ids` don't run on a conversation that runs an agent. The agent's Dispositions (https://docs.bland.ai/agents/dispositions) run instead.",
+			"Update the SMS configuration for a phone number owned by the authenticated user. Updating a number's messaging settings requires an Enterprise plan or an Agent Phone Plan. This endpoint doesn't attach a number to a V2 agent. It has no `agent_id` parameter and drops one without an error. To run an agent on the number, use Attach Numbers to Agent (https://docs.bland.ai/api-v2/post/agents-id-inbound-attach). On a number attached to an agent or a persona, replies don't use `objective`, `tools`, `temperature`, `pathway_id`, `pathway_version`, or `start_node_id`. `webhook`, the timeout fields, and `summary_prompt` still apply. `disposition_ids` and `citation_schema_ids` don't run on a conversation that runs an agent. The agent's Dispositions (https://docs.bland.ai/agents/dispositions) run instead. Marked destructive (X63): `webhook` receives every agent reply on the number with the chat history.",
 	},
 	'sms.updateNumber': {
 		riskLevel: 'write',
@@ -2668,9 +2668,9 @@ export const blandaiEndpointMeta = {
 			"Update your SMS agent's configuration. Enterprise Feature - SMS is only available on Enterprise plans. Contact your Bland representative for access.",
 	},
 	'sms.updateWebhook': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update the webhook for a given phone number. Enterprise Feature - SMS is only available on Enterprise plans. Contact your Bland representative for access.',
+			'Update the webhook for a given phone number. Enterprise Feature - SMS is only available on Enterprise plans. Contact your Bland representative for access. Marked destructive (X63): the URL receives every SMS event on the number (incoming messages, agent replies, status changes).',
 	},
 	'smsConversations.create': {
 		riskLevel: 'write',
@@ -2703,9 +2703,9 @@ export const blandaiEndpointMeta = {
 			'Retrieve the webhook delivery log for an SMS conversation, including the payload, URL, response codes, and timing. Enterprise Feature - SMS is only available on Enterprise plans. Contact your Bland representative for access.',
 	},
 	'smsConversations.handOff': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Pause the agent on a conversation so a human can take over the thread. Enterprise Feature - SMS is only available on Enterprise plans. Hands a live messaging thread to a human. After this call:. - The agent stops replying on this conversation. Inbound messages are still stored, and each one still fires the message webhook (https://docs.bland.ai/tutorials/post-call-webhooks#sms-webhooks) with `sender: "USER"`, so your system sees every reply in real time. - The inactivity timeout is suspended. - Your human replies on the same thread, from the same number, with Send Message on Conversation (https://docs.bland.ai/api-v1/post/sms-conversations-messages). - A `status: "human_handoff"` webhook fires once at the transition.',
+			'Pause the agent on a conversation so a human can take over the thread. Enterprise Feature - SMS is only available on Enterprise plans. Hands a live messaging thread to a human. After this call:. - The agent stops replying on this conversation. Inbound messages are still stored, and each one still fires the message webhook (https://docs.bland.ai/tutorials/post-call-webhooks#sms-webhooks) with `sender: "USER"`, so your system sees every reply in real time. - The inactivity timeout is suspended. - Your human replies on the same thread, from the same number, with Send Message on Conversation (https://docs.bland.ai/api-v1/post/sms-conversations-messages). - A `status: "human_handoff"` webhook fires once at the transition. Marked destructive (X63): the agent stops answering, and `webhook` replaces where the conversation\'s messages go.',
 	},
 	'smsConversations.list': {
 		riskLevel: 'read',
@@ -3123,8 +3123,9 @@ export const blandaiEndpointMeta = {
 			"Retrieves each web agent you've created, along with their settings.",
 	},
 	'webAgents.update': {
-		riskLevel: 'write',
-		description: "Update your web agent's settings, prompt and other details.",
+		riskLevel: 'destructive',
+		description:
+			"Update your web agent's settings, prompt and other details. Marked destructive (X63): `webhook` receives the data of every web call the agent takes.",
 	},
 	'widgetComponents.create': {
 		riskLevel: 'write',

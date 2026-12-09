@@ -111,6 +111,44 @@ it('sends a call once on a 429 and retries a read', async () => {
 	expect(fetch).toHaveBeenCalledTimes(2);
 });
 
+// X59: a Retry-After past 60 s (an hourly or daily cap) is not waited out.
+it('fails at once on a 429 whose Retry-After is over a minute', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () =>
+			Response.json(
+				{ status: 'error', message: 'Rate limit exceeded' },
+				{ status: 429, headers: { 'Retry-After': '3600' } },
+			),
+		);
+	fetch.mockClear();
+	const error = await failure(api.vectorStores.list({}));
+	expect(error.status).toBe(429);
+	expect(error.retryAfter).toBe(3_600_000);
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+// X64: emails and phone numbers stay out of errors, sent by this call or not.
+it('removes emails and phone numbers from error messages', async () => {
+	expectCall(
+		'GET',
+		`${BASE}/v1/calls/${CALL}`,
+		Response.json(
+			{
+				status: 'error',
+				message:
+					'Call to +14155550123 blocked; owner ops@example.com, (415) 555-0199',
+			},
+			{ status: 403 },
+		),
+	);
+	const error = await failure(api.calls.get({ call_id: CALL }));
+	expect(error.message).toBe(
+		'Bland 403: Call to [REDACTED] blocked; owner [REDACTED], [REDACTED]',
+	);
+	expect(JSON.stringify(error.body)).not.toMatch(/555|example\.com/);
+});
+
 // API reference "Call Details": GET /v1/calls/{call_id}; `encrypted_key` is a header.
 it('reads a call, sending encrypted_key as a header', async () => {
 	const call = {
@@ -413,6 +451,10 @@ describe('operations', () => {
 		'dialingPools.list',
 		'sip.generatePassword',
 		'tts.synthesize',
+		// X63: they point a live number's or agent's events at a caller's URL.
+		'numbers.update',
+		'sms.updateWebhook',
+		'webAgents.update',
 	])('marks %s destructive (sends, spends or reveals a secret)', (id) => {
 		expect(
 			blandaiEndpointMeta[id as keyof typeof blandaiEndpointMeta]?.riskLevel,

@@ -3,7 +3,7 @@ import { ApiError } from 'corsair/http';
 import { blandaiEndpointMeta } from './endpoints/catalog';
 import { blandaiOperations } from './endpoints/manifest';
 
-// Bland limits calls by plan (Start: 100 calls a day, 100 an hour, 10 at once) and allows one call to the same number every 10 seconds; over a limit it answers 429 (https://docs.bland.ai/platform/billing, https://docs.bland.ai/api-v1/post/calls). Core retries a 429 after its `Retry-After` (sent by the speech endpoints), except on the call and text senders, where a 429 can be the daily cap or a blacklisted number.
+// Bland limits calls by plan (Start: 100 calls a day, 100 an hour, 10 at once) and allows one call to the same number every 10 seconds; over a limit it answers 429 (https://docs.bland.ai/platform/billing, https://docs.bland.ai/api-v1/post/calls). A 429 is retried up to three times, after its `Retry-After` (sent by the speech endpoints) or 1, 2 and 4 seconds, except on the call and text senders, where a 429 can be the daily cap or a blacklisted number. A `Retry-After` over 60 seconds is not waited out: the error carries `retryAfter`.
 // The status is the signal; the message text is a fallback for an error that
 // lost it.
 function text(error: Error): string {
