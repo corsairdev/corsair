@@ -565,3 +565,26 @@ describe('errors', () => {
 		);
 	});
 });
+
+describe('map keys (CodeRabbit 12-09)', () => {
+	it('collects the keys of a very wide map without spreading them as arguments', () => {
+		const schema = {
+			type: 'object',
+			properties: {
+				metadata: {
+					type: 'object',
+					additionalProperties: {
+						type: 'object',
+						additionalProperties: { type: 'string' },
+					},
+				},
+			},
+		};
+		const inner: Record<string, string> = {};
+		for (let i = 0; i < 200_000; i += 1) inner[`k${i}`] = 'v';
+		const keys = customerMapKeys(schema, { metadata: { outer: inner } });
+		expect(keys).toHaveLength(200_001);
+		expect(keys[0]).toBe('outer');
+		expect(keys[200_000]).toBe('k199999');
+	});
+});
