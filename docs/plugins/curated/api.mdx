@@ -1,0 +1,277 @@
+---
+title: "Curated API reference"
+sidebarTitle: "API"
+description: "API reference for the Curated plugin in Corsair: every `curated.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Categories
+
+### list
+
+`categories.list`
+
+List category codes and names
+
+**Risk:** `read`
+
+```ts
+await corsair.curated.api.categories.list({ publication_id: '6335' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publication_id` | `string` | Yes | — |
+
+Returns category code, name, and whether it is sponsored.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```ts
+{
+  code?: string,
+  name?: string,
+  sponsored?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Issues
+
+### create
+
+`issues.create`
+
+Create a draft issue
+
+**Risk:** `write`
+
+```ts
+await corsair.curated.api.issues.create({ publication_id: '6335' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publication_id` | `string` | Yes | — |
+
+Creates a draft issue with the publication defaults. Nothing is published.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `number` | `string` | No | — |
+| `title` | `string` | No | — |
+| `url` | `string` | No | — |
+
+
+
+---
+
+### list
+
+`issues.list`
+
+List issue titles for a publication
+
+**Risk:** `read`
+
+```ts
+await corsair.curated.api.issues.list({ publication_id: '6335' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publication_id` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `state` | `published \| draft` | No | — |
+
+Returns issue number, title, and public URL. state is published or draft.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `total_pages` | `number` | No | — |
+| `total_results` | `number` | No | — |
+| `issues` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="issues full type">
+
+```ts
+{
+  number?: string,
+  title?: string,
+  url?: string,
+  published_at?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Links
+
+### create
+
+`links.create`
+
+Collect a link for a publication
+
+**Risk:** `write`
+
+```ts
+await corsair.curated.api.links.create({ publication_id: '6335', url: 'https://example.com/article', title: 'Article' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publication_id` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `category` | `string` | No | — |
+
+Collects a link. url, title, description, and category are query parameters.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `number` | `string` | No | — |
+| `title` | `string` | No | — |
+| `url` | `string` | No | — |
+
+
+
+---
+
+## Publications
+
+### list
+
+`publications.list`
+
+List publication ids and names
+
+**Risk:** `read`
+
+```ts
+await corsair.curated.api.publications.list({});
+```
+
+**Input:** _empty object_
+
+Returns publication id, name, and subdomain key.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publications` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="publications full type">
+
+```ts
+{
+  id?: string,
+  name?: string,
+  key?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Subscribers
+
+### list
+
+`subscribers.list`
+
+List subscriber emails
+
+**Risk:** `read`
+
+```ts
+await corsair.curated.api.subscribers.list({ publication_id: '6335' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publication_id` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+Returns subscriber id and email. per_page max is 500.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscribers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscribers full type">
+
+```ts
+{
+  id?: string,
+  email?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

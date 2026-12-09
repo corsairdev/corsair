@@ -250,6 +250,7 @@ export const BaseProviders = [
 	'crowdin',
 	'crowterminal',
 	'crustdata',
+	'curated',
 	'currencyapi',
 	'currencyscoop',
 	'currentsapi',
@@ -1347,6 +1348,7 @@ export const ProviderDisplayNames = {
 	crowdin: 'Crowdin',
 	crowterminal: 'CrowTerminal',
 	crustdata: 'Crustdata',
+	curated: 'Curated',
 	currencyapi: 'currencyapi',
 	currencyscoop: 'CurrencyScoop',
 	currentsapi: 'CurrentsApi',
@@ -2451,6 +2453,7 @@ export type AllProviders =
 	| 'crowdin'
 	| 'crowterminal'
 	| 'crustdata'
+	| 'curated'
 	| 'currencyapi'
 	| 'currencyscoop'
 	| 'currentsapi'
