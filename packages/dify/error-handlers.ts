@@ -43,8 +43,8 @@ export const errorHandlers = {
 			if (code !== undefined) return code === 429;
 			return msg.includes('too many requests') || msg.includes('rate limit');
 		},
-		// Core's request() has already retried a 429 (three times, honouring
-		// Retry-After) before it reaches a handler, and the 403 limit is per
+		// The client has already retried a 429 (three times, waiting out a
+		// Retry-After of a minute or less) before it reaches a handler, and the 403 limit is per
 		// minute, so a retry seconds later fails the same way.
 		handler: async () => ({ maxRetries: 0 }),
 	},
