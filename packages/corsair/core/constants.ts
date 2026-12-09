@@ -643,6 +643,7 @@ export const BaseProviders = [
 	'nocrm',
 	'northflank',
 	'notion',
+	'nozbeteams',
 	'ntfy',
 	'nusiiproposals',
 	'nutshell',
@@ -1674,6 +1675,7 @@ export const ProviderDisplayNames = {
 	nocrm: 'noCRM',
 	northflank: 'Northflank',
 	notion: 'Notion',
+	nozbeteams: 'Nozbe Teams',
 	ntfy: 'ntfy',
 	nusiiproposals: 'Nusii Proposals',
 	nutshell: 'Nutshell',
@@ -2712,6 +2714,7 @@ export type AllProviders =
 	| 'nocrm'
 	| 'northflank'
 	| 'notion'
+	| 'nozbeteams'
 	| 'ntfy'
 	| 'nusiiproposals'
 	| 'nutshell'
