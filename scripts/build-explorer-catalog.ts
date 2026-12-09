@@ -107,6 +107,8 @@ type PluginDocsFile = {
 	/** The plugin is kept for existing connections; offer `replacedBy` instead. */
 	deprecated?: boolean;
 	replacedBy?: string;
+	/** Where the catalog lists it; wins over scripts/plugin-categories.json. */
+	category?: string;
 };
 
 type PackageJson = { name?: string; description?: string; version?: string };
@@ -371,6 +373,9 @@ async function buildPluginEntry(
 		...(docsUrl ? { docsUrl } : {}),
 		...(deprecated ? { deprecated: true as const } : {}),
 		...(replacedBy ? { replacedBy } : {}),
+		...(typeof docsConfig.category === 'string' && docsConfig.category.trim()
+			? { category: docsConfig.category.trim() }
+			: {}),
 		auth,
 		api,
 		webhooks,
@@ -490,9 +495,15 @@ async function main(): Promise<void> {
 	// Categories come from one map, applied here rather than in each plugin's
 	// build chunk, so a category change never has to load a plugin.
 	const pluginCategories = readPluginCategories();
+	const knownCategories = new Set(pluginCategories.categories.map((c) => c.id));
 	const uncategorized: string[] = [];
 	for (const plugin of plugins) {
-		const category = pluginCategories.plugins[plugin.id];
+		// plugin-docs.yaml `category:` wins over the map, as docsUrl does.
+		const fromYaml =
+			plugin.category && knownCategories.has(plugin.category)
+				? plugin.category
+				: undefined;
+		const category = fromYaml ?? pluginCategories.plugins[plugin.id];
 		if (!category) uncategorized.push(plugin.id);
 		plugin.category = category ?? FALLBACK_CATEGORY;
 	}
