@@ -1,0 +1,541 @@
+// Literal requests and answers from Outreach's API v2 guides (developers.outreach.io/api/):
+// making-requests (JSON:API documents, filters, cursor pages, errors), getting-started (scopes,
+// rate limits), bulk-api (batch actions) and webhooks.
+import { ApiError } from 'corsair/http';
+import { createOutreachOperation } from './endpoints';
+import { outreachEndpointMeta } from './endpoints/catalog';
+import type { OutreachContext } from './index';
+
+const KEY = 'outreach-test-token-5d81c0';
+const WEBHOOK_SECRET = 'whsec-outreach-test-81f2';
+const JSON_API = 'application/vnd.api+json';
+
+type Sent = { url: URL; method: string; headers: Headers; body: unknown };
+let sent: Sent[] = [];
+
+function context(
+	options: { tenantId?: string; webhookSecret?: string | null } = {},
+): OutreachContext {
+	return {
+		key: KEY,
+		tenantId: options.tenantId ?? 'default',
+		options: {},
+		db: {},
+		$getAccountId: async () => '',
+		keys: {
+			get_access_token: () => Promise.resolve(KEY),
+			get_webhook_signature: () =>
+				Promise.resolve(
+					options.webhookSecret === undefined
+						? WEBHOOK_SECRET
+						: options.webhookSecret,
+				),
+		},
+		// `unknown` because a test context fills only the fields the endpoints read.
+	} as unknown as OutreachContext;
+}
+
+function respond(
+	...replies: Array<[number, unknown, Record<string, string>?]>
+) {
+	let call = 0;
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		sent.push({
+			url: new URL(String(input)),
+			method: String(init?.method ?? 'GET'),
+			headers: new Headers(init?.headers),
+			body: init?.body,
+		});
+		const [status, body, headers = {}] = replies[
+			Math.min(call++, replies.length - 1)
+		] ?? [204, undefined];
+		return body === undefined
+			? new Response(null, { status, headers })
+			: new Response(JSON.stringify(body), {
+					status,
+					headers: { 'content-type': JSON_API, ...headers },
+				});
+	});
+}
+
+// `unknown` because the sent body is the JSON text the client wrote.
+function sentDocument(index = 0): unknown {
+	return JSON.parse(String(sent[index]?.body));
+}
+
+beforeEach(() => {
+	sent = [];
+});
+afterEach(() => {
+	jest.useRealTimers();
+	jest.restoreAllMocks();
+});
+
+const prospect = {
+	type: 'prospect',
+	id: 1,
+	attributes: {
+		firstName: 'Sally',
+		lastName: 'Ng',
+		createdAt: '2017-01-01T00:00:00.000Z',
+	},
+	relationships: { account: { data: { type: 'account', id: 1 } } },
+	links: { self: 'https://api.outreach.io/api/v2/prospects/1' },
+};
+
+describe('Outreach API v2, literal docs examples', () => {
+	it('sends the OAuth token as a Bearer token and reads the JSON:API answer as JSON', async () => {
+		respond([200, { data: prospect }]);
+		const result = await createOutreachOperation('prospects.get')(context(), {
+			id: 1,
+		});
+		expect(sent).toHaveLength(1);
+		expect(sent[0]?.method).toBe('GET');
+		expect(sent[0]?.url.href).toBe(
+			'https://api.outreach.io/api/v2/prospects/1',
+		);
+		expect(sent[0]?.headers.get('authorization')).toBe(`Bearer ${KEY}`);
+		expect(sent[0]?.headers.get('accept')).toBe(JSON_API);
+		expect(result).toMatchObject({
+			data: { type: 'prospect', id: 1, attributes: { firstName: 'Sally' } },
+		});
+	});
+
+	it('follows the page[after] cursor of links.next to the next page', async () => {
+		const after =
+			'eyJjbiI6IkFwaVYyOjpQcm9zcGVjdHNDb250cm9sbGVyIiwic3AiOm51bGwsInN2IjpbXSwiaWQiOjIyNSwidiI6MX0';
+		respond(
+			[
+				200,
+				{
+					data: [prospect],
+					links: {
+						first: 'https://api.outreach.io/api/v2/prospects?page[size]=50',
+						next: `https://api.outreach.io/api/v2/prospects?page[size]=50&page[after]=${after}`,
+					},
+				},
+			],
+			[200, { data: [{ ...prospect, id: 2 }], links: {} }],
+		);
+		const list = createOutreachOperation('prospects.list');
+		const first = await list(context(), {
+			filter: { firstName: 'Sally' },
+			sort: '-updatedAt',
+			pageSize: 50,
+		});
+		const next = new URL(String(first.links?.next));
+		const second = await list(context(), {
+			filter: { firstName: 'Sally' },
+			sort: '-updatedAt',
+			pageSize: 50,
+			pageAfter: next.searchParams.get('page[after]') ?? undefined,
+		});
+		expect(sent).toHaveLength(2);
+		expect(sent[0]?.url.pathname).toBe('/api/v2/prospects');
+		expect(sent[0]?.url.searchParams.get('filter[firstName]')).toBe('Sally');
+		expect(sent[0]?.url.searchParams.get('sort')).toBe('-updatedAt');
+		expect(sent[0]?.url.searchParams.get('page[size]')).toBe('50');
+		expect(sent[0]?.url.searchParams.has('page[after]')).toBe(false);
+		// A plain filter keeps the classic syntax.
+		expect(sent[0]?.url.searchParams.has('newFilterSyntax')).toBe(false);
+		expect(sent[1]?.url.searchParams.get('page[after]')).toBe(after);
+		expect(second.data?.map((item) => item.id)).toEqual([2]);
+	});
+
+	it('writes a list or range filter in the new filter syntax', async () => {
+		respond([200, { data: [] }]);
+		await createOutreachOperation('prospects.list')(context(), {
+			filter: {
+				id: [1, 2, 3],
+				updatedAt: { gte: '2026-01-01T00:00:00Z' },
+				account: { id: 7 },
+			},
+		});
+		const query = sent[0]?.url.searchParams;
+		expect(query?.getAll('filter[id][]')).toEqual(['1', '2', '3']);
+		expect(query?.get('filter[updatedAt][gte]')).toBe('2026-01-01T00:00:00Z');
+		expect(query?.get('filter[account][id]')).toBe('7');
+		expect(query?.get('newFilterSyntax')).toBe('true');
+	});
+
+	it('creates a prospect with the documented JSON:API document', async () => {
+		respond([
+			201,
+			{ data: { ...prospect, attributes: { firstName: 'John' } } },
+		]);
+		await createOutreachOperation('prospects.create')(context(), {
+			attributes: { firstName: 'John' },
+			relationships: { account: { data: { type: 'account', id: 1 } } },
+		});
+		expect(sent[0]?.method).toBe('POST');
+		expect(sent[0]?.url.href).toBe('https://api.outreach.io/api/v2/prospects');
+		expect(sent[0]?.headers.get('content-type')).toBe(JSON_API);
+		expect(sentDocument()).toEqual({
+			data: {
+				type: 'prospect',
+				attributes: { firstName: 'John' },
+				relationships: { account: { data: { type: 'account', id: 1 } } },
+			},
+		});
+	});
+
+	it('updates with the id in the document and clears a relationship with null', async () => {
+		respond([200, { data: prospect }]);
+		await createOutreachOperation('prospects.update')(context(), {
+			id: 1,
+			attributes: { firstName: 'Sal' },
+			relationships: { account: { data: null } },
+		});
+		expect(sent[0]?.method).toBe('PATCH');
+		expect(sent[0]?.url.pathname).toBe('/api/v2/prospects/1');
+		expect(sentDocument()).toEqual({
+			data: {
+				type: 'prospect',
+				id: 1,
+				attributes: { firstName: 'Sal' },
+				relationships: { account: { data: null } },
+			},
+		});
+	});
+
+	it('keeps the org settings UUID as a string id', async () => {
+		const id = '0f6c2b1e-8d43-4c7a-9b6e-3a2d5e7f9c10';
+		respond([200, { data: { type: 'orgSetting', id: 1, attributes: {} } }]);
+		await createOutreachOperation('orgSettings.update')(context(), {
+			id,
+			attributes: { sendExclusions: 'ceo@northwind.example' },
+		});
+		expect(sent[0]?.url.pathname).toBe(`/api/v2/orgSettings/${id}`);
+		expect(sentDocument()).toEqual({
+			data: {
+				type: 'orgSetting',
+				id,
+				attributes: { sendExclusions: 'ceo@northwind.example' },
+			},
+		});
+	});
+
+	it('deletes a prospect and reads the empty 204 as success', async () => {
+		respond([204, undefined]);
+		const result = await createOutreachOperation('prospects.delete')(
+			context(),
+			{ id: 1 },
+		);
+		expect(sent[0]?.method).toBe('DELETE');
+		expect(sent[0]?.url.pathname).toBe('/api/v2/prospects/1');
+		expect(result).toEqual({ success: true });
+	});
+
+	it('runs a bulk modify on the records actionParams[filter] matches (api/bulk-api)', async () => {
+		respond([
+			200,
+			{
+				data: {
+					type: 'batch',
+					id: 1156,
+					attributes: {
+						action: 'bulk_modify',
+						confirmCount: 2,
+						state: 'pending',
+					},
+				},
+			},
+		]);
+		const batch = await createOutreachOperation('batches.modifyAccounts')(
+			context(),
+			{
+				actionParams: { filter: { id: [1, 2, 3], owner: { id: 123 } } },
+				attributes: {
+					companyType: 'Public Company',
+					custom1: 'edit from bulk',
+				},
+			},
+		);
+		expect(sent[0]?.method).toBe('POST');
+		expect(sent[0]?.url.pathname).toBe(
+			'/api/v2/batches/actions/accountsBulkModify',
+		);
+		expect(
+			sent[0]?.url.searchParams.getAll('actionParams[filter][id][]'),
+		).toEqual(['1', '2', '3']);
+		expect(
+			sent[0]?.url.searchParams.get('actionParams[filter][owner][id]'),
+		).toBe('123');
+		// Bulk actions send only the attributes, no resource type.
+		expect(sentDocument()).toEqual({
+			data: {
+				attributes: {
+					companyType: 'Public Company',
+					custom1: 'edit from bulk',
+				},
+			},
+		});
+		expect(batch).toMatchObject({
+			data: { id: 1156, attributes: { state: 'pending' } },
+		});
+	});
+
+	it('confirms a pending batch with actionParams[confirmedCount]', async () => {
+		respond([200, { data: { type: 'batch', id: 1156, attributes: {} } }]);
+		await createOutreachOperation('batches.confirm')(context(), {
+			id: 1156,
+			actionParams: { confirmedCount: 2 },
+		});
+		expect(sent[0]?.url.pathname).toBe('/api/v2/batches/1156/actions/confirm');
+		expect(sent[0]?.url.searchParams.get('actionParams[confirmedCount]')).toBe(
+			'2',
+		);
+	});
+
+	it("fills a webhook's secret from the tenant and never hands back secret or cleanupToken", async () => {
+		respond([
+			201,
+			{
+				data: {
+					type: 'webhook',
+					id: 1,
+					attributes: {
+						action: 'completed',
+						active: true,
+						cleanupToken: 'eyJh.cleanup.token',
+						resource: 'task',
+						secret: WEBHOOK_SECRET,
+						url: 'https://hooks.corsair.dev/outreach?tenantId=acme',
+					},
+				},
+			},
+		]);
+		const result = await createOutreachOperation('webhooks.create')(
+			context({ tenantId: 'acme' }),
+			{
+				attributes: {
+					action: 'completed',
+					resource: 'task',
+					url: 'https://hooks.corsair.dev/outreach?tenantId=acme',
+				},
+			},
+		);
+		expect(sentDocument()).toEqual({
+			data: {
+				type: 'webhook',
+				attributes: {
+					action: 'completed',
+					resource: 'task',
+					url: 'https://hooks.corsair.dev/outreach?tenantId=acme',
+					secret: WEBHOOK_SECRET,
+				},
+			},
+		});
+		expect(JSON.stringify(result)).not.toContain(WEBHOOK_SECRET);
+		expect(JSON.stringify(result)).not.toContain('cleanup');
+		expect(result).toMatchObject({
+			data: { attributes: { action: 'completed', active: true } },
+		});
+	});
+
+	it("drops a mailbox's SendGrid endpoint, kept in included resources too", async () => {
+		const mailbox = {
+			type: 'mailbox',
+			id: 3,
+			attributes: {
+				email: 'rep@northwind.example',
+				sendgridWebhookUrl: 'https://api.outreach.io/sendgrid/hooks/abc123',
+			},
+		};
+		respond([200, { data: [mailbox], included: [mailbox] }]);
+		const result = await createOutreachOperation('mailboxes.list')(
+			context(),
+			{},
+		);
+		expect(JSON.stringify(result)).not.toContain('sendgrid/hooks');
+		expect(result).toMatchObject({
+			data: [{ attributes: { email: 'rep@northwind.example' } }],
+		});
+	});
+
+	it('refuses to create a webhook Corsair could never verify', async () => {
+		respond([201, { data: { type: 'webhook', id: 1 } }]);
+		await expect(
+			createOutreachOperation('webhooks.create')(
+				context({ tenantId: 'acme', webhookSecret: null }),
+				{ attributes: { url: 'https://hooks.corsair.dev/outreach' } },
+			),
+		).rejects.toThrow('No Outreach webhook secret is set');
+		expect(sent).toHaveLength(0);
+	});
+
+	it('keeps the documented not-found error id and detail', async () => {
+		respond([
+			404,
+			{
+				errors: [
+					{
+						id: 'resourceNotFound',
+						title: 'Resource Not Found',
+						detail: "Could not find 'prospect' with ID '1'.",
+					},
+				],
+			},
+		]);
+		const error = await createOutreachOperation('prospects.get')(context(), {
+			id: 1,
+		}).catch((caught: unknown) => caught);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).status).toBe(404);
+		expect((error as ApiError).message).toContain('resourceNotFound');
+		expect((error as ApiError).message).toContain("Could not find 'prospect'");
+	});
+
+	it('names the attribute of a documented validation error', async () => {
+		respond([
+			422,
+			{
+				errors: [
+					{
+						id: 'validationError',
+						title: 'Validation Error',
+						detail: "Name can't be blank.",
+						source: { pointer: '/data/attributes/name' },
+					},
+				],
+			},
+		]);
+		const error = await createOutreachOperation('accounts.create')(context(), {
+			attributes: { domain: 'northwind.example' },
+		}).catch((caught: unknown) => caught);
+		expect((error as ApiError).status).toBe(422);
+		expect((error as ApiError).message).toContain(
+			"validationError: /data/attributes/name: Name can't be blank.",
+		);
+	});
+
+	it('keeps the missing scope of a 403', async () => {
+		respond([
+			403,
+			{
+				errors: [
+					{
+						id: 'unauthorizedOauthScope',
+						title: 'Unauthorized OAuth Scope',
+						detail:
+							"Your authorization does not include the required scope 'prospects.read'.",
+					},
+				],
+			},
+		]);
+		const error = await createOutreachOperation('prospects.list')(
+			context(),
+			{},
+		).catch((caught: unknown) => caught);
+		expect((error as ApiError).status).toBe(403);
+		expect((error as ApiError).message).toContain('prospects.read');
+	});
+
+	it('drops an email the call sent when Outreach quotes it back', async () => {
+		respond([
+			422,
+			{
+				errors: [
+					{
+						id: 'validationError',
+						title: 'Validation Error',
+						detail: 'jane.doe@northwind.example has already been taken.',
+						source: { pointer: '/data/attributes/emails' },
+					},
+				],
+			},
+		]);
+		const error = await createOutreachOperation('prospects.create')(context(), {
+			attributes: { emails: ['jane.doe@northwind.example'] },
+		}).catch((caught: unknown) => caught);
+		expect((error as ApiError).status).toBe(422);
+		expect(JSON.stringify(error)).not.toContain('jane.doe@northwind.example');
+		expect((error as ApiError).message).not.toContain(
+			'jane.doe@northwind.example',
+		);
+		expect((error as ApiError).message).toContain('has already been taken');
+	});
+
+	// developers.outreach.io/api/getting-started, Rate Limiting: 10,000 requests per user per
+	// hour; the 429 names the time to try again.
+	const rateLimited = (at: string) => ({
+		errors: [
+			{
+				id: 'rateLimitExceeded',
+				title: 'Rate Limit Exceeded',
+				detail: `You have exceeded your permitted rate limit of 10,000; please try again at ${at}.`,
+			},
+		],
+	});
+
+	it('waits until the time a 429 names when it is within a minute, then retries', async () => {
+		jest.useFakeTimers({ now: Date.parse('2026-12-09T10:00:00Z') });
+		respond(
+			[
+				429,
+				rateLimited('2026-12-09T10:00:05'),
+				{ 'x-ratelimit-limit': '10000', 'x-ratelimit-remaining': '0' },
+			],
+			[200, { data: [] }],
+		);
+		const pending = createOutreachOperation('prospects.list')(context(), {});
+		await jest.advanceTimersByTimeAsync(4_999);
+		expect(sent).toHaveLength(1);
+		await jest.advanceTimersByTimeAsync(1);
+		await expect(pending).resolves.toMatchObject({ data: [] });
+		expect(sent).toHaveLength(2);
+	});
+
+	it('fails at once when the hourly limit resets later than a minute from now', async () => {
+		jest.useFakeTimers({ now: Date.parse('2026-12-09T10:00:00Z') });
+		respond([
+			429,
+			rateLimited('2026-12-09T10:41:00'),
+			{ 'x-ratelimit-limit': '10000', 'x-ratelimit-remaining': '0' },
+		]);
+		const error = await createOutreachOperation('prospects.list')(
+			context(),
+			{},
+		).catch((caught: unknown) => caught);
+		expect(sent).toHaveLength(1);
+		expect((error as ApiError).status).toBe(429);
+		expect((error as ApiError).rateLimitRemaining).toBe(0);
+		expect((error as ApiError).rateLimitLimit).toBe(10000);
+		expect((error as ApiError).message).toContain('please try again at');
+	});
+});
+
+describe('risk levels', () => {
+	const risk = (id: string) =>
+		outreachEndpointMeta[id as keyof typeof outreachEndpointMeta]?.riskLevel;
+
+	it('asks approval for anything that emails people, enrolls them or changes access', () => {
+		for (const id of [
+			'mailings.create',
+			'sequenceStates.create',
+			'sequences.activate',
+			'tasks.deliver',
+			'webhooks.create',
+			'users.create',
+			'orgSettings.update',
+			'batches.addProspectsToSequence',
+			'batches.modifyAccounts',
+			'imports.bulkUpsert',
+			'imports.generateUploadLink',
+			'mailboxes.unlinkEwsMasterAccount',
+		]) {
+			expect([id, risk(id)]).toEqual([id, 'destructive']);
+		}
+	});
+
+	it('marks every delete destructive and every read read', () => {
+		for (const [id, meta] of Object.entries(outreachEndpointMeta)) {
+			if (id.endsWith('.delete')) {
+				expect([id, meta.riskLevel]).toEqual([id, 'destructive']);
+			}
+			if (id.endsWith('.list') || id.endsWith('.get')) {
+				expect([id, meta.riskLevel]).toEqual([id, 'read']);
+			}
+		}
+	});
+});

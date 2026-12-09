@@ -1,0 +1,901 @@
+import { AuthMissingError } from 'corsair/core';
+import type {
+	ApiRequestOptions,
+	OpenAPIConfig,
+	RateLimitConfig,
+} from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
+
+/**
+ * Outreach's REST API v2 (https://developers.outreach.io/api/), JSON:API 1.0. Every route takes
+ * an OAuth 2.0 access token as a Bearer token in the `Authorization` header and the JSON:API
+ * media type (`application/vnd.api+json`) in `Content-Type`.
+ */
+export const OUTREACH_API_BASE = 'https://api.outreach.io/api/v2';
+
+/** The OAuth authorization page (developers.outreach.io/api/oauth). */
+export const OUTREACH_OAUTH_AUTH_URL =
+	'https://api.outreach.io/oauth/authorize';
+
+/** The OAuth token endpoint: code exchange and refresh, client id and secret in the form body. */
+export const OUTREACH_OAUTH_TOKEN_URL = 'https://api.outreach.io/oauth/token';
+
+/**
+ * The scopes the plugin asks for: `<resource>.all` (read, write and delete) for every resource it
+ * covers. Outreach scopes are a pluralized resource name and `read`, `write`, `delete` or `all`
+ * (developers.outreach.io/api/getting-started, Authorization); the Outreach app must enable the
+ * same ones on its API access tab.
+ */
+export const OUTREACH_OAUTH_SCOPES: readonly string[] = [
+	'accountNotes.all',
+	'accounts.all',
+	'auditLogs.all',
+	'batchItems.all',
+	'batches.all',
+	'callDispositions.all',
+	'callPurposes.all',
+	'calls.all',
+	'complianceRequests.all',
+	'contentCategories.all',
+	'contentCategoryMemberships.all',
+	'contentCategoryOwnerships.all',
+	'duties.all',
+	'emailAddresses.all',
+	'events.all',
+	'favorites.all',
+	'imports.all',
+	'kaiaRecordings.all',
+	'kaiaVoiceImports.all',
+	'mailAliases.all',
+	'mailboxes.all',
+	'mailings.all',
+	'opportunities.all',
+	'opportunityProspectRoles.all',
+	'opportunityStages.all',
+	'orgSettings.all',
+	'personas.all',
+	'phoneNumbers.all',
+	'products.all',
+	'profiles.all',
+	'prospectNotes.all',
+	'prospects.all',
+	'purchases.all',
+	'recipients.all',
+	'roles.all',
+	'rulesets.all',
+	'sequenceStates.all',
+	'sequenceSteps.all',
+	'sequenceTemplates.all',
+	'sequences.all',
+	'snippets.all',
+	'stages.all',
+	'taskDispositions.all',
+	'taskPriorities.all',
+	'taskPurposes.all',
+	'tasks.all',
+	'teams.all',
+	'templates.all',
+	'users.all',
+	'webhooks.all',
+];
+
+/** The JSON:API media type: Outreach answers 415 to a request without it. */
+export const OUTREACH_MEDIA_TYPE = 'application/vnd.api+json';
+
+/**
+ * The JSON:API `type` of the resource each collection creates and updates, for the request
+ * envelope (`prospects` → `prospect`).
+ */
+export const OUTREACH_RESOURCE_TYPES: Readonly<Record<string, string>> = {
+	accountNotes: 'accountNote',
+	accounts: 'account',
+	callDispositions: 'callDisposition',
+	callPurposes: 'callPurpose',
+	calls: 'call',
+	complianceRequests: 'complianceRequest',
+	contentCategories: 'contentCategory',
+	contentCategoryMemberships: 'contentCategoryMembership',
+	contentCategoryOwnerships: 'contentCategoryOwnership',
+	emailAddresses: 'emailAddress',
+	favorites: 'favorite',
+	kaiaVoiceImports: 'kaiaVoiceImport',
+	mailboxes: 'mailbox',
+	mailings: 'mailing',
+	opportunities: 'opportunity',
+	opportunityProspectRoles: 'opportunityProspectRole',
+	opportunityStages: 'opportunityStage',
+	orgSettings: 'orgSetting',
+	personas: 'persona',
+	phoneNumbers: 'phoneNumber',
+	products: 'product',
+	profiles: 'profile',
+	prospectNotes: 'prospectNote',
+	prospects: 'prospect',
+	purchases: 'purchase',
+	recipients: 'recipient',
+	roles: 'role',
+	rulesets: 'ruleset',
+	sequenceStates: 'sequenceState',
+	sequenceSteps: 'sequenceStep',
+	sequenceTemplates: 'sequenceTemplate',
+	sequences: 'sequence',
+	snippets: 'snippet',
+	stages: 'stage',
+	taskDispositions: 'taskDisposition',
+	taskPurposes: 'taskPurpose',
+	tasks: 'task',
+	teams: 'team',
+	templates: 'template',
+	users: 'user',
+	webhooks: 'webhook',
+};
+
+/**
+ * Answer fields that work as credentials, dropped by resource type wherever they appear (primary
+ * data or `included`): a webhook's signing `secret` and its `cleanupToken` (which can delete the
+ * webhook), a Kaia recording's `transcriptUrl` ("self-authenticating", valid 2 hours), a Kaia
+ * voice import's signed `recordingUrl`, and a mailbox's `sendgridWebhookUrl` (the endpoint
+ * SendGrid posts its bounces and spam reports to).
+ */
+const CREDENTIAL_FIELDS: Readonly<Record<string, readonly string[]>> = {
+	webhook: ['secret', 'cleanupToken'],
+	kaiaRecording: ['transcriptUrl'],
+	kaiaVoiceImport: ['recordingUrl'],
+	mailbox: ['sendgridWebhookUrl'],
+};
+
+export const OUTREACH_DEFAULT_TIMEOUT_MS = 60_000;
+
+const NO_DEK_ERROR_PATTERN = /no dek found/i;
+
+/**
+ * Reads a stored value. `ctx.keys.get_*()` throws, rather than returning
+ * null, when the account has no DEK at all: a valid state for an account that
+ * passes the key in plugin options. Anything else thrown is a real failure
+ * and propagates.
+ */
+export async function tryGetStoredKey(
+	getter: () => Promise<string | null | undefined>,
+): Promise<string | undefined> {
+	try {
+		const value = await getter();
+		return value ?? undefined;
+	} catch (error) {
+		if (error instanceof Error && NO_DEK_ERROR_PATTERN.test(error.message)) {
+			return undefined;
+		}
+		throw error;
+	}
+}
+
+/** What a call needs from the endpoint context. */
+export type OutreachCallContext = {
+	key: string;
+	options: object;
+};
+
+/**
+ * Path values are ids and names. Core's default encodeURI keeps `/` and `..`,
+ * so a value like `../keys` would reach a different route than the one whose
+ * permission was checked.
+ */
+export function encodeOutreachPathValue(value: string): string {
+	if (value === '' || value === '.' || value === '..') {
+		throw new Error('Invalid Outreach path value');
+	}
+	return encodeURIComponent(value);
+}
+
+export type OutreachHttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+export type OutreachRequest = {
+	method: OutreachHttpMethod;
+	/** The route with `{name}` placeholders, filled from `pathParameters`. */
+	path: string;
+	pathParameters?: Record<string, string>;
+	// `unknown` because query values are validated scalars or lists.
+	query?: Record<string, unknown>;
+	headers?: Record<string, string>;
+	/** A JSON value. */
+	// `unknown` because a JSON body is any validated value (an object or a list).
+	body?: unknown;
+	/** The content type of a raw body. */
+	mediaType?: string;
+	/** `binary`: the success comes back as `{ bytes, contentType }`. */
+	responseType?: 'binary';
+	/**
+	 * Caller strings that aren't values the transport can see: map keys
+	 * (metadata keys). Scrubbed from error bodies like the
+	 * values sent.
+	 */
+	sensitive?: string[];
+};
+
+function configFor(base: string, key: string) {
+	return {
+		BASE: base,
+		VERSION: '1',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		ENCODE_PATH: encodeOutreachPathValue,
+		TIMEOUT: OUTREACH_DEFAULT_TIMEOUT_MS,
+		HEADERS: {
+			Accept: OUTREACH_MEDIA_TYPE,
+			'Content-Type': OUTREACH_MEDIA_TYPE,
+			Authorization: `Bearer ${key}`,
+		},
+	} satisfies OpenAPIConfig;
+}
+
+/**
+ * Core sleeps any `Retry-After` in full, however long (an hourly or daily
+ * reset), so it sends each request once (`maxRetries: 0`) and
+ * `makeOutreachRequest` retries a 429 itself: up to three times, after
+ * `Retry-After` (seconds), the time the error names ("please try again at
+ * 2017-01-01T00:00:00", developers.outreach.io/api/getting-started) or 1, 2
+ * and 4 seconds, and never when the wait would pass a minute. That 429 reaches
+ * the caller at once with its `retryAfter`. `X-RateLimit-Reset` is not mapped:
+ * Outreach documents it as the time the counter resets (an alias of
+ * `Retry-After`, an ISO-8601 time on its 503s), which core would read as epoch
+ * seconds.
+ */
+export const OUTREACH_RATE_LIMIT_CONFIG: RateLimitConfig = {
+	enabled: true,
+	maxRetries: 0,
+	initialRetryDelay: 1000,
+	backoffMultiplier: 2,
+	headerNames: {
+		retryAfter: 'retry-after',
+		remaining: 'x-ratelimit-remaining',
+		limit: 'x-ratelimit-limit',
+	},
+};
+
+/** How many times a 429 is retried. */
+export const OUTREACH_MAX_RETRIES = 3;
+
+/** The longest wait before a retry; a longer `Retry-After` fails at once. */
+export const OUTREACH_MAX_RETRY_WAIT_MS = 60_000;
+
+/**
+ * The wait before retrying a failed call, or undefined when it must not be
+ * retried: not a 429, out of retries, a wait past a minute.
+ */
+export function outreachRetryWaitMs(
+	error: ApiError,
+	attempt: number,
+): number | undefined {
+	if (error.status !== 429 || attempt > OUTREACH_MAX_RETRIES) return undefined;
+	const at = tryAgainAtMs(error.body);
+	const wait =
+		error.retryAfter ??
+		(at !== undefined
+			? Math.max(0, at - Date.now())
+			: 1000 * 2 ** (attempt - 1));
+	return wait > OUTREACH_MAX_RETRY_WAIT_MS ? undefined : wait;
+}
+
+function mediaTypeFor(options: OutreachRequest): string | undefined {
+	if (options.mediaType) return options.mediaType;
+	const body = options.body;
+	if (body === undefined) return undefined;
+	return OUTREACH_MEDIA_TYPE;
+}
+
+/**
+ * Sends one Outreach call through core's transport; retries a 429 as
+ * `outreachRetryWaitMs` allows and raises `ApiError` with the status.
+ */
+export async function makeOutreachRequest(
+	ctx: OutreachCallContext,
+	options: OutreachRequest,
+): Promise<unknown> {
+	if (!ctx.key) {
+		throw new AuthMissingError('outreach', 'oauth_2');
+	}
+	const base = OUTREACH_API_BASE;
+	const config = configFor(base, ctx.key);
+	const requestOptions: ApiRequestOptions = {
+		method: options.method,
+		url: options.path,
+		path: options.pathParameters,
+		query: outreachQuery(options.query),
+		headers: options.headers,
+		body: options.body,
+		mediaType: mediaTypeFor(options),
+		// Outreach answers `application/vnd.api+json`, which core reads as text unless told the
+		// answer is JSON; a 2xx body that isn't JSON then fails instead of passing as a string.
+		...(options.responseType
+			? { responseType: options.responseType }
+			: { requireJsonResponse: true }),
+	};
+	for (let attempt = 1; ; attempt++) {
+		try {
+			return await request<unknown>(config, requestOptions, {
+				rateLimitConfig: OUTREACH_RATE_LIMIT_CONFIG,
+			});
+		} catch (error) {
+			const wait =
+				error instanceof ApiError
+					? outreachRetryWaitMs(error, attempt)
+					: undefined;
+			if (wait !== undefined) {
+				await new Promise((done) => setTimeout(done, wait));
+				continue;
+			}
+			if (error instanceof ApiError) {
+				throw withoutRequestData(error, ctx.key, base, options.sensitive);
+			}
+			throw error;
+		}
+	}
+}
+
+const REDACTED = '[REDACTED]';
+
+/** How deep into an error body values are checked; anything deeper is replaced. */
+const MAX_ERROR_DEPTH = 6;
+
+/**
+ * Core keeps the sent body on `ApiError.request`. Outreach requests and responses carry private sales data (prospects, emails, calls, notes and deals) so the error
+ * is rebuilt without it (and without request headers, which carry the API
+ * key), keeping the status and rate-limit fields the error handlers and
+ * core's retries read. Strings the call sent are also scrubbed from the error
+ * body, in case Outreach quotes them back.
+ *
+ * Core also writes a bare status text ("Not Found") for the common statuses,
+ * which hides Outreach's reason. The message is rebuilt from the error body.
+ */
+export function withoutRequestData(
+	error: ApiError,
+	key?: string,
+	base: string = OUTREACH_API_BASE,
+	sensitive: readonly string[] = [],
+): ApiError {
+	const sent = [
+		...(key ? [{ text: key, wholeWord: false }] : []),
+		...sensitive
+			.filter((text) => text.length >= 1)
+			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
+		...sentStrings(error.request),
+	].sort((a, b) => b.text.length - a.text.length);
+	const body = scrubSent(withoutEchoedValues(jsonText(error.body)), sent);
+	const message = outreachErrorMessage(
+		error.status,
+		statusDescription(error.status),
+		body,
+	);
+	return new ApiError(
+		{
+			...error.request,
+			body: error.request.body === undefined ? undefined : REDACTED,
+			formData: undefined,
+			headers: undefined,
+			path: redactedValues(error.request.path),
+			query: redactedValues(error.request.query),
+		},
+		{
+			url: routeUrl(error.url, error.request.url, base),
+			ok: false,
+			status: error.status,
+			statusText: statusDescription(error.status),
+			body,
+		},
+		message,
+		{
+			retryAfter: error.retryAfter,
+			rateLimitReset: error.rateLimitReset,
+			rateLimitRemaining: error.rateLimitRemaining,
+			rateLimitLimit: error.rateLimitLimit,
+		},
+	);
+}
+
+const STATUS_TEXT: Record<number, string> = {
+	400: 'Bad Request',
+	401: 'Unauthorized',
+	402: 'Payment Required',
+	403: 'Forbidden',
+	404: 'Not Found',
+	405: 'Method Not Allowed',
+	408: 'Request Timeout',
+	409: 'Conflict',
+	410: 'Gone',
+	412: 'Precondition Failed',
+	413: 'Payload Too Large',
+	415: 'Unsupported Media Type',
+	422: 'Unprocessable Entity',
+	429: 'Too Many Requests',
+	500: 'Internal Server Error',
+	502: 'Bad Gateway',
+	503: 'Service Unavailable',
+	504: 'Gateway Timeout',
+};
+
+/** A fixed description of the status: the provider's status line can carry request data. */
+export function statusDescription(status: number): string {
+	return (
+		STATUS_TEXT[status] ?? (status >= 500 ? 'Server Error' : 'Request Failed')
+	);
+}
+
+/** A part of a validation entry's location: a field name or a list index. */
+// `unknown` because the location list is untrusted provider JSON.
+function isPathPart(part: unknown): part is string | number {
+	return typeof part === 'string' || typeof part === 'number';
+}
+
+// `unknown` because error bodies are untrusted provider JSON, narrowed below.
+function textOf(value: unknown): string | undefined {
+	if (typeof value === 'string' && value.trim().length > 0) return value.trim();
+	if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+		// `unknown` because the nested error object's fields are narrowed one by one.
+		const inner = value as Record<string, unknown>;
+		return textOf(inner.message) ?? textOf(inner.msg) ?? textOf(inner.detail);
+	}
+	if (Array.isArray(value)) {
+		const parts = value
+			.map((item) => {
+				if (typeof item === 'string') return item;
+				if (typeof item !== 'object' || item === null) return undefined;
+				// `unknown` because a validation entry's fields are narrowed one by one.
+				const entry = item as Record<string, unknown>;
+				const text =
+					textOf(entry.msg) ??
+					textOf(entry.message) ??
+					textOf(entry.detail) ??
+					textOf(entry.details) ??
+					textOf(entry.title);
+				// Outreach's error code (`validationError`, `unauthorizedOauthScope`).
+				const code =
+					typeof entry.id === 'string' &&
+					/^[A-Za-z][\w.-]{0,63}$/.test(entry.id)
+						? entry.id
+						: undefined;
+				const where = Array.isArray(entry.loc)
+					? entry.loc
+							.filter(isPathPart)
+							.filter((part) => part !== 'body')
+							.join('.')
+					: typeof entry.path === 'string'
+						? entry.path
+						: Array.isArray(entry.path)
+							? entry.path.filter(isPathPart).join('.')
+							: pointerOf(entry.source);
+				const located = text && where ? `${where}: ${text}` : text;
+				return located && code ? `${code}: ${located}` : located;
+			})
+			.filter((part): part is string => typeof part === 'string')
+			.slice(0, 5);
+		return parts.length > 0 ? parts.join('; ') : undefined;
+	}
+	return undefined;
+}
+
+/**
+ * The reason in a Outreach error body: `message`, `error` (a string or an object
+ * with a message), `detail` (a string or a list of validation entries) or
+ * `errors`. A bare text body counts unless it is an HTML page.
+ */
+// `unknown` because the body is untrusted provider JSON or text.
+export function outreachErrorMessage(
+	status: number,
+	statusText: string,
+	body: unknown,
+): string {
+	const fields =
+		typeof body === 'object' && body !== null && !Array.isArray(body)
+			? // `unknown` because an error body's fields are narrowed one by one below.
+				(body as Record<string, unknown>)
+			: {};
+	let reason =
+		textOf(fields.message) ??
+		textOf(fields.error) ??
+		textOf(fields.detail) ??
+		textOf(fields.errors) ??
+		textOf(fields.details);
+	if (!reason && typeof body === 'string') {
+		const text = body.trim();
+		if (text.length > 0 && !text.startsWith('<')) reason = text;
+	}
+	const text = `Outreach ${status}: ${reason || statusText || 'request failed'}`;
+	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
+}
+
+/**
+ * Strings shorter than this are matched as whole words only, down to one
+ * character (a last name `Q`), so they can't take out letters or digits
+ * inside other words.
+ */
+const WHOLE_WORD_BELOW = 6;
+/** Numbers under keys like these (a phone number, a code) are scrubbed at any size. */
+const SECRET_KEY =
+	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+
+type SentString = { text: string; wholeWord: boolean };
+
+/**
+ * Every string this call sent (JSON body, query values, path values), longest
+ * first, so a message that quotes one back loses it while keeping its reason.
+ * Any of them can be user data (a note, a name), so length doesn't exempt
+ * one; short ones are matched as whole words, so they can't take out letters
+ * or digits inside other words.
+ */
+function sentStrings(request: ApiError['request']): SentString[] {
+	const found = new Map<string, boolean>();
+	// `unknown` because the sent values are any validated JSON.
+	const visit = (
+		value: unknown,
+		depth: number,
+		secret: boolean,
+		sentBody = false,
+	) => {
+		// Deep enough for any request body a route takes; still bounded.
+		if (depth > 64 || value === undefined || value === null) return;
+		if (typeof value === 'string') {
+			if (value.length >= 1 && !found.has(value)) {
+				found.set(value, value.length < WHOLE_WORD_BELOW);
+			}
+			return;
+		}
+		// Any number in the body is customer data (a field value of 7500); in the query
+		// (page sizes, limits) only five digits or more, or under a secret-looking key.
+		if (
+			typeof value === 'number' &&
+			(secret || sentBody || Math.abs(value) >= 10_000)
+		) {
+			const text = String(value);
+			if (!found.has(text)) found.set(text, true);
+			return;
+		}
+		if (Array.isArray(value)) {
+			for (const item of value) visit(item, depth + 1, secret, sentBody);
+			return;
+		}
+		if (typeof value === 'object') {
+			for (const [key, inner] of Object.entries(value)) {
+				visit(inner, depth + 1, secret || SECRET_KEY.test(key), sentBody);
+			}
+		}
+	};
+	visit(request.body, 0, false, true);
+	visit(request.query, 0, false);
+	visit(request.path, 0, true);
+	return [...found]
+		.map(([text, wholeWord]) => ({ text, wholeWord }))
+		.sort((a, b) => b.text.length - a.text.length);
+}
+
+function escapeRegExp(text: string): string {
+	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * An email address: a provider's error text can name a person the call never
+ * sent. The lookbehind starts a match only at the start of a local part, so a
+ * long run of letters with no `@` is scanned once, not from every position.
+ */
+const EMAIL =
+	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+
+/**
+ * A phone number: `+` and 7 to 15 digits, or ten digits written
+ * `(415) 555-0142`, `415-555-0142`, `415 555 0142` or `415.555.0142`. A
+ * provider's error text can quote a number the call never sent (a matched
+ * contact's phone). Each step takes one digit, so a long run of digits is
+ * scanned once.
+ */
+const PHONE =
+	/(?<![\w+])\+\d(?:[ .()-]{0,2}\d){6,14}(?!\d)|(?<![\w.-])(?:\(\d{3}\) ?|\d{3}[ .-])\d{3}[ .-]\d{4}(?![\w])/g;
+
+/**
+ * Patterns replaced whether the call sent them or not. When a pattern has a
+ * capture group, the text it captured stays (a URL's host and path).
+ */
+const UNSENT: readonly (readonly [RegExp, string])[] = [
+	[EMAIL, '[email]'],
+	[PHONE, '[phone]'],
+];
+
+/**
+ * Marks every sent string and every UNSENT match on the text as it came
+ * back, then replaces each run of overlapping marks once, with the label of
+ * its outermost mark. A sent value that holds an email still matches in
+ * full, and an email that holds a sent value still goes whole.
+ */
+function scrubText(text: string, sent: SentString[]): string {
+	const marks: { start: number; end: number; label: string }[] = [];
+	for (const [pattern, label] of UNSENT) {
+		for (const match of text.matchAll(pattern)) {
+			const at = match.index ?? 0;
+			marks.push({
+				start: at + (match[1]?.length ?? 0),
+				end: at + match[0].length,
+				label,
+			});
+		}
+	}
+	for (const item of sent) {
+		if (item.wholeWord) {
+			const pattern = new RegExp(
+				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
+				'g',
+			);
+			for (const match of text.matchAll(pattern)) {
+				const at = match.index ?? 0;
+				marks.push({ start: at, end: at + match[0].length, label: REDACTED });
+			}
+			continue;
+		}
+		for (
+			let at = text.indexOf(item.text);
+			at !== -1;
+			at = text.indexOf(item.text, at + item.text.length)
+		) {
+			marks.push({ start: at, end: at + item.text.length, label: REDACTED });
+		}
+	}
+	// Earliest first, and the longest of those, so a run starts on its outermost mark.
+	const [first, ...rest] = marks.sort(
+		(a, b) => a.start - b.start || b.end - a.end,
+	);
+	if (!first) return text;
+	let result = '';
+	let kept = 0;
+	let run = { ...first };
+	for (const mark of rest) {
+		if (mark.start < run.end) {
+			run.end = Math.max(run.end, mark.end);
+			continue;
+		}
+		result += text.slice(kept, run.start) + run.label;
+		kept = run.end;
+		run = { ...mark };
+	}
+	return result + text.slice(kept, run.start) + run.label + text.slice(run.end);
+}
+
+/**
+ * Replaces every sent string inside an error body with [REDACTED], and every
+ * email address and phone number with [email] / [phone], sent or not.
+ */
+// `unknown` because the error body is untrusted provider JSON.
+function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
+	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (typeof value === 'string') return scrubText(value, sent);
+	if (Array.isArray(value)) {
+		return value.map((item) => scrubSent(item, sent, depth + 1));
+	}
+	if (typeof value === 'object' && value !== null) {
+		// `unknown` because each field is scrubbed by its own type.
+		const result: Record<string, unknown> = {};
+		let renamed = 0;
+		for (const [key, inner] of Object.entries(value)) {
+			// A key can be caller data too (a field error keyed by an email). A
+			// changed key becomes `[REDACTED]#n`, counted per object; a key that
+			// already looks like one is renamed too, so none overwrites another.
+			const name = scrubSent(key, sent, depth + 1) as string;
+			const kept = name === key && !key.startsWith(`${REDACTED}#`);
+			result[kept ? key : `${REDACTED}#${renamed++}`] = scrubSent(
+				inner,
+				sent,
+				depth + 1,
+			);
+		}
+		return result;
+	}
+	// A number the call sent (a phone number, an account id) can come back as a number.
+	if (typeof value === 'number') {
+		return sent.some((item) => item.text === String(value)) ? REDACTED : value;
+	}
+	return value;
+}
+
+function redactedValues(
+	// `unknown` because path and query values are validated scalars or lists.
+	values: Record<string, unknown> | undefined,
+): Record<string, string> | undefined {
+	if (values === undefined) return undefined;
+	return Object.fromEntries(Object.keys(values).map((key) => [key, REDACTED]));
+}
+
+/**
+ * The route the call took, without the caller's values:
+ * `<base>/accountNotes/4821?page_size=5` → `<base>/accountNotes/{id}?[REDACTED]`.
+ */
+export function routeUrl(
+	url: string,
+	route: string | undefined,
+	base: string = OUTREACH_API_BASE,
+): string {
+	if (typeof route !== 'string' || !route.startsWith('/')) {
+		return withoutQuery(url);
+	}
+	return `${base}${route}${url.includes('?') ? `?${REDACTED}` : ''}`;
+}
+
+/** `https://…/accountNotes?page_size=5` → `https://…/accountNotes?[REDACTED]`. */
+export function withoutQuery(url: string): string {
+	const mark = url.indexOf('?');
+	return mark === -1 ? url : `${url.slice(0, mark)}?${REDACTED}`;
+}
+
+/** Fields an error body may use to echo back what was sent. */
+const ECHO_KEYS = new Set(['value', 'values', 'input', 'received', 'params']);
+
+/** Drops fields a validation error may use to echo back what was sent. */
+// `unknown` because the error body is untrusted provider JSON.
+function withoutEchoedValues(body: unknown, depth = 0): unknown {
+	if (typeof body !== 'object' || body === null) return body;
+	if (depth > MAX_ERROR_DEPTH) return REDACTED;
+	if (Array.isArray(body)) {
+		return body.map((item) => withoutEchoedValues(item, depth + 1));
+	}
+	// `unknown` because each field keeps its own type.
+	const result: Record<string, unknown> = {};
+	for (const [key, value] of Object.entries(body)) {
+		if (ECHO_KEYS.has(key)) continue;
+		result[key] = withoutEchoedValues(value, depth + 1);
+	}
+	return result;
+}
+
+/**
+ * The time an Outreach 429 or 503 error names ("please try again at 2017-01-01T00:00:00"), in
+ * epoch ms; a time without a zone is read as UTC.
+ */
+// `unknown` because the body is untrusted provider text or JSON.
+function tryAgainAtMs(body: unknown): number | undefined {
+	const text = typeof body === 'string' ? body : JSON.stringify(body ?? '');
+	const match =
+		/try again at (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?)(Z|[+-]\d{2}:?\d{2})?/.exec(
+			text,
+		);
+	if (!match) return undefined;
+	const at = Date.parse(`${match[1]}${match[2] ?? 'Z'}`);
+	return Number.isFinite(at) ? at : undefined;
+}
+
+/** A JSON error body core handed back as text (Outreach sends `application/vnd.api+json`). */
+// `unknown` because the body is untrusted provider text or JSON.
+function jsonText(body: unknown): unknown {
+	if (typeof body !== 'string') return body;
+	const text = body.trim();
+	if (!text.startsWith('{') && !text.startsWith('[')) return body;
+	try {
+		return JSON.parse(text);
+	} catch {
+		return body;
+	}
+}
+
+/** `source.pointer` of a JSON:API error (`/data/attributes/name`). */
+// `unknown` because the source object is untrusted provider JSON.
+function pointerOf(source: unknown): string | undefined {
+	if (typeof source !== 'object' || source === null) return undefined;
+	const pointer = (source as Record<string, unknown>).pointer;
+	return typeof pointer === 'string' && /^\/[\w/-]{0,200}$/.test(pointer)
+		? pointer
+		: undefined;
+}
+
+/** Filter values that need Outreach's new filter syntax: lists, `gte`/`lte` ranges. */
+// `unknown` because filter values are validated scalars, lists or maps.
+function needsNewFilterSyntax(value: unknown): boolean {
+	if (Array.isArray(value)) return true;
+	if (typeof value !== 'object' || value === null) return false;
+	return Object.entries(value).some(
+		([key, inner]) =>
+			key === 'gte' || key === 'lte' || needsNewFilterSyntax(inner),
+	);
+}
+
+/**
+ * The query with every map written out as bracketed keys (`filter[account][id]`,
+ * `fields[prospect]`, `actionParams[filter][id][]`): a list goes out as repeated `key[]` values,
+ * which is Outreach's new filter syntax, so a `filter` holding a list or a `gte`/`lte` range also
+ * sends `newFilterSyntax=true` (developers.outreach.io/api/making-requests, New filter syntax).
+ * Bulk actions read `actionParams[filter]` in that syntax always (api/bulk-api).
+ */
+// `unknown` because query values are validated scalars, lists or maps.
+export function outreachQuery(
+	query: Record<string, unknown> | undefined,
+): Record<string, unknown> | undefined {
+	if (query === undefined) return undefined;
+	// `unknown` because each value keeps its validated scalar type.
+	const flat: Record<string, unknown> = {};
+	// `unknown` because the walk goes through validated maps and lists.
+	const walk = (key: string, value: unknown) => {
+		if (value === undefined || value === null) return;
+		if (Array.isArray(value)) {
+			flat[`${key}[]`] = value.map(String);
+			return;
+		}
+		if (typeof value === 'object') {
+			for (const [inner, innerValue] of Object.entries(value)) {
+				walk(`${key}[${inner}]`, innerValue);
+			}
+			return;
+		}
+		flat[key] = value;
+	};
+	for (const [key, value] of Object.entries(query)) walk(key, value);
+	if (needsNewFilterSyntax(query.filter)) flat.newFilterSyntax = true;
+	return flat;
+}
+
+/**
+ * The JSON:API request document for a create, update or action
+ * (developers.outreach.io/api/making-requests): `{data: {type, id, attributes, relationships}}`.
+ * Creates and updates name the resource type of their collection, and an update repeats the id
+ * of its path; bulk and import actions send only `{data: {attributes}}` (api/bulk-api).
+ */
+export function outreachDocument(
+	method: string,
+	path: string,
+	pathParameters: Record<string, string>,
+	// `unknown` because the body fields are validated per operation.
+	body: Record<string, unknown>,
+): { data: Record<string, unknown> } {
+	// `unknown` because the attributes and relationships keep their validated types.
+	const data: Record<string, unknown> = {};
+	if (!path.includes('/actions/')) {
+		const type = OUTREACH_RESOURCE_TYPES[path.split('/')[1] ?? ''];
+		if (type) data.type = type;
+		const id = pathParameters.id;
+		if (method === 'PATCH' && id !== undefined) {
+			data.id = /^\d+$/.test(id) ? Number(id) : id;
+		}
+	}
+	if (body.attributes !== undefined) data.attributes = body.attributes;
+	if (body.relationships !== undefined) data.relationships = body.relationships;
+	return { data };
+}
+
+/**
+ * A JSON:API resource object without the credential fields of its type (CREDENTIAL_FIELDS), in
+ * answers and webhook deliveries alike.
+ */
+export function withoutCredentialFields<T>(resource: T): T {
+	if (typeof resource !== 'object' || resource === null) return resource;
+	// `unknown` because the resource's fields are read one by one.
+	const record = resource as Record<string, unknown>;
+	const fields =
+		typeof record.type === 'string'
+			? CREDENTIAL_FIELDS[record.type]
+			: undefined;
+	if (
+		!fields ||
+		typeof record.attributes !== 'object' ||
+		record.attributes === null
+	) {
+		return resource;
+	}
+	// `unknown` because the attribute values keep their provider types.
+	const attributes = { ...(record.attributes as Record<string, unknown>) };
+	for (const field of fields) delete attributes[field];
+	// Safe: the same resource object, its attributes less the credential fields.
+	return { ...record, attributes } as T;
+}
+
+/**
+ * An answer without the credential fields of CREDENTIAL_FIELDS, in its primary data and in
+ * `included`.
+ */
+// `unknown` because the answer is untrusted provider JSON until its schema parses it.
+export function withoutCredentials(answer: unknown): unknown {
+	if (typeof answer !== 'object' || answer === null || Array.isArray(answer)) {
+		return answer;
+	}
+	// `unknown` because the document's members are read one by one.
+	const document = { ...(answer as Record<string, unknown>) };
+	if (Array.isArray(document.data)) {
+		document.data = document.data.map(withoutCredentialFields);
+	} else if (document.data !== undefined) {
+		document.data = withoutCredentialFields(document.data);
+	}
+	if (Array.isArray(document.included)) {
+		document.included = document.included.map(withoutCredentialFields);
+	}
+	return document;
+}

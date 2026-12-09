@@ -1,0 +1,280 @@
+---
+title: "Outreach API: Compliance Requests"
+sidebarTitle: "Compliance Requests"
+description: "Outreach API reference for Compliance Requests: 3 `outreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Outreach API reference](/plugins/outreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`complianceRequests.create`
+
+This is a non-standard case please read [this section](/api/common-patterns/#create-compliance-requests). Deletes a person's personal data from Outreach (GDPR request); it cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.outreach.api.complianceRequests.create({
+	attributes: {
+		request_type: 'Delete',
+		object_type: 'Prospect',
+		request_object_email: 'sally.ng@northwind.example',
+		requester_email: 'privacy@northwind.example',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  object_type?: string,
+  request_object_email?: string,
+  request_type?: string,
+  requester_email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  batch_compliance_request_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`complianceRequests.get`
+
+Get a Compliance Request by ID. A regulatory request to delete or export an individual's PII.
+
+**Risk:** `read`
+
+```ts
+await corsair.outreach.api.complianceRequests.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `include` | `string` | No | Comma-separated relationships to return in `included` (e.g. `account,owner`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (e.g. `{"prospect": "firstName,lastName"}`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A regulatory request to delete or export an individual's PII. |
+| `included` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+    batchComplianceRequestUuid?: string | null | null,
+    createdAt?: string | null | null,
+    objectType?: string | null | null,
+    pii?: {
+    } | null | null,
+    requestObjectId?: string | null | null,
+    requestType?: string | null | null,
+    requesterId?: number | null | null,
+    state?: string | null | null,
+    updatedAt?: string | null | null,
+    uuid?: string | null | null
+  } | null,
+  relationships?: {
+    requester?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  meta?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`complianceRequests.list`
+
+Get a Collection of Compliance Requests. A regulatory request to delete or export an individual's PII.
+
+**Risk:** `read`
+
+```ts
+await corsair.outreach.api.complianceRequests.list({ pageSize: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number)[] \| Record<string, string \| number \| boolean \| (string \| number)[]>>` | No | Filters as `filter[<attribute>]=<value>`. A value can be exact (`"Sally"`), a comma list (`"1,2,3"`), a range (`"5..10"`, `"2017-01-01..inf"`, `"neginf..2017-01-01"`), `"__null__"` or `"__notnull__"`; a list (`["Sally", "Katie"]`) or `{gte, lte}` object switches the request to the new filter syntax (`newFilterSyntax=true`). Filterable attributes: state, uuid. |
+| `sort` | `string` | No | Comma-separated attributes, `-` for descending (e.g. `-updatedAt`). Sortable: state, uuid. |
+| `include` | `string` | No | Comma-separated relationships to return in `included` (e.g. `account,owner`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (e.g. `{"prospect": "firstName,lastName"}`). |
+| `pageSize` | `number` | No | Page size, 1 to 1000 (Outreach answers 50 by default). |
+| `pageAfter` | `string` | No | The cursor from the `page[after]` value of `links.next` of the previous page. |
+| `pageBefore` | `string` | No | The cursor from the `page[before]` value of `links.prev`. |
+| `count` | `boolean` | No | true adds `meta.count` (the total matching records; stops at 2,000,000). false is faster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | Cursor links: pass the `page[after]` value of `next` as `pageAfter` to read the next page. |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+    batchComplianceRequestUuid?: string | null | null,
+    createdAt?: string | null | null,
+    objectType?: string | null | null,
+    pii?: {
+    } | null | null,
+    requestObjectId?: string | null | null,
+    requestType?: string | null | null,
+    requesterId?: number | null | null,
+    state?: string | null | null,
+    updatedAt?: string | null | null,
+    uuid?: string | null | null
+  } | null,
+  relationships?: {
+    requester?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  meta?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null | null,
+  prev?: string | null | null,
+  next?: string | null | null,
+  last?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  count_truncated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,779 @@
+---
+title: "Outreach API: Imports"
+sidebarTitle: "Imports"
+description: "Outreach API reference for Imports: 7 `outreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Outreach API reference](/plugins/outreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpsert
+
+`imports.bulkUpsert`
+
+This is the action to sync multiple API v2 objects to Outreach tablesBulk upsert uses a record's `data.id` attribute to determine uniqueness.The provided dupe method will be applied during processing of records that already exist in Outreach. Imports and overwrites people's records in bulk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outreach.api.imports.bulkUpsert({
+	attributes: {
+		fileName: 'prospects-2026-12.json',
+		dupeMethod: 'overwrite',
+		records: [{
+			type: 'prospect',
+			attributes: {
+				firstName: 'Sally',
+				lastName: 'Ng',
+				emails: ['sally.ng@northwind.example'],
+			},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  dupeMethod?: string,
+  fileName?: string,
+  records?: {
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An operation that imports data into Outreach |
+| `included` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+    createdAt?: string | null | null,
+    dupeMethod?: string | null | null,
+    dupes?: number | null | null,
+    errorReason?: string | null | null,
+    externalId?: string | null | null,
+    externalName?: string | null | null,
+    externalType?: string | null | null,
+    failures?: number | null | null,
+    fileName?: string | null | null,
+    fileSize?: number | null | null,
+    frequency?: string | null | null,
+    importType?: string | null | null,
+    loadFromPlugin?: boolean | null | null,
+    mappings?: {
+    } | null | null,
+    pluginId?: number | null | null,
+    prospectOwnerId?: number | null | null,
+    recurring?: boolean | null | null,
+    reportInstanceId?: string | null | null,
+    scheduledAt?: string | null | null,
+    source?: string | null | null,
+    stageId?: number | null | null,
+    state?: string | null | null,
+    stateChangedAt?: string | null | null,
+    syncedUntil?: string | null | null,
+    timeZone?: string | null | null,
+    total?: number | null | null,
+    updatedAt?: string | null | null
+  } | null,
+  relationships?: {
+    creator?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  meta?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateUploadLink
+
+`imports.generateUploadLink`
+
+### Upload Action Generates a link, an URL at which the file should be uploaded, and a storage key, a reference for the upload. Returns a presigned S3 `uploadUrl` with `uploadHeaders` and the `storageKey` to pass to an import action after uploading the CSV there. Answers a presigned upload URL that works for anyone holding it until it expires.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outreach.api.imports.generateUploadLink({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  meta?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`imports.get`
+
+Get an Import by ID. An operation that imports data into Outreach.
+
+**Risk:** `read`
+
+```ts
+await corsair.outreach.api.imports.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `include` | `string` | No | Comma-separated relationships to return in `included` (e.g. `account,owner`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (e.g. `{"prospect": "firstName,lastName"}`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An operation that imports data into Outreach |
+| `included` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+    createdAt?: string | null | null,
+    dupeMethod?: string | null | null,
+    dupes?: number | null | null,
+    errorReason?: string | null | null,
+    externalId?: string | null | null,
+    externalName?: string | null | null,
+    externalType?: string | null | null,
+    failures?: number | null | null,
+    fileName?: string | null | null,
+    fileSize?: number | null | null,
+    frequency?: string | null | null,
+    importType?: string | null | null,
+    loadFromPlugin?: boolean | null | null,
+    mappings?: {
+    } | null | null,
+    pluginId?: number | null | null,
+    prospectOwnerId?: number | null | null,
+    recurring?: boolean | null | null,
+    reportInstanceId?: string | null | null,
+    scheduledAt?: string | null | null,
+    source?: string | null | null,
+    stageId?: number | null | null,
+    state?: string | null | null,
+    stateChangedAt?: string | null | null,
+    syncedUntil?: string | null | null,
+    timeZone?: string | null | null,
+    total?: number | null | null,
+    updatedAt?: string | null | null
+  } | null,
+  relationships?: {
+    creator?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  meta?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importAccounts
+
+`imports.importAccounts`
+
+This is the action to import an uploaded file into account's table. Accounts have `customId` as a unique field. If you upload a file with unique fields that already exist in Outreach database, the dupe method will be applied. Imports and overwrites people's records in bulk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outreach.api.imports.importAccounts({
+	attributes: {
+		fileName: 'accounts.csv',
+		storageKey: 'imports/2026/12/accounts-4f1c.csv',
+		recordCount: 120,
+		dupeMethod: 'skip',
+		mappings: { Company: 'name', Website: 'domain' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  dupeMethod?: string,
+  fileName?: string,
+  mappings?: {
+  },
+  recordCount?: number,
+  storageKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An operation that imports data into Outreach |
+| `included` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+    createdAt?: string | null | null,
+    dupeMethod?: string | null | null,
+    dupes?: number | null | null,
+    errorReason?: string | null | null,
+    externalId?: string | null | null,
+    externalName?: string | null | null,
+    externalType?: string | null | null,
+    failures?: number | null | null,
+    fileName?: string | null | null,
+    fileSize?: number | null | null,
+    frequency?: string | null | null,
+    importType?: string | null | null,
+    loadFromPlugin?: boolean | null | null,
+    mappings?: {
+    } | null | null,
+    pluginId?: number | null | null,
+    prospectOwnerId?: number | null | null,
+    recurring?: boolean | null | null,
+    reportInstanceId?: string | null | null,
+    scheduledAt?: string | null | null,
+    source?: string | null | null,
+    stageId?: number | null | null,
+    state?: string | null | null,
+    stateChangedAt?: string | null | null,
+    syncedUntil?: string | null | null,
+    timeZone?: string | null | null,
+    total?: number | null | null,
+    updatedAt?: string | null | null
+  } | null,
+  relationships?: {
+    creator?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  meta?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importProspects
+
+`imports.importProspects`
+
+This is the action to import an uploaded file into prospect's table Prospects have `externalId` as a unique field. If you upload a file with unique fields that already exist in Outreach database, the dupe method will be applied. Imports and overwrites people's records in bulk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outreach.api.imports.importProspects({
+	attributes: {
+		fileName: 'prospects.csv',
+		storageKey: 'imports/2026/12/prospects-9a2e.csv',
+		recordCount: 250,
+		dupeMethod: 'skip',
+		mappings: { 'First name': 'firstName', Email: 'emails' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  dupeMethod?: string,
+  fileName?: string,
+  mappings?: {
+  },
+  recordCount?: number,
+  storageKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An operation that imports data into Outreach |
+| `included` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+    createdAt?: string | null | null,
+    dupeMethod?: string | null | null,
+    dupes?: number | null | null,
+    errorReason?: string | null | null,
+    externalId?: string | null | null,
+    externalName?: string | null | null,
+    externalType?: string | null | null,
+    failures?: number | null | null,
+    fileName?: string | null | null,
+    fileSize?: number | null | null,
+    frequency?: string | null | null,
+    importType?: string | null | null,
+    loadFromPlugin?: boolean | null | null,
+    mappings?: {
+    } | null | null,
+    pluginId?: number | null | null,
+    prospectOwnerId?: number | null | null,
+    recurring?: boolean | null | null,
+    reportInstanceId?: string | null | null,
+    scheduledAt?: string | null | null,
+    source?: string | null | null,
+    stageId?: number | null | null,
+    state?: string | null | null,
+    stateChangedAt?: string | null | null,
+    syncedUntil?: string | null | null,
+    timeZone?: string | null | null,
+    total?: number | null | null,
+    updatedAt?: string | null | null
+  } | null,
+  relationships?: {
+    creator?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  meta?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertCustomObjects
+
+`imports.upsertCustomObjects`
+
+This is the action to upsert records of a custom object. Bulk upsert uses a record's `data.id` attribute to determine uniqueness. The provided dupe method will be applied during processing of records that already exist in Outreach. Imports and overwrites people's records in bulk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outreach.api.imports.upsertCustomObjects({
+	attributes: {
+		fileName: 'projects.json',
+		dupeMethod: 'overwrite',
+		records: [{
+			type: 'project',
+			attributes: { name: 'Rollout' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  dupeMethod?: string,
+  fileName?: string,
+  records?: {
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An operation that imports data into Outreach |
+| `included` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+    createdAt?: string | null | null,
+    dupeMethod?: string | null | null,
+    dupes?: number | null | null,
+    errorReason?: string | null | null,
+    externalId?: string | null | null,
+    externalName?: string | null | null,
+    externalType?: string | null | null,
+    failures?: number | null | null,
+    fileName?: string | null | null,
+    fileSize?: number | null | null,
+    frequency?: string | null | null,
+    importType?: string | null | null,
+    loadFromPlugin?: boolean | null | null,
+    mappings?: {
+    } | null | null,
+    pluginId?: number | null | null,
+    prospectOwnerId?: number | null | null,
+    recurring?: boolean | null | null,
+    reportInstanceId?: string | null | null,
+    scheduledAt?: string | null | null,
+    source?: string | null | null,
+    stageId?: number | null | null,
+    state?: string | null | null,
+    stateChangedAt?: string | null | null,
+    syncedUntil?: string | null | null,
+    timeZone?: string | null | null,
+    total?: number | null | null,
+    updatedAt?: string | null | null
+  } | null,
+  relationships?: {
+    creator?: {
+      data?: {
+        id?: number | null,
+        type?: string | null
+      } | null | null,
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  meta?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validateUpload
+
+`imports.validateUpload`
+
+### Validate Upload Action Validates the uploaded file.
+
+**Risk:** `read`
+
+```ts
+await corsair.outreach.api.imports.validateUpload({
+	actionParams: { storageKey: 'imports/2026/12/prospects-9a2e.csv', hash: '5d41402abc4b2a76b9719d911017c592' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actionParams` | `object` | No | Action parameters, sent as `actionParams[<name>]`. |
+
+<AccordionGroup>
+<Accordion title="actionParams full type">
+
+```text
+{
+  hash?: string,
+  storageKey?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+    self?: string | null
+  } | null,
+  meta?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
