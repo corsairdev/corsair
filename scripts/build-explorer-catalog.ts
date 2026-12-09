@@ -39,6 +39,7 @@ import type {
 	PluginAuthFields,
 	PluginAuthType,
 	PluginCatalogIndex,
+	PluginCategory,
 	PluginEntry,
 } from '../explorer/src/types.ts';
 import { BASE_AUTH_FIELDS } from '../packages/corsair/core/auth/types.ts';
@@ -69,6 +70,33 @@ const KNOWN_AUTH_TYPES: readonly PluginAuthType[] = [
 
 const PLUGIN_DOCS_FILE = 'plugin-docs.yaml';
 
+type PluginCategoriesFile = {
+	categories: PluginCategory[];
+	plugins: Record<string, string>;
+};
+
+/** scripts/plugin-categories.json: the category list and each plugin's category. */
+function readPluginCategories(): PluginCategoriesFile {
+	const file = readJson<PluginCategoriesFile>(
+		join(repoRoot(), 'scripts', 'plugin-categories.json'),
+	);
+	if (!file || !Array.isArray(file.categories) || !file.plugins) {
+		throw new Error('scripts/plugin-categories.json is missing or malformed');
+	}
+	const known = new Set(file.categories.map((c) => c.id));
+	for (const [pluginId, category] of Object.entries(file.plugins)) {
+		if (!known.has(category)) {
+			throw new Error(
+				`scripts/plugin-categories.json: ${pluginId} has unknown category "${category}"`,
+			);
+		}
+	}
+	return file;
+}
+
+/** A plugin with no entry in the map shows under "other" until someone files it. */
+const FALLBACK_CATEGORY = 'other';
+
 type PluginDocsFile = {
 	displayName?: string;
 	description?: string;
@@ -79,6 +107,8 @@ type PluginDocsFile = {
 	/** The plugin is kept for existing connections; offer `replacedBy` instead. */
 	deprecated?: boolean;
 	replacedBy?: string;
+	/** Where the catalog lists it; wins over scripts/plugin-categories.json. */
+	category?: string;
 };
 
 type PackageJson = { name?: string; description?: string; version?: string };
@@ -343,6 +373,9 @@ async function buildPluginEntry(
 		...(docsUrl ? { docsUrl } : {}),
 		...(deprecated ? { deprecated: true as const } : {}),
 		...(replacedBy ? { replacedBy } : {}),
+		...(typeof docsConfig.category === 'string' && docsConfig.category.trim()
+			? { category: docsConfig.category.trim() }
+			: {}),
 		auth,
 		api,
 		webhooks,
@@ -362,6 +395,7 @@ function toSummary(entry: PluginEntry) {
 		docsUrl,
 		deprecated,
 		replacedBy,
+		category,
 	} = entry;
 	return {
 		id,
@@ -374,6 +408,7 @@ function toSummary(entry: PluginEntry) {
 		...(docsUrl ? { docsUrl } : {}),
 		...(deprecated ? { deprecated } : {}),
 		...(replacedBy ? { replacedBy } : {}),
+		...(category ? { category } : {}),
 	};
 }
 
@@ -457,6 +492,27 @@ async function main(): Promise<void> {
 
 	plugins.sort((a, b) => a.id.localeCompare(b.id));
 
+	// Categories come from one map, applied here rather than in each plugin's
+	// build chunk, so a category change never has to load a plugin.
+	const pluginCategories = readPluginCategories();
+	const knownCategories = new Set(pluginCategories.categories.map((c) => c.id));
+	const uncategorized: string[] = [];
+	for (const plugin of plugins) {
+		// plugin-docs.yaml `category:` wins over the map, as docsUrl does.
+		const fromYaml =
+			plugin.category && knownCategories.has(plugin.category)
+				? plugin.category
+				: undefined;
+		const category = fromYaml ?? pluginCategories.plugins[plugin.id];
+		if (!category) uncategorized.push(plugin.id);
+		plugin.category = category ?? FALLBACK_CATEGORY;
+	}
+	if (uncategorized.length > 0) {
+		console.warn(
+			`[explorer:catalog] ${uncategorized.length} plugin(s) have no category in scripts/plugin-categories.json and show under "other": ${uncategorized.join(', ')}`,
+		);
+	}
+
 	const corsairPkg =
 		readJson<PackageJson>(join(packagesDir, 'corsair', 'package.json')) ?? {};
 
@@ -482,12 +538,30 @@ async function main(): Promise<void> {
 		generatedAt: new Date().toISOString(),
 		corsairVersion: corsairPkg.version ?? '0.0.0',
 		catalogVersion: 2,
+		categories: pluginCategories.categories,
 		plugins: plugins.map(toSummary),
 		search: buildSearchIndex(plugins),
 	};
 
 	const catalogPath = join(outDir, 'catalog.json');
 	writeFileSync(catalogPath, `${JSON.stringify(catalog, null, 2)}\n`, 'utf8');
+
+	// Each plugin's resolved category (plugin-docs.yaml over the map), small enough
+	// for corsair.dev to read without parsing the whole catalog.
+	writeFileSync(
+		join(outDir, 'categories.json'),
+		`${JSON.stringify(
+			{
+				categories: pluginCategories.categories,
+				plugins: Object.fromEntries(
+					plugins.map((p) => [p.id, p.category ?? FALLBACK_CATEGORY]),
+				),
+			},
+			null,
+			2,
+		)}\n`,
+		'utf8',
+	);
 
 	const legacyCatalogPath = join(outDir, 'plugins.json');
 	if (existsSync(legacyCatalogPath)) {
