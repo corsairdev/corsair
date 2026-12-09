@@ -1,6 +1,6 @@
 import { logEventFromContext } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { ZeroBounceAPIError } from './client';
+import { classify, ZeroBounceAPIError } from './client';
 import {
 	Account,
 	Files,
@@ -862,6 +862,20 @@ describe('inbox placement tests', () => {
 		const types = await invoke(InboxTests.listTypes, {});
 		expect(lastRequest().path).toBe('/api/ipt/test-types');
 		expect(types).toMatchObject({ testTypes: [{ key: 'auto_alias' }] });
+	});
+});
+
+describe('classify', () => {
+	it('reads the bulk host 404 text as NOT_FOUND', () => {
+		expect(classify('No ListEvaluatorUploads matches the given query.')).toBe(
+			'NOT_FOUND',
+		);
+	});
+
+	it('stays fast on a long repeated message (CodeQL polynomial regex)', () => {
+		const started = Date.now();
+		expect(classify('no '.repeat(50_000))).toBe('REQUEST_FAILED');
+		expect(Date.now() - started).toBeLessThan(200);
 	});
 });
 

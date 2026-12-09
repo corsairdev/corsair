@@ -78,7 +78,10 @@ export type ZeroBounceErrorCode =
 	| 'REQUEST_FAILED';
 
 const KEY_OR_CREDITS = /invalid api key|ran out of credits|missing api.?key/i;
-const NOT_FOUND = /cannot be found|not found|no .* matches the given query/i;
+// The bulk host's 404s read "No ListEvaluatorUploads matches the given query.";
+// the literal tail is enough, and an unanchored `no .*` prefix is slow on long
+// input.
+const NOT_FOUND = /cannot be found|not found|matches the given query/i;
 const INVALID_INPUT =
 	/missing param|invalid date|allowed values|bad (email|domain) syntax|invalid request format|valid email address|please provide|must be|invalid/i;
 
