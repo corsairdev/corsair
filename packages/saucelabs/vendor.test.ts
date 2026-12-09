@@ -1,8 +1,8 @@
 import { ApiError } from 'corsair/http';
 import { saucelabsEndpointMeta } from './endpoints/catalog';
+import { withoutCredentials } from './endpoints/operations';
 import type { SauceLabsContext } from './index';
 import { createSauceLabsOperation } from './index';
-import { withoutCredentials } from './endpoints/operations';
 
 // Hand-written wire cases with literal URLs, bodies and answers from Sauce
 // Labs' REST reference (https://docs.saucelabs.com/dev/api/), ids replaced.
@@ -53,15 +53,13 @@ describe('authentication and data centers', () => {
 	});
 
 	it('sends every call to the region the options name', async () => {
-		const fetch = jest
-			.spyOn(globalThis, 'fetch')
-			.mockResolvedValue(
-				Response.json({
-					status_message: 'Basic service status checks passed.',
-					service_operational: true,
-					wait_time: 0,
-				}),
-			);
+		const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			Response.json({
+				status_message: 'Basic service status checks passed.',
+				service_operational: true,
+				wait_time: 0,
+			}),
+		);
 		await createSauceLabsOperation('platform.getStatus')(
 			ctx({ region: 'eu-central-1' }),
 			{},
@@ -221,14 +219,12 @@ describe('reads and paging', () => {
 
 	it('downloads an Insights export as a CSV file', async () => {
 		const csv = 'test_name,passed,failed\ncheckout,12,1\n';
-		const fetch = jest
-			.spyOn(globalThis, 'fetch')
-			.mockResolvedValue(
-				new Response(csv, {
-					status: 200,
-					headers: { 'content-type': 'text/csv' },
-				}),
-			);
+		const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			new Response(csv, {
+				status: 200,
+				headers: { 'content-type': 'text/csv' },
+			}),
+		);
 		const result = (await createSauceLabsOperation(
 			'insights.exportTestCasesCsv',
 		)(ctx(), { source: 'vdc', org_id: ORG, interval: '1d' })) as {
@@ -486,17 +482,15 @@ describe('error answers', () => {
 		);
 	});
 	it('puts Django REST field errors in the message', async () => {
-		jest
-			.spyOn(globalThis, 'fetch')
-			.mockResolvedValue(
-				Response.json(
-					{
-						name: ['This field may not be blank.'],
-						settings: ['This field is required.'],
-					},
-					{ status: 400 },
-				),
-			);
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			Response.json(
+				{
+					name: ['This field may not be blank.'],
+					settings: ['This field is required.'],
+				},
+				{ status: 400 },
+			),
+		);
 		const outcome = await createSauceLabsOperation('teams.create')(ctx(), {
 			name: 'corsair-plugin-test',
 			settings: {},
