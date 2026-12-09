@@ -163,16 +163,19 @@ function configFor(base: string, key: string) {
 }
 
 /**
- * Pylon limits each route to 30, 120 or 300 requests per minute for the
- * whole organization (docs.usepylon.com, Rate limits) and answers 429 with a
- * `Retry-After` in seconds. Core retries a 429 three times, honouring
- * `Retry-After`, with a backoff of 1, 2 and 4 seconds when it is missing.
- * `X-Rate-Limit-Reset` counts the seconds left rather than a time, so it is
- * not read as one.
+ * Pylon limits each route to 30, 120 or 300 requests per minute for the whole
+ * organization (docs.usepylon.com, Rate limits) and answers 429 with a
+ * `Retry-After` in seconds. `X-Rate-Limit-Reset` counts the seconds left rather
+ * than a time, so it is not read as one. Core sleeps any `Retry-After` in full,
+ * however long (an hourly or daily reset), so it sends each request once
+ * (`maxRetries: 0`) and `makePylonRequest` retries a 429 itself: up to three
+ * times, after `Retry-After` (seconds) or 1, 2 and 4 seconds, and never when
+ * the wait would pass a minute. That 429 reaches the caller at once with its
+ * `retryAfter`.
  */
 export const PYLON_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
-	maxRetries: 3,
+	maxRetries: 0,
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
 	headerNames: {
@@ -181,6 +184,25 @@ export const PYLON_RATE_LIMIT_CONFIG: RateLimitConfig = {
 		limit: 'x-rate-limit-limit',
 	},
 };
+
+/** How many times a 429 is retried. */
+export const PYLON_MAX_RETRIES = 3;
+
+/** The longest wait before a retry; a longer `Retry-After` fails at once. */
+export const PYLON_MAX_RETRY_WAIT_MS = 60_000;
+
+/**
+ * The wait before retrying a failed call, or undefined when it must not be
+ * retried: not a 429, out of retries, a wait past a minute.
+ */
+export function pylonRetryWaitMs(
+	error: ApiError,
+	attempt: number,
+): number | undefined {
+	if (error.status !== 429 || attempt > PYLON_MAX_RETRIES) return undefined;
+	const wait = error.retryAfter ?? 1000 * 2 ** (attempt - 1);
+	return wait > PYLON_MAX_RETRY_WAIT_MS ? undefined : wait;
+}
 
 function mediaTypeFor(options: PylonRequest): string | undefined {
 	if (options.mediaType) return options.mediaType;
@@ -193,8 +215,8 @@ function mediaTypeFor(options: PylonRequest): string | undefined {
 }
 
 /**
- * Sends one Pylon call through core's transport, which retries a 429 three
- * times (honouring Retry-After) and raises `ApiError` with the status.
+ * Sends one Pylon call through core's transport; retries a 429 as
+ * `pylonRetryWaitMs` allows and raises `ApiError` with the status.
  */
 export async function makePylonRequest(
 	ctx: PylonCallContext,
@@ -215,15 +237,30 @@ export async function makePylonRequest(
 		body: options.body,
 		mediaType: mediaTypeFor(options),
 	};
-	try {
-		return await request<unknown>(config, requestOptions, {
-			rateLimitConfig: PYLON_RATE_LIMIT_CONFIG,
-		});
-	} catch (error) {
-		if (error instanceof ApiError) {
-			throw withoutRequestData(error, credential.key, base, options.sensitive);
+	for (let attempt = 1; ; attempt++) {
+		try {
+			return await request<unknown>(config, requestOptions, {
+				rateLimitConfig: PYLON_RATE_LIMIT_CONFIG,
+			});
+		} catch (error) {
+			const wait =
+				error instanceof ApiError
+					? pylonRetryWaitMs(error, attempt)
+					: undefined;
+			if (wait !== undefined) {
+				await new Promise((done) => setTimeout(done, wait));
+				continue;
+			}
+			if (error instanceof ApiError) {
+				throw withoutRequestData(
+					error,
+					credential.key,
+					base,
+					options.sensitive,
+				);
+			}
+			throw error;
 		}
-		throw error;
 	}
 }
 
@@ -475,6 +512,15 @@ const EMAIL =
 	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
 
 /**
+ * A phone number: `+` and 7 to 15 digits, or ten digits written
+ * `(415) 555-0142`, `415-555-0142` or `415.555.0142`. A provider's error text
+ * can quote a number the call never sent (a matched contact's phone). Each
+ * step takes one digit, so a long run of digits is scanned once.
+ */
+const PHONE =
+	/(?<![\w+])\+\d(?:[ .()-]{0,2}\d){6,14}(?!\d)|(?<![\w.-])(?:\(\d{3}\) ?|\d{3}[.-])\d{3}[ .-]\d{4}(?![\w])/g;
+
+/**
  * A URL's query string and fragment, where signed links carry their
  * credentials: replaced, keeping the host and path (a wrong-region message
  * still names the right host). A match starts only after a space, a quote,
@@ -485,30 +531,81 @@ const URL_QUERY =
 	/(?<=^|[\s"'(<[=,])(https?:\/\/[^\s"'<>()[\]=,?#]+)[?#][^\s"'<>]*/g;
 
 /**
+ * Patterns replaced whether the call sent them or not. When a pattern has a
+ * capture group, the text it captured stays (a URL's host and path).
+ */
+const UNSENT: readonly (readonly [RegExp, string])[] = [
+	[EMAIL, '[email]'],
+	[PHONE, '[phone]'],
+	[URL_QUERY, '?[REDACTED]'],
+];
+
+/**
+ * Marks every sent string and every UNSENT match on the text as it came
+ * back, then replaces each run of overlapping marks once, with the label of
+ * its outermost mark. A sent value that holds an email still matches in
+ * full, and an email that holds a sent value still goes whole.
+ */
+function scrubText(text: string, sent: SentString[]): string {
+	const marks: { start: number; end: number; label: string }[] = [];
+	for (const [pattern, label] of UNSENT) {
+		for (const match of text.matchAll(pattern)) {
+			const at = match.index ?? 0;
+			marks.push({
+				start: at + (match[1]?.length ?? 0),
+				end: at + match[0].length,
+				label,
+			});
+		}
+	}
+	for (const item of sent) {
+		if (item.wholeWord) {
+			const pattern = new RegExp(
+				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
+				'g',
+			);
+			for (const match of text.matchAll(pattern)) {
+				const at = match.index ?? 0;
+				marks.push({ start: at, end: at + match[0].length, label: REDACTED });
+			}
+			continue;
+		}
+		for (
+			let at = text.indexOf(item.text);
+			at !== -1;
+			at = text.indexOf(item.text, at + item.text.length)
+		) {
+			marks.push({ start: at, end: at + item.text.length, label: REDACTED });
+		}
+	}
+	// Earliest first, and the longest of those, so a run starts on its outermost mark.
+	const [first, ...rest] = marks.sort(
+		(a, b) => a.start - b.start || b.end - a.end,
+	);
+	if (!first) return text;
+	let result = '';
+	let kept = 0;
+	let run = { ...first };
+	for (const mark of rest) {
+		if (mark.start < run.end) {
+			run.end = Math.max(run.end, mark.end);
+			continue;
+		}
+		result += text.slice(kept, run.start) + run.label;
+		kept = run.end;
+		run = { ...mark };
+	}
+	return result + text.slice(kept, run.start) + run.label + text.slice(run.end);
+}
+
+/**
  * Replaces every sent string inside an error body with [REDACTED], and every
- * email address with [email], sent or not.
+ * email address and phone number with [email] / [phone], sent or not.
  */
 // `unknown` because the error body is untrusted provider JSON.
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
-	if (typeof value === 'string') {
-		// Emails first: a sent value inside an address would otherwise break it.
-		let text = value
-			.replace(EMAIL, '[email]')
-			.replace(URL_QUERY, '$1?[REDACTED]');
-		for (const item of sent) {
-			text = item.wholeWord
-				? text.replace(
-						new RegExp(
-							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
-							'g',
-						),
-						REDACTED,
-					)
-				: text.split(item.text).join(REDACTED);
-		}
-		return text;
-	}
+	if (typeof value === 'string') return scrubText(value, sent);
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
