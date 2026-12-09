@@ -17,7 +17,7 @@ pnpm add @corsair-dev/ip2location
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Auth: API key, optional for `ip.lookup` and required for `ip.lookupBulk`.
 
 ## Webhooks
 
