@@ -1,4 +1,3 @@
-import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 import type {
 	EnrichLayerOpenApiSchema,
@@ -28,11 +27,6 @@ function isRecord(value: unknown): value is OpenApiDocument {
  */
 type SchemaMode = 'request' | 'response';
 
-/** A file field: a public URL, `{ url }`, `{ base64 }`, or (in TypeScript) a Blob. */
-export const EnrichLayerFileInputSchema = z
-	.union([FileInputSchema, z.instanceof(Blob)])
-	.describe(FileInputSchema.description ?? 'A file');
-
 function unionOf(options: z.ZodType[]): z.ZodType {
 	const [first, second, ...rest] = options;
 	if (!first) return z.never();
@@ -41,7 +35,7 @@ function unionOf(options: z.ZodType[]): z.ZodType {
 }
 
 /**
- * The spec's `pattern` as a RegExp (an E.164 number, a hex hash, a handle).
+ * The spec's pattern as a JavaScript regular expression.
  * A pattern JavaScript can't compile is skipped rather than failing the whole
  * schema: EnrichLayer still checks it.
  */
@@ -276,9 +270,7 @@ function schemaFromOpenApi(
 	}
 
 	let schema: z.ZodType;
-	if (value.format === 'binary') {
-		schema = strict ? EnrichLayerFileInputSchema : z.string();
-	} else if ('const' in value) {
+	if ('const' in value) {
 		schema = strict
 			? z.literal(value.const as string | number | boolean)
 			: openScalarSchema(type, [value.const]);
@@ -429,26 +421,6 @@ function schemaFromOpenApi(
 	return withDescription(nullable ? schema.nullable() : schema, value);
 }
 
-/** What a route that answers with text (Markdown, plain text) returns. */
-export const EnrichLayerTextResponseSchema = z
-	.object({
-		text: z.string().describe('The response body as text.'),
-		contentType: z
-			.string()
-			.nullable()
-			.describe('The content type EnrichLayer answered with.'),
-	})
-	.strict();
-
-/** What a call that answers 2xx with no body returns. */
-export const EnrichLayerEmptyResponseSchema = z
-	.object({
-		success: z
-			.literal(true)
-			.describe('EnrichLayer accepted the call; it answered with no body.'),
-	})
-	.strict();
-
 // Built on first use, one operation at a time: converting every operation at
 // import would build every response model for an instance that may call two.
 const definitionCache = new Map<string, z.ZodType>();
@@ -467,15 +439,71 @@ export function enrichlayerOperationFor(
 	return operation;
 }
 
+const profileFields = [
+	'profile_url',
+	'twitter_profile_url',
+	'facebook_profile_url',
+] as const;
+const identifiers: Record<
+	string,
+	{ fields: readonly [string, ...string[]]; exactlyOne?: boolean }
+> = {
+	'people.get': { fields: profileFields, exactlyOne: true },
+	'emails.findPersonal': { fields: profileFields, exactlyOne: true },
+	'phones.findPersonal': { fields: profileFields, exactlyOne: true },
+	'companies.resolve': { fields: ['company_domain', 'company_name'] },
+	'people.identify': {
+		fields: ['github', 'email', 'profile', 'facebook', 'twitter'],
+	},
+	'emails.findCandidates': {
+		fields: ['full_name', 'first_name', 'last_name'],
+	},
+};
+
 function buildInputSchema(
 	operation: EnrichLayerOperationDefinition,
 ): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
-	// With no body every field is a path, query or header parameter, so an
-	// unknown key can only be a mistake (it would be dropped silently).
-	return operation.request === 'none' && schema instanceof z.ZodObject
-		? schema.strict()
-		: schema;
+	if (!(schema instanceof z.ZodObject))
+		throw new Error('Enrich Layer inputs must be objects');
+	return schema.strict().superRefine((values, ctx) => {
+		const choice = identifiers[operation.id];
+		if (choice) {
+			const count = choice.fields.filter(
+				(field) =>
+					typeof values[field] === 'string' && values[field].trim().length > 0,
+			).length;
+			if (count === 0 || (choice.exactlyOne && count !== 1)) {
+				ctx.addIssue({
+					code: 'custom',
+					path: [choice.fields[0]],
+					message: `Provide ${choice.exactlyOne ? 'exactly one' : 'at least one'} of ${choice.fields.join(', ')}`,
+				});
+			}
+		}
+		if (
+			(values.enrich_profiles === 'enrich' ||
+				values.use_cache === 'if-recent') &&
+			Number(values.page_size) > 10
+		) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['page_size'],
+				message: 'Use 10 or fewer rows for fresh or enriched profile pages',
+			});
+		}
+		if (
+			operation.id === 'employees.count' &&
+			values.use_cache === 'if-recent' &&
+			values.estimated_employee_count !== 'include'
+		) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['estimated_employee_count'],
+				message: 'Fresh counts require estimated_employee_count=include',
+			});
+		}
+	});
 }
 
 // `unknown` is necessary because each operation's input has its own fields.
@@ -496,31 +524,7 @@ export function getEnrichLayerInputSchema(
 function buildOutputSchema(
 	operation: EnrichLayerOperationDefinition,
 ): z.ZodType {
-	if (operation.response === 'empty') return EnrichLayerEmptyResponseSchema;
-	if (operation.response === 'file') return FileOutputSchema;
-	// The top-level response stays non-null: a null or empty body is malformed,
-	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
-	if (operation.response === 'text') return EnrichLayerTextResponseSchema;
-	const schema = schemaFromOpenApi(
-		operation.output,
-		'response',
-		definitionCache,
-	);
-	const paging = operation.headerCursor;
-	if (paging) {
-		return z.object({
-			[paging.items]: schema.describe('This page of results.'),
-			nextCursor: z
-				.string()
-				.nullable()
-				.describe(
-					`Pass as ${paging.input} to read the next page; null on the last page.`,
-				),
-		});
-	}
-	return operation.emptyOk
-		? z.union([schema, EnrichLayerEmptyResponseSchema])
-		: schema;
+	return schemaFromOpenApi(operation.output, 'response', definitionCache);
 }
 
 export function getEnrichLayerOutputSchema(id: string): z.ZodType {
@@ -564,103 +568,29 @@ function lazyRecord(
 export const enrichlayerInputSchemas = lazyRecord(getEnrichLayerInputSchema);
 export const enrichlayerOutputSchemas = lazyRecord(getEnrichLayerOutputSchema);
 
-/**
- * - `path`, `query`, `header`: the named parameter.
- * - `body`: one field of the JSON body (the default).
- * - `rawBody`: the whole body (a JSON array or a file the route takes as-is).
- */
-export type EnrichLayerFieldLocation =
-	| 'path'
-	| 'query'
-	| 'header'
-	| 'body'
-	| 'rawBody';
+type FieldLocation = 'query' | 'body';
+type InputField = { name: string; in: FieldLocation; wire: string };
+const fieldCache = new Map<string, readonly InputField[]>();
 
-export type EnrichLayerInputField = {
-	name: string;
-	in: EnrichLayerFieldLocation;
-	/** The name on the wire when the input renames it (a body field that clashes with a path id). */
-	wire: string;
-	/** The HTTP header a header field is sent as. */
-	header?: string;
-	/** A query list sent as one joined value (`include=chunks,memories`). */
-	join?: string;
-	/** A path value that may hold slashes (a file path): each segment is encoded on its own. */
-	slashes?: boolean;
-};
-
-const fieldCache = new Map<string, readonly EnrichLayerInputField[]>();
-
-/** Where each named input goes. Body fields are whatever is left over. */
-export function enrichlayerInputFields(
-	id: string,
-): readonly EnrichLayerInputField[] {
-	let fields = fieldCache.get(id);
-	if (fields) return fields;
+export function enrichlayerInputFields(id: string): readonly InputField[] {
+	const cached = fieldCache.get(id);
+	if (cached) return cached;
 	const operation = enrichlayerOperationFor(id);
 	const properties = isRecord(operation.input.properties)
 		? operation.input.properties
 		: {};
-	fields = Object.entries(properties).map(([name, property]) => {
-		const record = isRecord(property) ? property : {};
-		const location =
-			typeof record['x-corsair-in'] === 'string'
-				? (record['x-corsair-in'] as EnrichLayerFieldLocation)
+	const fields = Object.entries(properties).map(
+		([name, property]): InputField => {
+			const location = isRecord(property)
+				? (property['x-corsair-in'] ?? 'body')
 				: 'body';
-		return {
-			name,
-			in: location,
-			wire:
-				typeof record['x-corsair-name'] === 'string'
-					? record['x-corsair-name']
-					: name,
-			...(typeof record['x-corsair-header'] === 'string'
-				? { header: record['x-corsair-header'] }
-				: {}),
-			...(typeof record['x-corsair-join'] === 'string'
-				? { join: record['x-corsair-join'] }
-				: {}),
-			...(record['x-corsair-slashes'] === true ? { slashes: true } : {}),
-		};
-	});
+			if (location !== 'query' && location !== 'body')
+				throw new Error('Unsupported input location for ' + id + '.' + name);
+			return { name, in: location, wire: name };
+		},
+	);
 	fieldCache.set(id, fields);
 	return fields;
-}
-
-/**
- * The keys a caller chose inside map-shaped fields (metadata, filters by
- * key): customer data the transport can't tell from field names, so the
- * client scrubs them from error bodies too. Declared field names are not
- * collected.
- */
-// `unknown` because the walk pairs a validated value with its raw JSON Schema.
-export function customerMapKeys(
-	schema: unknown,
-	value: unknown,
-	depth = 0,
-): string[] {
-	if (depth > 10 || value === null || typeof value !== 'object') return [];
-	const options = alternatives(schema);
-	if (Array.isArray(value)) {
-		const items = options.find((option) => option.items !== undefined)?.items;
-		return value.flatMap((item) => customerMapKeys(items, item, depth + 1));
-	}
-	const keys: string[] = [];
-	for (const [key, inner] of Object.entries(value)) {
-		const declared = options.find(
-			(option) => isRecord(option.properties) && key in option.properties,
-		);
-		if (declared && isRecord(declared.properties)) {
-			keys.push(...customerMapKeys(declared.properties[key], inner, depth + 1));
-			continue;
-		}
-		keys.push(key);
-		const map = options.find((option) =>
-			isRecord(option.additionalProperties),
-		)?.additionalProperties;
-		keys.push(...customerMapKeys(map, inner, depth + 1));
-	}
-	return keys;
 }
 
 /** Shown in place of a map key (a metadata key, a header name) in an issue path. */
@@ -695,15 +625,7 @@ export function maskedIssuePath(
 	// `unknown` is necessary because the walk covers raw JSON Schema documents.
 	let current: unknown = mode === 'input' ? operation.input : operation.output;
 	const parts: string[] = [];
-	let rest = path;
-	// A header-paged output wraps the documented list in `{ <items>, nextCursor }`.
-	const paging = mode === 'output' ? operation.headerCursor : undefined;
-	if (paging && (path[0] === paging.items || path[0] === 'nextCursor')) {
-		parts.push(String(path[0]));
-		if (path[0] === 'nextCursor') return parts.join('.');
-		rest = path.slice(1);
-	}
-	for (const segment of rest) {
+	for (const segment of path) {
 		const options = alternatives(current);
 		if (typeof segment === 'number') {
 			parts.push(String(segment));

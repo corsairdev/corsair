@@ -87,31 +87,161 @@ it('uses the v3 host for a company logo name or domain lookup', async () => {
 			get(
 				'https://api.enrichlayer.com/v3/company/logo?q=microsoft.com',
 				result,
+				{ headers: { 'X-EnrichLayer-Credit-Cost': '1' } },
 			),
 		);
 	await expect(
 		api.companies.findLogos({ q: 'microsoft.com' }),
-	).resolves.toEqual(result);
+	).resolves.toEqual({ data: result, creditCost: 1 });
 	expect(mock).toHaveBeenCalledTimes(1);
 });
 
-it('maps a 403 credit error without exposing the request', async () => {
-	const mock = jest
-		.spyOn(globalThis, 'fetch')
-		.mockImplementationOnce(
-			get(
-				'https://enrichlayer.com/api/v2/credit-balance',
-				{ message: 'You have run out of credits' },
-				{ status: 403 },
-			),
-		);
-	const error = await api.credits.get({}).catch((failure: unknown) => failure);
+it.each([
+	[
+		'Insufficient credits. You need 1 credits for this request. Please top-up your credits or modify your request.',
+		true,
+	],
+	[
+		'Account has been suspended. Please email support@enrichlayer.com for more information.',
+		false,
+	],
+	[
+		'This account has been deleted. For further assistance, please contact support@enrichlayer.com',
+		false,
+	],
+	[
+		'1000 of the 1000 auto top up limit has been made in the current period. Subsequent auto top ups would exceed the limit.',
+		true,
+	],
+])('retains the vendor 403 reason: %s', async (description, isCreditError) => {
+	const body = { code: 403, name: 'Forbidden', description };
+	const mock = jest.spyOn(globalThis, 'fetch').mockImplementationOnce(
+		get('https://api.enrichlayer.com/v3/company/search?q=Microsoft', body, {
+			status: 403,
+		}),
+	);
+	const error = await api.companies
+		.findByName({ q: 'Microsoft' })
+		.catch((failure: unknown) => failure);
 	expect(error).toBeInstanceOf(ApiError);
 	expect(error).toMatchObject({
 		status: 403,
-		message: expect.stringContaining('You have run out of credits'),
+		message: `Enrich Layer HTTP 403: Forbidden: ${description.replace('support@enrichlayer.com', '[REDACTED]')}`,
 	});
-	expect(errorHandlers.CREDIT_ERROR.match(error as Error)).toBe(true);
+	expect(errorHandlers.CREDIT_ERROR.match(error as Error)).toBe(isCreditError);
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('retains the documented unauthorized response', async () => {
+	const body = {
+		code: 401,
+		name: 'Unauthorized',
+		description: 'Invalid API key',
+	};
+	jest.spyOn(globalThis, 'fetch').mockImplementationOnce(
+		get('https://api.enrichlayer.com/v3/company/search?q=Microsoft', body, {
+			status: 401,
+		}),
+	);
+	const error = await api.companies
+		.findByName({ q: 'Microsoft' })
+		.catch((failure: unknown) => failure);
+	expect(error).toMatchObject({
+		status: 401,
+		message: 'Enrich Layer HTTP 401: Unauthorized: Invalid API key',
+		body,
+	});
+});
+
+it.each([
+	{
+		code: 429,
+		name: 'Too Many Requests',
+		description:
+			'Rate limit exceeded. See https://enrichlayer.com/docs/guides/rate-limits',
+	},
+	{
+		code: 503,
+		name: 'Service Unavailable',
+		description: 'Billing service unavailable',
+	},
+])(
+	'backs off and retries the documented $code error',
+	async (body) => {
+		const url = 'https://api.enrichlayer.com/v3/company/search?q=Microsoft';
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementationOnce(
+				get(url, body, { status: body.code, headers: { 'Retry-After': '1' } }),
+			)
+			.mockImplementationOnce(
+				get(url, [], { headers: { 'X-EnrichLayer-Credit-Cost': '0' } }),
+			);
+		await expect(api.companies.findByName({ q: 'Microsoft' })).resolves.toEqual(
+			{ data: [], creditCost: 0 },
+		);
+		expect(mock).toHaveBeenCalledTimes(2);
+	},
+	process.env.CI ? 10_000 : 5_000,
+);
+
+it(
+	'returns a rate limit error when Retry-After exceeds a minute',
+	async () => {
+		const body = {
+			code: 429,
+			name: 'Too Many Requests',
+			description:
+				'Rate limit exceeded. See https://enrichlayer.com/docs/guides/rate-limits',
+		};
+		const mock = jest.spyOn(globalThis, 'fetch').mockImplementationOnce(
+			get('https://api.enrichlayer.com/v3/company/search?q=Microsoft', body, {
+				status: 429,
+				headers: { 'Retry-After': '61' },
+			}),
+		);
+		const error = await api.companies
+			.findByName({ q: 'Microsoft' })
+			.catch((failure: unknown) => failure);
+		expect(error).toMatchObject({
+			status: 429,
+			body,
+		});
+		expect(mock).toHaveBeenCalledTimes(1);
+	},
+	process.env.CI ? 10_000 : 5_000,
+);
+
+it('requests a synchronous work email from the v3 person endpoint', async () => {
+	const data = {
+		slug: {
+			linkedin: 'williamhgates',
+			github: null,
+			facebook: null,
+			twitter: null,
+		},
+		contactInformation: {
+			emails: [{ type: 'work', email: 'person@example.com' }],
+		},
+	};
+	const mock = jest.spyOn(globalThis, 'fetch').mockImplementationOnce(
+		get(
+			'https://api.enrichlayer.com/v3/person?profile=https%3A%2F%2Flinkedin.com%2Fin%2Fwilliamhgates%2F&workEmail=include',
+			data,
+			{
+				headers: { 'X-EnrichLayer-Credit-Cost': '2' },
+			},
+		),
+	);
+	await expect(
+		api.people.identify({
+			profile: 'https://linkedin.com/in/williamhgates/',
+			workEmail: 'include',
+		}),
+	).resolves.toMatchObject({
+		data: { slug: { linkedin: 'williamhgates' } },
+		creditCost: 2,
+	});
 	expect(mock).toHaveBeenCalledTimes(1);
 });
 
@@ -130,20 +260,22 @@ it('rejects a fresh company search page larger than ten', async () => {
 it('redacts the input email, returned contact details, and API key from an error', async () => {
 	const mock = jest.spyOn(globalThis, 'fetch').mockImplementationOnce(
 		get(
-			'https://api.enrichlayer.com/v3/email/validate?email=satya%40microsoft.com',
+			'https://api.enrichlayer.com/v3/email/validate?email=person%40example.com',
 			{
-				message: `Invalid mailbox satya@microsoft.com. Try support@acme.test. Bearer ${key}`,
+				code: 400,
+				name: 'Bad Request',
+				description: `Invalid mailbox person@example.com. Try support@acme.test. Bearer ${key}`,
 			},
 			{ status: 400 },
 		),
 	);
 	const error = await api.emails
-		.validate({ email: 'satya@microsoft.com' })
+		.validate({ email: 'person@example.com' })
 		.catch((failure: unknown) => failure);
 	expect(error).toMatchObject({
 		status: 400,
 		message:
-			'Enrich Layer HTTP 400: Invalid mailbox [REDACTED]. Try [REDACTED]. Bearer [REDACTED]',
+			'Enrich Layer HTTP 400: Bad Request: Invalid mailbox [REDACTED]. Try [REDACTED]. Bearer [REDACTED]',
 	});
 	expect(mock).toHaveBeenCalledTimes(1);
 });
@@ -156,4 +288,25 @@ it('resolves a named tenant’s own key', async () => {
 	await expect(plugin.keyBuilder?.(ctx, 'endpoint')).resolves.toBe(
 		'mock-sales-key',
 	);
+});
+
+it('prefers an account key when the default tenant selects a stored account', async () => {
+	const ctx = {
+		tenantId: 'default',
+		keys: { get_api_key: async () => 'mock-account-key' },
+	} as Parameters<NonNullable<typeof plugin.keyBuilder>>[0];
+	await expect(plugin.keyBuilder?.(ctx, 'endpoint')).resolves.toBe(
+		'mock-account-key',
+	);
+});
+
+it('rejects a malformed authorization value before fetch', async () => {
+	const mock = jest.spyOn(globalThis, 'fetch');
+	const invalid = createCorsair({
+		plugins: [enrichlayer({ key: 'fake\ncredential' })],
+	}).enrichlayer;
+	await expect(invalid.api.credits.get({})).rejects.toThrow(
+		'Enrich Layer API key contains invalid characters',
+	);
+	expect(mock).not.toHaveBeenCalled();
 });

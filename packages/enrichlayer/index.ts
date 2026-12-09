@@ -128,13 +128,11 @@ export function enrichlayer<const T extends EnrichLayerPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: EnrichLayerKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
+			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
+			if (storedKey) return storedKey;
 			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
 				return options.key;
-
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('enrichlayer', 'api_key');
-			return storedKey;
+			throw new AuthMissingError('enrichlayer', 'api_key');
 		},
 	} satisfies InternalEnrichLayerPlugin;
 }

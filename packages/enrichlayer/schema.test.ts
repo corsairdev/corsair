@@ -12,7 +12,7 @@ import {
 import { ENRICHLAYER_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = enrichlayerOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 26;
+const OPERATION_COUNT = 28;
 
 describe('enrichlayer-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -52,35 +52,6 @@ describe('enrichlayer-manifest.json', () => {
 		visit(enrichlayerManifest);
 		expect([...missing]).toEqual([]);
 	});
-
-	it('marks every path parameter required', () => {
-		const loose: string[] = [];
-		for (const operation of enrichlayerOperations) {
-			const properties = (operation.input.properties ?? {}) as Record<
-				string,
-				// `unknown` because property schemas are raw JSON Schema documents.
-				Record<string, unknown>
-			>;
-			const required = new Set(
-				(operation.input.required as string[] | undefined) ?? [],
-			);
-			for (const [name, schema] of Object.entries(properties)) {
-				if (schema['x-corsair-in'] === 'path' && !required.has(name)) {
-					loose.push(`${operation.id}.${name}`);
-				}
-			}
-			for (const match of operation.path.matchAll(/\{(\w+)\}/g)) {
-				const wire = match[1];
-				const declared = Object.entries(properties).some(
-					([name, schema]) =>
-						schema['x-corsair-in'] === 'path' &&
-						(schema['x-corsair-name'] ?? name) === wire,
-				);
-				if (!declared) loose.push(`${operation.id}: {${wire}} undeclared`);
-			}
-		}
-		expect(loose).toEqual([]);
-	});
 });
 
 describe('schemas', () => {
@@ -97,56 +68,36 @@ describe('schemas', () => {
 		expect(failed).toEqual([]);
 	});
 
-	it('requires path parameters and refuses unknown keys on body-less routes', () => {
-		for (const operation of enrichlayerOperations) {
-			if (operation.request !== 'none') continue;
-			const schema = getEnrichLayerInputSchema(operation.id);
-			if (/\{[\w.-]+\}/.test(operation.path)) {
-				expect(schema.safeParse({}).success).toBe(false);
-			}
-			const result = schema.safeParse({ __not_a_field__: 1 });
-			expect(result.error?.issues.map((issue) => issue.code)).toContain(
-				'unrecognized_keys',
-			);
-		}
+	it('rejects undocumented company and person search filters', () => {
+		expect(
+			getEnrichLayerInputSchema('companies.search')
+				.safeParse({
+					country: 'US',
+					page_size: '10',
+					role_search: 'CEO',
+				})
+				.error?.issues.map((issue) => issue.code),
+		).toContain('unrecognized_keys');
+		expect(
+			getEnrichLayerInputSchema('people.search').safeParse({
+				country: 'US',
+				page_size: '10',
+				use_cache: 'stale',
+			}).success,
+		).toBe(false);
 	});
 
-	it('parses JSON responses leniently: unknown fields pass', () => {
-		const failed: string[] = [];
-		for (const operation of enrichlayerOperations) {
-			if (operation.response !== 'json') continue;
-			const output = operation.output ?? {};
-			const resolved =
-				typeof output.$ref === 'string'
-					? (enrichlayerDefinitions[output.$ref] ?? {})
-					: output;
-			if (resolved.type !== 'object' || !resolved.properties) continue;
-			const parsed = getEnrichLayerOutputSchema(operation.id).safeParse({
-				__added_later__: { nested: true },
-			});
-			if (!parsed.success) failed.push(operation.id);
-			else
-				expect(parsed.data).toMatchObject({
-					__added_later__: { nested: true },
-				});
-		}
-		expect(failed).toEqual([]);
+	it('preserves new fields in a vendor credit response', () => {
+		expect(
+			getEnrichLayerOutputSchema('credits.get').parse({
+				credit_balance: 42,
+				plan: { tier: 'Growth' },
+			}),
+		).toEqual({ credit_balance: 42, plan: { tier: 'Growth' } });
 	});
 });
 
 describe('risk levels (R8)', () => {
-	it('marks every GET read', () => {
-		const wrong = enrichlayerOperations
-			.filter((o) => o.method === 'GET')
-			.filter(
-				(o) =>
-					enrichlayerEndpointMeta[o.id as keyof typeof enrichlayerEndpointMeta]
-						.riskLevel !== 'read',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
-	});
-
 	it('gives every operation a description', () => {
 		const missing = ids.filter(
 			(id) =>

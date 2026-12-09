@@ -3,6 +3,179 @@
   "fetched": "2026-12-09",
   "operations": [
     {
+      "id": "companies.findByName",
+      "method": "GET",
+      "path": "/v3/company/search",
+      "tag": "company",
+      "summary": "Company Search Endpoint",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Company name to search for.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["q"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "companyName": {
+                  "description": "Display name of the company.",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "logoUrl": {
+                  "description": "Logo image URL.",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "domain": {
+                  "description": "Resolved primary domain with the original host.",
+                  "type": "object",
+                  "properties": {
+                    "resolved": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "original": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["resolved", "original"],
+                  "additionalProperties": false
+                },
+                "industry": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "employeeCount": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "location": {
+                  "description": "City, region and country of the company.",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "city": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "state": {
+                          "description": "State or region as the source gives it: usually a name (for example Washington), sometimes an abbreviation or a code.",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "country": {
+                          "description": "Two-letter country code, for example US.",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": ["city", "state", "country"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "linkedinUrl": {
+                  "description": "Company profile URL.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "companyName",
+                "logoUrl",
+                "domain",
+                "industry",
+                "employeeCount",
+                "location",
+                "linkedinUrl"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "creditCost": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Charge reported by X-EnrichLayer-Credit-Cost."
+          }
+        },
+        "required": ["data"],
+        "additionalProperties": false
+      }
+    },
+    {
       "id": "companies.findLogos",
       "method": "GET",
       "path": "/v3/company/logo",
@@ -24,37 +197,15 @@
         "required": ["q"]
       },
       "output": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "companyName": {
-              "description": "Display name of the company.",
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "logoUrl": {
-              "description": "Logo image URL.",
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "domain": {
-              "description": "Resolved primary domain with the original host.",
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
               "type": "object",
               "properties": {
-                "resolved": {
+                "companyName": {
+                  "description": "Display name of the company.",
                   "anyOf": [
                     {
                       "type": "string"
@@ -64,7 +215,8 @@
                     }
                   ]
                 },
-                "original": {
+                "logoUrl": {
+                  "description": "Logo image URL.",
                   "anyOf": [
                     {
                       "type": "string"
@@ -73,38 +225,12 @@
                       "type": "null"
                     }
                   ]
-                }
-              },
-              "required": ["resolved", "original"],
-              "additionalProperties": false
-            },
-            "industry": {
-              "anyOf": [
-                {
-                  "type": "string"
                 },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "employeeCount": {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "location": {
-              "description": "City, region and country of the company.",
-              "anyOf": [
-                {
+                "domain": {
+                  "description": "Resolved primary domain with the original host.",
                   "type": "object",
                   "properties": {
-                    "city": {
+                    "resolved": {
                       "anyOf": [
                         {
                           "type": "string"
@@ -114,19 +240,7 @@
                         }
                       ]
                     },
-                    "state": {
-                      "description": "State or region as the source gives it: usually a name (for example Washington), sometimes an abbreviation or a code.",
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "country": {
-                      "description": "Two-letter country code, for example US.",
+                    "original": {
                       "anyOf": [
                         {
                           "type": "string"
@@ -137,30 +251,101 @@
                       ]
                     }
                   },
-                  "required": ["city", "state", "country"],
+                  "required": ["resolved", "original"],
                   "additionalProperties": false
                 },
-                {
-                  "type": "null"
+                "industry": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "employeeCount": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "location": {
+                  "description": "City, region and country of the company.",
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "city": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "state": {
+                          "description": "State or region as the source gives it: usually a name (for example Washington), sometimes an abbreviation or a code.",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "country": {
+                          "description": "Two-letter country code, for example US.",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": ["city", "state", "country"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "linkedinUrl": {
+                  "description": "Company profile URL.",
+                  "type": "string"
                 }
-              ]
-            },
-            "linkedinUrl": {
-              "description": "Company profile URL.",
-              "type": "string"
+              },
+              "required": [
+                "companyName",
+                "logoUrl",
+                "domain",
+                "industry",
+                "employeeCount",
+                "location",
+                "linkedinUrl"
+              ],
+              "additionalProperties": false
             }
           },
-          "required": [
-            "companyName",
-            "logoUrl",
-            "domain",
-            "industry",
-            "employeeCount",
-            "location",
-            "linkedinUrl"
-          ],
-          "additionalProperties": false
-        }
+          "creditCost": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Charge reported by X-EnrichLayer-Credit-Cost."
+          }
+        },
+        "required": ["data"],
+        "additionalProperties": false
       }
     },
     {
@@ -181,41 +366,49 @@
           },
           "categories": {
             "type": "string",
+            "enum": ["exclude", "include"],
             "description": "Appends categories data of this company. Default value is `\"exclude\"`. The other acceptable value is `\"include\"`, which will include these categories (if available) for `1` extra credit.",
             "x-corsair-in": "query"
           },
           "funding_data": {
             "type": "string",
+            "enum": ["exclude", "include"],
             "description": "Returns a list of funding rounds that this company has received. Default value is `\"exclude\"`. The other acceptable value is `\"include\"`, which will include these categories (if available) for `1` extra credit.",
             "x-corsair-in": "query"
           },
           "exit_data": {
             "type": "string",
+            "enum": ["exclude", "include"],
             "description": "Returns a list of investment portfolio exits. Default value is `\"exclude\"`. The other acceptable value is `\"include\"`, which will include these categories (if available) for `1` extra credit.",
             "x-corsair-in": "query"
           },
           "acquisitions": {
             "type": "string",
+            "enum": ["exclude", "include"],
             "description": "Provides further enriched data on acquisitions made by this company from external sources. Default value is `\"exclude\"`. The other acceptable value is `\"include\"`, which will include these acquisition data (if available) for `1` extra credit.",
             "x-corsair-in": "query"
           },
           "extra": {
             "type": "string",
+            "enum": ["exclude", "include"],
             "description": "Enriches the Company Profile with extra details from external sources. Details include Crunchbase ranking, contact email, phone number, Facebook account, Twitter account, funding rounds and amount, IPO status, investor information, etc. Default value is `\"exclude\"`. The other acceptable value is `\"include\"`, which will include these extra details (if available) for `1` extra credit.",
             "x-corsair-in": "query"
           },
           "use_cache": {
             "type": "string",
+            "enum": ["if-present", "if-recent"],
             "description": "`if-present` - Fetches profile from cache regardless of age of profile. If profile is not available in cache, API will attempt to source profile externally. `if-recent` (Default) - API will make a best effort to return a fresh profile no older than 29 days. Costs an extra `1` credit on top of the cost of the base endpoint.",
             "x-corsair-in": "query"
           },
           "fallback_to_cache": {
             "type": "string",
+            "enum": ["on-error", "never"],
             "description": "Tweaks the fallback behavior if an error arises from fetching a fresh profile. This parameter accepts the following values: * `on-error` (default value) - Fallback to reading the profile from cache if an error arises. * `never` - Do not ever read profile from cache.",
             "x-corsair-in": "query"
           },
           "live_fetch": {
             "type": "string",
+            "enum": ["default", "force"],
             "description": "Tweak the behavior of the API to fetch the fresh profile. This parameter accepts the following values: * `force` - Force the API to fetch the fresh profile. Costs an extra `9` credits on top of the cost of the base endpoint. * `default` (default value) - Do not force the API to fetch the fresh profile. Consider using `use_cache` instead.",
             "x-corsair-in": "query"
           }
@@ -279,7 +472,8 @@
           },
           "enrich_profile": {
             "type": "string",
-            "description": "Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require fresh profile data, please chain this API call with the [Company Profile Endpoint](/docs/api/v2/company-api/company-profile) with the `use_cache=if-recent` parameter.",
+            "enum": ["skip", "enrich"],
+            "description": "Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require fresh profile data, please chain this API call with the [Company Profile Endpoint](https://enrichlayer.com/docs/api/v2/company-api/company-profile) with the `use_cache=if-recent` parameter.",
             "x-corsair-in": "query"
           }
         },
@@ -361,12 +555,12 @@
           },
           "industry": {
             "type": "string",
-            "description": "Filter companies belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values). We also infer a company's industry from various attributes. For example, the primary industry for `https://www.linkedin.com/company/apple` may be `Computers and Electronics Manufacturing`, but we may also classify it under `Software Development`. If you want to filter by the primary industry only, please refer to the `primary_industry` parameter.",
+            "description": "Filter companies belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](https://enrichlayer.com/docs/guides/industry-values). We also infer a company's industry from various attributes. For example, the primary industry for `https://www.linkedin.com/company/apple` may be `Computers and Electronics Manufacturing`, but we may also classify it under `Software Development`. If you want to filter by the primary industry only, please refer to the `primary_industry` parameter.",
             "x-corsair-in": "query"
           },
           "primary_industry": {
             "type": "string",
-            "description": "Filter companies that has an industry that matches the provided search expression as the primary industry. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values).",
+            "description": "Filter companies that has an industry that matches the provided search expression as the primary industry. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](https://enrichlayer.com/docs/guides/industry-values).",
             "x-corsair-in": "query"
           },
           "specialities": {
@@ -447,11 +641,13 @@
           },
           "enrich_profiles": {
             "type": "string",
-            "description": "Get the company's complete profile data rather than just the URLs to their profiles. Each request respond with a streaming response of profiles. The valid values are: - skip (default): lists company's profile url - enrich: include company's profile data in the list Calling this API endpoint with this parameter would add 1 credit per enriched result returned.",
+            "enum": ["skip", "enrich"],
+            "description": "Get the company's complete profile data rather than just the URLs to their profiles. The completed page includes enriched profiles. The valid values are: - skip (default): lists company's profile url - enrich: include company's profile data in the list Calling this API endpoint with this parameter would add 1 credit per enriched result returned.",
             "x-corsair-in": "query"
           },
           "use_cache": {
             "type": "string",
+            "enum": ["if-present", "if-recent"],
             "description": "Define the freshness guarantee on the results returned. This parameter accepts the following values: if-present (default value) - Returns result as it is without any freshness guarantee if-recent - Will make a best effort to return results of profiles no older than 29 days. Costs 1 extra credit per result on top of the base cost of the endpoint for users on the Growth or larger subscription. For all other users, it will cost 2 extra credits per result on top of the base cost of the endpoint. Note: If use_cache=if-recent, page_size is limited to a value of 10 or smaller.",
             "x-corsair-in": "query"
           },
@@ -554,129 +750,141 @@
       "output": {
         "type": "object",
         "properties": {
-          "name": {
-            "description": "Resolved person name.",
-            "anyOf": [
-              {
-                "type": "string"
+          "data": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "description": "Resolved person name.",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "emails": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "email": {
-                  "description": "Candidate email address.",
-                  "type": "string"
-                },
-                "normalized": {
-                  "anyOf": [
-                    {
+              "emails": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "description": "Candidate email address.",
                       "type": "string"
                     },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "validity": {
-                  "description": "Validation verdict for this candidate. Known values: valid, invalid, catchall, malformed (open set — the upstream provider may introduce new verdicts).",
-                  "anyOf": [
-                    {
-                      "type": "string"
+                    "normalized": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "validatedAt": {
-                  "description": "Date and time of the last validation in UTC, without a zone designator (for example 2026-11-02T04:25:05.509388).",
-                  "anyOf": [
-                    {
-                      "type": "string"
+                    "validity": {
+                      "description": "Validation verdict for this candidate. Known values: valid, invalid, catchall, malformed (open set — the upstream provider may introduce new verdicts).",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "gateway": {
-                  "description": "Receiving mail gateway, when identified.",
-                  "anyOf": [
-                    {
-                      "type": "string"
+                    "validatedAt": {
+                      "description": "Date and time of the last validation in UTC, without a zone designator (for example 2026-11-02T04:25:05.509388).",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "isDisposable": {
-                  "anyOf": [
-                    {
-                      "type": "boolean"
+                    "gateway": {
+                      "description": "Receiving mail gateway, when identified.",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "isConsumer": {
-                  "anyOf": [
-                    {
-                      "type": "boolean"
+                    "isDisposable": {
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "isDomainCatchall": {
-                  "anyOf": [
-                    {
-                      "type": "boolean"
+                    "isConsumer": {
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                "mxRecords": {
-                  "anyOf": [
-                    {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
+                    "isDomainCatchall": {
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
-                    {
-                      "type": "null"
+                    "mxRecords": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
-                  ]
+                  },
+                  "required": [
+                    "email",
+                    "normalized",
+                    "validity",
+                    "validatedAt",
+                    "gateway",
+                    "isDisposable",
+                    "isConsumer",
+                    "isDomainCatchall",
+                    "mxRecords"
+                  ],
+                  "additionalProperties": false
                 }
-              },
-              "required": [
-                "email",
-                "normalized",
-                "validity",
-                "validatedAt",
-                "gateway",
-                "isDisposable",
-                "isConsumer",
-                "isDomainCatchall",
-                "mxRecords"
-              ],
-              "additionalProperties": false
-            }
+              }
+            },
+            "required": ["name", "emails"],
+            "additionalProperties": false
+          },
+          "creditCost": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Charge reported by X-EnrichLayer-Credit-Cost."
           }
         },
-        "required": ["name", "emails"],
+        "required": ["data"],
         "additionalProperties": false
       }
     },
@@ -708,6 +916,7 @@
           },
           "email_validation": {
             "type": "string",
+            "enum": ["none", "fast", "precise"],
             "description": "How to validate each email. Takes the following values: * `none` (default) - Do not perform email validation. * `fast` - Perform fast email validation (does not cost extra credit). * `precise` - Perform deliverability validation (costs 1 extra credit per email found). For backward-compatibility these are also accepted: * `include` - Equivalent to `precise` * `exclude` - Equivalent to `none`",
             "x-corsair-in": "query"
           },
@@ -749,297 +958,309 @@
       "output": {
         "type": "object",
         "properties": {
-          "email": {
-            "description": "The address that was validated.",
-            "type": "string"
-          },
-          "emailStatus": {
-            "description": "Validation verdict. Known values: valid, invalid, catchall, malformed (open set — the upstream provider may introduce new verdicts).",
-            "anyOf": [
-              {
+          "data": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "description": "The address that was validated.",
                 "type": "string"
               },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "validatedAt": {
-            "description": "Date and time of the last validation in UTC, without a zone designator (for example 2026-11-02T04:25:05.509388).",
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "gateway": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "isDisposable": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "isConsumer": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "isDomainCatchall": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "mxRecords": {
-            "anyOf": [
-              {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "company": {
-            "anyOf": [
-              {
-                "description": "Company enrichment derived from the email domain, when resolvable.",
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "anyOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
+              "emailStatus": {
+                "description": "Validation verdict. Known values: valid, invalid, catchall, malformed (open set — the upstream provider may introduce new verdicts).",
+                "anyOf": [
+                  {
+                    "type": "string"
                   },
-                  "industry": {
-                    "anyOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "size": {
-                    "description": "Employee-count range [min, max].",
-                    "anyOf": [
-                      {
-                        "type": "array",
-                        "items": {
-                          "anyOf": [
-                            {
-                              "type": "number"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "foundedYear": {
-                    "anyOf": [
-                      {
-                        "type": "number"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "hq": {
-                    "type": "object",
-                    "properties": {
-                      "country": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "city": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "postalCode": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "address": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "isHq": {
-                        "anyOf": [
-                          {
-                            "type": "boolean"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "state": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      }
-                    },
-                    "additionalProperties": false
-                  },
-                  "slug": {
-                    "description": "Universal name id of the company profile.",
-                    "anyOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "id": {
-                    "description": "Internal id of the company profile.",
-                    "anyOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "type": {
-                    "anyOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  },
-                  "socialLinks": {
-                    "type": "object",
-                    "properties": {
-                      "facebookUrl": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      },
-                      "twitterUrl": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
-                      }
-                    },
-                    "additionalProperties": false
+                  {
+                    "type": "null"
                   }
-                },
-                "required": [
-                  "name",
-                  "industry",
-                  "size",
-                  "foundedYear",
-                  "hq",
-                  "slug",
-                  "id",
-                  "type",
-                  "socialLinks"
-                ],
-                "additionalProperties": false
+                ]
               },
-              {
-                "type": "null"
+              "validatedAt": {
+                "description": "Date and time of the last validation in UTC, without a zone designator (for example 2026-11-02T04:25:05.509388).",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "gateway": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "isDisposable": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "isConsumer": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "isDomainCatchall": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "mxRecords": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "company": {
+                "anyOf": [
+                  {
+                    "description": "Company enrichment derived from the email domain, when resolvable.",
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "industry": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "size": {
+                        "description": "Employee-count range [min, max].",
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "foundedYear": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "hq": {
+                        "type": "object",
+                        "properties": {
+                          "country": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "city": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "postalCode": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "address": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "isHq": {
+                            "anyOf": [
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "state": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "slug": {
+                        "description": "Universal name id of the company profile.",
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "id": {
+                        "description": "Internal id of the company profile.",
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "type": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "socialLinks": {
+                        "type": "object",
+                        "properties": {
+                          "facebookUrl": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "twitterUrl": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "industry",
+                      "size",
+                      "foundedYear",
+                      "hq",
+                      "slug",
+                      "id",
+                      "type",
+                      "socialLinks"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
-            ]
+            },
+            "required": [
+              "email",
+              "emailStatus",
+              "validatedAt",
+              "gateway",
+              "isDisposable",
+              "isConsumer",
+              "isDomainCatchall",
+              "mxRecords",
+              "company"
+            ],
+            "additionalProperties": false
+          },
+          "creditCost": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Charge reported by X-EnrichLayer-Credit-Cost."
           }
         },
-        "required": [
-          "email",
-          "emailStatus",
-          "validatedAt",
-          "gateway",
-          "isDisposable",
-          "isConsumer",
-          "isDomainCatchall",
-          "mxRecords",
-          "company"
-        ],
+        "required": ["data"],
         "additionalProperties": false
       }
     },
@@ -1061,6 +1282,7 @@
           },
           "coy_name_match": {
             "type": "string",
+            "enum": ["exclude", "include"],
             "description": "Include profiles that match the company name. The Employee Count Endpoint works by identifying individual profiles with work experience that provides an exact match to the Company Profile URL provided. Including this option also allows profiles with at least one work experience that exactly matches the specified company name to be included. This parameter accepts the following values: * `include` (default value) - Include employees whose profiles match the company name. * `exclude` - Exclude employees by company name match.",
             "x-corsair-in": "query"
           },
@@ -1071,16 +1293,19 @@
           },
           "use_cache": {
             "type": "string",
+            "enum": ["if-present", "if-recent"],
             "description": "`if-present`: The default behavior. Fetches data from cache regardless of age of profile. `if-recent`: API will make a best effort to return a fresh data no older than 29 days. Costs an extra 1 credit on top of the cost of the base endpoint. - Note: When `use_cache=if-recent`, the `estimated_employee_count` parameter must be included with a value of 'include'.",
             "x-corsair-in": "query"
           },
           "estimated_employee_count": {
             "type": "string",
+            "enum": ["exclude", "include"],
             "description": "Option to include a retrieved employee count value from the target company's profile. Valid values are `include` and `exclude`: * `exclude` (default) : To exclude the retrieved employee count. * `include` : To include the retrieved employee count. Costs an extra `1` credit on top of the base cost of the endpoint.",
             "x-corsair-in": "query"
           },
           "employment_status": {
             "type": "string",
+            "enum": ["current", "past", "all"],
             "description": "Parameter to tell the API to filter past or current employees. Valid values are `current`, `past`, and `all`: * `current` (default) : count current employees * `past` : count past employees * `all` : count current & past employees",
             "x-corsair-in": "query"
           }
@@ -1115,7 +1340,8 @@
           },
           "enrich_profile": {
             "type": "string",
-            "description": "Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require fresh profile data, please chain this API call with the [Person Profile Endpoint](#people-api-person-profile-endpoint) with the `use_cache=if-recent` parameter.",
+            "enum": ["skip", "enrich"],
+            "description": "Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require fresh profile data, please chain this API call with the Person Profile Endpoint with the `use_cache=if-recent` parameter.",
             "x-corsair-in": "query"
           }
         },
@@ -1144,11 +1370,13 @@
           },
           "coy_name_match": {
             "type": "string",
+            "enum": ["exclude", "include"],
             "description": "Include profiles that match the company name. The Employee Listing Endpoint works by identifying individual profiles with work experience that provides an exact match to the Company Profile URL provided. Including this option also allows profiles with at least one work experience that exactly matches the specified company name to be included. This parameter accepts the following values: * `include` (default value) - Include employees whose profiles match the company name. * `exclude` - Exclude employees by company name match.",
             "x-corsair-in": "query"
           },
           "use_cache": {
             "type": "string",
+            "enum": ["if-present", "if-recent"],
             "description": "Define the freshness guarantee on the results returned. This parameter accepts the following values: * `if-present` (default value) - Returns result as it is without any freshness guarantee * `if-recent` - Will make a best effort to return results of profiles no older than 29 days. Costs `1` extra credit per result on top of the base cost of the endpoint for users on the Growth or larger subscription. For all other users, it will cost `2` extra credits per result on top of the base cost of the endpoint. *Note: If `use_cache=if-recent`, `page_size` is limited to a value of `10` or smaller.*",
             "x-corsair-in": "query"
           },
@@ -1159,12 +1387,13 @@
           },
           "enrich_profiles": {
             "type": "string",
-            "description": "Get the full profile of employees instead of only their profile urls. Each request respond with a streaming response of profiles. The valid values are: * `skip` (default): lists employee's profile url * `enrich`: lists full profile of employees Calling this API endpoint with this parameter would add `1` credit per employee returned. Employee that is returned without enrichment won't incur any per employee cost.",
+            "enum": ["skip", "enrich"],
+            "description": "Get the full profile of employees instead of only their profile urls. The completed page includes enriched profiles. The valid values are: * `skip` (default): lists employee's profile url * `enrich`: lists full profile of employees Calling this API endpoint with this parameter would add `1` credit per employee returned. Employee that is returned without enrichment won't incur any per employee cost.",
             "x-corsair-in": "query"
           },
           "boolean_role_search": {
             "type": "string",
-            "description": "Filter employees by their title using boolean search expression. This parameter will take precedence over `role_search` parameter if both are provided. The default value of this parameter is `null`. The value provided for this parameter must follow Boolean Search Syntax. It must not exceed 255 characters. This parameter is **case-insensitive**; matching ignores capitalization in both the input and our data. (The base cost of calling this API endpoint with this parameter would be `10` credits. Each employee matched and returned would cost 3 extra credits.)",
+            "description": "Filter employees by their title using boolean search expression. The default value of this parameter is `null`. The value provided for this parameter must follow Boolean Search Syntax. It must not exceed 255 characters. This parameter is **case-insensitive**; matching ignores capitalization in both the input and Enrich Layer’s data. (The base cost of calling this API endpoint with this parameter would be `10` credits. Each employee matched and returned would cost 3 extra credits.)",
             "x-corsair-in": "query"
           },
           "page_size": {
@@ -1175,11 +1404,13 @@
           },
           "employment_status": {
             "type": "string",
+            "enum": ["current", "past", "all"],
             "description": "Parameter to tell the API to return past or current employees. Valid values are `current`, `past`, and `all`: * `current` (default) : lists current employees * `past` : lists past employees * `all` : lists current & past employees",
             "x-corsair-in": "query"
           },
           "sort_by": {
             "type": "string",
+            "enum": ["none", "recently-joined", "recently-left", "oldest"],
             "description": "Sort employees by recency. Valid values are: * `recently-joined` - Sort employees by their join date. The most recent employee is on the top of the list. * `recently-left` - Sort employees by their departure date. The most recent employee who had just left is on the top of this list. * `oldest` - Returns the oldest employees first. The oldest employee who had joined this company historically is on the top of this list. * `none` - The default value. Do not sort. If this parameter is supplied with a value other than `none`, will add `50` credits to the base cost of the API endpoint regardless number of results returned. It will also add an additional cost of `10` credits per employee returned.",
             "x-corsair-in": "query"
           },
@@ -1219,7 +1450,7 @@
           },
           "keyword_boolean": {
             "type": "string",
-            "description": "Job title keyword to search for in Boolean Search Syntax format. This parameter will take precedence over `keyword_regex` parameter if both are provided. The value provided for this parameter must not exceed 255 characters. This parameter is **case-insensitive**; matching ignores capitalization in both the input and our data.",
+            "description": "Job title keyword to search for in Boolean Search Syntax format. The value provided for this parameter must not exceed 255 characters. This parameter is **case-insensitive**; matching ignores capitalization in both the input and Enrich Layer’s data.",
             "x-corsair-in": "query"
           },
           "page_size": {
@@ -1235,7 +1466,8 @@
           },
           "enrich_profiles": {
             "type": "string",
-            "description": "Get the full profile of employees instead of only their profile urls. Each request respond with a streaming response of profiles. The valid values are: * `skip` (default): lists employee's profile url * `enrich`: lists full profile of employees Calling this API endpoint with this parameter would add `1` credit per employee returned.",
+            "enum": ["skip", "enrich"],
+            "description": "Get the full profile of employees instead of only their profile urls. The completed page includes enriched profiles. The valid values are: * `skip` (default): lists employee's profile url * `enrich`: lists full profile of employees Calling this API endpoint with this parameter would add `1` credit per employee returned.",
             "x-corsair-in": "query"
           },
           "resolve_numeric_id": {
@@ -1264,21 +1496,40 @@
         "properties": {
           "job_type": {
             "type": "string",
+            "enum": [
+              "full-time",
+              "part-time",
+              "contract",
+              "internship",
+              "temporary",
+              "volunteer",
+              "anything"
+            ],
             "description": "The nature of the job. It accepts the following 7 case-insensitive values only: - `full-time` - `part-time` - `contract` - `internship` - `temporary` - `volunteer` - `anything` (default)",
             "x-corsair-in": "query"
           },
           "experience_level": {
             "type": "string",
+            "enum": [
+              "internship",
+              "entry_level",
+              "associate",
+              "mid_senior_level",
+              "director",
+              "anything"
+            ],
             "description": "The experience level needed for the job. It accepts the following 6 case-insensitive values only: - `internship` - `entry_level` - `associate` - `mid_senior_level` - `director` - `anything` (default)",
             "x-corsair-in": "query"
           },
           "when": {
             "type": "string",
+            "enum": ["yesterday", "past-week", "past-month", "anytime"],
             "description": "The time when the job is posted, It accepts the following case-insensitive values only: - `yesterday` - `past-week` - `past-month` - `anytime` (default)",
             "x-corsair-in": "query"
           },
           "flexibility": {
             "type": "string",
+            "enum": ["remote", "on-site", "hybrid", "anything"],
             "description": "The flexibility of the job. It accepts the following 3 case insensitive values only: - `remote` - `on-site` - `hybrid` - `anything` (default)",
             "x-corsair-in": "query"
           },
@@ -1294,7 +1545,7 @@
           },
           "search_id": {
             "type": "string",
-            "description": "The `search_id` of the company. You can get the `search_id` of a company via [Company Profile API](#company-api-company-profile-endpoint).",
+            "description": "The `search_id` of the company. You can get the `search_id` of a company via Company Profile API.",
             "x-corsair-in": "query"
           }
         },
@@ -1317,7 +1568,7 @@
         "properties": {
           "url": {
             "type": "string",
-            "description": "URL of the a Job Profile to target. The [Job Search](/docs/api/v2/jobs-api/job-search) endpoint can be used to retrieve a job URL.",
+            "description": "URL of the a Job Profile to target. The [Job Search](https://enrichlayer.com/docs/api/v2/jobs-api/job-search) endpoint can be used to retrieve a job URL.",
             "x-corsair-in": "query"
           }
         },
@@ -1341,21 +1592,40 @@
         "properties": {
           "job_type": {
             "type": "string",
+            "enum": [
+              "full-time",
+              "part-time",
+              "contract",
+              "internship",
+              "temporary",
+              "volunteer",
+              "anything"
+            ],
             "description": "The nature of the job. It accepts the following 7 case-insensitive values only: - `full-time` - `part-time` - `contract` - `internship` - `temporary` - `volunteer` - `anything` (default)",
             "x-corsair-in": "query"
           },
           "experience_level": {
             "type": "string",
+            "enum": [
+              "internship",
+              "entry_level",
+              "associate",
+              "mid_senior_level",
+              "director",
+              "anything"
+            ],
             "description": "The experience level needed for the job. It accepts the following 6 case-insensitive values only: - `internship` - `entry_level` - `associate` - `mid_senior_level` - `director` - `anything` (default)",
             "x-corsair-in": "query"
           },
           "when": {
             "type": "string",
+            "enum": ["yesterday", "past-week", "past-month", "anytime"],
             "description": "The time when the job is posted, It accepts the following case-insensitive values only: - `yesterday` - `past-week` - `past-month` - `anytime` (default)",
             "x-corsair-in": "query"
           },
           "flexibility": {
             "type": "string",
+            "enum": ["remote", "on-site", "hybrid", "anything"],
             "description": "The flexibility of the job. It accepts the following 3 case insensitive values only: - `remote` - `on-site` - `hybrid` - `anything` (default)",
             "x-corsair-in": "query"
           },
@@ -1371,7 +1641,7 @@
           },
           "search_id": {
             "type": "string",
-            "description": "The `search_id` of the company. You can get the `search_id` of a company via [Company Profile API](#company-api-company-profile-endpoint).",
+            "description": "The `search_id` of the company. You can get the `search_id` of a company via Company Profile API.",
             "x-corsair-in": "query"
           },
           "pagination": {
@@ -1414,46 +1684,55 @@
           },
           "extra": {
             "type": "string",
+            "enum": ["exclude", "include"],
             "description": "Enriches the Person Profile with extra details from external sources. Extra details include gender, birth date, industry and interests. This parameter accepts the following values: - `exclude` (default value) - Does not provide extra data field. - `include` - Append extra data to the person profile object. Costs an extra `1` credit on top of the cost of the base endpoint (if data is available).",
             "x-corsair-in": "query"
           },
           "github_profile_id": {
             "type": "string",
+            "enum": ["exclude", "include"],
             "description": "Enriches the Person Profile with GitHub ID from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide GitHub ID data field. - `include` - Append GitHub ID data to the person profile object. Costs an extra `1` credit on top of the cost of the base endpoint (if data is available).",
             "x-corsair-in": "query"
           },
           "facebook_profile_id": {
             "type": "string",
+            "enum": ["exclude", "include"],
             "description": "Enriches the Person Profile with Facebook ID from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide Facebook ID data field. - `include` - Append Facebook ID data to the person profile object. Costs an extra `1` credit on top of the cost of the base endpoint (if data is available).",
             "x-corsair-in": "query"
           },
           "twitter_profile_id": {
             "type": "string",
+            "enum": ["exclude", "include"],
             "description": "Enriches the Person Profile with Twitter ID from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide Twitter ID data field. - `include` - Append Twitter ID data to the person profile object. Costs an extra `1` credit on top of the cost of the base endpoint (if data is available).",
             "x-corsair-in": "query"
           },
           "personal_contact_number": {
             "type": "string",
+            "enum": ["exclude", "include"],
             "description": "Enriches the Person Profile with personal numbers from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide personal numbers data field. - `include` - Append personal numbers data to the person profile object. Costs an extra `1` credit per personal number returned on top of the cost of the base endpoint (if data is available).",
             "x-corsair-in": "query"
           },
           "personal_email": {
             "type": "string",
+            "enum": ["exclude", "include"],
             "description": "Enriches the Person Profile with personal emails from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide personal emails data field. - `include` - Append personal emails data to the person profile object. Costs an extra `1` credit per email returned on top of the cost of the base endpoint (if data is available).",
             "x-corsair-in": "query"
           },
           "use_cache": {
             "type": "string",
+            "enum": ["if-present", "if-recent"],
             "description": "`if-present` - Fetches profile from cache regardless of age of profile. If profile is not available in cache, API will attempt to source profile externally. `if-recent` (Default) - API will make a best effort to return a fresh profile no older than 29 days. Costs an extra `1` credit on top of the cost of the base endpoint.",
             "x-corsair-in": "query"
           },
           "fallback_to_cache": {
             "type": "string",
+            "enum": ["on-error", "never"],
             "description": "Tweaks the fallback behavior if an error arises from fetching a fresh profile. This parameter accepts the following values: * `on-error` (default value) - Fallback to reading the profile from cache if an error arises. * `never` - Do not ever read profile from cache.",
             "x-corsair-in": "query"
           },
           "live_fetch": {
             "type": "string",
+            "enum": ["default", "force"],
             "description": "Tweak the behavior of the API to fetch the fresh profile. This parameter accepts the following values: * `force` - Force the API to fetch the fresh profile. Costs an extra `9` credits on top of the cost of the base endpoint. * `default` (default value) - Do not force the API to fetch the fresh profile. Consider using `use_cache` instead.",
             "x-corsair-in": "query"
           }
@@ -1489,6 +1768,2593 @@
       }
     },
     {
+      "id": "people.identify",
+      "method": "GET",
+      "path": "/v3/person",
+      "tag": "people",
+      "summary": "Person Profile Endpoint",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address. If several identifiers are given, only the first in the order github, email, profile, facebook, twitter is used.",
+            "x-corsair-in": "query"
+          },
+          "profile": {
+            "type": "string",
+            "description": "Profile username (the part after /in/) or profile URL. If several identifiers are given, only the first in the order github, email, profile, facebook, twitter is used.",
+            "x-corsair-in": "query"
+          },
+          "facebook": {
+            "type": "string",
+            "description": "Facebook username or profile URL. If several identifiers are given, only the first in the order github, email, profile, facebook, twitter is used.",
+            "x-corsair-in": "query"
+          },
+          "twitter": {
+            "type": "string",
+            "description": "Twitter/X username or profile URL. If several identifiers are given, only the first in the order github, email, profile, facebook, twitter is used.",
+            "x-corsair-in": "query"
+          },
+          "github": {
+            "type": "string",
+            "description": "GitHub username or profile URL. If several identifiers are given, only the first in the order github, email, profile, facebook, twitter is used.",
+            "x-corsair-in": "query"
+          },
+          "socialLink": {
+            "default": "exclude",
+            "type": "string",
+            "enum": ["exclude", "include"],
+            "description": "Include the social profile URLs, returned in the `contactInformation.socialLinks` section, along with the corresponding usernames in the `slug` section and the personal website in `websiteUrl`.",
+            "x-corsair-in": "query"
+          },
+          "phoneNumber": {
+            "default": "exclude",
+            "type": "string",
+            "enum": ["exclude", "include"],
+            "description": "Include phone numbers, returned in the `contactInformation.phoneNumbers` section.",
+            "x-corsair-in": "query"
+          },
+          "personalEmail": {
+            "default": "exclude",
+            "type": "string",
+            "enum": ["exclude", "include"],
+            "description": "Include personal emails, returned in `contactInformation.emails` with type \"personal\".",
+            "x-corsair-in": "query"
+          },
+          "workEmail": {
+            "default": "exclude",
+            "type": "string",
+            "enum": ["exclude", "include"],
+            "description": "Include work emails, returned in `contactInformation.emails` with type \"work\".",
+            "x-corsair-in": "query"
+          },
+          "careerInsight": {
+            "default": "exclude",
+            "type": "string",
+            "enum": ["exclude", "include"],
+            "description": "Include the estimated salary, seniority and the skills listed on the profile, returned in the `careerInsight` section.",
+            "x-corsair-in": "query"
+          },
+          "developerProfile": {
+            "default": "exclude",
+            "type": "string",
+            "enum": ["exclude", "include"],
+            "description": "Include the GitHub developer profile data, returned in the `developerProfile` section.",
+            "x-corsair-in": "query"
+          },
+          "activities": {
+            "default": "exclude",
+            "type": "string",
+            "enum": ["exclude", "include"],
+            "description": "Include up to 100 of the most recent posts from the person page, newest first with undated posts last, returned in the `activities` section.",
+            "x-corsair-in": "query"
+          },
+          "maxAgeSeconds": {
+            "default": 2592000,
+            "type": "integer",
+            "minimum": 0,
+            "description": "Maximum acceptable age of cached data, in seconds.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "object",
+                "properties": {
+                  "linkedin": {
+                    "description": "Profile username (the part after /in/), decoded, in the letter case of the source.",
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "github": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "facebook": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "twitter": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": ["linkedin", "github", "facebook", "twitter"],
+                "additionalProperties": false
+              },
+              "profileImageUrl": {
+                "type": "object",
+                "properties": {
+                  "linkedin": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "twitter": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "github": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": ["linkedin", "twitter", "github"],
+                "additionalProperties": false
+              },
+              "backgroundImageUrl": {
+                "type": "object",
+                "properties": {
+                  "linkedin": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "twitter": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "github": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": ["linkedin", "twitter", "github"],
+                "additionalProperties": false
+              },
+              "firstName": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "lastName": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fullName": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "middleName": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "nickname": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "suffix": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "headline": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "headlineOverTime": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["date", "value"],
+                  "additionalProperties": false
+                }
+              },
+              "jobTitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "currentCompanies": {
+                "description": "Names of the employers in every ongoing position.",
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "about": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "websiteUrl": {
+                "description": "Personal website listed on the profile; filled when socialLink is included.",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "location": {
+                "type": "object",
+                "properties": {
+                  "country": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "countryIso3": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "countryFullName": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "city": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "state": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "stateFullName": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "rawLocationString": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "coordinates": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "latitude": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "longitude": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": ["latitude", "longitude"],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "country",
+                  "countryIso3",
+                  "countryFullName",
+                  "city",
+                  "state",
+                  "stateFullName",
+                  "rawLocationString",
+                  "coordinates"
+                ],
+                "additionalProperties": false
+              },
+              "experience": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "startDate": {
+                      "description": "Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD.",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "endDate": {
+                      "description": "Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD.",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "company": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "slug": {
+                          "type": "object",
+                          "properties": {
+                            "linkedin": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "twitter": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "facebook": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "crunchbase": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "linkedin",
+                            "twitter",
+                            "facebook",
+                            "crunchbase"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "url": {
+                          "description": "Profile URL of the organization.",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "websiteUrl": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "industries": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "value": {
+                                "type": "string"
+                              },
+                              "primary": {
+                                "anyOf": [
+                                  {
+                                    "type": "boolean"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": ["id", "value", "primary"],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "slug",
+                        "url",
+                        "websiteUrl",
+                        "industries"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "title": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "description": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "location": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "logoUrl": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "seniority": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "isDecisionMaker": {
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "employmentType": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "jobFunction": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "startDate",
+                    "endDate",
+                    "company",
+                    "title",
+                    "description",
+                    "location",
+                    "logoUrl",
+                    "seniority",
+                    "isDecisionMaker",
+                    "employmentType",
+                    "jobFunction"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "volunteering": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "startDate": {
+                      "description": "Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD.",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "endDate": {
+                      "description": "Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD.",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "title": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "cause": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "organization": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "slug": {
+                          "type": "object",
+                          "properties": {
+                            "linkedin": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "twitter": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "facebook": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "crunchbase": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "linkedin",
+                            "twitter",
+                            "facebook",
+                            "crunchbase"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "url": {
+                          "description": "Profile URL of the organization.",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": ["name", "slug", "url"],
+                      "additionalProperties": false
+                    },
+                    "description": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "logoUrl": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "startDate",
+                    "endDate",
+                    "title",
+                    "cause",
+                    "organization",
+                    "description",
+                    "logoUrl"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "education": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "startDate": {
+                      "description": "Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD.",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "endDate": {
+                      "description": "Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD.",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "fieldOfStudy": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "degreeName": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "school": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "slug": {
+                          "type": "object",
+                          "properties": {
+                            "linkedin": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "twitter": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "facebook": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "crunchbase": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "linkedin",
+                            "twitter",
+                            "facebook",
+                            "crunchbase"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "url": {
+                          "description": "Profile URL of the organization.",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": ["name", "slug", "url"],
+                      "additionalProperties": false
+                    },
+                    "description": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "logoUrl": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "grade": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "activities": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "startDate",
+                    "endDate",
+                    "fieldOfStudy",
+                    "degreeName",
+                    "school",
+                    "description",
+                    "logoUrl",
+                    "grade",
+                    "activities"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "certifications": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "startDate": {
+                      "description": "Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD.",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "endDate": {
+                      "description": "Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD.",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "licenseNumber": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "displaySource": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "organization": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "slug": {
+                          "type": "object",
+                          "properties": {
+                            "linkedin": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "twitter": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "facebook": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "crunchbase": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "linkedin",
+                            "twitter",
+                            "facebook",
+                            "crunchbase"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "url": {
+                          "description": "Profile URL of the organization.",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": ["name", "slug", "url"],
+                      "additionalProperties": false
+                    },
+                    "url": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "startDate",
+                    "endDate",
+                    "name",
+                    "licenseNumber",
+                    "displaySource",
+                    "organization",
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "accomplishments": {
+                "type": "object",
+                "properties": {
+                  "organizations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "startDate": {
+                          "description": "Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD.",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "endDate": {
+                          "description": "Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD.",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "position": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "description": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "startDate",
+                        "endDate",
+                        "name",
+                        "position",
+                        "description"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "honorsAwards": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "issuer": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "issuedDate": {
+                          "description": "Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD.",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "description": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "issuer",
+                        "issuedDate",
+                        "description"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "courses": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "number": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": ["name", "number"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "projects": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "startDate": {
+                          "description": "Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD.",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "endDate": {
+                          "description": "Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD.",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "url": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "startDate",
+                        "endDate",
+                        "title",
+                        "description",
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "testScores": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "score": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "date": {
+                          "description": "Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD.",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "description": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": ["name", "score", "date", "description"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "publications": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "publisher": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "publishedDate": {
+                          "description": "Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD.",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "description": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "url": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "publisher",
+                        "publishedDate",
+                        "description",
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "patents": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "issuer": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "issuedDate": {
+                          "description": "Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD.",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "description": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "applicationNumber": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "patentNumber": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "url": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "issuer",
+                        "issuedDate",
+                        "description",
+                        "applicationNumber",
+                        "patentNumber",
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "organizations",
+                  "honorsAwards",
+                  "courses",
+                  "projects",
+                  "testScores",
+                  "publications",
+                  "patents"
+                ],
+                "additionalProperties": false
+              },
+              "contactInformation": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "emails": {
+                        "description": "Only valid addresses are returned: an address at a consumer provider found on the profile is \"personal\", a prospected address is \"work\".",
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "email": {
+                              "type": "string"
+                            },
+                            "normalized": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "validity": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "validatedAt": {
+                              "description": "When the address was last validated, as an ISO 8601 date and time in UTC.",
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "gateway": {
+                              "description": "Receiving mail gateway, when identified.",
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "type": {
+                              "description": "\"personal\" for an address at a consumer provider, \"work\" otherwise; null when not classified.",
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": ["personal", "work"]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "email",
+                            "normalized",
+                            "validity",
+                            "validatedAt",
+                            "gateway",
+                            "type"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "phoneNumbers": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "socialLinks": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "linkedinUrl": {
+                                "description": "Profile URL: https://www.linkedin.com/in/ followed by the username.",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "githubUrl": {
+                                "description": "As the source gives it, usually without the scheme (for example github.com/janedoe).",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "facebookUrl": {
+                                "description": "As the source gives it, usually without the scheme (for example facebook.com/janedoe).",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "twitterUrl": {
+                                "description": "As the source gives it, usually without the scheme (for example twitter.com/janedoe).",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "linkedinUrl",
+                              "githubUrl",
+                              "facebookUrl",
+                              "twitterUrl"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": ["emails", "phoneNumbers", "socialLinks"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "languages": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "proficiency": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["name", "proficiency"],
+                  "additionalProperties": false
+                }
+              },
+              "interests": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "gender": {
+                "description": "Gender inferred from the first name; null when it cannot be inferred.",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "industries": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "value": {
+                      "type": "string"
+                    },
+                    "primary": {
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["id", "value", "primary"],
+                  "additionalProperties": false
+                }
+              },
+              "socialPresence": {
+                "type": "object",
+                "properties": {
+                  "followers": {
+                    "type": "object",
+                    "properties": {
+                      "linkedin": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "twitter": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "facebook": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "github": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": ["linkedin", "twitter", "facebook", "github"],
+                    "additionalProperties": false
+                  },
+                  "followerCountOverTime": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        }
+                      },
+                      "required": ["date", "value"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "connections": {
+                    "type": "object",
+                    "properties": {
+                      "linkedin": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "twitter": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "facebook": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "github": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": ["linkedin", "twitter", "facebook", "github"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "followers",
+                  "followerCountOverTime",
+                  "connections"
+                ],
+                "additionalProperties": false
+              },
+              "relatedProfiles": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "headline": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "location": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["url", "name", "headline", "location"],
+                  "additionalProperties": false
+                }
+              },
+              "recommendations": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "activities": {
+                "type": "object",
+                "properties": {
+                  "posts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "publishedDate": {
+                          "description": "Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD.",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "likes": {
+                          "type": "number"
+                        },
+                        "comments": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "url",
+                        "publishedDate",
+                        "likes",
+                        "comments"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "articles": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "publishedDate": {
+                          "description": "Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD.",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "author": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "imageUrl": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "url",
+                        "publishedDate",
+                        "author",
+                        "imageUrl"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": ["posts", "articles"],
+                "additionalProperties": false
+              },
+              "similarNames": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "headline": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "location": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["name", "url", "headline", "location"],
+                  "additionalProperties": false
+                }
+              },
+              "groups": {
+                "description": "Groups the person is a member of.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "url": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["id", "name", "url"],
+                  "additionalProperties": false
+                }
+              },
+              "developerProfile": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "github": {
+                        "type": "object",
+                        "properties": {
+                          "username": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "avatarUrl": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "followersCount": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "followingCount": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "publicReposCount": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "publicGistsCount": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "languages": {
+                            "anyOf": [
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "contributionsCount": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "username",
+                          "avatarUrl",
+                          "followersCount",
+                          "followingCount",
+                          "publicReposCount",
+                          "publicGistsCount",
+                          "languages",
+                          "contributionsCount"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": ["github"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "careerInsight": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "estimatedSalary": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "min": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "max": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": ["min", "max"],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "seniority": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "totalExperienceYears": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "currentTenureYears": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "averageTenureYears": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "isInfluencer": {
+                                "anyOf": [
+                                  {
+                                    "type": "boolean"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "totalExperienceYears",
+                              "currentTenureYears",
+                              "averageTenureYears",
+                              "isInfluencer"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "skills": {
+                        "description": "Skills listed on the profile, as the source gives them.",
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": ["estimatedSalary", "seniority", "skills"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "meta": {
+                "type": "object",
+                "properties": {
+                  "updatedAt": {
+                    "description": "When the record behind this response was last refreshed, as an ISO 8601 date and time in UTC; a refresh that finds nothing new still moves this date forward.",
+                    "type": "string"
+                  },
+                  "activityAt": {
+                    "description": "When a change to this profile was last noticed, as an ISO 8601 date and time in UTC; null if no change has been observed.",
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "experienceRestrictedOn": {
+                    "description": "The work history has been hidden at least since this date: the first date we recorded it as hidden, not necessarily the date it was hidden. Null when the work history is visible or its visibility is unknown.",
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "updatedAt",
+                  "activityAt",
+                  "experienceRestrictedOn"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "slug",
+              "profileImageUrl",
+              "backgroundImageUrl",
+              "firstName",
+              "lastName",
+              "fullName",
+              "middleName",
+              "nickname",
+              "suffix",
+              "headline",
+              "headlineOverTime",
+              "jobTitle",
+              "currentCompanies",
+              "about",
+              "websiteUrl",
+              "location",
+              "experience",
+              "volunteering",
+              "education",
+              "certifications",
+              "accomplishments",
+              "contactInformation",
+              "languages",
+              "interests",
+              "gender",
+              "industries",
+              "socialPresence",
+              "relatedProfiles",
+              "recommendations",
+              "activities",
+              "similarNames",
+              "groups",
+              "developerProfile",
+              "careerInsight",
+              "meta"
+            ],
+            "additionalProperties": false
+          },
+          "creditCost": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Charge reported by X-EnrichLayer-Credit-Cost."
+          }
+        },
+        "required": ["data"],
+        "additionalProperties": false
+      }
+    },
+    {
       "id": "people.resolve",
       "method": "GET",
       "path": "/api/v2/profile/resolve",
@@ -1511,12 +4377,14 @@
           },
           "similarity_checks": {
             "type": "string",
+            "enum": ["include", "skip"],
             "description": "Controls whether the API endpoint performs similarity comparisons between the input parameters and the results or simply returns the closest match. For instance, if you are searching for a person named \"Jane Smith\", and the closest result we have is \"Tom Garcia\", our similarity checks will discard the obviously incorrect result and return `null` instead of a false positive. Include similarity checks to eliminate false positives. However, be aware that this might yield fewer results as false positives are discarded. Credits will still be deducted even if we return `null`. You can choose to skip similarity checks, in which case no credits will be charged if we return `null`. This parameter accepts the following values: * `include` (default) - Perform similarity checks and discard false positives. Credits will be deducted even if we return null . * `skip` - Bypass similarity checks. No credits will be deducted if no results are returned.",
             "x-corsair-in": "query"
           },
           "enrich_profile": {
             "type": "string",
-            "description": "Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require fresh profile data, please chain this API call with the [People Profile Endpoint](/docs/api/v2/people-api/person-profile) with the `use_cache=if-recent` parameter.",
+            "enum": ["skip", "enrich"],
+            "description": "Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require fresh profile data, please chain this API call with the [People Profile Endpoint](https://enrichlayer.com/docs/api/v2/people-api/person-profile) with the `use_cache=if-recent` parameter.",
             "x-corsair-in": "query"
           },
           "location": {
@@ -1560,12 +4428,14 @@
           },
           "lookup_depth": {
             "type": "string",
-            "description": "This parameter describes the depth options for our API lookup function. This endpoint can execute either a superficial or a deep lookup. A **superficial lookup** involves comparing the provided email with entries in our database. This approach tends to yield fewer results and is typically less effective for work-related email addresses. However, it does not consume any credits if no results are returned. On the other hand, a **deep lookup** extends beyond our database to utilize advanced heuristics and identify the individual associated with a given email. This method is particularly recommended for work emails. Please note the following valid values for the depth of the lookup: * `superficial`: No credits are consumed if no results are found. * `deep` (default): Credits are used regardless of whether any results are returned.",
+            "enum": ["superficial", "deep"],
+            "description": "This parameter describes the depth options for this lookup. This endpoint can execute either a superficial or a deep lookup. A **superficial lookup** involves comparing the provided email with entries in Enrich Layer’s database. This approach tends to yield fewer results and is typically less effective for work-related email addresses. However, it does not consume any credits if no results are returned. On the other hand, a **deep lookup** extends beyond Enrich Layer’s database to utilize advanced heuristics and identify the individual associated with a given email. This method is particularly recommended for work emails. Please note the following valid values for the depth of the lookup: * `superficial`: No credits are consumed if no results are found. * `deep` (default): Credits are used regardless of whether any results are returned.",
             "x-corsair-in": "query"
           },
           "enrich_profile": {
             "type": "string",
-            "description": "Enrich the result with a cached profile (if any). Valid values are: * `skip` (default): do not enrich the results with cached profile data. * `enrich`: enriches the result with cached profile data. Calling this API endpoint with this parameter would add `1` additional credit. If you require fresh profile data, please chain this API call with the `linkedin_profile_url` result with the [Person Profile Endpoint](#people-api-person-profile-endpoint) with the `use_cache=if-recent` parameter.",
+            "enum": ["skip", "enrich"],
+            "description": "Enrich the result with a cached profile (if any). Valid values are: * `skip` (default): do not enrich the results with cached profile data. * `enrich`: enriches the result with cached profile data. Calling this API endpoint with this parameter would add `1` additional credit. If you require fresh profile data, please chain this API call with the `linkedin_profile_url` result with the Person Profile Endpoint with the `use_cache=if-recent` parameter.",
             "x-corsair-in": "query"
           }
         },
@@ -1589,7 +4459,7 @@
         "properties": {
           "phone_number": {
             "type": "string",
-            "description": "[E.164 formatted](/docs/guides/e164-phone-format) phone number of the person you want to identify social media profiles of.",
+            "description": "[E.164 formatted](https://enrichlayer.com/docs/guides/e164-phone-format) phone number of the person you want to identify social media profiles of.",
             "x-corsair-in": "query"
           }
         },
@@ -1778,12 +4648,12 @@
           },
           "current_company_industry": {
             "type": "string",
-            "description": "Filter people who are currently working at a company belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values). We also infer a company's industry from various attributes. For example, the primary industry for `https://www.linkedin.com/company/apple` may be `Computers and Electronics Manufacturing`, but we may also classify it under `Software Development`. If you want to filter by the primary industry only, please refer to the `current_company_primary_industry` parameter.",
+            "description": "Filter people who are currently working at a company belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](https://enrichlayer.com/docs/guides/industry-values). We also infer a company's industry from various attributes. For example, the primary industry for `https://www.linkedin.com/company/apple` may be `Computers and Electronics Manufacturing`, but we may also classify it under `Software Development`. If you want to filter by the primary industry only, please refer to the `current_company_primary_industry` parameter.",
             "x-corsair-in": "query"
           },
           "current_company_primary_industry": {
             "type": "string",
-            "description": "Filter people who are currently working at a company belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values).",
+            "description": "Filter people who are currently working at a company belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](https://enrichlayer.com/docs/guides/industry-values).",
             "x-corsair-in": "query"
           },
           "current_company_specialities": {
@@ -1874,11 +4744,13 @@
           },
           "enrich_profiles": {
             "type": "string",
-            "description": "Get the person's complete profile data rather than just the URLs to their profiles. Each request respond with a streaming response of profiles. The valid values are: * `skip` (default): lists person's profile url only * `enrich`: include person's profile data in the list Calling this API endpoint with this parameter would add `1` credit per enriched result returned. A profile returned without enrichment will not incur any per-profile charges.",
+            "enum": ["skip", "enrich"],
+            "description": "Get the person's complete profile data rather than just the URLs to their profiles. The completed page includes enriched profiles. The valid values are: * `skip` (default): lists person's profile url only * `enrich`: include person's profile data in the list Calling this API endpoint with this parameter would add `1` credit per enriched result returned. A profile returned without enrichment will not incur any per-profile charges.",
             "x-corsair-in": "query"
           },
           "use_cache": {
             "type": "string",
+            "enum": ["if-present", "if-recent"],
             "description": "Define the freshness guarantee on the results returned. This parameter accepts the following values: if-present (default value) - Returns result as it is without any freshness guarantee if-recent - Will make a best effort to return results of profiles no older than 29 days. Costs 1 extra credit per result on top of the base cost of the endpoint for users on the Growth or larger subscription. For all other users, it will cost 2 extra credits per result on top of the base cost of the endpoint. Note: If use_cache=if-recent, page_size is limited to a value of 10 or smaller.",
             "x-corsair-in": "query"
           },
@@ -1953,11 +4825,13 @@
           },
           "use_cache": {
             "type": "string",
+            "enum": ["if-present", "if-recent"],
             "description": "`if-present` The default behavior.Fetches profile from cache regardless of age of profile. If profile is not available in cache, API will attempt to source profile externally. `if-recent` API will make a best effort to return a fresh profile no older than 29 days.Costs an extra `1` credit on top of the cost of the base endpoint.",
             "x-corsair-in": "query"
           },
           "live_fetch": {
             "type": "string",
+            "enum": ["default", "force"],
             "description": "Tweak the behavior of the API to fetch the fresh profile. This parameter accepts the following values: * `force` - Force the API to fetch the fresh profile. Costs an extra `9` credits on top of the cost of the base endpoint. * `default` (default value) - Do not force the API to fetch the fresh profile. Consider using `use_cache` instead.",
             "x-corsair-in": "query"
           }
@@ -2488,7 +5362,7 @@
         "school_linkedin_profile_url": {
           "type": "string",
           "nullable": true,
-          "description": "The school's profile URL. If present, could be used with [School Profile Endpoint](#school-api-school-profile-endpoint) for more info."
+          "description": "The school's profile URL. If present, could be used with School Profile Endpoint for more info."
         },
         "school_facebook_profile_url": {
           "type": "string",
@@ -2606,7 +5480,7 @@
         "company_linkedin_profile_url": {
           "type": "string",
           "nullable": true,
-          "description": "The company's profile URL. If present, could be used with [Company Profile Endpoint](#company-api-company-profile-endpoint) for more info."
+          "description": "The company's profile URL. If present, could be used with Company Profile Endpoint for more info."
         },
         "company_facebook_profile_url": {
           "type": "string",
@@ -2771,7 +5645,7 @@
         "job_url": {
           "type": "string",
           "nullable": true,
-          "description": "Job Profile URL. You can fetch details about this job using this URL via the [Job Profile API Endpoint](/docs/api/v2/jobs-api/job-profile)."
+          "description": "Job Profile URL. You can fetch details about this job using this URL via the [Job Profile API Endpoint](https://enrichlayer.com/docs/api/v2/jobs-api/job-profile)."
         },
         "list_date": {
           "type": "string",
@@ -2949,7 +5823,7 @@
         "industry": {
           "type": "string",
           "nullable": true,
-          "description": "The `industry` attribute, found in a Company profile, describes the industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values)."
+          "description": "The `industry` attribute, found in a Company profile, describes the industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](https://enrichlayer.com/docs/guides/industry-values)."
         },
         "company_size": {
           "type": "array",
@@ -3117,7 +5991,7 @@
         "industry": {
           "type": "string",
           "nullable": true,
-          "description": "The `industry` attribute, found in a Company profile, describes the industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values)."
+          "description": "The `industry` attribute, found in a Company profile, describes the industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](https://enrichlayer.com/docs/guides/industry-values)."
         },
         "company_size": {
           "type": "array",
@@ -3291,7 +6165,7 @@
         "link": {
           "type": "string",
           "nullable": true,
-          "description": "URL of the profile. Useable with [Person profile endpoint](#people-api-person-profile-endpoint)"
+          "description": "URL of the profile. Useable with Person profile endpoint"
         },
         "name": {
           "type": "string",
@@ -4205,7 +7079,7 @@
         "company_linkedin_profile_url": {
           "type": "string",
           "nullable": true,
-          "description": "The company's profile URL. If present, could be used with [Company Profile Endpoint](#company-api-company-profile-endpoint) for more info."
+          "description": "The company's profile URL. If present, could be used with Company Profile Endpoint for more info."
         },
         "description": {
           "type": "string",

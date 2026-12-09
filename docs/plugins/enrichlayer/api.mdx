@@ -10,30 +10,35 @@ description: "API reference for the Enrich Layer plugin in Corsair: every `enric
 
 ## Companies
 
-### findLogos
+### findByName
 
-`companies.findLogos`
+`companies.findByName`
 
-Search companies by name or domain and get matches with logo URLs. Enrich Layer reports the charge in X-EnrichLayer-Credit-Cost. The public OpenAPI does not list a fixed credit cost for this operation.
+Search companies by name and get their domain, industry, size, and location. The response includes creditCost from X-EnrichLayer-Credit-Cost when supplied. The public reference does not publish a fixed price for this route.
 
 **Risk:** `read`
 
 ```ts
-await corsair.enrichlayer.api.companies.findLogos({ q: 'microsoft.com' });
+await corsair.enrichlayer.api.companies.findByName({ q: 'Microsoft' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `q` | `string` | Yes | Company name or domain to search for. |
+| `q` | `string` | Yes | Company name to search for. |
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `creditCost` | `number \| null` | No | Charge reported by X-EnrichLayer-Credit-Cost. |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="data full type">
 
 ```text
 {
@@ -51,10 +56,66 @@ await corsair.enrichlayer.api.companies.findLogos({ q: 'microsoft.com' });
     country?: string | null | null
   } | null | null,
   linkedinUrl?: string | null
-}[]
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+### findLogos
+
+`companies.findLogos`
+
+Search companies by name or domain and get matches with logo URLs. The response includes creditCost from X-EnrichLayer-Credit-Cost when supplied. The public reference does not publish a fixed price for this route.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.companies.findLogos({ q: 'microsoft.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Company name or domain to search for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `creditCost` | `number \| null` | No | Charge reported by X-EnrichLayer-Credit-Cost. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  companyName?: string | null | null,
+  logoUrl?: string | null | null,
+  domain?: {
+    resolved?: string | null | null,
+    original?: string | null | null
+  } | null,
+  industry?: string | null | null,
+  employeeCount?: number | null | null,
+  location?: {
+    city?: string | null | null,
+    state?: string | null | null,
+    country?: string | null | null
+  } | null | null,
+  linkedinUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -63,7 +124,7 @@ await corsair.enrichlayer.api.companies.findLogos({ q: 'microsoft.com' });
 
 `companies.get`
 
-Cost: 1 credit / successful request, plus 1 credit with `use_cache=if-recent`, the default for new accounts. Get structured data of a Company Profile.
+Cost: 1 credit / successful request, plus 1 credit with `use_cache=if-recent`, the default for new accounts. Get structured data of a Company Profile. Up to 15 credits with live_fetch=force and all five paid add-ons, plus 1 credit when the recent-cache charge applies.
 
 **Risk:** `read`
 
@@ -76,14 +137,14 @@ await corsair.enrichlayer.api.companies.get({ url: 'https://www.linkedin.com/com
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `url` | `string` | Yes | URL Company Profile to crawl. |
-| `categories` | `string` | No | Appends categories data of this company. Default value is `"exclude"`. The other acceptable value is `"include"`, which will include these categories (if available) for `1` extra credit. |
-| `funding_data` | `string` | No | Returns a list of funding rounds that this company has received. Default value is `"exclude"`. The other acceptable value is `"include"`, which will include these categories (if available) for `1` extra credit. |
-| `exit_data` | `string` | No | Returns a list of investment portfolio exits. Default value is `"exclude"`. The other acceptable value is `"include"`, which will include these categories (if available) for `1` extra credit. |
-| `acquisitions` | `string` | No | Provides further enriched data on acquisitions made by this company from external sources. Default value is `"exclude"`. The other acceptable value is `"include"`, which will include these acquisition data (if available) for `1` extra credit. |
-| `extra` | `string` | No | Enriches the Company Profile with extra details from external sources. Details include Crunchbase ranking, contact email, phone number, Facebook account, Twitter account, funding rounds and amount, IPO status, investor information, etc. Default value is `"exclude"`. The other acceptable value is `"include"`, which will include these extra details (if available) for `1` extra credit. |
-| `use_cache` | `string` | No | `if-present` - Fetches profile from cache regardless of age of profile. If profile is not available in cache, API will attempt to source profile externally. `if-recent` (Default) - API will make a best effort to return a fresh profile no older than 29 days. Costs an extra `1` credit on top of the cost of the base endpoint. |
-| `fallback_to_cache` | `string` | No | Tweaks the fallback behavior if an error arises from fetching a fresh profile. This parameter accepts the following values: * `on-error` (default value) - Fallback to reading the profile from cache if an error arises. * `never` - Do not ever read profile from cache. |
-| `live_fetch` | `string` | No | Tweak the behavior of the API to fetch the fresh profile. This parameter accepts the following values: * `force` - Force the API to fetch the fresh profile. Costs an extra `9` credits on top of the cost of the base endpoint. * `default` (default value) - Do not force the API to fetch the fresh profile. Consider using `use_cache` instead. |
+| `categories` | `exclude \| include` | No | Appends categories data of this company. Default value is `"exclude"`. The other acceptable value is `"include"`, which will include these categories (if available) for `1` extra credit. |
+| `funding_data` | `exclude \| include` | No | Returns a list of funding rounds that this company has received. Default value is `"exclude"`. The other acceptable value is `"include"`, which will include these categories (if available) for `1` extra credit. |
+| `exit_data` | `exclude \| include` | No | Returns a list of investment portfolio exits. Default value is `"exclude"`. The other acceptable value is `"include"`, which will include these categories (if available) for `1` extra credit. |
+| `acquisitions` | `exclude \| include` | No | Provides further enriched data on acquisitions made by this company from external sources. Default value is `"exclude"`. The other acceptable value is `"include"`, which will include these acquisition data (if available) for `1` extra credit. |
+| `extra` | `exclude \| include` | No | Enriches the Company Profile with extra details from external sources. Details include Crunchbase ranking, contact email, phone number, Facebook account, Twitter account, funding rounds and amount, IPO status, investor information, etc. Default value is `"exclude"`. The other acceptable value is `"include"`, which will include these extra details (if available) for `1` extra credit. |
+| `use_cache` | `if-present \| if-recent` | No | `if-present` - Fetches profile from cache regardless of age of profile. If profile is not available in cache, API will attempt to source profile externally. `if-recent` (Default) - API will make a best effort to return a fresh profile no older than 29 days. Costs an extra `1` credit on top of the cost of the base endpoint. |
+| `fallback_to_cache` | `on-error \| never` | No | Tweaks the fallback behavior if an error arises from fetching a fresh profile. This parameter accepts the following values: * `on-error` (default value) - Fallback to reading the profile from cache if an error arises. * `never` - Do not ever read profile from cache. |
+| `live_fetch` | `default \| force` | No | Tweak the behavior of the API to fetch the fresh profile. This parameter accepts the following values: * `force` - Force the API to fetch the fresh profile. Costs an extra `9` credits on top of the cost of the base endpoint. * `default` (default value) - Do not force the API to fetch the fresh profile. Consider using `use_cache` instead. |
 
 
 
@@ -94,7 +155,7 @@ await corsair.enrichlayer.api.companies.get({ url: 'https://www.linkedin.com/com
 | `linkedin_internal_id` | `string \| null` | No | Internal and immutable ID of this Company profile. |
 | `description` | `string \| null \| null` | No | A textual description of the company. |
 | `website` | `string \| null \| null` | No | The URL of the company's website. |
-| `industry` | `string \| null \| null` | No | The `industry` attribute, found in a Company profile, describes the industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values). |
+| `industry` | `string \| null \| null` | No | The `industry` attribute, found in a Company profile, describes the industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](https://enrichlayer.com/docs/guides/industry-values). |
 | `company_size` | `(number \| null \| number \| null)[] \| null` | No | Sequenced range of company head count |
 | `company_size_on_linkedin` | `number \| null` | No | The size of the company. |
 | `hq` | `object \| null` | No | — |
@@ -336,7 +397,7 @@ await corsair.enrichlayer.api.companies.getPicture({ company_profile_url: 'https
 
 `companies.resolve`
 
-Cost: 2 credits / successful request. Resolve a Company Profile from company name, domain name, and location. Credits are charged on any 200 response, including when no matching company is found and the result contains a null value.
+Cost: 2 credits / successful request. Resolve a Company Profile from company name, domain name, and location. Credits are charged on any 200 response, including when no matching company is found and the result contains a null value. Enriching the matched profile adds 1 credit.
 
 **Risk:** `read`
 
@@ -351,7 +412,7 @@ await corsair.enrichlayer.api.companies.resolve({ company_domain: 'accenture.com
 | `company_location` | `string` | No | The location / region of company. ISO 3166-1 alpha-2 codes |
 | `company_domain` | `string` | No | Company website or Company domain Requires either `company_domain` or `company_name` |
 | `company_name` | `string` | No | Company Name Requires either `company_domain` or `company_name` |
-| `enrich_profile` | `string` | No | Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require fresh profile data, please chain this API call with the [Company Profile Endpoint](/docs/api/v2/company-api/company-profile) with the `use_cache=if-recent` parameter. |
+| `enrich_profile` | `skip \| enrich` | No | Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require fresh profile data, please chain this API call with the [Company Profile Endpoint](https://enrichlayer.com/docs/api/v2/company-api/company-profile) with the `use_cache=if-recent` parameter. |
 
 
 
@@ -545,12 +606,12 @@ await corsair.enrichlayer.api.companies.resolveId({ id: '1441' });
 
 `companies.search`
 
-Cost: 3 credits / Company URL. Search for companies that meet a set of criteria within our exhaustive dataset of company profiles. This API endpoint can return at most 10,000,000 results per search. Each search expression for a parameter is limited to a maximum of 255 characters. Search expressions follow the Boolean Search Syntax. A standard page costs up to 300 credits at 100 results. A fresh or enriched page is limited to 10 results and costs up to 60 credits.
+Cost: 3 credits / Company URL. Search for companies that meet a set of criteria within Enrich Layer’s dataset of company profiles. This API endpoint can return at most 10,000,000 results per search. Each search expression for a parameter is limited to a maximum of 255 characters. Search expressions follow the Boolean Search Syntax. A standard page costs up to 300 credits at 100 results. A fresh or enriched page is limited to 10 results and costs up to 60 credits.
 
 **Risk:** `read`
 
 ```ts
-await corsair.enrichlayer.api.companies.search({ country: 'US', industry: 'Technology, Information and Internet', page_size: '10' });
+await corsair.enrichlayer.api.companies.search({ country: 'US', industry: 'technology || manufacturing', page_size: '10' });
 ```
 
 **Input**
@@ -564,8 +625,8 @@ await corsair.enrichlayer.api.companies.search({ country: 'US', industry: 'Techn
 | `follower_count_min` | `string` | No | Filter companies with a follower count of **more than** this value. |
 | `follower_count_max` | `string` | No | Filter companies with a follower count **less than** this value. |
 | `name` | `string` | No | Filter companies with a name matching the provided search expression. |
-| `industry` | `string` | No | Filter companies belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values). We also infer a company's industry from various attributes. For example, the primary industry for `https://www.linkedin.com/company/apple` may be `Computers and Electronics Manufacturing`, but we may also classify it under `Software Development`. If you want to filter by the primary industry only, please refer to the `primary_industry` parameter. |
-| `primary_industry` | `string` | No | Filter companies that has an industry that matches the provided search expression as the primary industry. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values). |
+| `industry` | `string` | No | Filter companies belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](https://enrichlayer.com/docs/guides/industry-values). We also infer a company's industry from various attributes. For example, the primary industry for `https://www.linkedin.com/company/apple` may be `Computers and Electronics Manufacturing`, but we may also classify it under `Software Development`. If you want to filter by the primary industry only, please refer to the `primary_industry` parameter. |
+| `primary_industry` | `string` | No | Filter companies that has an industry that matches the provided search expression as the primary industry. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](https://enrichlayer.com/docs/guides/industry-values). |
 | `specialities` | `string` | No | Filter companies that have a speciality that matches the provided search expression. Please note that we use the spelling `specialities` rather than `specialties` in this document. |
 | `employee_count_category` | `string` | No | Filter companies based on their employee count category. This parameter will take precedence over `employee_count_min` and `employee_count_max` parameters. The valid values are: - `custom` (default): uses `employee_count_min` and `employee_count_max` parameters - `startup`: 1-10 employees - `small`: 11-50 employees - `medium`: 51-250 employees - `large`: 251-1000 employees - `enterprise`: 1001+ employees |
 | `employee_count_max` | `string` | No | Filter companies with **at most** this many employees. |
@@ -581,8 +642,8 @@ await corsair.enrichlayer.api.companies.search({ country: 'US', industry: 'Techn
 | `public_identifier_not_in_list` | `string` | No | A list of public identifiers (the identifying portion of the company’s profile URL). The target company’s identifier must **not** be a member of this list. |
 | `domain_name` | `string` | No | Filter companies with a domain name matching the provided search expression. |
 | `page_size` | `string` | Yes | Results per request, from 1 to 100. |
-| `enrich_profiles` | `string` | No | Get the company's complete profile data rather than just the URLs to their profiles. Each request respond with a streaming response of profiles. The valid values are: - skip (default): lists company's profile url - enrich: include company's profile data in the list Calling this API endpoint with this parameter would add 1 credit per enriched result returned. |
-| `use_cache` | `string` | No | Define the freshness guarantee on the results returned. This parameter accepts the following values: if-present (default value) - Returns result as it is without any freshness guarantee if-recent - Will make a best effort to return results of profiles no older than 29 days. Costs 1 extra credit per result on top of the base cost of the endpoint for users on the Growth or larger subscription. For all other users, it will cost 2 extra credits per result on top of the base cost of the endpoint. Note: If use_cache=if-recent, page_size is limited to a value of 10 or smaller. |
+| `enrich_profiles` | `skip \| enrich` | No | Get the company's complete profile data rather than just the URLs to their profiles. The completed page includes enriched profiles. The valid values are: - skip (default): lists company's profile url - enrich: include company's profile data in the list Calling this API endpoint with this parameter would add 1 credit per enriched result returned. |
+| `use_cache` | `if-present \| if-recent` | No | Define the freshness guarantee on the results returned. This parameter accepts the following values: if-present (default value) - Returns result as it is without any freshness guarantee if-recent - Will make a best effort to return results of profiles no older than 29 days. Costs 1 extra credit per result on top of the base cost of the endpoint for users on the Growth or larger subscription. For all other users, it will cost 2 extra credits per result on top of the base cost of the endpoint. Note: If use_cache=if-recent, page_size is limited to a value of 10 or smaller. |
 | `next_token` | `string` | No | The token for fetching the next page of results. Take the value of the `next_token` query parameter from the `next_page` URL of the previous response. When this parameter is provided, the search query is restored from the token. Filter parameters are not applied to the search, but they must still be syntactically valid, otherwise the request fails with a 400; only `page_size`, `enrich_profiles` and `use_cache` are honored. |
 
 
@@ -811,7 +872,7 @@ await corsair.enrichlayer.api.emails.checkDisposable({ email: 'satya@microsoft.c
 
 `emails.findCandidates`
 
-Find work email candidates for a person. Provide `full_name`, `first_name` or `last_name` together with `domain`. Enrich Layer reports the charge in X-EnrichLayer-Credit-Cost. The public OpenAPI does not list a fixed credit cost for this operation.
+Find work email candidates for a person. Provide `full_name`, `first_name` or `last_name` together with `domain`. The response includes creditCost from X-EnrichLayer-Credit-Cost when supplied. The public reference does not publish a fixed price for this route.
 
 **Risk:** `read`
 
@@ -835,24 +896,27 @@ await corsair.enrichlayer.api.emails.findCandidates({ full_name: 'Satya Nadella'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string \| null \| null` | No | Resolved person name. |
-| `emails` | `object[] \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `creditCost` | `number \| null` | No | Charge reported by X-EnrichLayer-Credit-Cost. |
 
 <AccordionGroup>
-<Accordion title="emails full type">
+<Accordion title="data full type">
 
 ```text
 {
-  email?: string | null,
-  normalized?: string | null | null,
-  validity?: string | null | null,
-  validatedAt?: string | null | null,
-  gateway?: string | null | null,
-  isDisposable?: boolean | null | null,
-  isConsumer?: boolean | null | null,
-  isDomainCatchall?: boolean | null | null,
-  mxRecords?: string[] | null | null
-}[] | null
+  name?: string | null | null,
+  emails?: {
+    email?: string | null,
+    normalized?: string | null | null,
+    validity?: string | null | null,
+    validatedAt?: string | null | null,
+    gateway?: string | null | null,
+    isDisposable?: boolean | null | null,
+    isConsumer?: boolean | null | null,
+    isDomainCatchall?: boolean | null | null,
+    mxRecords?: string[] | null | null
+  }[] | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -865,12 +929,12 @@ await corsair.enrichlayer.api.emails.findCandidates({ full_name: 'Satya Nadella'
 
 `emails.findPersonal`
 
-Cost: 1 credit / email returned. Find personal email addresses associated with a given social media profile. This operation caps each call at 10 results and 10 credits.
+Cost: 1 credit / email returned. Find personal email addresses associated with a given social media profile. At most 10 results per call. Precise validation adds 1 credit per email, bringing the per-call maximum to 20 credits.
 
 **Risk:** `read`
 
 ```ts
-await corsair.enrichlayer.api.emails.findPersonal({ profile_url: 'https://www.linkedin.com/in/jonathanchan', page_size: '5' });
+await corsair.enrichlayer.api.emails.findPersonal({ profile_url: 'https://www.linkedin.com/in/williamhgates', page_size: '5' });
 ```
 
 **Input**
@@ -880,7 +944,7 @@ await corsair.enrichlayer.api.emails.findPersonal({ profile_url: 'https://www.li
 | `profile_url` | `string` | No | The Profile URL from which you wish to extract personal email addresses. Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`. |
 | `twitter_profile_url` | `string` | No | The Twitter/X Profile URL from which you wish to extract personal email addresses. Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`. |
 | `facebook_profile_url` | `string` | No | The Facebook Profile URL from which you wish to extract personal email addresses. Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`. |
-| `email_validation` | `string` | No | How to validate each email. Takes the following values: * `none` (default) - Do not perform email validation. * `fast` - Perform fast email validation (does not cost extra credit). * `precise` - Perform deliverability validation (costs 1 extra credit per email found). For backward-compatibility these are also accepted: * `include` - Equivalent to `precise` * `exclude` - Equivalent to `none` |
+| `email_validation` | `none \| fast \| precise` | No | How to validate each email. Takes the following values: * `none` (default) - Do not perform email validation. * `fast` - Perform fast email validation (does not cost extra credit). * `precise` - Perform deliverability validation (costs 1 extra credit per email found). For backward-compatibility these are also accepted: * `include` - Equivalent to `precise` * `exclude` - Equivalent to `none` |
 | `page_size` | `string` | Yes | Results per request, from 1 to 10. |
 
 
@@ -900,7 +964,7 @@ await corsair.enrichlayer.api.emails.findPersonal({ profile_url: 'https://www.li
 
 `emails.validate`
 
-Validate deliverability of an email address; when the domain resolves to a known company, a company enrichment summary is attached. Consumer mailboxes (isConsumer: true) get company: null. Enrich Layer reports the charge in X-EnrichLayer-Credit-Cost. The public OpenAPI does not list a fixed credit cost for this operation.
+Validate deliverability of an email address; when the domain resolves to a known company, a company enrichment summary is attached. Consumer mailboxes (isConsumer: true) get company: null. The response includes creditCost from X-EnrichLayer-Credit-Cost when supplied. The public reference does not publish a fixed price for this route.
 
 **Risk:** `read`
 
@@ -920,41 +984,44 @@ await corsair.enrichlayer.api.emails.validate({ email: 'satya@microsoft.com' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `email` | `string \| null` | No | The address that was validated. |
-| `emailStatus` | `string \| null \| null` | No | Validation verdict. Known values: valid, invalid, catchall, malformed (open set — the upstream provider may introduce new verdicts). |
-| `validatedAt` | `string \| null \| null` | No | Date and time of the last validation in UTC, without a zone designator (for example 2026-11-02T04:25:05.509388). |
-| `gateway` | `string \| null \| null` | No | — |
-| `isDisposable` | `boolean \| null \| null` | No | — |
-| `isConsumer` | `boolean \| null \| null` | No | — |
-| `isDomainCatchall` | `boolean \| null \| null` | No | — |
-| `mxRecords` | `string[] \| null \| null` | No | — |
-| `company` | `object \| null` | No | Company enrichment derived from the email domain, when resolvable. |
+| `data` | `object \| null` | No | — |
+| `creditCost` | `number \| null` | No | Charge reported by X-EnrichLayer-Credit-Cost. |
 
 <AccordionGroup>
-<Accordion title="company full type">
+<Accordion title="data full type">
 
 ```text
 {
-  name?: string | null | null,
-  industry?: string | null | null,
-  size?: (number | null)[] | null | null,
-  foundedYear?: number | null | null,
-  hq?: {
-    country?: string | null | null,
-    city?: string | null | null,
-    postalCode?: string | null | null,
-    address?: string | null | null,
-    isHq?: boolean | null | null,
-    state?: string | null | null
-  } | null,
-  slug?: string | null | null,
-  id?: string | null | null,
-  type?: string | null | null,
-  socialLinks?: {
-    facebookUrl?: string | null | null,
-    twitterUrl?: string | null | null
-  } | null
-} | null | null
+  email?: string | null,
+  emailStatus?: string | null | null,
+  validatedAt?: string | null | null,
+  gateway?: string | null | null,
+  isDisposable?: boolean | null | null,
+  isConsumer?: boolean | null | null,
+  isDomainCatchall?: boolean | null | null,
+  mxRecords?: string[] | null | null,
+  company?: {
+    name?: string | null | null,
+    industry?: string | null | null,
+    size?: (number | null)[] | null | null,
+    foundedYear?: number | null | null,
+    hq?: {
+      country?: string | null | null,
+      city?: string | null | null,
+      postalCode?: string | null | null,
+      address?: string | null | null,
+      isHq?: boolean | null | null,
+      state?: string | null | null
+    } | null,
+    slug?: string | null | null,
+    id?: string | null | null,
+    type?: string | null | null,
+    socialLinks?: {
+      facebookUrl?: string | null | null,
+      twitterUrl?: string | null | null
+    } | null
+  } | null | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -969,7 +1036,7 @@ await corsair.enrichlayer.api.emails.validate({ email: 'satya@microsoft.com' });
 
 `employees.count`
 
-Cost: 1 credit / successful request. Get the total number of employees of a company. Returns employee counts from various sources.
+Cost: 1 credit / successful request. Get the total number of employees of a company. Returns employee counts from various sources. Up to 8 credits with a historical at_date, an estimated count, and use_cache=if-recent.
 
 **Risk:** `read`
 
@@ -982,11 +1049,11 @@ await corsair.enrichlayer.api.employees.count({ url: 'https://www.linkedin.com/c
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `url` | `string` | Yes | URL of the Company Profile to target. |
-| `coy_name_match` | `string` | No | Include profiles that match the company name. The Employee Count Endpoint works by identifying individual profiles with work experience that provides an exact match to the Company Profile URL provided. Including this option also allows profiles with at least one work experience that exactly matches the specified company name to be included. This parameter accepts the following values: * `include` (default value) - Include employees whose profiles match the company name. * `exclude` - Exclude employees by company name match. |
+| `coy_name_match` | `exclude \| include` | No | Include profiles that match the company name. The Employee Count Endpoint works by identifying individual profiles with work experience that provides an exact match to the Company Profile URL provided. Including this option also allows profiles with at least one work experience that exactly matches the specified company name to be included. This parameter accepts the following values: * `include` (default value) - Include employees whose profiles match the company name. * `exclude` - Exclude employees by company name match. |
 | `at_date` | `string` | No | Time travel back in time and fetch the employee count of a company at any particular date. This parameter takes an ISO8601 timestamp with the representation of "YYYY-MM-DD". Costs `1` extra credit on top of the base cost of the endpoint for users on the Growth or larger subscription. For all other users, it will cost `5` extra credits. |
-| `use_cache` | `string` | No | `if-present`: The default behavior. Fetches data from cache regardless of age of profile. `if-recent`: API will make a best effort to return a fresh data no older than 29 days. Costs an extra 1 credit on top of the cost of the base endpoint. - Note: When `use_cache=if-recent`, the `estimated_employee_count` parameter must be included with a value of 'include'. |
-| `estimated_employee_count` | `string` | No | Option to include a retrieved employee count value from the target company's profile. Valid values are `include` and `exclude`: * `exclude` (default) : To exclude the retrieved employee count. * `include` : To include the retrieved employee count. Costs an extra `1` credit on top of the base cost of the endpoint. |
-| `employment_status` | `string` | No | Parameter to tell the API to filter past or current employees. Valid values are `current`, `past`, and `all`: * `current` (default) : count current employees * `past` : count past employees * `all` : count current & past employees |
+| `use_cache` | `if-present \| if-recent` | No | `if-present`: The default behavior. Fetches data from cache regardless of age of profile. `if-recent`: API will make a best effort to return a fresh data no older than 29 days. Costs an extra 1 credit on top of the cost of the base endpoint. - Note: When `use_cache=if-recent`, the `estimated_employee_count` parameter must be included with a value of 'include'. |
+| `estimated_employee_count` | `exclude \| include` | No | Option to include a retrieved employee count value from the target company's profile. Valid values are `include` and `exclude`: * `exclude` (default) : To exclude the retrieved employee count. * `include` : To include the retrieved employee count. Costs an extra `1` credit on top of the base cost of the endpoint. |
+| `employment_status` | `current \| past \| all` | No | Parameter to tell the API to filter past or current employees. Valid values are `current`, `past`, and `all`: * `current` (default) : count current employees * `past` : count past employees * `all` : count current & past employees |
 
 
 
@@ -1005,7 +1072,7 @@ await corsair.enrichlayer.api.employees.count({ url: 'https://www.linkedin.com/c
 
 `employees.findByRole`
 
-Cost: 3 credits / successful request. Returns the profile of a person who most closely matches a specified role in a company. For instance, it can identify the "CTO" of "Apple". The endpoint returns a single result that represents the closest match. Credits are charged on any 200 response, including when no matching profile is found. For a detailed comparison, see the [Employee Search Endpoint](#company-api-employee-search-endpoint) or the [Person Search Endpoint](#search-api-person-search-endpoint).
+Cost: 3 credits / successful request. Returns the profile of a person who most closely matches a specified role in a company. For instance, it can identify the "CTO" of "Apple". The endpoint returns a single result that represents the closest match. Credits are charged on any 200 response, including when no matching profile is found. For a detailed comparison, see the Employee Search Endpoint or the Person Search Endpoint. Enriching the matched profile adds 1 credit.
 
 **Risk:** `read`
 
@@ -1019,7 +1086,7 @@ await corsair.enrichlayer.api.employees.findByRole({ role: 'ceo', company_name: 
 |------|------|----------|-------------|
 | `role` | `string` | Yes | Role of the profile that you are looking up |
 | `company_name` | `string` | Yes | Name of the company that you are searching for |
-| `enrich_profile` | `string` | No | Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require fresh profile data, please chain this API call with the [Person Profile Endpoint](#people-api-person-profile-endpoint) with the `use_cache=if-recent` parameter. |
+| `enrich_profile` | `skip \| enrich` | No | Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require fresh profile data, please chain this API call with the Person Profile Endpoint with the `use_cache=if-recent` parameter. |
 
 
 
@@ -1282,7 +1349,7 @@ await corsair.enrichlayer.api.employees.findByRole({ role: 'ceo', company_name: 
 
 `employees.list`
 
-Cost: 3 credits / employee returned. Get a list of employees of a Company. Each call is capped at 100 results or 1,962 credits with title filtering, locality, sorting, and numeric ID resolution. Fresh or enriched pages are capped at 10 results.
+Cost: 3 credits / employee returned. Get a list of employees of a Company. At most 100 results or 1,962 credits with title filtering, locality, sorting, and numeric ID resolution. Fresh or enriched pages are capped at 10 results.
 
 **Risk:** `read`
 
@@ -1295,14 +1362,14 @@ await corsair.enrichlayer.api.employees.list({ url: 'https://www.linkedin.com/co
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `url` | `string` | Yes | URL of the Company Profile to target. |
-| `coy_name_match` | `string` | No | Include profiles that match the company name. The Employee Listing Endpoint works by identifying individual profiles with work experience that provides an exact match to the Company Profile URL provided. Including this option also allows profiles with at least one work experience that exactly matches the specified company name to be included. This parameter accepts the following values: * `include` (default value) - Include employees whose profiles match the company name. * `exclude` - Exclude employees by company name match. |
-| `use_cache` | `string` | No | Define the freshness guarantee on the results returned. This parameter accepts the following values: * `if-present` (default value) - Returns result as it is without any freshness guarantee * `if-recent` - Will make a best effort to return results of profiles no older than 29 days. Costs `1` extra credit per result on top of the base cost of the endpoint for users on the Growth or larger subscription. For all other users, it will cost `2` extra credits per result on top of the base cost of the endpoint. *Note: If `use_cache=if-recent`, `page_size` is limited to a value of `10` or smaller.* |
+| `coy_name_match` | `exclude \| include` | No | Include profiles that match the company name. The Employee Listing Endpoint works by identifying individual profiles with work experience that provides an exact match to the Company Profile URL provided. Including this option also allows profiles with at least one work experience that exactly matches the specified company name to be included. This parameter accepts the following values: * `include` (default value) - Include employees whose profiles match the company name. * `exclude` - Exclude employees by company name match. |
+| `use_cache` | `if-present \| if-recent` | No | Define the freshness guarantee on the results returned. This parameter accepts the following values: * `if-present` (default value) - Returns result as it is without any freshness guarantee * `if-recent` - Will make a best effort to return results of profiles no older than 29 days. Costs `1` extra credit per result on top of the base cost of the endpoint for users on the Growth or larger subscription. For all other users, it will cost `2` extra credits per result on top of the base cost of the endpoint. *Note: If `use_cache=if-recent`, `page_size` is limited to a value of `10` or smaller.* |
 | `country` | `string` | No | Limit the result set to the country locality of the profile. For example, set the parameter of `country=us` if you only want profiles from the US. Or you can set the parameter to `country=us,sg` if you want employees from both the US and Singapore. This parameter accepts a comma-separated case-insensitive values of [Alpha-2 ISO3166 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). Costs an extra `3` credit per result returned. |
-| `enrich_profiles` | `string` | No | Get the full profile of employees instead of only their profile urls. Each request respond with a streaming response of profiles. The valid values are: * `skip` (default): lists employee's profile url * `enrich`: lists full profile of employees Calling this API endpoint with this parameter would add `1` credit per employee returned. Employee that is returned without enrichment won't incur any per employee cost. |
-| `boolean_role_search` | `string` | No | Filter employees by their title using boolean search expression. This parameter will take precedence over `role_search` parameter if both are provided. The default value of this parameter is `null`. The value provided for this parameter must follow Boolean Search Syntax. It must not exceed 255 characters. This parameter is **case-insensitive**; matching ignores capitalization in both the input and our data. (The base cost of calling this API endpoint with this parameter would be `10` credits. Each employee matched and returned would cost 3 extra credits.) |
+| `enrich_profiles` | `skip \| enrich` | No | Get the full profile of employees instead of only their profile urls. The completed page includes enriched profiles. The valid values are: * `skip` (default): lists employee's profile url * `enrich`: lists full profile of employees Calling this API endpoint with this parameter would add `1` credit per employee returned. Employee that is returned without enrichment won't incur any per employee cost. |
+| `boolean_role_search` | `string` | No | Filter employees by their title using boolean search expression. The default value of this parameter is `null`. The value provided for this parameter must follow Boolean Search Syntax. It must not exceed 255 characters. This parameter is **case-insensitive**; matching ignores capitalization in both the input and Enrich Layer’s data. (The base cost of calling this API endpoint with this parameter would be `10` credits. Each employee matched and returned would cost 3 extra credits.) |
 | `page_size` | `string` | Yes | Results per request, from 1 to 100. |
-| `employment_status` | `string` | No | Parameter to tell the API to return past or current employees. Valid values are `current`, `past`, and `all`: * `current` (default) : lists current employees * `past` : lists past employees * `all` : lists current & past employees |
-| `sort_by` | `string` | No | Sort employees by recency. Valid values are: * `recently-joined` - Sort employees by their join date. The most recent employee is on the top of the list. * `recently-left` - Sort employees by their departure date. The most recent employee who had just left is on the top of this list. * `oldest` - Returns the oldest employees first. The oldest employee who had joined this company historically is on the top of this list. * `none` - The default value. Do not sort. If this parameter is supplied with a value other than `none`, will add `50` credits to the base cost of the API endpoint regardless number of results returned. It will also add an additional cost of `10` credits per employee returned. |
+| `employment_status` | `current \| past \| all` | No | Parameter to tell the API to return past or current employees. Valid values are `current`, `past`, and `all`: * `current` (default) : lists current employees * `past` : lists past employees * `all` : lists current & past employees |
+| `sort_by` | `none \| recently-joined \| recently-left \| oldest` | No | Sort employees by recency. Valid values are: * `recently-joined` - Sort employees by their join date. The most recent employee is on the top of the list. * `recently-left` - Sort employees by their departure date. The most recent employee who had just left is on the top of this list. * `oldest` - Returns the oldest employees first. The oldest employee who had joined this company historically is on the top of this list. * `none` - The default value. Do not sort. If this parameter is supplied with a value other than `none`, will add `50` credits to the base cost of the API endpoint regardless number of results returned. It will also add an additional cost of `10` credits per employee returned. |
 | `resolve_numeric_id` | `string` | No | Enable support for Company Profile URLs with numerical IDs. This parameter accepts the following values: - `false` (default value) - Will not resolve numerical IDs. - `true` - Enable support for Company Profile URLs with numerical IDs. Costs an extra `2` credit on top of the base cost of the endpoint. |
 | `after` | `string` | No | The cursor for fetching the next page of results. Take the value of the `after` query parameter from the `next_page` URL of the previous response. |
 
@@ -1546,7 +1613,7 @@ await corsair.enrichlayer.api.employees.list({ url: 'https://www.linkedin.com/co
 
 `employees.search`
 
-Cost: 10 credits / successful request. Search employees of a target company by their job title. This API endpoint is syntactic sugar for the `role_search` parameter under the [Employee Listing Endpoint](#company-api-employee-listing-endpoint). For a detailed comparison, see the [Role Lookup Endpoint](#people-api-role-lookup-endpoint) or the [Person Search Endpoint](#search-api-person-search-endpoint). At most 100 results per call, costing up to 312 credits with locality and numeric ID resolution. Enriched pages are capped at 10 results.
+Find employees at a company using a Boolean keyword expression. The vendor response may include next_page, but this search does not document a continuation parameter. Use employees.list for paginated employee lists. At most 100 results or 312 credits with locality and numeric ID resolution. Enriched pages are capped at 10 results.
 
 **Risk:** `read`
 
@@ -1559,10 +1626,10 @@ await corsair.enrichlayer.api.employees.search({ company_profile_url: 'https://w
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `company_profile_url` | `string` | Yes | Profile URL of the target company. |
-| `keyword_boolean` | `string` | Yes | Job title keyword to search for in Boolean Search Syntax format. This parameter will take precedence over `keyword_regex` parameter if both are provided. The value provided for this parameter must not exceed 255 characters. This parameter is **case-insensitive**; matching ignores capitalization in both the input and our data. |
+| `keyword_boolean` | `string` | Yes | Job title keyword to search for in Boolean Search Syntax format. The value provided for this parameter must not exceed 255 characters. This parameter is **case-insensitive**; matching ignores capitalization in both the input and Enrich Layer’s data. |
 | `page_size` | `string` | Yes | Results per request, from 1 to 100. |
 | `country` | `string` | No | Limit the result set to the country locality of the profile. For example, set the parameter of `country=us` if you only want profiles from the US. This parameter accepts a case-insensitive [Alpha-2 ISO3166 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). Costs an extra `3` credit per result returned. |
-| `enrich_profiles` | `string` | No | Get the full profile of employees instead of only their profile urls. Each request respond with a streaming response of profiles. The valid values are: * `skip` (default): lists employee's profile url * `enrich`: lists full profile of employees Calling this API endpoint with this parameter would add `1` credit per employee returned. |
+| `enrich_profiles` | `skip \| enrich` | No | Get the full profile of employees instead of only their profile urls. The completed page includes enriched profiles. The valid values are: * `skip` (default): lists employee's profile url * `enrich`: lists full profile of employees Calling this API endpoint with this parameter would add `1` credit per employee returned. |
 | `resolve_numeric_id` | `string` | No | Enable support for Company Profile URLs with numerical IDs. This parameter accepts the following values: - `false` (default value) - Will not resolve numerical IDs. - `true` - Enable support for Company Profile URLs with numerical IDs. Costs an extra `2` credit on top of the base cost of the endpoint. |
 
 
@@ -1819,13 +1886,13 @@ await corsair.enrichlayer.api.jobs.count({ search_id: '1035' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `job_type` | `string` | No | The nature of the job. It accepts the following 7 case-insensitive values only: - `full-time` - `part-time` - `contract` - `internship` - `temporary` - `volunteer` - `anything` (default) |
-| `experience_level` | `string` | No | The experience level needed for the job. It accepts the following 6 case-insensitive values only: - `internship` - `entry_level` - `associate` - `mid_senior_level` - `director` - `anything` (default) |
-| `when` | `string` | No | The time when the job is posted, It accepts the following case-insensitive values only: - `yesterday` - `past-week` - `past-month` - `anytime` (default) |
-| `flexibility` | `string` | No | The flexibility of the job. It accepts the following 3 case insensitive values only: - `remote` - `on-site` - `hybrid` - `anything` (default) |
+| `job_type` | `full-time \| part-time \| contract \| internship \| temporary \| volunteer \| anything` | No | The nature of the job. It accepts the following 7 case-insensitive values only: - `full-time` - `part-time` - `contract` - `internship` - `temporary` - `volunteer` - `anything` (default) |
+| `experience_level` | `internship \| entry_level \| associate \| mid_senior_level \| director \| anything` | No | The experience level needed for the job. It accepts the following 6 case-insensitive values only: - `internship` - `entry_level` - `associate` - `mid_senior_level` - `director` - `anything` (default) |
+| `when` | `yesterday \| past-week \| past-month \| anytime` | No | The time when the job is posted, It accepts the following case-insensitive values only: - `yesterday` - `past-week` - `past-month` - `anytime` (default) |
+| `flexibility` | `remote \| on-site \| hybrid \| anything` | No | The flexibility of the job. It accepts the following 3 case insensitive values only: - `remote` - `on-site` - `hybrid` - `anything` (default) |
 | `geo_id` | `string` | No | The `geo_id` of the location to search for. For example, `92000000` is the `geo_id` of world wide. |
 | `keyword` | `string` | No | The keyword to search for. |
-| `search_id` | `string` | No | The `search_id` of the company. You can get the `search_id` of a company via [Company Profile API](#company-api-company-profile-endpoint). |
+| `search_id` | `string` | No | The `search_id` of the company. You can get the `search_id` of a company via Company Profile API. |
 
 
 
@@ -1855,7 +1922,7 @@ await corsair.enrichlayer.api.jobs.get({ url: 'https://www.linkedin.com/jobs/vie
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `url` | `string` | Yes | URL of the a Job Profile to target. The [Job Search](/docs/api/v2/jobs-api/job-search) endpoint can be used to retrieve a job URL. |
+| `url` | `string` | Yes | URL of the a Job Profile to target. The [Job Search](https://enrichlayer.com/docs/api/v2/jobs-api/job-search) endpoint can be used to retrieve a job URL. |
 
 
 
@@ -1923,13 +1990,13 @@ await corsair.enrichlayer.api.jobs.list({ search_id: '1035' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `job_type` | `string` | No | The nature of the job. It accepts the following 7 case-insensitive values only: - `full-time` - `part-time` - `contract` - `internship` - `temporary` - `volunteer` - `anything` (default) |
-| `experience_level` | `string` | No | The experience level needed for the job. It accepts the following 6 case-insensitive values only: - `internship` - `entry_level` - `associate` - `mid_senior_level` - `director` - `anything` (default) |
-| `when` | `string` | No | The time when the job is posted, It accepts the following case-insensitive values only: - `yesterday` - `past-week` - `past-month` - `anytime` (default) |
-| `flexibility` | `string` | No | The flexibility of the job. It accepts the following 3 case insensitive values only: - `remote` - `on-site` - `hybrid` - `anything` (default) |
+| `job_type` | `full-time \| part-time \| contract \| internship \| temporary \| volunteer \| anything` | No | The nature of the job. It accepts the following 7 case-insensitive values only: - `full-time` - `part-time` - `contract` - `internship` - `temporary` - `volunteer` - `anything` (default) |
+| `experience_level` | `internship \| entry_level \| associate \| mid_senior_level \| director \| anything` | No | The experience level needed for the job. It accepts the following 6 case-insensitive values only: - `internship` - `entry_level` - `associate` - `mid_senior_level` - `director` - `anything` (default) |
+| `when` | `yesterday \| past-week \| past-month \| anytime` | No | The time when the job is posted, It accepts the following case-insensitive values only: - `yesterday` - `past-week` - `past-month` - `anytime` (default) |
+| `flexibility` | `remote \| on-site \| hybrid \| anything` | No | The flexibility of the job. It accepts the following 3 case insensitive values only: - `remote` - `on-site` - `hybrid` - `anything` (default) |
 | `geo_id` | `string` | No | The `geo_id` of the location to search for. For example, `92000000` is the `geo_id` of world wide. |
 | `keyword` | `string` | No | The keyword to search for. |
-| `search_id` | `string` | No | The `search_id` of the company. You can get the `search_id` of a company via [Company Profile API](#company-api-company-profile-endpoint). |
+| `search_id` | `string` | No | The `search_id` of the company. You can get the `search_id` of a company via Company Profile API. |
 | `pagination` | `string` | No | The token for fetching the next page of results. Take the value of the `pagination` query parameter from the `next_page_api_url` of the previous response. |
 
 
@@ -1970,12 +2037,12 @@ await corsair.enrichlayer.api.jobs.list({ search_id: '1035' });
 
 `people.get`
 
-Cost: 1 credit / successful request, plus 1 credit with `use_cache=if-recent`, the default for new accounts. Get structured data of a Person Profile.
+Cost: 1 credit / successful request, plus 1 credit with `use_cache=if-recent`, the default for new accounts. Get structured data of a Person Profile. Up to 14 fixed credits with live_fetch=force and four fixed add-ons, plus 1 credit when the recent-cache charge applies and 1 per personal email or phone number returned. The vendor gives no cap on those results.
 
 **Risk:** `read`
 
 ```ts
-await corsair.enrichlayer.api.people.get({ profile_url: 'https://linkedin.com/in/satyanadella/' });
+await corsair.enrichlayer.api.people.get({ profile_url: 'https://www.linkedin.com/in/williamhgates' });
 ```
 
 **Input**
@@ -1985,15 +2052,15 @@ await corsair.enrichlayer.api.people.get({ profile_url: 'https://linkedin.com/in
 | `profile_url` | `string` | No | The Profile URL from which you wish to extract. We support both raw UTF-8 input and URL-encoded input. For example, `https://linkedin.com/in/rodríguez/` and `https://linkedin.com/in/rodr%C3%ADguez/` are both valid. We don't support URLs with a hashed ID, e.g. `https://www.linkedin.com/in/ACwAAExzrQ0Bjqu...` Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`. |
 | `twitter_profile_url` | `string` | No | The Twitter/X Profile URL from which you wish to extract person profile URL should be in the format of `https://x.com/<public-identifier>` Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`. |
 | `facebook_profile_url` | `string` | No | The Facebook Profile URL from which you wish to extract person profile URL should be in the format of `https://facebook.com/<public-identifier>` Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`. |
-| `extra` | `string` | No | Enriches the Person Profile with extra details from external sources. Extra details include gender, birth date, industry and interests. This parameter accepts the following values: - `exclude` (default value) - Does not provide extra data field. - `include` - Append extra data to the person profile object. Costs an extra `1` credit on top of the cost of the base endpoint (if data is available). |
-| `github_profile_id` | `string` | No | Enriches the Person Profile with GitHub ID from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide GitHub ID data field. - `include` - Append GitHub ID data to the person profile object. Costs an extra `1` credit on top of the cost of the base endpoint (if data is available). |
-| `facebook_profile_id` | `string` | No | Enriches the Person Profile with Facebook ID from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide Facebook ID data field. - `include` - Append Facebook ID data to the person profile object. Costs an extra `1` credit on top of the cost of the base endpoint (if data is available). |
-| `twitter_profile_id` | `string` | No | Enriches the Person Profile with Twitter ID from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide Twitter ID data field. - `include` - Append Twitter ID data to the person profile object. Costs an extra `1` credit on top of the cost of the base endpoint (if data is available). |
-| `personal_contact_number` | `string` | No | Enriches the Person Profile with personal numbers from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide personal numbers data field. - `include` - Append personal numbers data to the person profile object. Costs an extra `1` credit per personal number returned on top of the cost of the base endpoint (if data is available). |
-| `personal_email` | `string` | No | Enriches the Person Profile with personal emails from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide personal emails data field. - `include` - Append personal emails data to the person profile object. Costs an extra `1` credit per email returned on top of the cost of the base endpoint (if data is available). |
-| `use_cache` | `string` | No | `if-present` - Fetches profile from cache regardless of age of profile. If profile is not available in cache, API will attempt to source profile externally. `if-recent` (Default) - API will make a best effort to return a fresh profile no older than 29 days. Costs an extra `1` credit on top of the cost of the base endpoint. |
-| `fallback_to_cache` | `string` | No | Tweaks the fallback behavior if an error arises from fetching a fresh profile. This parameter accepts the following values: * `on-error` (default value) - Fallback to reading the profile from cache if an error arises. * `never` - Do not ever read profile from cache. |
-| `live_fetch` | `string` | No | Tweak the behavior of the API to fetch the fresh profile. This parameter accepts the following values: * `force` - Force the API to fetch the fresh profile. Costs an extra `9` credits on top of the cost of the base endpoint. * `default` (default value) - Do not force the API to fetch the fresh profile. Consider using `use_cache` instead. |
+| `extra` | `exclude \| include` | No | Enriches the Person Profile with extra details from external sources. Extra details include gender, birth date, industry and interests. This parameter accepts the following values: - `exclude` (default value) - Does not provide extra data field. - `include` - Append extra data to the person profile object. Costs an extra `1` credit on top of the cost of the base endpoint (if data is available). |
+| `github_profile_id` | `exclude \| include` | No | Enriches the Person Profile with GitHub ID from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide GitHub ID data field. - `include` - Append GitHub ID data to the person profile object. Costs an extra `1` credit on top of the cost of the base endpoint (if data is available). |
+| `facebook_profile_id` | `exclude \| include` | No | Enriches the Person Profile with Facebook ID from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide Facebook ID data field. - `include` - Append Facebook ID data to the person profile object. Costs an extra `1` credit on top of the cost of the base endpoint (if data is available). |
+| `twitter_profile_id` | `exclude \| include` | No | Enriches the Person Profile with Twitter ID from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide Twitter ID data field. - `include` - Append Twitter ID data to the person profile object. Costs an extra `1` credit on top of the cost of the base endpoint (if data is available). |
+| `personal_contact_number` | `exclude \| include` | No | Enriches the Person Profile with personal numbers from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide personal numbers data field. - `include` - Append personal numbers data to the person profile object. Costs an extra `1` credit per personal number returned on top of the cost of the base endpoint (if data is available). |
+| `personal_email` | `exclude \| include` | No | Enriches the Person Profile with personal emails from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide personal emails data field. - `include` - Append personal emails data to the person profile object. Costs an extra `1` credit per email returned on top of the cost of the base endpoint (if data is available). |
+| `use_cache` | `if-present \| if-recent` | No | `if-present` - Fetches profile from cache regardless of age of profile. If profile is not available in cache, API will attempt to source profile externally. `if-recent` (Default) - API will make a best effort to return a fresh profile no older than 29 days. Costs an extra `1` credit on top of the cost of the base endpoint. |
+| `fallback_to_cache` | `on-error \| never` | No | Tweaks the fallback behavior if an error arises from fetching a fresh profile. This parameter accepts the following values: * `on-error` (default value) - Fallback to reading the profile from cache if an error arises. * `never` - Do not ever read profile from cache. |
+| `live_fetch` | `default \| force` | No | Tweak the behavior of the API to fetch the fresh profile. This parameter accepts the following values: * `force` - Force the API to fetch the fresh profile. Costs an extra `9` credits on top of the cost of the base endpoint. * `default` (default value) - Do not force the API to fetch the fresh profile. Consider using `use_cache` instead. |
 
 
 
@@ -2418,11 +2485,350 @@ await corsair.enrichlayer.api.people.getPicture({ person_profile_url: 'https://w
 
 ---
 
+### identify
+
+`people.identify`
+
+Look up a person by any identifier: an email address, a profile username or URL, or a Facebook, Twitter/X, or GitHub username or profile URL. One of them is required; if several are given, only the first in this order is used: github, email, profile, facebook, twitter. The response includes creditCost from X-EnrichLayer-Credit-Cost when supplied. The public reference does not publish a fixed price for this route.
+
+**Risk:** `read`
+
+```ts
+await corsair.enrichlayer.api.people.identify({ profile: 'https://linkedin.com/in/williamhgates/', workEmail: 'include' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Email address. If several identifiers are given, only the first in the order github, email, profile, facebook, twitter is used. |
+| `profile` | `string` | No | Profile username (the part after /in/) or profile URL. If several identifiers are given, only the first in the order github, email, profile, facebook, twitter is used. |
+| `facebook` | `string` | No | Facebook username or profile URL. If several identifiers are given, only the first in the order github, email, profile, facebook, twitter is used. |
+| `twitter` | `string` | No | Twitter/X username or profile URL. If several identifiers are given, only the first in the order github, email, profile, facebook, twitter is used. |
+| `github` | `string` | No | GitHub username or profile URL. If several identifiers are given, only the first in the order github, email, profile, facebook, twitter is used. |
+| `socialLink` | `exclude \| include` | No | Include the social profile URLs, returned in the `contactInformation.socialLinks` section, along with the corresponding usernames in the `slug` section and the personal website in `websiteUrl`. |
+| `phoneNumber` | `exclude \| include` | No | Include phone numbers, returned in the `contactInformation.phoneNumbers` section. |
+| `personalEmail` | `exclude \| include` | No | Include personal emails, returned in `contactInformation.emails` with type "personal". |
+| `workEmail` | `exclude \| include` | No | Include work emails, returned in `contactInformation.emails` with type "work". |
+| `careerInsight` | `exclude \| include` | No | Include the estimated salary, seniority and the skills listed on the profile, returned in the `careerInsight` section. |
+| `developerProfile` | `exclude \| include` | No | Include the GitHub developer profile data, returned in the `developerProfile` section. |
+| `activities` | `exclude \| include` | No | Include up to 100 of the most recent posts from the person page, newest first with undated posts last, returned in the `activities` section. |
+| `maxAgeSeconds` | `number` | No | Maximum acceptable age of cached data, in seconds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `creditCost` | `number \| null` | No | Charge reported by X-EnrichLayer-Credit-Cost. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  slug?: {
+    linkedin?: string | null | null,
+    github?: string | null | null,
+    facebook?: string | null | null,
+    twitter?: string | null | null
+  } | null,
+  profileImageUrl?: {
+    linkedin?: string | null | null,
+    twitter?: string | null | null,
+    github?: string | null | null
+  } | null,
+  backgroundImageUrl?: {
+    linkedin?: string | null | null,
+    twitter?: string | null | null,
+    github?: string | null | null
+  } | null,
+  firstName?: string | null | null,
+  lastName?: string | null | null,
+  fullName?: string | null | null,
+  middleName?: string | null | null,
+  nickname?: string | null | null,
+  suffix?: string | null | null,
+  headline?: string | null | null,
+  headlineOverTime?: {
+    date?: string | null,
+    value?: number | string | null
+  }[] | null,
+  jobTitle?: string | null | null,
+  currentCompanies?: (string | null)[] | null,
+  about?: string | null | null,
+  websiteUrl?: string | null | null,
+  location?: {
+    country?: string | null | null,
+    countryIso3?: string | null | null,
+    countryFullName?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    stateFullName?: string | null | null,
+    rawLocationString?: string | null | null,
+    coordinates?: {
+      latitude?: number | null | null,
+      longitude?: number | null | null
+    } | null | null
+  } | null,
+  experience?: {
+    startDate?: string | null | null,
+    endDate?: string | null | null,
+    company?: {
+      name?: string | null | null,
+      slug?: {
+        linkedin?: string | null | null,
+        twitter?: string | null | null,
+        facebook?: string | null | null,
+        crunchbase?: string | null | null
+      } | null,
+      url?: string | null | null,
+      websiteUrl?: string | null | null,
+      industries?: {
+        id?: number | null | null,
+        value?: string | null,
+        primary?: boolean | null | null
+      }[] | null
+    } | null,
+    title?: string | null | null,
+    description?: string | null | null,
+    location?: string | null | null,
+    logoUrl?: string | null | null,
+    seniority?: string[] | null | null,
+    isDecisionMaker?: boolean | null | null,
+    employmentType?: string[] | null | null,
+    jobFunction?: string[] | null | null
+  }[] | null,
+  volunteering?: {
+    startDate?: string | null | null,
+    endDate?: string | null | null,
+    title?: string | null | null,
+    cause?: string | null | null,
+    organization?: {
+      name?: string | null | null,
+      slug?: {
+        linkedin?: string | null | null,
+        twitter?: string | null | null,
+        facebook?: string | null | null,
+        crunchbase?: string | null | null
+      } | null,
+      url?: string | null | null
+    } | null,
+    description?: string | null | null,
+    logoUrl?: string | null | null
+  }[] | null,
+  education?: {
+    startDate?: string | null | null,
+    endDate?: string | null | null,
+    fieldOfStudy?: string | null | null,
+    degreeName?: string | null | null,
+    school?: {
+      name?: string | null | null,
+      slug?: {
+        linkedin?: string | null | null,
+        twitter?: string | null | null,
+        facebook?: string | null | null,
+        crunchbase?: string | null | null
+      } | null,
+      url?: string | null | null
+    } | null,
+    description?: string | null | null,
+    logoUrl?: string | null | null,
+    grade?: string | null | null,
+    activities?: string | null | null
+  }[] | null,
+  certifications?: {
+    startDate?: string | null | null,
+    endDate?: string | null | null,
+    name?: string | null,
+    licenseNumber?: string | null | null,
+    displaySource?: string | null | null,
+    organization?: {
+      name?: string | null | null,
+      slug?: {
+        linkedin?: string | null | null,
+        twitter?: string | null | null,
+        facebook?: string | null | null,
+        crunchbase?: string | null | null
+      } | null,
+      url?: string | null | null
+    } | null,
+    url?: string | null | null
+  }[] | null,
+  accomplishments?: {
+    organizations?: {
+      startDate?: string | null | null,
+      endDate?: string | null | null,
+      name?: string | null,
+      position?: string | null | null,
+      description?: string | null | null
+    }[] | null,
+    honorsAwards?: {
+      title?: string | null,
+      issuer?: string | null | null,
+      issuedDate?: string | null | null,
+      description?: string | null | null
+    }[] | null,
+    courses?: {
+      name?: string | null,
+      number?: string | null | null
+    }[] | null,
+    projects?: {
+      startDate?: string | null | null,
+      endDate?: string | null | null,
+      title?: string | null,
+      description?: string | null | null,
+      url?: string | null | null
+    }[] | null,
+    testScores?: {
+      name?: string | null | null,
+      score?: string | null | null,
+      date?: string | null | null,
+      description?: string | null | null
+    }[] | null,
+    publications?: {
+      title?: string | null,
+      publisher?: string | null | null,
+      publishedDate?: string | null | null,
+      description?: string | null | null,
+      url?: string | null | null
+    }[] | null,
+    patents?: {
+      title?: string | null,
+      issuer?: string | null | null,
+      issuedDate?: string | null | null,
+      description?: string | null | null,
+      applicationNumber?: string | null | null,
+      patentNumber?: string | null | null,
+      url?: string | null | null
+    }[] | null
+  } | null,
+  contactInformation?: {
+    emails?: {
+      email?: string | null,
+      normalized?: string | null | null,
+      validity?: string | null | null,
+      validatedAt?: string | null | null,
+      gateway?: string | null | null,
+      type?: string | null | null
+    }[] | null,
+    phoneNumbers?: (string | null)[] | null | null,
+    socialLinks?: {
+      linkedinUrl?: string | null | null,
+      githubUrl?: string | null | null,
+      facebookUrl?: string | null | null,
+      twitterUrl?: string | null | null
+    } | null | null
+  } | null | null,
+  languages?: {
+    name?: string | null,
+    proficiency?: string | null | null
+  }[] | null,
+  interests?: string[] | null | null,
+  gender?: string | null | null,
+  industries?: {
+    id?: number | null | null,
+    value?: string | null,
+    primary?: boolean | null | null
+  }[] | null,
+  socialPresence?: {
+    followers?: {
+      linkedin?: number | null | null,
+      twitter?: number | null | null,
+      facebook?: number | null | null,
+      github?: number | null | null
+    } | null,
+    followerCountOverTime?: {
+      date?: string | null,
+      value?: number | string | null
+    }[] | null,
+    connections?: {
+      linkedin?: number | null | null,
+      twitter?: number | null | null,
+      facebook?: number | null | null,
+      github?: number | null | null
+    } | null
+  } | null,
+  relatedProfiles?: {
+    url?: string | null | null,
+    name?: string | null | null,
+    headline?: string | null | null,
+    location?: string | null | null
+  }[] | null,
+  recommendations?: string[] | null | null,
+  activities?: {
+    posts?: {
+      title?: string | null,
+      url?: string | null | null,
+      publishedDate?: string | null | null,
+      likes?: number | null,
+      comments?: number | null
+    }[] | null,
+    articles?: {
+      title?: string | null,
+      url?: string | null,
+      publishedDate?: string | null | null,
+      author?: string | null | null,
+      imageUrl?: string | null | null
+    }[] | null
+  } | null,
+  similarNames?: {
+    name?: string | null,
+    url?: string | null,
+    headline?: string | null | null,
+    location?: string | null | null
+  }[] | null,
+  groups?: {
+    id?: number | null | null,
+    name?: string | null | null,
+    url?: string | null | null
+  }[] | null,
+  developerProfile?: {
+    github?: {
+      username?: string | null | null,
+      avatarUrl?: string | null | null,
+      followersCount?: number | null | null,
+      followingCount?: number | null | null,
+      publicReposCount?: number | null | null,
+      publicGistsCount?: number | null | null,
+      languages?: string[] | null | null,
+      contributionsCount?: number | null | null
+    } | null
+  } | null | null,
+  careerInsight?: {
+    estimatedSalary?: {
+      min?: number | null | null,
+      max?: number | null | null
+    } | null | null,
+    seniority?: {
+      totalExperienceYears?: number | null | null,
+      currentTenureYears?: number | null | null,
+      averageTenureYears?: number | null | null,
+      isInfluencer?: boolean | null | null
+    } | null | null,
+    skills?: string[] | null | null
+  } | null | null,
+  meta?: {
+    updatedAt?: string | null,
+    activityAt?: string | null | null,
+    experienceRestrictedOn?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### resolve
 
 `people.resolve`
 
-Cost: 2 credits / successful request. Look up a person with a name and company information. Credits are charged by default even when no match is found; use `similarity_checks=skip` to avoid charges on null results.
+Cost: 2 credits / successful request. Look up a person with a name and company information. Credits are charged by default even when no match is found; use `similarity_checks=skip` to avoid charges on null results. Enriching the matched profile adds 1 credit.
 
 **Risk:** `read`
 
@@ -2436,8 +2842,8 @@ await corsair.enrichlayer.api.people.resolve({ company_domain: 'gatesfoundation.
 |------|------|----------|-------------|
 | `company_domain` | `string` | Yes | Company name or domain |
 | `first_name` | `string` | Yes | First name of the user |
-| `similarity_checks` | `string` | No | Controls whether the API endpoint performs similarity comparisons between the input parameters and the results or simply returns the closest match. For instance, if you are searching for a person named "Jane Smith", and the closest result we have is "Tom Garcia", our similarity checks will discard the obviously incorrect result and return `null` instead of a false positive. Include similarity checks to eliminate false positives. However, be aware that this might yield fewer results as false positives are discarded. Credits will still be deducted even if we return `null`. You can choose to skip similarity checks, in which case no credits will be charged if we return `null`. This parameter accepts the following values: * `include` (default) - Perform similarity checks and discard false positives. Credits will be deducted even if we return null . * `skip` - Bypass similarity checks. No credits will be deducted if no results are returned. |
-| `enrich_profile` | `string` | No | Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require fresh profile data, please chain this API call with the [People Profile Endpoint](/docs/api/v2/people-api/person-profile) with the `use_cache=if-recent` parameter. |
+| `similarity_checks` | `include \| skip` | No | Controls whether the API endpoint performs similarity comparisons between the input parameters and the results or simply returns the closest match. For instance, if you are searching for a person named "Jane Smith", and the closest result we have is "Tom Garcia", our similarity checks will discard the obviously incorrect result and return `null` instead of a false positive. Include similarity checks to eliminate false positives. However, be aware that this might yield fewer results as false positives are discarded. Credits will still be deducted even if we return `null`. You can choose to skip similarity checks, in which case no credits will be charged if we return `null`. This parameter accepts the following values: * `include` (default) - Perform similarity checks and discard false positives. Credits will be deducted even if we return null . * `skip` - Bypass similarity checks. No credits will be deducted if no results are returned. |
+| `enrich_profile` | `skip \| enrich` | No | Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require fresh profile data, please chain this API call with the [People Profile Endpoint](https://enrichlayer.com/docs/api/v2/people-api/person-profile) with the `use_cache=if-recent` parameter. |
 | `location` | `string` | No | The location of this user. Name of country, city or state. |
 | `title` | `string` | No | Title that user is holding at his/her current job |
 | `last_name` | `string` | No | Last name of the user |
@@ -2707,7 +3113,7 @@ await corsair.enrichlayer.api.people.resolve({ company_domain: 'gatesfoundation.
 
 `people.resolveByEmail`
 
-Cost: 3 credits / successful request. Resolve a person profile from an email address. Works with both personal and work email addresses. Credits are charged by default (`lookup_depth=deep`) even when no match is found; use `lookup_depth=superficial` to avoid charges on null results.
+Cost: 3 credits / successful request. Resolve a person profile from an email address. Works with both personal and work email addresses. Credits are charged by default (`lookup_depth=deep`) even when no match is found; use `lookup_depth=superficial` to avoid charges on null results. Enriching the matched profile adds 1 credit.
 
 **Risk:** `read`
 
@@ -2720,8 +3126,8 @@ await corsair.enrichlayer.api.people.resolveByEmail({ email: 'satya@microsoft.co
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `email` | `string` | Yes | Email address of the user you want to look up. |
-| `lookup_depth` | `string` | No | This parameter describes the depth options for our API lookup function. This endpoint can execute either a superficial or a deep lookup. A **superficial lookup** involves comparing the provided email with entries in our database. This approach tends to yield fewer results and is typically less effective for work-related email addresses. However, it does not consume any credits if no results are returned. On the other hand, a **deep lookup** extends beyond our database to utilize advanced heuristics and identify the individual associated with a given email. This method is particularly recommended for work emails. Please note the following valid values for the depth of the lookup: * `superficial`: No credits are consumed if no results are found. * `deep` (default): Credits are used regardless of whether any results are returned. |
-| `enrich_profile` | `string` | No | Enrich the result with a cached profile (if any). Valid values are: * `skip` (default): do not enrich the results with cached profile data. * `enrich`: enriches the result with cached profile data. Calling this API endpoint with this parameter would add `1` additional credit. If you require fresh profile data, please chain this API call with the `linkedin_profile_url` result with the [Person Profile Endpoint](#people-api-person-profile-endpoint) with the `use_cache=if-recent` parameter. |
+| `lookup_depth` | `superficial \| deep` | No | This parameter describes the depth options for this lookup. This endpoint can execute either a superficial or a deep lookup. A **superficial lookup** involves comparing the provided email with entries in Enrich Layer’s database. This approach tends to yield fewer results and is typically less effective for work-related email addresses. However, it does not consume any credits if no results are returned. On the other hand, a **deep lookup** extends beyond Enrich Layer’s database to utilize advanced heuristics and identify the individual associated with a given email. This method is particularly recommended for work emails. Please note the following valid values for the depth of the lookup: * `superficial`: No credits are consumed if no results are found. * `deep` (default): Credits are used regardless of whether any results are returned. |
+| `enrich_profile` | `skip \| enrich` | No | Enrich the result with a cached profile (if any). Valid values are: * `skip` (default): do not enrich the results with cached profile data. * `enrich`: enriches the result with cached profile data. Calling this API endpoint with this parameter would add `1` additional credit. If you require fresh profile data, please chain this API call with the `linkedin_profile_url` result with the Person Profile Endpoint with the `use_cache=if-recent` parameter. |
 
 
 
@@ -3001,7 +3407,7 @@ await corsair.enrichlayer.api.people.resolveByPhone({ phone_number: '+1415555267
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `phone_number` | `string` | Yes | [E.164 formatted](/docs/guides/e164-phone-format) phone number of the person you want to identify social media profiles of. |
+| `phone_number` | `string` | Yes | [E.164 formatted](https://enrichlayer.com/docs/guides/e164-phone-format) phone number of the person you want to identify social media profiles of. |
 
 
 
@@ -3021,7 +3427,7 @@ await corsair.enrichlayer.api.people.resolveByPhone({ phone_number: '+1415555267
 
 `people.search`
 
-Cost: 3 credits / Profile URL. Search for people who meet a set of criteria within our exhaustive dataset of people profiles. This API endpoint can return at most 10,000,000 results per search. Each search expression for a parameter is limited to a maximum of 255 characters. Search expressions follow the Boolean Search Syntax. A standard page costs up to 300 credits at 100 results. A fresh or enriched page is limited to 10 results and costs up to 60 credits.
+Cost: 3 credits / Profile URL. Search for people who meet a set of criteria within Enrich Layer’s dataset of people profiles. This API endpoint can return at most 10,000,000 results per search. Each search expression for a parameter is limited to a maximum of 255 characters. Search expressions follow the Boolean Search Syntax. A standard page costs up to 300 credits at 100 results. A fresh or enriched page is limited to 10 results and costs up to 60 credits.
 
 **Risk:** `read`
 
@@ -3066,8 +3472,8 @@ await corsair.enrichlayer.api.people.search({ country: 'US', current_role_title:
 | `current_company_type` | `string` | No | Filter people who are currently working at a company of the provided type. Possible values: * `EDUCATIONAL`: Educational Institution * `GOVERNMENT_AGENCY`: Government Agency * `NON_PROFIT` : Nonprofit * `PARTNERSHIP` : Partnership * `PRIVATELY_HELD` : Privately Held * `PUBLIC_COMPANY` : Public Company * `SELF_EMPLOYED` : Self-Employed * `SELF_OWNED` : Sole Proprietorship |
 | `current_company_follower_count_min` | `string` | No | Filter people who are currently working at a company with a follower count of **more than** this value. |
 | `current_company_follower_count_max` | `string` | No | Filter people who are currently working at a company with a follower count **less than** this value. |
-| `current_company_industry` | `string` | No | Filter people who are currently working at a company belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values). We also infer a company's industry from various attributes. For example, the primary industry for `https://www.linkedin.com/company/apple` may be `Computers and Electronics Manufacturing`, but we may also classify it under `Software Development`. If you want to filter by the primary industry only, please refer to the `current_company_primary_industry` parameter. |
-| `current_company_primary_industry` | `string` | No | Filter people who are currently working at a company belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values). |
+| `current_company_industry` | `string` | No | Filter people who are currently working at a company belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](https://enrichlayer.com/docs/guides/industry-values). We also infer a company's industry from various attributes. For example, the primary industry for `https://www.linkedin.com/company/apple` may be `Computers and Electronics Manufacturing`, but we may also classify it under `Software Development`. If you want to filter by the primary industry only, please refer to the `current_company_primary_industry` parameter. |
+| `current_company_primary_industry` | `string` | No | Filter people who are currently working at a company belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](https://enrichlayer.com/docs/guides/industry-values). |
 | `current_company_specialities` | `string` | No | Filter people who are currently working at a company with a specialty matching the provided search expression. Please note that we use the spelling `specialities` rather than `specialties` in this document. |
 | `current_company_employee_count_category` | `string` | No | Filter people who are currently working at a company in this employee count category. This parameter will take precedence over `current_company_employee_count_min` and `current_company_employee_count_max` parameters. The valid values are: - `custom` (default): uses `current_company_employee_count_min` and `current_company_employee_count_max` parameters - `startup`: 1-10 employees - `small`: 11-50 employees - `medium`: 51-250 employees - `large`: 251-1000 employees - `enterprise`: 1001+ employees |
 | `current_company_employee_count_min` | `string` | No | Filter people who are currently working at a company with **at least** this many employees. |
@@ -3085,8 +3491,8 @@ await corsair.enrichlayer.api.people.search({ country: 'US', current_role_title:
 | `page_size` | `string` | Yes | Results per request, from 1 to 100. |
 | `follower_count_min` | `string` | No | Filter people with a follower count of **more than** this value. |
 | `follower_count_max` | `string` | No | Filter people with a follower count **less than** this value. |
-| `enrich_profiles` | `string` | No | Get the person's complete profile data rather than just the URLs to their profiles. Each request respond with a streaming response of profiles. The valid values are: * `skip` (default): lists person's profile url only * `enrich`: include person's profile data in the list Calling this API endpoint with this parameter would add `1` credit per enriched result returned. A profile returned without enrichment will not incur any per-profile charges. |
-| `use_cache` | `string` | No | Define the freshness guarantee on the results returned. This parameter accepts the following values: if-present (default value) - Returns result as it is without any freshness guarantee if-recent - Will make a best effort to return results of profiles no older than 29 days. Costs 1 extra credit per result on top of the base cost of the endpoint for users on the Growth or larger subscription. For all other users, it will cost 2 extra credits per result on top of the base cost of the endpoint. Note: If use_cache=if-recent, page_size is limited to a value of 10 or smaller. |
+| `enrich_profiles` | `skip \| enrich` | No | Get the person's complete profile data rather than just the URLs to their profiles. The completed page includes enriched profiles. The valid values are: * `skip` (default): lists person's profile url only * `enrich`: include person's profile data in the list Calling this API endpoint with this parameter would add `1` credit per enriched result returned. A profile returned without enrichment will not incur any per-profile charges. |
+| `use_cache` | `if-present \| if-recent` | No | Define the freshness guarantee on the results returned. This parameter accepts the following values: if-present (default value) - Returns result as it is without any freshness guarantee if-recent - Will make a best effort to return results of profiles no older than 29 days. Costs 1 extra credit per result on top of the base cost of the endpoint for users on the Growth or larger subscription. For all other users, it will cost 2 extra credits per result on top of the base cost of the endpoint. Note: If use_cache=if-recent, page_size is limited to a value of 10 or smaller. |
 | `next_token` | `string` | No | The token for fetching the next page of results. Take the value of the `next_token` query parameter from the `next_page` URL of the previous response. When this parameter is provided, the search query is restored from the token. Filter parameters are not applied to the search, but they must still be syntactically valid, otherwise the request fails with a 400; only `page_size`, `enrich_profiles` and `use_cache` are honored. |
 
 
@@ -3332,12 +3738,12 @@ await corsair.enrichlayer.api.people.search({ country: 'US', current_role_title:
 
 `phones.findPersonal`
 
-Cost: 1 credit / contact number returned. Find personal phone numbers associated with a given social media profile. This operation caps each call at 10 results and 10 credits.
+Cost: 1 credit / contact number returned. Find personal phone numbers associated with a given social media profile. At most 10 results and 10 credits per call.
 
 **Risk:** `read`
 
 ```ts
-await corsair.enrichlayer.api.phones.findPersonal({ profile_url: 'https://www.linkedin.com/in/jonathanchan', page_size: '5' });
+await corsair.enrichlayer.api.phones.findPersonal({ profile_url: 'https://www.linkedin.com/in/williamhgates', page_size: '5' });
 ```
 
 **Input**
@@ -3367,7 +3773,7 @@ await corsair.enrichlayer.api.phones.findPersonal({ profile_url: 'https://www.li
 
 `schools.get`
 
-Cost: 1 credit / successful request. Get structured data of a School Profile.
+Cost: 1 credit / successful request. Get structured data of a School Profile. The 1-credit profile costs 2 credits with use_cache=if-recent or 10 with live_fetch=force. The conservative maximum with both charges is 11 credits.
 
 **Risk:** `read`
 
@@ -3380,8 +3786,8 @@ await corsair.enrichlayer.api.schools.get({ url: 'https://www.linkedin.com/schoo
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `url` | `string` | Yes | URL of the School Profile to crawl. |
-| `use_cache` | `string` | No | `if-present` The default behavior.Fetches profile from cache regardless of age of profile. If profile is not available in cache, API will attempt to source profile externally. `if-recent` API will make a best effort to return a fresh profile no older than 29 days.Costs an extra `1` credit on top of the cost of the base endpoint. |
-| `live_fetch` | `string` | No | Tweak the behavior of the API to fetch the fresh profile. This parameter accepts the following values: * `force` - Force the API to fetch the fresh profile. Costs an extra `9` credits on top of the cost of the base endpoint. * `default` (default value) - Do not force the API to fetch the fresh profile. Consider using `use_cache` instead. |
+| `use_cache` | `if-present \| if-recent` | No | `if-present` The default behavior.Fetches profile from cache regardless of age of profile. If profile is not available in cache, API will attempt to source profile externally. `if-recent` API will make a best effort to return a fresh profile no older than 29 days.Costs an extra `1` credit on top of the cost of the base endpoint. |
+| `live_fetch` | `default \| force` | No | Tweak the behavior of the API to fetch the fresh profile. This parameter accepts the following values: * `force` - Force the API to fetch the fresh profile. Costs an extra `9` credits on top of the cost of the base endpoint. * `default` (default value) - Do not force the API to fetch the fresh profile. Consider using `use_cache` instead. |
 
 
 
@@ -3392,7 +3798,7 @@ await corsair.enrichlayer.api.schools.get({ url: 'https://www.linkedin.com/schoo
 | `linkedin_internal_id` | `string \| null` | No | Internal and immutable ID of this Company profile. |
 | `description` | `string \| null \| null` | No | A textual description of the company. |
 | `website` | `string \| null \| null` | No | The URL of the company's website. |
-| `industry` | `string \| null \| null` | No | The `industry` attribute, found in a Company profile, describes the industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values). |
+| `industry` | `string \| null \| null` | No | The `industry` attribute, found in a Company profile, describes the industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](https://enrichlayer.com/docs/guides/industry-values). |
 | `company_size` | `(number \| null \| number \| null)[] \| null` | No | Sequenced range of company head count |
 | `company_size_on_linkedin` | `number \| null` | No | The size of the company. |
 | `hq` | `object \| null` | No | — |

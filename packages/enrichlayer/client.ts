@@ -1,6 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { asErrorRecord, redactProviderText } from './error-detail';
 
 const MAX_RETRY_WAIT_MS = 60_000;
 
@@ -22,58 +23,19 @@ function retryAfterMs(value: string | null): number | undefined {
 	return Number.isFinite(date) ? Math.max(date - Date.now(), 0) : undefined;
 }
 
-function safeDetail(
+function readVendorError(
 	body: unknown,
 	key: string,
-	sent: Record<string, unknown>,
-): string | undefined {
-	if (typeof body !== 'object' || body === null) return undefined;
-	const record = body as Record<string, unknown>;
-	const detail =
-		record.message ??
-		record.detail ??
-		(typeof record.error === 'string' ? record.error : undefined);
-	if (Array.isArray(detail)) {
-		// FastAPI's validation errors wrap untrusted request values under input and ctx.
-		return 'Request validation failed (see the operation input schema)';
-	}
-	if (typeof detail !== 'string') return undefined;
-	const values = new Set<string>([key]);
-	function add(value: unknown) {
-		if (typeof value === 'string' || typeof value === 'number') {
-			const str = String(value);
-			if (str) {
-				values.add(str);
-				values.add(encodeURIComponent(str.toWellFormed()));
-			}
-		} else if (Array.isArray(value)) {
-			value.forEach(add);
-		} else if (typeof value === 'object' && value !== null) {
-			for (const [name, inner] of Object.entries(value)) {
-				add(name);
-				add(inner);
-			}
-		}
-	}
-	Object.values(sent).forEach(add);
-	let cleaned = detail.split(key).join('[REDACTED]');
-	for (const value of [...values].sort((a, b) => b.length - a.length)) {
-		if (value.length < 6) {
-			const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-			cleaned = cleaned.replace(
-				new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'gu'),
-				'[REDACTED]',
-			);
-		} else {
-			cleaned = cleaned.split(value).join('[REDACTED]');
-		}
-	}
-	return cleaned
-		.replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, '[REDACTED]')
-		.replace(
-			/(?:\+\d{1,3}[-. ]?)?(?:\(\d{3}\)|\d{3})[-. ]?\d{3}[-. ]?\d{4}\b/g,
-			'[REDACTED]',
-		);
+	input: Record<string, unknown>,
+) {
+	const { code, name, description } = asErrorRecord(body);
+	const redact = redactProviderText(key, input);
+	return {
+		code: typeof code === 'number' ? code : undefined,
+		name: typeof name === 'string' ? redact(name) : undefined,
+		description:
+			typeof description === 'string' ? redact(description) : undefined,
+	};
 }
 
 export async function getEnrichLayer(
@@ -83,33 +45,49 @@ export async function getEnrichLayer(
 	input: Record<string, unknown>,
 ): Promise<unknown> {
 	if (!key) throw new AuthMissingError('enrichlayer', 'api_key');
+	if (!/^[\x21-\x7e]+$/.test(key)) {
+		throw new Error('Enrich Layer API key contains invalid characters');
+	}
 	const v3 = path.startsWith('/v3/');
 	const base = v3 ? 'https://api.enrichlayer.com' : 'https://enrichlayer.com';
 	const url = new URL(path, base);
 	url.search = query.toString();
 	for (let attempt = 0; ; attempt++) {
+		const signal = AbortSignal.timeout(v3 ? 300_000 : 90_000);
 		const response = await fetch(url, {
 			method: 'GET',
 			headers: { Accept: 'application/json', Authorization: `Bearer ${key}` },
 			redirect: 'manual',
-			signal: AbortSignal.timeout(v3 ? 300_000 : 90_000),
+			signal,
 		});
 		if (response.ok) {
 			try {
-				return await response.json();
+				const data: unknown = await response.json();
+				if (!v3) return data;
+				const cost = response.headers.get('X-EnrichLayer-Credit-Cost');
+				const creditCost = Number(cost);
+				return cost?.trim() && Number.isFinite(creditCost) && creditCost >= 0
+					? { data, creditCost }
+					: { data };
 			} catch {
+				if (signal.aborted) throw new Error('Enrich Layer response timed out');
 				throw new Error('Enrich Layer returned invalid JSON');
 			}
 		}
 		const retryAfter = retryAfterMs(response.headers.get('Retry-After'));
 		const wait = retryAfter ?? 1000 * 2 ** attempt;
-		if (response.status === 429 && attempt < 3 && wait <= MAX_RETRY_WAIT_MS) {
-			await response.body?.cancel();
+		if (
+			(response.status === 429 || response.status === 503) &&
+			attempt < 3 &&
+			wait <= MAX_RETRY_WAIT_MS
+		) {
+			await response.body?.cancel().catch(() => undefined);
 			await delay(wait);
 			continue;
 		}
 		const body: unknown = await response.json().catch(() => undefined);
-		const detail = safeDetail(body, key, input);
+		const vendor = readVendorError(body, key, input);
+		const reason = [vendor.name, vendor.description].filter(Boolean).join(': ');
 		throw new ApiError(
 			{ method: 'GET', url: path },
 			{
@@ -117,9 +95,9 @@ export async function getEnrichLayer(
 				ok: false,
 				status: response.status,
 				statusText: '',
-				body: detail ? { detail } : undefined,
+				body: vendor,
 			},
-			`Enrich Layer HTTP ${response.status}${detail ? `: ${detail}` : ''}`,
+			`Enrich Layer HTTP ${response.status}${reason ? `: ${reason}` : ''}`,
 			{ retryAfter },
 		);
 	}

@@ -13,6 +13,7 @@ export type EnrichLayerJsonValue =
 	| { [key: string]: EnrichLayerJsonValue | undefined };
 
 export const ENRICHLAYER_OPERATION_IDS = [
+	'companies.findByName',
 	'companies.findLogos',
 	'companies.get',
 	'companies.getPicture',
@@ -33,6 +34,7 @@ export const ENRICHLAYER_OPERATION_IDS = [
 	'jobs.list',
 	'people.get',
 	'people.getPicture',
+	'people.identify',
 	'people.resolve',
 	'people.resolveByEmail',
 	'people.resolveByPhone',
@@ -244,7 +246,7 @@ export type EnrichLayerEducation = {
 	degree_name?: string | null;
 	/** The school that the user attended. */
 	school?: string | null;
-	/** The school's profile URL. If present, could be used with [School Profile Endpoint](#school-api-school-profile-endpoint) for more info. */
+	/** The school's profile URL. If present, could be used with School Profile Endpoint for more info. */
 	school_linkedin_profile_url?: string | null;
 	/** The school's profile URL on Facebook. */
 	school_facebook_profile_url?: string | null;
@@ -295,7 +297,7 @@ export type EnrichLayerExperience = {
 	ends_at?: EnrichLayerDate | null;
 	/** The company's display name. */
 	company?: string | null;
-	/** The company's profile URL. If present, could be used with [Company Profile Endpoint](#company-api-company-profile-endpoint) for more info. */
+	/** The company's profile URL. If present, could be used with Company Profile Endpoint for more info. */
 	company_linkedin_profile_url?: string | null;
 	/** The company's profile URL on Facebook. */
 	company_facebook_profile_url?: string | null;
@@ -363,7 +365,7 @@ export type EnrichLayerJobListEntry = {
 	company_url?: string | null;
 	/** Job title of the posted job. */
 	job_title?: string | null;
-	/** Job Profile URL. You can fetch details about this job using this URL via the [Job Profile API Endpoint](/docs/api/v2/jobs-api/job-profile). */
+	/** Job Profile URL. You can fetch details about this job using this URL via the [Job Profile API Endpoint](https://enrichlayer.com/docs/api/v2/jobs-api/job-profile). */
 	job_url?: string | null;
 	/** The date that this job was listed. */
 	list_date?: string | null;
@@ -435,7 +437,7 @@ export type EnrichLayerLinkedinCompany = {
 	description?: string | null;
 	/** The URL of the company's website. */
 	website?: string | null;
-	/** The `industry` attribute, found in a Company profile, describes the industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values). */
+	/** The `industry` attribute, found in a Company profile, describes the industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](https://enrichlayer.com/docs/guides/industry-values). */
 	industry?: string | null;
 	/** Sequenced range of company head count */
 	company_size?: Array<number | null> | null;
@@ -487,7 +489,7 @@ export type EnrichLayerLinkedinSchool = {
 	description?: string | null;
 	/** The URL of the company's website. */
 	website?: string | null;
-	/** The `industry` attribute, found in a Company profile, describes the industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](/docs/guides/industry-values). */
+	/** The `industry` attribute, found in a Company profile, describes the industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](https://enrichlayer.com/docs/guides/industry-values). */
 	industry?: string | null;
 	/** Sequenced range of company head count */
 	company_size?: Array<number | null> | null;
@@ -547,7 +549,7 @@ export type EnrichLayerPatent = {
 };
 
 export type EnrichLayerPeopleAlsoViewed = {
-	/** URL of the profile. Useable with [Person profile endpoint](#people-api-person-profile-endpoint) */
+	/** URL of the profile. Useable with Person profile endpoint */
 	link?: string | null;
 	name?: string | null;
 	summary?: string | null;
@@ -883,7 +885,7 @@ export type EnrichLayerVolunteeringExperience = {
 	cause?: string | null;
 	/** The company's display name. */
 	company?: string | null;
-	/** The company's profile URL. If present, could be used with [Company Profile Endpoint](#company-api-company-profile-endpoint) for more info. */
+	/** The company's profile URL. If present, could be used with Company Profile Endpoint for more info. */
 	company_linkedin_profile_url?: string | null;
 	description?: string | null;
 	/** URL of the logo of the organisation. */
@@ -891,6 +893,10 @@ export type EnrichLayerVolunteeringExperience = {
 };
 
 export type EnrichLayerOperationInputs = {
+	'companies.findByName': {
+		/** Company name to search for. */
+		q: string;
+	};
 	'companies.findLogos': {
 		/** Company name or domain to search for. */
 		q: string;
@@ -899,21 +905,21 @@ export type EnrichLayerOperationInputs = {
 		/** URL Company Profile to crawl. */
 		url: string;
 		/** Appends categories data of this company. Default value is `"exclude"`. The other acceptable value is `"include"`, which will include these categories (if available) for `1` extra credit. */
-		categories?: string;
+		categories?: 'exclude' | 'include';
 		/** Returns a list of funding rounds that this company has received. Default value is `"exclude"`. The other acceptable value is `"include"`, which will include these categories (if available) for `1` extra credit. */
-		funding_data?: string;
+		funding_data?: 'exclude' | 'include';
 		/** Returns a list of investment portfolio exits. Default value is `"exclude"`. The other acceptable value is `"include"`, which will include these categories (if available) for `1` extra credit. */
-		exit_data?: string;
+		exit_data?: 'exclude' | 'include';
 		/** Provides further enriched data on acquisitions made by this company from external sources. Default value is `"exclude"`. The other acceptable value is `"include"`, which will include these acquisition data (if available) for `1` extra credit. */
-		acquisitions?: string;
+		acquisitions?: 'exclude' | 'include';
 		/** Enriches the Company Profile with extra details from external sources. Details include Crunchbase ranking, contact email, phone number, Facebook account, Twitter account, funding rounds and amount, IPO status, investor information, etc. Default value is `"exclude"`. The other acceptable value is… */
-		extra?: string;
+		extra?: 'exclude' | 'include';
 		/** `if-present` - Fetches profile from cache regardless of age of profile. If profile is not available in cache, API will attempt to source profile externally. `if-recent` (Default) - API will make a best effort to return a fresh profile no older than 29 days. Costs an extra `1` credit on top of… */
-		use_cache?: string;
+		use_cache?: 'if-present' | 'if-recent';
 		/** Tweaks the fallback behavior if an error arises from fetching a fresh profile. This parameter accepts the following values: * `on-error` (default value) - Fallback to reading the profile from cache if an error arises. * `never` - Do not ever read profile from cache. */
-		fallback_to_cache?: string;
+		fallback_to_cache?: 'on-error' | 'never';
 		/** Tweak the behavior of the API to fetch the fresh profile. This parameter accepts the following values: * `force` - Force the API to fetch the fresh profile. Costs an extra `9` credits on top of the cost of the base endpoint. * `default` (default value) - Do not force the API to fetch the fresh… */
-		live_fetch?: string;
+		live_fetch?: 'default' | 'force';
 	};
 	'companies.getPicture': {
 		/** Profile URL of the company that you are trying to get the profile picture of. */
@@ -927,7 +933,7 @@ export type EnrichLayerOperationInputs = {
 		/** Company Name Requires either `company_domain` or `company_name` */
 		company_name?: string;
 		/** Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require… */
-		enrich_profile?: string;
+		enrich_profile?: 'skip' | 'enrich';
 	};
 	'companies.resolveId': {
 		/** The company's internal, immutable numeric ID. */
@@ -982,10 +988,10 @@ export type EnrichLayerOperationInputs = {
 		domain_name?: string;
 		/** Results per request, from 1 to 100. */
 		page_size: string;
-		/** Get the company's complete profile data rather than just the URLs to their profiles. Each request respond with a streaming response of profiles. The valid values are: - skip (default): lists company's profile url - enrich: include company's profile data in the list Calling this API endpoint with… */
-		enrich_profiles?: string;
+		/** Get the company's complete profile data rather than just the URLs to their profiles. The completed page includes enriched profiles. The valid values are: - skip (default): lists company's profile url - enrich: include company's profile data in the list Calling this API endpoint with this… */
+		enrich_profiles?: 'skip' | 'enrich';
 		/** Define the freshness guarantee on the results returned. This parameter accepts the following values: if-present (default value) - Returns result as it is without any freshness guarantee if-recent - Will make a best effort to return results of profiles no older than 29 days. Costs 1 extra credit… */
-		use_cache?: string;
+		use_cache?: 'if-present' | 'if-recent';
 		/** The token for fetching the next page of results. Take the value of the `next_token` query parameter from the `next_page` URL of the previous response. When this parameter is provided, the search query is restored from the token. Filter parameters are not applied to the search, but they must… */
 		next_token?: string;
 	};
@@ -1014,7 +1020,7 @@ export type EnrichLayerOperationInputs = {
 		/** The Facebook Profile URL from which you wish to extract personal email addresses. Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`. */
 		facebook_profile_url?: string;
 		/** How to validate each email. Takes the following values: * `none` (default) - Do not perform email validation. * `fast` - Perform fast email validation (does not cost extra credit). * `precise` - Perform deliverability validation (costs 1 extra credit per email found). For backward-compatibility… */
-		email_validation?: string;
+		email_validation?: 'none' | 'fast' | 'precise';
 		/** Results per request, from 1 to 10. */
 		page_size: string;
 	};
@@ -1026,15 +1032,15 @@ export type EnrichLayerOperationInputs = {
 		/** URL of the Company Profile to target. */
 		url: string;
 		/** Include profiles that match the company name. The Employee Count Endpoint works by identifying individual profiles with work experience that provides an exact match to the Company Profile URL provided. Including this option also allows profiles with at least one work experience that exactly… */
-		coy_name_match?: string;
+		coy_name_match?: 'exclude' | 'include';
 		/** Time travel back in time and fetch the employee count of a company at any particular date. This parameter takes an ISO8601 timestamp with the representation of "YYYY-MM-DD". Costs `1` extra credit on top of the base cost of the endpoint for users on the Growth or larger subscription. For all… */
 		at_date?: string;
 		/** `if-present`: The default behavior. Fetches data from cache regardless of age of profile. `if-recent`: API will make a best effort to return a fresh data no older than 29 days. Costs an extra 1 credit on top of the cost of the base endpoint. - Note: When `use_cache=if-recent`, the… */
-		use_cache?: string;
+		use_cache?: 'if-present' | 'if-recent';
 		/** Option to include a retrieved employee count value from the target company's profile. Valid values are `include` and `exclude`: * `exclude` (default) : To exclude the retrieved employee count. * `include` : To include the retrieved employee count. Costs an extra `1` credit on top of the base… */
-		estimated_employee_count?: string;
+		estimated_employee_count?: 'exclude' | 'include';
 		/** Parameter to tell the API to filter past or current employees. Valid values are `current`, `past`, and `all`: * `current` (default) : count current employees * `past` : count past employees * `all` : count current & past employees */
-		employment_status?: string;
+		employment_status?: 'current' | 'past' | 'all';
 	};
 	'employees.findByRole': {
 		/** Role of the profile that you are looking up */
@@ -1042,27 +1048,27 @@ export type EnrichLayerOperationInputs = {
 		/** Name of the company that you are searching for */
 		company_name: string;
 		/** Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require… */
-		enrich_profile?: string;
+		enrich_profile?: 'skip' | 'enrich';
 	};
 	'employees.list': {
 		/** URL of the Company Profile to target. */
 		url: string;
 		/** Include profiles that match the company name. The Employee Listing Endpoint works by identifying individual profiles with work experience that provides an exact match to the Company Profile URL provided. Including this option also allows profiles with at least one work experience that exactly… */
-		coy_name_match?: string;
+		coy_name_match?: 'exclude' | 'include';
 		/** Define the freshness guarantee on the results returned. This parameter accepts the following values: * `if-present` (default value) - Returns result as it is without any freshness guarantee * `if-recent` - Will make a best effort to return results of profiles no older than 29 days. Costs `1`… */
-		use_cache?: string;
+		use_cache?: 'if-present' | 'if-recent';
 		/** Limit the result set to the country locality of the profile. For example, set the parameter of `country=us` if you only want profiles from the US. Or you can set the parameter to `country=us,sg` if you want employees from both the US and Singapore. This parameter accepts a comma-separated… */
 		country?: string;
-		/** Get the full profile of employees instead of only their profile urls. Each request respond with a streaming response of profiles. The valid values are: * `skip` (default): lists employee's profile url * `enrich`: lists full profile of employees Calling this API endpoint with this parameter would… */
-		enrich_profiles?: string;
-		/** Filter employees by their title using boolean search expression. This parameter will take precedence over `role_search` parameter if both are provided. The default value of this parameter is `null`. The value provided for this parameter must follow Boolean Search Syntax. It must not exceed 255… */
+		/** Get the full profile of employees instead of only their profile urls. The completed page includes enriched profiles. The valid values are: * `skip` (default): lists employee's profile url * `enrich`: lists full profile of employees Calling this API endpoint with this parameter would add `1`… */
+		enrich_profiles?: 'skip' | 'enrich';
+		/** Filter employees by their title using boolean search expression. The default value of this parameter is `null`. The value provided for this parameter must follow Boolean Search Syntax. It must not exceed 255 characters. This parameter is **case-insensitive**; matching ignores capitalization in… */
 		boolean_role_search?: string;
 		/** Results per request, from 1 to 100. */
 		page_size: string;
 		/** Parameter to tell the API to return past or current employees. Valid values are `current`, `past`, and `all`: * `current` (default) : lists current employees * `past` : lists past employees * `all` : lists current & past employees */
-		employment_status?: string;
+		employment_status?: 'current' | 'past' | 'all';
 		/** Sort employees by recency. Valid values are: * `recently-joined` - Sort employees by their join date. The most recent employee is on the top of the list. * `recently-left` - Sort employees by their departure date. The most recent employee who had just left is on the top of this list. * `oldest`… */
-		sort_by?: string;
+		sort_by?: 'none' | 'recently-joined' | 'recently-left' | 'oldest';
 		/** Enable support for Company Profile URLs with numerical IDs. This parameter accepts the following values: - `false` (default value) - Will not resolve numerical IDs. - `true` - Enable support for Company Profile URLs with numerical IDs. Costs an extra `2` credit on top of the base cost of the… */
 		resolve_numeric_id?: string;
 		/** The cursor for fetching the next page of results. Take the value of the `after` query parameter from the `next_page` URL of the previous response. */
@@ -1071,51 +1077,77 @@ export type EnrichLayerOperationInputs = {
 	'employees.search': {
 		/** Profile URL of the target company. */
 		company_profile_url: string;
-		/** Job title keyword to search for in Boolean Search Syntax format. This parameter will take precedence over `keyword_regex` parameter if both are provided. The value provided for this parameter must not exceed 255 characters. This parameter is **case-insensitive**; matching ignores capitalization… */
+		/** Job title keyword to search for in Boolean Search Syntax format. The value provided for this parameter must not exceed 255 characters. This parameter is **case-insensitive**; matching ignores capitalization in both the input and Enrich Layer’s data. */
 		keyword_boolean: string;
 		/** Results per request, from 1 to 100. */
 		page_size: string;
 		/** Limit the result set to the country locality of the profile. For example, set the parameter of `country=us` if you only want profiles from the US. This parameter accepts a case-insensitive [Alpha-2 ISO3166 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). Costs an extra `3` credit… */
 		country?: string;
-		/** Get the full profile of employees instead of only their profile urls. Each request respond with a streaming response of profiles. The valid values are: * `skip` (default): lists employee's profile url * `enrich`: lists full profile of employees Calling this API endpoint with this parameter would… */
-		enrich_profiles?: string;
+		/** Get the full profile of employees instead of only their profile urls. The completed page includes enriched profiles. The valid values are: * `skip` (default): lists employee's profile url * `enrich`: lists full profile of employees Calling this API endpoint with this parameter would add `1`… */
+		enrich_profiles?: 'skip' | 'enrich';
 		/** Enable support for Company Profile URLs with numerical IDs. This parameter accepts the following values: - `false` (default value) - Will not resolve numerical IDs. - `true` - Enable support for Company Profile URLs with numerical IDs. Costs an extra `2` credit on top of the base cost of the… */
 		resolve_numeric_id?: string;
 	};
 	'jobs.count': {
 		/** The nature of the job. It accepts the following 7 case-insensitive values only: - `full-time` - `part-time` - `contract` - `internship` - `temporary` - `volunteer` - `anything` (default) */
-		job_type?: string;
+		job_type?:
+			| 'full-time'
+			| 'part-time'
+			| 'contract'
+			| 'internship'
+			| 'temporary'
+			| 'volunteer'
+			| 'anything';
 		/** The experience level needed for the job. It accepts the following 6 case-insensitive values only: - `internship` - `entry_level` - `associate` - `mid_senior_level` - `director` - `anything` (default) */
-		experience_level?: string;
+		experience_level?:
+			| 'internship'
+			| 'entry_level'
+			| 'associate'
+			| 'mid_senior_level'
+			| 'director'
+			| 'anything';
 		/** The time when the job is posted, It accepts the following case-insensitive values only: - `yesterday` - `past-week` - `past-month` - `anytime` (default) */
-		when?: string;
+		when?: 'yesterday' | 'past-week' | 'past-month' | 'anytime';
 		/** The flexibility of the job. It accepts the following 3 case insensitive values only: - `remote` - `on-site` - `hybrid` - `anything` (default) */
-		flexibility?: string;
+		flexibility?: 'remote' | 'on-site' | 'hybrid' | 'anything';
 		/** The `geo_id` of the location to search for. For example, `92000000` is the `geo_id` of world wide. */
 		geo_id?: string;
 		/** The keyword to search for. */
 		keyword?: string;
-		/** The `search_id` of the company. You can get the `search_id` of a company via [Company Profile API](#company-api-company-profile-endpoint). */
+		/** The `search_id` of the company. You can get the `search_id` of a company via Company Profile API. */
 		search_id?: string;
 	};
 	'jobs.get': {
-		/** URL of the a Job Profile to target. The [Job Search](/docs/api/v2/jobs-api/job-search) endpoint can be used to retrieve a job URL. */
+		/** URL of the a Job Profile to target. The [Job Search](https://enrichlayer.com/docs/api/v2/jobs-api/job-search) endpoint can be used to retrieve a job URL. */
 		url: string;
 	};
 	'jobs.list': {
 		/** The nature of the job. It accepts the following 7 case-insensitive values only: - `full-time` - `part-time` - `contract` - `internship` - `temporary` - `volunteer` - `anything` (default) */
-		job_type?: string;
+		job_type?:
+			| 'full-time'
+			| 'part-time'
+			| 'contract'
+			| 'internship'
+			| 'temporary'
+			| 'volunteer'
+			| 'anything';
 		/** The experience level needed for the job. It accepts the following 6 case-insensitive values only: - `internship` - `entry_level` - `associate` - `mid_senior_level` - `director` - `anything` (default) */
-		experience_level?: string;
+		experience_level?:
+			| 'internship'
+			| 'entry_level'
+			| 'associate'
+			| 'mid_senior_level'
+			| 'director'
+			| 'anything';
 		/** The time when the job is posted, It accepts the following case-insensitive values only: - `yesterday` - `past-week` - `past-month` - `anytime` (default) */
-		when?: string;
+		when?: 'yesterday' | 'past-week' | 'past-month' | 'anytime';
 		/** The flexibility of the job. It accepts the following 3 case insensitive values only: - `remote` - `on-site` - `hybrid` - `anything` (default) */
-		flexibility?: string;
+		flexibility?: 'remote' | 'on-site' | 'hybrid' | 'anything';
 		/** The `geo_id` of the location to search for. For example, `92000000` is the `geo_id` of world wide. */
 		geo_id?: string;
 		/** The keyword to search for. */
 		keyword?: string;
-		/** The `search_id` of the company. You can get the `search_id` of a company via [Company Profile API](#company-api-company-profile-endpoint). */
+		/** The `search_id` of the company. You can get the `search_id` of a company via Company Profile API. */
 		search_id?: string;
 		/** The token for fetching the next page of results. Take the value of the `pagination` query parameter from the `next_page_api_url` of the previous response. */
 		pagination?: string;
@@ -1128,27 +1160,55 @@ export type EnrichLayerOperationInputs = {
 		/** The Facebook Profile URL from which you wish to extract person profile URL should be in the format of `https://facebook.com/<public-identifier>` Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`. */
 		facebook_profile_url?: string;
 		/** Enriches the Person Profile with extra details from external sources. Extra details include gender, birth date, industry and interests. This parameter accepts the following values: - `exclude` (default value) - Does not provide extra data field. - `include` - Append extra data to the person… */
-		extra?: string;
+		extra?: 'exclude' | 'include';
 		/** Enriches the Person Profile with GitHub ID from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide GitHub ID data field. - `include` - Append GitHub ID data to the person profile object. Costs an extra `1` credit on top of the cost of… */
-		github_profile_id?: string;
+		github_profile_id?: 'exclude' | 'include';
 		/** Enriches the Person Profile with Facebook ID from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide Facebook ID data field. - `include` - Append Facebook ID data to the person profile object. Costs an extra `1` credit on top of the cost… */
-		facebook_profile_id?: string;
+		facebook_profile_id?: 'exclude' | 'include';
 		/** Enriches the Person Profile with Twitter ID from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide Twitter ID data field. - `include` - Append Twitter ID data to the person profile object. Costs an extra `1` credit on top of the cost of… */
-		twitter_profile_id?: string;
+		twitter_profile_id?: 'exclude' | 'include';
 		/** Enriches the Person Profile with personal numbers from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide personal numbers data field. - `include` - Append personal numbers data to the person profile object. Costs an extra `1` credit per… */
-		personal_contact_number?: string;
+		personal_contact_number?: 'exclude' | 'include';
 		/** Enriches the Person Profile with personal emails from external sources. This parameter accepts the following values: - `exclude` (default value) - Does not provide personal emails data field. - `include` - Append personal emails data to the person profile object. Costs an extra `1` credit per… */
-		personal_email?: string;
+		personal_email?: 'exclude' | 'include';
 		/** `if-present` - Fetches profile from cache regardless of age of profile. If profile is not available in cache, API will attempt to source profile externally. `if-recent` (Default) - API will make a best effort to return a fresh profile no older than 29 days. Costs an extra `1` credit on top of… */
-		use_cache?: string;
+		use_cache?: 'if-present' | 'if-recent';
 		/** Tweaks the fallback behavior if an error arises from fetching a fresh profile. This parameter accepts the following values: * `on-error` (default value) - Fallback to reading the profile from cache if an error arises. * `never` - Do not ever read profile from cache. */
-		fallback_to_cache?: string;
+		fallback_to_cache?: 'on-error' | 'never';
 		/** Tweak the behavior of the API to fetch the fresh profile. This parameter accepts the following values: * `force` - Force the API to fetch the fresh profile. Costs an extra `9` credits on top of the cost of the base endpoint. * `default` (default value) - Do not force the API to fetch the fresh… */
-		live_fetch?: string;
+		live_fetch?: 'default' | 'force';
 	};
 	'people.getPicture': {
 		/** Profile URL of the person that you are trying to get the profile picture of. */
 		person_profile_url: string;
+	};
+	'people.identify': {
+		/** Email address. If several identifiers are given, only the first in the order github, email, profile, facebook, twitter is used. */
+		email?: string;
+		/** Profile username (the part after /in/) or profile URL. If several identifiers are given, only the first in the order github, email, profile, facebook, twitter is used. */
+		profile?: string;
+		/** Facebook username or profile URL. If several identifiers are given, only the first in the order github, email, profile, facebook, twitter is used. */
+		facebook?: string;
+		/** Twitter/X username or profile URL. If several identifiers are given, only the first in the order github, email, profile, facebook, twitter is used. */
+		twitter?: string;
+		/** GitHub username or profile URL. If several identifiers are given, only the first in the order github, email, profile, facebook, twitter is used. */
+		github?: string;
+		/** Include the social profile URLs, returned in the `contactInformation.socialLinks` section, along with the corresponding usernames in the `slug` section and the personal website in `websiteUrl`. */
+		socialLink?: 'exclude' | 'include';
+		/** Include phone numbers, returned in the `contactInformation.phoneNumbers` section. */
+		phoneNumber?: 'exclude' | 'include';
+		/** Include personal emails, returned in `contactInformation.emails` with type "personal". */
+		personalEmail?: 'exclude' | 'include';
+		/** Include work emails, returned in `contactInformation.emails` with type "work". */
+		workEmail?: 'exclude' | 'include';
+		/** Include the estimated salary, seniority and the skills listed on the profile, returned in the `careerInsight` section. */
+		careerInsight?: 'exclude' | 'include';
+		/** Include the GitHub developer profile data, returned in the `developerProfile` section. */
+		developerProfile?: 'exclude' | 'include';
+		/** Include up to 100 of the most recent posts from the person page, newest first with undated posts last, returned in the `activities` section. */
+		activities?: 'exclude' | 'include';
+		/** Maximum acceptable age of cached data, in seconds. */
+		maxAgeSeconds?: number;
 	};
 	'people.resolve': {
 		/** Company name or domain */
@@ -1156,9 +1216,9 @@ export type EnrichLayerOperationInputs = {
 		/** First name of the user */
 		first_name: string;
 		/** Controls whether the API endpoint performs similarity comparisons between the input parameters and the results or simply returns the closest match. For instance, if you are searching for a person named "Jane Smith", and the closest result we have is "Tom Garcia", our similarity checks will… */
-		similarity_checks?: string;
+		similarity_checks?: 'include' | 'skip';
 		/** Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require… */
-		enrich_profile?: string;
+		enrich_profile?: 'skip' | 'enrich';
 		/** The location of this user. Name of country, city or state. */
 		location?: string;
 		/** Title that user is holding at his/her current job */
@@ -1169,13 +1229,13 @@ export type EnrichLayerOperationInputs = {
 	'people.resolveByEmail': {
 		/** Email address of the user you want to look up. */
 		email: string;
-		/** This parameter describes the depth options for our API lookup function. This endpoint can execute either a superficial or a deep lookup. A **superficial lookup** involves comparing the provided email with entries in our database. This approach tends to yield fewer results and is typically less… */
-		lookup_depth?: string;
+		/** This parameter describes the depth options for this lookup. This endpoint can execute either a superficial or a deep lookup. A **superficial lookup** involves comparing the provided email with entries in Enrich Layer’s database. This approach tends to yield fewer results and is typically less… */
+		lookup_depth?: 'superficial' | 'deep';
 		/** Enrich the result with a cached profile (if any). Valid values are: * `skip` (default): do not enrich the results with cached profile data. * `enrich`: enriches the result with cached profile data. Calling this API endpoint with this parameter would add `1` additional credit. If you require… */
-		enrich_profile?: string;
+		enrich_profile?: 'skip' | 'enrich';
 	};
 	'people.resolveByPhone': {
-		/** [E.164 formatted](/docs/guides/e164-phone-format) phone number of the person you want to identify social media profiles of. */
+		/** [E.164 formatted](https://enrichlayer.com/docs/guides/e164-phone-format) phone number of the person you want to identify social media profiles of. */
 		phone_number: string;
 	};
 	'people.search': {
@@ -1283,10 +1343,10 @@ export type EnrichLayerOperationInputs = {
 		follower_count_min?: string;
 		/** Filter people with a follower count **less than** this value. */
 		follower_count_max?: string;
-		/** Get the person's complete profile data rather than just the URLs to their profiles. Each request respond with a streaming response of profiles. The valid values are: * `skip` (default): lists person's profile url only * `enrich`: include person's profile data in the list Calling this API… */
-		enrich_profiles?: string;
+		/** Get the person's complete profile data rather than just the URLs to their profiles. The completed page includes enriched profiles. The valid values are: * `skip` (default): lists person's profile url only * `enrich`: include person's profile data in the list Calling this API endpoint with this… */
+		enrich_profiles?: 'skip' | 'enrich';
 		/** Define the freshness guarantee on the results returned. This parameter accepts the following values: if-present (default value) - Returns result as it is without any freshness guarantee if-recent - Will make a best effort to return results of profiles no older than 29 days. Costs 1 extra credit… */
-		use_cache?: string;
+		use_cache?: 'if-present' | 'if-recent';
 		/** The token for fetching the next page of results. Take the value of the `next_token` query parameter from the `next_page` URL of the previous response. When this parameter is provided, the search query is restored from the token. Filter parameters are not applied to the search, but they must… */
 		next_token?: string;
 	};
@@ -1304,36 +1364,67 @@ export type EnrichLayerOperationInputs = {
 		/** URL of the School Profile to crawl. */
 		url: string;
 		/** `if-present` The default behavior.Fetches profile from cache regardless of age of profile. If profile is not available in cache, API will attempt to source profile externally. `if-recent` API will make a best effort to return a fresh profile no older than 29 days.Costs an extra `1` credit on top… */
-		use_cache?: string;
+		use_cache?: 'if-present' | 'if-recent';
 		/** Tweak the behavior of the API to fetch the fresh profile. This parameter accepts the following values: * `force` - Force the API to fetch the fresh profile. Costs an extra `9` credits on top of the cost of the base endpoint. * `default` (default value) - Do not force the API to fetch the fresh… */
-		live_fetch?: string;
+		live_fetch?: 'default' | 'force';
 	};
 };
 
 export type EnrichLayerOperationOutputs = {
-	'companies.findLogos': Array<{
-		/** Display name of the company. */
-		companyName?: string | null;
-		/** Logo image URL. */
-		logoUrl?: string | null;
-		/** Resolved primary domain with the original host. */
-		domain?: {
-			resolved?: string | null;
-			original?: string | null;
-		} | null;
-		industry?: string | null;
-		employeeCount?: number | null;
-		/** City, region and country of the company. */
-		location?: {
-			city?: string | null;
-			/** State or region as the source gives it: usually a name (for example Washington), sometimes an abbreviation or a code. */
-			state?: string | null;
-			/** Two-letter country code, for example US. */
-			country?: string | null;
-		} | null;
-		/** Company profile URL. */
-		linkedinUrl?: string | null;
-	}>;
+	'companies.findByName': {
+		data?: Array<{
+			/** Display name of the company. */
+			companyName?: string | null;
+			/** Logo image URL. */
+			logoUrl?: string | null;
+			/** Resolved primary domain with the original host. */
+			domain?: {
+				resolved?: string | null;
+				original?: string | null;
+			} | null;
+			industry?: string | null;
+			employeeCount?: number | null;
+			/** City, region and country of the company. */
+			location?: {
+				city?: string | null;
+				/** State or region as the source gives it: usually a name (for example Washington), sometimes an abbreviation or a code. */
+				state?: string | null;
+				/** Two-letter country code, for example US. */
+				country?: string | null;
+			} | null;
+			/** Company profile URL. */
+			linkedinUrl?: string | null;
+		}> | null;
+		/** Charge reported by X-EnrichLayer-Credit-Cost. */
+		creditCost?: number | null;
+	};
+	'companies.findLogos': {
+		data?: Array<{
+			/** Display name of the company. */
+			companyName?: string | null;
+			/** Logo image URL. */
+			logoUrl?: string | null;
+			/** Resolved primary domain with the original host. */
+			domain?: {
+				resolved?: string | null;
+				original?: string | null;
+			} | null;
+			industry?: string | null;
+			employeeCount?: number | null;
+			/** City, region and country of the company. */
+			location?: {
+				city?: string | null;
+				/** State or region as the source gives it: usually a name (for example Washington), sometimes an abbreviation or a code. */
+				state?: string | null;
+				/** Two-letter country code, for example US. */
+				country?: string | null;
+			} | null;
+			/** Company profile URL. */
+			linkedinUrl?: string | null;
+		}> | null;
+		/** Charge reported by X-EnrichLayer-Credit-Cost. */
+		creditCost?: number | null;
+	};
 	'companies.get': EnrichLayerLinkedinCompany;
 	'companies.getPicture': EnrichLayerProfilePicture;
 	'companies.resolve': EnrichLayerCompanyUrlEnrichResult;
@@ -1342,61 +1433,69 @@ export type EnrichLayerOperationOutputs = {
 	'credits.get': EnrichLayerCreditBalance;
 	'emails.checkDisposable': EnrichLayerDisposableEmail;
 	'emails.findCandidates': {
-		/** Resolved person name. */
-		name?: string | null;
-		emails?: Array<{
-			/** Candidate email address. */
+		data?: {
+			/** Resolved person name. */
+			name?: string | null;
+			emails?: Array<{
+				/** Candidate email address. */
+				email?: string | null;
+				normalized?: string | null;
+				/** Validation verdict for this candidate. Known values: valid, invalid, catchall, malformed (open set — the upstream provider may introduce new verdicts). */
+				validity?: string | null;
+				/** Date and time of the last validation in UTC, without a zone designator (for example 2026-11-02T04:25:05.509388). */
+				validatedAt?: string | null;
+				/** Receiving mail gateway, when identified. */
+				gateway?: string | null;
+				isDisposable?: boolean | null;
+				isConsumer?: boolean | null;
+				isDomainCatchall?: boolean | null;
+				mxRecords?: Array<string> | null;
+			}> | null;
+		} | null;
+		/** Charge reported by X-EnrichLayer-Credit-Cost. */
+		creditCost?: number | null;
+	};
+	'emails.findPersonal': EnrichLayerPDLEmailResult;
+	'emails.validate': {
+		data?: {
+			/** The address that was validated. */
 			email?: string | null;
-			normalized?: string | null;
-			/** Validation verdict for this candidate. Known values: valid, invalid, catchall, malformed (open set — the upstream provider may introduce new verdicts). */
-			validity?: string | null;
+			/** Validation verdict. Known values: valid, invalid, catchall, malformed (open set — the upstream provider may introduce new verdicts). */
+			emailStatus?: string | null;
 			/** Date and time of the last validation in UTC, without a zone designator (for example 2026-11-02T04:25:05.509388). */
 			validatedAt?: string | null;
-			/** Receiving mail gateway, when identified. */
 			gateway?: string | null;
 			isDisposable?: boolean | null;
 			isConsumer?: boolean | null;
 			isDomainCatchall?: boolean | null;
 			mxRecords?: Array<string> | null;
-		}> | null;
-	};
-	'emails.findPersonal': EnrichLayerPDLEmailResult;
-	'emails.validate': {
-		/** The address that was validated. */
-		email?: string | null;
-		/** Validation verdict. Known values: valid, invalid, catchall, malformed (open set — the upstream provider may introduce new verdicts). */
-		emailStatus?: string | null;
-		/** Date and time of the last validation in UTC, without a zone designator (for example 2026-11-02T04:25:05.509388). */
-		validatedAt?: string | null;
-		gateway?: string | null;
-		isDisposable?: boolean | null;
-		isConsumer?: boolean | null;
-		isDomainCatchall?: boolean | null;
-		mxRecords?: Array<string> | null;
-		company?: {
-			name?: string | null;
-			industry?: string | null;
-			/** Employee-count range [min, max]. */
-			size?: Array<number | null> | null;
-			foundedYear?: number | null;
-			hq?: {
-				country?: string | null;
-				city?: string | null;
-				postalCode?: string | null;
-				address?: string | null;
-				isHq?: boolean | null;
-				state?: string | null;
-			} | null;
-			/** Universal name id of the company profile. */
-			slug?: string | null;
-			/** Internal id of the company profile. */
-			id?: string | null;
-			type?: string | null;
-			socialLinks?: {
-				facebookUrl?: string | null;
-				twitterUrl?: string | null;
+			company?: {
+				name?: string | null;
+				industry?: string | null;
+				/** Employee-count range [min, max]. */
+				size?: Array<number | null> | null;
+				foundedYear?: number | null;
+				hq?: {
+					country?: string | null;
+					city?: string | null;
+					postalCode?: string | null;
+					address?: string | null;
+					isHq?: boolean | null;
+					state?: string | null;
+				} | null;
+				/** Universal name id of the company profile. */
+				slug?: string | null;
+				/** Internal id of the company profile. */
+				id?: string | null;
+				type?: string | null;
+				socialLinks?: {
+					facebookUrl?: string | null;
+					twitterUrl?: string | null;
+				} | null;
 			} | null;
 		} | null;
+		/** Charge reported by X-EnrichLayer-Credit-Cost. */
+		creditCost?: number | null;
 	};
 	'employees.count': EnrichLayerEmployeeCount;
 	'employees.findByRole': EnrichLayerRoleSearchEnrichedResult;
@@ -1407,6 +1506,337 @@ export type EnrichLayerOperationOutputs = {
 	'jobs.list': EnrichLayerJobListPage;
 	'people.get': EnrichLayerPersonEndpointResponse;
 	'people.getPicture': EnrichLayerProfilePicture;
+	'people.identify': {
+		data?: {
+			slug?: {
+				/** Profile username (the part after /in/), decoded, in the letter case of the source. */
+				linkedin?: string | null;
+				github?: string | null;
+				facebook?: string | null;
+				twitter?: string | null;
+			} | null;
+			profileImageUrl?: {
+				linkedin?: string | null;
+				twitter?: string | null;
+				github?: string | null;
+			} | null;
+			backgroundImageUrl?: {
+				linkedin?: string | null;
+				twitter?: string | null;
+				github?: string | null;
+			} | null;
+			firstName?: string | null;
+			lastName?: string | null;
+			fullName?: string | null;
+			middleName?: string | null;
+			nickname?: string | null;
+			suffix?: string | null;
+			headline?: string | null;
+			headlineOverTime?: Array<{
+				date?: string | null;
+				value?: (number | string) | null;
+			}> | null;
+			jobTitle?: string | null;
+			/** Names of the employers in every ongoing position. */
+			currentCompanies?: Array<string | null> | null;
+			about?: string | null;
+			/** Personal website listed on the profile; filled when socialLink is included. */
+			websiteUrl?: string | null;
+			location?: {
+				country?: string | null;
+				countryIso3?: string | null;
+				countryFullName?: string | null;
+				city?: string | null;
+				state?: string | null;
+				stateFullName?: string | null;
+				rawLocationString?: string | null;
+				coordinates?: {
+					latitude?: number | null;
+					longitude?: number | null;
+				} | null;
+			} | null;
+			experience?: Array<{
+				/** Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD. */
+				startDate?: string | null;
+				/** Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD. */
+				endDate?: string | null;
+				company?: {
+					name?: string | null;
+					slug?: {
+						linkedin?: string | null;
+						twitter?: string | null;
+						facebook?: string | null;
+						crunchbase?: string | null;
+					} | null;
+					/** Profile URL of the organization. */
+					url?: string | null;
+					websiteUrl?: string | null;
+					industries?: Array<{
+						id?: number | null;
+						value?: string | null;
+						primary?: boolean | null;
+					}> | null;
+				} | null;
+				title?: string | null;
+				description?: string | null;
+				location?: string | null;
+				logoUrl?: string | null;
+				seniority?: Array<string> | null;
+				isDecisionMaker?: boolean | null;
+				employmentType?: Array<string> | null;
+				jobFunction?: Array<string> | null;
+			}> | null;
+			volunteering?: Array<{
+				/** Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD. */
+				startDate?: string | null;
+				/** Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD. */
+				endDate?: string | null;
+				title?: string | null;
+				cause?: string | null;
+				organization?: {
+					name?: string | null;
+					slug?: {
+						linkedin?: string | null;
+						twitter?: string | null;
+						facebook?: string | null;
+						crunchbase?: string | null;
+					} | null;
+					/** Profile URL of the organization. */
+					url?: string | null;
+				} | null;
+				description?: string | null;
+				logoUrl?: string | null;
+			}> | null;
+			education?: Array<{
+				/** Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD. */
+				startDate?: string | null;
+				/** Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD. */
+				endDate?: string | null;
+				fieldOfStudy?: string | null;
+				degreeName?: string | null;
+				school?: {
+					name?: string | null;
+					slug?: {
+						linkedin?: string | null;
+						twitter?: string | null;
+						facebook?: string | null;
+						crunchbase?: string | null;
+					} | null;
+					/** Profile URL of the organization. */
+					url?: string | null;
+				} | null;
+				description?: string | null;
+				logoUrl?: string | null;
+				grade?: string | null;
+				activities?: string | null;
+			}> | null;
+			certifications?: Array<{
+				/** Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD. */
+				startDate?: string | null;
+				/** Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD. */
+				endDate?: string | null;
+				name?: string | null;
+				licenseNumber?: string | null;
+				displaySource?: string | null;
+				organization?: {
+					name?: string | null;
+					slug?: {
+						linkedin?: string | null;
+						twitter?: string | null;
+						facebook?: string | null;
+						crunchbase?: string | null;
+					} | null;
+					/** Profile URL of the organization. */
+					url?: string | null;
+				} | null;
+				url?: string | null;
+			}> | null;
+			accomplishments?: {
+				organizations?: Array<{
+					/** Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD. */
+					startDate?: string | null;
+					/** Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD. */
+					endDate?: string | null;
+					name?: string | null;
+					position?: string | null;
+					description?: string | null;
+				}> | null;
+				honorsAwards?: Array<{
+					title?: string | null;
+					issuer?: string | null;
+					/** Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD. */
+					issuedDate?: string | null;
+					description?: string | null;
+				}> | null;
+				courses?: Array<{
+					name?: string | null;
+					number?: string | null;
+				}> | null;
+				projects?: Array<{
+					/** Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD. */
+					startDate?: string | null;
+					/** Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD. */
+					endDate?: string | null;
+					title?: string | null;
+					description?: string | null;
+					url?: string | null;
+				}> | null;
+				testScores?: Array<{
+					name?: string | null;
+					score?: string | null;
+					/** Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD. */
+					date?: string | null;
+					description?: string | null;
+				}> | null;
+				publications?: Array<{
+					title?: string | null;
+					publisher?: string | null;
+					/** Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD. */
+					publishedDate?: string | null;
+					description?: string | null;
+					url?: string | null;
+				}> | null;
+				patents?: Array<{
+					title?: string | null;
+					issuer?: string | null;
+					/** Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD. */
+					issuedDate?: string | null;
+					description?: string | null;
+					applicationNumber?: string | null;
+					patentNumber?: string | null;
+					url?: string | null;
+				}> | null;
+			} | null;
+			contactInformation?: {
+				/** Only valid addresses are returned: an address at a consumer provider found on the profile is "personal", a prospected address is "work". */
+				emails?: Array<{
+					email?: string | null;
+					normalized?: string | null;
+					validity?: string | null;
+					/** When the address was last validated, as an ISO 8601 date and time in UTC. */
+					validatedAt?: string | null;
+					/** Receiving mail gateway, when identified. */
+					gateway?: string | null;
+					/** "personal" for an address at a consumer provider, "work" otherwise; null when not classified. */
+					type?: string | null;
+				}> | null;
+				phoneNumbers?: Array<string | null> | null;
+				socialLinks?: {
+					/** Profile URL: https://www.linkedin.com/in/ followed by the username. */
+					linkedinUrl?: string | null;
+					/** As the source gives it, usually without the scheme (for example github.com/janedoe). */
+					githubUrl?: string | null;
+					/** As the source gives it, usually without the scheme (for example facebook.com/janedoe). */
+					facebookUrl?: string | null;
+					/** As the source gives it, usually without the scheme (for example twitter.com/janedoe). */
+					twitterUrl?: string | null;
+				} | null;
+			} | null;
+			languages?: Array<{
+				name?: string | null;
+				proficiency?: string | null;
+			}> | null;
+			interests?: Array<string> | null;
+			/** Gender inferred from the first name; null when it cannot be inferred. */
+			gender?: string | null;
+			industries?: Array<{
+				id?: number | null;
+				value?: string | null;
+				primary?: boolean | null;
+			}> | null;
+			socialPresence?: {
+				followers?: {
+					linkedin?: number | null;
+					twitter?: number | null;
+					facebook?: number | null;
+					github?: number | null;
+				} | null;
+				followerCountOverTime?: Array<{
+					date?: string | null;
+					value?: (number | string) | null;
+				}> | null;
+				connections?: {
+					linkedin?: number | null;
+					twitter?: number | null;
+					facebook?: number | null;
+					github?: number | null;
+				} | null;
+			} | null;
+			relatedProfiles?: Array<{
+				url?: string | null;
+				name?: string | null;
+				headline?: string | null;
+				location?: string | null;
+			}> | null;
+			recommendations?: Array<string> | null;
+			activities?: {
+				posts?: Array<{
+					title?: string | null;
+					url?: string | null;
+					/** Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD. */
+					publishedDate?: string | null;
+					likes?: number | null;
+					comments?: number | null;
+				}> | null;
+				articles?: Array<{
+					title?: string | null;
+					url?: string | null;
+					/** Date as precise as the source gives it: YYYY, YYYY-MM or YYYY-MM-DD. */
+					publishedDate?: string | null;
+					author?: string | null;
+					imageUrl?: string | null;
+				}> | null;
+			} | null;
+			similarNames?: Array<{
+				name?: string | null;
+				url?: string | null;
+				headline?: string | null;
+				location?: string | null;
+			}> | null;
+			/** Groups the person is a member of. */
+			groups?: Array<{
+				id?: number | null;
+				name?: string | null;
+				url?: string | null;
+			}> | null;
+			developerProfile?: {
+				github?: {
+					username?: string | null;
+					avatarUrl?: string | null;
+					followersCount?: number | null;
+					followingCount?: number | null;
+					publicReposCount?: number | null;
+					publicGistsCount?: number | null;
+					languages?: Array<string> | null;
+					contributionsCount?: number | null;
+				} | null;
+			} | null;
+			careerInsight?: {
+				estimatedSalary?: {
+					min?: number | null;
+					max?: number | null;
+				} | null;
+				seniority?: {
+					totalExperienceYears?: number | null;
+					currentTenureYears?: number | null;
+					averageTenureYears?: number | null;
+					isInfluencer?: boolean | null;
+				} | null;
+				/** Skills listed on the profile, as the source gives them. */
+				skills?: Array<string> | null;
+			} | null;
+			meta?: {
+				/** When the record behind this response was last refreshed, as an ISO 8601 date and time in UTC; a refresh that finds nothing new still moves this date forward. */
+				updatedAt?: string | null;
+				/** When a change to this profile was last noticed, as an ISO 8601 date and time in UTC; null if no change has been observed. */
+				activityAt?: string | null;
+				/** The work history has been hidden at least since this date: the first date we recorded it as hidden, not necessarily the date it was hidden. Null when the work history is visible or its visibility is unknown. */
+				experienceRestrictedOn?: string | null;
+			} | null;
+		} | null;
+		/** Charge reported by X-EnrichLayer-Credit-Cost. */
+		creditCost?: number | null;
+	};
 	'people.resolve': EnrichLayerPersonLookupUrlEnrichResult;
 	'people.resolveByEmail': EnrichLayerReverseEmailUrlEnrichResult;
 	'people.resolveByPhone': EnrichLayerReverseContactNumberResult;

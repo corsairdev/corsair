@@ -11,6 +11,11 @@ export const errorHandlers = {
 	},
 	AUTH_ERROR: { match: (error: Error) => status(error) === 401, handler: stop },
 	CREDIT_ERROR: {
+		match: (error: Error) =>
+			status(error) === 403 && /credits?|auto.top.up/i.test(error.message),
+		handler: stop,
+	},
+	FORBIDDEN_ERROR: {
 		match: (error: Error) => status(error) === 403,
 		handler: stop,
 	},

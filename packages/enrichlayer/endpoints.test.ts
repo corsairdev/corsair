@@ -39,7 +39,9 @@ it.each(fixtures)(
 				ctx,
 				args as never,
 			),
-		).resolves.toEqual(response);
+		).resolves.toEqual(
+			new URL(url).pathname.startsWith('/v3/') ? { data: response } : response,
+		);
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	},
 );

@@ -9,7 +9,7 @@ import type {
 } from './operation-types';
 
 // Inputs and outputs of every operation, keyed by its Corsair name
-// (`projects.tasks.create`, `invoices.list`).
+// (`companies.findByName`, `companies.findByName`).
 
 export type EnrichLayerEndpointInputs = EnrichLayerOperationInputs;
 export type EnrichLayerEndpointOutputs = EnrichLayerOperationOutputs;

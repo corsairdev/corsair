@@ -15,22 +15,6 @@ import type {
 	EnrichLayerOperationOutputs,
 } from './operation-types';
 
-const identifiers = {
-	'people.get': ['profile_url', 'twitter_profile_url', 'facebook_profile_url'],
-	'companies.resolve': ['company_domain', 'company_name'],
-	'emails.findPersonal': [
-		'profile_url',
-		'twitter_profile_url',
-		'facebook_profile_url',
-	],
-	'phones.findPersonal': [
-		'profile_url',
-		'twitter_profile_url',
-		'facebook_profile_url',
-	],
-	'emails.findCandidates': ['full_name', 'first_name', 'last_name'],
-} as const;
-
 export function createEnrichLayerOperation<Id extends EnrichLayerOperationId>(
 	id: Id,
 ): CorsairEndpoint<
@@ -47,27 +31,6 @@ export function createEnrichLayerOperation<Id extends EnrichLayerOperationId>(
 			);
 		}
 		const values = result.data;
-		const choices = identifiers[id as keyof typeof identifiers];
-		if (choices && !choices.some((field) => values[field])) {
-			throw new Error(
-				`Provide one of ${choices.join(', ')} for Enrich Layer ${id}`,
-			);
-		}
-		if (id === 'emails.findCandidates' && !values.domain) {
-			throw new Error(
-				'Provide a company domain for Enrich Layer email candidate lookup',
-			);
-		}
-		if (
-			(values.enrich_profiles === 'enrich' ||
-				values.use_cache === 'if-recent') &&
-			Number(values.page_size) > 10
-		) {
-			throw new Error(
-				'Enrich Layer page_size must be 10 or fewer when requesting enriched or recently cached profiles',
-			);
-		}
-
 		const query = new URLSearchParams();
 		for (const field of enrichlayerInputFields(id)) {
 			const value = values[field.name];
