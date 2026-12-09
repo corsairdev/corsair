@@ -6,7 +6,7 @@ domain: saucelabs.com
 description: "Read Sauce Labs test results, jobs, builds, insights and usage, and manage teams, users, service accounts, App Storage, Sauce Connect tunnels, real devices and AI-authored tests."
 recommendedAuth: api_key
 overviewNote: |
-  Store your Sauce Labs username and access key (User settings > Access key, or a service account's) as the API key, joined with a colon. Every account lives in one data center: set region to us-west-1 (the default), us-east-4, eu-central-1 or asia-south-2; for a named tenant, store region on its connected account (factory options configure only the default tenant). Routes under /rest/v1/{username} take a username: identity.get returns the account's own. Insights and usage routes take your organization id (org_id, also from identity.get). The Real Device Access API (deviceAccess.*) needs an Enterprise plan. Starting tests, allocating real devices and running or scheduling AI-authored tests use the account's test minutes, so those are rated destructive, as are reads and resets of access keys, user and role changes, and sharing. Sauce Labs sends no signed webhooks, so this plugin receives none.
+  Store your Sauce Labs username and access key (User settings > Access key, or a service account's) as the API key, joined with a colon. Every account lives in one data center: set region to us-west-1 (the default), us-east-4, eu-central-1 or asia-south-2 (Sauce Labs lists asia-south-2 only for the Visual, Real Devices and Real Device Access APIs; other routes may not answer there); for a named tenant, store region on its connected account (factory options configure only the default tenant). Routes under /rest/v1/{username} take a username: identity.get returns the account's own. Insights and usage routes take your organization id (org_id, also from identity.get). The Real Device Access API (deviceAccess.*) needs an Enterprise plan. Starting tests, allocating real devices and running or scheduling AI-authored tests use the account's test minutes, so those are rated destructive, as are reads and resets of access keys, user and role changes, and sharing. Credentials Sauce Labs echoes in reads are left out of answers: a real-device job's proxy username and password, a job's base_config.accesskey, and the connection's own access key anywhere else (outside the access-key reads). Sauce Labs sends no signed webhooks, so this plugin receives none.
 examples:
   read:
     path: jobs.list
@@ -164,7 +164,7 @@ apiExamples:
   deviceAccess.sessions.close:
     args: {"sessionId": "6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c"}
   deviceAccess.sessions.create:
-    args: {}
+    args: {"device": {"deviceName": "iPhone.*", "os": "ios"}, "configuration": {"sessionDuration": "PT30M"}}
   deviceAccess.sessions.endTest:
     args: {"sessionId": "6b2f1a9c-3d4e-4f5a-8b7c-1d2e3f4a5b6c"}
   deviceAccess.sessions.get:

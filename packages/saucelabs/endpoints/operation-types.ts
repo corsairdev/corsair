@@ -657,13 +657,11 @@ export type SauceLabsRdaTests = {
 
 /** The settings the app ran with (see **App Management > Settings** in the Sauce Labs UI). */
 export type SauceLabsRdcAppSettings = {
-	/** The HTTP proxy the device's traffic went through. `enabled: false` with an empty `hostname` and `port: -1` when none was used. */
+	/** The HTTP proxy the device's traffic went through. `enabled: false` with an empty `hostname` and `port: -1` when none was used. Its username and password are left out of answers. */
 	proxy?: {
 		enabled?: boolean | null;
 		hostname?: string | null;
 		port?: number | null;
-		username?: string | null;
-		password?: string | null;
 	} | null;
 	deviceOrientation?: string | null;
 	/** The device language and region, for example `en_GB`, or `null` for the device default. */
@@ -6007,7 +6005,6 @@ export type SauceLabsOperationOutputs = {
 		base_config?: {
 			username?: string | null;
 			name?: string | null;
-			accesskey?: string | null;
 			platform?: string | null;
 			browserName?: string | null;
 			version?: string | null;

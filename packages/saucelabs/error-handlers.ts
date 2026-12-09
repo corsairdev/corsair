@@ -41,9 +41,9 @@ export const errorHandlers = {
 			const msg = text(error);
 			return msg.includes('too many requests') || msg.includes('rate limit');
 		},
-		// Core's request() has already retried this 429 (three times, honouring
-		// Retry-After) before it reaches a handler. Retrying the endpoint again
-		// would multiply the attempts.
+		// The 429 reaches a handler at once (maxRetries 0 in client.ts: Sauce Labs'
+		// hourly window can reset up to an hour away), so the caller decides when
+		// to try again, from the ApiError's retryAfter.
 		handler: async () => ({ maxRetries: 0 }),
 	},
 	AUTH_ERROR: {

@@ -164,9 +164,68 @@ const EXTENSIONS: Record<string, string> = {
 	'video/mp4': 'mp4',
 };
 
+/** Operations whose answer is meant to be an access key (all rated destructive). */
+const ACCESS_KEY_ANSWERS = new Set<string>([
+	'users.getAccessKey',
+	'users.resetAccessKey',
+	'serviceAccounts.resetAccessKey',
+	'teams.resetAccessKeys',
+]);
+
+/** The connection's credential and its access key half, to mask in answers. */
+function ownSecrets(key: string): string[] {
+	const divider = key.indexOf(':');
+	return [key, divider >= 0 ? key.slice(divider + 1) : key].filter(
+		(secret) => secret.length >= 8,
+	);
+}
+
+/**
+ * Credentials Sauce Labs echoes in reads never go back to the caller: a real
+ * device job's proxy username and password (app_settings.proxy), a job's
+ * base_config.accesskey, and the connection's own access key anywhere else in
+ * an answer (a Sauce Connect tunnel's open `metadata`, for one).
+ */
+export function withoutCredentials(
+	value: unknown,
+	secrets: readonly string[],
+): unknown {
+	if (typeof value === 'string') {
+		return secrets.reduce(
+			(text, secret) => (secret ? text.split(secret).join('[REDACTED]') : text),
+			value,
+		);
+	}
+	if (Array.isArray(value)) {
+		return value.map((item) => withoutCredentials(item, secrets));
+	}
+	if (!value || typeof value !== 'object') return value;
+	const out: Record<string, unknown> = {};
+	for (const [key, item] of Object.entries(value)) {
+		if (key === 'proxy' && item && typeof item === 'object') {
+			const {
+				username: _user,
+				password: _password,
+				...rest
+			} = item as Record<string, unknown>;
+			out[key] = withoutCredentials(rest, secrets);
+		} else if (key === 'base_config' && item && typeof item === 'object') {
+			const {
+				accesskey: _key,
+				access_key: _accessKey,
+				...rest
+			} = item as Record<string, unknown>;
+			out[key] = withoutCredentials(rest, secrets);
+		} else {
+			out[key] = withoutCredentials(item, secrets);
+		}
+	}
+	return out;
+}
+
 /**
  * What to call a downloaded file, from the operation and the content type:
- * `saucelabs-sessions-downloads-list.zip`.
+ * `saucelabs-jobs-download-asset.png`.
  */
 export function fileNameFor(id: string, contentType?: string | null): string {
 	const what = id
@@ -413,6 +472,9 @@ export function createSauceLabsOperation<Id extends SauceLabsOperationId>(
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
+		if (operation.response !== 'file' && !ACCESS_KEY_ANSWERS.has(id)) {
+			response = withoutCredentials(response, ownSecrets(ctx.key));
+		}
 		const parsedOutput = getSauceLabsOutputSchema(id).safeParse(response);
 		if (!parsedOutput.success) {
 			throw new Error(

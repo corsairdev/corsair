@@ -804,7 +804,7 @@ export const saucelabsEndpointMeta = {
 	'aiInsights.ask': {
 		riskLevel: 'read',
 		description:
-			'Ask a question about your test data in plain language. Get the AI for Insights answer back in one response, without opening the Sauce Labs UI. Use it to: - Post a root cause summary to your team channel when a pipeline job fails. - Check whether a build is stable enough to ship before a release. - Explain the failing tests on a pull request. - Feed a weekly quality summary into an internal dashboard. This call requires a Sauce AI for Insights entitlement. Each request is one question and one answer. Follow-up questions and conversation history are not supported yet. Answers are returned as text. Charts are not included. Complex questions can take some time to answer. Increase your client timeout if you see issues.',
+			'Asks AI for Insights a question about your test data in plain language and returns the answer as text in one response (no charts, no follow-up questions or history): for example a root-cause summary of a failed pipeline job, whether a build is stable enough to ship, why tests on a pull request fail, or a weekly quality summary. Needs a Sauce AI for Insights entitlement. Complex questions can take a while; raise the client timeout if calls time out.',
 	},
 	'analytics.getBuildsAndTests': {
 		riskLevel: 'read',
@@ -1194,7 +1194,7 @@ export const saucelabsEndpointMeta = {
 	'jobs.update': {
 		riskLevel: 'destructive',
 		description:
-			'Edit job attributes based on parameters passed in the request, including setting the status and name of the job. Any parameter for which a new value is provided in the request will replace the existing value. For example, if you provide a set of tags, they will not be added to the current tags; they will replace them, so make sure you pass the entire set you wish to assign. RDC Jobs This call is specific to jobs running in simulation. To update a job for real devices, use the Selenium JavaScript Executor.',
+			"Changes a job's attributes: name, status (passed), build, tags, visibility (public makes the job and its assets readable by anyone with the link, so this is rated destructive) and custom data. A value given replaces the old one: tags given replace all current tags. Virtual-device jobs only; real-device jobs are updated from the test with the Selenium JavaScript executor.",
 	},
 	'performance.acknowledgeRegimes': {
 		riskLevel: 'write',

@@ -139,8 +139,9 @@ function mediaTypeFor(options: SauceLabsRequest): string | undefined {
 }
 
 /**
- * Sends one Sauce Labs call through core's transport, which retries a 429 three
- * times (honouring Retry-After) and raises `ApiError` with the status.
+ * Sends one Sauce Labs call through core's transport, which raises `ApiError`
+ * with the status. A 429 comes back at once (maxRetries 0, see
+ * SAUCELABS_RATE_LIMIT_CONFIG) with `retryAfter` when Sauce Labs sends one.
  */
 export async function makeSauceLabsRequest(
 	ctx: SauceLabsCallContext,
