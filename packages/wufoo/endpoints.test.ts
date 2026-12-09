@@ -372,6 +372,9 @@ describe('responses', () => {
 		expect(
 			refusedSubmission({ Success: 0, ErrorText: 'a <scr<b>ipt>x</b> b' }),
 		).toBe('a iptx b');
+		expect(
+			refusedSubmission({ Success: 0, ErrorText: '<<<b>>>Bad <i>value</i>' }),
+		).toBe('Bad value');
 		expect(refusedSubmission({ Success: 1, EntryId: 5 })).toBeUndefined();
 		expect(refusedSubmission({ Success: '0' })).toBe('the entry was refused');
 	});

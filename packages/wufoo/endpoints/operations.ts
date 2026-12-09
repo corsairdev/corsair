@@ -151,15 +151,20 @@ export function refusedSubmission(response: unknown): string | undefined {
 	// `unknown` because the answer's fields are narrowed one by one.
 	const body = response as Record<string, unknown>;
 	if (String(body.Success) !== '0') return undefined;
-	// Tags are dropped, then any `<` or `>` left over (a tag split by another
-	// one, such as `<scr<b>ipt>`), so no markup survives into the message.
-	const plain = (text: unknown) =>
-		typeof text === 'string'
-			? text
-					.replace(/<[^>]*>/g, '')
-					.replace(/[<>]/g, '')
-					.trim()
-			: '';
+	// Tags are dropped until none is left, then any `<` or `>` left over (a tag
+	// split by another one, such as `<scr<b>ipt>`), so no markup survives into
+	// the message. After one pass no `<` has a `>` after it, so the loop stops
+	// on its second pass.
+	const plain = (text: unknown) => {
+		if (typeof text !== 'string') return '';
+		let out = text;
+		let previous: string;
+		do {
+			previous = out;
+			out = out.replace(/<[^>]*>/g, '');
+		} while (out !== previous);
+		return out.replace(/[<>]/g, '').trim();
+	};
 	const fieldErrors = Array.isArray(body.FieldErrors)
 		? body.FieldErrors.map((entry) => {
 				if (typeof entry !== 'object' || entry === null) return '';
