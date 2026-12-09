@@ -834,6 +834,7 @@ export const BaseProviders = [
 	'smartlead',
 	'smsalert',
 	'smtp2go',
+	'smugmug',
 	'snapchat',
 	'snowflake',
 	'sourcegraph',
@@ -1856,6 +1857,7 @@ export const ProviderDisplayNames = {
 	smartlead: 'Smartlead',
 	smsalert: 'SMS Alert',
 	smtp2go: 'SMTP2GO',
+	smugmug: 'SmugMug',
 	snapchat: 'Snapchat',
 	snowflake: 'Snowflake',
 	sourcegraph: 'Sourcegraph',
@@ -2885,6 +2887,7 @@ export type AllProviders =
 	| 'smartlead'
 	| 'smsalert'
 	| 'smtp2go'
+	| 'smugmug'
 	| 'snapchat'
 	| 'snowflake'
 	| 'sourcegraph'
