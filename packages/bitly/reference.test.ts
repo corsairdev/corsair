@@ -231,6 +231,23 @@ describe('Bitly requests', () => {
 		expect(calls).toHaveLength(2);
 	});
 
+	it('sends a QR code whose destination names only a site', async () => {
+		const calls = record(() =>
+			Response.json(
+				{ qrcode_id: 'Qo9id25Ux0', group_guid: 'Ba1bc23dE4F' },
+				{ status: 201 },
+			),
+		);
+		await api().qrCodes.create({
+			group_guid: 'Ba1bc23dE4F',
+			destination: { site_id: 'Sb1cd23eF5G' },
+		});
+		expect(calls).toHaveLength(1);
+		expect(JSON.parse(calls[0]?.body ?? '{}')).toMatchObject({
+			destination: { site_id: 'Sb1cd23eF5G' },
+		});
+	});
+
 	it.each([
 		['bitlinks.updateMany', 'links', (n: number) => `bit.ly/${n}`],
 		['qrCodes.updateMany', 'qr_code_ids', (n: number) => `Qo9id25Ux${n}`],
