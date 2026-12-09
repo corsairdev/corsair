@@ -76,7 +76,9 @@ export function parseEtsyShopLink(
  * previous seller's deliveries stop routing here. A lookup whose user the
  * account no longer holds a token for (it reconnected meanwhile) stores
  * nothing. A failed lookup never fails the caller's call; the account's next
- * call after an hour looks again (nothing retries without a call).
+ * call after an hour looks again (nothing retries without a call). A link
+ * stored without its `shop_id` (the second write failed) is repaired by the
+ * account's next call.
  */
 export async function rememberEtsyShop(
 	keys: EtsyShopLinkKeys,
@@ -90,7 +92,18 @@ export async function rememberEtsyShop(
 			await tryGetStoredKey(() => keys.get_shop_link()),
 		);
 		const owner = link?.user;
-		if (user && owner === user) return;
+		if (user && owner === user) {
+			// The link is written first; if the `shop_id` write after it failed,
+			// webhooks still route by the old (or no) shop. Set it again here,
+			// so the next call repairs it.
+			if (
+				link &&
+				(await tryGetStoredKey(() => keys.get_shop_id())) !== link.shop
+			) {
+				await keys.set_shop_id(link.shop);
+			}
+			return;
+		}
 		// Keyed by the tenant and the stored owner too, so neither another
 		// account connected as the same user nor a switch to a user another
 		// account linked holds this account's lookup back.

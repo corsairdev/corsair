@@ -107,6 +107,23 @@ describe('Etsy authentication', () => {
 		).rejects.toThrow('client_secret');
 		expect(calls).toHaveLength(0);
 	});
+
+	it('keeps a token that core refuses as a header value out of the error', async () => {
+		const calls = record(() => Response.json({}));
+		const broken = `${token}\nline-break-tail`;
+		const error = await makeEtsyRequest(
+			{ ...oauthCtx, key: broken },
+			{ method: 'GET', path: '/users/me' },
+		).then(
+			() => undefined,
+			(reason: Error) => reason,
+		);
+		expect(calls).toHaveLength(0);
+		expect(error).toBeInstanceOf(Error);
+		expect(error?.message).toContain('[REDACTED]');
+		expect(error?.message).not.toContain('line-break-tail');
+		expect(error?.message).not.toContain(token);
+	});
 });
 
 describe('Etsy request shapes', () => {
@@ -532,6 +549,26 @@ describe('Etsy sign-in', () => {
 		expect(calls).toHaveLength(2);
 		expect(first.stored.get('shop_link')).toBe('12345678:12345678');
 		expect(second.stored.get('shop_link')).toBe('12345678:12345678');
+	});
+
+	it("repairs shop_id from the account's link when its write failed", async () => {
+		const keyBuilder = keyBuilderOf(etsy());
+		// The link was stored for this user, the shop_id write after it failed.
+		const account = accountKeys({
+			shop_id: '87654321',
+			shop_link: '12345678:12345678',
+		});
+		const calls = record(() => Response.json({}));
+		await expect(
+			keyBuilder({ authType: 'oauth_2', keys: account.keys }, 'endpoint'),
+		).resolves.toBe(token);
+		expect(calls).toHaveLength(0);
+		expect(account.keys.set_shop_link).not.toHaveBeenCalled();
+		expect(account.keys.set_shop_id).toHaveBeenCalledWith('12345678');
+		expect(account.stored.get('shop_id')).toBe('12345678');
+		// In step: nothing is written again.
+		await keyBuilder({ authType: 'oauth_2', keys: account.keys }, 'endpoint');
+		expect(account.keys.set_shop_id).toHaveBeenCalledTimes(1);
 	});
 
 	it('stores nothing from a lookup whose user the account no longer holds a token for', async () => {

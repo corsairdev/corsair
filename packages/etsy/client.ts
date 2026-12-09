@@ -286,7 +286,11 @@ export async function makeEtsyRequest(
 				rateLimitConfig: ETSY_RATE_LIMIT_CONFIG,
 			});
 		} catch (error) {
-			if (!(error instanceof ApiError)) throw error;
+			// A failure that isn't an API answer loses the key, the app
+			// credentials and the call's sensitive values from its message.
+			if (!(error instanceof ApiError)) {
+				throw withoutSecrets(error, [ctx.key, ...hidden]);
+			}
 			const wait = etsyRateLimitWait(error, retry);
 			if (wait !== undefined) {
 				await new Promise((done) => setTimeout(done, wait));
@@ -298,6 +302,38 @@ export async function makeEtsyRequest(
 }
 
 const REDACTED = '[REDACTED]';
+
+/**
+ * A failure that isn't an API answer (core refusing a header value, a network
+ * error) can quote what was sent, the key included: its message loses the key
+ * and the call's sensitive values. Anything else is rethrown as it is.
+ */
+// `unknown` because anything can be thrown.
+function withoutSecrets(
+	error: unknown,
+	secrets: readonly (string | undefined)[],
+): unknown {
+	// Checked by shape: an error raised by the runtime's own fetch or Headers
+	// may come from another realm, where `instanceof Error` is false.
+	if (
+		typeof error !== 'object' ||
+		error === null ||
+		typeof (error as { message?: unknown }).message !== 'string'
+	) {
+		return error;
+	}
+	const original = error as { message: string; name?: unknown };
+	let message = original.message;
+	for (const secret of secrets) {
+		if (secret && secret.length >= 4) {
+			message = message.split(secret).join(REDACTED);
+		}
+	}
+	if (message === original.message) return error;
+	const safe = new Error(message);
+	if (typeof original.name === 'string') safe.name = original.name;
+	return safe;
+}
 
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
