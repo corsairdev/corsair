@@ -864,6 +864,7 @@ export const BaseProviders = [
 	'simlacom',
 	'simpleanalytics',
 	'simplekpi',
+	'simplelocalize',
 	'simplero',
 	'simplesat',
 	'sitespeakai',
@@ -1933,6 +1934,7 @@ export const ProviderDisplayNames = {
 	simlacom: 'Simla.com',
 	simpleanalytics: 'Simple Analytics',
 	simplekpi: 'SimpleKPI',
+	simplelocalize: 'SimpleLocalize',
 	simplero: 'Simplero',
 	simplesat: 'Simplesat',
 	sitespeakai: 'SiteSpeakAI',
@@ -3009,6 +3011,7 @@ export type AllProviders =
 	| 'simlacom'
 	| 'simpleanalytics'
 	| 'simplekpi'
+	| 'simplelocalize'
 	| 'simplero'
 	| 'simplesat'
 	| 'sitespeakai'
