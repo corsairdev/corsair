@@ -1,0 +1,469 @@
+---
+title: "Sixtyfour API: Jobs"
+sidebarTitle: "Jobs"
+description: "Sixtyfour API reference for Jobs: 6 `sixtyfour.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sixtyfour API reference](/plugins/sixtyfour/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelJob
+
+`jobs.cancelJob`
+
+Requests cancellation. Finished Jobs stay unchanged. Completed work stays charged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.jobs.cancelJob({ job_id: 'job_3f8b2c1e-9d4a-4c1b-8e2f-6a7b5c4d3e21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | Job identifier, normally prefixed with `job_`. Store it exactly as returned. GET /v1/jobs/&#123;job_id&#125; also accepts IDs returned by unversioned endpoints. |
+| `status` | `string \| null` | No | Current Job status. Stop polling on `succeeded`, `failed` or `canceled`. |
+| `created_at` | `string \| null` | No | UTC timestamp when the job was created, in ISO 8601 format. |
+| `next_poll_after` | `number \| null \| null` | No | Seconds before the next poll. Present only while the Job is queued or running. |
+| `progress` | `object \| null` | No | Operation-specific progress while queued or running; omitted when unavailable. |
+| `result` | `any \| null` | No | Successful output when available; bulk jobs may return download links. |
+| `error` | `object \| null` | No | Failure details when available; omitted otherwise. |
+| `feedback` | `string \| null \| null` | No | Feedback instructions naming this public Job, accepted by POST /v1/feedback. |
+| `output_fields` | `string[] \| null \| null` | No | Fields belonging to standalone intelligence structured data, including echoed input fields. |
+| `run_id` | `string \| null \| null` | No | Execution attempt identifier, when available. |
+| `workspace_url` | `string \| null \| null` | No | Browser link to the run workspace, when available. |
+| `contact_types` | `string[] \| null \| null` | No | Contact lookups requested by this Job, in execution order. |
+| `investigation` | `object \| null` | No | Atlas investigation this research run belongs to. |
+| `completed_at` | `string \| null \| null` | No | UTC time the Job completed, when available. |
+| `operation` | `string \| null` | No | — |
+| `counts` | `object \| null` | No | Input record counts, when available. |
+| `charge_credits` | `number \| null \| null` | No | Net credits captured at retrieval, including refunds. May change after the Job finishes; null when unavailable, unknown, or withheld by spend permissions. |
+| `cancel_requested_at` | `string \| null \| null` | No | Time cancellation was requested, in UTC ISO 8601 format. Null when no cancellation was requested. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  error_code?: string | null,
+  detail?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="investigation full type">
+
+```text
+{
+  investigation_id?: string | null,
+  workspace_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | null,
+  succeeded?: number | null,
+  failed?: number | null,
+  pending?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createJobDownloadLinks
+
+`jobs.createJobDownloadLinks`
+
+Creates private download links valid for up to ten minutes for the highest result block's downloadable CSV and NDJSON files. Requires a signed-in person with export access to the Job. API keys and organization machine clients cannot mint these links; download the Job's existing `download_url` with your own API key instead. Uses the file-download rate limit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.jobs.createJobDownloadLinks({ job_id: 'job_3f8b2c1e-9d4a-4c1b-8e2f-6a7b5c4d3e21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[] \| null` | No | Download links for the highest result block, in result order. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  filename?: string | null,
+  content_type?: string | null,
+  row_count?: number | null,
+  url?: string | null,
+  expires_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getJob
+
+`jobs.getJob`
+
+Returns a Job with its current status and results. Poll again after `next_poll_after` seconds while it is queued or running.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.jobs.getJob({ job_id: 'job_3f8b2c1e-9d4a-4c1b-8e2f-6a7b5c4d3e21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | Job ID, exactly as returned by a start. IDs from older lookups also work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | Job identifier, normally prefixed with `job_`. Store it exactly as returned. GET /v1/jobs/&#123;job_id&#125; also accepts IDs returned by unversioned endpoints. |
+| `status` | `string \| null` | No | Current Job status. Stop polling on `succeeded`, `failed` or `canceled`. |
+| `created_at` | `string \| null` | No | UTC timestamp when the job was created, in ISO 8601 format. |
+| `next_poll_after` | `number \| null \| null` | No | Seconds before the next poll. Present only while the Job is queued or running. |
+| `progress` | `object \| null` | No | Operation-specific progress while queued or running; omitted when unavailable. |
+| `result` | `any \| null` | No | Successful output when available; bulk jobs may return download links. |
+| `error` | `object \| null` | No | Failure details when available; omitted otherwise. |
+| `feedback` | `string \| null \| null` | No | Feedback instructions naming this public Job, accepted by POST /v1/feedback. |
+| `output_fields` | `string[] \| null \| null` | No | Fields belonging to standalone intelligence structured data, including echoed input fields. |
+| `run_id` | `string \| null \| null` | No | Execution attempt identifier, when available. |
+| `workspace_url` | `string \| null \| null` | No | Browser link to the run workspace, when available. |
+| `contact_types` | `string[] \| null \| null` | No | Contact lookups requested by this Job, in execution order. |
+| `investigation` | `object \| null` | No | Atlas investigation this research run belongs to. |
+| `completed_at` | `string \| null \| null` | No | UTC time the Job completed, when available. |
+| `operation` | `string \| null` | No | — |
+| `counts` | `object \| null` | No | Input record counts, when available. |
+| `charge_credits` | `number \| null \| null` | No | Net credits captured at retrieval, including refunds. May change after the Job finishes; null when unavailable, unknown, or withheld by spend permissions. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  error_code?: string | null,
+  detail?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="investigation full type">
+
+```text
+{
+  investigation_id?: string | null,
+  workspace_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | null,
+  succeeded?: number | null,
+  failed?: number | null,
+  pending?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJobItems
+
+`jobs.listJobItems`
+
+Lists the results for each input record.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.jobs.listJobItems({ job_id: 'job_3f8b2c1e-9d4a-4c1b-8e2f-6a7b5c4d3e21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `page_size` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `start_index` | `number \| null` | No | Start at the item with this zero-based index instead of a cursor. |
+| `fields` | `string[] \| null` | No | Return only these top-level fields of each result. |
+| `max_bytes` | `number \| null` | No | End the page before the item that would take its items past this many bytes of JSON. A page always has at least one item. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Records in this page, in input order. |
+| `next_cursor` | `string \| null \| null` | No | Pass as cursor to read the next page. Null when no more results remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  index?: number | null,
+  custom_id?: any | null,
+  input?: any | null,
+  status?: string | null,
+  matched?: boolean | null | null,
+  result?: any | null,
+  error?: {
+    error_code?: string | null,
+    detail?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJobs
+
+`jobs.listJobs`
+
+Lists Jobs you can access, from newest to oldest.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.jobs.listJobs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `status` | `queued \| running \| succeeded \| failed \| canceled \| null` | No | — |
+| `operation` | `people.search \| companies.search \| people.contacts \| people.contacts.reverse \| people.intelligence \| companies.intelligence \| lists.create \| exports.create \| workflows.run \| qa-agent.run \| verify-age.run \| verify.run \| people.linkedin-enrichment \| null` | No | — |
+| `workflow_id` | `string \| null` | No | Only list runs of this workflow. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Jobs in this page, ordered newest first. |
+| `next_cursor` | `string \| null \| null` | No | Pass as cursor to read the next page. Null when no more results remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  job_id?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  next_poll_after?: number | null | null,
+  progress?: {
+  } | null | null,
+  result?: any | null,
+  error?: {
+    error_code?: string | null,
+    detail?: string | null
+  } | null | null,
+  feedback?: string | null | null,
+  output_fields?: string[] | null | null,
+  run_id?: string | null | null,
+  workspace_url?: string | null | null,
+  contact_types?: string[] | null | null,
+  investigation?: {
+    investigation_id?: string | null,
+    workspace_url?: string | null
+  } | null | null,
+  completed_at?: string | null | null,
+  operation?: string | null,
+  counts?: {
+    total?: number | null,
+    succeeded?: number | null,
+    failed?: number | null,
+    pending?: number | null
+  } | null | null,
+  charge_credits?: number | null | null,
+  cancel_requested_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startExport
+
+`jobs.startExport`
+
+Exports Job results or list members to CSV, JSON or NDJSON.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.jobs.startExport({
+	from: { job_id: 'job_3f8b2c1e-9d4a-4c1b-8e2f-6a7b5c4d3e21' },
+	format: 'csv',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | — |
+| `from` | `object` | Yes | — |
+| `format` | `csv \| json \| ndjson` | Yes | Download format: csv, json or ndjson. |
+| `include_failed` | `boolean` | No | If true, includes retained results from failed items. If false, includes only successful results. Default: false; items without a retained result are omitted. |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  job_id?: string | null,
+  list_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | Job identifier, normally prefixed with `job_`. Store it exactly as returned. GET /v1/jobs/&#123;job_id&#125; also accepts IDs returned by unversioned endpoints. |
+| `status` | `string \| null` | No | Current Job status. Stop polling on `succeeded`, `failed` or `canceled`. |
+| `created_at` | `string \| null` | No | UTC timestamp when the job was created, in ISO 8601 format. |
+| `next_poll_after` | `number \| null \| null` | No | Seconds before the next poll. Present only while the Job is queued or running. |
+| `progress` | `object \| null` | No | Operation-specific progress while queued or running; omitted when unavailable. |
+| `result` | `any \| null` | No | Successful output when available; bulk jobs may return download links. |
+| `error` | `object \| null` | No | Failure details when available; omitted otherwise. |
+| `feedback` | `string \| null \| null` | No | Feedback instructions naming this public Job, accepted by POST /v1/feedback. |
+| `output_fields` | `string[] \| null \| null` | No | Fields belonging to standalone intelligence structured data, including echoed input fields. |
+| `run_id` | `string \| null \| null` | No | Execution attempt identifier, when available. |
+| `workspace_url` | `string \| null \| null` | No | Browser link to the run workspace, when available. |
+| `contact_types` | `string[] \| null \| null` | No | Contact lookups requested by this Job, in execution order. |
+| `investigation` | `object \| null` | No | Atlas investigation this research run belongs to. |
+| `completed_at` | `string \| null \| null` | No | UTC time the Job completed, when available. |
+| `operation` | `string \| null` | No | — |
+| `counts` | `object \| null` | No | Input record counts, when available. |
+| `charge_credits` | `number \| null \| null` | No | Net credits captured at retrieval, including refunds. May change after the Job finishes; null when unavailable, unknown, or withheld by spend permissions. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  error_code?: string | null,
+  detail?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="investigation full type">
+
+```text
+{
+  investigation_id?: string | null,
+  workspace_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | null,
+  succeeded?: number | null,
+  failed?: number | null,
+  pending?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

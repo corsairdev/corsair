@@ -1,0 +1,196 @@
+---
+title: "Sixtyfour API: Workflows"
+sidebarTitle: "Workflows"
+description: "Sixtyfour API reference for Workflows: 4 `sixtyfour.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sixtyfour API reference](/plugins/sixtyfour/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteWorkflow
+
+`workflows.deleteWorkflow`
+
+Deletes a workflow and its run history. Schedules for the workflow stop running.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sixtyfour.api.workflows.deleteWorkflow({ workflow_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string \| null` | No | Workflow identifier. |
+| `deleted` | `boolean \| null` | No | If true, the workflow and its run history are deleted. |
+
+
+
+---
+
+## getWorkflow
+
+`workflows.getWorkflow`
+
+Returns a workflow and its definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.workflows.getWorkflow({ workflow_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string` | Yes | — |
+| `prefer_draft` | `boolean` | No | Return the editable draft when one exists. Default: true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string \| null` | No | Workflow identifier. |
+| `name` | `string \| null` | No | Name of the workflow. |
+| `description` | `string \| null \| null` | No | Note about what the workflow does. |
+| `revision` | `number \| null` | No | Counter that increases each time the workflow is edited. |
+| `locked` | `boolean \| null` | No | If true, the workflow cannot be edited. |
+| `block_count` | `number \| null \| null` | No | Number of blocks in the workflow. |
+| `created_at` | `string \| null` | No | Creation time in UTC, in ISO 8601 format. |
+| `updated_at` | `string \| null` | No | Last update time in UTC, in ISO 8601 format. |
+| `last_run_at` | `string \| null \| null` | No | Start time of the most recent run in UTC. Null when it has never run. |
+| `user_id` | `string \| null \| null` | No | User who owns the workflow. |
+| `org_id` | `string \| null \| null` | No | Organization that owns the workflow. |
+| `team_id` | `string \| null \| null` | No | Team that owns the workflow. |
+| `definition` | `object \| object[] \| null` | No | Blocks the workflow runs and the edges that order them. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  blocks?: {
+    block_name?: string | null,
+    specs?: {
+    } | null,
+    block_id?: string | null | null
+  }[] | null,
+  edges?: {
+    from_block_id?: string | null,
+    to_block_id?: string | null
+  }[] | null
+} | {
+} | {
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBlocks
+
+`workflows.listBlocks`
+
+Lists the blocks you can use in a workflow definition, with the settings each one accepts.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.workflows.listBlocks({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Blocks you can use in a workflow definition. |
+| `next_cursor` | `string \| null \| null` | No | Always null. Every block is returned in one page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  block_name?: string | null,
+  specs_schema?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkflows
+
+`workflows.listWorkflows`
+
+Lists the workflows you can access, without their definitions.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.workflows.listWorkflows({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Workflows per page. Default: 20. Range: 1 to 100. |
+| `cursor` | `string \| null` | No | `next_cursor` from the previous page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Workflows in this page, most recently created first with ties ordered by ID. |
+| `next_cursor` | `string \| null \| null` | No | Pass as cursor to read the next page. Null when no more results remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  workflow_id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  revision?: number | null,
+  locked?: boolean | null,
+  block_count?: number | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_run_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

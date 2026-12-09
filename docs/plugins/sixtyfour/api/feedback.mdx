@@ -1,0 +1,272 @@
+---
+title: "Sixtyfour API: Feedback"
+sidebarTitle: "Feedback"
+description: "Sixtyfour API reference for Feedback: 3 `sixtyfour.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sixtyfour API reference](/plugins/sixtyfour/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getFeedback
+
+`feedback.getFeedback`
+
+Returns one feedback submission your team sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.feedback.getFeedback({ feedback_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedback_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedback_id` | `string \| null` | No | Feedback ID. |
+| `created_at` | `string \| null` | No | When the feedback was saved. |
+| `channel` | `string \| null` | No | How it was sent: `api` or `mcp`. |
+| `rating` | `string \| null \| null` | No | `positive` or `negative`. |
+| `category` | `string \| null \| null` | No | The kind of problem reported. |
+| `impact` | `string \| null \| null` | No | `blocked`, `worked_around`, or `minor`. |
+| `comment` | `string \| null \| null` | No | What happened, in the sender's words. |
+| `goal` | `string \| null \| null` | No | What the sender was trying to do. |
+| `operation` | `string \| null \| null` | No | The endpoint or tool the sender named. |
+| `source` | `object \| null` | No | Who wrote it. |
+| `corrections` | `object[] \| null` | No | The corrections sent. |
+| `job_id` | `string \| null \| null` | No | The Job this feedback is about. Null for general feedback. |
+| `legacy_job_id` | `string \| null \| null` | No | Original Job ID for clients preserving earlier IDs. Prefer job_id. |
+| `workflow_row` | `object \| null` | No | The workflow run, block and row this feedback is about. Omitted for other targets. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  kind?: string | null | null,
+  agent_name?: string | null | null,
+  model?: string | null | null,
+  reviewer?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="corrections full type">
+
+```text
+{
+  field?: string | null,
+  value?: any | null,
+  kind?: string | null,
+  returned?: any | null,
+  source_url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="workflow_row full type">
+
+```text
+{
+  run_id?: string | null,
+  block?: number | null,
+  row?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFeedback
+
+`feedback.listFeedback`
+
+Lists the feedback your team sent, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.feedback.listFeedback({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | Only feedback about this Job. Default: all feedback. |
+| `page_size` | `number` | No | Feedback per page. Default: 20. Range: 1 to 100. |
+| `cursor` | `string \| null` | No | `next_cursor` from the previous page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Feedback in this page, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Pass as cursor to read the next page. Null when no more results remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  feedback_id?: string | null,
+  created_at?: string | null,
+  channel?: string | null,
+  rating?: string | null | null,
+  category?: string | null | null,
+  impact?: string | null | null,
+  comment?: string | null | null,
+  goal?: string | null | null,
+  operation?: string | null | null,
+  source?: {
+    kind?: string | null | null,
+    agent_name?: string | null | null,
+    model?: string | null | null,
+    reviewer?: string | null | null
+  } | null | null,
+  corrections?: {
+    field?: string | null,
+    value?: any | null,
+    kind?: string | null,
+    returned?: any | null,
+    source_url?: string | null | null
+  }[] | null,
+  job_id?: string | null | null,
+  legacy_job_id?: string | null | null,
+  workflow_row?: {
+    run_id?: string | null,
+    block?: number | null,
+    row?: number | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendFeedback
+
+`feedback.sendFeedback`
+
+Tells Sixtyfour a result was right or wrong: a rating, a comment, or corrected field values. Send at least one of `comment`, `rating` or `corrections`. Name the Job with `job_id` so the feedback reaches the result it is about. Free.
+
+**Risk:** `write`
+
+```ts
+await corsair.sixtyfour.api.feedback.sendFeedback({
+	comment: 'The email bounces. Her LinkedIn shows she left Acme in March.',
+	corrections: [{
+		field: 'email',
+		returned: 'jane@acme.com',
+		source_url: 'https://www.linkedin.com/in/janedoe',
+		value: 'jane@newco.com',
+	}],
+	job_id: 'job_7d1c0e52-5b8f-4c1a-9f0e-3a2b1c4d5e6f',
+	rating: 'negative',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | Reuse to retry the same body safely. A different body with this key fails with `idempotency_key_reused`. |
+| `comment` | `string \| null` | No | What happened, in your own words. Default: none. |
+| `rating` | `positive \| negative \| null` | No | `positive` or `negative`. Default: none. |
+| `corrections` | `object[]` | No | Fields that were wrong, outdated, or missed, up to 200. Default: none. |
+| `category` | `incorrect_data \| outdated_data \| missing_data \| wrong_match \| error \| slow \| confusing \| missing_feature \| billing \| privacy \| other \| null` | No | One of `incorrect_data`, `outdated_data`, `missing_data`, `wrong_match`, `error`, `slow`, `confusing`, `missing_feature`, `billing`, `privacy`, or `other`. Default: none. |
+| `impact` | `blocked \| worked_around \| minor \| null` | No | `blocked`, `worked_around`, or `minor`. Default: none. |
+| `job_id` | `string \| null` | No | The Job this feedback is about. Send at most one of job_id, dispatch_id and workflow_row. Corrections require one. Omit for general feedback. |
+| `dispatch_id` | `string \| null` | No | The dispatch_id used to start an async People Intelligence or QA Agent job. Resolved within your organization; reads return its job_id. |
+| `workflow_row` | `object \| null` | No | One row of a workflow run, instead of a whole Job. |
+| `goal` | `string \| null` | No | What you were trying to do. Default: none. |
+| `operation` | `string \| null` | No | The endpoint or tool, such as `POST /v1/people/contacts`. Default: none. |
+| `source` | `object \| null` | No | Who wrote it. Default: none. |
+| `reply_to` | `string \| null` | No | An email address where Sixtyfour may reply. Default: none. |
+
+<AccordionGroup>
+<Accordion title="corrections full type">
+
+```text
+{
+  field: string,
+  value: any,
+  kind?: wrong | outdated | missed,
+  returned?: any,
+  source_url?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="workflow_row full type">
+
+```text
+{
+  run_id: string,
+  block: number,
+  row: number
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  kind?: human | agent | automated | null,
+  agent_name?: string | null,
+  model?: string | null,
+  reviewer?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feedback_id` | `string \| null` | No | Feedback ID. |
+| `already_submitted` | `boolean \| null` | No | If true, this `Idempotency-Key` was already used and nothing new was saved. |
+| `created_at` | `string \| null` | No | When the feedback was saved. |
+| `corrections_recorded` | `number \| null` | No | Number of corrections saved. |
+| `job_id` | `string \| null \| null` | No | The Job this feedback is about. Null for general feedback. |
+| `legacy_job_id` | `string \| null \| null` | No | Original Job ID for clients preserving earlier IDs. Prefer job_id. |
+| `workflow_row` | `object \| null` | No | The workflow run, block and row this feedback is about. Omitted for other targets. |
+
+<AccordionGroup>
+<Accordion title="workflow_row full type">
+
+```text
+{
+  run_id?: string | null,
+  block?: number | null,
+  row?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

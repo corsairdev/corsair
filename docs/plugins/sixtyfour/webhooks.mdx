@@ -1,0 +1,357 @@
+---
+title: "Sixtyfour webhooks"
+sidebarTitle: "Webhooks"
+description: "Sixtyfour incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Sixtyfour plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/sixtyfour/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `jobs`
+  - `canceled` (`jobs.canceled`)
+  - `failed` (`jobs.failed`)
+  - `succeeded` (`jobs.succeeded`)
+- `monitors`
+  - `executionCompleted` (`monitors.executionCompleted`)
+  - `fieldChanged` (`monitors.fieldChanged`)
+  - `runCompleted` (`monitors.runCompleted`)
+- `workflows`
+  - `completed` (`workflows.completed`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Jobs
+
+### Canceled
+
+`jobs.canceled`
+
+A Sixtyfour search job was canceled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `result` | `object \| null` | No | — |
+| `status` | `canceled` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+sixtyfour({
+    webhookHooks: {
+        jobs: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`jobs.failed`
+
+A Sixtyfour search job failed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `result` | `object \| null` | No | — |
+| `status` | `failed` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+sixtyfour({
+    webhookHooks: {
+        jobs: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Succeeded
+
+`jobs.succeeded`
+
+A Sixtyfour search or verification job finished successfully.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `result` | `object \| null` | No | — |
+| `status` | `succeeded` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+sixtyfour({
+    webhookHooks: {
+        jobs: {
+            succeeded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Monitors
+
+### Execution Completed
+
+`monitors.executionCompleted`
+
+Sixtyfour finished checking one monitored row.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `type` | `monitor.execution.completed` | Yes | — |
+| `row_id` | `string` | Yes | — |
+| `event_group_id` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+sixtyfour({
+    webhookHooks: {
+        monitors: {
+            executionCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Field Changed
+
+`monitors.fieldChanged`
+
+One or more fields changed in a monitored row.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `type` | `monitor.field.changed` | Yes | — |
+| `row_id` | `string` | Yes | — |
+| `event_group_id` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+sixtyfour({
+    webhookHooks: {
+        monitors: {
+            fieldChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Run Completed
+
+`monitors.runCompleted`
+
+Sixtyfour finished a whole monitor run.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `type` | `monitor.run.completed` | Yes | — |
+| `run_id` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+sixtyfour({
+    webhookHooks: {
+        monitors: {
+            runCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Workflows
+
+### Completed
+
+`workflows.completed`
+
+A Sixtyfour workflow or enrichment job sent a result delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `outgoing_webhook.completed` | Yes | — |
+| `event_id` | `string` | Yes | — |
+| `run_id` | `string` | Yes | — |
+| `organization_id` | `string` | Yes | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+sixtyfour({
+    webhookHooks: {
+        workflows: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

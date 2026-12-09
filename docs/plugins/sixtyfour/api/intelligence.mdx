@@ -1,0 +1,498 @@
+---
+title: "Sixtyfour API: Intelligence"
+sidebarTitle: "Intelligence"
+description: "Sixtyfour API reference for Intelligence: 4 `sixtyfour.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sixtyfour API reference](/plugins/sixtyfour/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## enrichLinkedIn
+
+`intelligence.enrichLinkedIn`
+
+Request enrichment for one LinkedIn profile at up to 0.3 credits when data is returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.intelligence.enrichLinkedIn({
+	linkedin_url: 'https://www.linkedin.com/in/example-person',
+	fields: { role: 'Current role' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | Remembers a start so retries return the same Job without another charge. Maximum: 255 characters. A key is unique to one action within your organization. The same key with a different body returns 409 `idempotency_key_reused`. Uploads must match the filename and contents. JSON keys are remembered as long as the Job is available; CSV keys for 24 hours. Without a key, retries start new work. |
+| `linkedin_url` | `string` | Yes | Full URL of a person's LinkedIn profile. |
+| `fields` | `object \| null` | No | Fields to extract from the profile. Omit to use the default fields. |
+| `wait_seconds` | `number` | No | Seconds to wait for the Job to finish. Default: 5. Range: 0 to 20. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | Job identifier, normally prefixed with `job_`. Store it exactly as returned. GET /v1/jobs/&#123;job_id&#125; also accepts IDs returned by unversioned endpoints. |
+| `status` | `string \| null` | No | Current Job status. Stop polling on `succeeded`, `failed` or `canceled`. |
+| `created_at` | `string \| null` | No | UTC timestamp when the job was created, in ISO 8601 format. |
+| `next_poll_after` | `number \| null \| null` | No | Seconds before the next poll. Present only while the Job is queued or running. |
+| `progress` | `object \| null` | No | Operation-specific progress while queued or running; omitted when unavailable. |
+| `result` | `any \| null` | No | Successful output when available; bulk jobs may return download links. |
+| `error` | `object \| null` | No | Failure details when available; omitted otherwise. |
+| `feedback` | `string \| null \| null` | No | Feedback instructions naming this public Job, accepted by POST /v1/feedback. |
+| `output_fields` | `string[] \| null \| null` | No | Fields belonging to standalone intelligence structured data, including echoed input fields. |
+| `run_id` | `string \| null \| null` | No | Execution attempt identifier, when available. |
+| `workspace_url` | `string \| null \| null` | No | Browser link to the run workspace, when available. |
+| `contact_types` | `string[] \| null \| null` | No | Contact lookups requested by this Job, in execution order. |
+| `investigation` | `object \| null` | No | Atlas investigation this research run belongs to. |
+| `completed_at` | `string \| null \| null` | No | UTC time the Job completed, when available. |
+| `operation` | `string \| null` | No | — |
+| `counts` | `object \| null` | No | Input record counts, when available. |
+| `charge_credits` | `number \| null \| null` | No | Net credits captured at retrieval, including refunds. May change after the Job finishes; null when unavailable, unknown, or withheld by spend permissions. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  error_code?: string | null,
+  detail?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="investigation full type">
+
+```text
+{
+  investigation_id?: string | null,
+  workspace_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | null,
+  succeeded?: number | null,
+  failed?: number | null,
+  pending?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## researchCompanies
+
+`intelligence.researchCompanies`
+
+Start a paid company research job. At most 25 rows. Pricing is 0.3, 1, 5 or 15 credits per row by tier, up to 375 credits per request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.intelligence.researchCompanies({
+	company: { name: 'Sixtyfour' },
+	tier: 'low',
+	fields: { industry: 'Primary industry' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | Remembers a start so retries return the same Job without another charge. Maximum: 255 characters. A key is unique to one action within your organization. The same key with a different body returns 409 `idempotency_key_reused`. Uploads must match the filename and contents. JSON keys are remembered as long as the Job is available; CSV keys for 24 hours. Without a key, retries start new work. |
+| `tier` | `micro \| low \| medium \| high` | Yes | — |
+| `fields` | `object` | Yes | Company fields to research. May be empty, including when only people are requested. |
+| `wait_seconds` | `number` | No | Seconds to wait for the Job to finish. Default: 5. Range: 0 to 20. |
+| `webhook_url` | `string \| null` | No | HTTPS URL to notify when the Job finishes. Omit to use polling. |
+| `field_confidence` | `boolean \| null` | No | If true, returns each requested field's confidence (0-100), justification and source URLs, nested like the request. Default: false. |
+| `workflow_name` | `string \| null` | No | Name of the backing workflow for non-private runs. Defaults to "Bulk Intelligence". |
+| `company` | `object \| null` | No | One company to research. Use instead of companies or input_file_id. |
+| `companies` | `object[] \| null` | No | Companies to research, up to 100,000 records. Use instead of company or input_file_id. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="companies full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | Job identifier, normally prefixed with `job_`. Store it exactly as returned. GET /v1/jobs/&#123;job_id&#125; also accepts IDs returned by unversioned endpoints. |
+| `status` | `string \| null` | No | Current Job status. Stop polling on `succeeded`, `failed` or `canceled`. |
+| `created_at` | `string \| null` | No | UTC timestamp when the job was created, in ISO 8601 format. |
+| `next_poll_after` | `number \| null \| null` | No | Seconds before the next poll. Present only while the Job is queued or running. |
+| `progress` | `object \| null` | No | Operation-specific progress while queued or running; omitted when unavailable. |
+| `result` | `any \| null` | No | Successful output when available; bulk jobs may return download links. |
+| `error` | `object \| null` | No | Failure details when available; omitted otherwise. |
+| `feedback` | `string \| null \| null` | No | Feedback instructions naming this public Job, accepted by POST /v1/feedback. |
+| `output_fields` | `string[] \| null \| null` | No | Fields belonging to standalone intelligence structured data, including echoed input fields. |
+| `run_id` | `string \| null \| null` | No | Execution attempt identifier, when available. |
+| `workspace_url` | `string \| null \| null` | No | Browser link to the run workspace, when available. |
+| `contact_types` | `string[] \| null \| null` | No | Contact lookups requested by this Job, in execution order. |
+| `investigation` | `object \| null` | No | Atlas investigation this research run belongs to. |
+| `completed_at` | `string \| null \| null` | No | UTC time the Job completed, when available. |
+| `operation` | `string \| null` | No | — |
+| `counts` | `object \| null` | No | Input record counts, when available. |
+| `charge_credits` | `number \| null \| null` | No | Net credits captured at retrieval, including refunds. May change after the Job finishes; null when unavailable, unknown, or withheld by spend permissions. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  error_code?: string | null,
+  detail?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="investigation full type">
+
+```text
+{
+  investigation_id?: string | null,
+  workspace_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | null,
+  succeeded?: number | null,
+  failed?: number | null,
+  pending?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## researchPeople
+
+`intelligence.researchPeople`
+
+Start a paid person research job. At most 25 rows. Pricing is 0.3, 1, 20 or 40 credits per row by tier, up to 1,000 credits per request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.intelligence.researchPeople({
+	person: { name: 'Saarth Shah', company: 'Sixtyfour' },
+	tier: 'low',
+	fields: { title: 'Current job title', linkedin_url: 'LinkedIn profile URL' },
+	wait_seconds: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | Remembers a start so retries return the same Job without another charge. Maximum: 255 characters. A key is unique to one action within your organization. The same key with a different body returns 409 `idempotency_key_reused`. Uploads must match the filename and contents. JSON keys are remembered as long as the Job is available; CSV keys for 24 hours. Without a key, retries start new work. |
+| `tier` | `micro \| low \| medium \| high` | Yes | — |
+| `fields` | `object` | Yes | Fields to research. May be empty when researching one person with person. |
+| `wait_seconds` | `number` | No | Seconds to wait for the Job to finish. Default: 5. Range: 0 to 20. |
+| `webhook_url` | `string \| null` | No | HTTPS URL to notify when the Job finishes. Omit to use polling. |
+| `field_confidence` | `boolean \| null` | No | If true, returns each requested field's confidence (0-100), justification and source URLs, nested like the request. Default: false. |
+| `workflow_name` | `string \| null` | No | Name of the backing workflow for non-private runs. Defaults to "Bulk Intelligence". |
+| `person` | `object \| null` | No | One person to research. Use instead of people or input_file_id. |
+| `people` | `object[] \| null` | No | People to research, up to 100,000 records. Use instead of person or input_file_id. |
+| `private` | `boolean` | No | If true, the run is visible only to you, or to the API key creator. Only with person, and only on teams that allow private runs. |
+| `credential_policy` | `object \| null` | No | Pass/fail policy for each person's `licenses`: a list of objects with `type`, `number`, `issuer` or `state`, and an optional `name`. Adds `credential_verdict` and `credential_licenses` to each result. Also checks a person's `email` and `phone`, and with `max_login_distance_miles` their `login_location` (an object with `latitude` and `longitude`), and adds `credential_account_checks`. Not available on the micro tier. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="person full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="people full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="credential_policy full type">
+
+```text
+{
+  fail_statuses?: (suspended | revoked | probation | expired)[],
+  max_login_distance_miles?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | Job identifier, normally prefixed with `job_`. Store it exactly as returned. GET /v1/jobs/&#123;job_id&#125; also accepts IDs returned by unversioned endpoints. |
+| `status` | `string \| null` | No | Current Job status. Stop polling on `succeeded`, `failed` or `canceled`. |
+| `created_at` | `string \| null` | No | UTC timestamp when the job was created, in ISO 8601 format. |
+| `next_poll_after` | `number \| null \| null` | No | Seconds before the next poll. Present only while the Job is queued or running. |
+| `progress` | `object \| null` | No | Operation-specific progress while queued or running; omitted when unavailable. |
+| `result` | `any \| null` | No | Successful output when available; bulk jobs may return download links. |
+| `error` | `object \| null` | No | Failure details when available; omitted otherwise. |
+| `feedback` | `string \| null \| null` | No | Feedback instructions naming this public Job, accepted by POST /v1/feedback. |
+| `output_fields` | `string[] \| null \| null` | No | Fields belonging to standalone intelligence structured data, including echoed input fields. |
+| `run_id` | `string \| null \| null` | No | Execution attempt identifier, when available. |
+| `workspace_url` | `string \| null \| null` | No | Browser link to the run workspace, when available. |
+| `contact_types` | `string[] \| null \| null` | No | Contact lookups requested by this Job, in execution order. |
+| `investigation` | `object \| null` | No | Atlas investigation this research run belongs to. |
+| `completed_at` | `string \| null \| null` | No | UTC time the Job completed, when available. |
+| `operation` | `string \| null` | No | — |
+| `counts` | `object \| null` | No | Input record counts, when available. |
+| `charge_credits` | `number \| null \| null` | No | Net credits captured at retrieval, including refunds. May change after the Job finishes; null when unavailable, unknown, or withheld by spend permissions. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  error_code?: string | null,
+  detail?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="investigation full type">
+
+```text
+{
+  investigation_id?: string | null,
+  workspace_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | null,
+  succeeded?: number | null,
+  failed?: number | null,
+  pending?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyBusiness
+
+`intelligence.verifyBusiness`
+
+Checks the facts you send about a business against public sources and finds the new facts you ask for, with the sources behind every answer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.intelligence.verifyBusiness({
+	data: { business_name: 'Kowalski Transport Sp. z o.o.', vat_number: 'PL3011701699', country_code: 'PL' },
+	verify: ['business_name', 'vat_number'],
+	find: {
+		registration_number: { description: 'Number in the national business register', type: 'str' },
+	},
+	custom_id: 'case-8812',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | Remembers a start so retries return the same Job without another charge. Maximum: 255 characters. A key is unique to one action within your organization. The same key with a different body returns 409 `idempotency_key_reused`. Uploads must match the filename and contents. JSON keys are remembered as long as the Job is available; CSV keys for 24 hours. Without a key, retries start new work. |
+| `data` | `object` | Yes | Everything you know about the business. All of it helps find the right one. Fields named as personal ID numbers, bank accounts or passwords, text that labels one ("SSN 123456789"), and US Social Security numbers or IBANs written anywhere are removed before research and never stored. |
+| `verify` | `string[] \| null` | No | Names of the fields in data to check. Omit to check every field in data. |
+| `find` | `object` | No | New fields to find. Map each name to a prompt or a typed field definition, as in Company Intelligence. |
+| `custom_id` | `string \| null` | No | Your own ID for this record, returned unchanged and never researched. |
+| `wait_seconds` | `number` | No | Seconds to wait for the Job to finish. Default: 5. Range: 0 to 20. |
+| `webhook_url` | `string \| null` | No | HTTPS URL to notify when the Job finishes. Omit to use polling. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="find full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | Job identifier, normally prefixed with `job_`. Store it exactly as returned. GET /v1/jobs/&#123;job_id&#125; also accepts IDs returned by unversioned endpoints. |
+| `status` | `string \| null` | No | Current Job status. Stop polling on `succeeded`, `failed` or `canceled`. |
+| `created_at` | `string \| null` | No | UTC timestamp when the job was created, in ISO 8601 format. |
+| `next_poll_after` | `number \| null \| null` | No | Seconds before the next poll. Present only while the Job is queued or running. |
+| `progress` | `object \| null` | No | Operation-specific progress while queued or running; omitted when unavailable. |
+| `result` | `any \| null` | No | Successful output when available; bulk jobs may return download links. |
+| `error` | `object \| null` | No | Failure details when available; omitted otherwise. |
+| `feedback` | `string \| null \| null` | No | Feedback instructions naming this public Job, accepted by POST /v1/feedback. |
+| `output_fields` | `string[] \| null \| null` | No | Fields belonging to standalone intelligence structured data, including echoed input fields. |
+| `run_id` | `string \| null \| null` | No | Execution attempt identifier, when available. |
+| `workspace_url` | `string \| null \| null` | No | Browser link to the run workspace, when available. |
+| `contact_types` | `string[] \| null \| null` | No | Contact lookups requested by this Job, in execution order. |
+| `investigation` | `object \| null` | No | Atlas investigation this research run belongs to. |
+| `completed_at` | `string \| null \| null` | No | UTC time the Job completed, when available. |
+| `operation` | `string \| null` | No | — |
+| `counts` | `object \| null` | No | Input record counts, when available. |
+| `charge_credits` | `number \| null \| null` | No | Net credits captured at retrieval, including refunds. May change after the Job finishes; null when unavailable, unknown, or withheld by spend permissions. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  error_code?: string | null,
+  detail?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="investigation full type">
+
+```text
+{
+  investigation_id?: string | null,
+  workspace_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | null,
+  succeeded?: number | null,
+  failed?: number | null,
+  pending?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
