@@ -1,0 +1,100 @@
+displayName: Nusii Proposals
+description: Manage Nusii clients, proposal drafts, sections, pricing, templates, and proposal activity through the v2 API.
+domain: nusii.com
+recommendedAuth: api_key
+overviewNote: |
+  Create an API token in Nusii under Settings → API. This plugin uses the documented token header (`Authorization: Token token=…`); OAuth and inbound webhook processing are not part of this integration. Proposal sends email clients and are destructive. Nusii may reject a send with HTTP 402 when the account reaches its active-proposal plan limit.
+apiExamples:
+  account.me:
+    call: "{}"
+  clients.list:
+    call: "{ page: 1, per: 25, query: 'Acme' }"
+  clients.get:
+    call: "{ id: '123' }"
+  clients.create:
+    call: "{ email: 'alex@example.com', name: 'Alex' }"
+  clients.update:
+    call: "{ id: '123', client: { name: 'Alexandra' } }"
+  clients.delete:
+    call: "{ id: '123' }"
+  currencies.list:
+    call: "{}"
+  locales.list:
+    call: "{}"
+  pdfPageSizes.list:
+    call: "{}"
+  proposals.list:
+    call: "{ page: 1, per: 25, status: 'draft' }"
+  proposals.get:
+    call: "{ id: '123' }"
+  proposals.create:
+    call: "{ title: 'Website redesign', client_id: '123' }"
+  proposals.update:
+    call: "{ id: '123', proposal: { title: 'Website redesign v2' } }"
+  proposals.archive:
+    call: "{ id: '123' }"
+  proposals.delete:
+    call: "{ id: '123' }"
+  proposals.send:
+    call: "{ id: '123', email: 'alex@example.com', subject: 'Your proposal' }"
+  proposals.taxations.list:
+    call: "{ proposal_id: '123' }"
+  proposals.taxations.create:
+    call: "{ proposal_id: '123', name: 'VAT', percentage: '21' }"
+  proposals.taxations.update:
+    call: "{ proposal_id: '123', id: '456', taxation: { name: 'VAT', percentage: '20' } }"
+  proposals.taxations.delete:
+    call: "{ proposal_id: '123', id: '456' }"
+  sections.list:
+    call: "{ proposal_id: '123', page: 1, per: 25 }"
+  sections.get:
+    call: "{ id: '456' }"
+  sections.create:
+    call: "{ proposal_id: '123', title: 'Overview', section_type: 'text' }"
+  sections.update:
+    call: "{ id: '456', section: { title: 'Project overview' } }"
+  sections.delete:
+    call: "{ id: '456' }"
+  sections.lineItems.list:
+    call: "{ section_id: '456' }"
+  sections.lineItems.update:
+    call: "{ section_id: '456', id: '789', line_item: { amount: 130000 } }"
+  lineItems.get:
+    call: "{ id: '789' }"
+  lineItems.create:
+    call: "{ section_id: '456', name: 'Design work', amount: 125000 }"
+  lineItems.update:
+    call: "{ id: '789', line_item: { amount: 130000 } }"
+  lineItems.delete:
+    call: "{ id: '789' }"
+  templates.list:
+    call: "{ page: 1, per: 25 }"
+  templates.get:
+    call: "{ id: '234' }"
+  proposalActivities.list:
+    call: "{ proposal_id: '123', page: 1, per: 25 }"
+  proposalActivities.get:
+    call: "{ id: '567' }"
+  users.list:
+    call: "{ page: 1, per: 25 }"
+  themes.list:
+    call: "{}"
+apiNotes:
+  clients.list: 'Page with `page` and `per` (25 results per page by default). The `emails` filter is a comma-separated string and supports up to 30 addresses.'
+  proposals.list: 'Page with `page` and `per`; proposals also accept the documented status, expiry, and recipient-email filters.'
+  proposals.create: 'Creates a draft by default. Accepted or signed proposals are locked by Nusii; their status cannot be changed through the update operation.'
+  proposals.update: 'Proposal status changes are rejected by Nusii. Updating `payment_percentage` changes the requested payment terms. Accepted or signed proposals are locked.'
+  proposals.delete: 'Nusii rejects deletion of accepted or signed proposals with `422 proposal_locked`.'
+  proposals.send: 'Sends email to the supplied email or recipient list. A recipient list supports at most 10 entries and takes precedence over `email`; an active-proposal plan limit can return HTTP 402.'
+  proposals.taxations.create: 'Taxation writes can change proposal financial totals. The official OpenAPI requires a name and percentage string. The API reference says requests use JSON, while this OpenAPI operation declares form-urlencoded; the plugin follows the global JSON guidance, but this operation is not live-verified.'
+  proposals.taxations.update: 'The official OpenAPI requires both name and percentage on update. The API reference says requests use JSON, while this OpenAPI operation declares form-urlencoded; the plugin follows the global JSON guidance, but this operation is not live-verified. Accepted or signed proposals are locked by Nusii.'
+  proposals.taxations.delete: 'Deleting a tax changes the proposal financial total. Accepted or signed proposals are locked by Nusii.'
+  sections.list: 'Use `proposal_id` or `template_id` to list sections in a proposal or template. Without either, Nusii returns reusable sections.'
+  sections.create: 'Creates text or cost sections. Cost sections can contain pricing line items.'
+  sections.update: 'Section body is HTML and updates replace the existing body. Fetch the current content first if formatting must be retained.'
+  sections.delete: 'Deleting a cost section also affects the proposal pricing table and totals.'
+  sections.lineItems.list: 'Returns all line items in the section; this endpoint is not paginated.'
+  lineItems.create: 'Amounts are integer cents. Range prices use `amount` as the low end and `maximum_amount` as the high end; the account must have the range feature enabled.'
+  lineItems.update: 'Amount, quantity, choice, and price-range changes can alter section and proposal totals. Accepted or signed proposals are locked by Nusii.'
+  sections.lineItems.update: 'The section-scoped update route changes pricing fields and can alter proposal totals. Accepted or signed proposals are locked by Nusii.'
+  lineItems.delete: 'Deleting a line item can alter the section and proposal totals. Accepted or signed proposals are locked by Nusii.'
