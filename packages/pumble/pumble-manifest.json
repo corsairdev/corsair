@@ -1,0 +1,1399 @@
+{
+  "source": "https://pumble-api-keys.addons.marketplace.cake.com/api-docs/",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "channels.addUsers",
+      "method": "POST",
+      "path": "/addUsersToChannel",
+      "tag": "Channels",
+      "summary": "Add users to a channel",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "userIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Array of unique identifiers for the users to add."
+          },
+          "channelId": {
+            "type": "string",
+            "description": "The unique identifier for the channel where users will be added."
+          }
+        },
+        "required": ["userIds", "channelId"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "channels.create",
+      "method": "POST",
+      "path": "/createChannel",
+      "tag": "Channels",
+      "summary": "Create a new channel",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Channel name: letters, digits, spaces, _ and - (at most 80).",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "type": {
+            "type": "string",
+            "description": "PUBLIC or PRIVATE."
+          },
+          "description": {
+            "type": "string",
+            "description": "An optional description for the new channel.",
+            "maxLength": 250
+          }
+        },
+        "required": ["name"]
+      },
+      "output": {
+        "$ref": "CreatedChannel"
+      }
+    },
+    {
+      "id": "channels.get",
+      "method": "GET",
+      "path": "/getChannel",
+      "tag": "Channels",
+      "summary": "Get channel details by ID or name",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "description": "The channel id (from channels.list). Send channelId or channel.",
+            "x-corsair-in": "query"
+          },
+          "channel": {
+            "type": "string",
+            "description": "The channel name, when you do not have its id. Send channelId or channel.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "ChannelInfo"
+      }
+    },
+    {
+      "id": "channels.list",
+      "method": "GET",
+      "path": "/listChannels",
+      "tag": "Channels",
+      "summary": "List all channels",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "ChannelInfo"
+        }
+      }
+    },
+    {
+      "id": "channels.removeUser",
+      "method": "POST",
+      "path": "/removeUserFromChannel",
+      "tag": "Channels",
+      "summary": "Remove a user from a channel",
+      "request": "json",
+      "response": "json",
+      "emptyOk": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "description": "The unique identifier for the user to remove."
+          },
+          "channelId": {
+            "type": "string",
+            "description": "The unique identifier for the channel from which the user will be removed."
+          }
+        },
+        "required": ["userId", "channelId"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "messages.delete",
+      "method": "DELETE",
+      "path": "/deleteMessage",
+      "tag": "Messages",
+      "summary": "Delete a message by ID",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "description": "The unique identifier of the message to be deleted.",
+            "x-corsair-in": "query"
+          },
+          "channelId": {
+            "type": "string",
+            "description": "The channel id (from channels.list). Send channelId or channel.",
+            "x-corsair-in": "query"
+          },
+          "channel": {
+            "type": "string",
+            "description": "The channel name, when you do not have its id. Send channelId or channel.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["messageId"]
+      }
+    },
+    {
+      "id": "messages.get",
+      "method": "GET",
+      "path": "/fetchMessage",
+      "tag": "Messages",
+      "summary": "Fetch a message by ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "description": "The ID of the message to retrieve.",
+            "x-corsair-in": "query"
+          },
+          "channelId": {
+            "type": "string",
+            "description": "The channel id (from channels.list). Send channelId or channel.",
+            "x-corsair-in": "query"
+          },
+          "channel": {
+            "type": "string",
+            "description": "The channel name, when you do not have its id. Send channelId or channel.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["messageId"]
+      },
+      "output": {
+        "$ref": "Message"
+      }
+    },
+    {
+      "id": "messages.list",
+      "method": "GET",
+      "path": "/listMessages",
+      "tag": "Messages",
+      "summary": "List messages in a channel",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "description": "The channel id (from channels.list). Send channelId or channel.",
+            "x-corsair-in": "query"
+          },
+          "channel": {
+            "type": "string",
+            "description": "The channel name, when you do not have its id. Send channelId or channel.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "A message id to page from, read with strategy.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Optional number of messages to fetch (limit).",
+            "x-corsair-in": "query"
+          },
+          "strategy": {
+            "type": "string",
+            "enum": ["BEFORE", "AFTER", "AROUND"],
+            "description": "Which side of cursor to read: BEFORE (default), AFTER or AROUND.",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "MessagePage"
+      }
+    },
+    {
+      "id": "messages.listReplies",
+      "method": "GET",
+      "path": "/fetchThreadReplies",
+      "tag": "Messages",
+      "summary": "Fetch replies for a thread message",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "rootMessageId": {
+            "type": "string",
+            "description": "The unique identifier of the root message for which to fetch replies.",
+            "x-corsair-in": "query"
+          },
+          "channelId": {
+            "type": "string",
+            "description": "The channel id (from channels.list). Send channelId or channel.",
+            "x-corsair-in": "query"
+          },
+          "channel": {
+            "type": "string",
+            "description": "The channel name, when you do not have its id. Send channelId or channel.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "A message id to page from, read with strategy.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Optional number of replies to fetch (limit).",
+            "x-corsair-in": "query"
+          },
+          "strategy": {
+            "type": "string",
+            "enum": ["BEFORE", "AFTER", "AROUND"],
+            "description": "Which side of cursor to read: BEFORE (default), AFTER or AROUND.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["rootMessageId"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "Message"
+        }
+      }
+    },
+    {
+      "id": "messages.reply",
+      "method": "POST",
+      "path": "/sendReply",
+      "tag": "Messages",
+      "summary": "Reply to a message in a channel",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "description": "The channel name, when you do not have its id. Send channelId or channel."
+          },
+          "channelId": {
+            "type": "string",
+            "description": "The channel id (from channels.list). Send channelId or channel."
+          },
+          "messageId": {
+            "type": "string",
+            "description": "The ID of the message to reply to."
+          },
+          "text": {
+            "type": "string",
+            "description": "The content of the reply message."
+          },
+          "asBot": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether the reply should be posted as a bot. Default is `false`."
+          }
+        },
+        "required": ["messageId", "text"]
+      },
+      "output": {
+        "$ref": "PostedMessage"
+      }
+    },
+    {
+      "id": "messages.search",
+      "method": "POST",
+      "path": "/searchMessages",
+      "tag": "Messages",
+      "summary": "Search messages in channels",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The text to search for within messages. At least one of `text`, `from`, or `in` is required.",
+            "maxLength": 500
+          },
+          "from": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Array of user IDs whose messages should be searched (optional).",
+            "maxItems": 50
+          },
+          "in": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ids of the channels to search in (optional).",
+            "maxItems": 50
+          }
+        }
+      },
+      "output": {
+        "$ref": "MessageSearchPage"
+      }
+    },
+    {
+      "id": "messages.send",
+      "method": "POST",
+      "path": "/sendMessage",
+      "tag": "Messages",
+      "summary": "Send a message to a channel",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "description": "The channel name, when you do not have its id. Send channelId or channel."
+          },
+          "channelId": {
+            "type": "string",
+            "description": "The channel id (from channels.list). Send channelId or channel."
+          },
+          "text": {
+            "type": "string",
+            "description": "The content of the message to be sent."
+          },
+          "asBot": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether the message should be posted as a bot. Default is `false`."
+          }
+        },
+        "required": ["text"]
+      },
+      "output": {
+        "$ref": "PostedMessage"
+      }
+    },
+    {
+      "id": "messages.sendDirect",
+      "method": "POST",
+      "path": "/dmUser",
+      "tag": "Messages",
+      "summary": "Send a direct message to a user",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "description": "The ID of the user to send a message to. Provide this only if you already know the ID."
+          },
+          "email": {
+            "type": "string",
+            "description": "The e‑mail address of the user to send a message to. Provide this only if you do not have the ID."
+          },
+          "text": {
+            "type": "string",
+            "description": "The message content."
+          }
+        },
+        "required": ["text"]
+      },
+      "output": {
+        "$ref": "PostedMessage"
+      }
+    },
+    {
+      "id": "messages.sendGroupDirect",
+      "method": "POST",
+      "path": "/dmGroup",
+      "tag": "Messages",
+      "summary": "Send a direct message to a group of users",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The list of user IDs that should receive the DM. Provide this only if you already know the IDs."
+          },
+          "emails": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The list of e‑mail addresses for the participants. Provide this only if you do not have the IDs."
+          },
+          "text": {
+            "type": "string",
+            "description": "The message content."
+          }
+        },
+        "required": ["text"]
+      },
+      "output": {
+        "$ref": "PostedMessage"
+      }
+    },
+    {
+      "id": "messages.update",
+      "method": "POST",
+      "path": "/editMessage",
+      "tag": "Messages",
+      "summary": "Edit a message's text",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "description": "The unique identifier of the message to be edited."
+          },
+          "channelId": {
+            "type": "string",
+            "description": "The ID of the channel where the message is located."
+          },
+          "text": {
+            "type": "string",
+            "description": "The new text for the message."
+          }
+        },
+        "required": ["messageId", "channelId", "text"]
+      }
+    },
+    {
+      "id": "reactions.add",
+      "method": "POST",
+      "path": "/addReaction",
+      "tag": "Messages",
+      "summary": "Add a reaction to a message",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "description": "The unique identifier of the message to which the reaction will be added."
+          },
+          "reaction": {
+            "type": "string",
+            "description": "Emoji code between colons, like :thumbsup:.",
+            "minLength": 3
+          },
+          "skinTone": {
+            "type": "integer",
+            "description": "Optional number that represents the skin tone of an emoji. Must be between 1 and 6.",
+            "minimum": 1,
+            "maximum": 6
+          }
+        },
+        "required": ["messageId", "reaction"]
+      },
+      "output": {
+        "$ref": "ReactionStatus"
+      }
+    },
+    {
+      "id": "reactions.remove",
+      "method": "DELETE",
+      "path": "/removeReaction",
+      "tag": "Messages",
+      "summary": "Remove a reaction from a message",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "description": "The unique identifier of the message from which to remove the reaction.",
+            "x-corsair-in": "query"
+          },
+          "reaction": {
+            "type": "string",
+            "description": "The reaction code (emoji) to be removed.",
+            "x-corsair-in": "query"
+          },
+          "skinTone": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6,
+            "description": "Optional number that represents the skin tone of an emoji. Must be between 1 and 6.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["messageId", "reaction"]
+      },
+      "output": {
+        "$ref": "ReactionStatus"
+      }
+    },
+    {
+      "id": "scheduledMessages.create",
+      "method": "POST",
+      "path": "/createScheduledMessage",
+      "tag": "Scheduled Messages",
+      "summary": "Create a scheduled message",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "description": "The channel id (from channels.list)."
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 100000,
+            "description": "The message text."
+          },
+          "sendAt": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "When Pumble posts it. Epoch milliseconds (an ISO date is refused)."
+          }
+        },
+        "required": ["channelId", "text", "sendAt"]
+      },
+      "output": {
+        "$ref": "PostedMessage"
+      }
+    },
+    {
+      "id": "scheduledMessages.delete",
+      "method": "DELETE",
+      "path": "/deleteScheduledMessage",
+      "tag": "Scheduled Messages",
+      "summary": "Delete a scheduled message by ID",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "scheduledMessageId": {
+            "type": "string",
+            "description": "The unique identifier of the scheduled message to delete.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["scheduledMessageId"]
+      }
+    },
+    {
+      "id": "scheduledMessages.get",
+      "method": "GET",
+      "path": "/fetchScheduledMessage",
+      "tag": "Scheduled Messages",
+      "summary": "Fetch a specific scheduled message by ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "scheduledMessageId": {
+            "type": "string",
+            "description": "The unique identifier of the scheduled message to fetch.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["scheduledMessageId"]
+      },
+      "output": {
+        "$ref": "ScheduledMessage"
+      }
+    },
+    {
+      "id": "scheduledMessages.list",
+      "method": "GET",
+      "path": "/fetchScheduledMessages",
+      "tag": "Scheduled Messages",
+      "summary": "Fetch a list of scheduled messages",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "description": "Optional. The ID of the channel to fetch scheduled messages from.",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Optional pagination cursor for fetching results.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Optional number of scheduled messages to fetch (limit).",
+            "x-corsair-in": "query"
+          }
+        }
+      },
+      "output": {
+        "$ref": "ScheduledMessagePage"
+      }
+    },
+    {
+      "id": "scheduledMessages.update",
+      "method": "POST",
+      "path": "/editScheduledMessage",
+      "tag": "Scheduled Messages",
+      "summary": "Edit a scheduled message",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "scheduledMessageId": {
+            "type": "string",
+            "description": "The scheduled message id."
+          },
+          "channelId": {
+            "type": "string",
+            "description": "The channel id; send the current one to keep it."
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 100000,
+            "description": "The new text (it replaces the old text)."
+          },
+          "sendAt": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "When Pumble posts it. Epoch milliseconds (an ISO date is refused)."
+          }
+        },
+        "required": ["scheduledMessageId", "channelId", "text", "sendAt"]
+      },
+      "output": {
+        "$ref": "ScheduledMessage"
+      }
+    },
+    {
+      "id": "userGroups.list",
+      "method": "GET",
+      "path": "/listUserGroups",
+      "tag": "Users",
+      "summary": "List all user groups in the workspace",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "UserGroup"
+        }
+      }
+    },
+    {
+      "id": "users.list",
+      "method": "GET",
+      "path": "/listUsers",
+      "tag": "Users",
+      "summary": "List all users in the workspace",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "$ref": "User"
+        }
+      }
+    },
+    {
+      "id": "users.me",
+      "method": "GET",
+      "path": "/myInfo",
+      "tag": "Users",
+      "summary": "Get information about the current user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "$ref": "User"
+      }
+    },
+    {
+      "id": "users.setCustomStatus",
+      "method": "POST",
+      "path": "/customStatus",
+      "tag": "Users",
+      "summary": "Update the custom status of a user",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 102,
+            "description": "Emoji code between colons, like :palm_tree:."
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Status text shown next to the emoji."
+          },
+          "expiration": {
+            "type": "string",
+            "enum": [
+              "never",
+              "min30",
+              "hour1",
+              "hour4",
+              "today",
+              "thisWeek",
+              "custom"
+            ],
+            "description": "When the status clears; custom uses expiresAt."
+          },
+          "expiresAt": {
+            "type": "integer",
+            "description": "When the status clears, in epoch milliseconds. Pumble requires it whatever expiration says."
+          }
+        },
+        "required": ["code", "expiresAt"]
+      }
+    }
+  ],
+  "definitions": {
+    "Channel": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "workspaceId": {
+          "type": "string"
+        },
+        "channelType": {
+          "type": "string",
+          "description": "PUBLIC, PRIVATE, DIRECT or SELF."
+        },
+        "name": {
+          "type": "string",
+          "description": "Empty for DIRECT and SELF channels."
+        },
+        "description": {
+          "type": "string"
+        },
+        "creatorId": {
+          "type": "string"
+        },
+        "addedById": {
+          "type": "string",
+          "nullable": true
+        },
+        "isMember": {
+          "type": "boolean"
+        },
+        "isMuted": {
+          "type": "boolean"
+        },
+        "isHidden": {
+          "type": "boolean"
+        },
+        "isArchived": {
+          "type": "boolean"
+        },
+        "isMain": {
+          "type": "boolean"
+        },
+        "isInitial": {
+          "type": "boolean"
+        },
+        "isPumbleBot": {
+          "type": "boolean"
+        },
+        "isAddonBot": {
+          "type": "boolean"
+        },
+        "timestamp": {
+          "type": "string"
+        },
+        "timestampMilli": {
+          "type": "integer"
+        },
+        "lastMessageTimestamp": {
+          "type": "string"
+        },
+        "lastMessageTimestampMilli": {
+          "type": "integer"
+        },
+        "lastMarkTimestamp": {
+          "type": "string"
+        },
+        "lastMarkTimestampMilli": {
+          "type": "integer"
+        },
+        "sectionId": {
+          "type": "string",
+          "nullable": true
+        },
+        "managerIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "postingPermissions": {
+          "type": "object",
+          "nullable": true
+        },
+        "postingPermissionsV2": {
+          "type": "object",
+          "nullable": true
+        },
+        "desktopNotificationPreferences": {
+          "type": "string",
+          "nullable": true
+        },
+        "mobileNotificationPreferences": {
+          "type": "string",
+          "nullable": true
+        },
+        "notifyAboutRepliesInThreads": {
+          "type": "boolean"
+        }
+      },
+      "required": ["id"]
+    },
+    "ChannelInfo": {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "$ref": "Channel"
+        },
+        "users": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Ids of the channel members."
+        },
+        "pinnedMessages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "workspaceUserId": {
+                "type": "string"
+              },
+              "messageId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "required": ["channel"]
+    },
+    "CreatedChannel": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": ["id"]
+    },
+    "CustomStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "Emoji code between colons, like :palm_tree:."
+        },
+        "status": {
+          "type": "string",
+          "description": "Status text."
+        },
+        "expiration": {
+          "type": "string",
+          "description": "never, min30, hour1, hour4, today, thisWeek or custom."
+        },
+        "expiresAt": {
+          "type": "integer",
+          "description": "When the status clears, in epoch milliseconds."
+        },
+        "showUntil": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Message": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "workspaceId": {
+          "type": "string"
+        },
+        "channelId": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string",
+          "description": "Id of the user who posted it."
+        },
+        "authorAppId": {
+          "type": "string",
+          "description": "Id of the app that posted it, when an app did.",
+          "nullable": true
+        },
+        "text": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "string"
+        },
+        "timestampMilli": {
+          "type": "integer"
+        },
+        "subtype": {
+          "type": "string",
+          "description": "Empty for a plain message; joined_channel, welcome_message and the like for system messages."
+        },
+        "reactions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "user": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "linkPreviews": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "isFollowing": {
+          "type": "boolean"
+        },
+        "threadRootInfo": {
+          "type": "object",
+          "properties": {
+            "repliesCount": {
+              "type": "integer"
+            },
+            "repliers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "lastReplyTimestamp": {
+              "type": "string"
+            },
+            "lastReplyTimestampMilli": {
+              "type": "integer"
+            },
+            "lastMarkTimestamp": {
+              "type": "string"
+            },
+            "lastMarkTimestampMilli": {
+              "type": "integer"
+            },
+            "isFollowing": {
+              "type": "boolean"
+            }
+          },
+          "nullable": true
+        },
+        "threadReplyInfo": {
+          "type": "object",
+          "properties": {
+            "rootId": {
+              "type": "string"
+            },
+            "replySentToChannel": {
+              "type": "boolean"
+            },
+            "rootText": {
+              "type": "string"
+            }
+          },
+          "nullable": true
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "deleted": {
+          "type": "boolean"
+        },
+        "edited": {
+          "type": "boolean"
+        },
+        "localId": {
+          "type": "string"
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "sharedMessage": {
+          "type": "object",
+          "nullable": true
+        },
+        "savedTimestampMilli": {
+          "type": "integer"
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "nullable": true
+        },
+        "highlightedBlocks": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "Search results only: the blocks with the matches marked.",
+          "nullable": true
+        },
+        "meta": {
+          "type": "object",
+          "nullable": true
+        },
+        "quote": {
+          "type": "object",
+          "nullable": true
+        }
+      },
+      "required": ["id", "channelId"]
+    },
+    "MessagePage": {
+      "type": "object",
+      "properties": {
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "Message"
+          }
+        },
+        "hasMoreBefore": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "hasMoreAfter": {
+          "type": "boolean",
+          "nullable": true
+        }
+      },
+      "required": ["messages"]
+    },
+    "MessageSearchPage": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "array",
+          "items": {
+            "$ref": "Message"
+          }
+        },
+        "totalElements": {
+          "type": "integer"
+        },
+        "hasMore": {
+          "type": "boolean"
+        }
+      },
+      "required": ["content"]
+    },
+    "PostedMessage": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Id of the new message."
+        },
+        "channelId": {
+          "type": "string",
+          "description": "Id of the channel it was posted to."
+        }
+      },
+      "required": ["id", "channelId"]
+    },
+    "ReactionStatus": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "\"ok\" when Pumble applied the change."
+        }
+      },
+      "required": ["status"]
+    },
+    "ScheduledMessage": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "workspaceId": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "channelId": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "sendAt": {
+          "type": "integer",
+          "description": "When Pumble posts it, in epoch milliseconds."
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "nullable": true
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "recurrence": {
+          "type": "object",
+          "nullable": true
+        },
+        "alsoSendToChannel": {
+          "type": "boolean"
+        },
+        "threadRootId": {
+          "type": "string",
+          "nullable": true
+        },
+        "rootText": {
+          "type": "string",
+          "nullable": true
+        },
+        "quotedMessage": {
+          "type": "object",
+          "nullable": true
+        },
+        "linksToSkipUnfurl": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["id", "channelId"]
+    },
+    "ScheduledMessagePage": {
+      "type": "object",
+      "properties": {
+        "scheduledMessages": {
+          "type": "array",
+          "items": {
+            "$ref": "ScheduledMessage"
+          }
+        },
+        "hasMore": {
+          "type": "boolean"
+        }
+      },
+      "required": ["scheduledMessages"]
+    },
+    "User": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "workspaceId": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "description": "Workspace role, such as OWNER, ADMIN or USER."
+        },
+        "status": {
+          "type": "string",
+          "description": "Account status, such as ACTIVATED."
+        },
+        "avatar": {
+          "type": "object",
+          "properties": {
+            "fullPath": {
+              "type": "string"
+            },
+            "scaledPath": {
+              "type": "string"
+            }
+          },
+          "nullable": true
+        },
+        "timeZoneId": {
+          "type": "string"
+        },
+        "automaticallyTimeZone": {
+          "type": "boolean"
+        },
+        "title": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "customStatus": {
+          "$ref": "CustomStatus",
+          "nullable": true
+        },
+        "invitedBy": {
+          "type": "string",
+          "nullable": true
+        },
+        "activeUntil": {
+          "type": "integer",
+          "description": "Epoch milliseconds; 0 when not set."
+        },
+        "isInvitationAccepted": {
+          "type": "boolean"
+        },
+        "isPumbleBot": {
+          "type": "boolean"
+        },
+        "isAddonBot": {
+          "type": "boolean"
+        },
+        "broadcastWarningShownTs": {
+          "type": "string",
+          "nullable": true
+        },
+        "timeFormat": {
+          "type": "integer"
+        }
+      },
+      "required": ["id", "name"]
+    },
+    "UserGroup": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "workspaceId": {
+          "type": "string"
+        },
+        "createdBy": {
+          "type": "string"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "handle": {
+          "type": "string",
+          "description": "The @handle that mentions the whole group."
+        },
+        "description": {
+          "type": "string"
+        },
+        "workspaceUserIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["id", "name"]
+    }
+  }
+}
