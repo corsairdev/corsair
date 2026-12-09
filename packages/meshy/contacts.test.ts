@@ -34,3 +34,32 @@ describe('contact details in rebuilt errors', () => {
 		expect(JSON.stringify(kept)).not.toContain('@example.org');
 	});
 });
+
+describe('renamed error keys', () => {
+	it('never reuses a name an earlier scrub pass gave out', () => {
+		const clean = withoutRequestData(
+			new ApiError(
+				{ method: 'POST', url: '/x', body: { marker: 'client-marker' } },
+				{
+					url: 'https://api.example.test/x',
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: {
+						'client-marker': 'first failure',
+						'erin@example.org': 'second failure',
+						'[REDACTED]#1': 'third failure',
+					},
+				},
+				'HTTP 400',
+			),
+		);
+		const body = clean.body as Record<string, string>;
+		expect(Object.values(body).sort()).toEqual([
+			'first failure',
+			'second failure',
+			'third failure',
+		]);
+		expect(JSON.stringify(body)).not.toMatch(/client-marker|erin@example/);
+	});
+});
