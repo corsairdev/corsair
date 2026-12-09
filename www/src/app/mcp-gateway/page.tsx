@@ -28,7 +28,7 @@ import { socialMetadata } from '@/lib/social-metadata';
 const PATH = '/mcp-gateway';
 const TITLE = 'MCP gateway: one URL for every app and agent';
 const DESCRIPTION =
-	"Corsair's hosted MCP gateway: connect 700+ apps once, then give Claude, ChatGPT, Cursor and Codex one URL, with approvals and a 22-tool cap. Nothing to run.";
+	"Corsair's hosted MCP gateway: connect 1,000+ apps once, then give Claude, ChatGPT, Cursor and Codex one URL, with approvals and an 11-tool cap. Nothing to run.";
 
 export const metadata: Metadata = {
 	title: TITLE,
@@ -78,10 +78,10 @@ const DOES = [
 	},
 	{
 		title: 'A short tool list',
-		body: "An agent that loads every server's tools fills its context window before it starts. Through Corsair it sees at most 22 tools however many apps are connected, and looks up an app's operations only when it needs them.",
+		body: "An agent that loads every server's tools fills its context window before it starts. Through Corsair it sees at most 11 tools however many apps are connected, and looks up an app's operations only when it needs them.",
 	},
 	{
-		title: '700+ apps, nothing to install',
+		title: '1,000+ apps, nothing to install',
 		body: 'Gmail, Slack, GitHub, Linear, Notion, HubSpot and the rest connect with a sign-in on Corsair Hub. There is no server to install, update or keep running.',
 	},
 ] as const;
