@@ -3,7 +3,7 @@ import { ApiError } from 'corsair/http';
 import { ilovepdfEndpointMeta } from './endpoints/catalog';
 import { ilovepdfOperations } from './endpoints/manifest';
 
-// iLovePDF limits requests by plan and sends `X-Rate-Limit-Limit` and `X-Rate-Limit-Remaining` on every answer (5,000 on the free plan, live 2026-12-08). Over it, it answers 429 and recommends exponential backoff; core retries a 429 three times. Open tasks (uploaded, not yet processed or deleted) are capped at 10% of the plan's monthly file limit.
+// iLovePDF limits requests by plan and sends `X-Rate-Limit-Limit` and `X-Rate-Limit-Remaining` on every answer (5,000 on the free plan, live 2026-12-08). Over it, it answers 429 and recommends exponential backoff; Corsair retries a 429 three times, and a `Retry-After` over a minute fails at once with `retryAfter` on the error. Open tasks (uploaded, not yet processed or deleted) are capped at 10% of the plan's monthly file limit.
 // The status is the signal; the message text is a fallback for an error that
 // lost it.
 function text(error: Error): string {
@@ -39,8 +39,8 @@ export const errorHandlers = {
 			const msg = text(error);
 			return msg.includes('too many requests') || msg.includes('rate limit');
 		},
-		// Core's request() has already retried this 429 (three times, honouring
-		// Retry-After) before it reaches a handler. Retrying the endpoint again
+		// The client has already retried this 429 (three times, waiting out a
+		// Retry-After of a minute or less) before it reaches a handler. Retrying the endpoint again
 		// would multiply the attempts.
 		handler: async () => ({ maxRetries: 0 }),
 	},

@@ -225,7 +225,7 @@ function configFor(base: string, key: string, timeoutMs?: number) {
 }
 
 /**
- * Core retries a 429 three times, honoring `Retry-After` in seconds, with a backoff of 1, 2 and 4 seconds when the header is missing.
+ * A 429 is retried three times by withCappedRateLimitWaits: after `Retry-After` in seconds when it is a minute or less, with a backoff of 1, 2 and 4 seconds when the header is missing; a longer `Retry-After` fails at once.
  */
 export const ILOVEPDF_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -249,8 +249,8 @@ function mediaTypeFor(options: IlovepdfRequest): string | undefined {
 }
 
 /**
- * Sends one iLovePDF call through core's transport, which retries a 429 three
- * times (honouring Retry-After) and raises `ApiError` with the status.
+ * Sends one iLovePDF call through core's transport (a 429 is retried by
+ * withCappedRateLimitWaits) and raises `ApiError` with the status.
  */
 export async function makeIlovepdfRequest(
 	ctx: IlovepdfCallContext,
@@ -282,9 +282,14 @@ export async function makeIlovepdfRequest(
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
 	try {
-		return await request<unknown>(config, requestOptions, {
-			rateLimitConfig: ILOVEPDF_RATE_LIMIT_CONFIG,
-		});
+		const rateLimit = ILOVEPDF_RATE_LIMIT_CONFIG;
+		return await withCappedRateLimitWaits(
+			() =>
+				request<unknown>(config, requestOptions, {
+					rateLimitConfig: { ...rateLimit, maxRetries: 0 },
+				}),
+			rateLimit,
+		);
 	} catch (error) {
 		if (error instanceof ApiError) {
 			// The public key and the token are scrubbed too: either could be quoted back.
@@ -300,9 +305,83 @@ export async function makeIlovepdfRequest(
 	}
 }
 
+/** The longest Retry-After this client waits out; a longer one fails at once. */
+export const MAX_RATE_LIMIT_WAIT_MS = 60_000;
+
+/**
+ * Runs `send` (one core request with core's own 429 retries off) and retries
+ * a rate-limited answer up to `rateLimit.maxRetries` times: after
+ * `Retry-After` when it is a minute or less, else with core's backoff when
+ * there is none. A longer `Retry-After` (an hourly or daily window) fails at
+ * once with `retryAfter` on the error, instead of holding the call that long.
+ */
+export async function withCappedRateLimitWaits<T>(
+	send: () => Promise<T>,
+	rateLimit: RateLimitConfig,
+): Promise<T> {
+	for (let attempt = 0; ; attempt++) {
+		try {
+			return await send();
+		} catch (error) {
+			if (
+				!(error instanceof ApiError) ||
+				!rateLimit.enabled ||
+				!(
+					error.status === 429 ||
+					rateLimit.isRateLimitError?.(error.status, error.body) === true
+				) ||
+				attempt >= rateLimit.maxRetries
+			) {
+				throw error;
+			}
+			const wait =
+				error.retryAfter ??
+				rateLimit.initialRetryDelay * rateLimit.backoffMultiplier ** attempt;
+			if (wait > MAX_RATE_LIMIT_WAIT_MS) throw error;
+			await new Promise((resolve) => setTimeout(resolve, wait));
+		}
+	}
+}
+
 const REDACTED = '[REDACTED]';
 
-const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+/**
+ * Email addresses, found as core's pattern (async-core/redact.ts) finds them
+ * but in linear time: from each `@`, at most 64 local-part characters before
+ * it (the RFC limit) and a domain of at most 255 after it, so a long error
+ * body can't make a regex backtrack over every position.
+ */
+const CONTACT_EMAIL_LOCAL = /[A-Za-z0-9._%+-]/;
+const CONTACT_EMAIL_DOMAIN = /^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
+
+function withoutEmailAddresses(text: string): string {
+	let at = text.indexOf('@');
+	if (at === -1) return text;
+	let out = '';
+	let done = 0;
+	while (at !== -1) {
+		let start = at;
+		while (
+			start > done &&
+			at - start < 64 &&
+			CONTACT_EMAIL_LOCAL.test(text.charAt(start - 1))
+		) {
+			start--;
+		}
+		const domain =
+			start < at
+				? CONTACT_EMAIL_DOMAIN.exec(text.slice(at + 1, at + 256))
+				: null;
+		if (domain) {
+			out += `${text.slice(done, start)}${REDACTED}`;
+			done = at + 1 + domain[0].length;
+			at = text.indexOf('@', done);
+		} else {
+			at = text.indexOf('@', at + 1);
+		}
+	}
+	return out + text.slice(done);
+}
 /**
  * International (`+34 666 666 666`, `+14155550100`), North American
  * (`(415) 555-0100`) and bare digit (`34666666666`, how iLovePDF writes a
@@ -319,7 +398,7 @@ const PHONE =
 function scrubContacts(value: unknown, depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
-		return value.replace(EMAIL, REDACTED).replace(PHONE, REDACTED);
+		return withoutEmailAddresses(value).replace(PHONE, REDACTED);
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubContacts(item, depth + 1));
