@@ -144,6 +144,11 @@ describe('bitly auth type', () => {
 	it('types an empty key, an optional authType and an unset one as the factory picks them', () => {
 		const empty: 'api_key' | undefined = bitly({ key: '' }).options?.authType;
 		expect(empty).toBe('api_key');
+		// A key that may be left out but can only be empty picks nothing else.
+		const maybeEmpty: { key?: '' } = {};
+		const optionalEmpty: 'api_key' | undefined =
+			bitly(maybeEmpty).options?.authType;
+		expect(optionalEmpty).toBe('api_key');
 		const unset: 'api_key' | undefined = bitly({
 			authType: undefined,
 		}).options?.authType;
