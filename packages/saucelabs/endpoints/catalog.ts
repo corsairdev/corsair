@@ -1524,7 +1524,7 @@ export const saucelabsEndpointMeta = {
 	'users.create': {
 		riskLevel: 'destructive',
 		description:
-			'Creates a user in your organization: first_name, last_name, email, username, password, role (1 organization admin, 4 member, 5 team admin) and team. Sauce Labs emails the new user.',
+			'Creates a user in your organization: first_name, last_name, email, username, password, role (1 organization admin, 4 team admin, 3 member, the default) and team. Sauce Labs emails the new user.',
 	},
 	'users.deactivate': {
 		riskLevel: 'destructive',

@@ -202,6 +202,8 @@ export function withoutCredentials(
 	if (!value || typeof value !== 'object') return value;
 	const out: Record<string, unknown> = {};
 	for (const [key, item] of Object.entries(value)) {
+		// An open map (tunnel metadata) can name a property after the key.
+		if (secrets.some((secret) => secret && key.includes(secret))) continue;
 		if (key === 'proxy' && item && typeof item === 'object') {
 			const {
 				username: _user,

@@ -188,24 +188,69 @@ export async function makeSauceLabsRequest(
 
 const REDACTED = '[REDACTED]';
 
+/** A run of the characters an email address is made of, `@` included. */
+const ADDRESS_RUN = /[A-Za-z0-9._%+@-]+/g;
+/** The domain characters after an `@`. */
+const DOMAIN = /[A-Za-z0-9.-]+/y;
+
 /**
- * Starts only where a run of address characters starts, so a long run without
- * `@` is read once rather than once per character.
+ * Where an address's domain ends: after the letters that follow its last `.`
+ * with two or more letters after it, or 0 when there is no such `.`.
  */
-const EMAIL =
-	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+function domainEnd(domain: string): number {
+	for (
+		let dot = domain.lastIndexOf('.');
+		dot > 0;
+		dot = domain.lastIndexOf('.', dot - 1)
+	) {
+		let end = dot + 1;
+		while (end < domain.length && /[A-Za-z]/.test(domain.charAt(end))) {
+			end += 1;
+		}
+		if (end - dot > 2) return end;
+	}
+	return 0;
+}
+
+/**
+ * Drops each email address in a run of address characters, reading the run
+ * once: an address takes the local part since the last one ended, so
+ * `alice@example.com+bob@example.org` loses both.
+ */
+function scrubEmailRun(run: string): string {
+	if (!run.includes('@')) return run;
+	let out = '';
+	let start = 0;
+	let at = run.indexOf('@');
+	while (at !== -1) {
+		DOMAIN.lastIndex = at + 1;
+		const end = domainEnd(DOMAIN.exec(run)?.[0] ?? '');
+		if (at > start && end > 0) {
+			out += REDACTED;
+			start = at + 1 + end;
+		} else {
+			out += run.slice(start, at + 1);
+			start = at + 1;
+		}
+		at = run.indexOf('@', start);
+	}
+	return out + run.slice(start);
+}
 /**
  * International (`+1 415 555 0100`), North American (`(415) 555-0100`) and
  * bare-digit (`14155550100`) phone numbers.
  */
 const PHONE =
-	/\+\d[\d ().-]{5,18}\d|(?<!\w)\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?!\w)|(?<![\w.])\d{10,15}(?![\w.])/g;
+	/\+\d[\d ()\t\u00a0\u2007\u202f.-]{5,18}\d|(?<!\w)\(?\d{3}\)?(?:[ \t\u00a0\u2007\u202f]+|[.-])\d{3}(?:[ \t\u00a0\u2007\u202f]+|[.-])\d{4}(?!\w)|(?<![\w.])\d{10,15}(?![\w.])/g;
 /**
  * Runs of digit groups that start with a trunk 0 (`020 7946 0958`,
  * `(020) 7946 0958`, `06 12 34 56 78`); one run can hold several numbers.
  */
 const NATIONAL_PHONE =
-	/(?<![\w.+-])(?:\(0\d{1,4}\)|0\d{1,4})(?:[ -]\d{2,8}){1,12}(?![\w-]|\.\d)/g;
+	/(?<![\w.+-])(?:\(0\d{1,4}\)|0\d{1,4})(?:(?:[ \t\u00a0\u2007\u202f]+|-)\d{2,8}){1,12}(?![\w-]|\.\d)/g;
+
+/** A digit group, after its gap, that starts with a trunk 0. */
+const TRUNK = /^(?:[ \t\u00a0\u2007\u202f]+|-)?\(?0/;
 
 /**
  * Splits a run into numbers (a new trunk 0 after 9 digits starts the next one,
@@ -213,21 +258,23 @@ const NATIONAL_PHONE =
  * codes stay readable and `020 7946 0958 020 7946 0959` loses both numbers.
  */
 function scrubNational(run: string): string {
-	const parts = run.match(/[ -]?[^ -]+/g) ?? [run];
+	const parts = run.match(
+		/(?:[ \t\u00a0\u2007\u202f]+|-)?[^ \t\u00a0\u2007\u202f-]+/g,
+	) ?? [run];
 	let out = '';
 	let current = '';
 	let count = 0;
 	const flush = () => {
 		if (!current) return;
-		const lead = /^[ -]/.test(current) ? current[0] : '';
-		const trunk = /^[ -]?\(?0/.test(current);
+		const lead = /^(?:[ \t\u00a0\u2007\u202f]+|-)/.exec(current)?.[0] ?? '';
+		const trunk = TRUNK.test(current);
 		out += trunk && count >= 9 && count <= 13 ? `${lead}${REDACTED}` : current;
 		current = '';
 		count = 0;
 	};
 	for (const part of parts) {
 		const digits = part.replace(/\D/g, '').length;
-		if (count >= 9 && (/^[ -]?\(?0/.test(part) || count + digits > 13)) flush();
+		if (count >= 9 && (TRUNK.test(part) || count + digits > 13)) flush();
 		current += part;
 		count += digits;
 	}
@@ -237,7 +284,7 @@ function scrubNational(run: string): string {
 
 function scrubText(text: string): string {
 	return text
-		.replace(EMAIL, REDACTED)
+		.replace(ADDRESS_RUN, scrubEmailRun)
 		.replace(PHONE, REDACTED)
 		.replace(NATIONAL_PHONE, scrubNational);
 }
@@ -473,6 +520,18 @@ const SECRET_KEY =
 type SentString = { text: string; wholeWord: boolean };
 
 /**
+ * A sent string as a URL quotes it, or undefined for one with a lone surrogate
+ * (encodeURIComponent throws on it; the raw value is still scrubbed).
+ */
+function encodedForm(value: string): string | undefined {
+	try {
+		return encodeURIComponent(value);
+	} catch {
+		return undefined;
+	}
+}
+
+/**
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
  * Any of them can be user data (a name, a note), so length doesn't exempt
@@ -490,8 +549,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			// A provider can quote the request URL, where the value is percent-encoded.
-			const encoded = encodeURIComponent(value);
+			const encoded = encodedForm(value);
 			if (
+				encoded !== undefined &&
 				encoded !== value &&
 				value.length >= (secret ? 1 : 2) &&
 				!found.has(encoded)

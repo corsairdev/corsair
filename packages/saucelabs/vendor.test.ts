@@ -358,6 +358,23 @@ describe('credentials Sauce Labs echoes in reads (X41 / X68)', () => {
 		});
 	});
 
+	it("drops a tunnel metadata property whose name holds the connection's access key", async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			Response.json({
+				id: JOB,
+				status: 'running',
+				metadata: { hostname: 'ci-runner-7', [`sc-${ACCESS_KEY}`]: 'on' },
+				tunnel_identifier: 'corsair-plugin-test',
+			}),
+		);
+		const result = await createSauceLabsOperation('tunnels.get')(ctx(), {
+			username: 'jordan.lee',
+			tunnel_id: JOB,
+		});
+		expect(JSON.stringify(result)).not.toContain(ACCESS_KEY);
+		expect(result.metadata).toEqual({ hostname: 'ci-runner-7' });
+	});
+
 	it('returns the access key itself from the access-key read (rated destructive)', async () => {
 		jest
 			.spyOn(globalThis, 'fetch')
