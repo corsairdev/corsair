@@ -1,0 +1,159 @@
+---
+title: "ApiFlash API reference"
+sidebarTitle: "API"
+description: "API reference for the ApiFlash plugin in Corsair: every `apiflash.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Quota
+
+### get
+
+`quota.get`
+
+Read the account’s screenshot limit, remaining captures and reset time for the current billing period.
+
+**Risk:** `read`
+
+```ts
+await corsair.apiflash.api.quota.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number \| null` | No | — |
+| `remaining` | `number \| null` | No | — |
+| `reset` | `number \| null` | No | — |
+
+
+
+---
+
+## Screenshots
+
+### capture
+
+`screenshots.capture`
+
+Capture a website screenshot. A new capture spends one screenshot from the billing quota. The default response is binary. Set response_type to json for shareable cache links.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apiflash.api.screenshots.capture({ url: 'https://example.com', format: 'png', response_type: 'json' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `format` | `jpeg \| png \| webp` | No | — |
+| `width` | `number` | No | — |
+| `height` | `number` | No | — |
+| `fresh` | `boolean` | No | — |
+| `full_page` | `boolean` | No | — |
+| `quality` | `number` | No | — |
+| `delay` | `number` | No | — |
+| `scroll_page` | `boolean` | No | — |
+| `ttl` | `number` | No | — |
+| `response_type` | `json \| image` | No | — |
+| `thumbnail_width` | `number` | No | — |
+| `crop` | `string` | No | — |
+| `no_cookie_banners` | `boolean` | No | — |
+| `no_ads` | `boolean` | No | — |
+| `no_tracking` | `boolean` | No | — |
+| `scale_factor` | `number` | No | — |
+| `element` | `string` | No | — |
+| `element_overlap` | `boolean` | No | — |
+| `user_agent` | `string` | No | — |
+| `extract_html` | `boolean` | No | — |
+| `extract_text` | `boolean` | No | — |
+| `transparent` | `boolean` | No | — |
+| `wait_for` | `string` | No | — |
+| `wait_until` | `dom_loaded \| page_loaded \| network_idle` | No | — |
+| `wait_until_timeout` | `number` | No | — |
+| `fail_on_status` | `string` | No | — |
+| `accept_language` | `string` | No | — |
+| `css` | `string` | No | — |
+| `cookies` | `string` | No | — |
+| `proxy` | `string` | No | — |
+| `latitude` | `number` | No | — |
+| `longitude` | `number` | No | — |
+| `accuracy` | `number` | No | — |
+| `js` | `string` | No | — |
+| `headers` | `string` | No | — |
+| `time_zone` | `string` | No | — |
+| `ip_location` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  url?: string | null,
+  extracted_html?: string | null,
+  extracted_text?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### download
+
+`screenshots.download`
+
+Download a cached screenshot or extracted HTML or text using the cache URL returned by capture.
+
+**Risk:** `read`
+
+```ts
+await corsair.apiflash.api.screenshots.download({ url: 'https://api.apiflash.com/v1/urltoimage/cache/5df1bf439b1a4ca5b3e715fc.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
