@@ -255,6 +255,7 @@ export const BaseProviders = [
 	'dadataru',
 	'daffy',
 	'daily',
+	'dailybot',
 	'databox',
 	'databricks',
 	'databuddy',
@@ -1331,6 +1332,7 @@ export const ProviderDisplayNames = {
 	dadataru: 'Dadataru',
 	daffy: 'Daffy',
 	daily: 'Daily',
+	dailybot: 'Dailybot',
 	databox: 'Databox',
 	databricks: 'Databricks',
 	databuddy: 'Databuddy',
@@ -2414,6 +2416,7 @@ export type AllProviders =
 	| 'dadataru'
 	| 'daffy'
 	| 'daily'
+	| 'dailybot'
 	| 'databox'
 	| 'databricks'
 	| 'databuddy'
