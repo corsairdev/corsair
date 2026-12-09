@@ -909,6 +909,7 @@ export const BaseProviders = [
 	'tapfiliate',
 	'tally',
 	'tave',
+	'teamleader',
 	'telnyx',
 	'teltel',
 	'thanksio',
@@ -1962,6 +1963,7 @@ export const ProviderDisplayNames = {
 	tapfiliate: 'Tapfiliate',
 	tally: 'Tally',
 	tave: 'Tave',
+	teamleader: 'Teamleader Focus',
 	telnyx: 'Telnyx',
 	teltel: 'TelTEL',
 	thanksio: 'Thanks.io',
@@ -3022,6 +3024,7 @@ export type AllProviders =
 	| 'tapfiliate'
 	| 'tally'
 	| 'tave'
+	| 'teamleader'
 	| 'telnyx'
 	| 'teltel'
 	| 'thanksio'
