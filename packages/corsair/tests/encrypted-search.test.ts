@@ -324,6 +324,47 @@ describe('search on sealed rows', () => {
 		]);
 	});
 
+	it('still opens rows when the account key rotates between batches', async () => {
+		const corsair = await seeded(testDb.db, { encrypt: true });
+		// 500 newer rows fill the first batch, so the open pulls are read in the second.
+		for (let i = 0; i < 500; i++) {
+			await corsair.github.db.pullRequests.upsertByEntityId(`f${i}`, {
+				title: `filler ${i}`,
+				state: 'closed',
+				number: 10_000 + i,
+			});
+		}
+		// Rotate the key just before search reads its second batch of entities.
+		// unknown: execute is wrapped for every select builder on this prototype,
+		// whatever row type each query returns; the wrapper only passes them through.
+		const builder = Object.getPrototypeOf(
+			testDb.db.selectFrom('corsair_entities'),
+		) as { execute: (...args: unknown[]) => Promise<unknown> };
+		const execute = builder.execute;
+		let entityReads = 0;
+		let rotating = false;
+		builder.execute = async function (
+			this: { compile(): { sql: string } },
+			...args
+		) {
+			const reads = this.compile().sql.includes('from "corsair_entities"');
+			if (!rotating && reads && ++entityReads === 2) {
+				rotating = true;
+				await corsair.github.keys.issue_new_dek();
+			}
+			return execute.apply(this, args);
+		};
+		try {
+			const found = await corsair.github.db.pullRequests.search({
+				data: { state: 'open' },
+			});
+			expect(ids(found)).toEqual(['1', '2', '4']);
+			expect(rotating).toBe(true);
+		} finally {
+			builder.execute = execute;
+		}
+	});
+
 	it('scans when the prefilter cannot serve the filters', async () => {
 		const corsair = await seeded(testDb.db, {
 			encrypt: true,

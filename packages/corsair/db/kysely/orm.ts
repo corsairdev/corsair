@@ -514,19 +514,42 @@ export function createKyselyEntityClient<DataSchema extends ZodTypeAny>(
 		const matches: TypedEntity<DataSchema>[] = [];
 		// Filters read the document as stored, as SQL does; only a match is parsed,
 		// so a schema transform cannot make the two paths disagree.
-		// accountDek reads the account row on every call, so each account's key is loaded once per search.
-		const deks = new Map<string, Promise<string>>();
-		const dekOf = (accountId: string) => {
-			let dek = deks.get(accountId);
-			if (!dek) deks.set(accountId, (dek = accountDek(accountId)));
-			return dek;
+		// Each account's keys, newest last. accountDek reads the account row on every
+		// call, so a key is loaded once and again only when a row will not open with
+		// the ones held: issue_new_dek re-seals every row and swaps the key in one
+		// transaction, so a batch read is all old key or all new, and holding both
+		// opens either side of a rotation that lands mid-search.
+		const keys = new Map<string, string[]>();
+		const open = async (row: CorsairEntity) => {
+			const sealed = parseJsonLike(row.data);
+			const held = keys.get(row.account_id) ?? [];
+			for (const dek of [...held].reverse()) {
+				try {
+					return openJson(sealed, dek);
+				} catch {
+					// another key held for this account may open it
+				}
+			}
+			const fresh = await accountDek(row.account_id);
+			if (held.includes(fresh)) return openJson(sealed, fresh); // throws: not a key problem
+			keys.set(row.account_id, [...held, fresh]);
+			return openJson(sealed, fresh);
 		};
+		// Loaded before any row is read, so a rotation after this point still leaves
+		// the old key held for rows read before it. An account with no key yet is
+		// loaded when one of its rows needs it, and fails there as parseRows would.
+		await Promise.all(
+			(Array.isArray(ids) ? ids : [ids]).map(async (id) => {
+				try {
+					keys.set(id, [await accountDek(id)]);
+				} catch {
+					// loaded on demand in open()
+				}
+			}),
+		);
 		const take = async (rows: CorsairEntity[]) => {
 			for (const row of rows) {
-				const stored = openJson(
-					parseJsonLike(row.data),
-					await dekOf(row.account_id),
-				);
+				const stored = await open(row);
 				if (!matchesDataFilter(stored, dataFilters, dataFieldTypes)) continue;
 				const account = labels?.get(row.account_id);
 				const entity = {
