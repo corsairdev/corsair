@@ -304,6 +304,7 @@ await corsair.acuityscheduling.api.appointments.get({ id: 1184620539, pastFormAn
 | `scheduledBy` | `any \| null` | No | — |
 | `forms` | `object[] \| null` | No | — |
 | `labels` | `object[] \| null` | No | — |
+| `noShow` | `boolean \| null` | No | On a canceled appointment: whether it was marked a no-show. |
 
 <AccordionGroup>
 <Accordion title="forms full type">
@@ -369,7 +370,7 @@ await corsair.acuityscheduling.api.appointments.list({
 | `firstName` | `string` | No | filter appointments for client first name |
 | `lastName` | `string` | No | filter appointments for client last name |
 | `email` | `string` | No | filter appointments for client e-mail address |
-| `phone` | `string` | No | filter appointments for client phone number. If using a country code, ensure that the '+' is URL encoded to %2b for accurate results |
+| `phone` | `string` | No | Only appointments for the client with this phone number. Pass it as is (`+14155550142`): the `+` is encoded for you. |
 | `excludeForms` | `boolean` | No | don't include intake forms in the response object (speeds up the response) |
 | `direction` | `ASC \| DESC` | No | ASC or DESC |
 | `showall` | `boolean` | No | Return both scheduled and canceled appointments. |
@@ -431,7 +432,8 @@ await corsair.acuityscheduling.api.appointments.list({
   category?: string | null,
   confirmationPagePaymentLink?: string | null,
   datetimeCreated?: string | null,
-  priceSold?: string | null
+  priceSold?: string | null,
+  noShow?: boolean | null
 }[]
 ```
 </Accordion>
@@ -1396,18 +1398,19 @@ await corsair.acuityscheduling.api.clients.list({ search: 'okafor' });
 
 
 
-**Output:** `any[] \| object`
+**Output:** `object[]`
 
 <AccordionGroup>
 <Accordion title="Output full type">
 
 ```ts
-any[] | {
+{
+  email?: string | null,
   firstName?: string | null,
   lastName?: string | null,
-  phone?: string | null,
-  notes?: string | null
-}
+  notes?: string | null,
+  phone?: string | null
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -1674,7 +1677,7 @@ await corsair.acuityscheduling.api.me.get({});
 
 `meta.get`
 
-Returns the IPv4 and IPv6 CIDRs Acuity sends webhooks from (hooks). Needs no credentials.
+Returns the IPv4 and IPv6 CIDRs Acuity sends webhooks from (hooks). Acuity answers it without credentials, but the plugin still needs a connected account and sends its key.
 
 **Risk:** `read`
 

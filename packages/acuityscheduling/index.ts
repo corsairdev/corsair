@@ -162,18 +162,21 @@ export function acuityscheduling<const T extends AcuitySchedulingPluginOptions>(
 				return keys.filter(Boolean).join('\n');
 			}
 			if (source !== 'endpoint') return '';
-			if (local?.key) return local.key;
 
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			// The key and the account's user id are read together and bound into one
-			// value, so the transport never resolves them separately.
-			const [storedKey, userId] = await Promise.all([
+			// The key (the `key` option, else the stored one) and the user id (the
+			// stored one, else the `userId` option) are read together and bound into
+			// one value, so the transport never resolves them separately. A stored user
+			// id that differs from the option is refused in the transport. Either one
+			// missing throws AuthMissingError here, where core asks the tenant to connect.
+			const [apiKey, storedUserId] = await Promise.all([
 				key(),
 				tryGetStoredKey(() => ctx.keys?.get_user_id?.()),
 			]);
-			if (!storedKey) throw new AuthMissingError('acuityscheduling', 'api_key');
-			if (!userId) return storedKey;
-			return JSON.stringify({ key: storedKey, userId });
+			const userId = storedUserId || local?.userId?.trim();
+			if (!apiKey || !userId) {
+				throw new AuthMissingError('acuityscheduling', 'api_key');
+			}
+			return JSON.stringify({ key: apiKey, userId });
 		},
 	} satisfies InternalAcuitySchedulingPlugin;
 }

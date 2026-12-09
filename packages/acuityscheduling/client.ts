@@ -260,7 +260,8 @@ const MAX_ERROR_DEPTH = 6;
  * is rebuilt without it (and without request headers, which carry the API
  * key), keeping the status and rate-limit fields the error handlers and
  * core's retries read. Strings the call sent are also scrubbed from the error
- * body, in case AcuityScheduling quotes them back.
+ * body, in case AcuityScheduling quotes them back, and only a code Acuity
+ * documents keeps its message (acuityErrorBody).
  *
  * Core also writes a bare status text ("Not Found") for the common statuses,
  * which hides AcuityScheduling's reason. The message is rebuilt from the error body.
@@ -278,7 +279,10 @@ export function withoutRequestData(
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
+	const body = acuityErrorBody(
+		scrubSent(withoutEchoedValues(error.body), sent),
+		error.status,
+	);
 	const message = acuityschedulingErrorMessage(
 		error.status,
 		statusDescription(error.status),
@@ -308,6 +312,89 @@ export function withoutRequestData(
 			rateLimitLimit: error.rateLimitLimit,
 		},
 	);
+}
+
+/**
+ * The error codes Acuity documents (its reference pages and Errors page,
+ * 2026-12-08; `client_aready_exists` is spelled as Acuity sends it). Each
+ * message is built from the request alone: a field or parameter name, or an
+ * id, time or code the call sent ('Attribute "firstName" is required.', 'The
+ * time "…" is not an available time slot.'), and what the call sent is
+ * scrubbed before this runs.
+ */
+const DOCUMENTED_CODES = new Set([
+	'bad_request',
+	'cancel_not_allowed',
+	'cancel_too_close',
+	'certificate_uses',
+	'client_aready_exists',
+	'client_not_found',
+	'expired_certificate',
+	'forbidden',
+	'internal_server_error',
+	'invalid_appointment_type',
+	'invalid_calendar',
+	'invalid_certificate',
+	'invalid_certificate_type',
+	'invalid_datetime',
+	'invalid_email',
+	'invalid_fields',
+	'invalid_month',
+	'invalid_name',
+	'invalid_product',
+	'invalid_request',
+	'invalid_time',
+	'invalid_timezone',
+	'method_not_allowed',
+	'no_available_calendar',
+	'not_available',
+	'not_available_max_days_in_advance',
+	'not_available_min_hours_in_advance',
+	'not_found',
+	'required_appointment_type_id',
+	'required_date',
+	'required_datetime',
+	'required_email',
+	'required_field',
+	'required_first_name',
+	'required_last_name',
+	'required_month',
+	'reschedule_canceled',
+	'reschedule_not_allowed',
+	'reschedule_series',
+	'reschedule_too_close',
+	'too_many_requests',
+	'unauthorized',
+]);
+
+/** A machine code: lower-case words joined by underscores. */
+const ERROR_CODE = /^[a-z][a-z0-9_]{0,63}$/;
+
+/**
+ * Acuity answers an error as `{status_code, message, error}`. Free text can
+ * still name a client the call never sent, and a name can't be told apart
+ * from other words, so only a documented code keeps its message. Any other
+ * answer keeps its code (when it has one) and the status; its message becomes
+ * the status description, and every other field is dropped.
+ */
+function acuityErrorBody(
+	body: unknown,
+	status: number,
+): Record<string, unknown> {
+	const fields =
+		typeof body === 'object' && body !== null && !Array.isArray(body)
+			? // `unknown` because an error body's fields are narrowed one by one below.
+				(body as Record<string, unknown>)
+			: {};
+	const code =
+		typeof fields.error === 'string' && ERROR_CODE.test(fields.error)
+			? fields.error
+			: undefined;
+	const message =
+		code && DOCUMENTED_CODES.has(code) && typeof fields.message === 'string'
+			? fields.message
+			: statusDescription(status);
+	return { status_code: status, ...(code ? { error: code } : {}), message };
 }
 
 const STATUS_TEXT: Record<number, string> = {
@@ -455,18 +542,6 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			if (!found.has(text)) found.set(text, true);
 			return;
 		}
-		// A multipart upload: every field and each file's name was sent.
-		if (typeof FormData !== 'undefined' && value instanceof FormData) {
-			for (const [name, part] of value.entries()) {
-				visit(
-					typeof part === 'string' ? part : part.name,
-					depth + 1,
-					secret || SECRET_KEY.test(name),
-					sentBody,
-				);
-			}
-			return;
-		}
 		if (Array.isArray(value)) {
 			for (const item of value) visit(item, depth + 1, secret, sentBody);
 			return;
@@ -478,7 +553,6 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 	};
 	visit(request.body, 0, false, true);
-	visit(request.formData, 0, false, true);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
 	return [...found]
@@ -500,12 +574,13 @@ const EMAIL =
 
 /**
  * A phone number: `+` and 7 to 15 digits, or ten digits written
- * `(415) 555-0142`, `415-555-0142` or `415.555.0142`. A provider's error text
- * can quote a number the call never sent (a matched contact's phone). Each
- * step takes one digit, so a long run of digits is scanned once.
+ * `(415) 555-0142`, `415-555-0142`, `415 555 0142` or `415.555.0142`. A
+ * provider's error text can quote a number the call never sent (a matched
+ * contact's phone). Each step takes one digit, so a long run of digits is
+ * scanned once.
  */
 const PHONE =
-	/(?<![\w+])\+\d(?:[ .()-]{0,2}\d){6,14}(?!\d)|(?<![\w.-])(?:\(\d{3}\) ?|\d{3}[.-])\d{3}[ .-]\d{4}(?![\w])/g;
+	/(?<![\w+])\+\d(?:[ .()-]{0,2}\d){6,14}(?!\d)|(?<![\w.-])(?:\(\d{3}\) ?|\d{3}[ .-])\d{3}[ .-]\d{4}(?![\w])/g;
 
 /**
  * Patterns replaced whether the call sent them or not. When a pattern has a

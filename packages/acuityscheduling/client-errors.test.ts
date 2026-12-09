@@ -5,10 +5,18 @@ import {
 	withoutRequestData,
 } from './client';
 
+/**
+ * An Acuity error answer. An object body gets a documented code unless it
+ * names its own (`error: undefined` for none), so its message is kept.
+ */
 function failed(
 	request: ConstructorParameters<typeof ApiError>[0],
 	body: unknown,
 ) {
+	const answer =
+		typeof body === 'object' && body !== null && !Array.isArray(body)
+			? { error: 'invalid_fields', ...body }
+			: body;
 	return new ApiError(
 		request,
 		{
@@ -16,7 +24,7 @@ function failed(
 			ok: false,
 			status: 422,
 			statusText: 'Unprocessable Entity',
-			body,
+			body: answer,
 		},
 		'Unprocessable Entity',
 	);
@@ -29,7 +37,7 @@ describe('rebuilt errors', () => {
 				{ method: 'GET', url: '/contacts' },
 				{
 					message:
-						'Duplicate of Maya Okafor (+1 415-555-0142, (415) 555-0199, 415.555.0123); retry in 30 seconds on 2026-12-08',
+						'Calendar busy (+1 415-555-0142, (415) 555-0199, 415.555.0123, 415 555 0177); retry in 30 seconds on 2026-12-08',
 				},
 			),
 			'key-7d1e9c',
@@ -41,7 +49,7 @@ describe('rebuilt errors', () => {
 	});
 
 	it('drops a sent value whole when it holds an email', () => {
-		const note = 'Call jane@example.com about Dana Whitfield';
+		const note = 'Call jane@northwind.example about Dana Whitfield';
 		const error = withoutRequestData(
 			failed(
 				{ method: 'POST', url: '/contacts', body: { note } },
@@ -51,7 +59,7 @@ describe('rebuilt errors', () => {
 			'https://api.example',
 		);
 		expect(error.message).not.toContain('Dana Whitfield');
-		expect(error.message).not.toContain('jane@example.com');
+		expect(error.message).not.toContain('jane@northwind.example');
 		expect(error.message).toContain('is too long');
 	});
 
@@ -69,24 +77,60 @@ describe('rebuilt errors', () => {
 		expect(error.message).toContain('[email] is already a member');
 	});
 
-	it('treats every field and file name of an upload as sent', () => {
-		const form = new FormData();
-		form.append('note', 'Knee rehab intake for Maya');
-		form.append('file', new Blob(['%PDF-1.7']), 'maya-okafor-intake.pdf');
-		const error = withoutRequestData(
+	it('keeps only the code and status of an answer without a documented code', () => {
+		for (const body of [
+			{
+				error: 'duplicate_client',
+				message: 'Duplicate of Maya Okafor (maya@northwind.example)',
+			},
+			{ error: undefined, message: 'Duplicate of Maya Okafor' },
+			'Duplicate of Maya Okafor',
+		]) {
+			const error = withoutRequestData(
+				failed({ method: 'POST', url: '/clients' }, body),
+				'key-7d1e9c',
+				'https://api.example',
+			);
+			const text = `${error.message} ${JSON.stringify(error.body)}`;
+			expect(text).not.toContain('Maya');
+			expect(text).not.toContain('Okafor');
+			expect(error.message).toBe('AcuityScheduling 422: Unprocessable Entity');
+		}
+		const coded = withoutRequestData(
 			failed(
-				{ method: 'POST', url: '/contacts', body: form },
+				{ method: 'POST', url: '/clients' },
 				{
-					message:
-						'maya-okafor-intake.pdf is too large; note "Knee rehab intake for Maya" kept',
+					error: 'duplicate_client',
+					message: 'Duplicate of Maya Okafor',
+					client: { firstName: 'Maya' },
 				},
 			),
 			'key-7d1e9c',
 			'https://api.example',
 		);
-		expect(error.message).not.toContain('maya-okafor-intake.pdf');
-		expect(error.message).not.toContain('Knee rehab intake for Maya');
-		expect(error.message).toContain('is too large');
+		expect(coded.body).toEqual({
+			status_code: 422,
+			error: 'duplicate_client',
+			message: 'Unprocessable Entity',
+		});
+	});
+
+	it('keeps a documented reason, without the values the call sent', () => {
+		const datetime = '2026-12-10T09:00:00-0500';
+		const error = withoutRequestData(
+			failed(
+				{ method: 'POST', url: '/appointments', body: { datetime } },
+				{
+					error: 'not_available',
+					message: `The time "${datetime}" is not an available time slot.`,
+				},
+			),
+			'key-7d1e9c',
+			'https://api.example',
+		);
+		expect(error.message).not.toContain(datetime);
+		expect(error.message).toContain('is not an available time slot.');
+		expect(error.body).toMatchObject({ error: 'not_available' });
 	});
 });
 

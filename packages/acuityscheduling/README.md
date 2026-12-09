@@ -41,7 +41,7 @@ pnpm add @corsair-dev/acuityscheduling
 | `forms.list` | `acuityscheduling.api.forms.list` | `read` | Lists the intake forms with their fields (id, name, type, options, required) and the appointment types they appear on. |
 | `labels.list` | `acuityscheduling.api.labels.list` | `read` | Lists the labels that can be set on appointments: id, name and color. |
 | `me.get` | `acuityscheduling.api.me.get` | `read` | Returns the account behind the key: name, email, timezone, currency, plan and scheduling page URL. |
-| `meta.get` | `acuityscheduling.api.meta.get` | `read` | Returns the IPv4 and IPv6 CIDRs Acuity sends webhooks from (hooks). Needs no credentials. |
+| `meta.get` | `acuityscheduling.api.meta.get` | `read` | Returns the IPv4 and IPv6 CIDRs Acuity sends webhooks from (hooks). Acuity answers it without credentials, but the plugin still needs a connected account and sends its key. |
 | `orders.get` | `acuityscheduling.api.orders.get` | `read` | Returns one store order: status, total, the client and the products ordered. Answers 404 when there is no order with that id. |
 | `orders.list` | `acuityscheduling.api.orders.list` | `read` | Lists the store's orders, newest first, at most max (default 100): status (paid or unpaid), total, the client and title (the product names, separated by semicolons). |
 | `products.list` | `acuityscheduling.api.products.list` | `read` | Lists the store's products and packages: name, description, price and type. deleted adds deleted ones. |

@@ -116,7 +116,9 @@ describe('credentials', () => {
 	it('uses the key and userId options only for the default tenant', async () => {
 		const plugin = acuityscheduling({ key: KEY, userId: USER_ID });
 		const keyBuilder = plugin.keyBuilder as unknown as KeyBuilder;
-		await expect(keyBuilder({ keys: {} }, 'endpoint')).resolves.toBe(KEY);
+		await expect(keyBuilder({ keys: {} }, 'endpoint')).resolves.toBe(
+			JSON.stringify({ key: KEY, userId: USER_ID }),
+		);
 		// A named tenant never falls back to the options.
 		await expect(
 			keyBuilder(
@@ -138,6 +140,59 @@ describe('credentials', () => {
 			),
 		).rejects.toBeInstanceOf(AuthMissingError);
 		expect(sent).toHaveLength(0);
+	});
+
+	it('pairs the key option with the stored user id, and refuses a stored id that differs from the option', async () => {
+		const stored = {
+			get_api_key: async () => 'stored-key',
+			get_user_id: async () => USER_ID,
+		};
+		const bound = await (
+			acuityscheduling({ key: KEY }).keyBuilder as unknown as KeyBuilder
+		)({ keys: stored }, 'endpoint');
+		expect(bound).toBe(JSON.stringify({ key: KEY, userId: USER_ID }));
+		respond([200, []]);
+		await createAcuitySchedulingOperation('labels.list')(
+			context({}, bound),
+			{},
+		);
+		expect(sent[0]?.headers.get('authorization')).toBe(BASIC);
+
+		const mixed = await (
+			acuityscheduling({ key: KEY, userId: '99999999' })
+				.keyBuilder as unknown as KeyBuilder
+		)({ keys: stored }, 'endpoint');
+		await expect(
+			createAcuitySchedulingOperation('labels.list')(
+				context({ userId: '99999999' }, mixed),
+				{},
+			),
+		).rejects.toThrow(
+			'Acuity Scheduling credential belongs to a different account',
+		);
+		expect(sent).toHaveLength(1);
+	});
+
+	it('asks a tenant with a key but no user id to connect, from the key builder', async () => {
+		const keyBuilder = acuityscheduling().keyBuilder as unknown as KeyBuilder;
+		await expect(
+			keyBuilder(
+				{
+					tenantId: 'harbor',
+					keys: {
+						get_api_key: async () => KEY,
+						get_user_id: async () => null,
+					},
+				},
+				'endpoint',
+			),
+		).rejects.toBeInstanceOf(AuthMissingError);
+		await expect(
+			(acuityscheduling({ key: KEY }).keyBuilder as unknown as KeyBuilder)(
+				{ keys: {} },
+				'endpoint',
+			),
+		).rejects.toBeInstanceOf(AuthMissingError);
 	});
 
 	it("sends a named tenant's calls with its stored user id, whatever the option says", async () => {

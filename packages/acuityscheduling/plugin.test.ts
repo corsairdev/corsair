@@ -45,9 +45,12 @@ describe('acuityscheduling plugin', () => {
 	});
 
 	it('prefers the key from options', async () => {
-		const plugin = acuityscheduling({ key: 'from-options' });
+		const plugin = acuityscheduling({
+			key: 'from-options',
+			userId: '24681357',
+		});
 		await expect(keyBuilderOf(plugin)({ keys: {} }, 'endpoint')).resolves.toBe(
-			'from-options',
+			JSON.stringify({ key: 'from-options', userId: '24681357' }),
 		);
 	});
 
@@ -55,10 +58,15 @@ describe('acuityscheduling plugin', () => {
 		const plugin = acuityscheduling();
 		await expect(
 			keyBuilderOf(plugin)(
-				{ keys: { get_api_key: () => Promise.resolve('stored') } },
+				{
+					keys: {
+						get_api_key: () => Promise.resolve('stored'),
+						get_user_id: () => Promise.resolve('24681357'),
+					},
+				},
 				'endpoint',
 			),
-		).resolves.toBe('stored');
+		).resolves.toBe(JSON.stringify({ key: 'stored', userId: '24681357' }));
 	});
 
 	it('asks for a connection when no key is stored', async () => {

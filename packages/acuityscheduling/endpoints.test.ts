@@ -241,7 +241,11 @@ describe('errors', () => {
 			(o) => o.request === 'json',
 		);
 		assert.ok(operation);
-		reply(400, { message: 'bad thing', input: 'echoed secret' });
+		reply(400, {
+			error: 'invalid_fields',
+			message: 'bad thing',
+			input: 'echoed secret',
+		});
 		const error = await endpointFor(operation.id)(
 			ctx(),
 			docs.apiExamples[operation.id]?.args ?? {},
@@ -294,7 +298,8 @@ describe('errors', () => {
 				status: 400,
 				statusText: 'Bad Request',
 				body: {
-					detail: 'jane.doe@Northwind.example is already a member',
+					error: 'invalid_fields',
+					message: 'jane.doe@Northwind.example is already a member',
 					trace: 'a'.repeat(40_000),
 				},
 			},
@@ -320,7 +325,10 @@ describe('errors', () => {
 				ok: false,
 				status: 400,
 				statusText: 'Bad',
-				body: { message: 'key bob@northwindlabs.co unknown; quarterly plan' },
+				body: {
+					error: 'invalid_fields',
+					message: 'key bob@northwindlabs.co unknown; quarterly plan',
+				},
 			},
 			'x',
 		);

@@ -294,7 +294,7 @@ export const acuityschedulingEndpointMeta = {
 	'meta.get': {
 		riskLevel: 'read',
 		description:
-			'Returns the IPv4 and IPv6 CIDRs Acuity sends webhooks from (hooks). Needs no credentials.',
+			'Returns the IPv4 and IPv6 CIDRs Acuity sends webhooks from (hooks). Acuity answers it without credentials, but the plugin still needs a connected account and sends its key.',
 	},
 	'orders.get': {
 		riskLevel: 'read',

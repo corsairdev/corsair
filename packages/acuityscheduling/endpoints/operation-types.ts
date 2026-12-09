@@ -141,7 +141,7 @@ export type AcuitySchedulingOperationInputs = {
 		lastName?: string;
 		/** filter appointments for client e-mail address */
 		email?: string;
-		/** filter appointments for client phone number. If using a country code, ensure that the '+' is URL encoded to %2b for accurate results */
+		/** Only appointments for the client with this phone number. Pass it as is (`+14155550142`): the `+` is encoded for you. */
 		phone?: string;
 		/** don't include intake forms in the response object (speeds up the response) */
 		excludeForms?: boolean;
@@ -537,6 +537,8 @@ export type AcuitySchedulingOperationOutputs = {
 			name?: string | null;
 			color?: string | null;
 		}> | null;
+		/** On a canceled appointment: whether it was marked a no-show. */
+		noShow?: boolean | null;
 	};
 	'appointments.list': Array<{
 		id?: number | null;
@@ -588,6 +590,8 @@ export type AcuitySchedulingOperationOutputs = {
 		confirmationPagePaymentLink?: string | null;
 		datetimeCreated?: string | null;
 		priceSold?: string | null;
+		/** On a canceled appointment: whether it was marked a no-show. */
+		noShow?: boolean | null;
 	}>;
 	'appointments.listPayments': Array<{
 		transactionID?: string | null;
@@ -793,14 +797,13 @@ export type AcuitySchedulingOperationOutputs = {
 		/** AcuityScheduling accepted the call; it answered with no body. */
 		success: true;
 	};
-	'clients.list':
-		| Array<AcuitySchedulingJsonValue>
-		| {
-				firstName?: string | null;
-				lastName?: string | null;
-				phone?: string | null;
-				notes?: string | null;
-		  };
+	'clients.list': Array<{
+		email?: string | null;
+		firstName?: string | null;
+		lastName?: string | null;
+		notes?: string | null;
+		phone?: string | null;
+	}>;
 	'clients.update': {
 		firstName?: string | null;
 		lastName?: string | null;
