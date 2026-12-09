@@ -203,6 +203,26 @@ it('still refuses a delivery without a Mindbody signature (401)', async () => {
 	}
 });
 
+it('matches no plugin on the shared route when the signature header is missing (a 404 there)', async () => {
+	const { corsair, testDb } = await twoTenants();
+	try {
+		const { headers, body } = delivery(
+			TENANTS.harbor.siteId,
+			TENANTS.harbor.signingKey,
+		);
+		await expect(
+			processWebhook(
+				corsair,
+				{ 'content-type': headers['content-type'] },
+				body,
+			),
+		).resolves.toMatchObject({ plugin: null });
+		expect(processed).toEqual([]);
+	} finally {
+		testDb.cleanup();
+	}
+});
+
 it('checks every signing key a tenant stored (one per subscription, X13)', async () => {
 	const { corsair, testDb } = await twoTenants();
 	try {

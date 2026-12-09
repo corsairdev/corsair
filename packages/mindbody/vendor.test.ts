@@ -723,6 +723,35 @@ describe('Mindbody key builder', () => {
 		).rejects.toThrow('different site');
 	});
 
+	it('refuses a stored site id with leading zeros or spaces, which webhook routing would miss', async () => {
+		for (const stored of ['05734', ' 5734', '5734 ', '-099']) {
+			await expect(
+				builderOf(mindbody())(
+					{
+						keys: {
+							get_api_key: async () => KEY,
+							get_site_id: async () => stored,
+						},
+					},
+					'endpoint',
+				),
+			).rejects.toThrow('Invalid stored Mindbody site_id');
+		}
+		for (const stored of ['-99', '0', '5734']) {
+			await expect(
+				builderOf(mindbody())(
+					{
+						keys: {
+							get_api_key: async () => KEY,
+							get_site_id: async () => stored,
+						},
+					},
+					'endpoint',
+				),
+			).resolves.toContain(`"siteId":"${stored}"`);
+		}
+	});
+
 	it('uses the options for the default tenant only', async () => {
 		const plugin = mindbody({ key: KEY, siteId: '-99', ...LOGIN });
 		await expect(

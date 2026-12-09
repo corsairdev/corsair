@@ -195,6 +195,13 @@ export function mindbody<const T extends MindbodyPluginOptions>(
 			const key = local?.key ?? storedKey;
 			const optionSite = local?.siteId?.trim();
 			const site = storedSite?.trim();
+			// Webhook routing compares the stored text exactly with a delivery's
+			// siteId (a whole number), so a stored site must already be in that form.
+			if (site && !/^(?:0|-?[1-9]\d{0,11})$/.test(storedSite ?? '')) {
+				throw new Error(
+					'Invalid stored Mindbody site_id: store the whole number Mindbody shows, with no spaces or leading zeros (-99 is the sandbox); webhook routing compares it exactly',
+				);
+			}
 			if (site && optionSite && site !== optionSite) {
 				throw new Error('Mindbody credential belongs to a different site');
 			}

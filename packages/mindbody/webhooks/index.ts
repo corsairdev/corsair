@@ -83,7 +83,9 @@ function bodyOf(
 
 /**
  * A site id in one form: `'0123'`, `'123'` and `123` name the same business
- * (the credential check accepts any whole number), so leading zeros go.
+ * in a delivery, so leading zeros go. A stored `site_id` must already be in
+ * this form: core's tenant lookup compares it exactly, and the key builder
+ * refuses one that isn't.
  */
 function canonicalSite(value: string): string | undefined {
 	const text = value.trim();
