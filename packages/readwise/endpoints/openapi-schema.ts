@@ -587,14 +587,22 @@ export function customerMapKeys(
 			(option) => isRecord(option.properties) && key in option.properties,
 		);
 		if (declared && isRecord(declared.properties)) {
-			keys.push(...customerMapKeys(declared.properties[key], inner, depth + 1));
+			for (const nested of customerMapKeys(
+				declared.properties[key],
+				inner,
+				depth + 1,
+			)) {
+				keys.push(nested);
+			}
 			continue;
 		}
 		keys.push(key);
 		const map = options.find((option) =>
 			isRecord(option.additionalProperties),
 		)?.additionalProperties;
-		keys.push(...customerMapKeys(map, inner, depth + 1));
+		// One push per key: spreading a very wide map's keys as arguments throws.
+		for (const nested of customerMapKeys(map, inner, depth + 1))
+			keys.push(nested);
 	}
 	return keys;
 }
