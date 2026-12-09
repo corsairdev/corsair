@@ -245,8 +245,13 @@ function withoutSecrets(
 	const original = error as { message: string; name?: unknown };
 	let message = original.message;
 	for (const secret of secrets) {
-		if (secret && secret.length >= 4) {
-			message = message.split(secret).join(REDACTED);
+		// Headers quotes a rejected value with its HTTP whitespace trimmed, so
+		// that form is replaced too.
+		const trimmed = secret?.replace(/^[\t\n\r ]+|[\t\n\r ]+$/g, '');
+		for (const form of [secret, trimmed]) {
+			if (form && form.length >= 4) {
+				message = message.split(form).join(REDACTED);
+			}
 		}
 	}
 	if (message === original.message) return error;
