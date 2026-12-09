@@ -82,4 +82,14 @@ describe('contact details in errors', () => {
 		expect(text).not.toContain('555-0100');
 		expect(text).toContain('has no access');
 	});
+
+	it('scans a long error body in linear time', () => {
+		const filler = 'a'.repeat(200_000);
+		const started = Date.now();
+		const clean = withoutRequestData(
+			failed(400, undefined, { detail: `${filler}@ ${filler} x@y` }),
+		);
+		expect(Date.now() - started).toBeLessThan(2000);
+		expect(JSON.stringify(clean.body)).toContain('x@y');
+	});
 });
