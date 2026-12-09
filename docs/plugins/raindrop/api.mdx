@@ -1,0 +1,2886 @@
+---
+title: "Raindrop.io API reference"
+sidebarTitle: "API"
+description: "API reference for the Raindrop.io plugin in Corsair: every `raindrop.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Backups
+
+### create
+
+`backups.create`
+
+Starts a new backup; it takes some time and then appears in backups.list. Raindrop also emails the account owner the HTML export when it is ready. The docs show a text answer ("We will send you email with html export file when it's ready!"); live it answered JSON, `result: true` with that text in `message`. The output is either. Needs approval because it sends an email (R8); the backup can't be deleted through the API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.raindrop.api.backups.create({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+string | {
+  result?: boolean | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### download
+
+`backups.download`
+
+Downloads one backup as an HTML or CSV file.
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.backups.download({ id: '659d42a35ffbb2eb5ae1cb86', format: 'csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The backup id, from backups.list. |
+| `format` | `html \| csv` | Yes | `html` or `csv`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### list
+
+`backups.list`
+
+Returns the account's backups, newest first, each with its `_id` and `created` date (use the id with backups.download).
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.backups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  _id?: string | null,
+  created?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Collections
+
+### acceptInvitation
+
+`collections.acceptInvitation`
+
+Joins a shared collection with the secret token from the invitation email. Returns the `role` given. Needs approval because it joins the account to another person's collection (an access change).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.raindrop.api.collections.acceptInvitation({ id: 8492393, token: 'invitation-token-from-email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The collection id. |
+| `token` | `string` | Yes | The secret token from the invitation email. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `role` | `string \| null` | No | — |
+
+
+
+---
+
+### create
+
+`collections.create`
+
+Creates a private collection, at the root or under `parent`. Returns it in `item`. Make it public with collections.update.
+
+**Risk:** `write`
+
+```ts
+await corsair.raindrop.api.collections.create({
+	title: 'Development',
+	view: 'list',
+	parent: { $id: 1111 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | Name of the collection. |
+| `view` | `list \| simple \| grid \| masonry` | No | `list` (default), `simple`, `grid` or `masonry` (a Pinterest-like grid). |
+| `sort` | `number` | No | Position among the collections with the same parent (descending). |
+| `parent` | `object` | No | The parent, as `{ "$id": collectionId }`; leave it out for a root collection. |
+| `cover` | `string[]` | No | Cover URL, as a one-item list. |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```ts
+{
+  $id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+  _id?: number | null,
+  access?: {
+  } | null,
+  collaborators?: {
+  } | null,
+  color?: string | null,
+  count?: number | null,
+  cover?: string[] | null,
+  created?: string | null,
+  expanded?: boolean | null,
+  lastUpdate?: string | null,
+  parent?: {
+    $id?: number | null
+  } | null,
+  public?: boolean | null,
+  sort?: number | null,
+  title?: string | null,
+  user?: {
+    $id?: number | null
+  } | null,
+  view?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`collections.delete`
+
+Deletes one collection and all its descendants; their raindrops move to Trash.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.raindrop.api.collections.delete({ id: 8492393 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The collection id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+
+
+
+---
+
+### deleteMany
+
+`collections.deleteMany`
+
+Deletes several collections at once; their raindrops move to Trash. Nested collections are not included: list their ids too.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.raindrop.api.collections.deleteMany({
+	ids: [8492393, 8364483],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | The collection ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+
+
+
+---
+
+### emptyTrash
+
+`collections.emptyTrash`
+
+Permanently deletes every raindrop in Trash.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.raindrop.api.collections.emptyTrash({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+
+
+
+---
+
+### get
+
+`collections.get`
+
+Returns one collection: title, raindrop `count`, cover, parent, view, whether it is public or shared, and access.
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.collections.get({ id: 8492393 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The collection id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+  _id?: number | null,
+  access?: {
+  } | null,
+  collaborators?: {
+  } | null,
+  color?: string | null,
+  count?: number | null,
+  cover?: string[] | null,
+  created?: string | null,
+  expanded?: boolean | null,
+  lastUpdate?: string | null,
+  parent?: {
+    $id?: number | null
+  } | null,
+  public?: boolean | null,
+  sort?: number | null,
+  title?: string | null,
+  user?: {
+    $id?: number | null
+  } | null,
+  view?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getSystemCounts
+
+`collections.getSystemCounts`
+
+Returns the raindrop count of each system collection (`0` all, `-1` Unsorted, `-99` Trash) in `items`, and in `meta` whether the user is Pro, when bookmarks last changed and how many duplicates and broken links there are.
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.collections.getSystemCounts({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  _id?: number | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```ts
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listChildren
+
+`collections.listChildren`
+
+Returns all nested collections (the ones with a parent, `parent.$id`), ordered among siblings by `sort`.
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.collections.listChildren({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  _id?: number | null,
+  access?: {
+  } | null,
+  collaborators?: {
+  } | null,
+  color?: string | null,
+  count?: number | null,
+  cover?: string[] | null,
+  created?: string | null,
+  expanded?: boolean | null,
+  lastUpdate?: string | null,
+  parent?: {
+    $id?: number | null
+  } | null,
+  public?: boolean | null,
+  sort?: number | null,
+  title?: string | null,
+  user?: {
+    $id?: number | null
+  } | null,
+  view?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listCollaborators
+
+`collections.listCollaborators`
+
+Returns the people a collection is shared with: user id, name, email (empty for a read-only caller) and role.
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.collections.listCollaborators({ id: 8492393 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The collection id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  _id?: number | null,
+  email?: string | null,
+  email_MD5?: string | null,
+  fullName?: string | null,
+  registered?: string | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listFeaturedCovers
+
+`collections.listFeaturedCovers`
+
+Returns Raindrop's featured cover icon sets, each with PNG URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.collections.listFeaturedCovers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  title?: string | null,
+  icons?: {
+    png?: string | null,
+    svg?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listRoot
+
+`collections.listRoot`
+
+Returns all root collections (no parent). Their order in the sidebar is in the user's `groups` (user.get).
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.collections.listRoot({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  _id?: number | null,
+  access?: {
+  } | null,
+  collaborators?: {
+  } | null,
+  color?: string | null,
+  count?: number | null,
+  cover?: string[] | null,
+  created?: string | null,
+  expanded?: boolean | null,
+  lastUpdate?: string | null,
+  parent?: {
+    $id?: number | null
+  } | null,
+  public?: boolean | null,
+  sort?: number | null,
+  title?: string | null,
+  user?: {
+    $id?: number | null
+  } | null,
+  view?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### merge
+
+`collections.merge`
+
+Merges the collections `ids` into the collection `to`: their raindrops move there and the merged collections are removed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.raindrop.api.collections.merge({
+	to: 8492393,
+	ids: [8364483, 8364403],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `to` | `number` | Yes | The collection to merge into. |
+| `ids` | `number[]` | Yes | The collections to merge. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+
+
+
+---
+
+### removeCollaborator
+
+`collections.removeCollaborator`
+
+Removes one person from a shared collection.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.raindrop.api.collections.removeCollaborator({ id: 8492393, userId: 373381 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The collection id. |
+| `userId` | `number` | Yes | User id of the collaborator. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+
+
+
+---
+
+### removeEmpty
+
+`collections.removeEmpty`
+
+Deletes every collection that holds no raindrops and returns how many were removed (`count`).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.raindrop.api.collections.removeEmpty({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+### searchCovers
+
+`collections.searchCovers`
+
+Searches Raindrop's 10,000+ icons for collection covers by word (such as "pokemon"), grouped by source. Returns PNG (and sometimes SVG) URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.collections.searchCovers({ text: 'pokemon' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The word to search for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  title?: string | null,
+  icons?: {
+    png?: string | null,
+    svg?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### share
+
+`collections.share`
+
+Invites people to a collection: Raindrop emails each address a link to join it with `role`. Ten addresses per call; Raindrop refuses more than 100 pending invitations ("you will be banned if you continue send more").
+
+**Risk:** `destructive`
+
+```ts
+await corsair.raindrop.api.collections.share({
+	id: 8492393,
+	role: 'viewer',
+	emails: ['some@user.com', 'other@user.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The collection id. |
+| `role` | `member \| viewer` | Yes | `member`: write access, can invite more people; `viewer`: read only. |
+| `emails` | `string[]` | Yes | The email addresses to invite, 10 at most. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `emails` | `string[] \| null` | No | — |
+
+
+
+---
+
+### unshare
+
+`collections.unshare`
+
+For the owner, stops sharing the collection and removes every collaborator. For a member or viewer, removes the signed-in user from the collaborators (leaves the collection).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.raindrop.api.collections.unshare({ id: 8492393 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The collection id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+
+
+
+---
+
+### update
+
+`collections.update`
+
+Changes the given fields of one collection: rename, move under another parent, change the view or cover, expand or collapse it, or make it public (`public: true`: the collection and its raindrops are "accessible without authentication by public link"). Returns it in `item`. Needs approval because `public: true` publishes the collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.raindrop.api.collections.update({
+	id: 8492393,
+	title: 'Development',
+	view: 'grid',
+	expanded: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The collection id. |
+| `title` | `string` | No | Name of the collection. |
+| `view` | `list \| simple \| grid \| masonry` | No | `list` (default), `simple`, `grid` or `masonry` (a Pinterest-like grid). |
+| `sort` | `number` | No | Position among the collections with the same parent (descending). |
+| `parent` | `object` | No | The parent, as `{ "$id": collectionId }`; leave it out for a root collection. |
+| `cover` | `string[]` | No | Cover URL, as a one-item list. |
+| `expanded` | `boolean` | No | Whether its sub-collections are expanded. |
+| `public` | `boolean` | No | Make the collection and its raindrops readable by anyone with the link. |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```ts
+{
+  $id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+  _id?: number | null,
+  access?: {
+  } | null,
+  collaborators?: {
+  } | null,
+  color?: string | null,
+  count?: number | null,
+  cover?: string[] | null,
+  created?: string | null,
+  expanded?: boolean | null,
+  lastUpdate?: string | null,
+  parent?: {
+    $id?: number | null
+  } | null,
+  public?: boolean | null,
+  sort?: number | null,
+  title?: string | null,
+  user?: {
+    $id?: number | null
+  } | null,
+  view?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateAll
+
+`collections.updateAll`
+
+Changes every collection at once: `sort` reorders them all (`title` A to Z, `-title` Z to A, `-count` by number of raindrops), `expanded` expands (`true`) or collapses (`false`) them all.
+
+**Risk:** `write`
+
+```ts
+await corsair.raindrop.api.collections.updateAll({ sort: '-count' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `title \| -title \| -count` | No | New order of all collections. |
+| `expanded` | `boolean` | No | `true` expands all, `false` collapses all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+
+
+
+---
+
+### updateCollaboratorRole
+
+`collections.updateCollaboratorRole`
+
+Changes a collaborator's access to a shared collection to `member` (write, can invite) or `viewer` (read only).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.raindrop.api.collections.updateCollaboratorRole({ id: 8492393, userId: 373381, role: 'member' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The collection id. |
+| `userId` | `number` | Yes | User id of the collaborator. |
+| `role` | `member \| viewer` | Yes | `member`: write access, can invite more people; `viewer`: read only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+
+
+
+---
+
+### uploadCover
+
+`collections.uploadCover`
+
+Uploads a PNG, GIF or JPEG as the cover of one collection and returns the collection.
+
+**Risk:** `write`
+
+```ts
+await corsair.raindrop.api.collections.uploadCover({
+	id: 8492393,
+	cover: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==', filename: 'cover.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The collection id. |
+| `cover` | `string \| object \| custom` | Yes | The image (PNG, GIF or JPEG). |
+
+<AccordionGroup>
+<Accordion title="cover full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+  _id?: number | null,
+  access?: {
+  } | null,
+  collaborators?: {
+  } | null,
+  color?: string | null,
+  count?: number | null,
+  cover?: string[] | null,
+  created?: string | null,
+  expanded?: boolean | null,
+  lastUpdate?: string | null,
+  parent?: {
+    $id?: number | null
+  } | null,
+  public?: boolean | null,
+  sort?: number | null,
+  title?: string | null,
+  user?: {
+    $id?: number | null
+  } | null,
+  view?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Filters
+
+### get
+
+`filters.get`
+
+Returns counts to filter a collection by (`0` for all): broken links, duplicates, favorites (`important`), raindrops without tags (`notag`), and each tag, type, domain and creation month with its count. A count of zero is left out (seen live).
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.filters.get({ collectionId: 0, tagsSort: '-count' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `number` | Yes | The collection id, or `0` for all. |
+| `tagsSort` | `-count \| _id` | No | Sort tags by count (`-count`, default) or by name (`_id`). |
+| `search` | `string` | No | A search, written as in the Raindrop app's search field (operators such as `#tag`, `type:article`, `created:2026-01`; see help.raindrop.io/using-search). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `broken` | `object \| null` | No | — |
+| `duplicates` | `object \| null` | No | — |
+| `important` | `object \| null` | No | — |
+| `notag` | `object \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `types` | `object[] \| null` | No | — |
+| `domains` | `object[] \| null` | No | — |
+| `created` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="broken full type">
+
+```ts
+{
+  count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="duplicates full type">
+
+```ts
+{
+  count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="important full type">
+
+```ts
+{
+  count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notag full type">
+
+```ts
+{
+  count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```ts
+{
+  _id?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="types full type">
+
+```ts
+{
+  _id?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="domains full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="created full type">
+
+```ts
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Highlights
+
+### list
+
+`highlights.list`
+
+Returns the highlights of every raindrop, each with its text, color, note, tags and the raindrop's title, link and id (`raindropRef`). Add, change or remove highlights with raindrops.update.
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.highlights.list({ page: 0, perpage: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number: 0, 1, 2, ... |
+| `perpage` | `number` | No | Items per page, 50 at most (25 by default). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  _id?: string | null,
+  text?: string | null,
+  title?: string | null,
+  color?: string | null,
+  note?: string | null,
+  created?: string | null,
+  lastUpdate?: string | null,
+  tags?: string[] | null,
+  link?: string | null,
+  raindropRef?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listInCollection
+
+`highlights.listInCollection`
+
+Returns the highlights of the raindrops in one collection, each with its text, color, note, tags and the raindrop's title, link and id (`raindropRef`).
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.highlights.listInCollection({ collectionId: 8492393, perpage: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `number` | Yes | The collection id. |
+| `page` | `number` | No | Page number: 0, 1, 2, ... |
+| `perpage` | `number` | No | Items per page, 50 at most (25 by default). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  _id?: string | null,
+  text?: string | null,
+  title?: string | null,
+  color?: string | null,
+  note?: string | null,
+  created?: string | null,
+  lastUpdate?: string | null,
+  tags?: string[] | null,
+  link?: string | null,
+  raindropRef?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Import
+
+### checkUrls
+
+`import.checkUrls`
+
+Tells whether the given URLs are already saved: `ids` lists the raindrops found (empty, with `result: false`, when none are).
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.import.checkUrls({
+	urls: ['https://aaa.com/a', 'https://bbb.com/b'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urls` | `string[]` | Yes | The URLs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `ids` | `number[] \| null` | No | — |
+
+
+
+---
+
+### parseFile
+
+`import.parseFile`
+
+Converts an HTML bookmarks file (Netscape, Pocket or Instapaper format) to JSON folders and bookmarks. Saves nothing: create the raindrops with raindrops.createMany. The docs show `items`, nested folders with their bookmarks. Live (2026-12-08) it answered another shape: an import `_id`, `count` (bookmarks, duplicates, folders, tags, highlights) and `folders` as a flat list, each with its `_id`, `parent` (`null` at the top) and `count`, without the bookmarks. The output accepts both.
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.import.parseFile({
+	import: { base64: 'PCFET0NUWVBFIE5FVFNDQVBFLUJvb2ttYXJrLWZpbGUtMT4KPERMPjxwPgo8RFQ+PEEgSFJFRj0iaHR0cHM6Ly9iYmIuY29tL2IiPk5hbWUgMjwvQT4KPC9ETD48cD4K', filename: 'bookmarks.html', contentType: 'text/html' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `import` | `string \| object \| custom` | Yes | The HTML bookmarks file. |
+
+<AccordionGroup>
+<Accordion title="import full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | The documented answer: the top folders. |
+| `_id` | `string \| null` | No | The import id (seen live). |
+| `count` | `object \| null` | No | What the file holds (seen live). |
+| `folders` | `object[] \| null` | No | Every folder of the file, flat (seen live). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  title?: string | null,
+  folders?: {
+    title?: string | null,
+    folders?: (recursive)[] | null,
+    bookmarks?: {
+      link?: string | null,
+      title?: string | null,
+      excerpt?: string | null,
+      note?: string | null,
+      tags?: string[] | null,
+      lastUpdate?: string | null
+    }[] | null
+  }[] | null,
+  bookmarks?: {
+    link?: string | null,
+    title?: string | null,
+    excerpt?: string | null,
+    note?: string | null,
+    tags?: string[] | null,
+    lastUpdate?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="count full type">
+
+```ts
+{
+  bookmarks?: number | null,
+  duplicates?: number | null,
+  folders?: number | null,
+  tags?: number | null,
+  highlights?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="folders full type">
+
+```ts
+{
+  _id?: number | null,
+  parent?: number | null | null,
+  title?: string | null,
+  count?: number | null,
+  type?: string | null,
+  created?: string | null,
+  lastUpdate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### parseUrl
+
+`import.parseUrl`
+
+Fetches a URL and returns what Raindrop reads from it: title, excerpt, cover media, type and meta (canonical URL, site name, tags). For a URL that fails, `error` and `errorMessage` (such as `url_status_404`) come with a fallback item.
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.import.parseUrl({ url: 'https://help.raindrop.io/using-search' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `errorMessage` | `string \| null` | No | — |
+| `item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Raindrops
+
+### create
+
+`raindrops.create`
+
+Saves a new raindrop (bookmark) for `link`. Without `collection` it goes to Unsorted. Send `pleaseParse: {}` to have Raindrop fetch the page's title, description and cover in the background. Returns the new raindrop in `item`.
+
+**Risk:** `write`
+
+```ts
+await corsair.raindrop.api.raindrops.create({
+	link: 'https://help.raindrop.io/using-search',
+	title: 'Using search',
+	tags: ['raindrop', 'docs'],
+	collection: { $id: 8492393 },
+	pleaseParse: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link` | `string` | Yes | URL. |
+| `title` | `string` | No | Title (at most 1,000 characters). |
+| `excerpt` | `string` | No | Description (at most 10,000 characters). |
+| `note` | `string` | No | Note (at most 10,000 characters). |
+| `tags` | `string[]` | No | Tags. |
+| `important` | `boolean` | No | Mark as favorite. |
+| `collection` | `object` | No | The collection, as `{ "$id": collectionId }` (`-1` is Unsorted). |
+| `cover` | `string` | No | Cover URL. |
+| `media` | `object[]` | No | Covers, as `[{ "link": "url" }]`. |
+| `type` | `link \| article \| image \| video \| document \| audio` | No | — |
+| `created` | `string` | No | Creation date (ISO 8601). |
+| `lastUpdate` | `string` | No | Update date (ISO 8601). |
+| `order` | `number` | No | Sort order (ascending): `0` moves the raindrop to the first place. |
+| `pleaseParse` | `object` | No | `{}` to parse the link's metadata (cover, description, html) in the background. |
+| `highlights` | `object[]` | No | Highlights to add. |
+| `reminder` | `object` | No | A reminder for the raindrop. |
+
+<AccordionGroup>
+<Accordion title="collection full type">
+
+```ts
+{
+  $id: number
+}
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```ts
+{
+  link: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pleaseParse full type">
+
+```ts
+{
+}
+```
+</Accordion>
+
+<Accordion title="highlights full type">
+
+```ts
+{
+  text: string,
+  color?: blue | brown | cyan | gray | green | indigo | orange | pink | purple | red | teal | yellow,
+  note?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="reminder full type">
+
+```ts
+{
+  data: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `item` | `object \| null` | No | A bookmark ("raindrop"). |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+  _id?: number | null,
+  collection?: {
+    $id?: number | null
+  } | null,
+  collectionId?: number | null,
+  cover?: string | null,
+  created?: string | null,
+  domain?: string | null,
+  excerpt?: string | null,
+  note?: string | null,
+  lastUpdate?: string | null,
+  link?: string | null,
+  media?: {
+    link?: string | null,
+    type?: string | null
+  }[] | null,
+  tags?: string[] | null,
+  title?: string | null,
+  type?: string | null,
+  user?: {
+    $id?: number | null
+  } | null,
+  broken?: boolean | null,
+  cache?: {
+  } | null,
+  creatorRef?: {
+  } | number | null,
+  file?: {
+  } | null,
+  important?: boolean | null,
+  highlights?: {
+    _id?: string | null,
+    text?: string | null,
+    title?: string | null,
+    color?: string | null,
+    note?: string | null,
+    created?: string | null,
+    lastUpdate?: string | null,
+    tags?: string[] | null,
+    link?: string | null,
+    raindropRef?: number | null
+  }[] | null,
+  reminder?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createMany
+
+`raindrops.createMany`
+
+Saves up to 100 raindrops (bookmarks) at once; each item takes the fields of raindrops.create (`link` required). Returns the new raindrops in `items`.
+
+**Risk:** `write`
+
+```ts
+await corsair.raindrop.api.raindrops.createMany({
+	items: [{
+		link: 'https://aaa.com/a',
+		title: 'Name 1',
+		tags: ['tag'],
+	}, {
+		link: 'https://bbb.com/b',
+		title: 'Name 2',
+		collection: { $id: 8492393 },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | The raindrops to create, 100 at most. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  link: string,
+  title?: string,
+  excerpt?: string,
+  note?: string,
+  tags?: string[],
+  important?: boolean,
+  collection?: {
+    $id: number
+  },
+  cover?: string,
+  media?: {
+    link: string
+  }[],
+  type?: link | article | image | video | document | audio,
+  created?: string,
+  lastUpdate?: string,
+  order?: number,
+  pleaseParse?: {
+  },
+  highlights?: {
+    text: string,
+    color?: blue | brown | cyan | gray | green | indigo | orange | pink | purple | red | teal | yellow,
+    note?: string
+  }[],
+  reminder?: {
+    data: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  _id?: number | null,
+  collection?: {
+    $id?: number | null
+  } | null,
+  collectionId?: number | null,
+  cover?: string | null,
+  created?: string | null,
+  domain?: string | null,
+  excerpt?: string | null,
+  note?: string | null,
+  lastUpdate?: string | null,
+  link?: string | null,
+  media?: {
+    link?: string | null,
+    type?: string | null
+  }[] | null,
+  tags?: string[] | null,
+  title?: string | null,
+  type?: string | null,
+  user?: {
+    $id?: number | null
+  } | null,
+  broken?: boolean | null,
+  cache?: {
+  } | null,
+  creatorRef?: {
+  } | number | null,
+  file?: {
+  } | null,
+  important?: boolean | null,
+  highlights?: {
+    _id?: string | null,
+    text?: string | null,
+    title?: string | null,
+    color?: string | null,
+    note?: string | null,
+    created?: string | null,
+    lastUpdate?: string | null,
+    tags?: string[] | null,
+    link?: string | null,
+    raindropRef?: number | null
+  }[] | null,
+  reminder?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`raindrops.delete`
+
+Moves one raindrop (bookmark) to Trash; a raindrop already in Trash is deleted permanently.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.raindrop.api.raindrops.delete({ id: 373777232 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The raindrop id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+
+
+
+---
+
+### deleteMany
+
+`raindrops.deleteMany`
+
+Moves every raindrop of a collection that matches `ids` and/or `search` (all of them when both are left out) to Trash. With collection `-99` (Trash) they are deleted permanently. Returns how many were `modified`. With neither `ids` nor `search` it moves every raindrop in the collection.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.raindrop.api.raindrops.deleteMany({
+	collectionId: 8492393,
+	ids: [373777232],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `number \| -1 \| -99` | Yes | The collection id, `-1` (Unsorted) or `-99` (Trash). Not `0`: "update or remove methods not support `0` yet". |
+| `search` | `string` | No | A search, written as in the Raindrop app's search field (operators such as `#tag`, `type:article`, `created:2026-01`; see help.raindrop.io/using-search). |
+| `nested` | `boolean` | No | Include the raindrops of nested collections. |
+| `ids` | `number[]` | No | Only these raindrops. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `modified` | `number \| null` | No | — |
+
+
+
+---
+
+### export
+
+`raindrops.export`
+
+Exports the raindrops of a collection (`0` for all) as a CSV, HTML (Netscape bookmarks) or ZIP file, optionally sorted and filtered with `sort` and `search`.
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.raindrops.export({ collectionId: 0, format: 'csv', sort: 'title' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `number` | Yes | The collection id, or a system collection: `0` all (except Trash), `-1` Unsorted, `-99` Trash. |
+| `format` | `csv \| html \| zip` | Yes | `csv`, `html` or `zip`. |
+| `sort` | `-created \| created \| score \| -sort \| title \| -title \| domain \| -domain` | No | `-created` newest first (default), `created`, `score` by relevance (with `search`), `-sort` by order, `title`, `-title`, `domain`, `-domain`. |
+| `search` | `string` | No | A search, written as in the Raindrop app's search field (operators such as `#tag`, `type:article`, `created:2026-01`; see help.raindrop.io/using-search). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### get
+
+`raindrops.get`
+
+Returns one raindrop (bookmark), with its highlights in `item.highlights`.
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.raindrops.get({ id: 373777232 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The raindrop id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `item` | `object \| null` | No | A bookmark ("raindrop"). |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+  _id?: number | null,
+  collection?: {
+    $id?: number | null
+  } | null,
+  collectionId?: number | null,
+  cover?: string | null,
+  created?: string | null,
+  domain?: string | null,
+  excerpt?: string | null,
+  note?: string | null,
+  lastUpdate?: string | null,
+  link?: string | null,
+  media?: {
+    link?: string | null,
+    type?: string | null
+  }[] | null,
+  tags?: string[] | null,
+  title?: string | null,
+  type?: string | null,
+  user?: {
+    $id?: number | null
+  } | null,
+  broken?: boolean | null,
+  cache?: {
+  } | null,
+  creatorRef?: {
+  } | number | null,
+  file?: {
+  } | null,
+  important?: boolean | null,
+  highlights?: {
+    _id?: string | null,
+    text?: string | null,
+    title?: string | null,
+    color?: string | null,
+    note?: string | null,
+    created?: string | null,
+    lastUpdate?: string | null,
+    tags?: string[] | null,
+    link?: string | null,
+    raindropRef?: number | null
+  }[] | null,
+  reminder?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`raindrops.list`
+
+Returns the raindrops (bookmarks) of a collection, newest first unless `sort` says otherwise, 50 per page at most. Use collection `0` for every raindrop except Trash, `-1` for Unsorted and `-99` for Trash, and `search` to filter. The answer carries `items`, the total `count` and `collectionId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.raindrops.list({
+	collectionId: 8492393,
+	search: '#design',
+	sort: '-created',
+	perpage: 25,
+	page: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `number` | Yes | The collection id, or a system collection: `0` all (except Trash), `-1` Unsorted, `-99` Trash. |
+| `sort` | `-created \| created \| score \| -sort \| title \| -title \| domain \| -domain` | No | `-created` newest first (default), `created`, `score` by relevance (with `search`), `-sort` by order, `title`, `-title`, `domain`, `-domain`. |
+| `perpage` | `number` | No | Items per page, 50 at most. |
+| `page` | `number` | No | Page number: 0, 1, 2, ... |
+| `search` | `string` | No | A search, written as in the Raindrop app's search field (operators such as `#tag`, `type:article`, `created:2026-01`; see help.raindrop.io/using-search). |
+| `nested` | `boolean` | No | Include the raindrops of nested collections. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `collectionId` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  _id?: number | null,
+  collection?: {
+    $id?: number | null
+  } | null,
+  collectionId?: number | null,
+  cover?: string | null,
+  created?: string | null,
+  domain?: string | null,
+  excerpt?: string | null,
+  note?: string | null,
+  lastUpdate?: string | null,
+  link?: string | null,
+  media?: {
+    link?: string | null,
+    type?: string | null
+  }[] | null,
+  tags?: string[] | null,
+  title?: string | null,
+  type?: string | null,
+  user?: {
+    $id?: number | null
+  } | null,
+  broken?: boolean | null,
+  cache?: {
+  } | null,
+  creatorRef?: {
+  } | number | null,
+  file?: {
+  } | null,
+  important?: boolean | null,
+  highlights?: {
+    _id?: string | null,
+    text?: string | null,
+    title?: string | null,
+    color?: string | null,
+    note?: string | null,
+    created?: string | null,
+    lastUpdate?: string | null,
+    tags?: string[] | null,
+    link?: string | null,
+    raindropRef?: number | null
+  }[] | null,
+  reminder?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### suggest
+
+`raindrops.suggest`
+
+Suggests collections (`item.collections`, as `{ "$id" }`) and `item.tags` for a saved raindrop. Pro plan only: a free account gets 403 "pro only" (seen live).
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.raindrops.suggest({ id: 373777232 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The raindrop id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+  collections?: {
+    $id?: number | null
+  }[] | null,
+  tags?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### suggestForLink
+
+`raindrops.suggestForLink`
+
+Suggests collections (`item.collections`, as `{ "$id" }`) and `item.tags` for a link that is not saved yet. Saves nothing. Pro plan only: a free account gets 403 "pro only" (seen live).
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.raindrops.suggestForLink({ link: 'https://fonts.google.com/icons' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link` | `string` | Yes | The URL. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+  collections?: {
+    $id?: number | null
+  }[] | null,
+  tags?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`raindrops.update`
+
+Changes the given fields of one raindrop (bookmark) and returns it in `item`. Highlights go through this call too: add one with `{ "highlights": [{ "text": "Some quote", "color": "red", "note": "Some note" }] }`, change one with its `_id` and the new fields, and remove one with its `_id` and `"text": ""`.
+
+**Risk:** `write`
+
+```ts
+await corsair.raindrop.api.raindrops.update({
+	id: 373777232,
+	highlights: [{ text: 'Some quote', color: 'red', note: 'Some note' }, { _id: '62388e9e48b63606f41e44a6', note: 'New note' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The raindrop id. |
+| `link` | `string` | No | URL. |
+| `title` | `string` | No | Title (at most 1,000 characters). |
+| `excerpt` | `string` | No | Description (at most 10,000 characters). |
+| `note` | `string` | No | Note (at most 10,000 characters). |
+| `tags` | `string[]` | No | Tags. |
+| `important` | `boolean` | No | Mark as favorite. |
+| `collection` | `object` | No | The collection, as `{ "$id": collectionId }` (`-1` is Unsorted). |
+| `cover` | `string` | No | Cover URL. |
+| `media` | `object[]` | No | Covers, as `[{ "link": "url" }]`. |
+| `type` | `link \| article \| image \| video \| document \| audio` | No | — |
+| `created` | `string` | No | Creation date (ISO 8601). |
+| `lastUpdate` | `string` | No | Update date (ISO 8601). |
+| `order` | `number` | No | Sort order (ascending): `0` moves the raindrop to the first place. |
+| `pleaseParse` | `object` | No | `{}` to parse the link's metadata (cover, type, html) again in the background. |
+| `highlights` | `object[]` | No | Highlights to add, change or remove; the ones left out stay as they are. |
+| `reminder` | `object` | No | A reminder for the raindrop. |
+
+<AccordionGroup>
+<Accordion title="collection full type">
+
+```ts
+{
+  $id: number
+}
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```ts
+{
+  link: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pleaseParse full type">
+
+```ts
+{
+}
+```
+</Accordion>
+
+<Accordion title="highlights full type">
+
+```ts
+{
+  _id?: string,
+  text?: string,
+  color?: blue | brown | cyan | gray | green | indigo | orange | pink | purple | red | teal | yellow,
+  note?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="reminder full type">
+
+```ts
+{
+  data: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `item` | `object \| null` | No | A bookmark ("raindrop"). |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+  _id?: number | null,
+  collection?: {
+    $id?: number | null
+  } | null,
+  collectionId?: number | null,
+  cover?: string | null,
+  created?: string | null,
+  domain?: string | null,
+  excerpt?: string | null,
+  note?: string | null,
+  lastUpdate?: string | null,
+  link?: string | null,
+  media?: {
+    link?: string | null,
+    type?: string | null
+  }[] | null,
+  tags?: string[] | null,
+  title?: string | null,
+  type?: string | null,
+  user?: {
+    $id?: number | null
+  } | null,
+  broken?: boolean | null,
+  cache?: {
+  } | null,
+  creatorRef?: {
+  } | number | null,
+  file?: {
+  } | null,
+  important?: boolean | null,
+  highlights?: {
+    _id?: string | null,
+    text?: string | null,
+    title?: string | null,
+    color?: string | null,
+    note?: string | null,
+    created?: string | null,
+    lastUpdate?: string | null,
+    tags?: string[] | null,
+    link?: string | null,
+    raindropRef?: number | null
+  }[] | null,
+  reminder?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateMany
+
+`raindrops.updateMany`
+
+Changes every raindrop of a collection that matches `ids` and/or `search` (all of them when both are left out): mark or unmark as favorite, append tags or media (`[]` removes all), set the cover (`<screenshot>` for screenshots), or move them with `collection: { "$id": collectionId }`. Returns how many were `modified`. With neither `ids` nor `search` it changes every raindrop in the collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.raindrop.api.raindrops.updateMany({
+	collectionId: 8492393,
+	ids: [373777232],
+	important: true,
+	tags: ['to-read'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `number \| -1 \| -99` | Yes | The collection id, `-1` (Unsorted) or `-99` (Trash). Not `0`: "update or remove methods not support `0` yet". |
+| `search` | `string` | No | A search, written as in the Raindrop app's search field (operators such as `#tag`, `type:article`, `created:2026-01`; see help.raindrop.io/using-search). |
+| `nested` | `boolean` | No | Include the raindrops of nested collections. |
+| `ids` | `number[]` | No | Only these raindrops. |
+| `important` | `boolean` | No | `true` marks as favorite, `false` unmarks. |
+| `tags` | `string[]` | No | Tags to append; `[]` removes every tag from the raindrops. |
+| `media` | `object[]` | No | Media items to append, as `[{ "link": "url" }]`; `[]` removes all media. |
+| `cover` | `string` | No | Cover URL; `<screenshot>` sets screenshots. |
+| `collection` | `object` | No | Move the raindrops to this collection. |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```ts
+{
+  link: string
+}[]
+```
+</Accordion>
+
+<Accordion title="collection full type">
+
+```ts
+{
+  $id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `modified` | `number \| null` | No | — |
+
+
+
+---
+
+### uploadCover
+
+`raindrops.uploadCover`
+
+Uploads a PNG, GIF or JPEG as the cover of one raindrop and returns it with the new `cover` and `media`.
+
+**Risk:** `write`
+
+```ts
+await corsair.raindrop.api.raindrops.uploadCover({
+	id: 373777232,
+	cover: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==', filename: 'cover.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The raindrop id. |
+| `cover` | `string \| object \| custom` | Yes | The image (PNG, GIF or JPEG). |
+
+<AccordionGroup>
+<Accordion title="cover full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `item` | `object \| null` | No | A bookmark ("raindrop"). |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+  _id?: number | null,
+  collection?: {
+    $id?: number | null
+  } | null,
+  collectionId?: number | null,
+  cover?: string | null,
+  created?: string | null,
+  domain?: string | null,
+  excerpt?: string | null,
+  note?: string | null,
+  lastUpdate?: string | null,
+  link?: string | null,
+  media?: {
+    link?: string | null,
+    type?: string | null
+  }[] | null,
+  tags?: string[] | null,
+  title?: string | null,
+  type?: string | null,
+  user?: {
+    $id?: number | null
+  } | null,
+  broken?: boolean | null,
+  cache?: {
+  } | null,
+  creatorRef?: {
+  } | number | null,
+  file?: {
+  } | null,
+  important?: boolean | null,
+  highlights?: {
+    _id?: string | null,
+    text?: string | null,
+    title?: string | null,
+    color?: string | null,
+    note?: string | null,
+    created?: string | null,
+    lastUpdate?: string | null,
+    tags?: string[] | null,
+    link?: string | null,
+    raindropRef?: number | null
+  }[] | null,
+  reminder?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### uploadFile
+
+`raindrops.uploadFile`
+
+Uploads a file (an image, PDF or other supported format) as a new raindrop, in `collectionId` or Unsorted. Raindrop answers 400 `file_invalid` for an unsupported format and `file_size_limit` past the account's upload space (see `files` on user.get). The plugin sends `collectionId` ahead of the file: Raindrop ignores fields after it (seen live).
+
+**Risk:** `write`
+
+```ts
+await corsair.raindrop.api.raindrops.uploadFile({
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==', filename: 'screenshot.png', contentType: 'image/png' },
+	collectionId: '8492393',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The file. |
+| `collectionId` | `string` | No | The collection to put it in. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `item` | `object \| null` | No | A bookmark ("raindrop"). |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```ts
+{
+  _id?: number | null,
+  collection?: {
+    $id?: number | null
+  } | null,
+  collectionId?: number | null,
+  cover?: string | null,
+  created?: string | null,
+  domain?: string | null,
+  excerpt?: string | null,
+  note?: string | null,
+  lastUpdate?: string | null,
+  link?: string | null,
+  media?: {
+    link?: string | null,
+    type?: string | null
+  }[] | null,
+  tags?: string[] | null,
+  title?: string | null,
+  type?: string | null,
+  user?: {
+    $id?: number | null
+  } | null,
+  broken?: boolean | null,
+  cache?: {
+  } | null,
+  creatorRef?: {
+  } | number | null,
+  file?: {
+  } | null,
+  important?: boolean | null,
+  highlights?: {
+    _id?: string | null,
+    text?: string | null,
+    title?: string | null,
+    color?: string | null,
+    note?: string | null,
+    created?: string | null,
+    lastUpdate?: string | null,
+    tags?: string[] | null,
+    link?: string | null,
+    raindropRef?: number | null
+  }[] | null,
+  reminder?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tags
+
+### deleteMany
+
+`tags.deleteMany`
+
+Removes the given tags from every raindrop, or only in one collection.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.raindrop.api.tags.deleteMany({
+	collectionId: 8492393,
+	tags: ['invalid_parser'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `number` | Yes | A collection id, or `0` for every collection. |
+| `tags` | `string[]` | Yes | The tags to remove. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+
+
+
+---
+
+### list
+
+`tags.list`
+
+Returns the tags used in a collection, or in every collection with `0`, each with its raindrop count (`{ "_id": "tag name", "count": 1 }`).
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.tags.list({ collectionId: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `number` | Yes | A collection id, or `0` for every collection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```ts
+{
+  _id?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### rename
+
+`tags.rename`
+
+Renames tags on every raindrop: one tag in `tags` is renamed to `replace`; several are merged into `replace`. Use a collection id to change only that collection, or `0` for all. Merging into an existing tag cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.raindrop.api.tags.rename({
+	collectionId: 0,
+	replace: 'performance',
+	tags: ['performanc'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionId` | `number` | Yes | A collection id, or `0` for every collection. |
+| `replace` | `string` | Yes | The new name. |
+| `tags` | `string[]` | Yes | The tag to rename, or the tags to merge. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+
+
+
+---
+
+## User
+
+### get
+
+`user.get`
+
+Returns the signed-in user: name, email, Pro status and expiry, upload space used this month, settings (`config`) and the sidebar `groups`, which list the root collection ids in order.
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.user.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  _id?: number | null,
+  config?: {
+  } | null,
+  email?: string | null,
+  email_MD5?: string | null,
+  files?: {
+  } | null,
+  fullName?: string | null,
+  groups?: {
+  }[] | null,
+  password?: boolean | null,
+  pro?: boolean | null,
+  proExpire?: string | null,
+  registered?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getById
+
+`user.getById`
+
+Returns the public details of a Raindrop user: id, full name, username (`name`), avatar, Pro status and registration date. The docs call the path value a name; it is the numeric user id (seen live: `/user/32` answers, a username answers 404), as in `creatorRef._id` or a collaborator's `_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.raindrop.api.user.getById({ id: 32 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The user id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  _id?: number | null,
+  config?: {
+  } | null,
+  email?: string | null,
+  email_MD5?: string | null,
+  files?: {
+  } | null,
+  fullName?: string | null,
+  groups?: {
+  }[] | null,
+  password?: boolean | null,
+  pro?: boolean | null,
+  proExpire?: string | null,
+  registered?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`user.update`
+
+Changes the signed-in user's name, settings (`config`) or sidebar `groups`, and returns the user. `groups` replaces the whole list: send every group, each with its collection ids in order.
+
+**Risk:** `write`
+
+```ts
+await corsair.raindrop.api.user.update({
+	config: { raindrops_sort: '-lastUpdate', raindrops_view: 'list' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fullName` | `string` | No | Full name (1,000 characters at most). |
+| `config` | `object` | No | Settings to change. |
+| `groups` | `object[]` | No | The sidebar groups, in full. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```ts
+{
+  broken_level?: basic | default | strict | off,
+  font_color?: sunset | night | "",
+  font_size?: number,
+  lang?: string,
+  last_collection?: number,
+  raindrops_sort?: title | -title | -sort | domain | -domain | +lastUpdate | -lastUpdate,
+  raindrops_view?: grid | list | simple | masonry
+}
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```ts
+{
+  title: string,
+  hidden?: boolean,
+  sort?: number,
+  collections: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  _id?: number | null,
+  config?: {
+  } | null,
+  email?: string | null,
+  email_MD5?: string | null,
+  files?: {
+  } | null,
+  fullName?: string | null,
+  groups?: {
+  }[] | null,
+  password?: boolean | null,
+  pro?: boolean | null,
+  proExpire?: string | null,
+  registered?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
