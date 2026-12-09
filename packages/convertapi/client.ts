@@ -296,6 +296,26 @@ export async function withCappedRateLimitWaits<T>(
 
 const REDACTED = '[REDACTED]';
 
+/**
+ * A name for a renamed error key that no kept key, and no name an earlier
+ * scrub pass gave out, already uses (constant time per key).
+ */
+function replacementKey(
+	taken: object,
+	source: object,
+	next: () => number,
+): string {
+	for (;;) {
+		const candidate = `${REDACTED}#${next()}`;
+		if (
+			!Object.prototype.hasOwnProperty.call(taken, candidate) &&
+			!Object.prototype.hasOwnProperty.call(source, candidate)
+		) {
+			return candidate;
+		}
+	}
+}
+
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
 
@@ -360,10 +380,9 @@ export function scrubContacts(value: unknown, depth = 0): unknown {
 		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
 			const name = scrubContacts(key, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${renamed++}`] = scrubContacts(
-				inner,
-				depth + 1,
-			);
+			result[
+				name === key ? key : replacementKey(result, value, () => renamed++)
+			] = scrubContacts(inner, depth + 1);
 		}
 		return result;
 	}
@@ -637,11 +656,9 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
 			const name = scrubSent(key, sent, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${renamed++}`] = scrubSent(
-				inner,
-				sent,
-				depth + 1,
-			);
+			result[
+				name === key ? key : replacementKey(result, value, () => renamed++)
+			] = scrubSent(inner, sent, depth + 1);
 		}
 		return result;
 	}
