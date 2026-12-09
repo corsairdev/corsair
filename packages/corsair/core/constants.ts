@@ -571,6 +571,7 @@ export const BaseProviders = [
 	'mailgun',
 	'mailsso',
 	'mailtrap',
+	'maintainx',
 	'make',
 	'mapbox',
 	'maritime',
@@ -1596,6 +1597,7 @@ export const ProviderDisplayNames = {
 	mailgun: 'Mailgun',
 	mailsso: 'Mails.so',
 	mailtrap: 'Mailtrap',
+	maintainx: 'MaintainX',
 	make: 'Make',
 	mapbox: 'Mapbox',
 	maritime: 'Maritime',
@@ -2628,6 +2630,7 @@ export type AllProviders =
 	| 'mailgun'
 	| 'mailsso'
 	| 'mailtrap'
+	| 'maintainx'
 	| 'make'
 	| 'mapbox'
 	| 'maritime'
