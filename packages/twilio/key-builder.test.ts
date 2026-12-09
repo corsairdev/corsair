@@ -12,12 +12,14 @@ type KeyStore = {
 
 const emptyStore = (): KeyStore => ({ apiKey: null, webhookSignature: null });
 
+type ApiKeyCtx = Extract<TwilioKeyBuilderContext, { authType: 'api_key' }>;
+
 /**
  * Stub account key manager. keyBuilder only reads get_api_key and
  * get_webhook_signature; the remaining methods satisfy the typed
  * manager contract so no cast is needed.
  */
-function stubKeys(store: KeyStore): TwilioKeyBuilderContext['keys'] {
+function stubKeys(store: KeyStore): ApiKeyCtx['keys'] {
 	const ignoreSetter = async (): Promise<void> => undefined;
 	return {
 		get_dek: async () => 'test-dek',
@@ -35,7 +37,7 @@ function stubKeys(store: KeyStore): TwilioKeyBuilderContext['keys'] {
 function stubCtx(
 	store: KeyStore,
 	options: TwilioPluginOptions = {},
-): TwilioKeyBuilderContext {
+): ApiKeyCtx {
 	return {
 		authType: 'api_key',
 		options,
@@ -140,5 +142,50 @@ describe('twilio keyBuilder authentication', () => {
 		await expect(resolveKey(plugin, ctx, 'webhook')).resolves.toBe(
 			'test-api-key',
 		);
+	});
+});
+
+describe('twilio keyBuilder: managed (Twilio Connect through Hub)', () => {
+	const plugin = twilio({ authType: 'managed' });
+	const managedCtx = (hub?: TwilioKeyBuilderContext['hub']) =>
+		({
+			authType: 'managed',
+			options: { authType: 'managed' },
+			keys: {
+				get_dek: async () => 'test-dek',
+				issue_new_dek: async () => 'test-dek',
+				get_access_token: async () => null,
+				get_webhook_signature: async () => null,
+				get_accountSid: async () => null,
+			},
+			tenantId: 'tenant-1',
+			hub,
+		}) as unknown as TwilioKeyBuilderContext;
+
+	it('packs the Hub config and tenant; no Twilio secret is involved', async () => {
+		const key = await resolveKey(
+			plugin,
+			managedCtx({
+				apiUrl: 'https://auth.corsair.dev',
+				projectApiKey: 'ck_project',
+				instanceKey: 'inst',
+			} as TwilioKeyBuilderContext['hub']),
+			'endpoint',
+		);
+		expect(JSON.parse(key)).toEqual({
+			kind: 'twilio_managed',
+			tenantId: 'tenant-1',
+			hub: {
+				apiUrl: 'https://auth.corsair.dev',
+				projectApiKey: 'ck_project',
+				instanceKey: 'inst',
+			},
+		});
+	});
+
+	it('asks for hub when it is missing', async () => {
+		await expect(
+			resolveKey(plugin, managedCtx(undefined), 'endpoint'),
+		).rejects.toBeInstanceOf(AuthMissingError);
 	});
 });

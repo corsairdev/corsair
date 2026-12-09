@@ -15,6 +15,7 @@ import type {
 	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { packTwilioManagedCredentials } from './client';
 import { Calls, Messages } from './endpoints';
 import type {
 	TwilioEndpointInputs,
@@ -46,12 +47,25 @@ export const twilioAuthConfig = {
 	api_key: {
 		account: ['accountSid'] as const,
 	},
+	// Hub knows which Twilio account a managed tenant approved, so nothing is
+	// asked for here.
+	managed: {
+		account: ['accountSid'] as const,
+	},
 } as const satisfies PluginAuthConfig;
 
 // ── Plugin Options ────────────────────────────────────────────────────────────
 
 export type TwilioPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * - `api_key`: your Account SID and Auth Token.
+	 * - `managed`: one click through Corsair's Twilio Connect App. Every call
+	 *   goes through Hub, which holds the Connect App's token; reads see the
+	 *   approved account, and messages and calls go out from Corsair's
+	 *   subaccount in it (move a number there to send). Needs `hub` in
+	 *   createCorsair().
+	 */
+	authType?: PickAuth<'api_key' | 'managed'>;
 	/** Auth Token (used for both API auth and webhook signature verification) */
 	key?: string;
 	/** Twilio Account SID (required for constructing API paths) */
@@ -307,7 +321,21 @@ export function twilio<const T extends TwilioPluginOptions>(
 				return res;
 			}
 
-			throw new AuthMissingError('twilio', 'api_key');
+			if (source === 'endpoint' && ctx.authType === 'managed') {
+				if (!ctx.hub) {
+					throw new AuthMissingError(
+						'twilio',
+						'managed',
+						"[auth-missing:twilio:managed]: One-click Twilio runs through Hub. Pass hub: { ... } to createCorsair(), or use authType 'api_key' with your Account SID and Auth Token.",
+					);
+				}
+				return packTwilioManagedCredentials({
+					hub: ctx.hub,
+					tenantId: ctx.tenantId,
+				});
+			}
+
+			throw new AuthMissingError('twilio', ctx.authType ?? 'api_key');
 		},
 	} satisfies InternalTwilioPlugin;
 }
