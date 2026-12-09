@@ -1,0 +1,259 @@
+---
+title: "VLM Run API: Skills"
+sidebarTitle: "Skills"
+description: "VLM Run API reference for Skills: 6 `vlmrun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [VLM Run API reference](/plugins/vlmrun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`skills.create`
+
+Create a skill from a file, prompt, or chat session. Three creation modes (provide exactly one source): A. file_id: Use an already-uploaded skill zip (must contain SKILL.md). B. prompt (+ optional json_schema): Auto-generate SKILL.md and schema.json, package and upload. C. session_id: Retrieve chat history as the prompt, auto-generate SKILL.md. All modes produce a skill zip stored in GCS and deduplicate by content hash.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vlmrun.api.skills.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Name of the skill (required for file_id, auto-generated for prompt/session_id) |
+| `description` | `string \| null` | No | Description of the skill (required for file_id, auto-generated for prompt/session_id) |
+| `file_id` | `string \| null` | No | File ID from file upload API (the uploaded skill zip) |
+| `prompt` | `string \| null` | No | Prompt text that becomes the SKILL.md body (auto-generates skill zip) |
+| `json_schema` | `object \| null` | No | JSON schema that becomes schema.json in the skill zip |
+| `session_id` | `string \| null` | No | Chat session ID to retrieve chat history as the prompt |
+| `is_public` | `boolean` | No | Whether the skill is publicly accessible |
+
+<AccordionGroup>
+<Accordion title="json_schema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the created skill |
+| `name` | `string \| null` | No | Name of the skill (may differ from request if LLM-generated) |
+| `description` | `string \| null` | No | Description of the skill (may differ from request if LLM-generated) |
+| `skill_version` | `string \| null` | No | Auto-generated version of the skill (e.g. '20260512-abc12345') |
+| `status` | `string \| null` | No | Status of the skill creation |
+| `created_at` | `string \| null` | No | Date and time when the skill was created |
+| `updated_at` | `string \| null` | No | Date and time when the skill was updated |
+
+
+
+---
+
+## get
+
+`skills.get`
+
+Get a skill by ID. - Authenticated user: can access their org's skills and public skills. - Guest / unauthenticated user: can only access public skills.
+
+**Risk:** `read`
+
+```ts
+await corsair.vlmrun.api.skills.get({ skill_id: 'skill_a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique skill identifier |
+| `name` | `string \| null` | No | Name of the skill |
+| `description` | `string \| null` | No | Description of the skill |
+| `skill_version` | `string \| null` | No | Version of the skill |
+| `skill_uri` | `string \| null \| null` | No | GCS URI of the skill zip file |
+| `is_public` | `boolean \| null` | No | Whether the skill is publicly accessible |
+| `created_at` | `string \| null \| null` | No | Date and time when the skill was created |
+| `updated_at` | `string \| null \| null` | No | Date and time when the skill was updated |
+
+
+
+---
+
+## getDownloadUrl
+
+`skills.getDownloadUrl`
+
+Get a presigned download URL for a skill zip file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vlmrun.api.skills.getDownloadUrl({ skill_id: 'skill_a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string` | Yes | — |
+| `expires` | `number` | No | URL expiration time in seconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Skill ID |
+| `name` | `string \| null` | No | Skill name |
+| `skill_version` | `string \| null` | No | Skill version |
+| `download_url` | `string \| null` | No | Presigned URL for downloading the skill zip |
+| `expires_in` | `number \| null` | No | URL expiration time in seconds |
+
+
+
+---
+
+## list
+
+`skills.list`
+
+List all skills from the database. - Authenticated user: returns their org's skills + public skills. - Guest user: returns public skills only (guest org has no skills). Query parameters: - limit/offset: Pagination controls. - order_by: Sort field (created_at, updated_at, name). Default: created_at. - descending: Sort direction. Default: true. - grouped: When true, returns only the latest version of each skill name.
+
+**Risk:** `read`
+
+```ts
+await corsair.vlmrun.api.skills.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of items to return |
+| `offset` | `number` | No | Number of items to skip |
+| `order_by` | `string` | No | Field to order by (created_at, updated_at, name) |
+| `descending` | `boolean` | No | Sort in descending order |
+| `grouped` | `boolean` | No | Group by skill name, returning only the latest version of each |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  skill_version?: string | null,
+  skill_uri?: string | null | null,
+  is_public?: boolean | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lookup
+
+`skills.lookup`
+
+Lookup a skill by ID, name, or name+version.
+
+**Risk:** `read`
+
+```ts
+await corsair.vlmrun.api.skills.lookup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the skill (e.g. 'pillow', 'batch-processing') |
+| `id` | `string \| null` | No | The ID of the skill (UUID) |
+| `skill_version` | `string \| null` | No | Skill version to look up (e.g. '20260219-abc123'). When provided with name, filters by exact version instead of returning latest. |
+| `version` | `string \| null` | No | DEPRECATED: Use 'skill_version' instead. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique skill identifier |
+| `name` | `string \| null` | No | Name of the skill |
+| `description` | `string \| null` | No | Description of the skill |
+| `skill_version` | `string \| null` | No | Version of the skill |
+| `skill_uri` | `string \| null \| null` | No | GCS URI of the skill zip file |
+| `is_public` | `boolean \| null` | No | Whether the skill is publicly accessible |
+| `created_at` | `string \| null \| null` | No | Date and time when the skill was created |
+| `updated_at` | `string \| null \| null` | No | Date and time when the skill was updated |
+
+
+
+---
+
+## update
+
+`skills.update`
+
+Create a new version of an existing skill. This creates a NEW database record with: - A new unique ID - The same name as the original skill - A new auto-generated version (format: YYYYMMDD-&lt;8-char-sha256&gt;) Workflow: 1. Upload new skill zip via POST /v1/files -&gt; get file_id 2. Call this endpoint with the original skill_id and new file_id to create a new version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vlmrun.api.skills.update({ skill_id: 'skill_a1b2c3', file_id: 'file_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skill_id` | `string` | Yes | — |
+| `file_id` | `string` | Yes | File ID from file upload API (the new skill zip) |
+| `description` | `string \| null` | No | Updated description of the skill |
+| `is_public` | `boolean \| null` | No | Updated public accessibility |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the created skill |
+| `name` | `string \| null` | No | Name of the skill (may differ from request if LLM-generated) |
+| `description` | `string \| null` | No | Description of the skill (may differ from request if LLM-generated) |
+| `skill_version` | `string \| null` | No | Auto-generated version of the skill (e.g. '20260512-abc12345') |
+| `status` | `string \| null` | No | Status of the skill creation |
+| `created_at` | `string \| null` | No | Date and time when the skill was created |
+| `updated_at` | `string \| null` | No | Date and time when the skill was updated |
+
+
+
+---

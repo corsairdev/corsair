@@ -1,0 +1,101 @@
+---
+title: "VLM Run API: Gateway Files"
+sidebarTitle: "Gateway Files"
+description: "VLM Run API reference for Gateway Files: 2 `vlmrun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [VLM Run API reference](/plugins/vlmrun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`gatewayFiles.get`
+
+Get information about a file previously uploaded to the Gateway.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vlmrun.api.gatewayFiles.get({ file_id: 'file_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `bytes` | `number \| null` | No | — |
+| `created_at` | `number \| null \| null` | No | Upload time, Unix seconds. |
+| `filename` | `string \| null` | No | — |
+| `purpose` | `string \| null` | No | — |
+| `url` | `string \| null \| null` | No | Signed URL of the file. Pass it in any `*_url` content part; `GET /openai/files/{file_id}` returns a new one. |
+
+
+
+---
+
+## upload
+
+`gatewayFiles.upload`
+
+Upload a file to use as a model input in a new Gateway request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vlmrun.api.gatewayFiles.upload({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `purpose` | `assistants \| batch \| fine-tune \| vision \| datasets` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `bytes` | `number \| null` | No | — |
+| `created_at` | `number \| null \| null` | No | Upload time, Unix seconds. |
+| `filename` | `string \| null` | No | — |
+| `purpose` | `string \| null` | No | — |
+| `url` | `string \| null \| null` | No | Signed URL of the file. Pass it in any `*_url` content part; `GET /openai/files/{file_id}` returns a new one. |
+
+
+
+---

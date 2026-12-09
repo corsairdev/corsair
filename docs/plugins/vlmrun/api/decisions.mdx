@@ -1,0 +1,260 @@
+---
+title: "VLM Run API: Decisions"
+sidebarTitle: "Decisions"
+description: "VLM Run API reference for Decisions: 2 `vlmrun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [VLM Run API reference](/plugins/vlmrun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`decisions.create`
+
+Send state and typed questions to a Decision model and receive typed answers with probabilities.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vlmrun.api.decisions.create({
+	model: 'google/diffusiongemma-26b-a4b-it',
+	state: 'Invoice invoice_1042 is due on 2026-12-20.',
+	questions: {
+		has_due_date: { type: 'noul', instructions: 'Does the invoice text state a due date?' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| object \| any[]` | Yes | — |
+| `model` | `string` | Yes | — |
+| `questions` | `object` | Yes | Typed questions to answer, keyed by caller id. At most 16 per decision. |
+| `assets` | `object \| null` | No | Images for this request, keyed by the reference that stands for each one. A reference is replaced by its image wherever it appears in the state, in a question's instructions or in its criteria; an asset nothing references is a 422. |
+| `content` | `object[] \| null` | No | Media for this request, as OpenAI content parts: `image_url` (max 8, data:image/…;base64 or http(s), ≤5 MB each), or one `file` or `document_url` PDF whose first `document_max_pages` (≤16) pages are read as images. Text is read after the state. |
+| `document_max_pages` | `number \| null` | No | Pages of the document to read, from the first. Default and maximum 16. |
+| `document_pages` | `(number \| any[])[] \| null` | No | Which pages to read, 0-indexed: page indices or half-open `[start, stop]` ranges, negative counting from the end, read in the order given. Unset reads from the first page. `document_max_pages` caps the selection. |
+| `document_dpi` | `number \| null` | No | Resolution the document's pages are rendered at. Default 96; raise it for small or faint print. |
+| `reasoning_effort` | `none \| minimal \| low \| medium \| high \| null` | No | — |
+| `steps` | `number \| null` | No | Denoise steps per read; Jev's contract is 1. |
+| `samples` | `number \| null` | No | Fixed number of noise draws to average. Unset: one read, re-read on high entropy. |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+string | {
+} | any[]
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+Record<string, {
+  type: noul,
+  instructions?: string | {
+  } | any[] | null,
+  criteria?: {
+    true?: string | {
+    } | any[] | null,
+    false?: string | {
+    } | any[] | null
+  } | null
+} | {
+  type: choice,
+  instructions?: string | {
+  } | any[] | null,
+  criteria: Record<string, string | {
+  } | any[] | null>
+} | {
+  type: score,
+  instructions?: string | {
+  } | any[] | null,
+  criteria: (string | {
+  } | any[])[]
+} | {
+  type: box,
+  instructions?: string | {
+  } | any[] | null
+} | {
+  type: text,
+  instructions?: string | {
+  } | any[] | null
+} | {
+  type: number,
+  instructions?: string | {
+  } | any[] | null,
+  decimals?: number | null
+} | {
+  type: date,
+  instructions?: string | {
+  } | any[] | null
+} | {
+  type: list,
+  instructions?: string | {
+  } | any[] | null,
+  items?: text | number | date
+}>
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+Record<string, {
+  type?: image,
+  format?: png | jpg | jpeg | null,
+  data_base64?: string | null,
+  part?: string | null,
+  detail?: auto | low | high
+}> | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+(
+  {
+    type: text,
+    text: string
+  } | {
+    type: image_url,
+    image_url: {
+      url: string,
+      detail?: auto | low | high
+    }
+  } | {
+    type: file,
+    file: {
+      filename?: string | null,
+      file_data: string,
+      detail?: auto | low | high
+    }
+  } | {
+    type: document_url,
+    document_url: {
+      url: string,
+      detail?: auto | low | high
+    }
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `answers` | `object \| null` | No | — |
+| `usage` | `object \| null` | No | Jev's two counters, plus what the gateway bills for them. ``cost`` is this gateway's addition. TypeSafe's decoder ignores a field it does not model, so the official SDK still parses the response; a client that reads the raw JSON (the ``vlmrun`` CLI) can show the price of a read. |
+
+<AccordionGroup>
+<Accordion title="answers full type">
+
+```text
+Record<string, {
+  type?: string | null,
+  noul?: number | null
+} | {
+  type?: string | null,
+  choice?: string | null,
+  probabilities?: Record<string, number> | null,
+  confidence?: number | null
+} | {
+  type?: string | null,
+  score?: number | null,
+  legend?: Record<string, string | {
+  } | any[]> | null,
+  probabilities?: Record<string, number> | null,
+  confidence?: number | null
+} | {
+  type?: string | null,
+  box?: {
+    top?: number | null,
+    bottom?: number | null,
+    left?: number | null,
+    right?: number | null
+  } | null,
+  confidence?: number | null | null
+} | {
+  type?: string | null,
+  value?: number | number | string | (number | number | string)[] | null | null,
+  confidence?: number | null | null,
+  p_null?: number | null | null,
+  span?: any[] | null | null,
+  spans?: (any[] | null)[] | null | null
+} | {
+  type?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  input_tokens?: number | null,
+  output_tokens?: number | null,
+  input_tokens_details?: {
+    cached_tokens?: number | null,
+    image_tokens?: number | null,
+    text_tokens?: number | null
+  } | null,
+  reads?: number | null,
+  cost?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listModels
+
+`decisions.listModels`
+
+List models that can answer structured Gateway Decisions requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.vlmrun.api.decisions.listModels({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `models` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="models full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  release_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

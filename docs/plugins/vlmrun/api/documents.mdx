@@ -1,0 +1,137 @@
+---
+title: "VLM Run API: Documents"
+sidebarTitle: "Documents"
+description: "VLM Run API reference for Documents: 1 `vlmrun.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [VLM Run API reference](/plugins/vlmrun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## generate
+
+`documents.generate`
+
+Generate structured prediction for the given document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vlmrun.api.documents.generate({ file_id: 'file_abc123', domain: 'document.invoice', batch: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | No | Metadata for the request. Typically captured in &#123;"vlmrun": &#123;"metadata": &#123;"environment": &lt;environment&gt;, ...&#125;&#125;. |
+| `config` | `object` | No | Request configuration for image/document/video generation. |
+| `url` | `string \| null` | No | The URL of the file (provide either `file_id` or `url`). |
+| `file_id` | `string \| null` | No | The ID of the uploaded file (provide either `file_id` or `url`). |
+| `id` | `string` | No | Unique identifier of the request. |
+| `created_at` | `string` | No | Date and time when the request was created (in UTC timezone) |
+| `callback_url` | `string \| null` | No | The URL to call when the request is completed. |
+| `model` | `vlm-1 \| vlm-1:auto \| vlm-1:fast \| vlm-1:pro \| string` | No | The model to use for generating the response. |
+| `domain` | `document.invoice \| document.markdown \| document.receipt \| document.resume \| document.us-drivers-license \| document.layout-detection \| construction.blueprint \| healthcare.patient-referral \| healthcare.patient-identification \| healthcare.physician-order \| healthcare.claims-processing \| healthcare.phi-redaction \| healthcare.phi-edit-replace \| healthcare.lab-report \| healthcare.prior-authorization-request \| healthcare.explanation-of-benefits \| string \| null` | No | The domain identifier (e.g. `document.invoice`). Optional when a skill is provided via config.skills. |
+| `batch` | `boolean` | No | Whether to process the document in batch mode (async). |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  environment?: dev | staging | prod,
+  session_id?: string | null,
+  allow_logging?: boolean,
+  allow_training?: boolean,
+  allow_retention?: boolean,
+  extra?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  prompt?: string | null,
+  detail?: auto | hi | lo,
+  json_schema?: {
+  } | null,
+  skills?: {
+    type?: string,
+    skill_id?: string | null,
+    skill_name?: string | null,
+    skill_version?: number | string,
+    version?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    source?: {
+      type?: base64,
+      media_type?: string,
+      data: string
+    } | null,
+    bundle?: string | null
+  }[] | null,
+  gql_stmt?: string | null,
+  max_retries?: number,
+  max_tokens?: number,
+  temperature?: number,
+  confidence?: boolean,
+  grounding?: boolean,
+  keyframes?: boolean,
+  video_segment_duration?: number | null,
+  video_frames_per_segment?: number | null,
+  video_model?: string | null,
+  video_input_mode?: frames | native_video | null,
+  video_transcribe_audio?: boolean,
+  chat_context?: string | null,
+  page_indices?: number[] | null,
+  use_context_cache?: boolean,
+  service_tier?: auto | default | standard | flex | priority | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usage` | `object \| null` | No | Response model for credit usage metrics. |
+| `id` | `string \| null` | No | Unique identifier of the response. |
+| `created_at` | `string \| null` | No | Date and time when the request was created (in UTC timezone) |
+| `completed_at` | `string \| null \| null` | No | Date and time when the response was completed (in UTC timezone) |
+| `response` | `any \| null` | No | The response from the model. May be an empty dict/list when the model found no extractable content (valid for status=completed). |
+| `status` | `string \| null` | No | The status of the job. |
+| `domain` | `string \| null \| null` | No | The domain of the prediction (e.g. document.invoice, image.caption). |
+| `fallback` | `boolean \| null` | No | True when the JSON was produced by a fallback model. False when the primary model succeeded. |
+| `error` | `string \| null \| null` | No | Why the job failed. Set only when status=failed. |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  elements_processed?: number | null | null,
+  element_type?: string | null | null,
+  credits_used?: number | null | null,
+  steps?: number | null | null,
+  message?: string | null | null,
+  duration_seconds?: number | null,
+  service_tier?: string | null | null,
+  mode_multiplier?: number | null | null,
+  standard_cost_dollars?: number | null | null,
+  cost_dollars?: number | null | null,
+  savings_dollars?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
