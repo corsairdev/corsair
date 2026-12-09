@@ -14,7 +14,7 @@ import {
 } from '@/lib/site-links';
 
 const PRODUCT_LINKS = [
-	{ href: '/mcp-gateway', label: 'Lug MCP gateway' },
+	{ href: '/#mcp-gateway', label: 'Lug MCP gateway' },
 	{ href: '/developers', label: 'Hub for developers' },
 	{ href: '/pricing', label: 'Pricing' },
 	{ href: '/connect', label: 'Connect an agent' },

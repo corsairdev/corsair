@@ -6,7 +6,7 @@ import '@/components/landing/theme.css';
 import { escapeJsonLd } from '@/lib/integration-seo';
 
 /**
- * Building blocks for the MCP gateway pages (/pricing, /mcp-gateway, /connect,
+ * Building blocks for the MCP gateway pages (/pricing, /connect,
  * /skills, /compare), which moved here from lug.dev. They use the same menu,
  * footer, fonts and colours as the rest of corsair.dev.
  */

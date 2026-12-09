@@ -273,7 +273,7 @@ export default async function ConnectPage() {
 					title: TITLE,
 					description: DESCRIPTION,
 					crumbs: [
-						{ name: 'MCP gateway', path: '/mcp-gateway' },
+						{ name: 'MCP gateway', path: '/' },
 						{ name: 'Connect', path: PATH },
 					],
 				})}
@@ -282,7 +282,7 @@ export default async function ConnectPage() {
 			<PageHero
 				eyebrow={
 					<>
-						<a href="/mcp-gateway" className="hover:text-foreground">
+						<a href="/#mcp-gateway" className="hover:text-foreground">
 							MCP gateway
 						</a>{' '}
 						/ Connect
@@ -371,7 +371,7 @@ export default async function ConnectPage() {
 				title="One URL for every agent."
 				ctas={[
 					{ label: 'Claim your URL', href: CLAIM_HREF },
-					{ label: 'How the gateway works', href: '/mcp-gateway' },
+					{ label: 'How the gateway works', href: '/#mcp-gateway' },
 				]}
 			/>
 		</GatewayLayout>

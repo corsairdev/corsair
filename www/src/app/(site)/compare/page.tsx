@@ -187,8 +187,8 @@ export default function ComparePage() {
 				<Body>
 					Self-hosted gateways from Microsoft and Docker, and enterprise ones
 					from Kong and others, are covered on{' '}
-					<a href="/mcp-gateway#kinds" className={textLink}>
-						the MCP gateway page
+					<a href="/#mcp-gateway" className={textLink}>
+						what an MCP gateway is
 					</a>
 					.
 				</Body>

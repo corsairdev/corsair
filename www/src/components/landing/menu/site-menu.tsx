@@ -29,13 +29,13 @@ import {
 import { PlusCorner } from '../icons';
 
 // Corsair is the company; each product sits under Products, the way Vercel
-// lists v0 and its other products. Lug's page is /mcp-gateway (/lug redirects
-// there); Hub, for developers, is /developers.
+// lists v0 and its other products. Lug's page is the home page's #mcp-gateway
+// section; Hub, for developers, is /developers.
 type Product = { href: string; name: string; line: string; icon: Icon };
 
 const PRODUCTS: readonly Product[] = [
 	{
-		href: '/mcp-gateway',
+		href: '/#mcp-gateway',
 		name: 'Lug',
 		line: 'MCP gateway: one URL for every app and agent',
 		icon: PlugsConnected,

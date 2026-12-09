@@ -11,7 +11,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
 		title: 'Product',
 		links: [
 			{ label: 'Corsair', href: '/' },
-			{ label: 'MCP Gateway', href: '/mcp-gateway' },
+			{ label: 'MCP Gateway', href: '/#mcp-gateway' },
 			{ label: 'Hub', href: '/developers' },
 			{ label: 'Integrations', href: '/integrations' },
 			{ label: 'Skills', href: '/skills' },
