@@ -37,7 +37,10 @@ export type CleverReachPluginOptions = {
 	/** A CleverReach OAuth access token for manual authentication (from your own CleverReach OAuth app; tokens last 30 days). */
 	key?: string;
 	/**
-	 * Optional API base override. Defaults to https://rest.cleverreach.com.
+	 * Optional API base override for the default tenant (a proxy in front of
+	 * CleverReach). Defaults to https://rest.cleverreach.com. Named tenants
+	 * always call https://rest.cleverreach.com, so their tokens never go to a
+	 * host set in the plugin options.
 	 */
 	baseUrl?: string;
 	hooks?: InternalCleverReachPlugin['hooks'];
