@@ -1,0 +1,132 @@
+---
+title: "Sauce Labs plugin"
+sidebarTitle: "Overview"
+description: "Read Sauce Labs test results, jobs, builds, insights and usage, and manage teams, users, service accounts, App Storage, Sauce Connect tunnels, real devices and AI-authored tests."
+---
+
+Use **Sauce Labs** through Corsair: one client, typed API calls.
+
+Store your Sauce Labs username and access key (User settings &gt; Access key, or a service account's) as the API key, joined with a colon. Every account lives in one data center: set region to us-west-1 (the default), us-east-4, eu-central-1 or asia-south-2; for a named tenant, store region on its connected account (factory options configure only the default tenant). Routes under /rest/v1/&#123;username&#125; take a username: identity.get returns the account's own. Insights and usage routes take your organization id (org_id, also from identity.get). The Real Device Access API (deviceAccess.*) needs an Enterprise plan. Starting tests, allocating real devices and running or scheduling AI-authored tests use the account's test minutes, so those are rated destructive, as are reads and resets of access keys, user and role changes, and sharing. Sauce Labs sends no signed webhooks, so this plugin receives none.
+
+**What you get:**
+
+- 191 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/saucelabs better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/saucelabs better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/saucelabs better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/saucelabs better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { saucelabs } from '@corsair-dev/saucelabs';
+
+export const corsair = createCorsair({
+	plugins: [
+		saucelabs(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Sauce Labs API key before the first call: `pnpm corsair setup --plugin=saucelabs --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+saucelabs()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'saucelabs',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List a user's recent jobs**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.saucelabs.api.jobs.list({ username: 'jsmith', limit: 10 });
+```
+
+
+**Describe and tag a file in App Storage**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.saucelabs.api.storage.updateFile({
+	file_id: '0d1c4c2e-6c32-4b0b-9d58-6d1f2a3b4c5d',
+	item: { description: 'Checkout app, release build', tags: 'release,android' },
+});
+```
+
+
+See the full list on the [API](/plugins/saucelabs/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/saucelabs/api">
+    Every `saucelabs.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
