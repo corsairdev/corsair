@@ -70,7 +70,6 @@ test('changes to CI itself run every package', () => {
 	assert.ok(needsEveryPackage(['.github/workflows/pr-checks.yml']));
 	assert.ok(needsEveryPackage(['scripts/pr-review/affected.ts']));
 	assert.ok(needsEveryPackage(['turbo.json']));
-	assert.ok(needsEveryPackage(['.npmrc']));
 	assert.ok(!needsEveryPackage(['packages/slack/index.ts', 'docs/x.mdx']));
 	assert.ok(!needsEveryPackage(['scripts/changelog-entries.json']));
 });

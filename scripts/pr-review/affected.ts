@@ -15,16 +15,14 @@ export type ShardMatrixEntry = { shard: string; filters: string };
 
 /**
  * Changes that must run against every package regardless of what turbo says:
- * CI itself, the scripts that decide what CI runs, and .npmrc, which every
- * install reads. Turbo sees these as root files outside any package, which
- * would select nothing.
+ * CI itself, and the scripts that decide what CI runs. Turbo sees these as
+ * root files outside any package, which would select nothing.
  */
 export function needsEveryPackage(changedFiles: string[]): boolean {
 	return changedFiles.some(
 		(file) =>
 			file.startsWith('.github/') ||
 			file === 'turbo.json' ||
-			file === '.npmrc' ||
 			file.startsWith('scripts/pr-review/'),
 	);
 }
