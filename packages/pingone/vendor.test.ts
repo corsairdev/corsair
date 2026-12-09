@@ -711,36 +711,39 @@ describe('client credentials', () => {
 		expect(tokenCalls(fetch)).toHaveLength(2);
 	});
 
-	it('retries a rate-limited token exchange after its Retry-After, and keeps the 429 once two retries are spent', async () => {
+	it('retries a rate-limited token exchange after 1 then 2 seconds, and keeps the 429 once two retries are spent', async () => {
+		// PingOne documents its 429 (LIMIT_EXCEEDED, base rate limits per rate
+		// limit group) but no Retry-After header, so these answers send none and
+		// the waits are the fallback's.
+		jest.useFakeTimers();
 		let exchanges = 0;
 		const fetch = mockPingOne([() => Response.json({})], () =>
 			++exchanges === 1
-				? new Response('Too Many Requests', {
-						status: 429,
-						headers: { 'Retry-After': '0' },
-					})
+				? new Response('Too Many Requests', { status: 429 })
 				: tokenAnswer(),
 		);
-		await createPingOneOperation('populations.list')(ctx(), {
+		const first = createPingOneOperation('populations.list')(ctx(), {
 			environmentID: ENV,
 		});
+		await jest.advanceTimersByTimeAsync(1000);
+		await first;
 		expect(tokenCalls(fetch)).toHaveLength(2);
 
 		clearPingOneTokens();
 		jest.restoreAllMocks();
 		const limited = mockPingOne(
 			[],
-			() =>
-				new Response('Too Many Requests', {
-					status: 429,
-					headers: { 'Retry-After': '0' },
-				}),
+			() => new Response('Too Many Requests', { status: 429 }),
 		);
-		const outcome = await createPingOneOperation('populations.list')(ctx(), {
+		const outcome = createPingOneOperation('populations.list')(ctx(), {
 			environmentID: ENV,
 		}).catch((error: unknown) => error);
-		expect(outcome).toMatchObject({ status: 429, retryAfter: 0 });
-		expect(errorHandlers.RATE_LIMIT_ERROR.match(outcome as Error)).toBe(true);
+		await jest.advanceTimersByTimeAsync(1000);
+		expect(tokenCalls(limited)).toHaveLength(2);
+		await jest.advanceTimersByTimeAsync(2000);
+		const error = await outcome;
+		expect(error).toMatchObject({ status: 429 });
+		expect(errorHandlers.RATE_LIMIT_ERROR.match(error as Error)).toBe(true);
 		expect(tokenCalls(limited)).toHaveLength(3);
 	});
 
