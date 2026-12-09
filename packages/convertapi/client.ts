@@ -21,6 +21,14 @@ export const CONVERTAPI_DEFAULT_TIMEOUT_MS = 60_000;
  */
 export const CONVERTAPI_UPLOAD_MAX_BYTES = 1024 * 1024 * 1024;
 
+/**
+ * Largest download returned inline when no host keeps files: 100 MB, whose
+ * base64 (about 140 million characters) stays far under the runtime's
+ * string limit (2^29 - 24 characters on 64-bit Node, about 400 MB of
+ * bytes). A larger file comes back with `contentOmitted: 'over_limit'`.
+ */
+export const CONVERTAPI_INLINE_MAX_BYTES = 100 * 1024 * 1024;
+
 const NO_DEK_ERROR_PATTERN = /no dek found/i;
 
 /**

@@ -1,6 +1,10 @@
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { CONVERTAPI_RATE_LIMIT_CONFIG, resolveConvertapiBase } from './client';
+import {
+	CONVERTAPI_INLINE_MAX_BYTES,
+	CONVERTAPI_RATE_LIMIT_CONFIG,
+	resolveConvertapiBase,
+} from './client';
 import {
 	convertapiOperationFor,
 	getConvertapiInputSchema,
@@ -662,6 +666,13 @@ describe('review round 1 (#3209)', () => {
 				null,
 			),
 		).toBe(false);
+	});
+
+	it('keeps an inline download far under the runtime string limit', () => {
+		// base64 is 4 characters per 3 bytes; 64-bit Node caps a string at 2^29 - 24.
+		expect((CONVERTAPI_INLINE_MAX_BYTES * 4) / 3).toBeLessThan(
+			(2 ** 29 - 24) / 2,
+		);
 	});
 
 	it('returns a stored file over 700 KB inline when no host keeps files', async () => {

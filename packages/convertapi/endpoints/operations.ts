@@ -3,7 +3,11 @@ import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse, FileInput } from 'corsair/http';
 import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { ConvertapiRequest } from '../client';
-import { CONVERTAPI_UPLOAD_MAX_BYTES, makeConvertapiRequest } from '../client';
+import {
+	CONVERTAPI_INLINE_MAX_BYTES,
+	CONVERTAPI_UPLOAD_MAX_BYTES,
+	makeConvertapiRequest,
+} from '../client';
 import type { ConvertapiContext } from '../index';
 import type { ConvertapiOperationDefinition } from './manifest';
 import {
@@ -412,11 +416,12 @@ export function createConvertapiOperation<Id extends ConvertapiOperationId>(
 			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
 				throw new Error(`ConvertAPI ${id} answered without a file`);
 			}
-			// Up to ConvertAPI's 1 GB file size inline when no host keeps files; a
-			// host that does caps inline content at its own limit.
+			// Up to 100 MB inline when no host keeps files (a larger file's base64
+			// nears the runtime's string limit); a host that does caps inline
+			// content at its own limit.
 			response = toFileOutput(binary.bytes, binary.contentType, {
 				filename: fileNameFor(id, binary.contentType),
-				maxBytes: CONVERTAPI_UPLOAD_MAX_BYTES,
+				maxBytes: CONVERTAPI_INLINE_MAX_BYTES,
 			});
 		} else if (operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer; a body
