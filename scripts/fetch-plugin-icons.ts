@@ -400,6 +400,13 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 	webscrapingai: 'https://github.com/webscraping-ai.png?size=256',
 	witai: 'https://github.com/wit-ai.png?size=256',
 	workday: 'https://github.com/Workday.png?size=256',
+	// hydradb.com's own touch icon (the orange mark on black); the domain lookup
+	// gave an unrelated black-and-white pixel ring.
+	hydradb: 'https://framerusercontent.com/images/OgsUEuFRkZSTBJlB7D7f76yV6Y.png',
+	// The global game's app icon. dfoneople.com only serves a 16px favicon, and
+	// dungeonfighteronline.com doesn't resolve.
+	dungeonfighteronline:
+		'https://media.brand.dev/aa5cdee5-8696-4eb9-b2a4-e37766391306.jpg',
 };
 
 type FetchResult =
