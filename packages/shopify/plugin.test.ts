@@ -229,3 +229,54 @@ describe('resolveShopifyCredentials', () => {
 		).rejects.toThrow(/shopify/i);
 	});
 });
+
+describe('keyBuilder: managed (Corsair Shopify app through Hub)', () => {
+	const managedPlugin = shopify({ authType: 'managed' });
+	const buildManaged = managedPlugin.keyBuilder as unknown as KeyBuilderFn;
+	const inAnHour = String(Math.floor(Date.now() / 1000) + 3600);
+	// unknown: a partial key manager stands in for the runtime's.
+	const managedContext = (
+		keys: Record<string, () => Promise<string | null | undefined>>,
+		hub: unknown = {
+			apiUrl: 'https://auth.corsair.dev',
+			projectApiKey: 'ck_project',
+		},
+	): unknown => ({
+		authType: 'managed',
+		tenantId: 'tenant-1',
+		options: { authType: 'managed' },
+		hub,
+		keys: {
+			get_access_token: async () => 'shpat_managed',
+			get_expires_at: async () => inAnHour,
+			get_refresh_token: async () => 'shprt_refresh',
+			get_shop_domain: async () => 'acme.myshopify.com',
+			...keys,
+		},
+	});
+
+	it('declares the store as the managed account field Hub fills in', () => {
+		expect(shopifyAuthConfig.managed.account).toEqual(['shop_domain']);
+	});
+
+	it("returns the store's Hub-issued token while it is fresh", async () => {
+		await expect(buildManaged(managedContext({}), 'endpoint')).resolves.toBe(
+			'shpat_managed',
+		);
+	});
+
+	it('names managed, not api_key, when the store is missing', async () => {
+		await expect(
+			buildManaged(
+				managedContext({ get_shop_domain: async () => null }),
+				'endpoint',
+			),
+		).rejects.toThrow(/managed/);
+	});
+
+	it('asks for hub when it is missing', async () => {
+		await expect(
+			buildManaged(managedContext({}, null), 'endpoint'),
+		).rejects.toThrow(/Hub config is required/);
+	});
+});
