@@ -275,7 +275,11 @@ export function checkEmptyBody(id: string, value: unknown): void {
 
 /**
  * A download's body is usable when it isn't empty or an HTML page (a login
- * page, a proxy error), unless the route documents HTML.
+ * page, a proxy error), unless the route documents HTML. `files.download`
+ * returns a stored file as it is, and a conversion can store HTML
+ * (`docx.toHtml` with `StoreFile`), so the HTML-page test can't apply there:
+ * core's binary transport passes only the content type and the bytes, with no
+ * file metadata to tell a stored page from a proxy's.
  */
 export function isUsableFile(
 	operation: ConvertapiOperationDefinition,
@@ -283,8 +287,9 @@ export function isUsableFile(
 	contentType: string | null | undefined,
 ): boolean {
 	const type = (contentType ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+	const storedFile = operation.id === 'files.download';
 	if ((operation.fileTypes ?? []).some((t) => t.includes('html'))) return true;
-	if (type.includes('html')) return false;
+	if (type.includes('html') && !storedFile) return false;
 	// An empty file is a file when it comes back with a type the route
 	// documents; an empty body without one is a proxy or a dropped answer.
 	if (bytes.byteLength === 0) {
@@ -292,6 +297,7 @@ export function isUsableFile(
 			(t) => t.toLowerCase() === type && type !== '',
 		);
 	}
+	if (storedFile) return true;
 	const head = new TextDecoder()
 		.decode(bytes.subarray(0, 1024))
 		.replace(/^[\s﻿]+/, '');
@@ -406,8 +412,11 @@ export function createConvertapiOperation<Id extends ConvertapiOperationId>(
 			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
 				throw new Error(`ConvertAPI ${id} answered without a file`);
 			}
+			// Up to ConvertAPI's 1 GB file size inline when no host keeps files; a
+			// host that does caps inline content at its own limit.
 			response = toFileOutput(binary.bytes, binary.contentType, {
 				filename: fileNameFor(id, binary.contentType),
+				maxBytes: CONVERTAPI_UPLOAD_MAX_BYTES,
 			});
 		} else if (operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer; a body

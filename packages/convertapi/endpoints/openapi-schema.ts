@@ -421,6 +421,27 @@ function schemaFromOpenApi(
 					}
 				});
 			}
+			// `oneOf: [{required: [a]}, {required: [b]}]` on a request: exactly one
+			// of those field sets (a source file or a page URL, not both).
+			const exclusive = strict ? requiredAlternatives(value.oneOf) : [];
+			if (exclusive.length > 0) {
+				objectSchema = objectSchema.superRefine((input, ctx) => {
+					const given = input as Record<string, unknown>;
+					const met = exclusive.filter((names) =>
+						names.every(
+							(name) => given[name] !== undefined && given[name] !== null,
+						),
+					).length;
+					if (met !== 1) {
+						ctx.addIssue({
+							code: 'custom',
+							message: `ConvertAPI needs exactly one of: ${exclusive
+								.map((names) => names.join(' + '))
+								.join(', ')}`,
+						});
+					}
+				});
+			}
 			schema = objectSchema;
 		}
 	} else {

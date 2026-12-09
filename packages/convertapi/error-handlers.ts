@@ -1,5 +1,6 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { isCapacityCode } from './client';
 import { convertapiEndpointMeta } from './endpoints/catalog';
 import { convertapiOperations } from './endpoints/manifest';
 
@@ -47,12 +48,20 @@ export const errorHandlers = {
 	RATE_LIMIT_ERROR: {
 		match: (error: Error) => {
 			const code = status(error);
-			if (code !== undefined) return code === 429 || code === 503;
+			if (code !== undefined) {
+				return (
+					code === 429 ||
+					(code === 503 &&
+						error instanceof ApiError &&
+						isCapacityCode(error.body))
+				);
+			}
 			const msg = text(error);
 			return msg.includes('too many requests') || msg.includes('rate limit');
 		},
-		// Core's request() has already retried this 429 or capacity 503 (three
-		// times, honouring Retry-After) before it reaches a handler. Retrying the
+		// The client has already retried this 429 or capacity 503 (three times,
+		// waiting out a Retry-After of a minute or less) before it reaches a
+		// handler. Retrying the
 		// endpoint again would multiply the attempts.
 		handler: async () => ({ maxRetries: 0 }),
 	},

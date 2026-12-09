@@ -184,9 +184,11 @@ function configFor(base: string, key: string, timeoutMs?: number) {
  * busy (Developer 1, Startup 2, Growth 3, Business 4) or a converter is at
  * capacity. Nothing ran and nothing was charged, and its docs ask for retries
  * after 5, 10 and 15 seconds (https://www.convertapi.com/llms.txt, "Throttle
- * and Fallback"). Core retries a 503, like a 429, three times: after
- * `Retry-After` (seconds) when ConvertAPI sends it, else after 5, 10 and 20
- * seconds.
+ * and Fallback"). Such a 503 carries ConvertAPI's capacity code (`Code` 503
+ * or 5032) and is retried like a 429, three times: after `Retry-After`
+ * (seconds) when ConvertAPI sends it, else after 5, 10 and 20 seconds. Any
+ * other 503 (a proxy, a gateway) can follow a conversion that already ran, so
+ * it is not retried.
  */
 export const CONVERTAPI_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -194,8 +196,16 @@ export const CONVERTAPI_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	initialRetryDelay: 5000,
 	backoffMultiplier: 2,
 	headerNames: { retryAfter: 'Retry-After' },
-	isRateLimitError: (status) => status === 503,
+	isRateLimitError: (status, body) => status === 503 && isCapacityCode(body),
 };
+
+/** ConvertAPI's capacity codes in an error body: no conversion ran. */
+// `unknown` because the error body is untrusted provider JSON.
+export function isCapacityCode(body: unknown): boolean {
+	if (typeof body !== 'object' || body === null) return false;
+	const code = (body as Record<string, unknown>).Code;
+	return code === 503 || code === 5032 || code === '503' || code === '5032';
+}
 
 function mediaTypeFor(options: ConvertapiRequest): string | undefined {
 	const body = options.body;
@@ -208,7 +218,7 @@ function mediaTypeFor(options: ConvertapiRequest): string | undefined {
 
 /**
  * Sends one ConvertAPI call through core's transport, which retries a 429 or a
- * 503 three times (honouring Retry-After) and raises `ApiError` with the status.
+ * capacity 503 three times (honouring Retry-After) and raises `ApiError` with the status.
  */
 export async function makeConvertapiRequest(
 	ctx: ConvertapiCallContext,
@@ -431,11 +441,11 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? pathOf(entry.loc.filter((part) => part !== 'body'))
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? pathOf(entry.path)
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
@@ -444,6 +454,16 @@ function textOf(value: unknown): string | undefined {
 		return parts.length > 0 ? parts.join('; ') : undefined;
 	}
 	return undefined;
+}
+
+/** A validation entry's location from string and number segments; any other segment drops it. */
+// `unknown` because the location is untrusted provider JSON.
+function pathOf(parts: unknown[]): string | undefined {
+	return parts.every(
+		(part) => typeof part === 'string' || typeof part === 'number',
+	)
+		? parts.join('.')
+		: undefined;
 }
 
 /**
@@ -516,11 +536,12 @@ function convertapiReason(fields: Record<string, unknown>): string | undefined {
 const WHOLE_WORD_BELOW = 6;
 /**
  * ...and one-character strings are left alone, unless they sit under a key
- * like these (a password, a token, a code, a phone number), where every
+ * like these (a password, a token, a code, a phone number, an auth header
+ * value, cookies), where every
  * length counts.
  */
 const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$|headervalue|cookie/i;
 
 type SentString = { text: string; wholeWord: boolean };
 

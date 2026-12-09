@@ -1,8 +1,11 @@
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { resolveConvertapiBase } from './client';
-import { convertapiOperationFor } from './endpoints/openapi-schema';
-import { conversionTimeoutMs } from './endpoints/operations';
+import { CONVERTAPI_RATE_LIMIT_CONFIG, resolveConvertapiBase } from './client';
+import {
+	convertapiOperationFor,
+	getConvertapiInputSchema,
+} from './endpoints/openapi-schema';
+import { conversionTimeoutMs, isUsableFile } from './endpoints/operations';
 import { errorHandlers } from './error-handlers';
 import { convertapi } from './index';
 
@@ -538,4 +541,140 @@ it('converts through the host of the region the plugin option names', async () =
 		Response.json({ ConversionCost: 1, Files: [] }),
 	);
 	await regional.docx.toPdf({ File: UPLOADED });
+});
+
+describe('review round 1 (#3209)', () => {
+	it('retries a 503 only when ConvertAPI names its capacity code', () => {
+		const retry = CONVERTAPI_RATE_LIMIT_CONFIG.isRateLimitError;
+		expect(retry?.(503, { Code: 503 })).toBe(true);
+		expect(retry?.(503, { Code: 5032 })).toBe(true);
+		expect(retry?.(503, {})).toBe(false);
+		expect(retry?.(503, '<html>Bad gateway</html>')).toBe(false);
+		expect(retry?.(500, { Code: 5032 })).toBe(false);
+	});
+
+	it('leaves a 503 without a capacity code to the server-error handlers', () => {
+		const gateway = new ApiError(
+			{ method: 'GET', url: '/user' },
+			{
+				url: `${BASE}/user`,
+				ok: false,
+				status: 503,
+				statusText: 'Service Unavailable',
+				body: 'upstream unavailable',
+			},
+			'ConvertAPI 503',
+		);
+		expect(errorHandlers.RATE_LIMIT_ERROR.match(gateway)).toBe(false);
+	});
+
+	it('sends a conversion once when a 503 has no capacity code', async () => {
+		const fetchSpy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(
+				async () => new Response('upstream unavailable', { status: 503 }),
+			);
+		const error = await failure(api.docx.toPdf({ File: UPLOADED }));
+		expect(error.status).toBe(503);
+		expect(fetchSpy).toHaveBeenCalledTimes(1);
+	});
+
+	it('keeps the ApiError when a validation entry has a location it cannot print', async () => {
+		expectCall(
+			'POST',
+			`${BASE}/convert/docx/to/pdf`,
+			Response.json(
+				{
+					detail: [{ msg: 'File is invalid', loc: ['body', { toString: 1 }] }],
+				},
+				{ status: 400 },
+			),
+		);
+		const error = await failure(api.docx.toPdf({ File: UPLOADED }));
+		expect(error.status).toBe(400);
+		expect(error.message).toContain('File is invalid');
+	});
+
+	it('scrubs a one-character header value sent with a remote upload', async () => {
+		expectCall(
+			'POST',
+			`${BASE}/upload?url=http%3A%2F%2Fexample.com%2Ffile.doc&headername=X-Auth&headervalue=Q`,
+			Response.json(
+				{ Code: 4000, Message: 'Header X-Auth value Q was refused' },
+				{ status: 400 },
+			),
+		);
+		const error = await failure(
+			api.files.upload({
+				url: 'http://example.com/file.doc',
+				headername: 'X-Auth',
+				headervalue: 'Q',
+			}),
+		);
+		expect(error.message).not.toMatch(/\bQ\b/);
+		expect(JSON.stringify(error.body)).not.toMatch(/\bQ\b/);
+	});
+
+	it.each(['html.toJpg', 'html.toPdf', 'html.toPng', 'html.toTxt'])(
+		'%s takes exactly one of File and Url',
+		(id) => {
+			const schema = getConvertapiInputSchema(id);
+			expect(schema.safeParse({}).success).toBe(false);
+			expect(
+				schema.safeParse({ File: UPLOADED, Url: 'https://corsair.dev' })
+					.success,
+			).toBe(false);
+			expect(schema.safeParse({ File: UPLOADED }).success).toBe(true);
+			expect(schema.safeParse({ Url: 'https://corsair.dev' }).success).toBe(
+				true,
+			);
+		},
+	);
+
+	it('downloads a stored HTML file under either media type', async () => {
+		const page = new TextEncoder().encode('<!doctype html><p>Converted</p>');
+		expectCall(
+			'GET',
+			`${BASE}/d/${UPLOADED}`,
+			new Response(page, { headers: { 'Content-Type': 'text/html' } }),
+		);
+		await expect(
+			api.files.download({ fileId: UPLOADED }),
+		).resolves.toMatchObject({
+			contentType: 'text/html',
+			byteLength: page.byteLength,
+		});
+		expectCall(
+			'GET',
+			`${BASE}/d/${UPLOADED}`,
+			new Response(page, {
+				headers: { 'Content-Type': 'application/octet-stream' },
+			}),
+		);
+		await expect(
+			api.files.download({ fileId: UPLOADED }),
+		).resolves.toMatchObject({ byteLength: page.byteLength });
+		// An empty body with no type is still no file.
+		expect(
+			isUsableFile(
+				convertapiOperationFor('files.download'),
+				new Uint8Array(),
+				null,
+			),
+		).toBe(false);
+	});
+
+	it('returns a stored file over 700 KB inline when no host keeps files', async () => {
+		const big = new Uint8Array(800_000).fill(65);
+		big.set([37, 80, 68, 70]);
+		expectCall(
+			'GET',
+			`${BASE}/d/${UPLOADED}`,
+			new Response(big, { headers: { 'Content-Type': 'application/pdf' } }),
+		);
+		const file = await api.files.download({ fileId: UPLOADED });
+		expect(file).toMatchObject({ byteLength: 800_000 });
+		expect(file).not.toHaveProperty('contentOmitted');
+		expect(file).toHaveProperty('contentBase64');
+	});
 });

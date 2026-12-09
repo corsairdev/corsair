@@ -6,7 +6,7 @@ domain: convertapi.com
 description: "Convert and process files with ConvertAPI: Office, PDF, image, email, eBook, CAD and other formats (333 converters), plus PDF tools (merge, split, compress, OCR, protect, redact, watermark, fill forms), file storage and account usage, through the ConvertAPI REST API v2."
 recommendedAuth: api_key
 factory:
-  note: "To pin a data center, store `region` with the token: `pnpm corsair setup --plugin=convertapi api_key=... region=eu` (eu, uk, us, ca, as, jp or au; unset routes to the nearest one). Without a store, pass `convertapi({ key, region })`."
+  note: "To pin a data center, store `region` with the token: `pnpm corsair setup --plugin=convertapi --tenant=<tenant-id> api_key=... region=eu` on a multi-tenant instance, without `--tenant` on a single-tenant one (eu, uk, us, ca, as, jp or au; unset routes to the nearest one). Without a store, pass `convertapi({ key, region })`."
 overviewNote: |
   Every call uses one ConvertAPI token. Each converter is one operation named by its source format: `docx.toPdf` is `POST /convert/docx/to/pdf`, and tool converters use a verb (`pdf.merge`, `pdf.compress`, `pdf.ocr`). A file field takes a public URL, a ConvertAPI File ID, or the file content ({base64, filename}); URLs and File IDs are sent as they are, for ConvertAPI to fetch. Each conversion deducts its `ConversionCost` from the account (the free trial has 250 conversions), so every converter is marked destructive. Results come back inline as Base64 `FileData` by default (ConvertAPI's default: nothing is stored). Set `StoreFile: true` to get a `Url` and `FileId` kept for 3 hours instead, for large files or to chain conversions by passing the FileId on. A stored `Url` downloads without a token until the file is deleted or expires, so files.delete a result once it has been fetched. files.upload stores a file for 3 hours without spending conversions. An API token also reads account.get and account.listStatistics (ConvertAPI documents the master token for them). Requests go to v2.convertapi.com, which routes to the nearest data center; a `region` stored with the connected account (eu, uk, us, ca, as, jp or au) pins one, for example eu-v2.convertapi.com, ConvertAPI's GDPR instance. ConvertAPI sends no webhooks.
 examples:
@@ -234,15 +234,15 @@ apiExamples:
   html.toDocx:
     args: {"File": "25811safe8e61dd3f51ef00ee5f58b92"}
   html.toJpg:
-    args: {}
+    args: {"Url": "https://corsair.dev"}
   html.toMd:
     args: {"File": "25811safe8e61dd3f51ef00ee5f58b92"}
   html.toPdf:
-    args: {}
+    args: {"Url": "https://corsair.dev"}
   html.toPng:
-    args: {}
+    args: {"Url": "https://corsair.dev"}
   html.toTxt:
-    args: {}
+    args: {"Url": "https://corsair.dev"}
   html.toXls:
     args: {"File": "25811safe8e61dd3f51ef00ee5f58b92"}
   html.toXlsx:
