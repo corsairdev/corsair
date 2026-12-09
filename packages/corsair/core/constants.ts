@@ -268,6 +268,7 @@ export const BaseProviders = [
 	'databuddy',
 	'datadog',
 	'dataforseo',
+	'datagma',
 	'datarobot',
 	'daytona',
 	'deepgram',
@@ -1365,6 +1366,7 @@ export const ProviderDisplayNames = {
 	databuddy: 'Databuddy',
 	datadog: 'Datadog',
 	dataforseo: 'DataForSEO',
+	datagma: 'Datagma',
 	datarobot: 'DataRobot',
 	daytona: 'Daytona',
 	deepgram: 'Deepgram',
@@ -2469,6 +2471,7 @@ export type AllProviders =
 	| 'databuddy'
 	| 'datadog'
 	| 'dataforseo'
+	| 'datagma'
 	| 'datarobot'
 	| 'daytona'
 	| 'deepgram'

@@ -1,0 +1,118 @@
+import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { errorHandlers } from './error-handlers';
+import { datagma } from './index';
+
+jest.mock('corsair/core', () => ({
+	...jest.requireActual<typeof import('corsair/core')>('corsair/core'),
+	logEventFromContext: jest.fn().mockResolvedValue(null),
+}));
+
+const key = 'mock-datagma-key';
+const plugin = datagma({ key });
+const { api } = createCorsair({ plugins: [plugin] }).datagma;
+
+afterEach(() => jest.restoreAllMocks());
+
+function get(url: string, data: unknown, init?: ResponseInit) {
+	return async (input: string | URL | Request, options?: RequestInit) => {
+		expect(String(input)).toBe(url);
+		expect(options?.method).toBe('GET');
+		expect(options?.redirect).toBe('manual');
+		expect(new Headers(options?.headers).has('Authorization')).toBe(false);
+		return Response.json(data, init);
+	};
+}
+
+it('uses the apiId query credential and strips it from the credit balance', async () => {
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(
+			get(
+				'https://gateway.datagma.net/api/ingress/v1/mine?apiId=mock-datagma-key',
+				{ currentCredit: '100', plan: '0', apiId: key },
+			),
+		);
+	await expect(api.credits.get({})).resolves.toEqual({
+		currentCredit: '100',
+		plan: '0',
+	});
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it('uses Datagma’s v8 work email lookup with the documented field names', async () => {
+	const data = { status: 'VERIFIED', emailDomain: 'algolia.com' };
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(
+			get(
+				'https://gateway.datagma.net/api/ingress/v8/findEmail?apiId=mock-datagma-key&fullName=Emilio+Turco&company=Algolia',
+				data,
+			),
+		);
+	await expect(
+		api.emails.findWork({ fullName: 'Emilio Turco', company: 'Algolia' }),
+	).resolves.toEqual(data);
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it('sends the phone country code separately from the national number', async () => {
+	const data = { name: 'Raphael Azot' };
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(
+			get(
+				'https://gateway.datagma.net/api/ingress/v1/reverse_phone_lookup?apiId=mock-datagma-key&code=%2B33&number=612345678',
+				data,
+			),
+		);
+	await expect(
+		api.phones.resolve({ code: '+33', number: '612345678' }),
+	).resolves.toEqual(data);
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it('handles Datagma’s documented permission error and redacts lookup data', async () => {
+	const fetchMock = jest.spyOn(globalThis, 'fetch').mockImplementationOnce(
+		get(
+			'https://gateway.datagma.net/api/ingress/v1/search?apiId=mock-datagma-key&email=raphael%40datagma.com',
+			{
+				code: 7,
+				message: `No permission search people who have data: raphael@datagma.com (apiId ${key})`,
+			},
+		),
+	);
+	const error = await api.phones
+		.find({ email: 'raphael@datagma.com' })
+		.catch((failure: unknown) => failure);
+	expect(error).toBeInstanceOf(ApiError);
+	expect(error).toMatchObject({
+		status: 403,
+		url: 'https://gateway.datagma.net/api/ingress/v1/search',
+		message:
+			'Datagma HTTP 403: No permission search people who have data: [REDACTED] (apiId [REDACTED])',
+		body: { code: 7 },
+	});
+	expect(errorHandlers.PERMISSION_ERROR.match(error as Error)).toBe(true);
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it('fails locally if the full enrichment data field is missing', async () => {
+	const fetchMock = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.profiles.enrich({ fullName: 'Raphael Azot' } as Parameters<
+			typeof api.profiles.enrich
+		>[0]),
+	).rejects.toThrow('data');
+	expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('resolves a named tenant’s stored API key', async () => {
+	const ctx = {
+		tenantId: 'sales',
+		keys: { get_api_key: async () => 'mock-sales-key' },
+	} as Parameters<NonNullable<typeof plugin.keyBuilder>>[0];
+	await expect(plugin.keyBuilder?.(ctx, 'endpoint')).resolves.toBe(
+		'mock-sales-key',
+	);
+});
