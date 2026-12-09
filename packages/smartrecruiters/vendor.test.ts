@@ -778,6 +778,36 @@ describe('SmartRecruiters limits (Rate Limiting guide)', () => {
 		expect((error as ApiError).retryAfter).toBe(3_600_000);
 	});
 
+	it('reads Retry-After on an ordinary request: a short one is waited, an hour fails at once', async () => {
+		jest.useFakeTimers({
+			doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'],
+		});
+		respond(
+			[
+				429,
+				{ errors: [{ code: 'TOO_MANY_REQUESTS' }] },
+				{ 'retry-after': '2' },
+			],
+			[200, { totalFound: 0, content: [] }],
+		);
+		const list = createSmartRecruitersOperation('users.list');
+		const first = list(context(), {});
+		await jest.advanceTimersByTimeAsync(2_000);
+		await first;
+		expect(sent).toHaveLength(2);
+
+		sent.length = 0;
+		respond([
+			429,
+			{ errors: [{ code: 'TOO_MANY_REQUESTS', message: 'Too many requests' }] },
+			{ 'retry-after': '3600' },
+		]);
+		const error = await list(context(), {}).catch((e: unknown) => e);
+		expect(sent).toHaveLength(1);
+		expect((error as ApiError).status).toBe(429);
+		expect((error as ApiError).retryAfter).toBe(3_600_000);
+	});
+
 	it('retries a 429 with backoff and keeps X-RateLimit-Remaining on the final error', async () => {
 		jest.useFakeTimers({
 			doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'],

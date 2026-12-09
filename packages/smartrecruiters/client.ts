@@ -140,6 +140,9 @@ export const SMARTRECRUITERS_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
 	headerNames: {
+		// Not documented, but core reads Retry-After only when it is named here,
+		// so a long one fails at once instead of being retried after 1, 2 and 4 s.
+		retryAfter: 'retry-after',
 		remaining: 'x-ratelimit-remaining',
 		limit: 'x-ratelimit-limit',
 	},
@@ -465,12 +468,13 @@ const EMAIL =
 
 /**
  * A phone number: `+` and 7 to 15 digits, or ten digits written
- * `(415) 555-0142`, `415-555-0142` or `415.555.0142`. A provider's error text
- * can quote a number the call never sent (a matched contact's phone). Each
- * step takes one digit, so a long run of digits is scanned once.
+ * `(415) 555-0142`, `415-555-0142`, `415 555 0142` or `415.555.0142`. A
+ * provider's error text can quote a number the call never sent (a matched
+ * contact's phone). Each step takes one digit, so a long run of digits is
+ * scanned once.
  */
 const PHONE =
-	/(?<![\w+])\+\d(?:[ .()-]{0,2}\d){6,14}(?!\d)|(?<![\w.-])(?:\(\d{3}\) ?|\d{3}[.-])\d{3}[ .-]\d{4}(?![\w])/g;
+	/(?<![\w+])\+\d(?:[ .()-]{0,2}\d){6,14}(?!\d)|(?<![\w.-])(?:\(\d{3}\) ?|\d{3}[ .-])\d{3}[ .-]\d{4}(?![\w])/g;
 
 /**
  * Patterns replaced whether the call sent them or not. When a pattern has a
