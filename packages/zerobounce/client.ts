@@ -387,12 +387,26 @@ export function httpErrorText(body: unknown): string | undefined {
  * of `{loc, msg}` objects. Only the field path and message are kept.
  */
 // unknown: the detail list is untyped.
-// Anything shaped like an address, plain or URL-encoded.
-const ADDRESS = /[^\s/@"'<>]+(?:@|%40)[^\s/@"'<>]+/gi;
+// Splits text into words, keeping the separators. One character class, so it
+// runs in linear time on any provider text.
+const WORD_SEPARATORS = /([\s/"'<>]+)/;
+
+/** A word with text on both sides of an `@`, plain or URL-encoded as `%40`. */
+function looksLikeAddress(word: string): boolean {
+	const at = word.indexOf('@');
+	if (at >= 0) return at > 0 && at < word.length - 1;
+	const encoded = word.toLowerCase().indexOf('%40');
+	return encoded > 0 && encoded < word.length - 3;
+}
 
 /** Replaces addresses in provider text, so an echoed input never reaches an error. */
-function redactAddresses(value: string): string {
-	return value.replace(ADDRESS, '[address]');
+export function redactAddresses(value: string): string {
+	return value
+		.split(WORD_SEPARATORS)
+		.map((word, index) =>
+			index % 2 === 0 && looksLikeAddress(word) ? '[address]' : word,
+		)
+		.join('');
 }
 
 function validationDetail(detail: unknown): string | undefined {
@@ -711,6 +725,26 @@ export async function makeZeroBounceRequest(
 }
 
 const decoder = new TextDecoder();
+
+/**
+ * Checks the answer of a write route that documents an empty body. Nothing, or
+ * an object that doesn't say `success: false`, confirms the change. Null, a
+ * list, a bare value or a refusal throws instead of reading as a success.
+ */
+// unknown: the raw answer of the write route.
+export function confirmedChange(
+	body: unknown,
+	method: string,
+): Record<string, unknown> {
+	if (body === undefined) return {};
+	const record = asRecord(body);
+	if (record && record.success !== false) return record;
+	const reason = httpErrorText(body);
+	throw new ZeroBounceAPIError(
+		`ZeroBounce: the change was not confirmed${reason ? ` (${redactAddresses(reason)})` : ''}; it may or may not have been saved`,
+		{ status: 200, code: 'REQUEST_FAILED', method },
+	);
+}
 
 /**
  * A route that may answer an empty 200 is read as bytes: no bytes is an empty

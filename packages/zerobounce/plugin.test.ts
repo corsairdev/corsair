@@ -215,7 +215,7 @@ describe('zerobounce key builder', () => {
 		).resolves.toBe('');
 	});
 
-	it('reads the webhook secret from the option, then the stored webhook_signature', async () => {
+	it('scopes the webhookSecret option to the default tenant; others use their stored webhook_signature', async () => {
 		await expect(
 			buildKey(
 				zerobounce({ webhookSecret: 'whsec_option' }),
@@ -225,11 +225,18 @@ describe('zerobounce key builder', () => {
 		).resolves.toBe('whsec_option');
 		await expect(
 			buildKey(
-				zerobounce(),
+				zerobounce({ webhookSecret: 'whsec_option' }),
 				keyContext('tenant-b', 'k', { secret: 'whsec_stored' }),
 				'webhook',
 			),
 		).resolves.toBe('whsec_stored');
+		await expect(
+			buildKey(
+				zerobounce({ webhookSecret: 'whsec_option' }),
+				keyContext('tenant-b', 'k'),
+				'webhook',
+			),
+		).rejects.toBeInstanceOf(AuthMissingError);
 		await expect(
 			buildKey(zerobounce(), keyContext('tenant-b', 'k'), 'webhook'),
 		).rejects.toBeInstanceOf(AuthMissingError);

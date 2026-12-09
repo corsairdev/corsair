@@ -105,7 +105,10 @@ export const remove: ZeroBounceEndpoints['warmupWebhooksDelete'] = (
 		},
 		input,
 		async ({ id }) =>
-			changed(await warmup(ctx, { method: 'DELETE', path: hook(id) })),
+			changed(
+				await warmup(ctx, { method: 'DELETE', path: hook(id), emptyOk: true }),
+				'DELETE',
+			),
 		({ id }) => ({ id }),
 	);
 
@@ -180,7 +183,9 @@ export const endPreviousSecret: ZeroBounceEndpoints['warmupWebhooksEndPreviousSe
 					await warmup(ctx, {
 						method: 'DELETE',
 						path: hook(id, '/previous-secret'),
+						emptyOk: true,
 					}),
+					'DELETE',
 				),
 			({ id }) => ({ id }),
 		);

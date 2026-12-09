@@ -1,6 +1,6 @@
-import { asRecord } from 'corsair/core';
 import type { ZeroBounceEndpoints } from '..';
 import {
+	confirmedChange,
 	makeZeroBounceRequest,
 	ZEROBOUNCE_BULK_BASE,
 	ZeroBounceAPIError,
@@ -215,7 +215,6 @@ export const setWebhook: ZeroBounceEndpoints['inboxTestsSetWebhook'] = (
 				body: { webhookUrl },
 				emptyOk: true,
 			});
-			const record = asRecord(body);
-			return { webhookUrl, ...record, saved: true };
+			return { webhookUrl, ...confirmedChange(body, 'PUT'), saved: true };
 		},
 	);

@@ -1136,7 +1136,14 @@ export function zerobounce<const T extends ZeroBouncePluginOptions>(
 		errorHandlers: mergeErrorHandlers(errorHandlers, options.errorHandlers),
 		keyBuilder: async (ctx: ZeroBounceKeyBuilderContext, source) => {
 			if (source === 'webhook') {
-				if (options.webhookSecret) return options.webhookSecret;
+				// Like `key`, the option belongs to the default tenant; every other
+				// tenant verifies with the secret it saved.
+				if (
+					(ctx.tenantId ?? 'default') === 'default' &&
+					options.webhookSecret
+				) {
+					return options.webhookSecret;
+				}
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_signature(),
 				);

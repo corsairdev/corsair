@@ -1,8 +1,8 @@
-import { asRecord } from 'corsair/core';
 import { toFileOutput } from 'corsair/http';
 import type { ZeroBounceContext } from '..';
 import type { ZeroBounceRequest } from '../client';
 import {
+	confirmedChange,
 	downloadZeroBounceFile,
 	makeZeroBounceRequest,
 	tryGetStoredKey,
@@ -35,13 +35,22 @@ export async function warmup(
 		kind: 'warmup',
 		...req,
 	});
+	// An emptyOk route already reads an empty body as undefined, so a JSON
+	// `null` stays null there and fails the change check.
+	if (req.emptyOk) return body;
 	return body === '' || body === null ? undefined : body;
 }
 
-/** For routes that answer 204 or an empty 200: a success flag plus any body fields. */
+/**
+ * For routes that answer 204 or an empty 200: a success flag plus any body
+ * fields. A reply that doesn't confirm the change throws (`confirmedChange`).
+ */
 // unknown: the raw body, shaped into the output here.
-export function changed(body: unknown): Record<string, unknown> {
-	return { ...asRecord(body), success: true };
+export function changed(
+	body: unknown,
+	method: string,
+): Record<string, unknown> {
+	return { ...confirmedChange(body, method), success: true };
 }
 
 export async function warmupFile(

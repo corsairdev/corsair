@@ -133,6 +133,18 @@ describe('inbox test webhook', () => {
 		).rejects.toThrow(/not valid JSON/);
 	});
 
+	it.each([
+		['null', null],
+		['a list', []],
+		['a refusal', { success: false, message: 'Invalid URL' }],
+	])('fails %s instead of reporting the URL saved', async (_, body) => {
+		respond(body);
+		await expect(
+			invoke(InboxTests.setWebhook, { webhookUrl: 'https://example.com/ipt' }),
+		).rejects.toThrow(/not confirmed/);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
 	it('sets the URL and accepts the undocumented empty 200', async () => {
 		respondEmpty(200);
 		await expect(
@@ -835,6 +847,58 @@ describe('Warmup API', () => {
 		)) as ApiError;
 		expect(error.message).toContain('query.from_address: bad value [address]');
 		expect(error.message).not.toContain('sales@');
+	});
+
+	it.each([
+		['null', null],
+		['a list', []],
+		['a bare value', 'ok'],
+		['a refusal', { success: false, message: `No account ${ADDR}` }],
+	])(
+		'fails a delete answered with %s instead of reporting success',
+		async (_, body) => {
+			respond(body);
+			const error = (await caught(
+				invoke(Warmup.deleteAccount, { from_address: ADDR }),
+			)) as Error;
+			expect(error.message).toMatch(/not confirmed/);
+			expect(error.message).not.toContain('sales@');
+		},
+	);
+
+	it('keeps the fields of a delete answered with an object', async () => {
+		respond({ message: 'Deleted' });
+		await expect(
+			invoke(Warmup.deleteAccount, { from_address: ADDR }),
+		).resolves.toMatchObject({ message: 'Deleted', success: true });
+	});
+
+	it('redacts addresses in linear time and leaves other text alone', async () => {
+		respond(
+			{ detail: [{ loc: ['query', 'x'], msg: `${'!'.repeat(50_000)}@` }] },
+			422,
+		);
+		const started = Date.now();
+		await caught(invoke(Warmup.getStats, { from_address: ADDR }));
+		expect(Date.now() - started).toBeLessThan(1_000);
+
+		respond(
+			{
+				detail: [
+					{
+						loc: ['query', 'x'],
+						msg: `<${ADDR}> sales%40example.com @handle user@ "keep this"`,
+					},
+				],
+			},
+			422,
+		);
+		const error = (await caught(
+			invoke(Warmup.getStats, { from_address: ADDR }),
+		)) as Error;
+		expect(error.message).toContain(
+			'<[address]> [address] @handle user@ "keep this"',
+		);
 	});
 
 	it('rotates with an empty body when no expiry is given', async () => {

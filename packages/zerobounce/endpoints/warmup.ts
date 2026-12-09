@@ -120,7 +120,9 @@ export const deleteAccount: ZeroBounceEndpoints['warmupAccountsDelete'] = (
 					method: 'DELETE',
 					path: '/sending-accounts',
 					query: { from_address },
+					emptyOk: true,
 				}),
+				'DELETE',
 			),
 		fromDomain,
 	);
@@ -145,6 +147,7 @@ export const changeFromAddress: ZeroBounceEndpoints['warmupAccountsChangeFromAdd
 						body: parsed,
 						emptyOk: true,
 					}),
+					'PUT',
 				),
 			(parsed) => ({ domain: domainOf(parsed.new_from_address) }),
 		);
@@ -253,7 +256,9 @@ export const setRule: ZeroBounceEndpoints['warmupEngagementSetRule'] = (
 					path: '/engagement-rule',
 					query: { c_from },
 					body: { rule_id },
+					emptyOk: true,
 				}),
+				'PUT',
 			),
 		({ c_from, rule_id }) => ({ domain: domainOf(c_from), rule_id }),
 	);
