@@ -301,13 +301,20 @@ function maskEmails(value: unknown, depth = 0): unknown {
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is masked by its own type.
 		const result: Record<string, unknown> = {};
+		// The keys as they came are reserved first, so a renamed key never takes
+		// one (a body can carry a literal `[email]#0` too).
+		const taken = new Set(Object.keys(value));
 		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
 			const name = maskText(key);
-			result[name === key ? key : `${name}#${renamed++}`] = maskEmails(
-				inner,
-				depth + 1,
-			);
+			let target = key;
+			if (name !== key) {
+				do {
+					target = `${name}#${renamed++}`;
+				} while (taken.has(target));
+				taken.add(target);
+			}
+			result[target] = maskEmails(inner, depth + 1);
 		}
 		return result;
 	}
@@ -460,21 +467,36 @@ export function typefullyErrorCode(body: unknown): string | undefined {
 }
 
 /**
+ * The error codes in Typefully's v2 reference (its error responses and the
+ * comment-marker rules of the draft endpoints).
+ */
+const TYPEFULLY_ERROR_CODES: ReadonlySet<string> = new Set([
+	'COMMENTS_MARKER_MALFORMED',
+	'COMMENTS_MARKER_MISMATCH',
+	'COMMENTS_MARKER_UNKNOWN_ID',
+	'FORBIDDEN',
+	'INSUFFICIENT_ACCESS_LEVEL',
+	'MONETIZATION_ERROR',
+	'NOT_FOUND',
+	'RATE_LIMITED',
+	'SERVICE_UNAVAILABLE',
+	'UNAUTHORIZED',
+	'VALIDATION_ERROR',
+]);
+
+/**
  * The scrubbed body with Typefully's error code as Typefully sent it. The
  * scrub of sent values matches whole words and `_` is a word boundary, so a
  * call that sent "ERROR" would turn `MONETIZATION_ERROR` into
  * `MONETIZATION_[REDACTED]` and a plan-only 403 would read as a sign-in
- * problem. A code (upper case, digits and `_`) is Typefully's constant, not
- * request data; the message and details stay scrubbed.
+ * problem. Only the codes Typefully documents are restored, so a body that
+ * echoes a sent value as its code keeps it scrubbed; the message and details
+ * stay scrubbed.
  */
 // `unknown` because both bodies are untrusted provider JSON.
 function withTypefullyCode(scrubbed: unknown, original: unknown): unknown {
 	const code = typefullyErrorCode(original);
-	if (
-		code === undefined ||
-		code.length > 64 ||
-		!/^[A-Z][A-Z0-9_]*$/.test(code)
-	) {
+	if (code === undefined || !TYPEFULLY_ERROR_CODES.has(code)) {
 		return scrubbed;
 	}
 	if (
@@ -612,21 +634,38 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		}
 		return text;
 	}
+	// An id the call sent as text, echoed back as a JSON number ("180512345"
+	// sent, 180512345 back). Six digits or more only: a shorter number is more
+	// likely a fault code than a value the call sent.
+	if (
+		typeof value === 'number' &&
+		Number.isSafeInteger(value) &&
+		value >= 100_000 &&
+		sent.some((item) => item.text === String(value))
+	) {
+		return REDACTED;
+	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
 		// `unknown` because each field is scrubbed by its own type.
 		const result: Record<string, unknown> = {};
+		// The keys as they came are reserved first, so a renamed key never takes
+		// one (a body can carry a literal `[REDACTED]#0` too).
+		const taken = new Set(Object.keys(value));
 		let renamed = 0;
 		for (const [key, inner] of Object.entries(value)) {
 			// A key can be caller data too (a field error keyed by an email).
 			const name = scrubSent(key, sent, depth + 1) as string;
-			result[name === key ? key : `${REDACTED}#${renamed++}`] = scrubSent(
-				inner,
-				sent,
-				depth + 1,
-			);
+			let target = key;
+			if (name !== key) {
+				do {
+					target = `${REDACTED}#${renamed++}`;
+				} while (taken.has(target));
+				taken.add(target);
+			}
+			result[target] = scrubSent(inner, sent, depth + 1);
 		}
 		return result;
 	}

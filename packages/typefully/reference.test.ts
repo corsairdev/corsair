@@ -371,6 +371,30 @@ describe('Typefully errors', () => {
 		expect(errorHandlers.AUTH_ERROR.match(error)).toBe(false);
 	});
 
+	it('keeps a sent value scrubbed when the body echoes it as the code', async () => {
+		record(() =>
+			Response.json(
+				{
+					error: {
+						code: 'PRIVATE_DRAFT',
+						message: 'Draft PRIVATE_DRAFT could not be saved',
+					},
+				},
+				{ status: 400 },
+			),
+		);
+		const error = await failure(
+			api().drafts.create({
+				social_set_id: 67890,
+				draft_title: 'PRIVATE_DRAFT',
+				platforms: { x: { enabled: true, posts: [{ text: 'Hello' }] } },
+			}),
+		);
+		if (!(error instanceof ApiError)) throw new Error('Expected an ApiError');
+		expect(JSON.stringify(error.body)).not.toContain('PRIVATE_DRAFT');
+		expect(error.message).not.toContain('PRIVATE_DRAFT');
+	});
+
 	it('keeps the key out of the error', async () => {
 		record(() =>
 			Response.json(
