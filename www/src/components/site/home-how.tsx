@@ -61,8 +61,7 @@ export function HomeHow() {
 		<div className="ow">
 			<div className="ow-copy">
 				<h2>
-					One URL,
-					<br />
+					One URL, <br />
 					<u>any agent</u>
 				</h2>
 				<p className="ow-lede">
