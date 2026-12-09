@@ -1,0 +1,418 @@
+---
+title: "Coinranking API: Dexs"
+sidebarTitle: "Dexs"
+description: "Coinranking API reference for Dexs: 6 `coinranking.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Coinranking API reference](/plugins/coinranking/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`dexs.get`
+
+Get DEX Details from Coinranking.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinranking.api.dexs.get({ uuid: '5Sfs67ZcuOWm', referenceCurrencyUuid: '5k-_VTxqtCEI' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in which all the prices are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  exchange?: {
+    uuid?: string | null,
+    name?: string | null,
+    description?: any | null,
+    iconUrl?: string | null,
+    websiteUrl?: string | null,
+    links?: {
+      name?: string | null,
+      url?: string | null,
+      type?: string | null
+    }[] | null,
+    lastTickerCreatedAt?: number | null,
+    rank?: number | null,
+    marketShare?: string | null,
+    coinrankingUrl?: string | null,
+    24hVolume?: string | null,
+    numberOfMarkets?: number | null,
+    numberOfCoins?: number | null,
+    verified?: boolean | null,
+    recommended?: boolean | null,
+    delistedAt?: any | null,
+    notices?: any | null,
+    tags?: string[] | null,
+    supportedCountries?: string[] | null,
+    supportedFiatCurrencies?: {
+      total?: number | null,
+      fiats?: any[] | null
+    } | null,
+    trustDetails?: {
+      foundingCountry?: string | null,
+      foundingDate?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dexs.list`
+
+Get DEXs from Coinranking.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinranking.api.dexs.list({ referenceCurrencyUuid: '5k-_VTxqtCEI', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in which all the prices are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
+| `limit` | `number` | No | Limit. Used for pagination. Only usable when no filters are applied. The maximum amount of results you can fetch in one request is 100 for Free and 5000 for all paid plans, including previews where available. Default value: 50 Size range: 0-5000 |
+| `offset` | `number` | No | Offset. Used for pagination. Default value: 0 |
+| `orderBy` | `24hVolume \| numberOfMarkets \| lastTickerCreatedAt` | No | Order by either 24h volume, number of markets or latest ticker. Ordering can only be done when no filters are applied. Default value: 24hVolume Allowed values: 24hVolume numberOfMarkets lastTickerCreatedAt |
+| `orderDirection` | `desc \| asc` | No | Applies direction to the orderBy query, which can be in ascending or descending order. Only usable when no filters are applied. Default value: desc Allowed values: desc asc |
+| `uuids` | `string[]` | No | DEX Exchange UUIDs to filter the exchanges on. |
+| `search` | `string` | No | Value to search for within results, e.g. exchange names. |
+| `countries` | `string[]` | No | Filter exchanges by supported countries using ISO 3166-1 alpha-2 country codes. Returns only exchanges that support trading in at least one of the specified countries. See the country codes reference for a full list of supported codes. |
+| `fiatCurrencyUuids` | `string[]` | No | Filter exchanges by fiat currencies they support for trading pairs, using each currency's UUID. Returns only exchanges that support at least one of the specified fiat currencies. You can find fiat currency UUIDs in the reference currencies endpoint using ?types[]=fiat. Single value example: https://api.coinranking.com/v2/dexs?fiatCurrencyUuids[]=yhjMzLPhuIDl Multiple values example: https://api.coinranking.com/v2/dexs?fiatCurrencyUuids[]=yhjMzLPhuIDl&fiatCurrencyUuids[]=5k-_VTxqtCEI |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  stats?: {
+    24hVolume?: string | null,
+    total?: number | null
+  } | null,
+  exchanges?: {
+    uuid?: string | null,
+    rank?: number | null,
+    name?: string | null,
+    iconUrl?: string | null,
+    verified?: boolean | null,
+    recommended?: boolean | null,
+    numberOfMarkets?: number | null,
+    numberOfCoins?: number | null,
+    marketShare?: string | null,
+    coinrankingUrl?: string | null,
+    24hVolume?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCoins
+
+`dexs.listCoins`
+
+Get DEX Coin Listings.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinranking.api.dexs.listCoins({ uuid: '5Sfs67ZcuOWm', referenceCurrencyUuid: '5k-_VTxqtCEI', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), the price of the reference currency is used to calculate the volume. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
+| `limit` | `number` | No | Limit. Used for pagination. The maximum amount of results you can fetch in one request is 100 for Free and 5000 for all paid plans, including previews where available. Default value: 50 Size range: 0-5000 |
+| `orderBy` | `24hVolume \| price \| numberOfMarkets` | No | Index to sort on. Default is 24h volume Default value: 24hVolume Allowed values: 24hVolume price numberOfMarkets |
+| `orderDirection` | `asc \| desc` | No | order in ascending or descending order Default value: desc Allowed values: asc desc |
+| `cursor` | `string` | No | Cursor for pagination. Use the nextCursor value from the previous response to get the next page of results, or the previousCursor value to navigate back to the previous page. See Pagination for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  stats?: {
+    total?: number | null
+  } | null,
+  coins?: {
+    rank?: number | null,
+    uuid?: string | null,
+    symbol?: string | null,
+    name?: string | null,
+    iconUrl?: string | null,
+    numberOfMarkets?: number | null,
+    coinrankingUrl?: string | null,
+    price?: string | null,
+    btcPrice?: string | null,
+    24hVolume?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  nextCursor?: string | null,
+  previousCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMarkets
+
+`dexs.listMarkets`
+
+Get DEX List of Markets.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinranking.api.dexs.listMarkets({ uuid: '5Sfs67ZcuOWm', referenceCurrencyUuid: '5k-_VTxqtCEI', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), the price of the reference currency is used to calculate the volume. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
+| `limit` | `number` | No | Limit. Used for pagination. The maximum amount of results you can fetch in one request is 100 for Free and 5000 for all paid plans, including previews where available. Default value: 50 Size range: 0-5000 |
+| `offset` | `number` | No | Offset. Used for pagination Default value: 0 |
+| `orderBy` | `24hVolume \| price` | No | Index to sort on. Default is 24h volume. Default value: 24hVolume Allowed values: 24hVolume price |
+| `orderDirection` | `desc \| asc` | No | Order in ascending or descending order Default value: desc Allowed values: desc asc |
+| `search` | `string` | No | Value to search for within results, e.g. exchange names, currency names, or currency symbols |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  stats?: {
+    24hVolume?: string | null,
+    total?: number | null
+  } | null,
+  markets?: {
+    uuid?: string | null,
+    rank?: number | null,
+    base?: {
+      uuid?: string | null,
+      symbol?: string | null
+    } | null,
+    quote?: {
+      uuid?: string | null,
+      symbol?: string | null
+    } | null,
+    exchange?: {
+      name?: string | null,
+      uuid?: string | null,
+      iconUrl?: string | null
+    } | null,
+    marketShare?: string | null,
+    btcPrice?: string | null,
+    recommended?: boolean | null,
+    filters?: any[] | null,
+    price?: string | null,
+    24hVolume?: string | null,
+    active?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNewCoins
+
+`dexs.listNewCoins`
+
+Get DEX New Coin Listings.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinranking.api.dexs.listNewCoins({ uuid: '5Sfs67ZcuOWm', referenceCurrencyUuid: '5k-_VTxqtCEI', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in which all the market caps are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
+| `limit` | `number` | No | Limit. Used for pagination. The maximum amount of results you can fetch in one request is 100 for Free and 5000 for all paid plans, including previews where available. Default value: 50 Size range: 0-5000 |
+| `offset` | `number` | No | Offset. Used for pagination Default value: 0 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  coins?: {
+    listedAt?: number | null,
+    uuid?: string | null,
+    symbol?: string | null,
+    name?: string | null,
+    iconUrl?: string | null,
+    price?: string | null,
+    24hVolume?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProtocols
+
+`dexs.listProtocols`
+
+Get DEX Protocols from Coinranking.
+
+**Risk:** `read`
+
+```ts
+await corsair.coinranking.api.dexs.listProtocols({ referenceCurrencyUuid: '5k-_VTxqtCEI', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `referenceCurrencyUuid` | `string` | No | UUID of coin (either fiat or crypto), in which all the prices are calculated. Defaults to US Dollar, but you can use any coin. You can find UUIDs for reference currencies in any coin endpoint, including a convenient dedicated reference currency endpoint Default value: yhjMzLPhuIDl |
+| `limit` | `number` | No | Limit. Used for pagination. Only usable when no filters are applied. The maximum amount of results you can fetch in one request is 100 for Free and 5000 for all paid plans, including previews where available. Default value: 50 Size range: 0-5000 |
+| `offset` | `number` | No | Offset. Used for pagination. Default value: 0 |
+| `orderBy` | `24hVolume \| numberOfMarkets \| lastTickerCreatedAt` | No | Order by either 24h volume, number of markets or latest ticker. Ordering can only be done when no filters are applied. Default value: 24hVolume Allowed values: 24hVolume numberOfMarkets lastTickerCreatedAt |
+| `orderDirection` | `desc \| asc` | No | Applies direction to the orderBy query, which can be in ascending or descending order. Only usable when no filters are applied. Default value: desc Allowed values: desc asc |
+| `uuids` | `string[]` | No | DEX Protocol UUIDs to filter the protocols on. |
+| `search` | `string` | No | Value to search for within results, e.g. protocol names. |
+| `countries` | `string[]` | No | Filter DEX protocols by supported countries using ISO 3166-1 alpha-2 country codes. Returns only protocols that support trading in at least one of the specified countries. See the country codes reference for a full list of supported codes. |
+| `fiatCurrencyUuids` | `string[]` | No | Filter DEX protocols by fiat currencies they support for trading pairs, using each currency's UUID. Returns only protocols that support at least one of the specified fiat currencies. You can find fiat currency UUIDs in the reference currencies endpoint using ?types[]=fiat. Single value example: https://api.coinranking.com/v2/dex-protocols?fiatCurrencyUuids[]=yhjMzLPhuIDl Multiple values example: https://api.coinranking.com/v2/dex-protocols?fiatCurrencyUuids[]=yhjMzLPhuIDl&fiatCurrencyUuids[]=5k-_VTxqtCEI |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  stats?: {
+    24hVolume?: string | null,
+    total?: number | null
+  } | null,
+  exchanges?: {
+    uuid?: string | null,
+    name?: string | null,
+    iconUrl?: string | null,
+    verified?: boolean | null,
+    recommended?: boolean | null,
+    numberOfMarkets?: number | null,
+    numberOfCoins?: number | null,
+    marketShare?: string | null,
+    24hVolume?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

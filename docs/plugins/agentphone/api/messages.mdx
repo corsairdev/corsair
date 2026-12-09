@@ -1,0 +1,124 @@
+---
+title: "AgentPhone API: Messages"
+sidebarTitle: "Messages"
+description: "AgentPhone API reference for Messages: 2 `agentphone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AgentPhone API reference](/plugins/agentphone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## send
+
+`messages.send`
+
+Send a message from an existing number. SMS requires outbound carrier activation. Check message history for delivery status before retrying a timed-out send.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentphone.api.messages.send({ number_id: '123e4567-e89b-42d3-a456-426614174000', to_number: '+12025550101', body: 'Your appointment is confirmed.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | No | — |
+| `agent_id` | `string \| null` | No | The ID of the agent sending the message. Determines which phone number and provider to use. |
+| `to_number` | `string \| null` | No | Recipient phone/address or an existing group identifier. Preserve group identifiers returned by the API. Supply to_number or recipients, not both. |
+| `recipients` | `string[] \| null` | No | Create a new group on a supported number. Use 2–32 distinct recipients on eligible iMessage lines, or 2–10 phone numbers on supported carrier MMS lines. Mutually exclusive with to_number; response to_number is the group address for later sends. Group sends accept at most one attachment. WhatsApp and branded RCS groups are unsupported. |
+| `body` | `string \| null` | No | Message text. Use an empty string for media-only sends. Text plus media is transport-dependent: voice memos, some iMessage carousels, and branded RCS media messages cannot include body text. |
+| `media_url` | `string \| null` | No | Single public HTTPS attachment URL. Prefer media_urls and do not supply both fields. |
+| `media_urls` | `string[] \| null` | No | Public HTTPS attachments, 1–20 on eligible transports. WhatsApp and groups accept one. Some iMessage lines reject text alongside multiple images. Native iMessage voice memos require one audio file and an empty body. Branded RCS media sends accept one file and no body text; see [RCS rich cards](/documentation/guides/rcs#rich-cards) for an image with text. |
+| `number_id` | `string \| null` | No | Select an attached sending number explicitly. When omitted, an eligible number is chosen automatically; attachment order is not a default-number guarantee. |
+| `from_number` | `string \| null` | No | — |
+| `channel` | `whatsapp` | No | Optional transport override for numbers connected to multiple channels. Pass "whatsapp" to send via the number's WhatsApp connection instead of its default SMS/iMessage transport. WhatsApp-only numbers use WhatsApp automatically. |
+| `send_style` | `celebration \| fireworks \| lasers \| love \| confetti \| balloons \| spotlight \| echo \| invisible \| gentle \| loud \| slam` | No | Optional iMessage expressive effect. Only valid on iMessage-capable numbers. Supported values: celebration, fireworks, lasers, love, confetti, balloons, spotlight, echo, invisible, gentle, loud, slam. |
+| `reply_to_message_id` | `string \| null` | No | Optional parent message ID (AgentPhone Message.id) to send this message as an inline reply. Supported on iMessage and WhatsApp; the parent must be in the same chat and sent from the same number. |
+| `buttons` | `string[] \| null` | No | WhatsApp only: up to 3 tappable reply buttons (each max 20 chars). The tapped button's text arrives as a normal inbound message. Pass media_urls alongside buttons to render that image, video, or document as a header above the text, in the same bubble as the buttons (audio has no header form and is rejected). |
+| `list` | `object \| null` | No | WhatsApp only: a tap-to-open list menu. &#123;"button": "View options", "options": ["Small", "Medium", "Large"]&#125; (max 10 options, 24 chars each), or full form with sections: &#123;"button": str, "sections": [&#123;"title": str, "rows": [&#123;"id": str, "title": str, "description": str&#125;]&#125;]&#125;. |
+| `cta` | `object \| null` | No | WhatsApp only: a single tappable link button on an ordinary message. &#123;"display_text": "Track order", "url": "https://example.com/t/123", "footer": "Tap to see live status"&#125; — `footer` is optional. The url must be absolute and https. Unlike a URL button on a template this needs no Meta review, but as an ordinary message it only reaches someone inside the 24h window. |
+| `template` | `object \| null` | No | WhatsApp only: send a Meta-approved message template. This is the only way to reach someone outside the 24h customer service window. &#123;"name": "order_shipped", "language": "en_US", "variables": ["1234"]&#125; — `variables` fill the template body, and `header_variables` does the same for a text header. Pass an array for a POSITIONAL template (&#123;&#123;1&#125;&#125;, &#123;&#123;2&#125;&#125;) or an object for a NAMED one, e.g. &#123;"variables": &#123;"first_name": "Pablo"&#125;&#125; for a body reading "Thanks &#123;&#123;first_name&#125;&#125;!". The shape must match how the template was authored. `language` defaults to en_US. The template must already be APPROVED (see the templates endpoints). `body` is NOT delivered for template sends — WhatsApp renders the approved template content — it is kept only as a fallback label if we can't render the template for your message history. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="cta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `from_number` | `string \| null` | No | — |
+| `to_number` | `string \| null` | No | — |
+| `conversation_id` | `string \| null \| null` | No | — |
+| `media_urls` | `string[] \| null` | No | — |
+| `reply_to_message_id` | `string \| null \| null` | No | — |
+| `reply_parent_unresolved` | `boolean \| null \| null` | No | — |
+
+
+
+---
+
+## sendReaction
+
+`messages.sendReaction`
+
+Send Reaction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentphone.api.messages.sendReaction({ messageId: '123e4567-e89b-42d3-a456-426614174000', reaction: 'like' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `subAccountId` | `string` | No | — |
+| `reaction` | `string` | Yes | iMessage reaction to send. Classic tapbacks (love, like, dislike, laugh, emphasize, question) are supported on every iMessage line. Custom emoji reactions (e.g. "🔥", "😂", "👍") are supported on newer lines only; lines that don't support them return a 400 with upgrade instructions. Custom emoji also require the recipient to be on macOS 14 / iOS 17 or later. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `reaction_type` | `string \| null` | No | — |
+| `message_id` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+
+
+
+---
+

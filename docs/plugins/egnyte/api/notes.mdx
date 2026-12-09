@@ -1,0 +1,237 @@
+---
+title: "Egnyte API: Notes"
+sidebarTitle: "Notes"
+description: "Egnyte API reference for Notes: 6 `egnyte.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Egnyte API reference](/plugins/egnyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notes.create`
+
+Add Comment (POST /pubapi/v1/notes).
+
+**Risk:** `write`
+
+```ts
+await corsair.egnyte.api.notes.create({ path: 'Shared/Documents', body: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Path to the file or folder |
+| `body` | `string` | Yes | Text of the comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | UUID of the comment |
+| `message` | `string \| null` | No | Text content of the comment |
+| `username` | `string \| null` | No | Username of the comment author |
+| `can_delete` | `boolean \| null` | No | Whether the current user can delete this comment |
+| `creation_time` | `string \| null` | No | ISO-8601 timestamp of when the comment was created |
+| `formatted_name` | `string \| null` | No | Display name of the comment author |
+| `file_path` | `string \| null` | No | Path to the file or folder the comment is attached to |
+| `group_id` | `string \| null` | No | UUID of the file/folder group |
+
+
+
+---
+
+## deleteByNoteId
+
+`notes.deleteByNoteId`
+
+Delete a comment (DELETE /pubapi/v1/notes/&#123;noteId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.egnyte.api.notes.deleteByNoteId({ noteId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteByUUID
+
+`notes.deleteByUUID`
+
+Delete Comment (DELETE /pubapi/v1/notes/&#123;UUID&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.egnyte.api.notes.deleteByUUID({ UUID: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UUID` | `string` | Yes | The identification tag for the comment that should be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Egnyte accepted the call; it answered with no body. |
+
+
+
+---
+
+## getByNoteId
+
+`notes.getByNoteId`
+
+Get comment details.
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.notes.getByNoteId({ noteId: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | UUID of the comment |
+| `message` | `string \| null` | No | Text content of the comment |
+| `username` | `string \| null` | No | Username of the comment author |
+| `can_delete` | `boolean \| null` | No | Whether the current user can delete this comment |
+| `creation_time` | `string \| null` | No | ISO-8601 timestamp of when the comment was created |
+| `formatted_name` | `string \| null` | No | Display name of the comment author |
+| `file_path` | `string \| null` | No | Path to the file or folder the comment is attached to |
+| `group_id` | `string \| null` | No | UUID of the file/folder group |
+
+
+
+---
+
+## getByUUID
+
+`notes.getByUUID`
+
+Show Comment (GET /pubapi/v1/notes/&#123;UUID&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.notes.getByUUID({ UUID: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UUID` | `string` | Yes | The ID for the desired comment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | UUID of the comment |
+| `message` | `string \| null` | No | Text content of the comment |
+| `username` | `string \| null` | No | Username of the comment author |
+| `can_delete` | `boolean \| null` | No | Whether the current user can delete this comment |
+| `creation_time` | `string \| null` | No | ISO-8601 timestamp of when the comment was created |
+| `formatted_name` | `string \| null` | No | Display name of the comment author |
+| `file_path` | `string \| null` | No | Path to the file or folder the comment is attached to |
+| `group_id` | `string \| null` | No | UUID of the file/folder group |
+
+
+
+---
+
+## list
+
+`notes.list`
+
+List Comments (GET /pubapi/v1/notes).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.notes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string` | No | URL encoded path to the item for which you want to see the comments. If omitted, all comments for the domain are returned (admin only). |
+| `start_time` | `string` | No | Return comments after this ISO 8601 timestamp. |
+| `end_time` | `string` | No | Return comments before this ISO 8601 timestamp. |
+| `count` | `number` | No | Number of results to return. Maximum 100; defaults to 25. |
+| `offset` | `number` | No | Zero-based index used to paginate the list of comments. Defaults to 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_results` | `number \| null` | No | Total number of comments matching the query |
+| `count` | `number \| null` | No | Number of comments returned |
+| `offset` | `number \| null` | No | Zero-based index of the first result |
+| `notes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  id?: string | null,
+  message?: string | null,
+  username?: string | null,
+  can_delete?: boolean | null,
+  creation_time?: string | null,
+  formatted_name?: string | null,
+  file_path?: string | null,
+  group_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

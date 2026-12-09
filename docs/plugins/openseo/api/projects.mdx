@@ -1,0 +1,540 @@
+---
+title: "OpenSEO API: Projects"
+sidebarTitle: "Projects"
+description: "OpenSEO API reference for Projects: 6 `openseo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OpenSEO API reference](/plugins/openseo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Create a project with a name and optional domain and market
+
+**Risk:** `write`
+
+```ts
+await corsair.openseo.api.projects.create({
+	name: 'Acme Coffee',
+	domain: 'acmecoffee.com',
+	locationCode: 2840,
+	languageCode: 'en',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Project name (1-120 characters). |
+| `domain` | `string` | No | Optional root domain for the project, e.g. "example.com" (host only, no scheme or path). Sets the default target for domain, backlink, and rank tools. |
+| `locationCode` | `number` | No | Optional DataForSEO location code for the project's default market (e.g. 2840 = United States, 2504 = Morocco). Falls back to the organization default when omitted. |
+| `languageCode` | `string` | No | Optional language code (e.g. "en", "fr"). Requires locationCode; derived from the location when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  domain?: string | null | null,
+  locationCode?: number | null,
+  languageCode?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContext
+
+`projects.getContext`
+
+Get a project's shared memory: overview, goal, positioning, competitors and key pages
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.projects.getContext({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sections` | `object[] \| null` | No | — |
+| `missingSections` | `string[] \| null` | No | — |
+| `customSections` | `object[] \| null` | No | — |
+| `competitors` | `object[] \| null` | No | — |
+| `keyPages` | `object[] \| null` | No | — |
+| `researchLog` | `object[] \| null` | No | — |
+| `reportTemplates` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sections full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customSections full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="competitors full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="keyPages full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="researchLog full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reportTemplates full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List projects with their ID, name, domain and default market
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.projects.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projects` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  domain?: string | null | null,
+  locationCode?: number | null,
+  languageCode?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## researchWebsite
+
+`projects.researchWebsite`
+
+Research a project's website to draft its brand, overview, competitors and prompt topics
+
+**Risk:** `destructive`
+
+```ts
+await corsair.openseo.api.projects.researchWebsite({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31', website: 'https://acmecoffee.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `website` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `overview` | `string \| null` | No | — |
+| `competitors` | `object[] \| null` | No | — |
+| `preserveCompetitors` | `boolean \| null` | No | — |
+| `suggestedTopics` | `object[] \| null` | No | — |
+| `suggestedKeywords` | `string[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="competitors full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="suggestedTopics full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveWebsiteSetup
+
+`projects.saveWebsiteSetup`
+
+Save a drafted website setup (brand, overview, competitors, topics) to a project
+
+**Risk:** `write`
+
+```ts
+await corsair.openseo.api.projects.saveWebsiteSetup({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	name: 'Acme Coffee',
+	domain: 'acmecoffee.com',
+	overview: 'Specialty coffee roaster selling beans and subscriptions online.',
+	competitors: [{ name: 'Blue Bottle', domain: 'bluebottlecoffee.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+| `overview` | `string` | Yes | — |
+| `competitors` | `object[]` | Yes | — |
+| `projectId` | `string` | Yes | — |
+| `suggestedTopics` | `object[]` | No | — |
+| `suggestedKeywords` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="competitors full type">
+
+```text
+{
+  name: string,
+  domain: string,
+  notes?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="suggestedTopics full type">
+
+```text
+{
+  name: string,
+  prompts: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContext
+
+`projects.updateContext`
+
+Add, edit or delete entries in a project's shared memory
+
+**Risk:** `write`
+
+```ts
+await corsair.openseo.api.projects.updateContext({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	updates: [{ section: 'current_goal', content: 'Rank in the top 3 for coffee subscription keywords by Q2.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `updates` | `object[]` | Yes | Patch ops, applied in order. Set the name AI visibility looks for in answers with &#123;brandName: "Acme"&#125;, after the user confirms it; an empty string goes back to the project name. Clear a standard section with &#123;section: "current_goal", content: ""&#125;; delete a custom section with &#123;deleteCustomSection: "slug"&#125;; removeCompetitors takes domains, removeKeyPages takes URLs, and removeResearchLog takes entry IDs from the project context. Adds upsert by domain/url; research-log entries are date-stamped by the server. |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+(
+  {
+    brandName: string
+  } | {
+    section: business_overview | current_goal | positioning | writing_preferences,
+    content: string
+  } | {
+    customSection: string,
+    title?: string,
+    content: string
+  } | {
+    deleteCustomSection: string
+  } | {
+    addCompetitors: {
+      domain: string,
+      name?: string,
+      notes?: string
+    }[]
+  } | {
+    removeCompetitors: string[]
+  } | {
+    addKeyPages: {
+      url: string,
+      role?: hub | spoke | money | other,
+      topic?: string,
+      notes?: string
+    }[]
+  } | {
+    removeKeyPages: string[]
+  } | {
+    removeResearchLog: string[]
+  } | {
+    appendResearchLog: {
+      summary: string
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sections` | `object[] \| null` | No | — |
+| `missingSections` | `string[] \| null` | No | — |
+| `customSections` | `object[] \| null` | No | — |
+| `competitors` | `object[] \| null` | No | — |
+| `keyPages` | `object[] \| null` | No | — |
+| `researchLog` | `object[] \| null` | No | — |
+| `reportTemplates` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sections full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customSections full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="competitors full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="keyPages full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="researchLog full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reportTemplates full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,348 @@
+---
+title: "Codemagic API: Analytics"
+sidebarTitle: "Analytics"
+description: "Codemagic API reference for Analytics: 6 `codemagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Codemagic API reference](/plugins/codemagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getBuildDurationPercentiles
+
+`analytics.getBuildDurationPercentiles`
+
+Returns build duration percentiles for a team (25th, 50th and 75th unless percentile lists others). period_from and period_to (ISO 8601) set the window. app_id and workflow_id narrow it to one app or workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.analytics.getBuildDurationPercentiles({ period_from: '2026-11-01T00:00:00Z', period_to: '2026-12-01T00:00:00Z', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period_from` | `string \| null` | Yes | Datetime in ISO format; default is set to 30 days ago. |
+| `period_to` | `string \| null` | Yes | Datetime in ISO format; default is set to now. |
+| `app_id` | `string` | No | — |
+| `workflow_id` | `string \| null` | No | — |
+| `percentile` | `number[] \| null` | No | Percentiles to compute; the default is 25, 50 and 75. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  percentiles?: {
+    percentile?: number | null,
+    duration?: number | null
+  }[] | null,
+  meta?: {
+    period_from?: string | null,
+    period_to?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBuilds
+
+`analytics.getBuilds`
+
+Returns a team's build counts over time. period_from and period_to (ISO 8601) set the window.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.analytics.getBuilds({ period_from: '2026-11-01T00:00:00Z', period_to: '2026-12-01T00:00:00Z', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period_from` | `string \| null` | Yes | Datetime in ISO format; default is set to 30 days ago. |
+| `period_to` | `string \| null` | Yes | Datetime in ISO format; default is set to now. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  series?: {
+    date?: string | null,
+    count?: number | null
+  }[] | null,
+  meta?: {
+    period_from?: string | null,
+    period_to?: string | null,
+    interval?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBuildsByStatus
+
+`analytics.getBuildsByStatus`
+
+Returns how many of a team's builds finished, failed, were canceled or timed out. period_from and period_to (ISO 8601) set the window. app_id and workflow_id narrow it to one app or workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.analytics.getBuildsByStatus({ period_from: '2026-11-01T00:00:00Z', period_to: '2026-12-01T00:00:00Z', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period_from` | `string \| null` | Yes | Datetime in ISO format; default is set to 30 days ago. |
+| `period_to` | `string \| null` | Yes | Datetime in ISO format; default is set to now. |
+| `app_id` | `string` | No | — |
+| `workflow_id` | `string \| null` | No | — |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  finished?: {
+    count?: number | null,
+    percentage?: number | null
+  } | null,
+  failed?: {
+    count?: number | null,
+    percentage?: number | null
+  } | null,
+  canceled?: {
+    count?: number | null,
+    percentage?: number | null
+  } | null,
+  timeout?: {
+    count?: number | null,
+    percentage?: number | null
+  } | null,
+  meta?: {
+    period_from?: string | null,
+    period_to?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBuildsByStatusOverTime
+
+`analytics.getBuildsByStatusOverTime`
+
+Returns a team's build counts per status over time. period_from and period_to (ISO 8601) set the window. app_id and workflow_id narrow it to one app or workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.analytics.getBuildsByStatusOverTime({ period_from: '2026-11-01T00:00:00Z', period_to: '2026-12-01T00:00:00Z', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period_from` | `string \| null` | Yes | Datetime in ISO format; default is set to 30 days ago. |
+| `period_to` | `string \| null` | Yes | Datetime in ISO format; default is set to now. |
+| `app_id` | `string` | No | — |
+| `workflow_id` | `string \| null` | No | — |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  series?: {
+    date?: string | null,
+    finished?: {
+      count?: number | null,
+      percentage?: number | null
+    } | null,
+    failed?: {
+      count?: number | null,
+      percentage?: number | null
+    } | null,
+    canceled?: {
+      count?: number | null,
+      percentage?: number | null
+    } | null,
+    timeout?: {
+      count?: number | null,
+      percentage?: number | null
+    } | null
+  }[] | null,
+  meta?: {
+    period_from?: string | null,
+    period_to?: string | null,
+    interval?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getQueuedTimePercentiles
+
+`analytics.getQueuedTimePercentiles`
+
+Returns percentiles of how long a team's builds waited in the queue (25th, 50th and 75th unless percentile lists others). period_from and period_to (ISO 8601) set the window. app_id and workflow_id narrow it to one app or workflow.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.analytics.getQueuedTimePercentiles({ period_from: '2026-11-01T00:00:00Z', period_to: '2026-12-01T00:00:00Z', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period_from` | `string \| null` | Yes | Datetime in ISO format; default is set to 30 days ago. |
+| `period_to` | `string \| null` | Yes | Datetime in ISO format; default is set to now. |
+| `app_id` | `string` | No | — |
+| `workflow_id` | `string \| null` | No | — |
+| `percentile` | `number[] \| null` | No | Percentiles to compute; the default is 25, 50 and 75. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  percentiles?: {
+    percentile?: number | null,
+    duration?: number | null
+  }[] | null,
+  meta?: {
+    period_from?: string | null,
+    period_to?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`analytics.getSummary`
+
+Returns a team's build usage summary: build count, total build duration and how many apps were built. period_from and period_to (ISO 8601) set the window.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.analytics.getSummary({ period_from: '2026-11-01T00:00:00Z', period_to: '2026-12-01T00:00:00Z', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period_from` | `string \| null` | Yes | Datetime in ISO format; default is set to 30 days ago. |
+| `period_to` | `string \| null` | Yes | Datetime in ISO format; default is set to now. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  build_count?: number | null,
+  build_duration?: number | null,
+  apps_built_count?: number | null,
+  meta?: {
+    period_from?: string | null,
+    period_to?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

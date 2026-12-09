@@ -1,11 +1,11 @@
 ---
 title: "Crowdin API: Projects, part 1 of 3"
 sidebarTitle: "Projects (1/3)"
-description: "Crowdin API reference for Projects, part 1 of 3: 80 `crowdin.api.*` operations with input and output types."
+description: "Crowdin API reference for Projects, part 1 of 3: 86 `crowdin.api.*` operations with input and output types."
 ---
 
 <Info>
-This part has `projects.advisorsChecks.create` to `projects.fileFormatSettingsCustomSegmentations.get`. Part of the [Crowdin API reference](/plugins/crowdin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+This part has `projects.advisorsChecks.create` to `projects.files.preview`. Part of the [Crowdin API reference](/plugins/crowdin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
 ## advisorsChecks.create
@@ -6590,6 +6590,1030 @@ await corsair.crowdin.api.projects.fileFormatSettingsCustomSegmentations.get({ p
 |------|------|----------|-------------|
 | `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
 | `fileFormatSettingsId` | `number` | Yes | File Format Settings Identifier. Get via [List Project File Format Settings](#operation/api.projects.file-format-settings.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class DownloadLinkResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  expireIn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## files.create
+
+`projects.files.create`
+
+Add File (POST /projects/&#123;projectId&#125;/files).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.files.create({ projectId: 42, storageId: 1, name: 'Checkout' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `storageId` | `number` | Yes | Storage Identifier. Get via [List Storages](#operation/api.storages.getMany) |
+| `name` | `string` | Yes | File name __Note:__ Can't contain `\\ / : * ? " < > \|` symbols. `ZIP` files are not allowed. |
+| `branchId` | `number` | No | Branch Identifier — defines branch to which file will be added. Get via [List Branches](#operation/api.projects.branches.getMany) __Note:__ Can't be used with `directoryId` in same request |
+| `directoryId` | `number` | No | Directory Identifier — defines directory to which file will be added. Get via [List Directories](#operation/api.projects.directories.getMany) __Note:__ Can't be used with `branchId` in same request |
+| `title` | `string` | No | Use to provide more details for translators. Title is available in UI only |
+| `context` | `string` | No | Use to provide context about whole file |
+| `type` | `auto \| android \| macosx \| resx \| properties \| gettext \| yaml \| php \| json \| xml \| ini \| rc \| resw \| resjson \| qtts \| joomla \| chrome \| dtd \| dklang \| flex \| nsh \| wxl \| xliff \| xliff_two \| html \| haml \| txt \| csv \| md \| mdx_v1 \| mdx_v2 \| flsnp \| fm_html \| fm_md \| mediawiki \| docx \| vsdx \| pdf \| xlsx \| sbv \| properties_play \| properties_xml \| maxthon \| go_json \| dita \| idml \| mif \| stringsdict \| plist \| vtt \| vdf \| srt \| stf \| toml \| contentful_rt \| svg \| js \| coffee \| ts \| i18next_json \| xaml \| arb \| adoc \| fbt \| webxml \| nestjs_i18n \| loc` | No | Values available: - empty value or 'auto' — Try to detect file type by extension or MIME type - 'android' — Android (*.xml) - 'macosx' — Mac OS X / iOS (*.strings) - 'resx' — .NET, Windows Phone (*.resx) - 'properties' — Java (*.properties) - 'gettext' — GNU GetText (*.po, *.pot) - 'yaml' — Ruby On Rails (*.yaml, *.yml) - 'php' — Hypertext Preprocessor (*.php) - 'json' — Generic JSON (*.json) - 'xml' — Generic XML (*.xml) - 'ini' — Generic INI (*.ini) - 'rc' — Windows Resources (*.rc) - 'resw' — Windows 8 Metro (*.resw) - 'resjson' — Windows 8 Metro (*.resjson) - 'qtts' — Nokia Qt (*.ts) - 'joomla' — Joomla localizable resources (*.ini) - 'chrome' — Google Chrome Extension (*.json) - 'dtd' — Mozilla DTD (*.dtd) - 'dklang' — Delphi DKLang (*.dklang) - 'flex' — Flex (*.properties) - 'nsh' — NSIS Installer Resources (*.nsh) - 'wxl' — WiX Installer (*.wxl) - 'xliff' — XLIFF (*.xliff, *.xlf) - 'xliff_two' — XLIFF 2.0 (*.xliff, *.xlf) - 'html' — HTML (*.html, *.htm, *.xhtml, *.xhtm, *.xht, *.hbs, *.liquid) - 'haml' — Haml (*.haml) - 'txt' — Plain Text (*.txt) - 'csv' — Comma Separated Values (*.csv) - 'md' — Markdown (*.md, *.text, *.markdown...) - 'flsnp' — MadCap Flare (*.flnsp, .flpgpl .fltoc) - 'fm_html' — Jekyll HTML (*.html) - 'fm_md' — Jekyll Markdown (*.md) - 'mediawiki' — MediaWiki (*.wiki, *.wikitext, *.mediawiki) - 'docx' — Microsoft Office, OpenOffice.org Documents, Adobe InDesign, Adobe FrameMaker(*.docx, *.dotx, *.docm, *.dotm, *.xlsx, *.xltx, *.xlsm, *.xltm, *.pptx, *.potx, *.ppsx, *.pptm, *.potm, *.ppsm, *.odt, *.ods, *.odg, *.odp, *.imdl, *.mif) - 'vsdx' — Microsoft Visio (*.vsdx, *.vsdm) - 'pdf' — PDF (*.pdf) - 'xlsx' — Microsoft Excel (*.xlsx) - 'sbv' — Youtube .sbv (*.sbv) - 'properties_play' — Play Framework - 'properties_xml' — Java Application (*.xml) - 'maxthon' — Maxthon Browser (*.ini) - 'go_json' — Go (*.gotext.json) - 'dita' — DITA Document (*.dita, *.ditamap) - 'mif' — Adobe FrameMaker (*.mif) - 'idml' — Adobe InDesign (*.idml) - 'stringsdict' — iOS (*.stringsdict) - 'plist' — Mac OS property list (*.plist) - 'vtt' — Video Subtitling and WebVTT (*.vtt) - 'vdf' — Steamworks Localization Valve Data File (*.vdf) - 'srt' — SubRip .srt (*.srt) - 'stf' — Salesforce (*.stf) - 'toml' — Toml (*.toml) - 'contentful_rt' — Contentful (*.json) - 'svg' — SVG (*.svg) - 'js' — JavaScript (*.js) - 'coffee' — CoffeeScript (*.coffee) - 'nestjs_i18n' - NestJS i18n - 'loc' — LOC (*.loc) __Note__: Use `docx` type to import each cell as a separate source string for XLSX file |
+| `parserVersion` | `number` | No | Using latest parser version by default. __Note:__ Must be used together with `type` |
+| `importOptions` | `object` | No | — |
+| `exportOptions` | `object` | No | — |
+| `excludedTargetLanguages` | `string[] \| null` | No | Set Target Languages the file should not be translated into. Do not use this option if the file should be available for all project languages. |
+| `attachLabelIds` | `number[]` | No | Attach labels to strings. Get via [List Labels](#operation/api.projects.labels.getMany) |
+
+<AccordionGroup>
+<Accordion title="importOptions full type">
+
+```text
+{
+  firstLineContainsHeader?: boolean,
+  importHiddenSheets?: boolean,
+  importHiddenRows?: boolean,
+  importEqSuggestions?: boolean,
+  autoApproveImported?: boolean,
+  translateHidden?: boolean,
+  addToTm?: boolean,
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  importTranslations?: boolean,
+  scheme?: {
+    none?: number,
+    identifier?: number,
+    sourcePhrase?: number,
+    sourceOrTranslation?: number,
+    translation?: number,
+    context?: number,
+    maxLength?: number,
+    translatable?: number,
+    labels?: number
+  }
+} | {
+  translateContent?: boolean,
+  translateAttributes?: boolean,
+  inlineTags?: string[],
+  contentSegmentation?: boolean,
+  translatableElements?: string[],
+  srxStorageId?: number
+} | {
+  inlineTags?: string[],
+  hideAttributeValues?: boolean,
+  contentSegmentation?: boolean,
+  srxStorageId?: number
+} | {
+  cleanTagsAggressively?: boolean,
+  translateHiddenText?: boolean,
+  translateHyperlinkUrls?: boolean,
+  translateHiddenRowsAndColumns?: boolean,
+  importNotes?: boolean,
+  importHiddenSlides?: boolean,
+  contentSegmentation?: boolean,
+  srxStorageId?: number,
+  translateDocProperties?: boolean,
+  translateComments?: boolean,
+  ignoreWhitespaceStyles?: boolean,
+  addTabAsCharacter?: boolean,
+  addLineSeparatorAsCharacter?: boolean,
+  lineSeparatorReplacement?: string,
+  replaceNoBreakHyphenTag?: boolean,
+  ignoreSoftHyphenTag?: boolean,
+  complexFieldDefinitionsToExtract?: string[],
+  translateWordHeadersFooters?: boolean,
+  translateWordGraphicName?: boolean,
+  translateWordGraphicDescription?: boolean,
+  ignoreWordFontColors?: boolean,
+  wordFontColorsMinIgnoranceThreshold?: string,
+  wordFontColorsMaxIgnoranceThreshold?: string,
+  excludeWordStyles?: string[],
+  translateWordInExcludeStyleMode?: boolean,
+  wordHighlightColors?: string[],
+  translateWordInExcludeHighlightMode?: boolean,
+  translateWordExcludeColors?: boolean,
+  wordExcludedColors?: string[],
+  translateExcelCellsCopied?: boolean,
+  translateExcelSheetNames?: boolean,
+  excelExcludedColors?: string[],
+  translateExcelDiagramData?: boolean,
+  translateExcelDrawings?: boolean
+} | {
+  cleanTagsAggressively?: boolean,
+  translateHyperlinkUrls?: boolean,
+  contentSegmentation?: boolean,
+  srxStorageId?: number
+} | {
+  inlineHyperlinkText?: boolean,
+  contentSegmentation?: boolean,
+  srxStorageId?: number
+} | {
+  excludedElements?: string[],
+  inlineTags?: string[],
+  hideAttributeValues?: boolean,
+  contentSegmentation?: boolean,
+  srxStorageId?: number
+} | {
+  excludedElements?: string[],
+  excludedFrontMatterElements?: string[],
+  inlineTags?: string[],
+  hideAttributeValues?: boolean,
+  contentSegmentation?: boolean,
+  srxStorageId?: number
+} | {
+  excludedFrontMatterElements?: string[],
+  excludeCodeBlocks?: boolean,
+  contentSegmentation?: boolean,
+  srxStorageId?: number
+} | {
+  excludedFrontMatterElements?: string[],
+  excludeCodeBlocks?: boolean,
+  contentSegmentation?: boolean,
+  srxStorageId?: number
+} | {
+  excludedFrontMatterElements?: string[],
+  excludeCodeBlocks?: boolean,
+  inlineTags?: string[],
+  contentSegmentation?: boolean,
+  srxStorageId?: number
+} | {
+  importKeyAsSource?: boolean,
+  importTranslations?: boolean
+} | {
+  excludeIncludeDirectives?: boolean
+} | {
+  convertIcu?: boolean,
+  addGenderArgument?: boolean
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number
+}
+```
+</Accordion>
+
+<Accordion title="exportOptions full type">
+
+```text
+{
+  exportPattern?: string
+} | {
+  exportPattern?: string,
+  escapeQuotes?: 0 | 1 | 2 | 3,
+  escapeSpecialCharacters?: 0 | 1
+} | {
+  exportPattern?: string,
+  exportQuotes?: single | double
+} | {
+  exportPattern?: string,
+  strongMarker?: asterisk | underscore,
+  emphasisMarker?: asterisk | underscore,
+  unorderedListBullet?: asterisks | plus | dash,
+  tableColumnWidth?: consolidate | evenly_distribute_cells,
+  frontMatterQuotes?: auto | single | double
+} | {
+  exportPattern?: string,
+  strongMarker?: asterisk | underscore,
+  emphasisMarker?: asterisk | underscore,
+  unorderedListBullet?: asterisks | plus | dash,
+  tableColumnWidth?: consolidate | evenly_distribute_cells
+} | {
+  exportPattern?: string,
+  strongMarker?: asterisk | underscore,
+  emphasisMarker?: asterisk | underscore,
+  unorderedListBullet?: asterisks | plus | dash,
+  tableColumnWidth?: consolidate | evenly_distribute_cells
+} | {
+  exportPattern?: string,
+  allowWordStyleOptimization?: boolean,
+  translateExcelExcludeColors?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webUrl?: string | null,
+  id?: number | null,
+  projectId?: number | null,
+  branchId?: number | null | null,
+  directoryId?: number | null | null,
+  name?: string | null,
+  title?: string | null | null,
+  context?: string | null | null,
+  type?: string | null,
+  path?: string | null,
+  status?: string & string | null,
+  revisionId?: number | null,
+  priority?: string | null,
+  importOptions?: {
+    importTranslations?: boolean | null,
+    firstLineContainsHeader?: boolean | null,
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    scheme?: {
+      identifier?: number | null,
+      sourcePhrase?: number | null
+    } | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    inlineTags?: string[] | null,
+    hideAttributeValues?: boolean | null
+  } | {
+    importTranslations?: boolean | null,
+    firstLineContainsHeader?: boolean | null,
+    importHiddenSheets?: boolean | null,
+    importHiddenRows?: boolean | null,
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    scheme?: {
+      identifier?: number | null,
+      sourcePhrase?: number | null
+    } | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    excludedElements?: string[] | null,
+    inlineTags?: string[] | null,
+    hideAttributeValues?: boolean | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    excludedElements?: string[] | null,
+    inlineTags?: string[] | null,
+    excludedFrontMatterElements?: string[] | null,
+    hideAttributeValues?: boolean | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    excludeCodeBlocks?: boolean | null,
+    excludedFrontMatterElements?: string[] | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    excludeCodeBlocks?: boolean | null,
+    excludedFrontMatterElements?: string[] | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    excludeCodeBlocks?: boolean | null,
+    excludedFrontMatterElements?: string[] | null,
+    inlineTags?: string[] | null
+  } | {
+    translateContent?: boolean | null,
+    translateAttributes?: boolean | null,
+    contentSegmentation?: boolean | null,
+    translatableElements?: string[] | null,
+    customSegmentation?: boolean | null,
+    inlineTags?: string[] | null
+  } | {
+    cleanTagsAggressively?: boolean | null,
+    translateHiddenText?: boolean | null,
+    translateHyperlinkUrls?: boolean | null,
+    translateHiddenRowsAndColumns?: boolean | null,
+    importNotes?: boolean | null,
+    importHiddenSlides?: boolean | null,
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    translateDocProperties?: boolean | null,
+    translateComments?: boolean | null,
+    ignoreWhitespaceStyles?: boolean | null,
+    addTabAsCharacter?: boolean | null,
+    addLineSeparatorAsCharacter?: boolean | null,
+    lineSeparatorReplacement?: string | null,
+    replaceNoBreakHyphenTag?: boolean | null,
+    ignoreSoftHyphenTag?: boolean | null,
+    complexFieldDefinitionsToExtract?: string[] | null,
+    translateWordHeadersFooters?: boolean | null,
+    translateWordGraphicName?: boolean | null,
+    translateWordGraphicDescription?: boolean | null,
+    ignoreWordFontColors?: boolean | null,
+    wordFontColorsMinIgnoranceThreshold?: string | null,
+    wordFontColorsMaxIgnoranceThreshold?: string | null,
+    excludeWordStyles?: string[] | null,
+    translateWordInExcludeStyleMode?: boolean | null,
+    wordHighlightColors?: string[] | null,
+    translateWordInExcludeHighlightMode?: boolean | null,
+    translateWordExcludeColors?: boolean | null,
+    wordExcludedColors?: string[] | null,
+    translateExcelCellsCopied?: boolean | null,
+    translateExcelSheetNames?: boolean | null,
+    excelExcludedColors?: string[] | null,
+    translateExcelDiagramData?: boolean | null,
+    translateExcelDrawings?: boolean | null
+  } | {
+    cleanTagsAggressively?: boolean | null,
+    translateHiddenText?: boolean | null,
+    translateHyperlinkUrls?: boolean | null,
+    translateHiddenRowsAndColumns?: boolean | null,
+    importNotes?: boolean | null,
+    importHiddenSlides?: boolean | null,
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null
+  } | {
+    cleanTagsAggressively?: boolean | null,
+    translateHyperlinkUrls?: boolean | null,
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null
+  } | {
+    inlineHyperlinkText?: boolean | null,
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null
+  } | {
+    convertIcu?: boolean | null,
+    addGenderArgument?: boolean | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null
+  } | {
+    customSegmentation?: boolean | null
+  } | {
+    importKeyAsSource?: boolean | null,
+    importTranslations?: boolean | null
+  } | {
+    contentSegmentation?: boolean | null,
+    customSegmentation?: boolean | null,
+    excludeIncludeDirectives?: boolean | null
+  } | null | null,
+  exportOptions?: {
+    exportPattern?: string | null | null
+  } | {
+    exportPattern?: string | null | null,
+    allowWordStyleOptimization?: boolean | null,
+    translateExcelExcludeColors?: boolean | null
+  } | {
+    escapeQuotes?: number | null | null,
+    escapeSpecialCharacters?: number | null | null,
+    exportPattern?: string | null | null
+  } | {
+    exportQuotes?: string | null,
+    exportPattern?: string | null | null
+  } | {
+    exportPattern?: string | null | null,
+    strongMarker?: string | null,
+    emphasisMarker?: string | null,
+    unorderedListBullet?: string | null,
+    tableColumnWidth?: string | null,
+    frontMatterQuotes?: string | null
+  } | {
+    exportPattern?: string | null | null,
+    strongMarker?: string | null,
+    emphasisMarker?: string | null,
+    unorderedListBullet?: string | null,
+    tableColumnWidth?: string | null
+  } | {
+    exportPattern?: string | null | null,
+    strongMarker?: string | null,
+    emphasisMarker?: string | null,
+    unorderedListBullet?: string | null,
+    tableColumnWidth?: string | null
+  } | null | null,
+  excludedTargetLanguages?: string[] | null | null,
+  parserVersion?: number | null | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## files.delete
+
+`projects.files.delete`
+
+Delete File (DELETE /projects/&#123;projectId&#125;/files/&#123;fileId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.files.delete({ projectId: 42, fileId: 54 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `fileId` | `number` | Yes | File Identifier. Get via [List Files](#operation/api.projects.files.getMany) |
+| `prefer` | `string` | No | **[Recommended]** Set to `respond-async` (RFC 7240) to delete asynchronously. The endpoint then returns 202 with a delete operation to poll. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    identifier?: string | null,
+    status?: string | null,
+    progress?: number | null,
+    attributes?: {
+      branchId?: number | null
+    } | {
+      directoryId?: number | null
+    } | {
+      fileId?: number | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    startedAt?: string | null | null,
+    finishedAt?: string | null | null,
+    error?: {
+      message?: string | null
+    } | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## files.download
+
+`projects.files.download`
+
+Download File (GET /projects/&#123;projectId&#125;/files/&#123;fileId&#125;/download).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.files.download({ projectId: 42, fileId: 54 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `fileId` | `number` | Yes | File Identifier. Get via [List Files](#operation/api.projects.files.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class DownloadLinkResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  expireIn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## files.get
+
+`projects.files.get`
+
+Get File (GET /projects/&#123;projectId&#125;/files/&#123;fileId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.files.get({ projectId: 42, fileId: 54 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `fileId` | `number` | Yes | File Identifier. Get via [List Files](#operation/api.projects.files.getMany) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    webUrl?: string | null,
+    id?: number | null,
+    projectId?: number | null,
+    branchId?: number | null | null,
+    directoryId?: number | null | null,
+    name?: string | null,
+    title?: string | null | null,
+    context?: string | null | null,
+    type?: string | null,
+    path?: string | null,
+    status?: string | null
+  } | null
+} | {
+  data?: {
+    webUrl?: string | null,
+    id?: number | null,
+    projectId?: number | null,
+    branchId?: number | null | null,
+    directoryId?: number | null | null,
+    name?: string | null,
+    title?: string | null | null,
+    context?: string | null | null,
+    type?: string | null,
+    path?: string | null,
+    status?: string & string | null,
+    revisionId?: number | null,
+    priority?: string | null,
+    importOptions?: {
+      importTranslations?: boolean | null,
+      firstLineContainsHeader?: boolean | null,
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      scheme?: {
+        identifier?: number | null,
+        sourcePhrase?: number | null
+      } | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      inlineTags?: string[] | null,
+      hideAttributeValues?: boolean | null
+    } | {
+      importTranslations?: boolean | null,
+      firstLineContainsHeader?: boolean | null,
+      importHiddenSheets?: boolean | null,
+      importHiddenRows?: boolean | null,
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      scheme?: {
+        identifier?: number | null,
+        sourcePhrase?: number | null
+      } | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      excludedElements?: string[] | null,
+      inlineTags?: string[] | null,
+      hideAttributeValues?: boolean | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      excludedElements?: string[] | null,
+      inlineTags?: string[] | null,
+      excludedFrontMatterElements?: string[] | null,
+      hideAttributeValues?: boolean | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      excludeCodeBlocks?: boolean | null,
+      excludedFrontMatterElements?: string[] | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      excludeCodeBlocks?: boolean | null,
+      excludedFrontMatterElements?: string[] | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      excludeCodeBlocks?: boolean | null,
+      excludedFrontMatterElements?: string[] | null,
+      inlineTags?: string[] | null
+    } | {
+      translateContent?: boolean | null,
+      translateAttributes?: boolean | null,
+      contentSegmentation?: boolean | null,
+      translatableElements?: string[] | null,
+      customSegmentation?: boolean | null,
+      inlineTags?: string[] | null
+    } | {
+      cleanTagsAggressively?: boolean | null,
+      translateHiddenText?: boolean | null,
+      translateHyperlinkUrls?: boolean | null,
+      translateHiddenRowsAndColumns?: boolean | null,
+      importNotes?: boolean | null,
+      importHiddenSlides?: boolean | null,
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      translateDocProperties?: boolean | null,
+      translateComments?: boolean | null,
+      ignoreWhitespaceStyles?: boolean | null,
+      addTabAsCharacter?: boolean | null,
+      addLineSeparatorAsCharacter?: boolean | null,
+      lineSeparatorReplacement?: string | null,
+      replaceNoBreakHyphenTag?: boolean | null,
+      ignoreSoftHyphenTag?: boolean | null,
+      complexFieldDefinitionsToExtract?: string[] | null,
+      translateWordHeadersFooters?: boolean | null,
+      translateWordGraphicName?: boolean | null,
+      translateWordGraphicDescription?: boolean | null,
+      ignoreWordFontColors?: boolean | null,
+      wordFontColorsMinIgnoranceThreshold?: string | null,
+      wordFontColorsMaxIgnoranceThreshold?: string | null,
+      excludeWordStyles?: string[] | null,
+      translateWordInExcludeStyleMode?: boolean | null,
+      wordHighlightColors?: string[] | null,
+      translateWordInExcludeHighlightMode?: boolean | null,
+      translateWordExcludeColors?: boolean | null,
+      wordExcludedColors?: string[] | null,
+      translateExcelCellsCopied?: boolean | null,
+      translateExcelSheetNames?: boolean | null,
+      excelExcludedColors?: string[] | null,
+      translateExcelDiagramData?: boolean | null,
+      translateExcelDrawings?: boolean | null
+    } | {
+      cleanTagsAggressively?: boolean | null,
+      translateHiddenText?: boolean | null,
+      translateHyperlinkUrls?: boolean | null,
+      translateHiddenRowsAndColumns?: boolean | null,
+      importNotes?: boolean | null,
+      importHiddenSlides?: boolean | null,
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null
+    } | {
+      cleanTagsAggressively?: boolean | null,
+      translateHyperlinkUrls?: boolean | null,
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null
+    } | {
+      inlineHyperlinkText?: boolean | null,
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null
+    } | {
+      convertIcu?: boolean | null,
+      addGenderArgument?: boolean | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null
+    } | {
+      customSegmentation?: boolean | null
+    } | {
+      importKeyAsSource?: boolean | null,
+      importTranslations?: boolean | null
+    } | {
+      contentSegmentation?: boolean | null,
+      customSegmentation?: boolean | null,
+      excludeIncludeDirectives?: boolean | null
+    } | null | null,
+    exportOptions?: {
+      exportPattern?: string | null | null
+    } | {
+      exportPattern?: string | null | null,
+      allowWordStyleOptimization?: boolean | null,
+      translateExcelExcludeColors?: boolean | null
+    } | {
+      escapeQuotes?: number | null | null,
+      escapeSpecialCharacters?: number | null | null,
+      exportPattern?: string | null | null
+    } | {
+      exportQuotes?: string | null,
+      exportPattern?: string | null | null
+    } | {
+      exportPattern?: string | null | null,
+      strongMarker?: string | null,
+      emphasisMarker?: string | null,
+      unorderedListBullet?: string | null,
+      tableColumnWidth?: string | null,
+      frontMatterQuotes?: string | null
+    } | {
+      exportPattern?: string | null | null,
+      strongMarker?: string | null,
+      emphasisMarker?: string | null,
+      unorderedListBullet?: string | null,
+      tableColumnWidth?: string | null
+    } | {
+      exportPattern?: string | null | null,
+      strongMarker?: string | null,
+      emphasisMarker?: string | null,
+      unorderedListBullet?: string | null,
+      tableColumnWidth?: string | null
+    } | null | null,
+    excludedTargetLanguages?: string[] | null | null,
+    parserVersion?: number | null | null,
+    createdAt?: string | null | null,
+    updatedAt?: string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## files.list
+
+`projects.files.list`
+
+List Files (GET /projects/&#123;projectId&#125;/files).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.files.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `orderBy` | `id \| name \| title \| status \| exportPattern \| priority \| createdAt \| updatedAt` | No | Read more about [sorting rules](#section/Introduction/Sorting) |
+| `branchId` | `number` | No | List branch files __Note:__ Can't be used with `directoryId` in the same request. To list the files from all the nested levels within the branch, ensure to use the `recursion` parameter with the `branchId` parameter. |
+| `directoryId` | `number` | No | List directory files __Note:__ Can't be used with `branchId` in the same request. To list the files from all the nested levels within the directory, ensure to use the `recursion` parameter with the `directoryId` parameter. |
+| `filter` | `string` | No | Filter files by `name` |
+| `recursion` | `boolean` | No | Use to list files recursively __Note:__ Works only when `directoryId` or `branchId` parameter is specified |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    data?: {
+      webUrl?: string | null,
+      id?: number | null,
+      projectId?: number | null,
+      branchId?: number | null | null,
+      directoryId?: number | null | null,
+      name?: string | null,
+      title?: string | null | null,
+      context?: string | null | null,
+      type?: string | null,
+      path?: string | null,
+      status?: string | null
+    } | null
+  }[] | null,
+  pagination?: {
+    offset?: number | null,
+    limit?: number | null
+  } | null
+} | {
+  data?: {
+    data?: {
+      webUrl?: string | null,
+      id?: number | null,
+      projectId?: number | null,
+      branchId?: number | null | null,
+      directoryId?: number | null | null,
+      name?: string | null,
+      title?: string | null | null,
+      context?: string | null | null,
+      type?: string | null,
+      path?: string | null,
+      status?: string & string | null,
+      revisionId?: number | null,
+      priority?: string | null,
+      importOptions?: {
+        importTranslations?: boolean | null,
+        firstLineContainsHeader?: boolean | null,
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null,
+        scheme?: {
+          identifier?: number | null,
+          sourcePhrase?: number | null
+        } | null
+      } | {
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null,
+        inlineTags?: string[] | null,
+        hideAttributeValues?: boolean | null
+      } | {
+        importTranslations?: boolean | null,
+        firstLineContainsHeader?: boolean | null,
+        importHiddenSheets?: boolean | null,
+        importHiddenRows?: boolean | null,
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null,
+        scheme?: {
+          identifier?: number | null,
+          sourcePhrase?: number | null
+        } | null
+      } | {
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null,
+        excludedElements?: string[] | null,
+        inlineTags?: string[] | null,
+        hideAttributeValues?: boolean | null
+      } | {
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null,
+        excludedElements?: string[] | null,
+        inlineTags?: string[] | null,
+        excludedFrontMatterElements?: string[] | null,
+        hideAttributeValues?: boolean | null
+      } | {
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null,
+        excludeCodeBlocks?: boolean | null,
+        excludedFrontMatterElements?: string[] | null
+      } | {
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null,
+        excludeCodeBlocks?: boolean | null,
+        excludedFrontMatterElements?: string[] | null
+      } | {
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null,
+        excludeCodeBlocks?: boolean | null,
+        excludedFrontMatterElements?: string[] | null,
+        inlineTags?: string[] | null
+      } | {
+        translateContent?: boolean | null,
+        translateAttributes?: boolean | null,
+        contentSegmentation?: boolean | null,
+        translatableElements?: string[] | null,
+        customSegmentation?: boolean | null,
+        inlineTags?: string[] | null
+      } | {
+        cleanTagsAggressively?: boolean | null,
+        translateHiddenText?: boolean | null,
+        translateHyperlinkUrls?: boolean | null,
+        translateHiddenRowsAndColumns?: boolean | null,
+        importNotes?: boolean | null,
+        importHiddenSlides?: boolean | null,
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null,
+        translateDocProperties?: boolean | null,
+        translateComments?: boolean | null,
+        ignoreWhitespaceStyles?: boolean | null,
+        addTabAsCharacter?: boolean | null,
+        addLineSeparatorAsCharacter?: boolean | null,
+        lineSeparatorReplacement?: string | null,
+        replaceNoBreakHyphenTag?: boolean | null,
+        ignoreSoftHyphenTag?: boolean | null,
+        complexFieldDefinitionsToExtract?: string[] | null,
+        translateWordHeadersFooters?: boolean | null,
+        translateWordGraphicName?: boolean | null,
+        translateWordGraphicDescription?: boolean | null,
+        ignoreWordFontColors?: boolean | null,
+        wordFontColorsMinIgnoranceThreshold?: string | null,
+        wordFontColorsMaxIgnoranceThreshold?: string | null,
+        excludeWordStyles?: string[] | null,
+        translateWordInExcludeStyleMode?: boolean | null,
+        wordHighlightColors?: string[] | null,
+        translateWordInExcludeHighlightMode?: boolean | null,
+        translateWordExcludeColors?: boolean | null,
+        wordExcludedColors?: string[] | null,
+        translateExcelCellsCopied?: boolean | null,
+        translateExcelSheetNames?: boolean | null,
+        excelExcludedColors?: string[] | null,
+        translateExcelDiagramData?: boolean | null,
+        translateExcelDrawings?: boolean | null
+      } | {
+        cleanTagsAggressively?: boolean | null,
+        translateHiddenText?: boolean | null,
+        translateHyperlinkUrls?: boolean | null,
+        translateHiddenRowsAndColumns?: boolean | null,
+        importNotes?: boolean | null,
+        importHiddenSlides?: boolean | null,
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null
+      } | {
+        cleanTagsAggressively?: boolean | null,
+        translateHyperlinkUrls?: boolean | null,
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null
+      } | {
+        inlineHyperlinkText?: boolean | null,
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null
+      } | {
+        convertIcu?: boolean | null,
+        addGenderArgument?: boolean | null
+      } | {
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null
+      } | {
+        customSegmentation?: boolean | null
+      } | {
+        importKeyAsSource?: boolean | null,
+        importTranslations?: boolean | null
+      } | {
+        contentSegmentation?: boolean | null,
+        customSegmentation?: boolean | null,
+        excludeIncludeDirectives?: boolean | null
+      } | null | null,
+      exportOptions?: {
+        exportPattern?: string | null | null
+      } | {
+        exportPattern?: string | null | null,
+        allowWordStyleOptimization?: boolean | null,
+        translateExcelExcludeColors?: boolean | null
+      } | {
+        escapeQuotes?: number | null | null,
+        escapeSpecialCharacters?: number | null | null,
+        exportPattern?: string | null | null
+      } | {
+        exportQuotes?: string | null,
+        exportPattern?: string | null | null
+      } | {
+        exportPattern?: string | null | null,
+        strongMarker?: string | null,
+        emphasisMarker?: string | null,
+        unorderedListBullet?: string | null,
+        tableColumnWidth?: string | null,
+        frontMatterQuotes?: string | null
+      } | {
+        exportPattern?: string | null | null,
+        strongMarker?: string | null,
+        emphasisMarker?: string | null,
+        unorderedListBullet?: string | null,
+        tableColumnWidth?: string | null
+      } | {
+        exportPattern?: string | null | null,
+        strongMarker?: string | null,
+        emphasisMarker?: string | null,
+        unorderedListBullet?: string | null,
+        tableColumnWidth?: string | null
+      } | null | null,
+      excludedTargetLanguages?: string[] | null | null,
+      parserVersion?: number | null | null,
+      createdAt?: string | null | null,
+      updatedAt?: string | null | null
+    } | null
+  }[] | null,
+  pagination?: {
+    offset?: number | null,
+    limit?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## files.preview
+
+`projects.files.preview`
+
+Download File Preview.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.files.preview({ projectId: 42, fileId: 54 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `fileId` | `number` | Yes | File Identifier. Get via [List Files](#operation/api.projects.files.getMany) |
 
 
 

@@ -1,82 +1,63 @@
 ---
-title: "Deputy API: Resource, part 6 of 6"
-sidebarTitle: "Resource (6/6)"
-description: "Deputy API reference for Resource, part 6 of 6: 91 `deputy.api.*` operations with input and output types."
+title: "Deputy API: Resource, part 6 of 9"
+sidebarTitle: "Resource (6/9)"
+description: "Deputy API reference for Resource, part 6 of 9: 104 `deputy.api.*` operations with input and output types."
 ---
 
 <Info>
-This part has `resource.timesheet.update` to `resource.webhook.update`. Part of the [Deputy API reference](/plugins/deputy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+This part has `resource.roster.create` to `resource.smsLog.list`. Part of the [Deputy API reference](/plugins/deputy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## timesheet.update
+## roster.create
 
-`resource.timesheet.update`
+`resource.roster.create`
 
-Update a timesheet record (Timesheet) by Id. Fields left out keep their values; the answer is the updated record. It can approve the timesheet's time and pay (TimeApproved, PayRuleApproved), which sends it to payroll.
+Create a roster record (Roster). Send the fields to set; the answer is the new record with its Id. A roster saved with Published true is published, and Deputy notifies its employee.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.deputy.api.resource.timesheet.update({ id: 1 });
+await corsair.deputy.api.resource.roster.create({
+	StartTime: 1796720400,
+	EndTime: 1796749200,
+	Employee: 7,
+	OperationalUnit: 3,
+	Comment: 'Covering the morning shift for Sam.',
+});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-| `Employee` | `number` | No | — |
-| `EmployeeHistory` | `number` | No | — |
-| `EmployeeAgreement` | `number` | No | — |
 | `Date` | `string` | No | — |
-| `StartTime` | `number` | No | — |
-| `EndTime` | `number` | No | — |
+| `StartTime` | `number` | Yes | — |
+| `EndTime` | `number` | Yes | — |
 | `Mealbreak` | `string` | No | — |
-| `MealbreakSlots` | `string` | No | — |
 | `Slots` | `object[] \| string` | No | The break slots. The live API answers a list of slot objects; the reference gives a string. |
 | `TotalTime` | `number` | No | — |
-| `TotalTimeInv` | `number` | No | — |
 | `Cost` | `number` | No | — |
-| `Roster` | `number` | No | — |
-| `EmployeeComment` | `string` | No | — |
-| `SupervisorComment` | `string` | No | — |
-| `Supervisor` | `number` | No | — |
-| `Disputed` | `boolean` | No | — |
-| `TimeApproved` | `boolean` | No | — |
-| `TimeApprover` | `number` | No | — |
-| `Discarded` | `boolean` | No | — |
-| `ValidationFlag` | `number` | No | — |
 | `OperationalUnit` | `number` | No | — |
-| `IsInProgress` | `boolean` | No | — |
-| `IsLeave` | `boolean` | No | — |
-| `LeaveId` | `number` | No | — |
-| `LeaveRule` | `number` | No | — |
-| `Invoiced` | `boolean` | No | — |
-| `InvoiceComment` | `string` | No | — |
-| `PayRuleApproved` | `boolean` | No | — |
-| `Exported` | `boolean` | No | — |
-| `StagingId` | `number` | No | — |
-| `PayStaged` | `boolean` | No | — |
-| `PaycycleId` | `number` | No | — |
-| `AccrualState` | `number` | No | — |
-| `AccrualStateChangedAt` | `string` | No | — |
-| `AccrualAttempts` | `number` | No | — |
-| `MarkedPaidUnpaidAt` | `string` | No | — |
-| `File` | `number` | No | — |
+| `Employee` | `number` | No | — |
+| `Comment` | `string` | No | — |
+| `Warning` | `string` | No | — |
+| `WarningOverrideComment` | `string` | No | — |
+| `Published` | `boolean` | No | — |
+| `MatchedByTimesheet` | `number` | No | — |
 | `CustomFieldData` | `number` | No | — |
-| `RealTime` | `boolean` | No | — |
-| `AutoProcessed` | `boolean` | No | — |
-| `AutoRounded` | `boolean` | No | — |
-| `AutoTimeApproved` | `boolean` | No | — |
-| `AutoPayRuleApproved` | `boolean` | No | — |
-| `Metadata` | `string` | No | — |
+| `Open` | `boolean` | No | — |
+| `ApprovalRequired` | `boolean` | No | — |
+| `ConfirmStatus` | `number` | No | — |
+| `ConfirmComment` | `string` | No | — |
+| `ConfirmBy` | `number` | No | — |
+| `ConfirmTime` | `number` | No | — |
+| `SwapStatus` | `number` | No | — |
+| `SwapManageBy` | `number` | No | — |
+| `ShiftTemplate` | `number` | No | — |
+| `ConnectStatus` | `number` | No | — |
 | `ParentId` | `number` | No | — |
-| `ReviewState` | `number` | No | — |
-| `Leave` | `object` | No | — |
-| `Staging` | `object` | No | — |
-| `Paycycle` | `object` | No | — |
 | `Parent` | `object` | No | — |
-| `DirtyDeputecPayrateCalculationMetadata` | `boolean` | No | — |
+| `DirtyDeputecRosterLiveStateAsRoster` | `boolean` | No | — |
 
 <AccordionGroup>
 <Accordion title="Slots full type">
@@ -84,30 +65,6 @@ await corsair.deputy.api.resource.timesheet.update({ id: 1 });
 ```text
 {
 }[] | string
-```
-</Accordion>
-
-<Accordion title="Leave full type">
-
-```text
-{
-}
-```
-</Accordion>
-
-<Accordion title="Staging full type">
-
-```text
-{
-}
-```
-</Accordion>
-
-<Accordion title="Paycycle full type">
-
-```text
-{
-}
 ```
 </Accordion>
 
@@ -127,68 +84,44 @@ await corsair.deputy.api.resource.timesheet.update({ id: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `Id` | `number \| null` | No | — |
-| `Employee` | `number \| null` | No | — |
-| `EmployeeHistory` | `number \| null` | No | — |
-| `EmployeeAgreement` | `number \| null` | No | — |
 | `Date` | `string \| null` | No | — |
 | `StartTime` | `number \| null` | No | — |
 | `EndTime` | `number \| null` | No | — |
 | `Mealbreak` | `string \| null` | No | — |
-| `MealbreakSlots` | `string \| null` | No | — |
 | `Slots` | `object[] \| string \| null` | No | The break slots. The live API answers a list of slot objects; the reference gives a string. |
 | `TotalTime` | `number \| null` | No | — |
-| `TotalTimeInv` | `number \| null` | No | — |
 | `Cost` | `number \| null` | No | — |
-| `Roster` | `number \| null` | No | — |
-| `EmployeeComment` | `string \| null` | No | — |
-| `SupervisorComment` | `string \| null` | No | — |
-| `Supervisor` | `number \| null` | No | — |
-| `Disputed` | `boolean \| null` | No | — |
-| `TimeApproved` | `boolean \| null` | No | — |
-| `TimeApprover` | `number \| null` | No | — |
-| `Discarded` | `boolean \| null` | No | — |
-| `ValidationFlag` | `number \| null` | No | — |
 | `OperationalUnit` | `number \| null` | No | — |
-| `IsInProgress` | `boolean \| null` | No | — |
-| `IsLeave` | `boolean \| null` | No | — |
-| `LeaveId` | `number \| null` | No | — |
-| `LeaveRule` | `number \| null` | No | — |
-| `Invoiced` | `boolean \| null` | No | — |
-| `InvoiceComment` | `string \| null` | No | — |
-| `PayRuleApproved` | `boolean \| null` | No | — |
-| `Exported` | `boolean \| null` | No | — |
-| `StagingId` | `number \| null` | No | — |
-| `PayStaged` | `boolean \| null` | No | — |
-| `PaycycleId` | `number \| null` | No | — |
-| `AccrualState` | `number \| null` | No | — |
-| `AccrualStateChangedAt` | `string \| null` | No | — |
-| `AccrualAttempts` | `number \| null` | No | — |
-| `MarkedPaidUnpaidAt` | `string \| null` | No | — |
-| `File` | `number \| null` | No | — |
+| `Employee` | `number \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `Warning` | `string \| null` | No | — |
+| `WarningOverrideComment` | `string \| null` | No | — |
+| `Published` | `boolean \| null` | No | — |
+| `MatchedByTimesheet` | `number \| null` | No | — |
 | `CustomFieldData` | `number \| null` | No | — |
-| `RealTime` | `boolean \| null` | No | — |
-| `AutoProcessed` | `boolean \| null` | No | — |
-| `AutoRounded` | `boolean \| null` | No | — |
-| `AutoTimeApproved` | `boolean \| null` | No | — |
-| `AutoPayRuleApproved` | `boolean \| null` | No | — |
-| `Metadata` | `string \| null` | No | — |
+| `Open` | `boolean \| null` | No | — |
+| `ApprovalRequired` | `boolean \| null` | No | — |
+| `ConfirmStatus` | `number \| null` | No | — |
+| `ConfirmComment` | `string \| null` | No | — |
+| `ConfirmBy` | `number \| null` | No | — |
+| `ConfirmTime` | `number \| null` | No | — |
+| `SwapStatus` | `number \| null` | No | — |
+| `SwapManageBy` | `number \| null` | No | — |
+| `ShiftTemplate` | `number \| null` | No | — |
+| `ConnectStatus` | `number \| null` | No | — |
 | `ParentId` | `number \| null` | No | — |
 | `Creator` | `number \| null` | No | — |
 | `Created` | `string \| null` | No | — |
 | `Modified` | `string \| null` | No | — |
-| `ReviewState` | `number \| null` | No | — |
-| `EmployeeObject` | `object \| null` | No | — |
-| `EmployeeAgreementObject` | `object \| null` | No | — |
-| `RosterObject` | `object \| null` | No | — |
-| `SupervisorObject` | `object \| null` | No | — |
 | `OperationalUnitObject` | `object \| null` | No | — |
-| `Leave` | `object \| null` | No | — |
-| `LeaveRuleObject` | `object \| null` | No | — |
-| `Staging` | `object \| null` | No | — |
-| `Paycycle` | `object \| null` | No | — |
+| `EmployeeObject` | `object \| null` | No | — |
+| `MatchedByTimesheetObject` | `object \| null` | No | — |
 | `CustomFieldDataObject` | `object \| null` | No | — |
+| `ConfirmByObject` | `object \| null` | No | — |
+| `SwapManageByObject` | `object \| null` | No | — |
+| `ShiftTemplateObject` | `object \| null` | No | — |
 | `Parent` | `object \| null` | No | — |
-| `DirtyDeputecPayrateCalculationMetadata` | `boolean \| null` | No | — |
+| `DirtyDeputecRosterLiveStateAsRoster` | `boolean \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="Slots full type">
@@ -196,38 +129,6 @@ await corsair.deputy.api.resource.timesheet.update({ id: 1 });
 ```text
 {
 }[] | string | null
-```
-</Accordion>
-
-<Accordion title="EmployeeObject full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-
-<Accordion title="EmployeeAgreementObject full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-
-<Accordion title="RosterObject full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-
-<Accordion title="SupervisorObject full type">
-
-```text
-{
-} | null
 ```
 </Accordion>
 
@@ -239,7 +140,7 @@ await corsair.deputy.api.resource.timesheet.update({ id: 1 });
 ```
 </Accordion>
 
-<Accordion title="Leave full type">
+<Accordion title="EmployeeObject full type">
 
 ```text
 {
@@ -247,23 +148,7 @@ await corsair.deputy.api.resource.timesheet.update({ id: 1 });
 ```
 </Accordion>
 
-<Accordion title="LeaveRuleObject full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-
-<Accordion title="Staging full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-
-<Accordion title="Paycycle full type">
+<Accordion title="MatchedByTimesheetObject full type">
 
 ```text
 {
@@ -279,6 +164,30 @@ await corsair.deputy.api.resource.timesheet.update({ id: 1 });
 ```
 </Accordion>
 
+<Accordion title="ConfirmByObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="SwapManageByObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="ShiftTemplateObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
 <Accordion title="Parent full type">
 
 ```text
@@ -292,599 +201,16 @@ await corsair.deputy.api.resource.timesheet.update({ id: 1 });
 
 ---
 
-## timesheetExport.addComment
+## roster.delete
 
-`resource.timesheetExport.addComment`
+`resource.roster.delete`
 
-Add a comment to one timesheet export record (TimesheetExport).
-
-**Risk:** `write`
-
-```ts
-await corsair.deputy.api.resource.timesheetExport.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-| `Comment` | `string` | Yes | — |
-
-
-
-**Output:** _empty object_
-
-
----
-
-## timesheetExport.deleteComment
-
-`resource.timesheetExport.deleteComment`
-
-Delete one comment from a timesheet export record (TimesheetExport).
+Delete a roster record (Roster) by its Id.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.deputy.api.resource.timesheetExport.deleteComment({ id: 1, commentId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-| `commentId` | `number` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
-
-
-
----
-
-## timesheetExport.get
-
-`resource.timesheetExport.get`
-
-Get one timesheet export record (TimesheetExport) by its Id.
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetExport.get({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Id` | `number \| null` | No | — |
-| `Label` | `string \| null` | No | — |
-| `Company` | `number \| null` | No | — |
-| `CompanyPeriod` | `number \| null` | No | — |
-| `ExportData` | `string \| null` | No | — |
-| `Creator` | `number \| null` | No | — |
-| `Created` | `string \| null` | No | — |
-| `Modified` | `string \| null` | No | — |
-| `CompanyObject` | `object \| null` | No | — |
-| `CompanyPeriodObject` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="CompanyObject full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-
-<Accordion title="CompanyPeriodObject full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## timesheetExport.getAsOf
-
-`resource.timesheetExport.getAsOf`
-
-Get a timesheet export record (TimesheetExport) as it was at an earlier time (`timestamp`, Unix seconds).
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetExport.getAsOf({ id: 1, timestamp: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-| `timestamp` | `number` | Yes | Unix epoch seconds |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Id` | `number \| null` | No | — |
-| `Label` | `string \| null` | No | — |
-| `Company` | `number \| null` | No | — |
-| `CompanyPeriod` | `number \| null` | No | — |
-| `ExportData` | `string \| null` | No | — |
-| `Creator` | `number \| null` | No | — |
-| `Created` | `string \| null` | No | — |
-| `Modified` | `string \| null` | No | — |
-| `CompanyObject` | `object \| null` | No | — |
-| `CompanyPeriodObject` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="CompanyObject full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-
-<Accordion title="CompanyPeriodObject full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## timesheetExport.getFieldInfo
-
-`resource.timesheetExport.getFieldInfo`
-
-Get field metadata for TimesheetExport. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetExport.getFieldInfo({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** _empty object_
-
-
----
-
-## timesheetExport.list
-
-`resource.timesheetExport.list`
-
-List timesheet export records (TimesheetExport) the caller can see, up to 500 per call. For a filtered or paged list use resource.timesheetExport.search.
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetExport.list({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  Id?: number | null,
-  Label?: string | null,
-  Company?: number | null,
-  CompanyPeriod?: number | null,
-  ExportData?: string | null,
-  Creator?: number | null,
-  Created?: string | null,
-  Modified?: string | null,
-  CompanyObject?: {
-  } | null,
-  CompanyPeriodObject?: {
-  } | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## timesheetExport.listComments
-
-`resource.timesheetExport.listComments`
-
-List the comments on one timesheet export record (TimesheetExport).
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetExport.listComments({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  Id?: number | null,
-  Comment?: string | null,
-  Creator?: number | null,
-  Created?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## timesheetExport.listHistory
-
-`resource.timesheetExport.listHistory`
-
-List the change history of one timesheet export record (TimesheetExport).
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetExport.listHistory({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  Id?: number | null,
-  Label?: string | null,
-  Company?: number | null,
-  CompanyPeriod?: number | null,
-  ExportData?: string | null,
-  Creator?: number | null,
-  Created?: string | null,
-  Modified?: string | null,
-  CompanyObject?: {
-  } | null,
-  CompanyPeriodObject?: {
-  } | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## timesheetExport.predict
-
-`resource.timesheetExport.predict`
-
-Find existing timesheet export records (TimesheetExport) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetExport.predict({ Label: 'Week ending 14 Dec' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Label` | `string` | No | — |
-| `Company` | `number` | No | — |
-| `CompanyPeriod` | `number` | No | — |
-| `ExportData` | `string` | No | — |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  Id?: number | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## timesheetExport.search
-
-`resource.timesheetExport.search`
-
-Search timesheet export records (TimesheetExport). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetExport.search({
-	search: {
-		s1: { field: 'Id', data: 1, type: 'ge' },
-	},
-	max: 100,
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `search` | `object` | No | Map of search clauses keyed by an arbitrary id (e.g. `s1`, `s2`). Each clause filters one field. |
-| `sort` | `Record<string, asc \| desc>` | No | Map of field name → `asc` or `desc`. |
-| `start` | `number` | No | Pagination offset (0-indexed). |
-| `max` | `number` | No | Max records per page (server caps at 500). |
-| `join` | `string[]` | No | Related ORMs to expand inline (e.g. `["EmployeeObject"]`). |
-
-<AccordionGroup>
-<Accordion title="search full type">
-
-```text
-Record<string, {
-  field: string,
-  data: any,
-  type: eq | ne | gt | lt | ge | le | is | is not | in | not in | starts | contains
-}>
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  Id?: number | null,
-  Label?: string | null,
-  Company?: number | null,
-  CompanyPeriod?: number | null,
-  ExportData?: string | null,
-  Creator?: number | null,
-  Created?: string | null,
-  Modified?: string | null,
-  CompanyObject?: {
-  } | null,
-  CompanyPeriodObject?: {
-  } | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## timesheetPayForecast.addComment
-
-`resource.timesheetPayForecast.addComment`
-
-Add a comment to one timesheet pay forecast record (TimesheetPayForecast).
-
-**Risk:** `write`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayForecast.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-| `Comment` | `string` | Yes | — |
-
-
-
-**Output:** _empty object_
-
-
----
-
-## timesheetPayForecast.bulkUpsert
-
-`resource.timesheetPayForecast.bulkUpsert`
-
-Bulk create/update TimesheetPayForecast. Accepts an array of records. Each record is processed independently.
-
-**Risk:** `write`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayForecast.bulkUpsert({
-	records: [{ Timesheet: 1042, PayRule: 4 }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="records full type">
-
-```text
-{
-  Id?: number,
-  Timesheet?: number,
-  PayRule?: number,
-  Value?: number,
-  Cost?: number,
-  Creator?: any,
-  Created?: any,
-  Modified?: any,
-  TimesheetObject?: any,
-  PayRuleObject?: any
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  Id?: number | null,
-  Timesheet?: number | null,
-  PayRule?: number | null,
-  Value?: number | null,
-  Cost?: number | null,
-  Creator?: number | null,
-  Created?: string | null,
-  Modified?: string | null,
-  TimesheetObject?: {
-  } | null,
-  PayRuleObject?: {
-  } | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## timesheetPayForecast.create
-
-`resource.timesheetPayForecast.create`
-
-Create a timesheet pay forecast record (TimesheetPayForecast). Send the fields to set; the answer is the new record with its Id.
-
-**Risk:** `write`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayForecast.create({ Timesheet: 1042, PayRule: 4 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Timesheet` | `number` | Yes | — |
-| `PayRule` | `number` | Yes | — |
-| `Value` | `number` | No | — |
-| `Cost` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Id` | `number \| null` | No | — |
-| `Timesheet` | `number \| null` | No | — |
-| `PayRule` | `number \| null` | No | — |
-| `Value` | `number \| null` | No | — |
-| `Cost` | `number \| null` | No | — |
-| `Creator` | `number \| null` | No | — |
-| `Created` | `string \| null` | No | — |
-| `Modified` | `string \| null` | No | — |
-| `TimesheetObject` | `object \| null` | No | — |
-| `PayRuleObject` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="TimesheetObject full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-
-<Accordion title="PayRuleObject full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## timesheetPayForecast.delete
-
-`resource.timesheetPayForecast.delete`
-
-Delete a timesheet pay forecast record (TimesheetPayForecast) by its Id.
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.deputy.api.resource.timesheetPayForecast.delete({ id: 1 });
+await corsair.deputy.api.resource.roster.delete({ id: 1 });
 ```
 
 **Input**
@@ -911,16 +237,16 @@ string | {
 
 ---
 
-## timesheetPayForecast.deleteComment
+## roster.deleteComment
 
-`resource.timesheetPayForecast.deleteComment`
+`resource.roster.deleteComment`
 
-Delete one comment from a timesheet pay forecast record (TimesheetPayForecast).
+Delete one comment from a roster record (Roster).
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.deputy.api.resource.timesheetPayForecast.deleteComment({ id: 1, commentId: 1 });
+await corsair.deputy.api.resource.roster.deleteComment({ id: 1, commentId: 1 });
 ```
 
 **Input**
@@ -942,16 +268,16 @@ await corsair.deputy.api.resource.timesheetPayForecast.deleteComment({ id: 1, co
 
 ---
 
-## timesheetPayForecast.get
+## roster.get
 
-`resource.timesheetPayForecast.get`
+`resource.roster.get`
 
-Get one timesheet pay forecast record (TimesheetPayForecast) by its Id.
+Get one roster record (Roster) by its Id.
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.timesheetPayForecast.get({ id: 1 });
+await corsair.deputy.api.resource.roster.get({ id: 1 });
 ```
 
 **Input**
@@ -967,18 +293,55 @@ await corsair.deputy.api.resource.timesheetPayForecast.get({ id: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `Id` | `number \| null` | No | — |
-| `Timesheet` | `number \| null` | No | — |
-| `PayRule` | `number \| null` | No | — |
-| `Value` | `number \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `StartTime` | `number \| null` | No | — |
+| `EndTime` | `number \| null` | No | — |
+| `Mealbreak` | `string \| null` | No | — |
+| `Slots` | `object[] \| string \| null` | No | The break slots. The live API answers a list of slot objects; the reference gives a string. |
+| `TotalTime` | `number \| null` | No | — |
 | `Cost` | `number \| null` | No | — |
+| `OperationalUnit` | `number \| null` | No | — |
+| `Employee` | `number \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `Warning` | `string \| null` | No | — |
+| `WarningOverrideComment` | `string \| null` | No | — |
+| `Published` | `boolean \| null` | No | — |
+| `MatchedByTimesheet` | `number \| null` | No | — |
+| `CustomFieldData` | `number \| null` | No | — |
+| `Open` | `boolean \| null` | No | — |
+| `ApprovalRequired` | `boolean \| null` | No | — |
+| `ConfirmStatus` | `number \| null` | No | — |
+| `ConfirmComment` | `string \| null` | No | — |
+| `ConfirmBy` | `number \| null` | No | — |
+| `ConfirmTime` | `number \| null` | No | — |
+| `SwapStatus` | `number \| null` | No | — |
+| `SwapManageBy` | `number \| null` | No | — |
+| `ShiftTemplate` | `number \| null` | No | — |
+| `ConnectStatus` | `number \| null` | No | — |
+| `ParentId` | `number \| null` | No | — |
 | `Creator` | `number \| null` | No | — |
 | `Created` | `string \| null` | No | — |
 | `Modified` | `string \| null` | No | — |
-| `TimesheetObject` | `object \| null` | No | — |
-| `PayRuleObject` | `object \| null` | No | — |
+| `OperationalUnitObject` | `object \| null` | No | — |
+| `EmployeeObject` | `object \| null` | No | — |
+| `MatchedByTimesheetObject` | `object \| null` | No | — |
+| `CustomFieldDataObject` | `object \| null` | No | — |
+| `ConfirmByObject` | `object \| null` | No | — |
+| `SwapManageByObject` | `object \| null` | No | — |
+| `ShiftTemplateObject` | `object \| null` | No | — |
+| `Parent` | `object \| null` | No | — |
+| `DirtyDeputecRosterLiveStateAsRoster` | `boolean \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="TimesheetObject full type">
+<Accordion title="Slots full type">
+
+```text
+{
+}[] | string | null
+```
+</Accordion>
+
+<Accordion title="OperationalUnitObject full type">
 
 ```text
 {
@@ -986,7 +349,55 @@ await corsair.deputy.api.resource.timesheetPayForecast.get({ id: 1 });
 ```
 </Accordion>
 
-<Accordion title="PayRuleObject full type">
+<Accordion title="EmployeeObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="MatchedByTimesheetObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="CustomFieldDataObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="ConfirmByObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="SwapManageByObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="ShiftTemplateObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="Parent full type">
 
 ```text
 {
@@ -999,16 +410,16 @@ await corsair.deputy.api.resource.timesheetPayForecast.get({ id: 1 });
 
 ---
 
-## timesheetPayForecast.getAsOf
+## roster.getAsOf
 
-`resource.timesheetPayForecast.getAsOf`
+`resource.roster.getAsOf`
 
-Get a timesheet pay forecast record (TimesheetPayForecast) as it was at an earlier time (`timestamp`, Unix seconds).
+Get a roster record (Roster) as it was at an earlier time (`timestamp`, Unix seconds).
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.timesheetPayForecast.getAsOf({ id: 1, timestamp: 1 });
+await corsair.deputy.api.resource.roster.getAsOf({ id: 1, timestamp: 1 });
 ```
 
 **Input**
@@ -1025,18 +436,55 @@ await corsair.deputy.api.resource.timesheetPayForecast.getAsOf({ id: 1, timestam
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `Id` | `number \| null` | No | — |
-| `Timesheet` | `number \| null` | No | — |
-| `PayRule` | `number \| null` | No | — |
-| `Value` | `number \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `StartTime` | `number \| null` | No | — |
+| `EndTime` | `number \| null` | No | — |
+| `Mealbreak` | `string \| null` | No | — |
+| `Slots` | `object[] \| string \| null` | No | The break slots. The live API answers a list of slot objects; the reference gives a string. |
+| `TotalTime` | `number \| null` | No | — |
 | `Cost` | `number \| null` | No | — |
+| `OperationalUnit` | `number \| null` | No | — |
+| `Employee` | `number \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `Warning` | `string \| null` | No | — |
+| `WarningOverrideComment` | `string \| null` | No | — |
+| `Published` | `boolean \| null` | No | — |
+| `MatchedByTimesheet` | `number \| null` | No | — |
+| `CustomFieldData` | `number \| null` | No | — |
+| `Open` | `boolean \| null` | No | — |
+| `ApprovalRequired` | `boolean \| null` | No | — |
+| `ConfirmStatus` | `number \| null` | No | — |
+| `ConfirmComment` | `string \| null` | No | — |
+| `ConfirmBy` | `number \| null` | No | — |
+| `ConfirmTime` | `number \| null` | No | — |
+| `SwapStatus` | `number \| null` | No | — |
+| `SwapManageBy` | `number \| null` | No | — |
+| `ShiftTemplate` | `number \| null` | No | — |
+| `ConnectStatus` | `number \| null` | No | — |
+| `ParentId` | `number \| null` | No | — |
 | `Creator` | `number \| null` | No | — |
 | `Created` | `string \| null` | No | — |
 | `Modified` | `string \| null` | No | — |
-| `TimesheetObject` | `object \| null` | No | — |
-| `PayRuleObject` | `object \| null` | No | — |
+| `OperationalUnitObject` | `object \| null` | No | — |
+| `EmployeeObject` | `object \| null` | No | — |
+| `MatchedByTimesheetObject` | `object \| null` | No | — |
+| `CustomFieldDataObject` | `object \| null` | No | — |
+| `ConfirmByObject` | `object \| null` | No | — |
+| `SwapManageByObject` | `object \| null` | No | — |
+| `ShiftTemplateObject` | `object \| null` | No | — |
+| `Parent` | `object \| null` | No | — |
+| `DirtyDeputecRosterLiveStateAsRoster` | `boolean \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="TimesheetObject full type">
+<Accordion title="Slots full type">
+
+```text
+{
+}[] | string | null
+```
+</Accordion>
+
+<Accordion title="OperationalUnitObject full type">
 
 ```text
 {
@@ -1044,7 +492,55 @@ await corsair.deputy.api.resource.timesheetPayForecast.getAsOf({ id: 1, timestam
 ```
 </Accordion>
 
-<Accordion title="PayRuleObject full type">
+<Accordion title="EmployeeObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="MatchedByTimesheetObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="CustomFieldDataObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="ConfirmByObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="SwapManageByObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="ShiftTemplateObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="Parent full type">
 
 ```text
 {
@@ -1057,16 +553,16 @@ await corsair.deputy.api.resource.timesheetPayForecast.getAsOf({ id: 1, timestam
 
 ---
 
-## timesheetPayForecast.getFieldInfo
+## roster.getFieldInfo
 
-`resource.timesheetPayForecast.getFieldInfo`
+`resource.roster.getFieldInfo`
 
-Get field metadata for TimesheetPayForecast. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
+Get field metadata for Roster. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.timesheetPayForecast.getFieldInfo({});
+await corsair.deputy.api.resource.roster.getFieldInfo({});
 ```
 
 **Input:** _empty object_
@@ -1077,16 +573,16 @@ await corsair.deputy.api.resource.timesheetPayForecast.getFieldInfo({});
 
 ---
 
-## timesheetPayForecast.list
+## roster.list
 
-`resource.timesheetPayForecast.list`
+`resource.roster.list`
 
-List timesheet pay forecast records (TimesheetPayForecast) the caller can see, up to 500 per call. For a filtered or paged list use resource.timesheetPayForecast.search.
+List roster records (Roster) the caller can see, up to 500 per call. For a filtered or paged list use resource.roster.search.
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.timesheetPayForecast.list({});
+await corsair.deputy.api.resource.roster.list({});
 ```
 
 **Input:** _empty object_
@@ -1100,17 +596,53 @@ await corsair.deputy.api.resource.timesheetPayForecast.list({});
 ```text
 {
   Id?: number | null,
-  Timesheet?: number | null,
-  PayRule?: number | null,
-  Value?: number | null,
+  Date?: string | null,
+  StartTime?: number | null,
+  EndTime?: number | null,
+  Mealbreak?: string | null,
+  Slots?: {
+  }[] | string | null,
+  TotalTime?: number | null,
   Cost?: number | null,
+  OperationalUnit?: number | null,
+  Employee?: number | null,
+  Comment?: string | null,
+  Warning?: string | null,
+  WarningOverrideComment?: string | null,
+  Published?: boolean | null,
+  MatchedByTimesheet?: number | null,
+  CustomFieldData?: number | null,
+  Open?: boolean | null,
+  ApprovalRequired?: boolean | null,
+  ConfirmStatus?: number | null,
+  ConfirmComment?: string | null,
+  ConfirmBy?: number | null,
+  ConfirmTime?: number | null,
+  SwapStatus?: number | null,
+  SwapManageBy?: number | null,
+  ShiftTemplate?: number | null,
+  ConnectStatus?: number | null,
+  ParentId?: number | null,
   Creator?: number | null,
   Created?: string | null,
   Modified?: string | null,
-  TimesheetObject?: {
+  OperationalUnitObject?: {
   } | null,
-  PayRuleObject?: {
-  } | null
+  EmployeeObject?: {
+  } | null,
+  MatchedByTimesheetObject?: {
+  } | null,
+  CustomFieldDataObject?: {
+  } | null,
+  ConfirmByObject?: {
+  } | null,
+  SwapManageByObject?: {
+  } | null,
+  ShiftTemplateObject?: {
+  } | null,
+  Parent?: {
+  } | null,
+  DirtyDeputecRosterLiveStateAsRoster?: boolean | null
 }[]
 ```
 </Accordion>
@@ -1119,16 +651,16 @@ await corsair.deputy.api.resource.timesheetPayForecast.list({});
 
 ---
 
-## timesheetPayForecast.listComments
+## roster.listComments
 
-`resource.timesheetPayForecast.listComments`
+`resource.roster.listComments`
 
-List the comments on one timesheet pay forecast record (TimesheetPayForecast).
+List the comments on one roster record (Roster).
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.timesheetPayForecast.listComments({ id: 1 });
+await corsair.deputy.api.resource.roster.listComments({ id: 1 });
 ```
 
 **Input**
@@ -1158,16 +690,16 @@ await corsair.deputy.api.resource.timesheetPayForecast.listComments({ id: 1 });
 
 ---
 
-## timesheetPayForecast.listHistory
+## roster.listHistory
 
-`resource.timesheetPayForecast.listHistory`
+`resource.roster.listHistory`
 
-List the change history of one timesheet pay forecast record (TimesheetPayForecast).
+List the change history of one roster record (Roster).
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.timesheetPayForecast.listHistory({ id: 1 });
+await corsair.deputy.api.resource.roster.listHistory({ id: 1 });
 ```
 
 **Input**
@@ -1186,819 +718,53 @@ await corsair.deputy.api.resource.timesheetPayForecast.listHistory({ id: 1 });
 ```text
 {
   Id?: number | null,
-  Timesheet?: number | null,
-  PayRule?: number | null,
-  Value?: number | null,
+  Date?: string | null,
+  StartTime?: number | null,
+  EndTime?: number | null,
+  Mealbreak?: string | null,
+  Slots?: {
+  }[] | string | null,
+  TotalTime?: number | null,
   Cost?: number | null,
-  Creator?: number | null,
-  Created?: string | null,
-  Modified?: string | null,
-  TimesheetObject?: {
-  } | null,
-  PayRuleObject?: {
-  } | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## timesheetPayForecast.predict
-
-`resource.timesheetPayForecast.predict`
-
-Find existing timesheet pay forecast records (TimesheetPayForecast) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayForecast.predict({ Timesheet: 1042 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Timesheet` | `number` | No | — |
-| `PayRule` | `number` | No | — |
-| `Value` | `number` | No | — |
-| `Cost` | `number` | No | — |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  Id?: number | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## timesheetPayForecast.search
-
-`resource.timesheetPayForecast.search`
-
-Search timesheet pay forecast records (TimesheetPayForecast). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayForecast.search({
-	search: {
-		s1: { field: 'Id', data: 1, type: 'ge' },
-	},
-	max: 100,
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `search` | `object` | No | Map of search clauses keyed by an arbitrary id (e.g. `s1`, `s2`). Each clause filters one field. |
-| `sort` | `Record<string, asc \| desc>` | No | Map of field name → `asc` or `desc`. |
-| `start` | `number` | No | Pagination offset (0-indexed). |
-| `max` | `number` | No | Max records per page (server caps at 500). |
-| `join` | `string[]` | No | Related ORMs to expand inline (e.g. `["EmployeeObject"]`). |
-
-<AccordionGroup>
-<Accordion title="search full type">
-
-```text
-Record<string, {
-  field: string,
-  data: any,
-  type: eq | ne | gt | lt | ge | le | is | is not | in | not in | starts | contains
-}>
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  Id?: number | null,
-  Timesheet?: number | null,
-  PayRule?: number | null,
-  Value?: number | null,
-  Cost?: number | null,
-  Creator?: number | null,
-  Created?: string | null,
-  Modified?: string | null,
-  TimesheetObject?: {
-  } | null,
-  PayRuleObject?: {
-  } | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## timesheetPayForecast.update
-
-`resource.timesheetPayForecast.update`
-
-Update a timesheet pay forecast record (TimesheetPayForecast) by Id. Fields left out keep their values; the answer is the updated record.
-
-**Risk:** `write`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayForecast.update({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-| `Timesheet` | `number` | No | — |
-| `PayRule` | `number` | No | — |
-| `Value` | `number` | No | — |
-| `Cost` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Id` | `number \| null` | No | — |
-| `Timesheet` | `number \| null` | No | — |
-| `PayRule` | `number \| null` | No | — |
-| `Value` | `number \| null` | No | — |
-| `Cost` | `number \| null` | No | — |
-| `Creator` | `number \| null` | No | — |
-| `Created` | `string \| null` | No | — |
-| `Modified` | `string \| null` | No | — |
-| `TimesheetObject` | `object \| null` | No | — |
-| `PayRuleObject` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="TimesheetObject full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-
-<Accordion title="PayRuleObject full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## timesheetPayReturn.addComment
-
-`resource.timesheetPayReturn.addComment`
-
-Add a comment to one timesheet pay return record (TimesheetPayReturn).
-
-**Risk:** `write`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturn.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-| `Comment` | `string` | Yes | — |
-
-
-
-**Output:** _empty object_
-
-
----
-
-## timesheetPayReturn.bulkUpsert
-
-`resource.timesheetPayReturn.bulkUpsert`
-
-Bulk create/update TimesheetPayReturn. Accepts an array of records. Each record is processed independently. It sets a timesheet's pay line, which changes what the employee is paid.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturn.bulkUpsert({
-	records: [{ Timesheet: 1042, PayRule: 4 }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `records` | `object[]` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="records full type">
-
-```text
-{
-  Id?: number,
-  Timesheet?: number,
-  PayRule?: number,
-  Overridden?: boolean,
-  Value?: number,
-  Cost?: number,
-  OverrideComment?: string,
-  ToilValue?: number,
-  ToilMultiplier?: number,
-  Creator?: any,
-  Created?: any,
-  Modified?: any,
-  TimesheetObject?: any,
-  PayRuleObject?: any
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  Id?: number | null,
-  Timesheet?: number | null,
-  PayRule?: number | null,
-  Overridden?: boolean | null,
-  Value?: number | null,
-  Cost?: number | null,
-  OverrideComment?: string | null,
-  ToilValue?: number | null,
-  ToilMultiplier?: number | null,
-  Creator?: number | null,
-  Created?: string | null,
-  Modified?: string | null,
-  TimesheetObject?: {
-  } | null,
-  PayRuleObject?: {
-  } | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## timesheetPayReturn.create
-
-`resource.timesheetPayReturn.create`
-
-Create a timesheet pay return record (TimesheetPayReturn). Send the fields to set; the answer is the new record with its Id. It sets a timesheet's pay line, which changes what the employee is paid.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturn.create({ Timesheet: 1042, PayRule: 4 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Timesheet` | `number` | Yes | — |
-| `PayRule` | `number` | Yes | — |
-| `Overridden` | `boolean` | No | — |
-| `Value` | `number` | No | — |
-| `Cost` | `number` | No | — |
-| `OverrideComment` | `string` | No | — |
-| `ToilValue` | `number` | No | — |
-| `ToilMultiplier` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Id` | `number \| null` | No | — |
-| `Timesheet` | `number \| null` | No | — |
-| `PayRule` | `number \| null` | No | — |
-| `Overridden` | `boolean \| null` | No | — |
-| `Value` | `number \| null` | No | — |
-| `Cost` | `number \| null` | No | — |
-| `OverrideComment` | `string \| null` | No | — |
-| `ToilValue` | `number \| null` | No | — |
-| `ToilMultiplier` | `number \| null` | No | — |
-| `Creator` | `number \| null` | No | — |
-| `Created` | `string \| null` | No | — |
-| `Modified` | `string \| null` | No | — |
-| `TimesheetObject` | `object \| null` | No | — |
-| `PayRuleObject` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="TimesheetObject full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-
-<Accordion title="PayRuleObject full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## timesheetPayReturn.delete
-
-`resource.timesheetPayReturn.delete`
-
-Delete a timesheet pay return record (TimesheetPayReturn) by its Id.
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturn.delete({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-
-
-
-**Output:** `string \| object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-string | {
-  success?: boolean | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## timesheetPayReturn.deleteComment
-
-`resource.timesheetPayReturn.deleteComment`
-
-Delete one comment from a timesheet pay return record (TimesheetPayReturn).
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturn.deleteComment({ id: 1, commentId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-| `commentId` | `number` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
-
-
-
----
-
-## timesheetPayReturn.get
-
-`resource.timesheetPayReturn.get`
-
-Get one timesheet pay return record (TimesheetPayReturn) by its Id.
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturn.get({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Id` | `number \| null` | No | — |
-| `Timesheet` | `number \| null` | No | — |
-| `PayRule` | `number \| null` | No | — |
-| `Overridden` | `boolean \| null` | No | — |
-| `Value` | `number \| null` | No | — |
-| `Cost` | `number \| null` | No | — |
-| `OverrideComment` | `string \| null` | No | — |
-| `ToilValue` | `number \| null` | No | — |
-| `ToilMultiplier` | `number \| null` | No | — |
-| `Creator` | `number \| null` | No | — |
-| `Created` | `string \| null` | No | — |
-| `Modified` | `string \| null` | No | — |
-| `TimesheetObject` | `object \| null` | No | — |
-| `PayRuleObject` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="TimesheetObject full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-
-<Accordion title="PayRuleObject full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## timesheetPayReturn.getAsOf
-
-`resource.timesheetPayReturn.getAsOf`
-
-Get a timesheet pay return record (TimesheetPayReturn) as it was at an earlier time (`timestamp`, Unix seconds).
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturn.getAsOf({ id: 1, timestamp: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-| `timestamp` | `number` | Yes | Unix epoch seconds |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Id` | `number \| null` | No | — |
-| `Timesheet` | `number \| null` | No | — |
-| `PayRule` | `number \| null` | No | — |
-| `Overridden` | `boolean \| null` | No | — |
-| `Value` | `number \| null` | No | — |
-| `Cost` | `number \| null` | No | — |
-| `OverrideComment` | `string \| null` | No | — |
-| `ToilValue` | `number \| null` | No | — |
-| `ToilMultiplier` | `number \| null` | No | — |
-| `Creator` | `number \| null` | No | — |
-| `Created` | `string \| null` | No | — |
-| `Modified` | `string \| null` | No | — |
-| `TimesheetObject` | `object \| null` | No | — |
-| `PayRuleObject` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="TimesheetObject full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-
-<Accordion title="PayRuleObject full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## timesheetPayReturn.getFieldInfo
-
-`resource.timesheetPayReturn.getFieldInfo`
-
-Get field metadata for TimesheetPayReturn. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturn.getFieldInfo({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** _empty object_
-
-
----
-
-## timesheetPayReturn.list
-
-`resource.timesheetPayReturn.list`
-
-List timesheet pay return records (TimesheetPayReturn) the caller can see, up to 500 per call. For a filtered or paged list use resource.timesheetPayReturn.search.
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturn.list({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  Id?: number | null,
-  Timesheet?: number | null,
-  PayRule?: number | null,
-  Overridden?: boolean | null,
-  Value?: number | null,
-  Cost?: number | null,
-  OverrideComment?: string | null,
-  ToilValue?: number | null,
-  ToilMultiplier?: number | null,
-  Creator?: number | null,
-  Created?: string | null,
-  Modified?: string | null,
-  TimesheetObject?: {
-  } | null,
-  PayRuleObject?: {
-  } | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## timesheetPayReturn.listComments
-
-`resource.timesheetPayReturn.listComments`
-
-List the comments on one timesheet pay return record (TimesheetPayReturn).
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturn.listComments({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  Id?: number | null,
+  OperationalUnit?: number | null,
+  Employee?: number | null,
   Comment?: string | null,
-  Creator?: number | null,
-  Created?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## timesheetPayReturn.listHistory
-
-`resource.timesheetPayReturn.listHistory`
-
-List the change history of one timesheet pay return record (TimesheetPayReturn).
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturn.listHistory({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  Id?: number | null,
-  Timesheet?: number | null,
-  PayRule?: number | null,
-  Overridden?: boolean | null,
-  Value?: number | null,
-  Cost?: number | null,
-  OverrideComment?: string | null,
-  ToilValue?: number | null,
-  ToilMultiplier?: number | null,
+  Warning?: string | null,
+  WarningOverrideComment?: string | null,
+  Published?: boolean | null,
+  MatchedByTimesheet?: number | null,
+  CustomFieldData?: number | null,
+  Open?: boolean | null,
+  ApprovalRequired?: boolean | null,
+  ConfirmStatus?: number | null,
+  ConfirmComment?: string | null,
+  ConfirmBy?: number | null,
+  ConfirmTime?: number | null,
+  SwapStatus?: number | null,
+  SwapManageBy?: number | null,
+  ShiftTemplate?: number | null,
+  ConnectStatus?: number | null,
+  ParentId?: number | null,
   Creator?: number | null,
   Created?: string | null,
   Modified?: string | null,
-  TimesheetObject?: {
+  OperationalUnitObject?: {
   } | null,
-  PayRuleObject?: {
-  } | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## timesheetPayReturn.predict
-
-`resource.timesheetPayReturn.predict`
-
-Find existing timesheet pay return records (TimesheetPayReturn) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturn.predict({ Timesheet: 1042 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Timesheet` | `number` | No | — |
-| `PayRule` | `number` | No | — |
-| `Overridden` | `boolean` | No | — |
-| `Value` | `number` | No | — |
-| `Cost` | `number` | No | — |
-| `OverrideComment` | `string` | No | — |
-| `ToilValue` | `number` | No | — |
-| `ToilMultiplier` | `number` | No | — |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  Id?: number | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## timesheetPayReturn.search
-
-`resource.timesheetPayReturn.search`
-
-Search timesheet pay return records (TimesheetPayReturn). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturn.search({
-	search: {
-		s1: { field: 'Id', data: 1, type: 'ge' },
-	},
-	max: 100,
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `search` | `object` | No | Map of search clauses keyed by an arbitrary id (e.g. `s1`, `s2`). Each clause filters one field. |
-| `sort` | `Record<string, asc \| desc>` | No | Map of field name → `asc` or `desc`. |
-| `start` | `number` | No | Pagination offset (0-indexed). |
-| `max` | `number` | No | Max records per page (server caps at 500). |
-| `join` | `string[]` | No | Related ORMs to expand inline (e.g. `["EmployeeObject"]`). |
-
-<AccordionGroup>
-<Accordion title="search full type">
-
-```text
-Record<string, {
-  field: string,
-  data: any,
-  type: eq | ne | gt | lt | ge | le | is | is not | in | not in | starts | contains
-}>
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  Id?: number | null,
-  Timesheet?: number | null,
-  PayRule?: number | null,
-  Overridden?: boolean | null,
-  Value?: number | null,
-  Cost?: number | null,
-  OverrideComment?: string | null,
-  ToilValue?: number | null,
-  ToilMultiplier?: number | null,
-  Creator?: number | null,
-  Created?: string | null,
-  Modified?: string | null,
-  TimesheetObject?: {
+  EmployeeObject?: {
   } | null,
-  PayRuleObject?: {
-  } | null
+  MatchedByTimesheetObject?: {
+  } | null,
+  CustomFieldDataObject?: {
+  } | null,
+  ConfirmByObject?: {
+  } | null,
+  SwapManageByObject?: {
+  } | null,
+  ShiftTemplateObject?: {
+  } | null,
+  Parent?: {
+  } | null,
+  DirtyDeputecRosterLiveStateAsRoster?: boolean | null
 }[]
 ```
 </Accordion>
@@ -2007,430 +773,61 @@ Record<string, {
 
 ---
 
-## timesheetPayReturn.update
+## roster.predict
 
-`resource.timesheetPayReturn.update`
+`resource.roster.predict`
 
-Update a timesheet pay return record (TimesheetPayReturn) by Id. Fields left out keep their values; the answer is the updated record. It sets a timesheet's pay line, which changes what the employee is paid.
+Find existing roster records (Roster) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.timesheetPayReturn.update({ id: 1 });
+await corsair.deputy.api.resource.roster.predict({ Employee: 7, StartTime: 1796720400 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-| `Timesheet` | `number` | No | — |
-| `PayRule` | `number` | No | — |
-| `Overridden` | `boolean` | No | — |
-| `Value` | `number` | No | — |
+| `Date` | `string` | No | — |
+| `StartTime` | `number` | No | — |
+| `EndTime` | `number` | No | — |
+| `Mealbreak` | `string` | No | — |
+| `Slots` | `object[] \| string` | No | The break slots. The live API answers a list of slot objects; the reference gives a string. |
+| `TotalTime` | `number` | No | — |
 | `Cost` | `number` | No | — |
-| `OverrideComment` | `string` | No | — |
-| `ToilValue` | `number` | No | — |
-| `ToilMultiplier` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Id` | `number \| null` | No | — |
-| `Timesheet` | `number \| null` | No | — |
-| `PayRule` | `number \| null` | No | — |
-| `Overridden` | `boolean \| null` | No | — |
-| `Value` | `number \| null` | No | — |
-| `Cost` | `number \| null` | No | — |
-| `OverrideComment` | `string \| null` | No | — |
-| `ToilValue` | `number \| null` | No | — |
-| `ToilMultiplier` | `number \| null` | No | — |
-| `Creator` | `number \| null` | No | — |
-| `Created` | `string \| null` | No | — |
-| `Modified` | `string \| null` | No | — |
-| `TimesheetObject` | `object \| null` | No | — |
-| `PayRuleObject` | `object \| null` | No | — |
+| `OperationalUnit` | `number` | No | — |
+| `Employee` | `number` | No | — |
+| `Comment` | `string` | No | — |
+| `Warning` | `string` | No | — |
+| `WarningOverrideComment` | `string` | No | — |
+| `Published` | `boolean` | No | — |
+| `MatchedByTimesheet` | `number` | No | — |
+| `CustomFieldData` | `number` | No | — |
+| `Open` | `boolean` | No | — |
+| `ApprovalRequired` | `boolean` | No | — |
+| `ConfirmStatus` | `number` | No | — |
+| `ConfirmComment` | `string` | No | — |
+| `ConfirmBy` | `number` | No | — |
+| `ConfirmTime` | `number` | No | — |
+| `SwapStatus` | `number` | No | — |
+| `SwapManageBy` | `number` | No | — |
+| `ShiftTemplate` | `number` | No | — |
+| `ConnectStatus` | `number` | No | — |
+| `ParentId` | `number` | No | — |
+| `Parent` | `object` | No | — |
+| `DirtyDeputecRosterLiveStateAsRoster` | `boolean` | No | — |
 
 <AccordionGroup>
-<Accordion title="TimesheetObject full type">
+<Accordion title="Slots full type">
 
 ```text
 {
-} | null
+}[] | string
 ```
 </Accordion>
 
-<Accordion title="PayRuleObject full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## timesheetPayReturnDetail.addComment
-
-`resource.timesheetPayReturnDetail.addComment`
-
-Add a comment to one timesheet pay return detail record (TimesheetPayReturnDetail).
-
-**Risk:** `write`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturnDetail.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-| `Comment` | `string` | Yes | — |
-
-
-
-**Output:** _empty object_
-
-
----
-
-## timesheetPayReturnDetail.deleteComment
-
-`resource.timesheetPayReturnDetail.deleteComment`
-
-Delete one comment from a timesheet pay return detail record (TimesheetPayReturnDetail).
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturnDetail.deleteComment({ id: 1, commentId: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-| `commentId` | `number` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `boolean \| null` | No | — |
-
-
-
----
-
-## timesheetPayReturnDetail.get
-
-`resource.timesheetPayReturnDetail.get`
-
-Get one timesheet pay return detail record (TimesheetPayReturnDetail) by its Id.
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturnDetail.get({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Id` | `number \| null` | No | — |
-| `TimesheetPayReturnId` | `number \| null` | No | — |
-| `StpClass` | `string \| null` | No | — |
-| `StpCode` | `string \| null` | No | — |
-| `IsMultiplier` | `boolean \| null` | No | — |
-| `MultiplierValue` | `number \| null` | No | — |
-| `Rate` | `number \| null` | No | — |
-| `PayRate` | `string \| null` | No | — |
-| `RemunerationType` | `number \| null` | No | — |
-| `RateType` | `number \| null` | No | — |
-| `RateTag` | `string \| null` | No | — |
-| `ExportCode` | `string \| null` | No | — |
-| `Level` | `string \| null` | No | — |
-| `PayrollId` | `string \| null` | No | — |
-| `TimesheetPayReturn` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="TimesheetPayReturn full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## timesheetPayReturnDetail.getAsOf
-
-`resource.timesheetPayReturnDetail.getAsOf`
-
-Get a timesheet pay return detail record (TimesheetPayReturnDetail) as it was at an earlier time (`timestamp`, Unix seconds).
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturnDetail.getAsOf({ id: 1, timestamp: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-| `timestamp` | `number` | Yes | Unix epoch seconds |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Id` | `number \| null` | No | — |
-| `TimesheetPayReturnId` | `number \| null` | No | — |
-| `StpClass` | `string \| null` | No | — |
-| `StpCode` | `string \| null` | No | — |
-| `IsMultiplier` | `boolean \| null` | No | — |
-| `MultiplierValue` | `number \| null` | No | — |
-| `Rate` | `number \| null` | No | — |
-| `PayRate` | `string \| null` | No | — |
-| `RemunerationType` | `number \| null` | No | — |
-| `RateType` | `number \| null` | No | — |
-| `RateTag` | `string \| null` | No | — |
-| `ExportCode` | `string \| null` | No | — |
-| `Level` | `string \| null` | No | — |
-| `PayrollId` | `string \| null` | No | — |
-| `TimesheetPayReturn` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="TimesheetPayReturn full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## timesheetPayReturnDetail.getFieldInfo
-
-`resource.timesheetPayReturnDetail.getFieldInfo`
-
-Get field metadata for TimesheetPayReturnDetail. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturnDetail.getFieldInfo({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** _empty object_
-
-
----
-
-## timesheetPayReturnDetail.list
-
-`resource.timesheetPayReturnDetail.list`
-
-List timesheet pay return detail records (TimesheetPayReturnDetail) the caller can see, up to 500 per call. For a filtered or paged list use resource.timesheetPayReturnDetail.search.
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturnDetail.list({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  Id?: number | null,
-  TimesheetPayReturnId?: number | null,
-  StpClass?: string | null,
-  StpCode?: string | null,
-  IsMultiplier?: boolean | null,
-  MultiplierValue?: number | null,
-  Rate?: number | null,
-  PayRate?: string | null,
-  RemunerationType?: number | null,
-  RateType?: number | null,
-  RateTag?: string | null,
-  ExportCode?: string | null,
-  Level?: string | null,
-  PayrollId?: string | null,
-  TimesheetPayReturn?: {
-  } | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## timesheetPayReturnDetail.listComments
-
-`resource.timesheetPayReturnDetail.listComments`
-
-List the comments on one timesheet pay return detail record (TimesheetPayReturnDetail).
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturnDetail.listComments({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  Id?: number | null,
-  Comment?: string | null,
-  Creator?: number | null,
-  Created?: string | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## timesheetPayReturnDetail.listHistory
-
-`resource.timesheetPayReturnDetail.listHistory`
-
-List the change history of one timesheet pay return detail record (TimesheetPayReturnDetail).
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturnDetail.listHistory({ id: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number` | Yes | Numeric id of the resource |
-
-
-
-**Output:** `object[]`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  Id?: number | null,
-  TimesheetPayReturnId?: number | null,
-  StpClass?: string | null,
-  StpCode?: string | null,
-  IsMultiplier?: boolean | null,
-  MultiplierValue?: number | null,
-  Rate?: number | null,
-  PayRate?: string | null,
-  RemunerationType?: number | null,
-  RateType?: number | null,
-  RateTag?: string | null,
-  ExportCode?: string | null,
-  Level?: string | null,
-  PayrollId?: string | null,
-  TimesheetPayReturn?: {
-  } | null
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## timesheetPayReturnDetail.predict
-
-`resource.timesheetPayReturnDetail.predict`
-
-Find existing timesheet pay return detail records (TimesheetPayReturnDetail) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
-
-**Risk:** `read`
-
-```ts
-await corsair.deputy.api.resource.timesheetPayReturnDetail.predict({ TimesheetPayReturnId: 55 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TimesheetPayReturnId` | `number` | No | — |
-| `StpClass` | `string` | No | — |
-| `StpCode` | `string` | No | — |
-| `IsMultiplier` | `boolean` | No | — |
-| `MultiplierValue` | `number` | No | — |
-| `Rate` | `number` | No | — |
-| `PayRate` | `string` | No | — |
-| `RemunerationType` | `number` | No | — |
-| `RateType` | `number` | No | — |
-| `RateTag` | `string` | No | — |
-| `ExportCode` | `string` | No | — |
-| `Level` | `string` | No | — |
-| `PayrollId` | `string` | No | — |
-| `TimesheetPayReturn` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="TimesheetPayReturn full type">
+<Accordion title="Parent full type">
 
 ```text
 {
@@ -2457,16 +854,16 @@ await corsair.deputy.api.resource.timesheetPayReturnDetail.predict({ TimesheetPa
 
 ---
 
-## timesheetPayReturnDetail.search
+## roster.search
 
-`resource.timesheetPayReturnDetail.search`
+`resource.roster.search`
 
-Search timesheet pay return detail records (TimesheetPayReturnDetail). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
+Search roster records (Roster). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.timesheetPayReturnDetail.search({
+await corsair.deputy.api.resource.roster.search({
 	search: {
 		s1: { field: 'Id', data: 1, type: 'ge' },
 	},
@@ -2507,21 +904,53 @@ Record<string, {
 ```text
 {
   Id?: number | null,
-  TimesheetPayReturnId?: number | null,
-  StpClass?: string | null,
-  StpCode?: string | null,
-  IsMultiplier?: boolean | null,
-  MultiplierValue?: number | null,
-  Rate?: number | null,
-  PayRate?: string | null,
-  RemunerationType?: number | null,
-  RateType?: number | null,
-  RateTag?: string | null,
-  ExportCode?: string | null,
-  Level?: string | null,
-  PayrollId?: string | null,
-  TimesheetPayReturn?: {
-  } | null
+  Date?: string | null,
+  StartTime?: number | null,
+  EndTime?: number | null,
+  Mealbreak?: string | null,
+  Slots?: {
+  }[] | string | null,
+  TotalTime?: number | null,
+  Cost?: number | null,
+  OperationalUnit?: number | null,
+  Employee?: number | null,
+  Comment?: string | null,
+  Warning?: string | null,
+  WarningOverrideComment?: string | null,
+  Published?: boolean | null,
+  MatchedByTimesheet?: number | null,
+  CustomFieldData?: number | null,
+  Open?: boolean | null,
+  ApprovalRequired?: boolean | null,
+  ConfirmStatus?: number | null,
+  ConfirmComment?: string | null,
+  ConfirmBy?: number | null,
+  ConfirmTime?: number | null,
+  SwapStatus?: number | null,
+  SwapManageBy?: number | null,
+  ShiftTemplate?: number | null,
+  ConnectStatus?: number | null,
+  ParentId?: number | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  OperationalUnitObject?: {
+  } | null,
+  EmployeeObject?: {
+  } | null,
+  MatchedByTimesheetObject?: {
+  } | null,
+  CustomFieldDataObject?: {
+  } | null,
+  ConfirmByObject?: {
+  } | null,
+  SwapManageByObject?: {
+  } | null,
+  ShiftTemplateObject?: {
+  } | null,
+  Parent?: {
+  } | null,
+  DirtyDeputecRosterLiveStateAsRoster?: boolean | null
 }[]
 ```
 </Accordion>
@@ -2530,16 +959,204 @@ Record<string, {
 
 ---
 
-## trainingModule.addComment
+## roster.update
 
-`resource.trainingModule.addComment`
+`resource.roster.update`
 
-Add a comment to one training module record (TrainingModule).
+Update a roster record (Roster) by Id. Fields left out keep their values; the answer is the updated record. A roster saved with Published true is published, and Deputy notifies its employee.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.resource.roster.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `Date` | `string` | No | — |
+| `StartTime` | `number` | No | — |
+| `EndTime` | `number` | No | — |
+| `Mealbreak` | `string` | No | — |
+| `Slots` | `object[] \| string` | No | The break slots. The live API answers a list of slot objects; the reference gives a string. |
+| `TotalTime` | `number` | No | — |
+| `Cost` | `number` | No | — |
+| `OperationalUnit` | `number` | No | — |
+| `Employee` | `number` | No | — |
+| `Comment` | `string` | No | — |
+| `Warning` | `string` | No | — |
+| `WarningOverrideComment` | `string` | No | — |
+| `Published` | `boolean` | No | — |
+| `MatchedByTimesheet` | `number` | No | — |
+| `CustomFieldData` | `number` | No | — |
+| `Open` | `boolean` | No | — |
+| `ApprovalRequired` | `boolean` | No | — |
+| `ConfirmStatus` | `number` | No | — |
+| `ConfirmComment` | `string` | No | — |
+| `ConfirmBy` | `number` | No | — |
+| `ConfirmTime` | `number` | No | — |
+| `SwapStatus` | `number` | No | — |
+| `SwapManageBy` | `number` | No | — |
+| `ShiftTemplate` | `number` | No | — |
+| `ConnectStatus` | `number` | No | — |
+| `ParentId` | `number` | No | — |
+| `Parent` | `object` | No | — |
+| `DirtyDeputecRosterLiveStateAsRoster` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="Slots full type">
+
+```text
+{
+}[] | string
+```
+</Accordion>
+
+<Accordion title="Parent full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `StartTime` | `number \| null` | No | — |
+| `EndTime` | `number \| null` | No | — |
+| `Mealbreak` | `string \| null` | No | — |
+| `Slots` | `object[] \| string \| null` | No | The break slots. The live API answers a list of slot objects; the reference gives a string. |
+| `TotalTime` | `number \| null` | No | — |
+| `Cost` | `number \| null` | No | — |
+| `OperationalUnit` | `number \| null` | No | — |
+| `Employee` | `number \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `Warning` | `string \| null` | No | — |
+| `WarningOverrideComment` | `string \| null` | No | — |
+| `Published` | `boolean \| null` | No | — |
+| `MatchedByTimesheet` | `number \| null` | No | — |
+| `CustomFieldData` | `number \| null` | No | — |
+| `Open` | `boolean \| null` | No | — |
+| `ApprovalRequired` | `boolean \| null` | No | — |
+| `ConfirmStatus` | `number \| null` | No | — |
+| `ConfirmComment` | `string \| null` | No | — |
+| `ConfirmBy` | `number \| null` | No | — |
+| `ConfirmTime` | `number \| null` | No | — |
+| `SwapStatus` | `number \| null` | No | — |
+| `SwapManageBy` | `number \| null` | No | — |
+| `ShiftTemplate` | `number \| null` | No | — |
+| `ConnectStatus` | `number \| null` | No | — |
+| `ParentId` | `number \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `OperationalUnitObject` | `object \| null` | No | — |
+| `EmployeeObject` | `object \| null` | No | — |
+| `MatchedByTimesheetObject` | `object \| null` | No | — |
+| `CustomFieldDataObject` | `object \| null` | No | — |
+| `ConfirmByObject` | `object \| null` | No | — |
+| `SwapManageByObject` | `object \| null` | No | — |
+| `ShiftTemplateObject` | `object \| null` | No | — |
+| `Parent` | `object \| null` | No | — |
+| `DirtyDeputecRosterLiveStateAsRoster` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Slots full type">
+
+```text
+{
+}[] | string | null
+```
+</Accordion>
+
+<Accordion title="OperationalUnitObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="EmployeeObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="MatchedByTimesheetObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="CustomFieldDataObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="ConfirmByObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="SwapManageByObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="ShiftTemplateObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="Parent full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rosterOpen.addComment
+
+`resource.rosterOpen.addComment`
+
+Add a comment to one roster open record (RosterOpen).
 
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.resource.trainingModule.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
+await corsair.deputy.api.resource.rosterOpen.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
 ```
 
 **Input**
@@ -2556,21 +1173,934 @@ await corsair.deputy.api.resource.trainingModule.addComment({ id: 1, Comment: 'C
 
 ---
 
-## trainingModule.bulkUpsert
+## rosterOpen.deleteComment
 
-`resource.trainingModule.bulkUpsert`
+`resource.rosterOpen.deleteComment`
 
-Bulk create/update TrainingModule. Accepts an array of records. Each record is processed independently.
+Delete one comment from a roster open record (RosterOpen).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.resource.rosterOpen.deleteComment({ id: 1, commentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `commentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## rosterOpen.get
+
+`resource.rosterOpen.get`
+
+Get one roster open record (RosterOpen) by its Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.rosterOpen.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Roster` | `number \| null` | No | — |
+| `Employee` | `number \| null` | No | — |
+| `Accepted` | `boolean \| null` | No | — |
+| `Seen` | `boolean \| null` | No | — |
+| `Declined` | `boolean \| null` | No | — |
+| `Link` | `string \| null` | No | — |
+| `Message` | `string \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `RosterObject` | `object \| null` | No | — |
+| `EmployeeObject` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="RosterObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="EmployeeObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rosterOpen.getAsOf
+
+`resource.rosterOpen.getAsOf`
+
+Get a roster open record (RosterOpen) as it was at an earlier time (`timestamp`, Unix seconds).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.rosterOpen.getAsOf({ id: 1, timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `timestamp` | `number` | Yes | Unix epoch seconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Roster` | `number \| null` | No | — |
+| `Employee` | `number \| null` | No | — |
+| `Accepted` | `boolean \| null` | No | — |
+| `Seen` | `boolean \| null` | No | — |
+| `Declined` | `boolean \| null` | No | — |
+| `Link` | `string \| null` | No | — |
+| `Message` | `string \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `RosterObject` | `object \| null` | No | — |
+| `EmployeeObject` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="RosterObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="EmployeeObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rosterOpen.getFieldInfo
+
+`resource.rosterOpen.getFieldInfo`
+
+Get field metadata for RosterOpen. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.rosterOpen.getFieldInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## rosterOpen.list
+
+`resource.rosterOpen.list`
+
+List roster open records (RosterOpen) the caller can see, up to 500 per call. For a filtered or paged list use resource.rosterOpen.search.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.rosterOpen.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Roster?: number | null,
+  Employee?: number | null,
+  Accepted?: boolean | null,
+  Seen?: boolean | null,
+  Declined?: boolean | null,
+  Link?: string | null,
+  Message?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  RosterObject?: {
+  } | null,
+  EmployeeObject?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rosterOpen.listComments
+
+`resource.rosterOpen.listComments`
+
+List the comments on one roster open record (RosterOpen).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.rosterOpen.listComments({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Comment?: string | null,
+  Creator?: number | null,
+  Created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rosterOpen.listHistory
+
+`resource.rosterOpen.listHistory`
+
+List the change history of one roster open record (RosterOpen).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.rosterOpen.listHistory({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Roster?: number | null,
+  Employee?: number | null,
+  Accepted?: boolean | null,
+  Seen?: boolean | null,
+  Declined?: boolean | null,
+  Link?: string | null,
+  Message?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  RosterObject?: {
+  } | null,
+  EmployeeObject?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rosterOpen.predict
+
+`resource.rosterOpen.predict`
+
+Find existing roster open records (RosterOpen) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.rosterOpen.predict({ Roster: 1042, Employee: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Roster` | `number` | No | — |
+| `Employee` | `number` | No | — |
+| `Accepted` | `boolean` | No | — |
+| `Seen` | `boolean` | No | — |
+| `Declined` | `boolean` | No | — |
+| `Link` | `string` | No | — |
+| `Message` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rosterOpen.search
+
+`resource.rosterOpen.search`
+
+Search roster open records (RosterOpen). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.rosterOpen.search({
+	search: {
+		s1: { field: 'Id', data: 1, type: 'ge' },
+	},
+	max: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `object` | No | Map of search clauses keyed by an arbitrary id (e.g. `s1`, `s2`). Each clause filters one field. |
+| `sort` | `Record<string, asc \| desc>` | No | Map of field name → `asc` or `desc`. |
+| `start` | `number` | No | Pagination offset (0-indexed). |
+| `max` | `number` | No | Max records per page (server caps at 500). |
+| `join` | `string[]` | No | Related ORMs to expand inline (e.g. `["EmployeeObject"]`). |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+Record<string, {
+  field: string,
+  data: any,
+  type: eq | ne | gt | lt | ge | le | is | is not | in | not in | starts | contains
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Roster?: number | null,
+  Employee?: number | null,
+  Accepted?: boolean | null,
+  Seen?: boolean | null,
+  Declined?: boolean | null,
+  Link?: string | null,
+  Message?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  RosterObject?: {
+  } | null,
+  EmployeeObject?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rosterSwap.addComment
+
+`resource.rosterSwap.addComment`
+
+Add a comment to one roster swap record (RosterSwap).
 
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.resource.trainingModule.bulkUpsert({
+await corsair.deputy.api.resource.rosterSwap.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `Comment` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## rosterSwap.deleteComment
+
+`resource.rosterSwap.deleteComment`
+
+Delete one comment from a roster swap record (RosterSwap).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.resource.rosterSwap.deleteComment({ id: 1, commentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `commentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## rosterSwap.get
+
+`resource.rosterSwap.get`
+
+Get one roster swap record (RosterSwap) by its Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.rosterSwap.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `SourceRoster` | `number \| null` | No | — |
+| `TargetRoster` | `number \| null` | No | — |
+| `Employee` | `number \| null` | No | — |
+| `Status` | `number \| null` | No | — |
+| `RequestMessage` | `string \| null` | No | — |
+| `ResponseMessage` | `string \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `SourceRosterObject` | `object \| null` | No | — |
+| `TargetRosterObject` | `object \| null` | No | — |
+| `EmployeeObject` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="SourceRosterObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="TargetRosterObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="EmployeeObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rosterSwap.getAsOf
+
+`resource.rosterSwap.getAsOf`
+
+Get a roster swap record (RosterSwap) as it was at an earlier time (`timestamp`, Unix seconds).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.rosterSwap.getAsOf({ id: 1, timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `timestamp` | `number` | Yes | Unix epoch seconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `SourceRoster` | `number \| null` | No | — |
+| `TargetRoster` | `number \| null` | No | — |
+| `Employee` | `number \| null` | No | — |
+| `Status` | `number \| null` | No | — |
+| `RequestMessage` | `string \| null` | No | — |
+| `ResponseMessage` | `string \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `SourceRosterObject` | `object \| null` | No | — |
+| `TargetRosterObject` | `object \| null` | No | — |
+| `EmployeeObject` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="SourceRosterObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="TargetRosterObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="EmployeeObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rosterSwap.getFieldInfo
+
+`resource.rosterSwap.getFieldInfo`
+
+Get field metadata for RosterSwap. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.rosterSwap.getFieldInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## rosterSwap.list
+
+`resource.rosterSwap.list`
+
+List roster swap records (RosterSwap) the caller can see, up to 500 per call. For a filtered or paged list use resource.rosterSwap.search.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.rosterSwap.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  SourceRoster?: number | null,
+  TargetRoster?: number | null,
+  Employee?: number | null,
+  Status?: number | null,
+  RequestMessage?: string | null,
+  ResponseMessage?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  SourceRosterObject?: {
+  } | null,
+  TargetRosterObject?: {
+  } | null,
+  EmployeeObject?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rosterSwap.listComments
+
+`resource.rosterSwap.listComments`
+
+List the comments on one roster swap record (RosterSwap).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.rosterSwap.listComments({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Comment?: string | null,
+  Creator?: number | null,
+  Created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rosterSwap.listHistory
+
+`resource.rosterSwap.listHistory`
+
+List the change history of one roster swap record (RosterSwap).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.rosterSwap.listHistory({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  SourceRoster?: number | null,
+  TargetRoster?: number | null,
+  Employee?: number | null,
+  Status?: number | null,
+  RequestMessage?: string | null,
+  ResponseMessage?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  SourceRosterObject?: {
+  } | null,
+  TargetRosterObject?: {
+  } | null,
+  EmployeeObject?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rosterSwap.predict
+
+`resource.rosterSwap.predict`
+
+Find existing roster swap records (RosterSwap) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.rosterSwap.predict({ SourceRoster: 1042, Employee: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SourceRoster` | `number` | No | — |
+| `TargetRoster` | `number` | No | — |
+| `Employee` | `number` | No | — |
+| `Status` | `number` | No | — |
+| `RequestMessage` | `string` | No | — |
+| `ResponseMessage` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rosterSwap.search
+
+`resource.rosterSwap.search`
+
+Search roster swap records (RosterSwap). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.rosterSwap.search({
+	search: {
+		s1: { field: 'Id', data: 1, type: 'ge' },
+	},
+	max: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `object` | No | Map of search clauses keyed by an arbitrary id (e.g. `s1`, `s2`). Each clause filters one field. |
+| `sort` | `Record<string, asc \| desc>` | No | Map of field name → `asc` or `desc`. |
+| `start` | `number` | No | Pagination offset (0-indexed). |
+| `max` | `number` | No | Max records per page (server caps at 500). |
+| `join` | `string[]` | No | Related ORMs to expand inline (e.g. `["EmployeeObject"]`). |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+Record<string, {
+  field: string,
+  data: any,
+  type: eq | ne | gt | lt | ge | le | is | is not | in | not in | starts | contains
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  SourceRoster?: number | null,
+  TargetRoster?: number | null,
+  Employee?: number | null,
+  Status?: number | null,
+  RequestMessage?: string | null,
+  ResponseMessage?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  SourceRosterObject?: {
+  } | null,
+  TargetRosterObject?: {
+  } | null,
+  EmployeeObject?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rosterTemplate.addComment
+
+`resource.rosterTemplate.addComment`
+
+Add a comment to one roster template record (RosterTemplate).
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.rosterTemplate.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `Comment` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## rosterTemplate.bulkUpsert
+
+`resource.rosterTemplate.bulkUpsert`
+
+Bulk create/update RosterTemplate. Accepts an array of records. Each record is processed independently.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.rosterTemplate.bulkUpsert({
 	records: [{
-		Title: 'Food safety supervisor',
-		Provider: 'TAFE NSW',
-		TimeRequiredDays: 2,
-		Comment: 'Required for every shift lead.',
+		Name: 'Weekday cafe roster',
+		Company: 1,
+		Type: 1,
+		Shifts: '[]',
+		TotalCount: 0,
+		StartFrom: '2026-12-08',
+		EndTo: '2026-12-14',
 	}],
 });
 ```
@@ -2587,13 +2117,14 @@ await corsair.deputy.api.resource.trainingModule.bulkUpsert({
 ```text
 {
   Id?: number,
-  Title?: string,
-  Provider?: string,
-  ProviderAddress?: number,
-  Cost?: number,
-  TimeRequiredDays?: number,
-  RenewalPeriodMonths?: number,
-  Comment?: string,
+  Name?: string,
+  Company?: number,
+  Type?: number,
+  Description?: string,
+  Shifts?: string,
+  TotalCount?: number,
+  StartFrom?: string,
+  EndTo?: string,
   Creator?: any,
   Created?: any,
   Modified?: any
@@ -2612,13 +2143,14 @@ await corsair.deputy.api.resource.trainingModule.bulkUpsert({
 ```text
 {
   Id?: number | null,
-  Title?: string | null,
-  Provider?: string | null,
-  ProviderAddress?: number | null,
-  Cost?: number | null,
-  TimeRequiredDays?: number | null,
-  RenewalPeriodMonths?: number | null,
-  Comment?: string | null,
+  Name?: string | null,
+  Company?: number | null,
+  Type?: number | null,
+  Description?: string | null,
+  Shifts?: string | null,
+  TotalCount?: number | null,
+  StartFrom?: string | null,
+  EndTo?: string | null,
   Creator?: number | null,
   Created?: string | null,
   Modified?: string | null
@@ -2630,20 +2162,23 @@ await corsair.deputy.api.resource.trainingModule.bulkUpsert({
 
 ---
 
-## trainingModule.create
+## rosterTemplate.create
 
-`resource.trainingModule.create`
+`resource.rosterTemplate.create`
 
-Create a training module record (TrainingModule). Send the fields to set; the answer is the new record with its Id.
+Create a roster template record (RosterTemplate). Send the fields to set; the answer is the new record with its Id.
 
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.resource.trainingModule.create({
-	Title: 'Food safety supervisor',
-	Provider: 'TAFE NSW',
-	TimeRequiredDays: 2,
-	Comment: 'Required for every shift lead.',
+await corsair.deputy.api.resource.rosterTemplate.create({
+	Name: 'Weekday cafe roster',
+	Company: 1,
+	Type: 1,
+	Shifts: '[]',
+	TotalCount: 0,
+	StartFrom: '2026-12-08',
+	EndTo: '2026-12-14',
 });
 ```
 
@@ -2651,13 +2186,14 @@ await corsair.deputy.api.resource.trainingModule.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Title` | `string` | Yes | — |
-| `Provider` | `string` | Yes | — |
-| `ProviderAddress` | `number` | No | — |
-| `Cost` | `number` | No | — |
-| `TimeRequiredDays` | `number` | Yes | — |
-| `RenewalPeriodMonths` | `number` | No | — |
-| `Comment` | `string` | Yes | — |
+| `Name` | `string` | Yes | — |
+| `Company` | `number` | Yes | — |
+| `Type` | `number` | Yes | — |
+| `Description` | `string` | No | — |
+| `Shifts` | `string` | Yes | — |
+| `TotalCount` | `number` | Yes | — |
+| `StartFrom` | `string` | Yes | — |
+| `EndTo` | `string` | Yes | — |
 
 
 
@@ -2666,13 +2202,14 @@ await corsair.deputy.api.resource.trainingModule.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `Id` | `number \| null` | No | — |
-| `Title` | `string \| null` | No | — |
-| `Provider` | `string \| null` | No | — |
-| `ProviderAddress` | `number \| null` | No | — |
-| `Cost` | `number \| null` | No | — |
-| `TimeRequiredDays` | `number \| null` | No | — |
-| `RenewalPeriodMonths` | `number \| null` | No | — |
-| `Comment` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Company` | `number \| null` | No | — |
+| `Type` | `number \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `Shifts` | `string \| null` | No | — |
+| `TotalCount` | `number \| null` | No | — |
+| `StartFrom` | `string \| null` | No | — |
+| `EndTo` | `string \| null` | No | — |
 | `Creator` | `number \| null` | No | — |
 | `Created` | `string \| null` | No | — |
 | `Modified` | `string \| null` | No | — |
@@ -2681,16 +2218,16 @@ await corsair.deputy.api.resource.trainingModule.create({
 
 ---
 
-## trainingModule.delete
+## rosterTemplate.delete
 
-`resource.trainingModule.delete`
+`resource.rosterTemplate.delete`
 
-Delete a training module record (TrainingModule) by its Id.
+Delete a roster template record (RosterTemplate) by its Id.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.deputy.api.resource.trainingModule.delete({ id: 1 });
+await corsair.deputy.api.resource.rosterTemplate.delete({ id: 1 });
 ```
 
 **Input**
@@ -2717,16 +2254,16 @@ string | {
 
 ---
 
-## trainingModule.deleteComment
+## rosterTemplate.deleteComment
 
-`resource.trainingModule.deleteComment`
+`resource.rosterTemplate.deleteComment`
 
-Delete one comment from a training module record (TrainingModule).
+Delete one comment from a roster template record (RosterTemplate).
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.deputy.api.resource.trainingModule.deleteComment({ id: 1, commentId: 1 });
+await corsair.deputy.api.resource.rosterTemplate.deleteComment({ id: 1, commentId: 1 });
 ```
 
 **Input**
@@ -2748,16 +2285,16 @@ await corsair.deputy.api.resource.trainingModule.deleteComment({ id: 1, commentI
 
 ---
 
-## trainingModule.get
+## rosterTemplate.get
 
-`resource.trainingModule.get`
+`resource.rosterTemplate.get`
 
-Get one training module record (TrainingModule) by its Id.
+Get one roster template record (RosterTemplate) by its Id.
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.trainingModule.get({ id: 1 });
+await corsair.deputy.api.resource.rosterTemplate.get({ id: 1 });
 ```
 
 **Input**
@@ -2773,13 +2310,14 @@ await corsair.deputy.api.resource.trainingModule.get({ id: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `Id` | `number \| null` | No | — |
-| `Title` | `string \| null` | No | — |
-| `Provider` | `string \| null` | No | — |
-| `ProviderAddress` | `number \| null` | No | — |
-| `Cost` | `number \| null` | No | — |
-| `TimeRequiredDays` | `number \| null` | No | — |
-| `RenewalPeriodMonths` | `number \| null` | No | — |
-| `Comment` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Company` | `number \| null` | No | — |
+| `Type` | `number \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `Shifts` | `string \| null` | No | — |
+| `TotalCount` | `number \| null` | No | — |
+| `StartFrom` | `string \| null` | No | — |
+| `EndTo` | `string \| null` | No | — |
 | `Creator` | `number \| null` | No | — |
 | `Created` | `string \| null` | No | — |
 | `Modified` | `string \| null` | No | — |
@@ -2788,16 +2326,16 @@ await corsair.deputy.api.resource.trainingModule.get({ id: 1 });
 
 ---
 
-## trainingModule.getAsOf
+## rosterTemplate.getAsOf
 
-`resource.trainingModule.getAsOf`
+`resource.rosterTemplate.getAsOf`
 
-Get a training module record (TrainingModule) as it was at an earlier time (`timestamp`, Unix seconds).
+Get a roster template record (RosterTemplate) as it was at an earlier time (`timestamp`, Unix seconds).
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.trainingModule.getAsOf({ id: 1, timestamp: 1 });
+await corsair.deputy.api.resource.rosterTemplate.getAsOf({ id: 1, timestamp: 1 });
 ```
 
 **Input**
@@ -2814,13 +2352,14 @@ await corsair.deputy.api.resource.trainingModule.getAsOf({ id: 1, timestamp: 1 }
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `Id` | `number \| null` | No | — |
-| `Title` | `string \| null` | No | — |
-| `Provider` | `string \| null` | No | — |
-| `ProviderAddress` | `number \| null` | No | — |
-| `Cost` | `number \| null` | No | — |
-| `TimeRequiredDays` | `number \| null` | No | — |
-| `RenewalPeriodMonths` | `number \| null` | No | — |
-| `Comment` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Company` | `number \| null` | No | — |
+| `Type` | `number \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `Shifts` | `string \| null` | No | — |
+| `TotalCount` | `number \| null` | No | — |
+| `StartFrom` | `string \| null` | No | — |
+| `EndTo` | `string \| null` | No | — |
 | `Creator` | `number \| null` | No | — |
 | `Created` | `string \| null` | No | — |
 | `Modified` | `string \| null` | No | — |
@@ -2829,16 +2368,16 @@ await corsair.deputy.api.resource.trainingModule.getAsOf({ id: 1, timestamp: 1 }
 
 ---
 
-## trainingModule.getFieldInfo
+## rosterTemplate.getFieldInfo
 
-`resource.trainingModule.getFieldInfo`
+`resource.rosterTemplate.getFieldInfo`
 
-Get field metadata for TrainingModule. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
+Get field metadata for RosterTemplate. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.trainingModule.getFieldInfo({});
+await corsair.deputy.api.resource.rosterTemplate.getFieldInfo({});
 ```
 
 **Input:** _empty object_
@@ -2849,16 +2388,16 @@ await corsair.deputy.api.resource.trainingModule.getFieldInfo({});
 
 ---
 
-## trainingModule.list
+## rosterTemplate.list
 
-`resource.trainingModule.list`
+`resource.rosterTemplate.list`
 
-List training module records (TrainingModule) the caller can see, up to 500 per call. For a filtered or paged list use resource.trainingModule.search.
+List roster template records (RosterTemplate) the caller can see, up to 500 per call. For a filtered or paged list use resource.rosterTemplate.search.
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.trainingModule.list({});
+await corsair.deputy.api.resource.rosterTemplate.list({});
 ```
 
 **Input:** _empty object_
@@ -2872,13 +2411,14 @@ await corsair.deputy.api.resource.trainingModule.list({});
 ```text
 {
   Id?: number | null,
-  Title?: string | null,
-  Provider?: string | null,
-  ProviderAddress?: number | null,
-  Cost?: number | null,
-  TimeRequiredDays?: number | null,
-  RenewalPeriodMonths?: number | null,
-  Comment?: string | null,
+  Name?: string | null,
+  Company?: number | null,
+  Type?: number | null,
+  Description?: string | null,
+  Shifts?: string | null,
+  TotalCount?: number | null,
+  StartFrom?: string | null,
+  EndTo?: string | null,
   Creator?: number | null,
   Created?: string | null,
   Modified?: string | null
@@ -2890,16 +2430,16 @@ await corsair.deputy.api.resource.trainingModule.list({});
 
 ---
 
-## trainingModule.listComments
+## rosterTemplate.listComments
 
-`resource.trainingModule.listComments`
+`resource.rosterTemplate.listComments`
 
-List the comments on one training module record (TrainingModule).
+List the comments on one roster template record (RosterTemplate).
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.trainingModule.listComments({ id: 1 });
+await corsair.deputy.api.resource.rosterTemplate.listComments({ id: 1 });
 ```
 
 **Input**
@@ -2929,16 +2469,16 @@ await corsair.deputy.api.resource.trainingModule.listComments({ id: 1 });
 
 ---
 
-## trainingModule.listHistory
+## rosterTemplate.listHistory
 
-`resource.trainingModule.listHistory`
+`resource.rosterTemplate.listHistory`
 
-List the change history of one training module record (TrainingModule).
+List the change history of one roster template record (RosterTemplate).
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.trainingModule.listHistory({ id: 1 });
+await corsair.deputy.api.resource.rosterTemplate.listHistory({ id: 1 });
 ```
 
 **Input**
@@ -2957,13 +2497,14 @@ await corsair.deputy.api.resource.trainingModule.listHistory({ id: 1 });
 ```text
 {
   Id?: number | null,
-  Title?: string | null,
-  Provider?: string | null,
-  ProviderAddress?: number | null,
-  Cost?: number | null,
-  TimeRequiredDays?: number | null,
-  RenewalPeriodMonths?: number | null,
-  Comment?: string | null,
+  Name?: string | null,
+  Company?: number | null,
+  Type?: number | null,
+  Description?: string | null,
+  Shifts?: string | null,
+  TotalCount?: number | null,
+  StartFrom?: string | null,
+  EndTo?: string | null,
   Creator?: number | null,
   Created?: string | null,
   Modified?: string | null
@@ -2975,29 +2516,30 @@ await corsair.deputy.api.resource.trainingModule.listHistory({ id: 1 });
 
 ---
 
-## trainingModule.predict
+## rosterTemplate.predict
 
-`resource.trainingModule.predict`
+`resource.rosterTemplate.predict`
 
-Find existing training module records (TrainingModule) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
+Find existing roster template records (RosterTemplate) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.trainingModule.predict({ Title: 'Food safety supervisor' });
+await corsair.deputy.api.resource.rosterTemplate.predict({ Name: 'Weekday cafe roster' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Title` | `string` | No | — |
-| `Provider` | `string` | No | — |
-| `ProviderAddress` | `number` | No | — |
-| `Cost` | `number` | No | — |
-| `TimeRequiredDays` | `number` | No | — |
-| `RenewalPeriodMonths` | `number` | No | — |
-| `Comment` | `string` | No | — |
+| `Name` | `string` | No | — |
+| `Company` | `number` | No | — |
+| `Type` | `number` | No | — |
+| `Description` | `string` | No | — |
+| `Shifts` | `string` | No | — |
+| `TotalCount` | `number` | No | — |
+| `StartFrom` | `string` | No | — |
+| `EndTo` | `string` | No | — |
 
 
 
@@ -3017,16 +2559,16 @@ await corsair.deputy.api.resource.trainingModule.predict({ Title: 'Food safety s
 
 ---
 
-## trainingModule.search
+## rosterTemplate.search
 
-`resource.trainingModule.search`
+`resource.rosterTemplate.search`
 
-Search training module records (TrainingModule). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
+Search roster template records (RosterTemplate). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.trainingModule.search({
+await corsair.deputy.api.resource.rosterTemplate.search({
 	search: {
 		s1: { field: 'Id', data: 1, type: 'ge' },
 	},
@@ -3067,13 +2609,14 @@ Record<string, {
 ```text
 {
   Id?: number | null,
-  Title?: string | null,
-  Provider?: string | null,
-  ProviderAddress?: number | null,
-  Cost?: number | null,
-  TimeRequiredDays?: number | null,
-  RenewalPeriodMonths?: number | null,
-  Comment?: string | null,
+  Name?: string | null,
+  Company?: number | null,
+  Type?: number | null,
+  Description?: string | null,
+  Shifts?: string | null,
+  TotalCount?: number | null,
+  StartFrom?: string | null,
+  EndTo?: string | null,
   Creator?: number | null,
   Created?: string | null,
   Modified?: string | null
@@ -3085,16 +2628,16 @@ Record<string, {
 
 ---
 
-## trainingModule.update
+## rosterTemplate.update
 
-`resource.trainingModule.update`
+`resource.rosterTemplate.update`
 
-Update a training module record (TrainingModule) by Id. Fields left out keep their values; the answer is the updated record.
+Update a roster template record (RosterTemplate) by Id. Fields left out keep their values; the answer is the updated record.
 
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.resource.trainingModule.update({ id: 1 });
+await corsair.deputy.api.resource.rosterTemplate.update({ id: 1 });
 ```
 
 **Input**
@@ -3102,13 +2645,14 @@ await corsair.deputy.api.resource.trainingModule.update({ id: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number` | Yes | Numeric id of the resource |
-| `Title` | `string` | No | — |
-| `Provider` | `string` | No | — |
-| `ProviderAddress` | `number` | No | — |
-| `Cost` | `number` | No | — |
-| `TimeRequiredDays` | `number` | No | — |
-| `RenewalPeriodMonths` | `number` | No | — |
-| `Comment` | `string` | No | — |
+| `Name` | `string` | No | — |
+| `Company` | `number` | No | — |
+| `Type` | `number` | No | — |
+| `Description` | `string` | No | — |
+| `Shifts` | `string` | No | — |
+| `TotalCount` | `number` | No | — |
+| `StartFrom` | `string` | No | — |
+| `EndTo` | `string` | No | — |
 
 
 
@@ -3117,13 +2661,14 @@ await corsair.deputy.api.resource.trainingModule.update({ id: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `Id` | `number \| null` | No | — |
-| `Title` | `string \| null` | No | — |
-| `Provider` | `string \| null` | No | — |
-| `ProviderAddress` | `number \| null` | No | — |
-| `Cost` | `number \| null` | No | — |
-| `TimeRequiredDays` | `number \| null` | No | — |
-| `RenewalPeriodMonths` | `number \| null` | No | — |
-| `Comment` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Company` | `number \| null` | No | — |
+| `Type` | `number \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `Shifts` | `string \| null` | No | — |
+| `TotalCount` | `number \| null` | No | — |
+| `StartFrom` | `string \| null` | No | — |
+| `EndTo` | `string \| null` | No | — |
 | `Creator` | `number \| null` | No | — |
 | `Created` | `string \| null` | No | — |
 | `Modified` | `string \| null` | No | — |
@@ -3132,16 +2677,16 @@ await corsair.deputy.api.resource.trainingModule.update({ id: 1 });
 
 ---
 
-## trainingRecord.addComment
+## salesData.addComment
 
-`resource.trainingRecord.addComment`
+`resource.salesData.addComment`
 
-Add a comment to one training record record (TrainingRecord).
+Add a comment to one sales data record (SalesData).
 
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.resource.trainingRecord.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
+await corsair.deputy.api.resource.salesData.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
 ```
 
 **Input**
@@ -3158,21 +2703,22 @@ await corsair.deputy.api.resource.trainingRecord.addComment({ id: 1, Comment: 'C
 
 ---
 
-## trainingRecord.bulkUpsert
+## salesData.bulkUpsert
 
-`resource.trainingRecord.bulkUpsert`
+`resource.salesData.bulkUpsert`
 
-Bulk create/update TrainingRecord. Accepts an array of records. Each record is processed independently.
+Bulk create/update SalesData. Accepts an array of records. Each record is processed independently.
 
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.resource.trainingRecord.bulkUpsert({
+await corsair.deputy.api.resource.salesData.bulkUpsert({
 	records: [{
-		Employee: 7,
-		Module: 3,
-		TrainingDate: '2026-12-08',
-		Active: true,
+		OperationalUnit: 3,
+		SalesRef: 'POS-20261208-01',
+		Date: '2026-12-08',
+		SalesQty: 214,
+		SalesAmount: 3180.5,
 	}],
 });
 ```
@@ -3189,18 +2735,20 @@ await corsair.deputy.api.resource.trainingRecord.bulkUpsert({
 ```text
 {
   Id?: number,
+  Date?: string,
+  Timestamp?: number,
   Employee?: number,
-  Module?: number,
-  TrainingDate?: string,
-  ExpiryDate?: string,
-  Active?: boolean,
-  Comment?: string,
-  File?: number,
+  OperationalUnit?: number,
+  SalesType?: string,
+  SalesRef?: string,
+  SalesQty?: number,
+  SalesAmount?: number,
+  SalesPayload?: string,
   Creator?: any,
   Created?: any,
   Modified?: any,
   EmployeeObject?: any,
-  ModuleObject?: any
+  OperationalUnitObject?: any
 }[]
 ```
 </Accordion>
@@ -3216,19 +2764,21 @@ await corsair.deputy.api.resource.trainingRecord.bulkUpsert({
 ```text
 {
   Id?: number | null,
+  Date?: string | null,
+  Timestamp?: number | null,
   Employee?: number | null,
-  Module?: number | null,
-  TrainingDate?: string | null,
-  ExpiryDate?: string | null,
-  Active?: boolean | null,
-  Comment?: string | null,
-  File?: number | null,
+  OperationalUnit?: number | null,
+  SalesType?: string | null,
+  SalesRef?: string | null,
+  SalesQty?: number | null,
+  SalesAmount?: number | null,
+  SalesPayload?: string | null,
   Creator?: number | null,
   Created?: string | null,
   Modified?: string | null,
   EmployeeObject?: {
   } | null,
-  ModuleObject?: {
+  OperationalUnitObject?: {
   } | null
 }[]
 ```
@@ -3238,20 +2788,21 @@ await corsair.deputy.api.resource.trainingRecord.bulkUpsert({
 
 ---
 
-## trainingRecord.create
+## salesData.create
 
-`resource.trainingRecord.create`
+`resource.salesData.create`
 
-Create a training record record (TrainingRecord). Send the fields to set; the answer is the new record with its Id.
+Create a sales data record (SalesData). Send the fields to set; the answer is the new record with its Id.
 
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.resource.trainingRecord.create({
-	Employee: 7,
-	Module: 3,
-	TrainingDate: '2026-12-08',
-	Active: true,
+await corsair.deputy.api.resource.salesData.create({
+	OperationalUnit: 3,
+	SalesRef: 'POS-20261208-01',
+	Date: '2026-12-08',
+	SalesQty: 214,
+	SalesAmount: 3180.5,
 });
 ```
 
@@ -3259,13 +2810,15 @@ await corsair.deputy.api.resource.trainingRecord.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Employee` | `number` | Yes | — |
-| `Module` | `number` | Yes | — |
-| `TrainingDate` | `string` | Yes | — |
-| `ExpiryDate` | `string` | No | — |
-| `Active` | `boolean` | Yes | — |
-| `Comment` | `string` | No | — |
-| `File` | `number` | No | — |
+| `Date` | `string` | No | — |
+| `Timestamp` | `number` | No | — |
+| `Employee` | `number` | No | — |
+| `OperationalUnit` | `number` | Yes | — |
+| `SalesType` | `string` | No | — |
+| `SalesRef` | `string` | Yes | — |
+| `SalesQty` | `number` | No | — |
+| `SalesAmount` | `number` | No | — |
+| `SalesPayload` | `string` | No | — |
 
 
 
@@ -3274,18 +2827,20 @@ await corsair.deputy.api.resource.trainingRecord.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `Id` | `number \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `Timestamp` | `number \| null` | No | — |
 | `Employee` | `number \| null` | No | — |
-| `Module` | `number \| null` | No | — |
-| `TrainingDate` | `string \| null` | No | — |
-| `ExpiryDate` | `string \| null` | No | — |
-| `Active` | `boolean \| null` | No | — |
-| `Comment` | `string \| null` | No | — |
-| `File` | `number \| null` | No | — |
+| `OperationalUnit` | `number \| null` | No | — |
+| `SalesType` | `string \| null` | No | — |
+| `SalesRef` | `string \| null` | No | — |
+| `SalesQty` | `number \| null` | No | — |
+| `SalesAmount` | `number \| null` | No | — |
+| `SalesPayload` | `string \| null` | No | — |
 | `Creator` | `number \| null` | No | — |
 | `Created` | `string \| null` | No | — |
 | `Modified` | `string \| null` | No | — |
 | `EmployeeObject` | `object \| null` | No | — |
-| `ModuleObject` | `object \| null` | No | — |
+| `OperationalUnitObject` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="EmployeeObject full type">
@@ -3296,7 +2851,7 @@ await corsair.deputy.api.resource.trainingRecord.create({
 ```
 </Accordion>
 
-<Accordion title="ModuleObject full type">
+<Accordion title="OperationalUnitObject full type">
 
 ```text
 {
@@ -3309,16 +2864,16 @@ await corsair.deputy.api.resource.trainingRecord.create({
 
 ---
 
-## trainingRecord.delete
+## salesData.delete
 
-`resource.trainingRecord.delete`
+`resource.salesData.delete`
 
-Delete a training record record (TrainingRecord) by its Id.
+Delete a sales data record (SalesData) by its Id.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.deputy.api.resource.trainingRecord.delete({ id: 1 });
+await corsair.deputy.api.resource.salesData.delete({ id: 1 });
 ```
 
 **Input**
@@ -3345,16 +2900,16 @@ string | {
 
 ---
 
-## trainingRecord.deleteComment
+## salesData.deleteComment
 
-`resource.trainingRecord.deleteComment`
+`resource.salesData.deleteComment`
 
-Delete one comment from a training record record (TrainingRecord).
+Delete one comment from a sales data record (SalesData).
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.deputy.api.resource.trainingRecord.deleteComment({ id: 1, commentId: 1 });
+await corsair.deputy.api.resource.salesData.deleteComment({ id: 1, commentId: 1 });
 ```
 
 **Input**
@@ -3376,16 +2931,16 @@ await corsair.deputy.api.resource.trainingRecord.deleteComment({ id: 1, commentI
 
 ---
 
-## trainingRecord.get
+## salesData.get
 
-`resource.trainingRecord.get`
+`resource.salesData.get`
 
-Get one training record record (TrainingRecord) by its Id.
+Get one sales data record (SalesData) by its Id.
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.trainingRecord.get({ id: 1 });
+await corsair.deputy.api.resource.salesData.get({ id: 1 });
 ```
 
 **Input**
@@ -3401,18 +2956,20 @@ await corsair.deputy.api.resource.trainingRecord.get({ id: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `Id` | `number \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `Timestamp` | `number \| null` | No | — |
 | `Employee` | `number \| null` | No | — |
-| `Module` | `number \| null` | No | — |
-| `TrainingDate` | `string \| null` | No | — |
-| `ExpiryDate` | `string \| null` | No | — |
-| `Active` | `boolean \| null` | No | — |
-| `Comment` | `string \| null` | No | — |
-| `File` | `number \| null` | No | — |
+| `OperationalUnit` | `number \| null` | No | — |
+| `SalesType` | `string \| null` | No | — |
+| `SalesRef` | `string \| null` | No | — |
+| `SalesQty` | `number \| null` | No | — |
+| `SalesAmount` | `number \| null` | No | — |
+| `SalesPayload` | `string \| null` | No | — |
 | `Creator` | `number \| null` | No | — |
 | `Created` | `string \| null` | No | — |
 | `Modified` | `string \| null` | No | — |
 | `EmployeeObject` | `object \| null` | No | — |
-| `ModuleObject` | `object \| null` | No | — |
+| `OperationalUnitObject` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="EmployeeObject full type">
@@ -3423,7 +2980,7 @@ await corsair.deputy.api.resource.trainingRecord.get({ id: 1 });
 ```
 </Accordion>
 
-<Accordion title="ModuleObject full type">
+<Accordion title="OperationalUnitObject full type">
 
 ```text
 {
@@ -3436,16 +2993,16 @@ await corsair.deputy.api.resource.trainingRecord.get({ id: 1 });
 
 ---
 
-## trainingRecord.getAsOf
+## salesData.getAsOf
 
-`resource.trainingRecord.getAsOf`
+`resource.salesData.getAsOf`
 
-Get a training record record (TrainingRecord) as it was at an earlier time (`timestamp`, Unix seconds).
+Get a sales data record (SalesData) as it was at an earlier time (`timestamp`, Unix seconds).
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.trainingRecord.getAsOf({ id: 1, timestamp: 1 });
+await corsair.deputy.api.resource.salesData.getAsOf({ id: 1, timestamp: 1 });
 ```
 
 **Input**
@@ -3462,18 +3019,20 @@ await corsair.deputy.api.resource.trainingRecord.getAsOf({ id: 1, timestamp: 1 }
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `Id` | `number \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `Timestamp` | `number \| null` | No | — |
 | `Employee` | `number \| null` | No | — |
-| `Module` | `number \| null` | No | — |
-| `TrainingDate` | `string \| null` | No | — |
-| `ExpiryDate` | `string \| null` | No | — |
-| `Active` | `boolean \| null` | No | — |
-| `Comment` | `string \| null` | No | — |
-| `File` | `number \| null` | No | — |
+| `OperationalUnit` | `number \| null` | No | — |
+| `SalesType` | `string \| null` | No | — |
+| `SalesRef` | `string \| null` | No | — |
+| `SalesQty` | `number \| null` | No | — |
+| `SalesAmount` | `number \| null` | No | — |
+| `SalesPayload` | `string \| null` | No | — |
 | `Creator` | `number \| null` | No | — |
 | `Created` | `string \| null` | No | — |
 | `Modified` | `string \| null` | No | — |
 | `EmployeeObject` | `object \| null` | No | — |
-| `ModuleObject` | `object \| null` | No | — |
+| `OperationalUnitObject` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="EmployeeObject full type">
@@ -3484,7 +3043,7 @@ await corsair.deputy.api.resource.trainingRecord.getAsOf({ id: 1, timestamp: 1 }
 ```
 </Accordion>
 
-<Accordion title="ModuleObject full type">
+<Accordion title="OperationalUnitObject full type">
 
 ```text
 {
@@ -3497,16 +3056,16 @@ await corsair.deputy.api.resource.trainingRecord.getAsOf({ id: 1, timestamp: 1 }
 
 ---
 
-## trainingRecord.getFieldInfo
+## salesData.getFieldInfo
 
-`resource.trainingRecord.getFieldInfo`
+`resource.salesData.getFieldInfo`
 
-Get field metadata for TrainingRecord. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
+Get field metadata for SalesData. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.trainingRecord.getFieldInfo({});
+await corsair.deputy.api.resource.salesData.getFieldInfo({});
 ```
 
 **Input:** _empty object_
@@ -3517,16 +3076,16 @@ await corsair.deputy.api.resource.trainingRecord.getFieldInfo({});
 
 ---
 
-## trainingRecord.list
+## salesData.list
 
-`resource.trainingRecord.list`
+`resource.salesData.list`
 
-List training record records (TrainingRecord) the caller can see, up to 500 per call. For a filtered or paged list use resource.trainingRecord.search.
+List sales data records (SalesData) the caller can see, up to 500 per call. For a filtered or paged list use resource.salesData.search.
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.trainingRecord.list({});
+await corsair.deputy.api.resource.salesData.list({});
 ```
 
 **Input:** _empty object_
@@ -3540,19 +3099,21 @@ await corsair.deputy.api.resource.trainingRecord.list({});
 ```text
 {
   Id?: number | null,
+  Date?: string | null,
+  Timestamp?: number | null,
   Employee?: number | null,
-  Module?: number | null,
-  TrainingDate?: string | null,
-  ExpiryDate?: string | null,
-  Active?: boolean | null,
-  Comment?: string | null,
-  File?: number | null,
+  OperationalUnit?: number | null,
+  SalesType?: string | null,
+  SalesRef?: string | null,
+  SalesQty?: number | null,
+  SalesAmount?: number | null,
+  SalesPayload?: string | null,
   Creator?: number | null,
   Created?: string | null,
   Modified?: string | null,
   EmployeeObject?: {
   } | null,
-  ModuleObject?: {
+  OperationalUnitObject?: {
   } | null
 }[]
 ```
@@ -3562,16 +3123,16 @@ await corsair.deputy.api.resource.trainingRecord.list({});
 
 ---
 
-## trainingRecord.listComments
+## salesData.listComments
 
-`resource.trainingRecord.listComments`
+`resource.salesData.listComments`
 
-List the comments on one training record record (TrainingRecord).
+List the comments on one sales data record (SalesData).
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.trainingRecord.listComments({ id: 1 });
+await corsair.deputy.api.resource.salesData.listComments({ id: 1 });
 ```
 
 **Input**
@@ -3601,16 +3162,16 @@ await corsair.deputy.api.resource.trainingRecord.listComments({ id: 1 });
 
 ---
 
-## trainingRecord.listHistory
+## salesData.listHistory
 
-`resource.trainingRecord.listHistory`
+`resource.salesData.listHistory`
 
-List the change history of one training record record (TrainingRecord).
+List the change history of one sales data record (SalesData).
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.trainingRecord.listHistory({ id: 1 });
+await corsair.deputy.api.resource.salesData.listHistory({ id: 1 });
 ```
 
 **Input**
@@ -3629,19 +3190,21 @@ await corsair.deputy.api.resource.trainingRecord.listHistory({ id: 1 });
 ```text
 {
   Id?: number | null,
+  Date?: string | null,
+  Timestamp?: number | null,
   Employee?: number | null,
-  Module?: number | null,
-  TrainingDate?: string | null,
-  ExpiryDate?: string | null,
-  Active?: boolean | null,
-  Comment?: string | null,
-  File?: number | null,
+  OperationalUnit?: number | null,
+  SalesType?: string | null,
+  SalesRef?: string | null,
+  SalesQty?: number | null,
+  SalesAmount?: number | null,
+  SalesPayload?: string | null,
   Creator?: number | null,
   Created?: string | null,
   Modified?: string | null,
   EmployeeObject?: {
   } | null,
-  ModuleObject?: {
+  OperationalUnitObject?: {
   } | null
 }[]
 ```
@@ -3651,29 +3214,31 @@ await corsair.deputy.api.resource.trainingRecord.listHistory({ id: 1 });
 
 ---
 
-## trainingRecord.predict
+## salesData.predict
 
-`resource.trainingRecord.predict`
+`resource.salesData.predict`
 
-Find existing training record records (TrainingRecord) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
+Find existing sales data records (SalesData) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.trainingRecord.predict({ Employee: 7, Module: 3 });
+await corsair.deputy.api.resource.salesData.predict({ OperationalUnit: 3, SalesRef: 'POS-20261208-01' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `Date` | `string` | No | — |
+| `Timestamp` | `number` | No | — |
 | `Employee` | `number` | No | — |
-| `Module` | `number` | No | — |
-| `TrainingDate` | `string` | No | — |
-| `ExpiryDate` | `string` | No | — |
-| `Active` | `boolean` | No | — |
-| `Comment` | `string` | No | — |
-| `File` | `number` | No | — |
+| `OperationalUnit` | `number` | No | — |
+| `SalesType` | `string` | No | — |
+| `SalesRef` | `string` | No | — |
+| `SalesQty` | `number` | No | — |
+| `SalesAmount` | `number` | No | — |
+| `SalesPayload` | `string` | No | — |
 
 
 
@@ -3693,16 +3258,16 @@ await corsair.deputy.api.resource.trainingRecord.predict({ Employee: 7, Module: 
 
 ---
 
-## trainingRecord.search
+## salesData.search
 
-`resource.trainingRecord.search`
+`resource.salesData.search`
 
-Search training record records (TrainingRecord). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
+Search sales data records (SalesData). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.trainingRecord.search({
+await corsair.deputy.api.resource.salesData.search({
 	search: {
 		s1: { field: 'Id', data: 1, type: 'ge' },
 	},
@@ -3743,19 +3308,21 @@ Record<string, {
 ```text
 {
   Id?: number | null,
+  Date?: string | null,
+  Timestamp?: number | null,
   Employee?: number | null,
-  Module?: number | null,
-  TrainingDate?: string | null,
-  ExpiryDate?: string | null,
-  Active?: boolean | null,
-  Comment?: string | null,
-  File?: number | null,
+  OperationalUnit?: number | null,
+  SalesType?: string | null,
+  SalesRef?: string | null,
+  SalesQty?: number | null,
+  SalesAmount?: number | null,
+  SalesPayload?: string | null,
   Creator?: number | null,
   Created?: string | null,
   Modified?: string | null,
   EmployeeObject?: {
   } | null,
-  ModuleObject?: {
+  OperationalUnitObject?: {
   } | null
 }[]
 ```
@@ -3765,16 +3332,16 @@ Record<string, {
 
 ---
 
-## trainingRecord.update
+## salesData.update
 
-`resource.trainingRecord.update`
+`resource.salesData.update`
 
-Update a training record record (TrainingRecord) by Id. Fields left out keep their values; the answer is the updated record.
+Update a sales data record (SalesData) by Id. Fields left out keep their values; the answer is the updated record.
 
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.resource.trainingRecord.update({ id: 1 });
+await corsair.deputy.api.resource.salesData.update({ id: 1 });
 ```
 
 **Input**
@@ -3782,13 +3349,15 @@ await corsair.deputy.api.resource.trainingRecord.update({ id: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number` | Yes | Numeric id of the resource |
+| `Date` | `string` | No | — |
+| `Timestamp` | `number` | No | — |
 | `Employee` | `number` | No | — |
-| `Module` | `number` | No | — |
-| `TrainingDate` | `string` | No | — |
-| `ExpiryDate` | `string` | No | — |
-| `Active` | `boolean` | No | — |
-| `Comment` | `string` | No | — |
-| `File` | `number` | No | — |
+| `OperationalUnit` | `number` | No | — |
+| `SalesType` | `string` | No | — |
+| `SalesRef` | `string` | No | — |
+| `SalesQty` | `number` | No | — |
+| `SalesAmount` | `number` | No | — |
+| `SalesPayload` | `string` | No | — |
 
 
 
@@ -3797,18 +3366,20 @@ await corsair.deputy.api.resource.trainingRecord.update({ id: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `Id` | `number \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `Timestamp` | `number \| null` | No | — |
 | `Employee` | `number \| null` | No | — |
-| `Module` | `number \| null` | No | — |
-| `TrainingDate` | `string \| null` | No | — |
-| `ExpiryDate` | `string \| null` | No | — |
-| `Active` | `boolean \| null` | No | — |
-| `Comment` | `string \| null` | No | — |
-| `File` | `number \| null` | No | — |
+| `OperationalUnit` | `number \| null` | No | — |
+| `SalesType` | `string \| null` | No | — |
+| `SalesRef` | `string \| null` | No | — |
+| `SalesQty` | `number \| null` | No | — |
+| `SalesAmount` | `number \| null` | No | — |
+| `SalesPayload` | `string \| null` | No | — |
 | `Creator` | `number \| null` | No | — |
 | `Created` | `string \| null` | No | — |
 | `Modified` | `string \| null` | No | — |
 | `EmployeeObject` | `object \| null` | No | — |
-| `ModuleObject` | `object \| null` | No | — |
+| `OperationalUnitObject` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="EmployeeObject full type">
@@ -3819,7 +3390,7 @@ await corsair.deputy.api.resource.trainingRecord.update({ id: 1 });
 ```
 </Accordion>
 
-<Accordion title="ModuleObject full type">
+<Accordion title="OperationalUnitObject full type">
 
 ```text
 {
@@ -3832,16 +3403,16 @@ await corsair.deputy.api.resource.trainingRecord.update({ id: 1 });
 
 ---
 
-## webhook.addComment
+## schedule.addComment
 
-`resource.webhook.addComment`
+`resource.schedule.addComment`
 
-Add a comment to one webhook record (Webhook).
+Add a comment to one schedule record (Schedule).
 
 **Risk:** `write`
 
 ```ts
-await corsair.deputy.api.resource.webhook.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
+await corsair.deputy.api.resource.schedule.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
 ```
 
 **Input**
@@ -3858,21 +3429,21 @@ await corsair.deputy.api.resource.webhook.addComment({ id: 1, Comment: 'Covering
 
 ---
 
-## webhook.bulkUpsert
+## schedule.bulkUpsert
 
-`resource.webhook.bulkUpsert`
+`resource.schedule.bulkUpsert`
 
-Bulk create/update Webhook. Accepts an array of records. Each record is processed independently. Deputy sends each topic's records to the webhook addresses.
+Bulk create/update Schedule. Accepts an array of records. Each record is processed independently.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.deputy.api.resource.webhook.bulkUpsert({
+await corsair.deputy.api.resource.schedule.bulkUpsert({
 	records: [{
-		Topic: 'Timesheet.Insert',
-		Address: 'https://hooks.northwindcafe.example/deputy',
-		Type: 'URL',
-		Enabled: false,
+		Name: 'Weekday mornings',
+		StartDate: '2026-12-08',
+		StartTime: '09:00:00',
+		EndTime: '17:00:00',
 	}],
 });
 ```
@@ -3889,12 +3460,20 @@ await corsair.deputy.api.resource.webhook.bulkUpsert({
 ```text
 {
   Id?: number,
-  Topic?: string,
-  Filters?: string,
-  Address?: string,
-  Type?: string,
-  Headers?: string,
-  Enabled?: boolean,
+  Name?: string,
+  StartDate?: string,
+  StartTime?: string,
+  EndTime?: string,
+  RepeatType?: number,
+  RepeatEvery?: number,
+  WeeklyOnDays?: string,
+  MonthlyOnDates?: string,
+  MonthlyOnDays?: string,
+  EndDate?: string,
+  Exception?: string,
+  Saved?: boolean,
+  Orm?: string,
+  Template?: boolean,
   Creator?: any,
   Created?: any,
   Modified?: any
@@ -3913,12 +3492,20 @@ await corsair.deputy.api.resource.webhook.bulkUpsert({
 ```text
 {
   Id?: number | null,
-  Topic?: string | null,
-  Filters?: string | null,
-  Address?: string | null,
-  Type?: string | null,
-  Headers?: string | null,
-  Enabled?: boolean | null,
+  Name?: string | null,
+  StartDate?: string | null,
+  StartTime?: string | null,
+  EndTime?: string | null,
+  RepeatType?: number | null,
+  RepeatEvery?: number | null,
+  WeeklyOnDays?: string | null,
+  MonthlyOnDates?: string | null,
+  MonthlyOnDays?: string | null,
+  EndDate?: string | null,
+  Exception?: string | null,
+  Saved?: boolean | null,
+  Orm?: string | null,
+  Template?: boolean | null,
   Creator?: number | null,
   Created?: string | null,
   Modified?: string | null
@@ -3930,20 +3517,20 @@ await corsair.deputy.api.resource.webhook.bulkUpsert({
 
 ---
 
-## webhook.create
+## schedule.create
 
-`resource.webhook.create`
+`resource.schedule.create`
 
-Create a webhook record (Webhook). Send the fields to set; the answer is the new record with its Id. Deputy starts sending the topic's records to the webhook address.
+Create a schedule record (Schedule). Send the fields to set; the answer is the new record with its Id.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.deputy.api.resource.webhook.create({
-	Topic: 'Timesheet.Insert',
-	Address: 'https://hooks.northwindcafe.example/deputy',
-	Type: 'URL',
-	Enabled: false,
+await corsair.deputy.api.resource.schedule.create({
+	Name: 'Weekday mornings',
+	StartDate: '2026-12-08',
+	StartTime: '09:00:00',
+	EndTime: '17:00:00',
 });
 ```
 
@@ -3951,12 +3538,20 @@ await corsair.deputy.api.resource.webhook.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Topic` | `string` | Yes | — |
-| `Filters` | `string` | No | — |
-| `Address` | `string` | Yes | — |
-| `Type` | `string` | Yes | — |
-| `Headers` | `string` | No | — |
-| `Enabled` | `boolean` | Yes | — |
+| `Name` | `string` | Yes | — |
+| `StartDate` | `string` | Yes | — |
+| `StartTime` | `string` | Yes | — |
+| `EndTime` | `string` | Yes | — |
+| `RepeatType` | `number` | No | — |
+| `RepeatEvery` | `number` | No | — |
+| `WeeklyOnDays` | `string` | No | — |
+| `MonthlyOnDates` | `string` | No | — |
+| `MonthlyOnDays` | `string` | No | — |
+| `EndDate` | `string` | No | — |
+| `Exception` | `string` | No | — |
+| `Saved` | `boolean` | No | — |
+| `Orm` | `string` | No | — |
+| `Template` | `boolean` | No | — |
 
 
 
@@ -3965,12 +3560,20 @@ await corsair.deputy.api.resource.webhook.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `Id` | `number \| null` | No | — |
-| `Topic` | `string \| null` | No | — |
-| `Filters` | `string \| null` | No | — |
-| `Address` | `string \| null` | No | — |
-| `Type` | `string \| null` | No | — |
-| `Headers` | `string \| null` | No | — |
-| `Enabled` | `boolean \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `StartDate` | `string \| null` | No | — |
+| `StartTime` | `string \| null` | No | — |
+| `EndTime` | `string \| null` | No | — |
+| `RepeatType` | `number \| null` | No | — |
+| `RepeatEvery` | `number \| null` | No | — |
+| `WeeklyOnDays` | `string \| null` | No | — |
+| `MonthlyOnDates` | `string \| null` | No | — |
+| `MonthlyOnDays` | `string \| null` | No | — |
+| `EndDate` | `string \| null` | No | — |
+| `Exception` | `string \| null` | No | — |
+| `Saved` | `boolean \| null` | No | — |
+| `Orm` | `string \| null` | No | — |
+| `Template` | `boolean \| null` | No | — |
 | `Creator` | `number \| null` | No | — |
 | `Created` | `string \| null` | No | — |
 | `Modified` | `string \| null` | No | — |
@@ -3979,16 +3582,16 @@ await corsair.deputy.api.resource.webhook.create({
 
 ---
 
-## webhook.delete
+## schedule.delete
 
-`resource.webhook.delete`
+`resource.schedule.delete`
 
-Delete a webhook record (Webhook) by its Id.
+Delete a schedule record (Schedule) by its Id.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.deputy.api.resource.webhook.delete({ id: 1 });
+await corsair.deputy.api.resource.schedule.delete({ id: 1 });
 ```
 
 **Input**
@@ -4015,16 +3618,16 @@ string | {
 
 ---
 
-## webhook.deleteComment
+## schedule.deleteComment
 
-`resource.webhook.deleteComment`
+`resource.schedule.deleteComment`
 
-Delete one comment from a webhook record (Webhook).
+Delete one comment from a schedule record (Schedule).
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.deputy.api.resource.webhook.deleteComment({ id: 1, commentId: 1 });
+await corsair.deputy.api.resource.schedule.deleteComment({ id: 1, commentId: 1 });
 ```
 
 **Input**
@@ -4046,16 +3649,16 @@ await corsair.deputy.api.resource.webhook.deleteComment({ id: 1, commentId: 1 })
 
 ---
 
-## webhook.get
+## schedule.get
 
-`resource.webhook.get`
+`resource.schedule.get`
 
-Get one webhook record (Webhook) by its Id. The webhook records it returns include their Headers, which can carry the receiving endpoint's credentials.
+Get one schedule record (Schedule) by its Id.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.webhook.get({ id: 1 });
+await corsair.deputy.api.resource.schedule.get({ id: 1 });
 ```
 
 **Input**
@@ -4071,12 +3674,20 @@ await corsair.deputy.api.resource.webhook.get({ id: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `Id` | `number \| null` | No | — |
-| `Topic` | `string \| null` | No | — |
-| `Filters` | `string \| null` | No | — |
-| `Address` | `string \| null` | No | — |
-| `Type` | `string \| null` | No | — |
-| `Headers` | `string \| null` | No | — |
-| `Enabled` | `boolean \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `StartDate` | `string \| null` | No | — |
+| `StartTime` | `string \| null` | No | — |
+| `EndTime` | `string \| null` | No | — |
+| `RepeatType` | `number \| null` | No | — |
+| `RepeatEvery` | `number \| null` | No | — |
+| `WeeklyOnDays` | `string \| null` | No | — |
+| `MonthlyOnDates` | `string \| null` | No | — |
+| `MonthlyOnDays` | `string \| null` | No | — |
+| `EndDate` | `string \| null` | No | — |
+| `Exception` | `string \| null` | No | — |
+| `Saved` | `boolean \| null` | No | — |
+| `Orm` | `string \| null` | No | — |
+| `Template` | `boolean \| null` | No | — |
 | `Creator` | `number \| null` | No | — |
 | `Created` | `string \| null` | No | — |
 | `Modified` | `string \| null` | No | — |
@@ -4085,16 +3696,16 @@ await corsair.deputy.api.resource.webhook.get({ id: 1 });
 
 ---
 
-## webhook.getAsOf
+## schedule.getAsOf
 
-`resource.webhook.getAsOf`
+`resource.schedule.getAsOf`
 
-Get a webhook record (Webhook) as it was at an earlier time (`timestamp`, Unix seconds). The webhook records it returns include their Headers, which can carry the receiving endpoint's credentials.
+Get a schedule record (Schedule) as it was at an earlier time (`timestamp`, Unix seconds).
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.webhook.getAsOf({ id: 1, timestamp: 1 });
+await corsair.deputy.api.resource.schedule.getAsOf({ id: 1, timestamp: 1 });
 ```
 
 **Input**
@@ -4111,12 +3722,20 @@ await corsair.deputy.api.resource.webhook.getAsOf({ id: 1, timestamp: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `Id` | `number \| null` | No | — |
-| `Topic` | `string \| null` | No | — |
-| `Filters` | `string \| null` | No | — |
-| `Address` | `string \| null` | No | — |
-| `Type` | `string \| null` | No | — |
-| `Headers` | `string \| null` | No | — |
-| `Enabled` | `boolean \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `StartDate` | `string \| null` | No | — |
+| `StartTime` | `string \| null` | No | — |
+| `EndTime` | `string \| null` | No | — |
+| `RepeatType` | `number \| null` | No | — |
+| `RepeatEvery` | `number \| null` | No | — |
+| `WeeklyOnDays` | `string \| null` | No | — |
+| `MonthlyOnDates` | `string \| null` | No | — |
+| `MonthlyOnDays` | `string \| null` | No | — |
+| `EndDate` | `string \| null` | No | — |
+| `Exception` | `string \| null` | No | — |
+| `Saved` | `boolean \| null` | No | — |
+| `Orm` | `string \| null` | No | — |
+| `Template` | `boolean \| null` | No | — |
 | `Creator` | `number \| null` | No | — |
 | `Created` | `string \| null` | No | — |
 | `Modified` | `string \| null` | No | — |
@@ -4125,16 +3744,16 @@ await corsair.deputy.api.resource.webhook.getAsOf({ id: 1, timestamp: 1 });
 
 ---
 
-## webhook.getFieldInfo
+## schedule.getFieldInfo
 
-`resource.webhook.getFieldInfo`
+`resource.schedule.getFieldInfo`
 
-Get field metadata for Webhook. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
+Get field metadata for Schedule. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.webhook.getFieldInfo({});
+await corsair.deputy.api.resource.schedule.getFieldInfo({});
 ```
 
 **Input:** _empty object_
@@ -4145,16 +3764,16 @@ await corsair.deputy.api.resource.webhook.getFieldInfo({});
 
 ---
 
-## webhook.list
+## schedule.list
 
-`resource.webhook.list`
+`resource.schedule.list`
 
-List webhook records (Webhook) the caller can see, up to 500 per call. For a filtered or paged list use resource.webhook.search. The webhook records it returns include their Headers, which can carry the receiving endpoint's credentials.
+List schedule records (Schedule) the caller can see, up to 500 per call. For a filtered or paged list use resource.schedule.search.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.webhook.list({});
+await corsair.deputy.api.resource.schedule.list({});
 ```
 
 **Input:** _empty object_
@@ -4168,12 +3787,20 @@ await corsair.deputy.api.resource.webhook.list({});
 ```text
 {
   Id?: number | null,
-  Topic?: string | null,
-  Filters?: string | null,
-  Address?: string | null,
-  Type?: string | null,
-  Headers?: string | null,
-  Enabled?: boolean | null,
+  Name?: string | null,
+  StartDate?: string | null,
+  StartTime?: string | null,
+  EndTime?: string | null,
+  RepeatType?: number | null,
+  RepeatEvery?: number | null,
+  WeeklyOnDays?: string | null,
+  MonthlyOnDates?: string | null,
+  MonthlyOnDays?: string | null,
+  EndDate?: string | null,
+  Exception?: string | null,
+  Saved?: boolean | null,
+  Orm?: string | null,
+  Template?: boolean | null,
   Creator?: number | null,
   Created?: string | null,
   Modified?: string | null
@@ -4185,16 +3812,16 @@ await corsair.deputy.api.resource.webhook.list({});
 
 ---
 
-## webhook.listComments
+## schedule.listComments
 
-`resource.webhook.listComments`
+`resource.schedule.listComments`
 
-List the comments on one webhook record (Webhook).
+List the comments on one schedule record (Schedule).
 
 **Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.webhook.listComments({ id: 1 });
+await corsair.deputy.api.resource.schedule.listComments({ id: 1 });
 ```
 
 **Input**
@@ -4224,16 +3851,16 @@ await corsair.deputy.api.resource.webhook.listComments({ id: 1 });
 
 ---
 
-## webhook.listHistory
+## schedule.listHistory
 
-`resource.webhook.listHistory`
+`resource.schedule.listHistory`
 
-List the change history of one webhook record (Webhook). The webhook records it returns include their Headers, which can carry the receiving endpoint's credentials.
+List the change history of one schedule record (Schedule).
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.webhook.listHistory({ id: 1 });
+await corsair.deputy.api.resource.schedule.listHistory({ id: 1 });
 ```
 
 **Input**
@@ -4252,12 +3879,20 @@ await corsair.deputy.api.resource.webhook.listHistory({ id: 1 });
 ```text
 {
   Id?: number | null,
-  Topic?: string | null,
-  Filters?: string | null,
-  Address?: string | null,
-  Type?: string | null,
-  Headers?: string | null,
-  Enabled?: boolean | null,
+  Name?: string | null,
+  StartDate?: string | null,
+  StartTime?: string | null,
+  EndTime?: string | null,
+  RepeatType?: number | null,
+  RepeatEvery?: number | null,
+  WeeklyOnDays?: string | null,
+  MonthlyOnDates?: string | null,
+  MonthlyOnDays?: string | null,
+  EndDate?: string | null,
+  Exception?: string | null,
+  Saved?: boolean | null,
+  Orm?: string | null,
+  Template?: boolean | null,
   Creator?: number | null,
   Created?: string | null,
   Modified?: string | null
@@ -4269,28 +3904,36 @@ await corsair.deputy.api.resource.webhook.listHistory({ id: 1 });
 
 ---
 
-## webhook.predict
+## schedule.predict
 
-`resource.webhook.predict`
+`resource.schedule.predict`
 
-Find existing webhook records (Webhook) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
+Find existing schedule records (Schedule) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.webhook.predict({ Topic: 'Timesheet.Insert' });
+await corsair.deputy.api.resource.schedule.predict({ Name: 'Weekday mornings' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Topic` | `string` | No | — |
-| `Filters` | `string` | No | — |
-| `Address` | `string` | No | — |
-| `Type` | `string` | No | — |
-| `Headers` | `string` | No | — |
-| `Enabled` | `boolean` | No | — |
+| `Name` | `string` | No | — |
+| `StartDate` | `string` | No | — |
+| `StartTime` | `string` | No | — |
+| `EndTime` | `string` | No | — |
+| `RepeatType` | `number` | No | — |
+| `RepeatEvery` | `number` | No | — |
+| `WeeklyOnDays` | `string` | No | — |
+| `MonthlyOnDates` | `string` | No | — |
+| `MonthlyOnDays` | `string` | No | — |
+| `EndDate` | `string` | No | — |
+| `Exception` | `string` | No | — |
+| `Saved` | `boolean` | No | — |
+| `Orm` | `string` | No | — |
+| `Template` | `boolean` | No | — |
 
 
 
@@ -4310,16 +3953,16 @@ await corsair.deputy.api.resource.webhook.predict({ Topic: 'Timesheet.Insert' })
 
 ---
 
-## webhook.search
+## schedule.search
 
-`resource.webhook.search`
+`resource.schedule.search`
 
-Search webhook records (Webhook). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
+Search schedule records (Schedule). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
-await corsair.deputy.api.resource.webhook.search({
+await corsair.deputy.api.resource.schedule.search({
 	search: {
 		s1: { field: 'Id', data: 1, type: 'ge' },
 	},
@@ -4360,12 +4003,20 @@ Record<string, {
 ```text
 {
   Id?: number | null,
-  Topic?: string | null,
-  Filters?: string | null,
-  Address?: string | null,
-  Type?: string | null,
-  Headers?: string | null,
-  Enabled?: boolean | null,
+  Name?: string | null,
+  StartDate?: string | null,
+  StartTime?: string | null,
+  EndTime?: string | null,
+  RepeatType?: number | null,
+  RepeatEvery?: number | null,
+  WeeklyOnDays?: string | null,
+  MonthlyOnDates?: string | null,
+  MonthlyOnDays?: string | null,
+  EndDate?: string | null,
+  Exception?: string | null,
+  Saved?: boolean | null,
+  Orm?: string | null,
+  Template?: boolean | null,
   Creator?: number | null,
   Created?: string | null,
   Modified?: string | null
@@ -4377,16 +4028,16 @@ Record<string, {
 
 ---
 
-## webhook.update
+## schedule.update
 
-`resource.webhook.update`
+`resource.schedule.update`
 
-Update a webhook record (Webhook) by Id. Fields left out keep their values; the answer is the updated record. Deputy sends the topic's records to the webhook address it is given.
+Update a schedule record (Schedule) by Id. Fields left out keep their values; the answer is the updated record.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
-await corsair.deputy.api.resource.webhook.update({ id: 1 });
+await corsair.deputy.api.resource.schedule.update({ id: 1 });
 ```
 
 **Input**
@@ -4394,12 +4045,20 @@ await corsair.deputy.api.resource.webhook.update({ id: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number` | Yes | Numeric id of the resource |
-| `Topic` | `string` | No | — |
-| `Filters` | `string` | No | — |
-| `Address` | `string` | No | — |
-| `Type` | `string` | No | — |
-| `Headers` | `string` | No | — |
-| `Enabled` | `boolean` | No | — |
+| `Name` | `string` | No | — |
+| `StartDate` | `string` | No | — |
+| `StartTime` | `string` | No | — |
+| `EndTime` | `string` | No | — |
+| `RepeatType` | `number` | No | — |
+| `RepeatEvery` | `number` | No | — |
+| `WeeklyOnDays` | `string` | No | — |
+| `MonthlyOnDates` | `string` | No | — |
+| `MonthlyOnDays` | `string` | No | — |
+| `EndDate` | `string` | No | — |
+| `Exception` | `string` | No | — |
+| `Saved` | `boolean` | No | — |
+| `Orm` | `string` | No | — |
+| `Template` | `boolean` | No | — |
 
 
 
@@ -4408,16 +4067,1507 @@ await corsair.deputy.api.resource.webhook.update({ id: 1 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `Id` | `number \| null` | No | — |
-| `Topic` | `string \| null` | No | — |
-| `Filters` | `string \| null` | No | — |
-| `Address` | `string \| null` | No | — |
-| `Type` | `string \| null` | No | — |
-| `Headers` | `string \| null` | No | — |
-| `Enabled` | `boolean \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `StartDate` | `string \| null` | No | — |
+| `StartTime` | `string \| null` | No | — |
+| `EndTime` | `string \| null` | No | — |
+| `RepeatType` | `number \| null` | No | — |
+| `RepeatEvery` | `number \| null` | No | — |
+| `WeeklyOnDays` | `string \| null` | No | — |
+| `MonthlyOnDates` | `string \| null` | No | — |
+| `MonthlyOnDays` | `string \| null` | No | — |
+| `EndDate` | `string \| null` | No | — |
+| `Exception` | `string \| null` | No | — |
+| `Saved` | `boolean \| null` | No | — |
+| `Orm` | `string \| null` | No | — |
+| `Template` | `boolean \| null` | No | — |
 | `Creator` | `number \| null` | No | — |
 | `Created` | `string \| null` | No | — |
 | `Modified` | `string \| null` | No | — |
 
+
+
+---
+
+## session.addComment
+
+`resource.session.addComment`
+
+Add a comment to one session record (Session).
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.session.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `Comment` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## session.deleteComment
+
+`resource.session.deleteComment`
+
+Delete one comment from a session record (Session).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.resource.session.deleteComment({ id: 1, commentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `commentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## session.get
+
+`resource.session.get`
+
+Get one session record (Session) by its Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.session.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `UserId` | `number \| null` | No | — |
+| `Ip` | `string \| null` | No | — |
+| `Host` | `string \| null` | No | — |
+| `Browser` | `string \| null` | No | — |
+| `ScreenRes` | `string \| null` | No | — |
+| `Start` | `number \| null` | No | — |
+| `End` | `number \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `User` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="User full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## session.getAsOf
+
+`resource.session.getAsOf`
+
+Get a session record (Session) as it was at an earlier time (`timestamp`, Unix seconds).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.session.getAsOf({ id: 1, timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `timestamp` | `number` | Yes | Unix epoch seconds |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  UserId?: number | null,
+  Ip?: string | null,
+  Host?: string | null,
+  Browser?: string | null,
+  ScreenRes?: string | null,
+  Start?: number | null,
+  End?: number | null,
+  Modified?: string | null,
+  User?: {
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## session.getFieldInfo
+
+`resource.session.getFieldInfo`
+
+Get field metadata for Session. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.session.getFieldInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## session.list
+
+`resource.session.list`
+
+List session records (Session) the caller can see, up to 500 per call. For a filtered or paged list use resource.session.search.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.session.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  UserId?: number | null,
+  Ip?: string | null,
+  Host?: string | null,
+  Browser?: string | null,
+  ScreenRes?: string | null,
+  Start?: number | null,
+  End?: number | null,
+  Modified?: string | null,
+  User?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## session.listComments
+
+`resource.session.listComments`
+
+List the comments on one session record (Session).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.session.listComments({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Comment?: string | null,
+  Creator?: number | null,
+  Created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## session.listHistory
+
+`resource.session.listHistory`
+
+List the change history of one session record (Session).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.session.listHistory({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  UserId?: number | null,
+  Ip?: string | null,
+  Host?: string | null,
+  Browser?: string | null,
+  ScreenRes?: string | null,
+  Start?: number | null,
+  End?: number | null,
+  Modified?: string | null,
+  User?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## session.predict
+
+`resource.session.predict`
+
+Find existing session records (Session) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.session.predict({ UserId: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `UserId` | `number` | No | — |
+| `Ip` | `string` | No | — |
+| `Host` | `string` | No | — |
+| `Browser` | `string` | No | — |
+| `ScreenRes` | `string` | No | — |
+| `Start` | `number` | No | — |
+| `End` | `number` | No | — |
+| `User` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="User full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## session.search
+
+`resource.session.search`
+
+Search session records (Session). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.session.search({
+	search: {
+		s1: { field: 'Id', data: 1, type: 'ge' },
+	},
+	max: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `object` | No | Map of search clauses keyed by an arbitrary id (e.g. `s1`, `s2`). Each clause filters one field. |
+| `sort` | `Record<string, asc \| desc>` | No | Map of field name → `asc` or `desc`. |
+| `start` | `number` | No | Pagination offset (0-indexed). |
+| `max` | `number` | No | Max records per page (server caps at 500). |
+| `join` | `string[]` | No | Related ORMs to expand inline (e.g. `["EmployeeObject"]`). |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+Record<string, {
+  field: string,
+  data: any,
+  type: eq | ne | gt | lt | ge | le | is | is not | in | not in | starts | contains
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  UserId?: number | null,
+  Ip?: string | null,
+  Host?: string | null,
+  Browser?: string | null,
+  ScreenRes?: string | null,
+  Start?: number | null,
+  End?: number | null,
+  Modified?: string | null,
+  User?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## shiftTemplate.addComment
+
+`resource.shiftTemplate.addComment`
+
+Add a comment to one shift template record (ShiftTemplate).
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.shiftTemplate.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `Comment` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## shiftTemplate.bulkUpsert
+
+`resource.shiftTemplate.bulkUpsert`
+
+Bulk create/update ShiftTemplate. Accepts an array of records. Each record is processed independently.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.shiftTemplate.bulkUpsert({
+	records: [{
+		Name: 'Opening shift',
+		Schedule: 12,
+		Active: true,
+		AutoCommitBreak: false,
+		BlockEarlyBreakEnd: false,
+		BlockEarlyBreakStart: false,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  Id?: number,
+  Name?: string,
+  TotalTime?: number,
+  Slots?: {
+  }[] | string,
+  Schedule?: number,
+  Active?: boolean,
+  AutoCommitBreak?: boolean,
+  BlockEarlyBreakEnd?: boolean,
+  BlockEarlyBreakStart?: boolean,
+  AdditionalConfig?: {
+  } | string,
+  Country?: number,
+  Creator?: any,
+  Created?: any,
+  Modified?: any,
+  ScheduleObject?: any,
+  CountryObject?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Name?: string | null,
+  TotalTime?: number | null,
+  Slots?: {
+  }[] | string | null,
+  Schedule?: number | null,
+  Active?: boolean | null,
+  AutoCommitBreak?: boolean | null,
+  BlockEarlyBreakEnd?: boolean | null,
+  BlockEarlyBreakStart?: boolean | null,
+  AdditionalConfig?: {
+  } | string | null,
+  Country?: number | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  ScheduleObject?: {
+  } | null,
+  CountryObject?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## shiftTemplate.create
+
+`resource.shiftTemplate.create`
+
+Create a shift template record (ShiftTemplate). Send the fields to set; the answer is the new record with its Id.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.shiftTemplate.create({
+	Name: 'Opening shift',
+	Schedule: 12,
+	Active: true,
+	AutoCommitBreak: false,
+	BlockEarlyBreakEnd: false,
+	BlockEarlyBreakStart: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | — |
+| `TotalTime` | `number` | No | — |
+| `Slots` | `object[] \| string` | No | The break slots. The live API answers a list of slot objects; the reference gives a string. |
+| `Schedule` | `number` | Yes | — |
+| `Active` | `boolean` | Yes | — |
+| `AutoCommitBreak` | `boolean` | Yes | — |
+| `BlockEarlyBreakEnd` | `boolean` | Yes | — |
+| `BlockEarlyBreakStart` | `boolean` | Yes | — |
+| `AdditionalConfig` | `object \| string` | No | The live API answers an object (break and early-start rules); the reference gives a string. |
+| `Country` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="Slots full type">
+
+```text
+{
+}[] | string
+```
+</Accordion>
+
+<Accordion title="AdditionalConfig full type">
+
+```text
+{
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `TotalTime` | `number \| null` | No | — |
+| `Slots` | `object[] \| string \| null` | No | The break slots. The live API answers a list of slot objects; the reference gives a string. |
+| `Schedule` | `number \| null` | No | — |
+| `Active` | `boolean \| null` | No | — |
+| `AutoCommitBreak` | `boolean \| null` | No | — |
+| `BlockEarlyBreakEnd` | `boolean \| null` | No | — |
+| `BlockEarlyBreakStart` | `boolean \| null` | No | — |
+| `AdditionalConfig` | `object \| string \| null` | No | The live API answers an object (break and early-start rules); the reference gives a string. |
+| `Country` | `number \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `ScheduleObject` | `object \| null` | No | — |
+| `CountryObject` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Slots full type">
+
+```text
+{
+}[] | string | null
+```
+</Accordion>
+
+<Accordion title="AdditionalConfig full type">
+
+```text
+{
+} | string | null
+```
+</Accordion>
+
+<Accordion title="ScheduleObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="CountryObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shiftTemplate.delete
+
+`resource.shiftTemplate.delete`
+
+Delete a shift template record (ShiftTemplate) by its Id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.resource.shiftTemplate.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  success?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## shiftTemplate.deleteComment
+
+`resource.shiftTemplate.deleteComment`
+
+Delete one comment from a shift template record (ShiftTemplate).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.resource.shiftTemplate.deleteComment({ id: 1, commentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `commentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## shiftTemplate.get
+
+`resource.shiftTemplate.get`
+
+Get one shift template record (ShiftTemplate) by its Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.shiftTemplate.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `TotalTime` | `number \| null` | No | — |
+| `Slots` | `object[] \| string \| null` | No | The break slots. The live API answers a list of slot objects; the reference gives a string. |
+| `Schedule` | `number \| null` | No | — |
+| `Active` | `boolean \| null` | No | — |
+| `AutoCommitBreak` | `boolean \| null` | No | — |
+| `BlockEarlyBreakEnd` | `boolean \| null` | No | — |
+| `BlockEarlyBreakStart` | `boolean \| null` | No | — |
+| `AdditionalConfig` | `object \| string \| null` | No | The live API answers an object (break and early-start rules); the reference gives a string. |
+| `Country` | `number \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `ScheduleObject` | `object \| null` | No | — |
+| `CountryObject` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Slots full type">
+
+```text
+{
+}[] | string | null
+```
+</Accordion>
+
+<Accordion title="AdditionalConfig full type">
+
+```text
+{
+} | string | null
+```
+</Accordion>
+
+<Accordion title="ScheduleObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="CountryObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shiftTemplate.getAsOf
+
+`resource.shiftTemplate.getAsOf`
+
+Get a shift template record (ShiftTemplate) as it was at an earlier time (`timestamp`, Unix seconds).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.shiftTemplate.getAsOf({ id: 1, timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `timestamp` | `number` | Yes | Unix epoch seconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `TotalTime` | `number \| null` | No | — |
+| `Slots` | `object[] \| string \| null` | No | The break slots. The live API answers a list of slot objects; the reference gives a string. |
+| `Schedule` | `number \| null` | No | — |
+| `Active` | `boolean \| null` | No | — |
+| `AutoCommitBreak` | `boolean \| null` | No | — |
+| `BlockEarlyBreakEnd` | `boolean \| null` | No | — |
+| `BlockEarlyBreakStart` | `boolean \| null` | No | — |
+| `AdditionalConfig` | `object \| string \| null` | No | The live API answers an object (break and early-start rules); the reference gives a string. |
+| `Country` | `number \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `ScheduleObject` | `object \| null` | No | — |
+| `CountryObject` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Slots full type">
+
+```text
+{
+}[] | string | null
+```
+</Accordion>
+
+<Accordion title="AdditionalConfig full type">
+
+```text
+{
+} | string | null
+```
+</Accordion>
+
+<Accordion title="ScheduleObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="CountryObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shiftTemplate.getFieldInfo
+
+`resource.shiftTemplate.getFieldInfo`
+
+Get field metadata for ShiftTemplate. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.shiftTemplate.getFieldInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## shiftTemplate.list
+
+`resource.shiftTemplate.list`
+
+List shift template records (ShiftTemplate) the caller can see, up to 500 per call. For a filtered or paged list use resource.shiftTemplate.search.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.shiftTemplate.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Name?: string | null,
+  TotalTime?: number | null,
+  Slots?: {
+  }[] | string | null,
+  Schedule?: number | null,
+  Active?: boolean | null,
+  AutoCommitBreak?: boolean | null,
+  BlockEarlyBreakEnd?: boolean | null,
+  BlockEarlyBreakStart?: boolean | null,
+  AdditionalConfig?: {
+  } | string | null,
+  Country?: number | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  ScheduleObject?: {
+  } | null,
+  CountryObject?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## shiftTemplate.listComments
+
+`resource.shiftTemplate.listComments`
+
+List the comments on one shift template record (ShiftTemplate).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.shiftTemplate.listComments({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Comment?: string | null,
+  Creator?: number | null,
+  Created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## shiftTemplate.listHistory
+
+`resource.shiftTemplate.listHistory`
+
+List the change history of one shift template record (ShiftTemplate).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.shiftTemplate.listHistory({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Name?: string | null,
+  TotalTime?: number | null,
+  Slots?: {
+  }[] | string | null,
+  Schedule?: number | null,
+  Active?: boolean | null,
+  AutoCommitBreak?: boolean | null,
+  BlockEarlyBreakEnd?: boolean | null,
+  BlockEarlyBreakStart?: boolean | null,
+  AdditionalConfig?: {
+  } | string | null,
+  Country?: number | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  ScheduleObject?: {
+  } | null,
+  CountryObject?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## shiftTemplate.predict
+
+`resource.shiftTemplate.predict`
+
+Find existing shift template records (ShiftTemplate) that match the fields sent, before creating one. Deputy answers the matching records' ids (`[{"Id": 1}]`, live 12-08), or an empty list.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.shiftTemplate.predict({ Name: 'Opening shift' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | No | — |
+| `TotalTime` | `number` | No | — |
+| `Slots` | `object[] \| string` | No | The break slots. The live API answers a list of slot objects; the reference gives a string. |
+| `Schedule` | `number` | No | — |
+| `Active` | `boolean` | No | — |
+| `AutoCommitBreak` | `boolean` | No | — |
+| `BlockEarlyBreakEnd` | `boolean` | No | — |
+| `BlockEarlyBreakStart` | `boolean` | No | — |
+| `AdditionalConfig` | `object \| string` | No | The live API answers an object (break and early-start rules); the reference gives a string. |
+| `Country` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="Slots full type">
+
+```text
+{
+}[] | string
+```
+</Accordion>
+
+<Accordion title="AdditionalConfig full type">
+
+```text
+{
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## shiftTemplate.search
+
+`resource.shiftTemplate.search`
+
+Search shift template records (ShiftTemplate). Flexible search endpoint. Body supports search, sort, start, max, and join clauses. Example: &#123;"search": &#123;"s1": &#123;"field": "Id", "data": 1, "type": "eq"&#125;&#125;&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.shiftTemplate.search({
+	search: {
+		s1: { field: 'Id', data: 1, type: 'ge' },
+	},
+	max: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `object` | No | Map of search clauses keyed by an arbitrary id (e.g. `s1`, `s2`). Each clause filters one field. |
+| `sort` | `Record<string, asc \| desc>` | No | Map of field name → `asc` or `desc`. |
+| `start` | `number` | No | Pagination offset (0-indexed). |
+| `max` | `number` | No | Max records per page (server caps at 500). |
+| `join` | `string[]` | No | Related ORMs to expand inline (e.g. `["EmployeeObject"]`). |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+Record<string, {
+  field: string,
+  data: any,
+  type: eq | ne | gt | lt | ge | le | is | is not | in | not in | starts | contains
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Name?: string | null,
+  TotalTime?: number | null,
+  Slots?: {
+  }[] | string | null,
+  Schedule?: number | null,
+  Active?: boolean | null,
+  AutoCommitBreak?: boolean | null,
+  BlockEarlyBreakEnd?: boolean | null,
+  BlockEarlyBreakStart?: boolean | null,
+  AdditionalConfig?: {
+  } | string | null,
+  Country?: number | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null,
+  ScheduleObject?: {
+  } | null,
+  CountryObject?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## shiftTemplate.update
+
+`resource.shiftTemplate.update`
+
+Update a shift template record (ShiftTemplate) by Id. Fields left out keep their values; the answer is the updated record.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.shiftTemplate.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `Name` | `string` | No | — |
+| `TotalTime` | `number` | No | — |
+| `Slots` | `object[] \| string` | No | The break slots. The live API answers a list of slot objects; the reference gives a string. |
+| `Schedule` | `number` | No | — |
+| `Active` | `boolean` | No | — |
+| `AutoCommitBreak` | `boolean` | No | — |
+| `BlockEarlyBreakEnd` | `boolean` | No | — |
+| `BlockEarlyBreakStart` | `boolean` | No | — |
+| `AdditionalConfig` | `object \| string` | No | The live API answers an object (break and early-start rules); the reference gives a string. |
+| `Country` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="Slots full type">
+
+```text
+{
+}[] | string
+```
+</Accordion>
+
+<Accordion title="AdditionalConfig full type">
+
+```text
+{
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `TotalTime` | `number \| null` | No | — |
+| `Slots` | `object[] \| string \| null` | No | The break slots. The live API answers a list of slot objects; the reference gives a string. |
+| `Schedule` | `number \| null` | No | — |
+| `Active` | `boolean \| null` | No | — |
+| `AutoCommitBreak` | `boolean \| null` | No | — |
+| `BlockEarlyBreakEnd` | `boolean \| null` | No | — |
+| `BlockEarlyBreakStart` | `boolean \| null` | No | — |
+| `AdditionalConfig` | `object \| string \| null` | No | The live API answers an object (break and early-start rules); the reference gives a string. |
+| `Country` | `number \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+| `ScheduleObject` | `object \| null` | No | — |
+| `CountryObject` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Slots full type">
+
+```text
+{
+}[] | string | null
+```
+</Accordion>
+
+<Accordion title="AdditionalConfig full type">
+
+```text
+{
+} | string | null
+```
+</Accordion>
+
+<Accordion title="ScheduleObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="CountryObject full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## smsLog.addComment
+
+`resource.smsLog.addComment`
+
+Add a comment to one sms log record (SmsLog).
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.resource.smsLog.addComment({ id: 1, Comment: 'Covering the morning shift for Sam.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `Comment` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## smsLog.deleteComment
+
+`resource.smsLog.deleteComment`
+
+Delete one comment from a sms log record (SmsLog).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.resource.smsLog.deleteComment({ id: 1, commentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `commentId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## smsLog.get
+
+`resource.smsLog.get`
+
+Get one sms log record (SmsLog) by its Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.smsLog.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Destination` | `string \| null` | No | — |
+| `Message` | `string \| null` | No | — |
+| `Count` | `number \| null` | No | — |
+| `SmsId` | `string \| null` | No | — |
+| `DeliveryReport` | `string \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+
+
+
+---
+
+## smsLog.getAsOf
+
+`resource.smsLog.getAsOf`
+
+Get a sms log record (SmsLog) as it was at an earlier time (`timestamp`, Unix seconds).
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.smsLog.getAsOf({ id: 1, timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Numeric id of the resource |
+| `timestamp` | `number` | Yes | Unix epoch seconds |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| null` | No | — |
+| `Destination` | `string \| null` | No | — |
+| `Message` | `string \| null` | No | — |
+| `Count` | `number \| null` | No | — |
+| `SmsId` | `string \| null` | No | — |
+| `DeliveryReport` | `string \| null` | No | — |
+| `Creator` | `number \| null` | No | — |
+| `Created` | `string \| null` | No | — |
+| `Modified` | `string \| null` | No | — |
+
+
+
+---
+
+## smsLog.getFieldInfo
+
+`resource.smsLog.getFieldInfo`
+
+Get field metadata for SmsLog. Returns the field list, types, and associations for this resource. Useful when building integrations that need to know which fields are queryable.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.smsLog.getFieldInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## smsLog.list
+
+`resource.smsLog.list`
+
+List sms log records (SmsLog) the caller can see, up to 500 per call. For a filtered or paged list use resource.smsLog.search.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.resource.smsLog.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Id?: number | null,
+  Destination?: string | null,
+  Message?: string | null,
+  Count?: number | null,
+  SmsId?: string | null,
+  DeliveryReport?: string | null,
+  Creator?: number | null,
+  Created?: string | null,
+  Modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---

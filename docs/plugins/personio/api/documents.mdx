@@ -1,0 +1,197 @@
+---
+title: "Personio API: Documents"
+sidebarTitle: "Documents"
+description: "Personio API reference for Documents: 4 `personio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Personio API reference](/plugins/personio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`documents.delete`
+
+Deletes the Document with the provided Document ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.personio.api.documents.delete({ document_id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | Document ID of document to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Personio accepted the call; it answered with no body. |
+
+
+
+---
+
+## download
+
+`documents.download`
+
+Downloads the file associated with the provided Document ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.documents.download({ document_id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | Document ID of document to download. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`documents.list`
+
+Lists the metadata of Documents belonging to the provided owner ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.documents.list({ owner_id: '121315' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner_id` | `string` | Yes | The ID of the owner of the Documents whose metadata is to be returned. |
+| `category_id` | `string` | No | The ID of the category in which the Documents whose metadata is to be returned belong. |
+| `created_at.gte` | `string` | No | This is a date filter to return documents with a 'created_at' date greater than or equal to the provided date (in YYYY-MM-DD format). Documents created on this date will be included in the response. |
+| `created_at.lt` | `string` | No | This is a date filter to return documents with a 'created_at' date less than the provided date (in YYYY-MM-DD format). Documents created on this date will not be included in the response. |
+| `limit` | `number` | No | The amount of resources to be returned per one request. It can range between 1 and 200, and the default is 100. |
+| `cursor` | `string` | No | The pagination cursor to navigate over to the next list of resources. If you pass a specific limit to your request, or you rely on the default value of the number of resources to be returned, then your subsequent call has to include the cursor in order to retrieve the next list of resources. If cursor is missing, the first page is returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[] \| null` | No | — |
+| `_meta` | `object \| null` | No | This object represents the metadata information for an object. It's a set of arbitrary key/value attributes such as `links`. |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  date?: string | null,
+  comment?: string | null,
+  category?: {
+    id?: string | null
+  } | null,
+  owner?: {
+    id?: string | null
+  } | null,
+  document_type?: string | null,
+  size?: number | null,
+  created_at?: string | null,
+  virus_scan?: {
+    status?: string | null
+  } | null,
+  esignature?: {
+    status?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: Record<string, {
+    href?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`documents.update`
+
+Updates the metadata of the Document with the provided Document ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.personio.api.documents.update({ document_id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_id` | `string` | Yes | Document ID of document to update metadata. |
+| `name` | `string` | No | The name of the Document. |
+| `date` | `string` | No | A customisable date field for the Document. Documents will be ordered in Personio according to this date. |
+| `comment` | `string` | No | The comment associated with the Document. |
+| `category` | `object` | No | The category that the Document belongs to. |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Personio accepted the call; it answered with no body. |
+
+
+
+---
+

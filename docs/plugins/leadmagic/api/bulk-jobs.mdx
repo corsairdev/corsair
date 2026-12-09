@@ -1,0 +1,808 @@
+---
+title: "LeadMagic API: Bulk Jobs"
+sidebarTitle: "Bulk Jobs"
+description: "LeadMagic API reference for Bulk Jobs: 16 `leadmagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LeadMagic API reference](/plugins/leadmagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`bulkJobs.download`
+
+Download Bulk Job Results as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.bulkJobs.download({ jobId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | UUID identifier of the bulk job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`bulkJobs.get`
+
+Use the workspace API key to read a bulk job by ID. For a signed progress token, use bulkJobs.getProgress with your configured workspace API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.bulkJobs.get({ jobId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | UUID identifier of the bulk job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `products` | `string[] \| null \| null` | No | — |
+| `submission_product` | `string \| null \| null` | No | — |
+| `submission_endpoint` | `string \| null \| null` | No | — |
+| `execution_mode` | `string \| null \| null` | No | — |
+| `total_rows` | `number \| null` | No | — |
+| `processed_items` | `number \| null` | No | — |
+| `succeeded_items` | `number \| null` | No | — |
+| `failed_items` | `number \| null` | No | — |
+| `skipped_items` | `number \| null` | No | — |
+| `total_credits_consumed` | `string \| null \| null` | No | — |
+| `total_duration_ms` | `number \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `started_at` | `string \| null \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `last_progress_at` | `string \| null \| null` | No | — |
+| `file_name` | `string \| null \| null` | No | — |
+| `callback_url` | `string \| null \| null` | No | — |
+| `callback_event` | `string \| null \| null` | No | — |
+| `priority` | `number \| null \| null` | No | — |
+| `output_transform` | `object \| null` | No | Optional output transform applied to result rows. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output_transform full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  statusUrl?: string | null,
+  streamUrl?: string | null,
+  wsUrl?: string | null,
+  resultsUrl?: string | null,
+  rowsUrl?: string | null,
+  errorsUrl?: string | null,
+  eventsUrl?: string | null,
+  eventsExportUrl?: string | null,
+  logsUrl?: string | null,
+  downloadUrl?: string | null,
+  progressUrl?: string | null,
+  token?: string | null,
+  exp?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProgress
+
+`bulkJobs.getProgress`
+
+Read lightweight bulk job progress using a signed progress token and the configured workspace API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.bulkJobs.getProgress({
+	jobId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	token: 'fixture-token',
+	exp: 1893456000,
+	subject: 'fixture-subject',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | UUID identifier of the bulk job. |
+| `token` | `string` | Yes | Signed progress token returned as `token` when the job was submitted. |
+| `exp` | `number` | Yes | Token expiry (Unix seconds) returned as `exp` when the job was submitted. |
+| `subject` | `string` | No | Token subject embedded in the submitted `progressUrl`. Required for current tokens; omitted only by legacy web-app tokens. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`bulkJobs.list`
+
+Retrieve a paginated list of bulk jobs owned by the authenticated account, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.bulkJobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | Filter jobs by current status. |
+| `product` | `string` | No | Filter jobs by enrichment product. |
+| `limit` | `number` | No | Number of jobs per page. |
+| `offset` | `number` | No | Number of jobs to skip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  job_id?: string | null,
+  status?: string | null,
+  products?: string[] | null | null,
+  submission_product?: string | null | null,
+  submission_endpoint?: string | null | null,
+  total_rows?: number | null,
+  processed_items?: number | null,
+  succeeded_items?: number | null,
+  failed_items?: number | null,
+  total_credits_consumed?: string | null | null,
+  created_at?: string | null,
+  started_at?: string | null | null,
+  completed_at?: string | null | null,
+  last_progress_at?: string | null | null,
+  file_name?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCapabilities
+
+`bulkJobs.listCapabilities`
+
+Get Bulk API Capabilities.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.bulkJobs.listCapabilities({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## listErrors
+
+`bulkJobs.listErrors`
+
+Get Failed Bulk Job Rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.bulkJobs.listErrors({ jobId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | UUID identifier of the bulk job. |
+| `limit` | `number` | No | Rows to return per page. |
+| `offset` | `number` | No | Zero-based row offset for pagination. |
+| `status` | `string` | No | Filter failed rows by status. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## listEvents
+
+`bulkJobs.listEvents`
+
+Return the append-only event log for a bulk job.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.bulkJobs.listEvents({ jobId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | UUID identifier of the bulk job. |
+| `limit` | `number` | No | Events to return, newest first. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## listResults
+
+`bulkJobs.listResults`
+
+Get Bulk Job Results.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.bulkJobs.listResults({ jobId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | UUID identifier of the bulk job. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `status` | `string` | No | Filter rows by status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  id?: string | null,
+  row_index?: number | null,
+  status?: string | null,
+  lm_input?: {
+  } | null | null,
+  lm_output?: {
+  } | null | null,
+  credits_consumed?: string | null | null,
+  error_message?: string | null | null,
+  http_status_code?: number | null | null,
+  response_time_ms?: number | null | null,
+  completed_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`bulkJobs.pause`
+
+Pause a queued or running bulk job.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadmagic.api.bulkJobs.pause({ jobId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | UUID identifier of the bulk job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Leadmagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## restart
+
+`bulkJobs.restart`
+
+Restart a bulk job in full, from failed rows, or from a specified position.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadmagic.api.bulkJobs.restart({ jobId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | UUID identifier of the bulk job. |
+| `mode` | `full \| failed_only \| from_row \| from_shard` | No | Which rows to reprocess. |
+| `startRowIndex` | `number` | No | Zero-based row to restart from. Required when `mode` is `from_row`. |
+| `startShardIndex` | `number` | No | Zero-based shard to restart from. Required when `mode` is `from_shard`. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## resume
+
+`bulkJobs.resume`
+
+Resume a paused bulk job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadmagic.api.bulkJobs.resume({ jobId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | UUID identifier of the bulk job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Leadmagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## review
+
+`bulkJobs.review`
+
+Review Bulk Job (Cancel or Approve).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadmagic.api.bulkJobs.review({ jobId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', action: 'approve' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | UUID identifier of the bulk job. |
+| `action` | `approve \| reject` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## submit
+
+`bulkJobs.submit`
+
+Submit data for bulk enrichment. Provide exactly one of rows (JSON array), csv (string), fileUrl (HTTPS URL), or scrape (browser rendering config). The job is processed asynchronously; use the returned jobId to poll status via GET /bulk/jobs/&#123;jobId&#125;. **Security**: fileUrl and callback.url are SSRF-validated server-side. Private/internal IP ranges, localhost, cloud metadata endpoints (169.254.169.254), and non-HTTPS protocols are rejected.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadmagic.api.bulkJobs.submit({
+	product: 'email_validation',
+	rows: [{ email: 'alex@example.com' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `string` | Yes | The enrichment product to run on each row (e.g. email_finder, email_validation, mobile_finder, profile_search, company_search). |
+| `rows` | `object[]` | No | JSON array of row objects for /bulk/json (or /bulk/submit auto-detect). Each row is an object whose keys match the input fields the selected product expects. |
+| `csv` | `string` | No | Inline CSV string for /bulk/csv (or /bulk/submit). |
+| `fileUrl` | `string` | No | Public HTTPS URL to a remote file (CSV, JSON, JSONL). SSRF-validated server-side. |
+| `format` | `csv \| json \| jsonl` | No | File format for fileUrl submissions. |
+| `scrape` | `object` | No | Browser-rendering config for /bulk/scrape (or /bulk/submit). |
+| `inputMapping` | `object` | No | Optional column mapping from CSV/JSON columns to product input fields. |
+| `callback` | `object` | No | Webhook configuration. |
+| `idempotencyKey` | `string` | No | Optional idempotency key for safe retries. |
+| `metadata` | `object` | No | — |
+| `presetId` | `string` | No | — |
+| `outputTransform` | `object` | No | — |
+| `priority` | `number` | No | — |
+| `fileName` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="scrape full type">
+
+```text
+{
+  url?: string,
+  mode?: scrape | crawl | content | markdown | links | json | snapshot,
+  extractPrompt?: string,
+  render?: boolean,
+  maxPages?: number,
+  maxDepth?: number
+}
+```
+</Accordion>
+
+<Accordion title="inputMapping full type">
+
+```text
+Record<string, {
+  source?: string,
+  column?: string,
+  value?: any
+}>
+```
+</Accordion>
+
+<Accordion title="callback full type">
+
+```text
+{
+  url?: string,
+  events?: (completed | failed | canceled | any | job.completed | job.failed | job.canceled)[],
+  inlineResults?: boolean,
+  secret?: string,
+  metadata?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="outputTransform full type">
+
+```text
+{
+  model: @cf/deepseek-ai/deepseek-v4.1-flash-1017 | @cf/meta/llama-3.1-8b-instruct,
+  prompt: string,
+  jsonSchema: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| null` | No | UUID identifier for the bulk job. |
+| `product` | `string \| null` | No | The enrichment product this job is running. |
+| `endpoint` | `string \| null \| null` | No | — |
+| `totalRows` | `number \| null` | No | Total number of rows in the submission. |
+| `status` | `string \| null` | No | Always 'uploaded' for a freshly submitted job. |
+| `queue` | `object \| null` | No | — |
+| `statusUrl` | `string \| null` | No | — |
+| `streamUrl` | `string \| null` | No | — |
+| `wsUrl` | `string \| null` | No | — |
+| `resultsUrl` | `string \| null` | No | — |
+| `rowsUrl` | `string \| null` | No | — |
+| `errorsUrl` | `string \| null` | No | — |
+| `eventsUrl` | `string \| null` | No | — |
+| `eventsExportUrl` | `string \| null` | No | — |
+| `logsUrl` | `string \| null` | No | — |
+| `downloadUrl` | `string \| null` | No | — |
+| `progressUrl` | `string \| null` | No | — |
+| `token` | `string \| null` | No | Progress token for follow-up reads without the API key. |
+| `exp` | `number \| null` | No | Unix timestamp when the progress token expires. |
+
+<AccordionGroup>
+<Accordion title="queue full type">
+
+```text
+{
+  position?: number | null,
+  started?: boolean | null,
+  queuedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitLocalLeads
+
+`bulkJobs.submitLocalLeads`
+
+Submit a Local Leads Search.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadmagic.api.bulkJobs.submitLocalLeads({
+	keywords: ['platform engineering'],
+	cities: ['San Francisco'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keywords` | `string[]` | Yes | Business types to search (max 25). Each keyword runs once per location; duplicates are charged once. |
+| `cities` | `string[]` | Yes | Locations to search (max 100): city names ("Austin", "Austin, TX", "Toronto") or US ZIP codes ("78704"). ZIPs resolve to their city; unrecognized ZIPs and non-US postal codes return 400. Outside the US, use the city name and set the country with countryCodes. |
+| `countryCodes` | `string[]` | No | Two-letter country codes aligned by index with `cities`, or a single code applied to every city. Defaults to `US`. |
+| `fileName` | `string` | No | Label for the resulting job, shown in the dashboard. |
+| `dryRun` | `boolean` | No | Return the resolved searches, `creditsRequired`, and remaining daily capacity without charging or queueing. |
+| `magicKey` | `string` | No | Promotional key that waives credit charges when valid. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  creditsRequired?: number | null,
+  searches?: {
+  }[] | null
+} | {
+  jobId?: string | null,
+  product?: string | null,
+  totalSearches?: number | null,
+  status?: string | null,
+  position?: number | null | null,
+  creditsCharged?: number | null,
+  locations?: {
+    input?: string | null,
+    resolved?: string | null,
+    country?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updatePriority
+
+`bulkJobs.updatePriority`
+
+Update Bulk Job Priority.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadmagic.api.bulkJobs.updatePriority({ jobId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', priority: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | UUID identifier of the bulk job. |
+| `priority` | `number` | Yes | Integer priority from -1000 to 1000. Jobs start at 0. Strings such as `"low"` are rejected with 400. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## validate
+
+`bulkJobs.validate`
+
+Validate a Bulk Submission.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.bulkJobs.validate({ product: 'email_validation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `string` | Yes | The enrichment product to run on each row (e.g. email_finder, email_validation, mobile_finder, profile_search, company_search). |
+| `rows` | `object[]` | No | JSON array of row objects for /bulk/json (or /bulk/submit auto-detect). Each row is an object whose keys match the input fields the selected product expects. |
+| `csv` | `string` | No | Inline CSV string for /bulk/csv (or /bulk/submit). |
+| `fileUrl` | `string` | No | Public HTTPS URL to a remote file (CSV, JSON, JSONL). SSRF-validated server-side. |
+| `format` | `csv \| json \| jsonl` | No | File format for fileUrl submissions. |
+| `scrape` | `object` | No | Browser-rendering config for /bulk/scrape (or /bulk/submit). |
+| `inputMapping` | `object` | No | Optional column mapping from CSV/JSON columns to product input fields. |
+| `callback` | `object` | No | Webhook configuration. |
+| `idempotencyKey` | `string` | No | Optional idempotency key for safe retries. |
+| `metadata` | `object` | No | — |
+| `presetId` | `string` | No | — |
+| `outputTransform` | `object` | No | — |
+| `priority` | `number` | No | — |
+| `fileName` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="scrape full type">
+
+```text
+{
+  url?: string,
+  mode?: scrape | crawl | content | markdown | links | json | snapshot,
+  extractPrompt?: string,
+  render?: boolean,
+  maxPages?: number,
+  maxDepth?: number
+}
+```
+</Accordion>
+
+<Accordion title="inputMapping full type">
+
+```text
+Record<string, {
+  source?: string,
+  column?: string,
+  value?: any
+}>
+```
+</Accordion>
+
+<Accordion title="callback full type">
+
+```text
+{
+  url?: string,
+  events?: (completed | failed | canceled | any | job.completed | job.failed | job.canceled)[],
+  inlineResults?: boolean,
+  secret?: string,
+  metadata?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="outputTransform full type">
+
+```text
+{
+  model: @cf/deepseek-ai/deepseek-v4.1-flash-1017 | @cf/meta/llama-3.1-8b-instruct,
+  prompt: string,
+  jsonSchema: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

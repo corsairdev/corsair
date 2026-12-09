@@ -1,0 +1,65 @@
+---
+title: "Lob API: Autocomplete"
+sidebarTitle: "Autocomplete"
+description: "Lob API reference for Autocomplete: 1 `lob.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Lob API reference](/plugins/lob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## usAutocomplete
+
+`autocomplete.usAutocomplete`
+
+Complete a partial US address into up to 10 suggestion lines, optionally restricted to deliverable addresses
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.autocomplete.usAutocomplete({ address_prefix: '185 Industrial P', valid_addresses: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address_prefix` | `string` | Yes | Partial primary line to complete, such as '185 Industrial P'. |
+| `city` | `string` | No | — |
+| `state` | `string` | No | — |
+| `zip_code` | `string` | No | — |
+| `geo_ip_sort` | `boolean` | No | True to rank suggestions by distance to the caller IP; needs the X-Forwarded-For header Lob documents, which this plugin does not send. |
+| `case` | `upper \| proper` | No | Casing of the returned address lines: 'upper' (default) or 'proper'. |
+| `valid_addresses` | `boolean` | No | True to return only deliverable addresses. |
+
+`geo_ip_sort` ranks by caller IP; the plugin does not send the `X-Forwarded-For` header Lob uses to pass the end user IP through.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `suggestions` | `object[]` | Yes | Up to 10 completed address lines. |
+| `object` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="suggestions full type">
+
+```text
+{
+  primary_line?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip_code?: string | null,
+  object?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

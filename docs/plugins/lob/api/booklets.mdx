@@ -1,0 +1,343 @@
+---
+title: "Lob API: Booklets"
+sidebarTitle: "Booklets"
+description: "Lob API reference for Booklets: 4 `lob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lob API reference](/plugins/lob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`booklets.cancel`
+
+Cancel a booklet before it goes to production. A cancelled piece cannot be restored
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lob.api.booklets.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The booklet's ID, prefixed with ord_. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`booklets.get`
+
+Read one booklet by its ord_ ID, including status and tracking events
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.booklets.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The booklet's ID, prefixed with ord_. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `to` | `any` | No | — |
+| `from` | `any` | No | — |
+| `carrier` | `string \| null` | No | — |
+| `thumbnails` | `any` | No | — |
+| `expected_delivery_date` | `string \| null` | No | — |
+| `url` | `string \| null` | No | Signed PDF preview; expires after 30 days. |
+| `tracking_events` | `any` | No | — |
+| `campaign_id` | `string \| null` | No | — |
+| `use_type` | `string \| null` | No | — |
+| `fsc` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `failure_reason` | `any` | No | — |
+| `mail_type` | `string \| null` | No | — |
+| `merge_variables` | `any` | No | — |
+| `send_date` | `string \| null` | No | — |
+| `size` | `string \| null` | No | — |
+| `template_id` | `string \| null` | No | — |
+| `template_version_id` | `string \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `source_material` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`booklets.list`
+
+Page through booklets with cursors and filters (status, campaign, send date, metadata)
+
+**Risk:** `read`
+
+```ts
+await corsair.lob.api.booklets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Rows per page, 1-100. Defaults to 10. |
+| `before` | `string` | No | Cursor from previous_url: rows before this one. |
+| `after` | `string` | No | Cursor from next_url: rows after this one. |
+| `include` | `total_count[]` | No | Pass ['total_count'] to have total_count filled in. |
+| `date_created` | `object` | No | ISO 8601 bounds on the creation time. |
+| `metadata` | `Record<string, string>` | No | Only rows whose metadata carries every given key and value. |
+| `campaign_id` | `string` | No | — |
+| `status` | `processed \| rendered \| failed` | No | Render status. |
+| `scheduled` | `boolean` | No | True for pieces with a future send_date only. |
+| `send_date` | `object` | No | ISO 8601 bounds on send_date. |
+| `mail_type` | `usps_first_class \| usps_standard` | No | — |
+| `sort_by` | `object` | No | Sort by date_created or send_date, not both. |
+
+<AccordionGroup>
+<Accordion title="date_created full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="send_date full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="sort_by full type">
+
+```text
+{
+  date_created: asc | desc
+} | {
+  send_date: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `next_url` | `string \| null` | No | Pre-built URL for the next page; null on the last page. |
+| `previous_url` | `string \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total_count` | `number \| null` | No | Present when the request passed include: ['total_count']. |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  metadata?: Record<string, string> | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  deleted?: boolean | null,
+  object?: string | null,
+  to?: any,
+  from?: any,
+  carrier?: string | null,
+  thumbnails?: any,
+  expected_delivery_date?: string | null,
+  url?: string | null,
+  tracking_events?: any,
+  campaign_id?: string | null,
+  use_type?: string | null,
+  fsc?: boolean | null,
+  status?: string | null,
+  failure_reason?: any,
+  mail_type?: string | null,
+  merge_variables?: any,
+  send_date?: string | null,
+  size?: string | null,
+  template_id?: string | null,
+  template_version_id?: string | null,
+  pages?: number | null,
+  source_material?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`booklets.send`
+
+Print and mail a real booklet. Billed per piece and not recallable once in production; pass an idempotency_key
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lob.api.booklets.send({ to: 'adr_210a8d4b0b76d77b', from: 'adr_fa64eaa6b3f335', file: 'tmpl_booklet', pages: 8, size: '8.375x5.375', use_type: 'marketing', idempotency_key: 'catalog-2026-adr_210a8d4b0b76d77b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `to` | `string \| object` | Yes | Recipient: an address ID (adr_...) or an inline address. |
+| `from` | `string \| object` | Yes | Return address: an address ID (adr_...) or an inline address. |
+| `use_type` | `marketing \| operational \| null` | Yes | The send's purpose for Lob's mail-use tracking: 'marketing' or 'operational'. null is accepted only when the Lob account has a default use_type set in its settings. |
+| `mail_type` | `usps_first_class \| usps_standard` | No | Postage class. Defaults to 'usps_first_class'. |
+| `merge_variables` | `Record<string, any> \| null` | No | Per-mailpiece template variables, keyed by merge variable name. |
+| `send_date` | `string` | No | ISO 8601 date (2026-01-01) or datetime; Lob schedules production after it, up to 180 days out. |
+| `description` | `string` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+| `billing_group_id` | `string` | No | bg_ ID of the billing group to charge. |
+| `print_speed` | `core` | No | Production speed. Only 'core' is offered. |
+| `idempotency_key` | `string` | No | Deduplication key, at most 256 characters. Lob replays within 24 hours return the original mailpiece instead of creating a duplicate. |
+| `file` | `string \| string \| string` | Yes | HTML string (up to 10000 characters), tmpl_... template ID, or an https URL to an html, pdf, png or jpg file. |
+| `pages` | `number` | Yes | Page count of the booklet. |
+| `size` | `8.375x5.375` | Yes | Only '8.375x5.375'. |
+| `source_material` | `60# Gloss Text` | No | — |
+| `qr_code` | `object` | No | Print a tracked QR code on the piece. |
+| `fsc` | `boolean` | No | Print on FSC-certified paper. |
+
+<AccordionGroup>
+<Accordion title="to full type">
+
+```text
+string | {
+  name?: string,
+  company?: string,
+  phone?: string,
+  email?: string,
+  address_line1: string,
+  address_line2?: string,
+  address_city?: string,
+  address_state?: string,
+  address_zip?: string,
+  address_country?: string
+}
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+string | {
+  name?: string,
+  company?: string,
+  phone?: string,
+  email?: string,
+  address_line1: string,
+  address_line2?: string,
+  address_city?: string,
+  address_state?: string,
+  address_zip?: string,
+  address_country?: string
+}
+```
+</Accordion>
+
+<Accordion title="qr_code full type">
+
+```text
+{
+  position: relative,
+  redirect_url?: string,
+  width: string,
+  top?: string,
+  right?: string,
+  left?: string,
+  bottom?: string,
+  pages?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `to` | `any` | No | — |
+| `from` | `any` | No | — |
+| `carrier` | `string \| null` | No | — |
+| `thumbnails` | `any` | No | — |
+| `expected_delivery_date` | `string \| null` | No | — |
+| `url` | `string \| null` | No | Signed PDF preview; expires after 30 days. |
+| `tracking_events` | `any` | No | — |
+| `campaign_id` | `string \| null` | No | — |
+| `use_type` | `string \| null` | No | — |
+| `fsc` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `failure_reason` | `any` | No | — |
+| `mail_type` | `string \| null` | No | — |
+| `merge_variables` | `any` | No | — |
+| `send_date` | `string \| null` | No | — |
+| `size` | `string \| null` | No | — |
+| `template_id` | `string \| null` | No | — |
+| `template_version_id` | `string \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `source_material` | `string \| null` | No | — |
+
+
+
+---
+

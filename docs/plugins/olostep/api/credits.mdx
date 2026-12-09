@@ -1,0 +1,108 @@
+---
+title: "Olostep API: Credits"
+sidebarTitle: "Credits"
+description: "Olostep API reference for Credits: 2 `olostep.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Olostep API reference](/plugins/olostep/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`credits.get`
+
+Get credit info on the connected Olostep account.
+
+**Risk:** `read`
+
+```ts
+await corsair.olostep.api.credits.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `number \| null` | No | Total remaining credits across all non-expired lots. |
+| `breakdown` | `object[] \| null` | No | Per-lot credit detail. |
+| `active_subscription` | `object \| null` | No | — |
+| `allow_usage` | `boolean \| null` | No | Whether the team can still consume credits. |
+
+<AccordionGroup>
+<Accordion title="breakdown full type">
+
+```text
+{
+  purchase_kind?: string | null,
+  allocated_units?: number | null,
+  remaining_units?: number | null,
+  expiry_date?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="active_subscription full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  credits?: number | null,
+  created_at?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## purchase
+
+`credits.purchase`
+
+Purchase top-up on the connected Olostep account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.olostep.api.credits.purchase({ credits: 10000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `10000 \| 20000 \| 80000 \| 100000` | Yes | Number of credits to purchase. Allowed values: **10,000**, **20,000**, **80,000**, or **100,000**. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  payment_intent_id?: string | null,
+  credits?: number | null
+} | {
+  success?: boolean | null,
+  status?: string | null,
+  payment_intent_id?: string | null,
+  message?: string | null,
+  credits?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

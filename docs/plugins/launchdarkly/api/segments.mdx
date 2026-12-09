@@ -1,0 +1,305 @@
+---
+title: "LaunchDarkly API: Segments"
+sidebarTitle: "Segments"
+description: "LaunchDarkly API reference for Segments: 5 `launchdarkly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LaunchDarkly API reference](/plugins/launchdarkly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`segments.create`
+
+Create a new user segment
+
+**Risk:** `write`
+
+```ts
+await corsair.launchdarkly.api.segments.create({
+	projectKey: 'default',
+	environmentKey: 'production',
+	key: 'beta-testers',
+	name: 'Beta Testers',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectKey` | `string` | Yes | — |
+| `environmentKey` | `string` | Yes | — |
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `unbounded` | `boolean` | No | — |
+| `unboundedContextKind` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `tags` | `string[]` | No | — |
+| `creationDate` | `number` | No | — |
+| `version` | `number` | No | — |
+| `included` | `string[]` | No | — |
+| `excluded` | `string[]` | No | — |
+| `rules` | `any[]` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`segments.delete`
+
+Permanently delete a user segment
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.launchdarkly.api.segments.delete({ projectKey: 'default', environmentKey: 'production', segmentKey: 'old-testers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectKey` | `string` | Yes | — |
+| `environmentKey` | `string` | Yes | — |
+| `segmentKey` | `string` | Yes | — |
+
+
+
+**Output:** `void`
+
+
+---
+
+## get
+
+`segments.get`
+
+Get details of a user segment
+
+**Risk:** `read`
+
+```ts
+await corsair.launchdarkly.api.segments.get({ projectKey: 'default', environmentKey: 'production', segmentKey: 'beta-testers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectKey` | `string` | Yes | — |
+| `environmentKey` | `string` | Yes | — |
+| `segmentKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `tags` | `string[]` | No | — |
+| `creationDate` | `number` | No | — |
+| `version` | `number` | No | — |
+| `included` | `string[]` | No | — |
+| `excluded` | `string[]` | No | — |
+| `rules` | `any[]` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`segments.list`
+
+List user segments in an environment
+
+**Risk:** `read`
+
+```ts
+await corsair.launchdarkly.api.segments.list({ projectKey: 'default', environmentKey: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectKey` | `string` | Yes | — |
+| `environmentKey` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `filter` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `totalCount` | `number` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  key: string,
+  name: string,
+  description?: string | null,
+  tags?: string[],
+  creationDate?: number,
+  version?: number,
+  included?: string[],
+  excluded?: string[],
+  rules?: any[],
+  _links?: Record<string, {
+    href?: string,
+    type?: string
+  }>
+}[]
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`segments.update`
+
+Update user segment rules via JSON Patch (changes who flags that use the segment target)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.launchdarkly.api.segments.update({
+	projectKey: 'default',
+	environmentKey: 'production',
+	segmentKey: 'beta-testers',
+	patch: [{ op: 'replace', path: '/description', value: 'Early adopters' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectKey` | `string` | Yes | — |
+| `environmentKey` | `string` | Yes | — |
+| `segmentKey` | `string` | Yes | — |
+| `patch` | `object[]` | Yes | — |
+| `comment` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+(
+  {
+    op: add | replace | test,
+    path: string,
+    value: any
+  } | {
+    op: remove,
+    path: string
+  } | {
+    op: move | copy,
+    from: string,
+    path: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `tags` | `string[]` | No | — |
+| `creationDate` | `number` | No | — |
+| `version` | `number` | No | — |
+| `included` | `string[]` | No | — |
+| `excluded` | `string[]` | No | — |
+| `rules` | `any[]` | No | — |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string,
+  type?: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

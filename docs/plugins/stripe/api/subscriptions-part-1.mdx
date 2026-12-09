@@ -1,11 +1,11 @@
 ---
 title: "Stripe API: Subscriptions, part 1 of 2"
 sidebarTitle: "Subscriptions (1/2)"
-description: "Stripe API reference for Subscriptions, part 1 of 2: 7 `stripe.api.*` operations with input and output types."
+description: "Stripe API reference for Subscriptions, part 1 of 2: 9 `stripe.api.*` operations with input and output types."
 ---
 
 <Info>
-This part has `subscriptions.cancel` to `subscriptions.pause`. Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+This part has `subscriptions.cancel` to `subscriptions.search`. Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
 ## cancel
@@ -4578,6 +4578,1248 @@ string | {
     missing_payment_method?: cancel | create_invoice | pause | string | null
   } | null
 } | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`subscriptions.resume`
+
+Resume a subscription. Initiates resumption of a paused subscription, optionally resetting the billing cycle anchor and creating prorations. Resume is only available for subscriptions that use charge_automatically collection. If Stripe doesn’t generate a resumption invoice, the subscription becomes active immediately. When a resumption invoice is generated, Stripe finalizes it immediately. If the invoice is paid or marked uncollectible, the subscription becomes active. If...
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.subscriptions.resume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `string` | Yes | — |
+| `billing_cycle_anchor` | `object` | No | The billing cycle anchor that applies when the subscription is resumed. Either `now` or `unchanged`. The default is `now`. For more information, see the billing cycle [documentation](https://docs.stripe.com/billing/subscriptions/billing-cycle). |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `payment_behavior` | `resume_on_payment_attempt \| resume_on_payment_success` | No | Controls whether Stripe attempts payment on the resumption invoice in the resume request, and how payment on that invoice affects the subscription's status. The default is `resume_on_payment_attempt`. |
+| `proration_behavior` | `always_invoice \| create_prorations \| none` | No | Determines how to handle [prorations](https://docs.stripe.com/billing/subscriptions/prorations) resulting from the `billing_cycle_anchor` being `unchanged`. When the `billing_cycle_anchor` is set to `now` (default value), no prorations are generated. If no value is passed, the default is `create_prorations`. |
+| `proration_date` | `number` | No | If set, prorations will be calculated as though the subscription was resumed at the given time. This can be used to apply exactly the same prorations that were previewed with the [create preview](https://stripe.com/docs/api/invoices/create_preview) endpoint. |
+
+<AccordionGroup>
+<Accordion title="billing_cycle_anchor full type">
+
+```text
+{
+  type: now | unchanged
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application` | `string \| object \| null` | No | ID of the Connect Application that created the subscription. |
+| `application_fee_percent` | `number \| null \| null` | No | A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total that will be transferred to the application owner's Stripe account. |
+| `automatic_tax` | `object \| null` | No | — |
+| `billing_cycle_anchor` | `number \| null` | No | The reference point that aligns future [billing cycle](https://docs.stripe.com/subscriptions/billing-cycle) dates. It sets the day of week for `week` intervals, the day of month for `month` and `year` intervals, and the month of year for `year` intervals. The timestamp is in UTC format. |
+| `billing_cycle_anchor_config` | `object \| null` | No | The fixed values used to calculate the `billing_cycle_anchor`. |
+| `billing_mode` | `object \| null` | No | The billing mode of the subscription. |
+| `billing_schedules` | `object[] \| null` | No | Billing schedules for this subscription. |
+| `billing_thresholds` | `object \| null` | No | Define thresholds at which an invoice will be sent, and the subscription advanced to a new billing period |
+| `cancel_at` | `number \| null \| null` | No | A date in the future at which the subscription will automatically get canceled |
+| `cancel_at_period_end` | `boolean \| null` | No | Whether this subscription will (if `status=active`) or did (if `status=canceled`) cancel at the end of the current billing period. |
+| `canceled_at` | `number \| null \| null` | No | If the subscription has been canceled, the date of that cancellation. If the subscription was canceled with `cancel_at_period_end`, `canceled_at` will reflect the time of the most recent update request, not the end of the subscription period when the subscription is automatically moved to a canceled state. |
+| `cancellation_details` | `object \| null` | No | Details about why this subscription was cancelled |
+| `collection_method` | `charge_automatically \| send_invoice \| string \| null` | No | Either `charge_automatically`, or `send_invoice`. When charging automatically, Stripe will attempt to pay this subscription at the end of the cycle using the default source attached to the customer. When sending an invoice, Stripe will email your customer an invoice with payment instructions and mark the subscription as `active`. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `customer` | `string \| object \| null` | No | ID of the customer who owns the subscription. |
+| `customer_account` | `string \| null \| null` | No | ID of the account representing the customer who owns the subscription. |
+| `days_until_due` | `number \| null \| null` | No | Number of days a customer has to pay invoices generated by this subscription. This value will be `null` for subscriptions where `collection_method=charge_automatically`. |
+| `default_payment_method` | `string \| object \| null` | No | ID of the default payment method for the subscription. It must belong to the customer associated with the subscription. This takes precedence over `default_source`. If neither are set, invoices will use the customer's [invoice_settings.default_payment_method](https://docs.stripe.com/api/customers/object#customer_object-invoice_settings-default_payment_method) or [default_source](https://docs.stripe.com/api/customers/object#customer_object-default_source). |
+| `default_source` | `string \| object \| null` | No | ID of the default payment source for the subscription. It must belong to the customer associated with the subscription and be in a chargeable state. If `default_payment_method` is also set, `default_payment_method` will take precedence. If neither are set, invoices will use the customer's [invoice_settings.default_payment_method](https://docs.stripe.com/api/customers/object#customer_object-invoice_settings-default_payment_method) or [default_source](https://docs.stripe.com/api/customers/object#customer_object-default_source). |
+| `default_tax_rates` | `object[] \| null` | No | The tax rates that will apply to any subscription item that does not have `tax_rates` set. Invoices created will have their `default_tax_rates` populated from the subscription. |
+| `description` | `string \| null \| null` | No | The subscription's description, meant to be displayable to the customer. Use this field to optionally store an explanation of the subscription for rendering in Stripe surfaces and certain local payment methods UIs. |
+| `discounts` | `object[] \| null` | No | The discounts applied to the subscription. Subscription item discounts are applied before subscription discounts. Use `expand[]=discounts` to expand each discount. |
+| `ended_at` | `number \| null \| null` | No | If the subscription has ended, the date the subscription ended. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `invoice_settings` | `object \| null` | No | — |
+| `items` | `object \| null` | No | List of subscription items, each with an attached price. |
+| `latest_invoice` | `string \| object \| null` | No | The most recent invoice this subscription has generated over its lifecycle (for example, when it cycles or is updated). |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `managed_payments` | `object \| null` | No | Settings for Managed Payments for this Subscription and resulting [Invoices](https://docs.stripe.com/api/invoices/object) and [PaymentIntents](https://docs.stripe.com/api/payment_intents/object). |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `next_pending_invoice_item_invoice` | `number \| null \| null` | No | Specifies the approximate timestamp on which any pending invoice items will be billed according to the schedule provided at `pending_invoice_item_interval`. |
+| `object` | `subscription \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `on_behalf_of` | `string \| object \| null` | No | The account (if any) the charge was made on behalf of for charges associated with this subscription. See the [Connect documentation](https://docs.stripe.com/connect/subscriptions#on-behalf-of) for details. |
+| `pause_collection` | `object \| null` | No | If specified, payment collection for this subscription will be paused. Note that the subscription status will be unchanged and will not be updated to `paused`. Learn more about [pausing collection](https://docs.stripe.com/billing/subscriptions/pause-payment). |
+| `payment_settings` | `object \| null` | No | Payment settings passed on to invoices created by the subscription. |
+| `pending_invoice_item_interval` | `object \| null` | No | Specifies an interval for how often to bill for any pending invoice items. It is analogous to calling [Create an invoice](https://docs.stripe.com/api/invoices/create) for the given subscription at the specified interval. |
+| `pending_setup_intent` | `string \| object \| null` | No | You can use this [SetupIntent](https://docs.stripe.com/api/setup_intents) to collect user authentication when creating a subscription without immediate payment or updating a subscription's payment method, allowing you to optimize for off-session payments. Learn more in the [SCA Migration Guide](https://docs.stripe.com/billing/migration/strong-customer-authentication#scenario-2). |
+| `pending_update` | `object \| null` | No | If specified, [pending updates](https://docs.stripe.com/billing/subscriptions/pending-updates) that will be applied to the subscription once the `latest_invoice` has been paid. |
+| `presentment_details` | `object \| null` | No | — |
+| `schedule` | `string \| object \| null` | No | The schedule attached to the subscription |
+| `start_date` | `number \| null` | No | Date when the subscription was first created. The date might differ from the `created` date due to backdating. |
+| `status` | `active \| canceled \| incomplete \| incomplete_expired \| past_due \| paused \| trialing \| unpaid \| string \| null` | No | Possible values are `incomplete`, `incomplete_expired`, `trialing`, `active`, `past_due`, `canceled`, `unpaid`, or `paused`. For `collection_method=charge_automatically` a subscription moves into `incomplete` if the initial payment attempt fails. A subscription in this status can only have metadata and default_source updated. Once the first invoice is paid, the subscription moves into an `active` status. If the first invoice is not paid within 23 hours, the subscription transitions to `incomplete_expired`. This is a terminal status, the open invoice will be voided and no further invoices... |
+| `status_details` | `object \| null` | No | Describes changes to the subscription's status. |
+| `test_clock` | `string \| object \| null` | No | ID of the test clock this subscription belongs to. |
+| `transfer_data` | `object \| null` | No | The account (if any) the subscription's payments will be attributed to for tax reporting, and where funds from each payment will be transferred to for each of the subscription's invoices. |
+| `trial_end` | `number \| null \| null` | No | If the subscription has a trial, the end of that trial. |
+| `trial_settings` | `object \| null` | No | Settings related to subscription trials. |
+| `trial_start` | `number \| null \| null` | No | If the subscription has a trial, the beginning of that trial. |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="automatic_tax full type">
+
+```text
+{
+  disabled_reason?: requires_location_inputs | string | null | null,
+  enabled?: boolean | null,
+  liability?: {
+    account?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: account | self | string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_cycle_anchor_config full type">
+
+```text
+{
+  day_of_month?: number | null,
+  hour?: number | null | null,
+  minute?: number | null | null,
+  month?: number | null | null,
+  second?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="billing_mode full type">
+
+```text
+{
+  flexible?: {
+    proration_discounts?: included | itemized | string | null
+  } | null | null,
+  type?: classic | flexible | string | null,
+  updated_at?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_schedules full type">
+
+```text
+(
+  {
+    applies_to?: (
+      {
+        price?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        type?: price | string | null
+      } | null
+    )[] | null | null,
+    bill_until?: {
+      computed_timestamp?: number | null,
+      duration?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      timestamp?: number | null | null,
+      type?: duration | timestamp | string | null
+    } | null,
+    key?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="billing_thresholds full type">
+
+```text
+{
+  amount_gte?: number | null | null,
+  reset_billing_cycle_anchor?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="cancellation_details full type">
+
+```text
+{
+  comment?: string | null | null,
+  feedback?: customer_service | low_quality | missing_features | other | switched_service | too_complex | too_expensive | unused | string | null | null,
+  feedback_option?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null | null,
+  reason?: canceled_by_retention_policy | cancellation_requested | payment_disputed | payment_failed | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="default_payment_method full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="default_source full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="default_tax_rates full type">
+
+```text
+(
+  {
+    active?: boolean | null,
+    country?: string | null | null,
+    created?: number | null,
+    description?: string | null | null,
+    display_name?: string | null,
+    effective_percentage?: number | null | null,
+    flat_amount?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null | null,
+    id?: string | null,
+    inclusive?: boolean | null,
+    jurisdiction?: string | null | null,
+    jurisdiction_level?: city | country | county | district | multiple | state | string | null | null,
+    livemode?: boolean | null,
+    metadata?: {
+    } | null | null,
+    object?: tax_rate | string | null,
+    percentage?: number | null,
+    rate_type?: flat_amount | percentage | string | null | null,
+    state?: string | null | null,
+    tax_type?: admissions_tax | amusement_tax | attendance_tax | communications_tax | digital_excise_tax | entertainment_tax | get_fund | gross_receipts_tax | gst | hospitality_tax | hst | igst | jct | lease_tax | luxury_tax | mass_transit_parking_tax | nhil | parking_tax | pst | qst | resort_tax | retail_delivery_fee | rst | sales_tax | service_tax | tourism_tax | utility_users_tax | vat | string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="discounts full type">
+
+```text
+(string | {
+  id?: string | null,
+  object?: string | null
+} | null)[] | null
+```
+</Accordion>
+
+<Accordion title="invoice_settings full type">
+
+```text
+{
+  account_tax_ids?: (string | {
+    id?: string | null,
+    object?: string | null
+  } | null)[] | null | null,
+  custom_fields?: (
+    {
+      name?: string | null,
+      value?: string | null
+    } | null
+  )[] | null | null,
+  description?: string | null | null,
+  footer?: string | null | null,
+  issuer?: {
+    account?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    type?: account | self | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  data?: (
+    {
+      billed_until?: number | null,
+      billing_thresholds?: {
+        usage_gte?: number | null | null
+      } | null | null,
+      created?: number | null,
+      current_period_end?: number | null,
+      current_period_start?: number | null,
+      current_trial?: {
+        end_date?: number | null,
+        start_date?: number | null,
+        trial_offer?: string | null
+      } | null | null,
+      discounts?: (string | {
+        id?: string | null,
+        object?: string | null
+      } | null)[] | null,
+      id?: string | null,
+      metadata?: {
+      } | null,
+      object?: subscription_item | string | null,
+      plan?: {
+        active?: boolean | null,
+        amount?: number | null | null,
+        amount_decimal?: string | null | null,
+        billing_scheme?: per_unit | tiered | string | null,
+        created?: number | null,
+        currency?: string | null,
+        id?: string | null,
+        interval?: day | month | week | year | string | null,
+        interval_count?: number | null,
+        livemode?: boolean | null,
+        metadata?: {
+        } | null | null,
+        meter?: string | null | null,
+        nickname?: string | null | null,
+        object?: plan | string | null,
+        product?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        tiers?: (
+          {
+            id?: string | null,
+            object?: string | null
+          } | null
+        )[] | null,
+        tiers_mode?: graduated | volume | string | null | null,
+        transform_usage?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        trial_period_days?: number | null | null,
+        usage_type?: licensed | metered | string | null
+      } | null,
+      price?: {
+        active?: boolean | null,
+        billing_scheme?: per_unit | tiered | string | null,
+        created?: number | null,
+        currency?: string | null,
+        currency_options?: {
+        } | null,
+        custom_unit_amount?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        id?: string | null,
+        livemode?: boolean | null,
+        lookup_key?: string | null | null,
+        metadata?: {
+        } | null,
+        nickname?: string | null | null,
+        object?: price | string | null,
+        product?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        recurring?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        tax_behavior?: exclusive | inclusive | unspecified | string | null | null,
+        tiers?: (
+          {
+            id?: string | null,
+            object?: string | null
+          } | null
+        )[] | null,
+        tiers_mode?: graduated | volume | string | null | null,
+        transform_quantity?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        type?: one_time | recurring | string | null,
+        unit_amount?: number | null | null,
+        unit_amount_decimal?: string | null | null
+      } | null,
+      quantity?: number | null,
+      subscription?: string | null,
+      tax_rates?: (
+        {
+          active?: boolean | null,
+          country?: string | null | null,
+          created?: number | null,
+          description?: string | null | null,
+          display_name?: string | null,
+          effective_percentage?: number | null | null,
+          flat_amount?: {
+            id?: string | null,
+            object?: string | null
+          } | null | null,
+          id?: string | null,
+          inclusive?: boolean | null,
+          jurisdiction?: string | null | null,
+          jurisdiction_level?: city | country | county | district | multiple | state | string | null | null,
+          livemode?: boolean | null,
+          metadata?: {
+          } | null | null,
+          object?: tax_rate | string | null,
+          percentage?: number | null,
+          rate_type?: flat_amount | percentage | string | null | null,
+          state?: string | null | null,
+          tax_type?: admissions_tax | amusement_tax | attendance_tax | communications_tax | digital_excise_tax | entertainment_tax | get_fund | gross_receipts_tax | gst | hospitality_tax | hst | igst | jct | lease_tax | luxury_tax | mass_transit_parking_tax | nhil | parking_tax | pst | qst | resort_tax | retail_delivery_fee | rst | sales_tax | service_tax | tourism_tax | utility_users_tax | vat | string | null | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null,
+  has_more?: boolean | null,
+  object?: list | string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latest_invoice full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="managed_payments full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="on_behalf_of full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pause_collection full type">
+
+```text
+{
+  behavior?: keep_as_draft | mark_uncollectible | void | string | null,
+  resumes_at?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="payment_settings full type">
+
+```text
+{
+  payment_method_options?: {
+    acss_debit?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    bancontact?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    billie?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    blik?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    card?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    customer_balance?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    konbini?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    payto?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    pix?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    sepa_debit?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    upi?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    us_bank_account?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null
+  } | null | null,
+  payment_method_types?: (ach_credit_transfer | ach_debit | acss_debit | affirm | alipay | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | blik | boleto | card | cashapp | crypto | custom | customer_balance | eps | fpx | giropay | grabpay | ideal | jp_credit_transfer | kakao_pay | klarna | konbini | kr_card | link | mb_way | multibanco | naver_pay | nz_bank_account | p24 | pay_by_bank | payco | paynow | paypal | payto | pix | promptpay | revolut_pay | satispay | sepa_credit_transfer | sepa_debit | sequra | sofort | swish | twint | upi | us_bank_account | wechat_pay | string | null)[] | null | null,
+  save_default_payment_method?: off | on_subscription | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pending_invoice_item_interval full type">
+
+```text
+{
+  interval?: day | month | week | year | string | null,
+  interval_count?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pending_setup_intent full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="pending_update full type">
+
+```text
+{
+  billing_cycle_anchor?: number | null | null,
+  cancel_at_period_end?: boolean | null | null,
+  discount?: {
+    checkout_session?: string | null | null,
+    customer?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    customer_account?: string | null | null,
+    end?: number | null | null,
+    id?: string | null,
+    invoice?: string | null | null,
+    invoice_item?: string | null | null,
+    object?: discount | string | null,
+    promotion_code?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    source?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    start?: number | null,
+    subscription?: string | null | null,
+    subscription_item?: string | null | null
+  } | null | null,
+  discounts?: (string | {
+    id?: string | null,
+    object?: string | null
+  } | null)[] | null | null,
+  expires_at?: number | null,
+  metadata?: {
+  } | null | null,
+  subscription_items?: (
+    {
+      billed_until?: number | null,
+      billing_thresholds?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      created?: number | null,
+      current_period_end?: number | null,
+      current_period_start?: number | null,
+      current_trial?: {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      discounts?: (string | {
+        id?: string | null,
+        object?: string | null
+      } | null)[] | null,
+      id?: string | null,
+      metadata?: {
+      } | null,
+      object?: subscription_item | string | null,
+      plan?: {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      price?: {
+        id?: string | null,
+        object?: string | null
+      } | null,
+      quantity?: number | null,
+      subscription?: string | null,
+      tax_rates?: (
+        {
+          id?: string | null,
+          object?: string | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null | null,
+  trial_end?: number | null | null,
+  trial_from_plan?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="presentment_details full type">
+
+```text
+{
+  presentment_currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="status_details full type">
+
+```text
+{
+  paused?: {
+    subscription?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    transitioned_at?: number | null,
+    type?: subscription | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="test_clock full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="transfer_data full type">
+
+```text
+{
+  amount_percent?: number | null | null,
+  destination?: string | {
+    id?: string | null,
+    object?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="trial_settings full type">
+
+```text
+{
+  end_behavior?: {
+    billing_cycle_anchor?: now | unchanged | string | null | null,
+    missing_payment_method?: cancel | create_invoice | pause | string | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`subscriptions.search`
+
+Search subscriptions. Search for subscriptions you’ve previously created using Stripe’s Search Query Language. Don’t use search in read-after-write flows where strict consistency is necessary. Under normal operating conditions, data is searchable in less than a minute. Occasionally, propagation of new or updated data can be up to an hour behind during outages. Search functionality is not available to merchants in India.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.subscriptions.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `page` | `string` | No | A cursor for pagination across multiple pages of results. Don't include this parameter on the first call. Use the next_page value returned in a previous response to request subsequent results. |
+| `query` | `string` | Yes | The search query string. See [search query language](https://docs.stripe.com/search#search-query-language) and the list of supported [query fields for subscriptions](https://docs.stripe.com/search#query-fields-for-subscriptions). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+| `next_page` | `string \| null \| null` | No | — |
+| `object` | `search_result \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `total_count` | `number \| null` | No | The total number of objects that match the query, only accurate up to 10,000. |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    application?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    application_fee_percent?: number | null | null,
+    automatic_tax?: {
+      disabled_reason?: requires_location_inputs | string | null | null,
+      enabled?: boolean | null,
+      liability?: {
+        account?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: account | self | string | null
+      } | null | null
+    } | null,
+    billing_cycle_anchor?: number | null,
+    billing_cycle_anchor_config?: {
+      day_of_month?: number | null,
+      hour?: number | null | null,
+      minute?: number | null | null,
+      month?: number | null | null,
+      second?: number | null | null
+    } | null | null,
+    billing_mode?: {
+      flexible?: {
+        proration_discounts?: included | itemized | string | null
+      } | null | null,
+      type?: classic | flexible | string | null,
+      updated_at?: number | null
+    } | null,
+    billing_schedules?: (
+      {
+        applies_to?: (
+          {
+            price?: string | {
+              id?: string | null,
+              object?: string | null
+            } | null | null,
+            type?: price | string | null
+          } | null
+        )[] | null | null,
+        bill_until?: {
+          computed_timestamp?: number | null,
+          duration?: {
+            id?: string | null,
+            object?: string | null
+          } | null | null,
+          timestamp?: number | null | null,
+          type?: duration | timestamp | string | null
+        } | null,
+        key?: string | null
+      } | null
+    )[] | null,
+    billing_thresholds?: {
+      amount_gte?: number | null | null,
+      reset_billing_cycle_anchor?: boolean | null | null
+    } | null | null,
+    cancel_at?: number | null | null,
+    cancel_at_period_end?: boolean | null,
+    canceled_at?: number | null | null,
+    cancellation_details?: {
+      comment?: string | null | null,
+      feedback?: customer_service | low_quality | missing_features | other | switched_service | too_complex | too_expensive | unused | string | null | null,
+      feedback_option?: string | {
+        id?: string | null,
+        object?: string | null
+      } | null | null,
+      reason?: canceled_by_retention_policy | cancellation_requested | payment_disputed | payment_failed | string | null | null
+    } | null | null,
+    collection_method?: charge_automatically | send_invoice | string | null,
+    created?: number | null,
+    currency?: string | null,
+    customer?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    customer_account?: string | null | null,
+    days_until_due?: number | null | null,
+    default_payment_method?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    default_source?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    default_tax_rates?: (
+      {
+        active?: boolean | null,
+        country?: string | null | null,
+        created?: number | null,
+        description?: string | null | null,
+        display_name?: string | null,
+        effective_percentage?: number | null | null,
+        flat_amount?: {
+          amount?: number | null,
+          currency?: string | null
+        } | null | null,
+        id?: string | null,
+        inclusive?: boolean | null,
+        jurisdiction?: string | null | null,
+        jurisdiction_level?: city | country | county | district | multiple | state | string | null | null,
+        livemode?: boolean | null,
+        metadata?: {
+        } | null | null,
+        object?: tax_rate | string | null,
+        percentage?: number | null,
+        rate_type?: flat_amount | percentage | string | null | null,
+        state?: string | null | null,
+        tax_type?: admissions_tax | amusement_tax | attendance_tax | communications_tax | digital_excise_tax | entertainment_tax | get_fund | gross_receipts_tax | gst | hospitality_tax | hst | igst | jct | lease_tax | luxury_tax | mass_transit_parking_tax | nhil | parking_tax | pst | qst | resort_tax | retail_delivery_fee | rst | sales_tax | service_tax | tourism_tax | utility_users_tax | vat | string | null | null
+      } | null
+    )[] | null | null,
+    description?: string | null | null,
+    discounts?: (string | {
+      id?: string | null,
+      object?: string | null
+    } | null)[] | null,
+    ended_at?: number | null | null,
+    id?: string | null,
+    invoice_settings?: {
+      account_tax_ids?: (string | {
+        id?: string | null,
+        object?: string | null
+      } | null)[] | null | null,
+      custom_fields?: (
+        {
+          name?: string | null,
+          value?: string | null
+        } | null
+      )[] | null | null,
+      description?: string | null | null,
+      footer?: string | null | null,
+      issuer?: {
+        account?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        type?: account | self | string | null
+      } | null
+    } | null,
+    items?: {
+      data?: (
+        {
+          billed_until?: number | null,
+          billing_thresholds?: {
+            usage_gte?: number | null | null
+          } | null | null,
+          created?: number | null,
+          current_period_end?: number | null,
+          current_period_start?: number | null,
+          current_trial?: {
+            end_date?: number | null,
+            start_date?: number | null,
+            trial_offer?: string | null
+          } | null | null,
+          discounts?: (string | {
+            id?: string | null,
+            object?: string | null
+          } | null)[] | null,
+          id?: string | null,
+          metadata?: {
+          } | null,
+          object?: subscription_item | string | null,
+          plan?: {
+            active?: boolean | null,
+            amount?: number | null | null,
+            amount_decimal?: string | null | null,
+            billing_scheme?: per_unit | tiered | string | null,
+            created?: number | null,
+            currency?: string | null,
+            id?: string | null,
+            interval?: day | month | week | year | string | null,
+            interval_count?: number | null,
+            livemode?: boolean | null,
+            metadata?: {
+            } | null | null,
+            meter?: string | null | null,
+            nickname?: string | null | null,
+            object?: plan | string | null,
+            product?: string | {
+              id?: string | null,
+              object?: string | null
+            } | null | null,
+            tiers?: (
+              {
+                id?: string | null,
+                object?: string | null
+              } | null
+            )[] | null,
+            tiers_mode?: graduated | volume | string | null | null,
+            transform_usage?: {
+              id?: string | null,
+              object?: string | null
+            } | null | null,
+            trial_period_days?: number | null | null,
+            usage_type?: licensed | metered | string | null
+          } | null,
+          price?: {
+            active?: boolean | null,
+            billing_scheme?: per_unit | tiered | string | null,
+            created?: number | null,
+            currency?: string | null,
+            currency_options?: {
+            } | null,
+            custom_unit_amount?: {
+              id?: string | null,
+              object?: string | null
+            } | null | null,
+            id?: string | null,
+            livemode?: boolean | null,
+            lookup_key?: string | null | null,
+            metadata?: {
+            } | null,
+            nickname?: string | null | null,
+            object?: price | string | null,
+            product?: string | {
+              id?: string | null,
+              object?: string | null
+            } | null,
+            recurring?: {
+              id?: string | null,
+              object?: string | null
+            } | null | null,
+            tax_behavior?: exclusive | inclusive | unspecified | string | null | null,
+            tiers?: (
+              {
+                id?: string | null,
+                object?: string | null
+              } | null
+            )[] | null,
+            tiers_mode?: graduated | volume | string | null | null,
+            transform_quantity?: {
+              id?: string | null,
+              object?: string | null
+            } | null | null,
+            type?: one_time | recurring | string | null,
+            unit_amount?: number | null | null,
+            unit_amount_decimal?: string | null | null
+          } | null,
+          quantity?: number | null,
+          subscription?: string | null,
+          tax_rates?: (
+            {
+              active?: boolean | null,
+              country?: string | null | null,
+              created?: number | null,
+              description?: string | null | null,
+              display_name?: string | null,
+              effective_percentage?: number | null | null,
+              flat_amount?: {
+                id?: string | null,
+                object?: string | null
+              } | null | null,
+              id?: string | null,
+              inclusive?: boolean | null,
+              jurisdiction?: string | null | null,
+              jurisdiction_level?: city | country | county | district | multiple | state | string | null | null,
+              livemode?: boolean | null,
+              metadata?: {
+              } | null | null,
+              object?: tax_rate | string | null,
+              percentage?: number | null,
+              rate_type?: flat_amount | percentage | string | null | null,
+              state?: string | null | null,
+              tax_type?: admissions_tax | amusement_tax | attendance_tax | communications_tax | digital_excise_tax | entertainment_tax | get_fund | gross_receipts_tax | gst | hospitality_tax | hst | igst | jct | lease_tax | luxury_tax | mass_transit_parking_tax | nhil | parking_tax | pst | qst | resort_tax | retail_delivery_fee | rst | sales_tax | service_tax | tourism_tax | utility_users_tax | vat | string | null | null
+            } | null
+          )[] | null | null
+        } | null
+      )[] | null,
+      has_more?: boolean | null,
+      object?: list | string | null,
+      url?: string | null
+    } | null,
+    latest_invoice?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    livemode?: boolean | null,
+    managed_payments?: {
+      enabled?: boolean | null
+    } | null | null,
+    metadata?: {
+    } | null,
+    next_pending_invoice_item_invoice?: number | null | null,
+    object?: subscription | string | null,
+    on_behalf_of?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    pause_collection?: {
+      behavior?: keep_as_draft | mark_uncollectible | void | string | null,
+      resumes_at?: number | null | null
+    } | null | null,
+    payment_settings?: {
+      payment_method_options?: {
+        acss_debit?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        bancontact?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        billie?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        blik?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        card?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        customer_balance?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        konbini?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        payto?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        pix?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        sepa_debit?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        upi?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        us_bank_account?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null
+      } | null | null,
+      payment_method_types?: (ach_credit_transfer | ach_debit | acss_debit | affirm | alipay | amazon_pay | au_becs_debit | bacs_debit | bancontact | billie | blik | boleto | card | cashapp | crypto | custom | customer_balance | eps | fpx | giropay | grabpay | ideal | jp_credit_transfer | kakao_pay | klarna | konbini | kr_card | link | mb_way | multibanco | naver_pay | nz_bank_account | p24 | pay_by_bank | payco | paynow | paypal | payto | pix | promptpay | revolut_pay | satispay | sepa_credit_transfer | sepa_debit | sequra | sofort | swish | twint | upi | us_bank_account | wechat_pay | string | null)[] | null | null,
+      save_default_payment_method?: off | on_subscription | string | null | null
+    } | null | null,
+    pending_invoice_item_interval?: {
+      interval?: day | month | week | year | string | null,
+      interval_count?: number | null
+    } | null | null,
+    pending_setup_intent?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    pending_update?: {
+      billing_cycle_anchor?: number | null | null,
+      cancel_at_period_end?: boolean | null | null,
+      discount?: {
+        checkout_session?: string | null | null,
+        customer?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        customer_account?: string | null | null,
+        end?: number | null | null,
+        id?: string | null,
+        invoice?: string | null | null,
+        invoice_item?: string | null | null,
+        object?: discount | string | null,
+        promotion_code?: string | {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        source?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        start?: number | null,
+        subscription?: string | null | null,
+        subscription_item?: string | null | null
+      } | null | null,
+      discounts?: (string | {
+        id?: string | null,
+        object?: string | null
+      } | null)[] | null | null,
+      expires_at?: number | null,
+      metadata?: {
+      } | null | null,
+      subscription_items?: (
+        {
+          billed_until?: number | null,
+          billing_thresholds?: {
+            id?: string | null,
+            object?: string | null
+          } | null | null,
+          created?: number | null,
+          current_period_end?: number | null,
+          current_period_start?: number | null,
+          current_trial?: {
+            id?: string | null,
+            object?: string | null
+          } | null | null,
+          discounts?: (string | {
+            id?: string | null,
+            object?: string | null
+          } | null)[] | null,
+          id?: string | null,
+          metadata?: {
+          } | null,
+          object?: subscription_item | string | null,
+          plan?: {
+            id?: string | null,
+            object?: string | null
+          } | null,
+          price?: {
+            id?: string | null,
+            object?: string | null
+          } | null,
+          quantity?: number | null,
+          subscription?: string | null,
+          tax_rates?: (
+            {
+              id?: string | null,
+              object?: string | null
+            } | null
+          )[] | null | null
+        } | null
+      )[] | null | null,
+      trial_end?: number | null | null,
+      trial_from_plan?: boolean | null | null
+    } | null | null,
+    presentment_details?: {
+      presentment_currency?: string | null
+    } | null,
+    schedule?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    start_date?: number | null,
+    status?: active | canceled | incomplete | incomplete_expired | past_due | paused | trialing | unpaid | string | null,
+    status_details?: {
+      paused?: {
+        subscription?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        transitioned_at?: number | null,
+        type?: subscription | string | null
+      } | null
+    } | null,
+    test_clock?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    transfer_data?: {
+      amount_percent?: number | null | null,
+      destination?: string | {
+        id?: string | null,
+        object?: string | null
+      } | null
+    } | null | null,
+    trial_end?: number | null | null,
+    trial_settings?: {
+      end_behavior?: {
+        billing_cycle_anchor?: now | unchanged | string | null | null,
+        missing_payment_method?: cancel | create_invoice | pause | string | null
+      } | null
+    } | null | null,
+    trial_start?: number | null | null
+  } | null
+)[] | null
 ```
 </Accordion>
 </AccordionGroup>

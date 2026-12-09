@@ -1,0 +1,476 @@
+---
+title: "Dailybot API: Workflows"
+sidebarTitle: "Workflows"
+description: "Dailybot API reference for Workflows: 10 `dailybot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dailybot API reference](/plugins/dailybot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workflows.create`
+
+Creates a workflow (automation): a trigger plus the actions it runs. API keys only; CLI tokens are refused. An active workflow runs its steps (messages, form answers, AI prompts) whenever its trigger fires.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dailybot.api.workflows.create({
+	name: 'Deploy notification',
+	trigger_type: 'api_trigger',
+	trigger_config: {},
+	actions: [{
+		type: 'send_message',
+		target_type: 'channel',
+		target_uuid: 'C0123456789',
+		message: 'Deployed {{trigger.body.service}} {{trigger.body.version}}',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Workflow name. |
+| `is_active` | `boolean` | No | Whether it runs; true by default. |
+| `trigger_type` | `string` | Yes | api_trigger (fired by workflows.trigger or a button), event, schedule or manual. |
+| `trigger_config` | `object` | Yes | Trigger settings; depends on trigger_type (&#123;&#125; for api_trigger). |
+| `actions` | `object[]` | Yes | Steps to run, such as &#123;type: "send_message", target_type, target_uuid, message&#125;. |
+
+<AccordionGroup>
+<Accordion title="trigger_config full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`workflows.delete`
+
+Deletes a workflow. API keys only.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dailybot.api.workflows.delete({ uuid: 'b6d8f0a2-3c5e-4a7c-9e1b-4d6f8a0c2e71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Workflow UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dailybot accepted the call; it answered with no body. |
+
+
+
+---
+
+## duplicate
+
+`workflows.duplicate`
+
+Copies a workflow under a new name; the copy starts inactive.
+
+**Risk:** `write`
+
+```ts
+await corsair.dailybot.api.workflows.duplicate({ uuid: 'b6d8f0a2-3c5e-4a7c-9e1b-4d6f8a0c2e71', name: 'Deploy notification (staging)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Workflow UUID. |
+| `name` | `string` | No | Name of the copy. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`workflows.get`
+
+Returns a workflow with its trigger and actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.dailybot.api.workflows.get({ uuid: 'b6d8f0a2-3c5e-4a7c-9e1b-4d6f8a0c2e71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Workflow UUID. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`workflows.list`
+
+Paginated list of workflows the caller can access. Returns the standard envelope (&#123;count, next, previous, results&#125;). Supports search by name and date-range filters. Needs the workflows plan feature (403 otherwise).
+
+**Risk:** `read`
+
+```ts
+await corsair.dailybot.api.workflows.list({ search: 'deploy', page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Case-insensitive substring search on workflow name. Max 256 chars. |
+| `start_date` | `string` | No | Inclusive start date (caller's timezone). |
+| `end_date` | `string` | No | Inclusive end date, 23:59:59 in caller's timezone. |
+| `page` | `number` | No | Page number (1-indexed). Default: 1. |
+| `page_size` | `number` | No | Items per page. Default: 25, max: 100. |
+| `offset` | `number` | No | Offset-based pagination (accepted for backward compatibility). |
+| `labels` | `string` | No | Comma-separated Label UUIDs (max 50). Returns items that have at least one of the selected Labels (match-any OR within the comma-separated set). Requires Labels entitlement (feature enabled). When list enrichment is temporarily unavailable → 503 dashboard_enrichment_temporarily_unavailable. |
+| `featured` | `boolean` | No | Filter by caller's private Featured state: true or false. |
+| `prioritize_featured` | `boolean` | No | When true, Featured rows first before pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of matching items across all pages. |
+| `next` | `string \| null \| null` | No | URL of the next page, or null on the last page. |
+| `previous` | `string \| null \| null` | No | URL of the previous page, or null on the first page. |
+| `results` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+}[]& (
+  {
+  }[] | null
+) | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExecutionLogs
+
+`workflows.listExecutionLogs`
+
+Returns the execution logs of a workflow (status, trigger data, duration).
+
+**Risk:** `read`
+
+```ts
+await corsair.dailybot.api.workflows.listExecutionLogs({ uuid: 'b6d8f0a2-3c5e-4a7c-9e1b-4d6f8a0c2e71', status: 'failure', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Workflow UUID. |
+| `date_start` | `string` | No | Start date, YYYY-MM-DD. |
+| `date_end` | `string` | No | End date, YYYY-MM-DD. |
+| `status` | `success \| failure \| pending` | No | success, failure or pending. |
+| `limit` | `number` | No | Number of results; 50 by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of matching items across all pages. |
+| `next` | `string \| null \| null` | No | URL of the next page, or null on the last page. |
+| `previous` | `string \| null \| null` | No | URL of the previous page, or null on the first page. |
+| `results` | `object[] \| null` | No | The items on this page. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setLabels
+
+`workflows.setLabels`
+
+POST replace-set of Label UUIDs on one automation. Uses POST (not PUT).
+
+**Risk:** `write`
+
+```ts
+await corsair.dailybot.api.workflows.setLabels({
+	uuid: 'b6d8f0a2-3c5e-4a7c-9e1b-4d6f8a0c2e71',
+	label_uuids: ['d1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Workflow UUID. |
+| `label_uuids` | `string[]` | Yes | The labels the item ends up with (replaces its current labels). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null | null,
+  labels?: {
+  }[] | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setLabelsMany
+
+`workflows.setLabelsMany`
+
+Atomic batch add/remove/replace labels on multiple automations. Uses POST (not PUT).
+
+**Risk:** `write`
+
+```ts
+await corsair.dailybot.api.workflows.setLabelsMany({
+	entity_uuids: ['b6d8f0a2-3c5e-4a7c-9e1b-4d6f8a0c2e71'],
+	label_uuids: ['d1f3b5c7-9e0a-4c2e-b4d6-8f0a2c4e6b59'],
+	mode: 'remove',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_uuids` | `string[]` | Yes | Items to change. |
+| `label_uuids` | `string[]` | Yes | Labels to add, remove or set. |
+| `mode` | `add \| remove \| replace` | Yes | add, remove, or replace (sets exactly these labels). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  updated?: number | null | null,
+  results?: any[] | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## trigger
+
+`workflows.trigger`
+
+Manually fires a workflow whose trigger type is api_trigger. The run is queued asynchronously (202 Accepted). An optional payload JSON object (≤ 8 KiB) is exposed to workflow steps as trigger context. Runs the workflow's steps now; they can message people and run AI prompts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dailybot.api.workflows.trigger({
+	uuid: 'b6d8f0a2-3c5e-4a7c-9e1b-4d6f8a0c2e71',
+	payload: { service: 'billing-api', version: '2.4.0' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Workflow UUID. |
+| `payload` | `object` | No | Free-form JSON (up to 8 KiB) the steps read as &#123;&#123;trigger.body.*&#125;&#125;. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  detail?: string | null | null,
+  workflow_uuid?: string | null | null,
+  queued?: boolean | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`workflows.update`
+
+Changes a workflow. API keys only. Changes what an active workflow does the next time it fires; actions replaces the whole list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dailybot.api.workflows.update({ uuid: 'b6d8f0a2-3c5e-4a7c-9e1b-4d6f8a0c2e71', is_active: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Workflow UUID. |
+| `name` | `string` | No | Workflow name. |
+| `is_active` | `boolean` | No | Whether it runs. |
+| `trigger_type` | `string` | No | Trigger type. |
+| `trigger_config` | `object` | No | Trigger settings. |
+| `actions` | `object[]` | No | Steps to run; replaces the current list. |
+
+<AccordionGroup>
+<Accordion title="trigger_config full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

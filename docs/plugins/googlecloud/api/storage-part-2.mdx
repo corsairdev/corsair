@@ -1,281 +1,12 @@
 ---
-title: "Google Cloud API: Storage, part 2 of 3"
-sidebarTitle: "Storage (2/3)"
-description: "Google Cloud API reference for Storage, part 2 of 3: 35 `googlecloud.api.*` operations with input and output types."
+title: "Google Cloud API: Storage, part 2 of 2"
+sidebarTitle: "Storage (2/2)"
+description: "Google Cloud API reference for Storage, part 2 of 2: 40 `googlecloud.api.*` operations with input and output types."
 ---
 
 <Info>
-This part has `storage.hmacKeys.create` to `storage.objects.restore`. Part of the [Google Cloud API reference](/plugins/googlecloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+This part has `storage.managedFolders.get` to `storage.serviceAccount.get`. Part of the [Google Cloud API reference](/plugins/googlecloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
-
-## hmacKeys.create
-
-`storage.hmacKeys.create`
-
-Creates a new HMAC key for the specified service account
-
-**Risk:** `write`
-
-```ts
-await corsair.googlecloud.api.storage.hmacKeys.create({ projectId: 'demo-project', serviceAccountEmail: 'deployer@demo-project.iam.gserviceaccount.com' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `projectId` | `string` | Yes | Project ID owning the service account. |
-| `serviceAccountEmail` | `string` | Yes | Email address of the service account. |
-| `userProject` | `string` | No | The project to be billed for this request. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `kind` | `string \| null` | No | The kind of item this is. For HMAC keys, this is always storage#hmacKey. |
-| `metadata` | `object \| null` | No | JSON template to produce a JSON-style HMAC Key metadata resource. |
-| `secret` | `string \| null` | No | HMAC secret key material. |
-
-<AccordionGroup>
-<Accordion title="metadata full type">
-
-```text
-{
-  accessId?: string | null,
-  etag?: string | null,
-  id?: string | null,
-  kind?: string | null,
-  projectId?: string | null,
-  selfLink?: string | null,
-  serviceAccountEmail?: string | null,
-  state?: string | null,
-  timeCreated?: string | null,
-  updated?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## hmacKeys.delete
-
-`storage.hmacKeys.delete`
-
-Deletes an HMAC key
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.googlecloud.api.storage.hmacKeys.delete({ accessId: 'GOOG1EXAMPLE', projectId: 'demo-project' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `accessId` | `string` | Yes | Name of the HMAC key to be deleted. |
-| `projectId` | `string` | Yes | Project ID owning the requested key |
-| `userProject` | `string` | No | The project to be billed for this request. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Google Cloud accepted the call; it answered with no body (or an empty object). |
-
-
-
----
-
-## hmacKeys.get
-
-`storage.hmacKeys.get`
-
-Retrieves an HMAC key's metadata
-
-**Risk:** `read`
-
-```ts
-await corsair.googlecloud.api.storage.hmacKeys.get({ accessId: 'GOOG1EXAMPLE', projectId: 'demo-project' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `accessId` | `string` | Yes | Name of the HMAC key. |
-| `projectId` | `string` | Yes | Project ID owning the service account of the requested key. |
-| `userProject` | `string` | No | The project to be billed for this request. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `accessId` | `string \| null` | No | The ID of the HMAC Key. |
-| `etag` | `string \| null` | No | HTTP 1.1 Entity tag for the HMAC key. |
-| `id` | `string \| null` | No | The ID of the HMAC key, including the Project ID and the Access ID. |
-| `kind` | `string \| null` | No | The kind of item this is. For HMAC Key metadata, this is always storage#hmacKeyMetadata. |
-| `projectId` | `string \| null` | No | Project ID owning the service account to which the key authenticates. |
-| `selfLink` | `string \| null` | No | The link to this resource. |
-| `serviceAccountEmail` | `string \| null` | No | The email address of the key's associated service account. |
-| `state` | `string \| null` | No | The state of the key. Can be one of ACTIVE, INACTIVE, or DELETED. |
-| `timeCreated` | `string \| null` | No | The creation time of the HMAC key in RFC 3339 format. |
-| `updated` | `string \| null` | No | The last modification time of the HMAC key metadata in RFC 3339 format. |
-
-
-
----
-
-## hmacKeys.list
-
-`storage.hmacKeys.list`
-
-Retrieves a list of HMAC keys matching the criteria (paged with pageToken / nextPageToken)
-
-**Risk:** `read`
-
-```ts
-await corsair.googlecloud.api.storage.hmacKeys.list({ projectId: 'demo-project' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `maxResults` | `number` | No | Maximum number of items to return in a single page of responses. The service uses this parameter or 250 items, whichever is smaller. The max number of items per page will also be limited by the number of distinct service accounts in the response. If the number of service accounts in a single response is too high, the page will truncated and a next page token will be returned. |
-| `pageToken` | `string` | No | A previously-returned page token representing part of the larger set of results to view. |
-| `projectId` | `string` | Yes | Name of the project in which to look for HMAC keys. |
-| `serviceAccountEmail` | `string` | No | If present, only keys for the given service account are returned. |
-| `showDeletedKeys` | `boolean` | No | Whether or not to show keys in the DELETED state. |
-| `userProject` | `string` | No | The project to be billed for this request. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[] \| null` | No | The list of items. |
-| `kind` | `string \| null` | No | The kind of item this is. For lists of hmacKeys, this is always storage#hmacKeysMetadata. |
-| `nextPageToken` | `string \| null` | No | The continuation token, used to page through large result sets. Provide this value in a subsequent request to return the next page of results. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```text
-{
-  accessId?: string | null,
-  etag?: string | null,
-  id?: string | null,
-  kind?: string | null,
-  projectId?: string | null,
-  selfLink?: string | null,
-  serviceAccountEmail?: string | null,
-  state?: string | null,
-  timeCreated?: string | null,
-  updated?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## hmacKeys.update
-
-`storage.hmacKeys.update`
-
-Updates the state of an HMAC key. See the [HMAC Key resource descriptor](https://cloud.google.com/storage/docs/json_api/v1/projects/hmacKeys/update#request-body) for valid states
-
-**Risk:** `write`
-
-```ts
-await corsair.googlecloud.api.storage.hmacKeys.update({ accessId: 'GOOG1EXAMPLE', projectId: 'demo-project', state: 'INACTIVE' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `accessId` | `string` | Yes | Name of the HMAC key being updated. |
-| `projectId` | `string` | Yes | Project ID owning the service account of the updated key. |
-| `userProject` | `string` | No | The project to be billed for this request. |
-| `body_accessId` | `string` | No | The ID of the HMAC Key. |
-| `etag` | `string` | No | HTTP 1.1 Entity tag for the HMAC key. |
-| `id` | `string` | No | The ID of the HMAC key, including the Project ID and the Access ID. |
-| `kind` | `string` | No | The kind of item this is. For HMAC Key metadata, this is always storage#hmacKeyMetadata. |
-| `body_projectId` | `string` | No | Project ID owning the service account to which the key authenticates. |
-| `selfLink` | `string` | No | The link to this resource. |
-| `serviceAccountEmail` | `string` | No | The email address of the key's associated service account. |
-| `state` | `string` | No | The state of the key. Can be one of ACTIVE, INACTIVE, or DELETED. |
-| `timeCreated` | `string` | No | The creation time of the HMAC key in RFC 3339 format. |
-| `updated` | `string` | No | The last modification time of the HMAC key metadata in RFC 3339 format. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `accessId` | `string \| null` | No | The ID of the HMAC Key. |
-| `etag` | `string \| null` | No | HTTP 1.1 Entity tag for the HMAC key. |
-| `id` | `string \| null` | No | The ID of the HMAC key, including the Project ID and the Access ID. |
-| `kind` | `string \| null` | No | The kind of item this is. For HMAC Key metadata, this is always storage#hmacKeyMetadata. |
-| `projectId` | `string \| null` | No | Project ID owning the service account to which the key authenticates. |
-| `selfLink` | `string \| null` | No | The link to this resource. |
-| `serviceAccountEmail` | `string \| null` | No | The email address of the key's associated service account. |
-| `state` | `string \| null` | No | The state of the key. Can be one of ACTIVE, INACTIVE, or DELETED. |
-| `timeCreated` | `string \| null` | No | The creation time of the HMAC key in RFC 3339 format. |
-| `updated` | `string \| null` | No | The last modification time of the HMAC key metadata in RFC 3339 format. |
-
-
-
----
-
-## managedFolders.delete
-
-`storage.managedFolders.delete`
-
-Permanently deletes a managed folder
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.googlecloud.api.storage.managedFolders.delete({ bucket: 'demo-bucket', managedFolder: 'uploads' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `bucket` | `string` | Yes | Name of the bucket containing the managed folder. |
-| `managedFolder` | `string` | Yes | The managed folder name/path. |
-| `ifMetagenerationMatch` | `string \| number` | No | If set, only deletes the managed folder if its metageneration matches this value. |
-| `ifMetagenerationNotMatch` | `string \| number` | No | If set, only deletes the managed folder if its metageneration does not match this value. |
-| `allowNonEmpty` | `boolean` | No | Allows the deletion of a managed folder even if it is not empty. A managed folder is empty if there are no objects or managed folders that it applies to. Callers must have storage.managedFolders.setIamPolicy permission. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Google Cloud accepted the call; it answered with no body (or an empty object). |
-
-
-
----
 
 ## managedFolders.get
 
@@ -3232,6 +2963,1024 @@ await corsair.googlecloud.api.storage.objects.restore({ bucket: 'demo-bucket', g
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+## objects.rewrite
+
+`storage.objects.rewrite`
+
+Rewrites a source object to a destination object. Optionally overrides metadata
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.storage.objects.rewrite({
+	destinationBucket: 'demo-archive',
+	destinationObject: 'copies/report.csv',
+	sourceBucket: 'demo-bucket',
+	sourceObject: 'reports/2026-12.csv',
+	storageClass: 'NEARLINE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `destinationBucket` | `string` | Yes | Name of the bucket in which to store the new object. Overrides the provided object metadata's bucket value, if any. |
+| `destinationKmsKeyName` | `string` | No | Resource name of the Cloud KMS key, of the form projects/my-project/locations/global/keyRings/my-kr/cryptoKeys/my-key, that will be used to encrypt the object. Overrides the object metadata's kms_key_name value, if any. |
+| `destinationObject` | `string` | Yes | Name of the new object. Required when the object metadata is not otherwise provided. Overrides the object metadata's name value, if any. For information about how to URL encode object names to be path safe, see [Encoding URI Path Parts](https://cloud.google.com/storage/docs/request-endpoints#encoding). |
+| `destinationPredefinedAcl` | `authenticatedRead \| bucketOwnerFullControl \| bucketOwnerRead \| private \| projectPrivate \| publicRead` | No | Apply a predefined set of access controls to the destination object. |
+| `dropContextGroups` | `string[]` | No | Specifies which object context groups to drop from the source object during a copy operation. The accepted value is 'custom'. Destination contexts behave as follows: - When request body contexts are provided, they override all source contexts. - When no request body contexts are provided, source contexts are preserved unless 'dropContextGroups' contains 'custom', in which case all contexts are dropped. |
+| `ifGenerationMatch` | `string \| number` | No | Makes the operation conditional on whether the object's current generation matches the given value. Setting to 0 makes the operation succeed only if there are no live versions of the object. |
+| `ifGenerationNotMatch` | `string \| number` | No | Makes the operation conditional on whether the object's current generation does not match the given value. If no live object exists, the precondition fails. Setting to 0 makes the operation succeed only if there is a live version of the object. |
+| `ifMetagenerationMatch` | `string \| number` | No | Makes the operation conditional on whether the destination object's current metageneration matches the given value. |
+| `ifMetagenerationNotMatch` | `string \| number` | No | Makes the operation conditional on whether the destination object's current metageneration does not match the given value. |
+| `ifSourceGenerationMatch` | `string \| number` | No | Makes the operation conditional on whether the source object's current generation matches the given value. |
+| `ifSourceGenerationNotMatch` | `string \| number` | No | Makes the operation conditional on whether the source object's current generation does not match the given value. |
+| `ifSourceMetagenerationMatch` | `string \| number` | No | Makes the operation conditional on whether the source object's current metageneration matches the given value. |
+| `ifSourceMetagenerationNotMatch` | `string \| number` | No | Makes the operation conditional on whether the source object's current metageneration does not match the given value. |
+| `maxBytesRewrittenPerCall` | `string \| number` | No | The maximum number of bytes that will be rewritten per rewrite request. Most callers shouldn't need to specify this parameter - it is primarily in place to support testing. If specified the value must be an integral multiple of 1 MiB (1048576). Also, this only applies to requests where the source and destination span locations and/or storage classes. Finally, this value must not change across rewrite calls else you'll get an error that the rewriteToken is invalid. |
+| `projection` | `full \| noAcl` | No | Set of properties to return. Defaults to noAcl, unless the object resource specifies the acl property, when it defaults to full. |
+| `rewriteToken` | `string` | No | Include this field (from the previous rewrite response) on each rewrite request after the first one, until the rewrite response 'done' flag is true. Calls that provide a rewriteToken can omit all other request fields, but if included those fields must match the values provided in the first rewrite request. |
+| `sourceBucket` | `string` | Yes | Name of the bucket in which to find the source object. |
+| `sourceGeneration` | `string \| number` | No | If present, selects a specific revision of the source object (as opposed to the latest version, the default). |
+| `sourceObject` | `string` | Yes | Name of the source object. For information about how to URL encode object names to be path safe, see [Encoding URI Path Parts](https://cloud.google.com/storage/docs/request-endpoints#encoding). |
+| `userProject` | `string` | No | The project to be billed for this request. Required for Requester Pays buckets. |
+| `acl` | `object[]` | No | Access controls on the object. |
+| `bucket` | `string` | No | The name of the bucket containing this object. |
+| `cacheControl` | `string` | No | Cache-Control directive for the object data. If omitted, and the object is accessible to all anonymous users, the default will be public, max-age=3600. |
+| `componentCount` | `number` | No | Number of underlying components that make up this object. Components are accumulated by compose operations. |
+| `contentDisposition` | `string` | No | Content-Disposition of the object data. |
+| `contentEncoding` | `string` | No | Content-Encoding of the object data. |
+| `contentLanguage` | `string` | No | Content-Language of the object data. |
+| `contentType` | `string` | No | Content-Type of the object data. If an object is stored without a Content-Type, it is served as application/octet-stream. |
+| `crc32c` | `string` | No | CRC32c checksum, as described in RFC 4960, Appendix B; encoded using base64 in big-endian byte order. For more information about using the CRC32c checksum, see [Data Validation and Change Detection](https://cloud.google.com/storage/docs/data-validation). |
+| `customTime` | `string` | No | A timestamp in RFC 3339 format specified by the user for an object. |
+| `customerEncryption` | `object` | No | Metadata of customer-supplied encryption key, if the object is encrypted by such a key. |
+| `etag` | `string` | No | HTTP 1.1 Entity tag for the object. |
+| `eventBasedHold` | `boolean` | No | Whether an object is under event-based hold. Event-based hold is a way to retain objects until an event occurs, which is signified by the hold's release (i.e. this value is set to false). After being released (set to false), such objects will be subject to bucket-level retention (if any). One sample use case of this flag is for banks to hold loan documents for at least 3 years after loan is paid in full. Here, bucket-level retention is 3 years and the event is the loan being paid in full. |
+| `generation` | `string \| number` | No | The content generation of this object. Used for object versioning. |
+| `id` | `string` | No | The ID of the object, including the bucket name, object name, and generation number. |
+| `kind` | `string` | No | The kind of item this is. For objects, this is always storage#object. |
+| `kmsKeyName` | `string` | No | Not currently supported. Specifying the parameter causes the request to fail with status code 400 - Bad Request. |
+| `md5Hash` | `string` | No | MD5 hash of the data; encoded using base64. For more information about using the MD5 hash, see [Data Validation and Change Detection](https://cloud.google.com/storage/docs/data-validation). |
+| `mediaLink` | `string` | No | Media download link. |
+| `metadata` | `Record<string, string \| null> \| null` | No | User-provided metadata, in key/value pairs. On a patch, a key set to null deletes that entry and `metadata: null` deletes them all. |
+| `contexts` | `object` | No | User-defined or system-defined object contexts. Each object context is a key-payload pair, where the key provides the identification and the payload holds the associated value and additional metadata. |
+| `restoreToken` | `string` | No | Restore token used to differentiate deleted objects with the same name and generation. This field is only returned for deleted objects in hierarchical namespace buckets. |
+| `metageneration` | `string \| number` | No | The version of the metadata for this object at this generation. Used for preconditions and for detecting changes in metadata. A metageneration number is only meaningful in the context of a particular generation of a particular object. |
+| `name` | `string` | No | The name of the object. Required if not specified by URL parameter. |
+| `owner` | `object` | No | The owner of the object. This will always be the uploader of the object. |
+| `retentionExpirationTime` | `string` | No | A server-determined value that specifies the earliest time that the object's retention period expires. This value is in RFC 3339 format. Note 1: This field is not provided for objects with an active event-based hold, since retention expiration is unknown until the hold is removed. Note 2: This value can be provided even when temporary hold is set (so that the user can reason about policy without having to first unset the temporary hold). |
+| `retention` | `object` | No | A collection of object level retention parameters. |
+| `selfLink` | `string` | No | The link to this object. |
+| `size` | `string \| number` | No | Content-Length of the data in bytes. |
+| `storageClass` | `string` | No | Storage class of the object. |
+| `temporaryHold` | `boolean` | No | Whether an object is under temporary hold. While this flag is set to true, the object is protected against deletion and overwrites. A common use case of this flag is regulatory investigations where objects need to be retained while the investigation is ongoing. Note that unlike event-based hold, temporary hold does not impact retention expiration time of an object. |
+| `timeCreated` | `string` | No | The creation time of the object in RFC 3339 format. |
+| `timeDeleted` | `string` | No | The time at which the object became noncurrent in RFC 3339 format. Will be returned if and only if this version of the object has been deleted. |
+| `timeFinalized` | `string` | No | The time when the object was finalized. |
+| `softDeleteTime` | `string` | No | The time at which the object became soft-deleted in RFC 3339 format. |
+| `hardDeleteTime` | `string` | No | This is the time (in the future) when the soft-deleted object will no longer be restorable. It is equal to the soft delete time plus the current soft delete retention duration of the bucket. |
+| `timeStorageClassUpdated` | `string` | No | The time at which the object's storage class was last changed. When the object is initially created, it will be set to timeCreated. |
+| `updated` | `string` | No | The modification time of the object metadata in RFC 3339 format. Set initially to object creation time and then updated whenever any metadata of the object changes. This includes changes made by a requester, such as modifying custom metadata, as well as changes made by Cloud Storage on behalf of a requester, such as changing the storage class based on an Object Lifecycle Configuration. |
+| `zonalAvailabilityInfo` | `object` | No | Information about the object's availability in Rapid Cache Ultra (RCU) zonal caches. This field will only populate once the object is loaded into the cache. |
+
+<AccordionGroup>
+<Accordion title="acl full type">
+
+```text
+{
+  bucket?: string,
+  domain?: string,
+  email?: string,
+  entity?: string,
+  entityId?: string,
+  etag?: string,
+  generation?: string | number,
+  id?: string,
+  kind?: string,
+  object?: string,
+  projectTeam?: {
+    projectNumber?: string,
+    team?: string
+  },
+  role?: string,
+  selfLink?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customerEncryption full type">
+
+```text
+{
+  encryptionAlgorithm?: string,
+  keySha256?: string
+}
+```
+</Accordion>
+
+<Accordion title="contexts full type">
+
+```text
+{
+  custom?: Record<string, {
+    value?: string,
+    createTime?: string,
+    updateTime?: string,
+    extendedDataTypeUrl?: string
+  }>
+}
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  entity?: string,
+  entityId?: string
+}
+```
+</Accordion>
+
+<Accordion title="retention full type">
+
+```text
+{
+  retainUntilTime?: string,
+  mode?: string
+}
+```
+</Accordion>
+
+<Accordion title="zonalAvailabilityInfo full type">
+
+```text
+{
+  availableZones?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `boolean \| null` | No | true if the copy is finished; otherwise, false if the copy is in progress. This property is always present in the response. |
+| `kind` | `string \| null` | No | The kind of item this is. |
+| `objectSize` | `string \| number \| null` | No | The total size of the object being copied in bytes. This property is always present in the response. |
+| `resource` | `object \| null` | No | An object. |
+| `rewriteToken` | `string \| null` | No | A token to use in subsequent requests to continue copying data. This token is present in the response only when there is more data to copy. |
+| `totalBytesRewritten` | `string \| number \| null` | No | The total bytes written so far, which can be used to provide a waiting user with a progress indicator. This property is always present in the response. |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+  acl?: {
+    bucket?: string | null,
+    domain?: string | null,
+    email?: string | null,
+    entity?: string | null,
+    entityId?: string | null,
+    etag?: string | null,
+    generation?: string | number | null,
+    id?: string | null,
+    kind?: string | null,
+    object?: string | null,
+    projectTeam?: {
+      projectNumber?: string | null,
+      team?: string | null
+    } | null,
+    role?: string | null,
+    selfLink?: string | null
+  }[] | null,
+  bucket?: string | null,
+  cacheControl?: string | null,
+  componentCount?: number | null,
+  contentDisposition?: string | null,
+  contentEncoding?: string | null,
+  contentLanguage?: string | null,
+  contentType?: string | null,
+  crc32c?: string | null,
+  customTime?: string | null,
+  customerEncryption?: {
+    encryptionAlgorithm?: string | null,
+    keySha256?: string | null
+  } | null,
+  etag?: string | null,
+  eventBasedHold?: boolean | null,
+  generation?: string | number | null,
+  id?: string | null,
+  kind?: string | null,
+  kmsKeyName?: string | null,
+  md5Hash?: string | null,
+  mediaLink?: string | null,
+  metadata?: Record<string, string | null> | null | null,
+  contexts?: {
+    custom?: Record<string, {
+      value?: string | null,
+      createTime?: string | null,
+      updateTime?: string | null,
+      extendedDataTypeUrl?: string | null
+    }> | null
+  } | null,
+  restoreToken?: string | null,
+  metageneration?: string | number | null,
+  name?: string | null,
+  owner?: {
+    entity?: string | null,
+    entityId?: string | null
+  } | null,
+  retentionExpirationTime?: string | null,
+  retention?: {
+    retainUntilTime?: string | null,
+    mode?: string | null
+  } | null,
+  selfLink?: string | null,
+  size?: string | number | null,
+  storageClass?: string | null,
+  temporaryHold?: boolean | null,
+  timeCreated?: string | null,
+  timeDeleted?: string | null,
+  timeFinalized?: string | null,
+  softDeleteTime?: string | null,
+  hardDeleteTime?: string | null,
+  timeStorageClassUpdated?: string | null,
+  updated?: string | null,
+  zonalAvailabilityInfo?: {
+    availableZones?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## objects.setIamPolicy
+
+`storage.objects.setIamPolicy`
+
+Updates an IAM policy for the specified object
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.storage.objects.setIamPolicy({
+	bucket: 'demo-bucket',
+	object: 'reports/2026-12.csv',
+	bindings: [{
+		role: 'roles/storage.objectViewer',
+		members: ['user:ada@example.com'],
+	}],
+	etag: 'BwYzQ1w2X3Y=',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `string` | Yes | Name of the bucket in which the object resides. |
+| `generation` | `string \| number` | No | If present, selects a specific revision of this object (as opposed to the latest version, the default). |
+| `object` | `string` | Yes | Name of the object. For information about how to URL encode object names to be path safe, see [Encoding URI Path Parts](https://cloud.google.com/storage/docs/request-endpoints#encoding). |
+| `userProject` | `string` | No | The project to be billed for this request. Required for Requester Pays buckets. |
+| `bindings` | `object[]` | No | An association between a role, which comes with a set of permissions, and members who may assume that role. |
+| `etag` | `string` | No | HTTP 1.1 Entity tag for the policy. (base64) |
+| `kind` | `string` | No | The kind of item this is. For policies, this is always storage#policy. This field is ignored on input. |
+| `resourceId` | `string` | No | The ID of the resource to which this policy belongs. Will be of the form projects/_/buckets/bucket for buckets, projects/_/buckets/bucket/objects/object for objects, and projects/_/buckets/bucket/managedFolders/managedFolder. A specific generation may be specified by appending #generationNumber to the end of the object name, e.g. projects/_/buckets/my-bucket/objects/data.txt#17. The current generation can be denoted with #0. This field is ignored on input. |
+| `version` | `number` | No | The IAM policy format version. |
+
+<AccordionGroup>
+<Accordion title="bindings full type">
+
+```text
+{
+  condition?: {
+    description?: string,
+    expression?: string,
+    location?: string,
+    title?: string
+  },
+  members?: string[],
+  role?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bindings` | `object[] \| null` | No | An association between a role, which comes with a set of permissions, and members who may assume that role. |
+| `etag` | `string \| null` | No | HTTP 1.1 Entity tag for the policy. (base64) |
+| `kind` | `string \| null` | No | The kind of item this is. For policies, this is always storage#policy. This field is ignored on input. |
+| `resourceId` | `string \| null` | No | The ID of the resource to which this policy belongs. Will be of the form projects/_/buckets/bucket for buckets, projects/_/buckets/bucket/objects/object for objects, and projects/_/buckets/bucket/managedFolders/managedFolder. A specific generation may be specified by appending #generationNumber to the end of the object name, e.g. projects/_/buckets/my-bucket/objects/data.txt#17. The current generation can be denoted with #0. This field is ignored on input. |
+| `version` | `number \| null` | No | The IAM policy format version. |
+
+<AccordionGroup>
+<Accordion title="bindings full type">
+
+```text
+{
+  condition?: {
+    description?: string | null,
+    expression?: string | null,
+    location?: string | null,
+    title?: string | null
+  } | null,
+  members?: string[] | null,
+  role?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## objects.testIamPermissions
+
+`storage.objects.testIamPermissions`
+
+Tests a set of permissions on the given object to see which, if any, are held by the caller
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.storage.objects.testIamPermissions({
+	bucket: 'demo-bucket',
+	object: 'reports/2026-12.csv',
+	permissions: ['storage.objects.get'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `string` | Yes | Name of the bucket in which the object resides. |
+| `generation` | `string \| number` | No | If present, selects a specific revision of this object (as opposed to the latest version, the default). |
+| `object` | `string` | Yes | Name of the object. For information about how to URL encode object names to be path safe, see [Encoding URI Path Parts](https://cloud.google.com/storage/docs/request-endpoints#encoding). |
+| `permissions` | `string[]` | Yes | Permissions to test. |
+| `userProject` | `string` | No | The project to be billed for this request. Required for Requester Pays buckets. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | The kind of item this is. |
+| `permissions` | `string[] \| null` | No | The permissions held by the caller. Permissions are always of the format storage.resource.capability, where resource is one of buckets, objects, or managedFolders. The supported permissions are as follows: - storage.buckets.delete - Delete bucket. - storage.buckets.get - Read bucket metadata. - storage.buckets.getIamPolicy - Read bucket IAM policy. - storage.buckets.create - Create bucket. - storage.buckets.list - List buckets. - storage.buckets.setIamPolicy - Update bucket IAM policy. - storage.buckets.update - Update bucket metadata. - storage.objects.delete - Delete object. |
+
+
+
+---
+
+## objects.update
+
+`storage.objects.update`
+
+Updates an object's metadata
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.storage.objects.update({
+	bucket: 'demo-bucket',
+	object: 'reports/2026-12.csv',
+	contentType: 'text/csv',
+	metadata: { owner: 'ops' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `string` | Yes | Name of the bucket in which the object resides. |
+| `generation` | `string \| number` | No | If present, selects a specific revision of this object (as opposed to the latest version, the default). |
+| `ifGenerationMatch` | `string \| number` | No | Makes the operation conditional on whether the object's current generation matches the given value. Setting to 0 makes the operation succeed only if there are no live versions of the object. |
+| `ifGenerationNotMatch` | `string \| number` | No | Makes the operation conditional on whether the object's current generation does not match the given value. If no live object exists, the precondition fails. Setting to 0 makes the operation succeed only if there is a live version of the object. |
+| `ifMetagenerationMatch` | `string \| number` | No | Makes the operation conditional on whether the object's current metageneration matches the given value. |
+| `ifMetagenerationNotMatch` | `string \| number` | No | Makes the operation conditional on whether the object's current metageneration does not match the given value. |
+| `overrideUnlockedRetention` | `boolean` | No | Must be true to remove the retention configuration, reduce its unlocked retention period, or change its mode from unlocked to locked. |
+| `object` | `string` | Yes | Name of the object. For information about how to URL encode object names to be path safe, see [Encoding URI Path Parts](https://cloud.google.com/storage/docs/request-endpoints#encoding). |
+| `predefinedAcl` | `authenticatedRead \| bucketOwnerFullControl \| bucketOwnerRead \| private \| projectPrivate \| publicRead` | No | Apply a predefined set of access controls to this object. |
+| `projection` | `full \| noAcl` | No | Set of properties to return. Defaults to full. |
+| `userProject` | `string` | No | The project to be billed for this request. Required for Requester Pays buckets. |
+| `acl` | `object[]` | No | Access controls on the object. |
+| `body_bucket` | `string` | No | The name of the bucket containing this object. |
+| `cacheControl` | `string` | No | Cache-Control directive for the object data. If omitted, and the object is accessible to all anonymous users, the default will be public, max-age=3600. |
+| `componentCount` | `number` | No | Number of underlying components that make up this object. Components are accumulated by compose operations. |
+| `contentDisposition` | `string` | No | Content-Disposition of the object data. |
+| `contentEncoding` | `string` | No | Content-Encoding of the object data. |
+| `contentLanguage` | `string` | No | Content-Language of the object data. |
+| `contentType` | `string` | No | Content-Type of the object data. If an object is stored without a Content-Type, it is served as application/octet-stream. |
+| `crc32c` | `string` | No | CRC32c checksum, as described in RFC 4960, Appendix B; encoded using base64 in big-endian byte order. For more information about using the CRC32c checksum, see [Data Validation and Change Detection](https://cloud.google.com/storage/docs/data-validation). |
+| `customTime` | `string` | No | A timestamp in RFC 3339 format specified by the user for an object. |
+| `customerEncryption` | `object` | No | Metadata of customer-supplied encryption key, if the object is encrypted by such a key. |
+| `etag` | `string` | No | HTTP 1.1 Entity tag for the object. |
+| `eventBasedHold` | `boolean` | No | Whether an object is under event-based hold. Event-based hold is a way to retain objects until an event occurs, which is signified by the hold's release (i.e. this value is set to false). After being released (set to false), such objects will be subject to bucket-level retention (if any). One sample use case of this flag is for banks to hold loan documents for at least 3 years after loan is paid in full. Here, bucket-level retention is 3 years and the event is the loan being paid in full. |
+| `body_generation` | `string \| number` | No | The content generation of this object. Used for object versioning. |
+| `id` | `string` | No | The ID of the object, including the bucket name, object name, and generation number. |
+| `kind` | `string` | No | The kind of item this is. For objects, this is always storage#object. |
+| `kmsKeyName` | `string` | No | Not currently supported. Specifying the parameter causes the request to fail with status code 400 - Bad Request. |
+| `md5Hash` | `string` | No | MD5 hash of the data; encoded using base64. For more information about using the MD5 hash, see [Data Validation and Change Detection](https://cloud.google.com/storage/docs/data-validation). |
+| `mediaLink` | `string` | No | Media download link. |
+| `metadata` | `Record<string, string \| null> \| null` | No | User-provided metadata, in key/value pairs. On a patch, a key set to null deletes that entry and `metadata: null` deletes them all. |
+| `contexts` | `object` | No | User-defined or system-defined object contexts. Each object context is a key-payload pair, where the key provides the identification and the payload holds the associated value and additional metadata. |
+| `restoreToken` | `string` | No | Restore token used to differentiate deleted objects with the same name and generation. This field is only returned for deleted objects in hierarchical namespace buckets. |
+| `metageneration` | `string \| number` | No | The version of the metadata for this object at this generation. Used for preconditions and for detecting changes in metadata. A metageneration number is only meaningful in the context of a particular generation of a particular object. |
+| `name` | `string` | No | The name of the object. Required if not specified by URL parameter. |
+| `owner` | `object` | No | The owner of the object. This will always be the uploader of the object. |
+| `retentionExpirationTime` | `string` | No | A server-determined value that specifies the earliest time that the object's retention period expires. This value is in RFC 3339 format. Note 1: This field is not provided for objects with an active event-based hold, since retention expiration is unknown until the hold is removed. Note 2: This value can be provided even when temporary hold is set (so that the user can reason about policy without having to first unset the temporary hold). |
+| `retention` | `object` | No | A collection of object level retention parameters. |
+| `selfLink` | `string` | No | The link to this object. |
+| `size` | `string \| number` | No | Content-Length of the data in bytes. |
+| `storageClass` | `string` | No | Storage class of the object. |
+| `temporaryHold` | `boolean` | No | Whether an object is under temporary hold. While this flag is set to true, the object is protected against deletion and overwrites. A common use case of this flag is regulatory investigations where objects need to be retained while the investigation is ongoing. Note that unlike event-based hold, temporary hold does not impact retention expiration time of an object. |
+| `timeCreated` | `string` | No | The creation time of the object in RFC 3339 format. |
+| `timeDeleted` | `string` | No | The time at which the object became noncurrent in RFC 3339 format. Will be returned if and only if this version of the object has been deleted. |
+| `timeFinalized` | `string` | No | The time when the object was finalized. |
+| `softDeleteTime` | `string` | No | The time at which the object became soft-deleted in RFC 3339 format. |
+| `hardDeleteTime` | `string` | No | This is the time (in the future) when the soft-deleted object will no longer be restorable. It is equal to the soft delete time plus the current soft delete retention duration of the bucket. |
+| `timeStorageClassUpdated` | `string` | No | The time at which the object's storage class was last changed. When the object is initially created, it will be set to timeCreated. |
+| `updated` | `string` | No | The modification time of the object metadata in RFC 3339 format. Set initially to object creation time and then updated whenever any metadata of the object changes. This includes changes made by a requester, such as modifying custom metadata, as well as changes made by Cloud Storage on behalf of a requester, such as changing the storage class based on an Object Lifecycle Configuration. |
+| `zonalAvailabilityInfo` | `object` | No | Information about the object's availability in Rapid Cache Ultra (RCU) zonal caches. This field will only populate once the object is loaded into the cache. |
+
+<AccordionGroup>
+<Accordion title="acl full type">
+
+```text
+{
+  bucket?: string,
+  domain?: string,
+  email?: string,
+  entity?: string,
+  entityId?: string,
+  etag?: string,
+  generation?: string | number,
+  id?: string,
+  kind?: string,
+  object?: string,
+  projectTeam?: {
+    projectNumber?: string,
+    team?: string
+  },
+  role?: string,
+  selfLink?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customerEncryption full type">
+
+```text
+{
+  encryptionAlgorithm?: string,
+  keySha256?: string
+}
+```
+</Accordion>
+
+<Accordion title="contexts full type">
+
+```text
+{
+  custom?: Record<string, {
+    value?: string,
+    createTime?: string,
+    updateTime?: string,
+    extendedDataTypeUrl?: string
+  }>
+}
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  entity?: string,
+  entityId?: string
+}
+```
+</Accordion>
+
+<Accordion title="retention full type">
+
+```text
+{
+  retainUntilTime?: string,
+  mode?: string
+}
+```
+</Accordion>
+
+<Accordion title="zonalAvailabilityInfo full type">
+
+```text
+{
+  availableZones?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acl` | `object[] \| null` | No | Access controls on the object. |
+| `bucket` | `string \| null` | No | The name of the bucket containing this object. |
+| `cacheControl` | `string \| null` | No | Cache-Control directive for the object data. If omitted, and the object is accessible to all anonymous users, the default will be public, max-age=3600. |
+| `componentCount` | `number \| null` | No | Number of underlying components that make up this object. Components are accumulated by compose operations. |
+| `contentDisposition` | `string \| null` | No | Content-Disposition of the object data. |
+| `contentEncoding` | `string \| null` | No | Content-Encoding of the object data. |
+| `contentLanguage` | `string \| null` | No | Content-Language of the object data. |
+| `contentType` | `string \| null` | No | Content-Type of the object data. If an object is stored without a Content-Type, it is served as application/octet-stream. |
+| `crc32c` | `string \| null` | No | CRC32c checksum, as described in RFC 4960, Appendix B; encoded using base64 in big-endian byte order. For more information about using the CRC32c checksum, see [Data Validation and Change Detection](https://cloud.google.com/storage/docs/data-validation). |
+| `customTime` | `string \| null` | No | A timestamp in RFC 3339 format specified by the user for an object. |
+| `customerEncryption` | `object \| null` | No | Metadata of customer-supplied encryption key, if the object is encrypted by such a key. |
+| `etag` | `string \| null` | No | HTTP 1.1 Entity tag for the object. |
+| `eventBasedHold` | `boolean \| null` | No | Whether an object is under event-based hold. Event-based hold is a way to retain objects until an event occurs, which is signified by the hold's release (i.e. this value is set to false). After being released (set to false), such objects will be subject to bucket-level retention (if any). One sample use case of this flag is for banks to hold loan documents for at least 3 years after loan is paid in full. Here, bucket-level retention is 3 years and the event is the loan being paid in full. |
+| `generation` | `string \| number \| null` | No | The content generation of this object. Used for object versioning. |
+| `id` | `string \| null` | No | The ID of the object, including the bucket name, object name, and generation number. |
+| `kind` | `string \| null` | No | The kind of item this is. For objects, this is always storage#object. |
+| `kmsKeyName` | `string \| null` | No | Not currently supported. Specifying the parameter causes the request to fail with status code 400 - Bad Request. |
+| `md5Hash` | `string \| null` | No | MD5 hash of the data; encoded using base64. For more information about using the MD5 hash, see [Data Validation and Change Detection](https://cloud.google.com/storage/docs/data-validation). |
+| `mediaLink` | `string \| null` | No | Media download link. |
+| `metadata` | `Record<string, string \| null> \| null \| null` | No | User-provided metadata, in key/value pairs. On a patch, a key set to null deletes that entry and `metadata: null` deletes them all. |
+| `contexts` | `object \| null` | No | User-defined or system-defined object contexts. Each object context is a key-payload pair, where the key provides the identification and the payload holds the associated value and additional metadata. |
+| `restoreToken` | `string \| null` | No | Restore token used to differentiate deleted objects with the same name and generation. This field is only returned for deleted objects in hierarchical namespace buckets. |
+| `metageneration` | `string \| number \| null` | No | The version of the metadata for this object at this generation. Used for preconditions and for detecting changes in metadata. A metageneration number is only meaningful in the context of a particular generation of a particular object. |
+| `name` | `string \| null` | No | The name of the object. Required if not specified by URL parameter. |
+| `owner` | `object \| null` | No | The owner of the object. This will always be the uploader of the object. |
+| `retentionExpirationTime` | `string \| null` | No | A server-determined value that specifies the earliest time that the object's retention period expires. This value is in RFC 3339 format. Note 1: This field is not provided for objects with an active event-based hold, since retention expiration is unknown until the hold is removed. Note 2: This value can be provided even when temporary hold is set (so that the user can reason about policy without having to first unset the temporary hold). |
+| `retention` | `object \| null` | No | A collection of object level retention parameters. |
+| `selfLink` | `string \| null` | No | The link to this object. |
+| `size` | `string \| number \| null` | No | Content-Length of the data in bytes. |
+| `storageClass` | `string \| null` | No | Storage class of the object. |
+| `temporaryHold` | `boolean \| null` | No | Whether an object is under temporary hold. While this flag is set to true, the object is protected against deletion and overwrites. A common use case of this flag is regulatory investigations where objects need to be retained while the investigation is ongoing. Note that unlike event-based hold, temporary hold does not impact retention expiration time of an object. |
+| `timeCreated` | `string \| null` | No | The creation time of the object in RFC 3339 format. |
+| `timeDeleted` | `string \| null` | No | The time at which the object became noncurrent in RFC 3339 format. Will be returned if and only if this version of the object has been deleted. |
+| `timeFinalized` | `string \| null` | No | The time when the object was finalized. |
+| `softDeleteTime` | `string \| null` | No | The time at which the object became soft-deleted in RFC 3339 format. |
+| `hardDeleteTime` | `string \| null` | No | This is the time (in the future) when the soft-deleted object will no longer be restorable. It is equal to the soft delete time plus the current soft delete retention duration of the bucket. |
+| `timeStorageClassUpdated` | `string \| null` | No | The time at which the object's storage class was last changed. When the object is initially created, it will be set to timeCreated. |
+| `updated` | `string \| null` | No | The modification time of the object metadata in RFC 3339 format. Set initially to object creation time and then updated whenever any metadata of the object changes. This includes changes made by a requester, such as modifying custom metadata, as well as changes made by Cloud Storage on behalf of a requester, such as changing the storage class based on an Object Lifecycle Configuration. |
+| `zonalAvailabilityInfo` | `object \| null` | No | Information about the object's availability in Rapid Cache Ultra (RCU) zonal caches. This field will only populate once the object is loaded into the cache. |
+
+<AccordionGroup>
+<Accordion title="acl full type">
+
+```text
+{
+  bucket?: string | null,
+  domain?: string | null,
+  email?: string | null,
+  entity?: string | null,
+  entityId?: string | null,
+  etag?: string | null,
+  generation?: string | number | null,
+  id?: string | null,
+  kind?: string | null,
+  object?: string | null,
+  projectTeam?: {
+    projectNumber?: string | null,
+    team?: string | null
+  } | null,
+  role?: string | null,
+  selfLink?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customerEncryption full type">
+
+```text
+{
+  encryptionAlgorithm?: string | null,
+  keySha256?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contexts full type">
+
+```text
+{
+  custom?: Record<string, {
+    value?: string | null,
+    createTime?: string | null,
+    updateTime?: string | null,
+    extendedDataTypeUrl?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  entity?: string | null,
+  entityId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retention full type">
+
+```text
+{
+  retainUntilTime?: string | null,
+  mode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="zonalAvailabilityInfo full type">
+
+```text
+{
+  availableZones?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## objects.viewFullContext
+
+`storage.objects.viewFullContext`
+
+Retrieves a specific object context with its extended data for a given object
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.storage.objects.viewFullContext({ bucket: 'demo-bucket', object: 'reports/2026-12.csv', contextKey: 'review' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `string` | Yes | Name of the bucket in which the object resides. |
+| `object` | `string` | Yes | Name of the object. For information about how to URL encode object names to be path safe, see [Encoding URI Path Parts](https://cloud.google.com/storage/docs/request-endpoints#encoding). |
+| `generation` | `string \| number` | No | If present, selects a specific revision of this object (as opposed to the latest version, the default). |
+| `contextKey` | `string` | Yes | Key identifying the object context to retrieve. |
+| `userProject` | `string` | No | The project to be billed for this request. Required for Requester Pays buckets. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | The kind of item this is. For ObjectFullContext, this is always storage#objectFullContext. |
+| `type` | `string \| null` | No | The type of the object context. |
+| `key` | `string \| null` | No | The key of the object context. |
+| `value` | `string \| null` | No | The value of the object context. |
+| `createTime` | `string \| null` | No | The time at which the object context was created. This value is in RFC 3339 format. |
+| `updateTime` | `string \| null` | No | The time at which the object context was last updated. This value is in RFC 3339 format. |
+| `extendedData` | `Record<string, any> \| null` | No | The extended data of the object context. |
+
+
+
+---
+
+## rapidCaches.disable
+
+`storage.rapidCaches.disable`
+
+Disables a Rapid Cache instance
+
+**Risk:** `destructive`
+
+```ts
+await corsair.googlecloud.api.storage.rapidCaches.disable({ bucket: 'demo-bucket', rapidCacheId: 'us-central1-a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `string` | Yes | Name of the parent bucket. |
+| `rapidCacheId` | `string` | Yes | The ID of the requested Rapid Cache instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `boolean \| null` | No | If the value is "false", it means the operation is still in progress. If "true", the operation is completed, and either "error" or "response" is available. |
+| `error` | `object \| null` | No | The "Status" type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each "Status" message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the "name" should be a resource name ending with "operations/&#123;operationId&#125;". |
+| `response` | `Record<string, any> \| null` | No | The normal response of the operation in case of success. If the original method returns no data on success, such as "Delete", the response is google.protobuf.Empty. If the original method is standard Get/Create/Update, the response should be the resource. For other methods, the response should have the type "XxxResponse", where "Xxx" is the original method name. For example, if the original method name is "TakeSnapshot()", the inferred response type is "TakeSnapshotResponse". |
+| `selfLink` | `string \| null` | No | The link to this long running operation. |
+| `kind` | `string \| null` | No | The kind of item this is. For operations, this is always storage#operation. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  details?: Record<string, any>[] | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rapidCaches.get
+
+`storage.rapidCaches.get`
+
+Returns the metadata of a Rapid Cache instance
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.storage.rapidCaches.get({ bucket: 'demo-bucket', rapidCacheId: 'us-central1-a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `string` | Yes | Name of the parent bucket. |
+| `rapidCacheId` | `string` | Yes | The ID of the requested Rapid Cache instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | The kind of item this is. For Rapid Cache, this is always storage#rapidCache. |
+| `id` | `string \| null` | No | The ID of the resource, including the project number, bucket name and rapid cache ID. |
+| `selfLink` | `string \| null` | No | The link to this cache instance. |
+| `bucket` | `string \| null` | No | The name of the bucket containing this cache instance. |
+| `rapidCacheId` | `string \| null` | No | The ID of the Rapid cache instance. |
+| `zone` | `string \| null` | No | The zone in which the cache instance is running. For example, us-central1-a. |
+| `state` | `string \| null` | No | The current state of the cache instance. |
+| `createTime` | `string \| null` | No | The creation time of the cache instance in RFC 3339 format. |
+| `updateTime` | `string \| null` | No | The modification time of the cache instance metadata in RFC 3339 format. |
+| `ttl` | `string \| null` | No | The TTL of all cache entries in whole seconds. e.g., "7200s". |
+| `admissionPolicy` | `string \| null` | No | The cache-level entry admission policy. |
+| `pendingUpdate` | `boolean \| null` | No | True if the cache instance has an active Update long-running operation. |
+| `ingestOnWrite` | `boolean \| null` | No | Specifies whether objects are ingested into the cache upon write. |
+| `cacheType` | `string \| null` | No | The type of Rapid Cache this represents. Valid values include: "rapid-cache" and "rapid-cache-ultra". |
+
+
+
+---
+
+## rapidCaches.insert
+
+`storage.rapidCaches.insert`
+
+Creates a Rapid Cache instance
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.storage.rapidCaches.insert({ bucket: 'demo-bucket', zone: 'us-central1-a', ttl: '86400s' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `string` | Yes | Name of the parent bucket. |
+| `kind` | `string` | No | The kind of item this is. For Rapid Cache, this is always storage#rapidCache. |
+| `id` | `string` | No | The ID of the resource, including the project number, bucket name and rapid cache ID. |
+| `selfLink` | `string` | No | The link to this cache instance. |
+| `body_bucket` | `string` | No | The name of the bucket containing this cache instance. |
+| `rapidCacheId` | `string` | No | The ID of the Rapid cache instance. |
+| `zone` | `string` | No | The zone in which the cache instance is running. For example, us-central1-a. |
+| `state` | `string` | No | The current state of the cache instance. |
+| `createTime` | `string` | No | The creation time of the cache instance in RFC 3339 format. |
+| `updateTime` | `string` | No | The modification time of the cache instance metadata in RFC 3339 format. |
+| `ttl` | `string` | No | The TTL of all cache entries in whole seconds. e.g., "7200s". |
+| `admissionPolicy` | `string` | No | The cache-level entry admission policy. |
+| `pendingUpdate` | `boolean` | No | True if the cache instance has an active Update long-running operation. |
+| `ingestOnWrite` | `boolean` | No | Specifies whether objects are ingested into the cache upon write. |
+| `cacheType` | `string` | No | The type of Rapid Cache this represents. Valid values include: "rapid-cache" and "rapid-cache-ultra". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `boolean \| null` | No | If the value is "false", it means the operation is still in progress. If "true", the operation is completed, and either "error" or "response" is available. |
+| `error` | `object \| null` | No | The "Status" type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each "Status" message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the "name" should be a resource name ending with "operations/&#123;operationId&#125;". |
+| `response` | `Record<string, any> \| null` | No | The normal response of the operation in case of success. If the original method returns no data on success, such as "Delete", the response is google.protobuf.Empty. If the original method is standard Get/Create/Update, the response should be the resource. For other methods, the response should have the type "XxxResponse", where "Xxx" is the original method name. For example, if the original method name is "TakeSnapshot()", the inferred response type is "TakeSnapshotResponse". |
+| `selfLink` | `string \| null` | No | The link to this long running operation. |
+| `kind` | `string \| null` | No | The kind of item this is. For operations, this is always storage#operation. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  details?: Record<string, any>[] | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rapidCaches.list
+
+`storage.rapidCaches.list`
+
+Returns a list of Rapid Cache instances of the bucket (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.storage.rapidCaches.list({ bucket: 'demo-bucket' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `string` | Yes | Name of the parent bucket. |
+| `pageSize` | `number` | No | Maximum number of items to return in a single page of responses. |
+| `pageToken` | `string` | No | A previously-returned page token representing part of the larger set of results to view. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `string \| null` | No | The kind of item this is. For lists of Rapid Caches, this is always storage#rapidCaches. |
+| `nextPageToken` | `string \| null` | No | The continuation token, used to page through large result sets. Provide this value in a subsequent request to return the next page of results. |
+| `items` | `object[] \| null` | No | The list of items. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  kind?: string | null,
+  id?: string | null,
+  selfLink?: string | null,
+  bucket?: string | null,
+  rapidCacheId?: string | null,
+  zone?: string | null,
+  state?: string | null,
+  createTime?: string | null,
+  updateTime?: string | null,
+  ttl?: string | null,
+  admissionPolicy?: string | null,
+  pendingUpdate?: boolean | null,
+  ingestOnWrite?: boolean | null,
+  cacheType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rapidCaches.update
+
+`storage.rapidCaches.update`
+
+Updates the configuration of a Rapid Cache instance
+
+**Risk:** `write`
+
+```ts
+await corsair.googlecloud.api.storage.rapidCaches.update({ bucket: 'demo-bucket', rapidCacheId: 'us-central1-a', ttl: '172800s' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `string` | Yes | Name of the parent bucket. |
+| `rapidCacheId` | `string` | Yes | The ID of the requested Rapid Cache instance. |
+| `kind` | `string` | No | The kind of item this is. For Rapid Cache, this is always storage#rapidCache. |
+| `id` | `string` | No | The ID of the resource, including the project number, bucket name and rapid cache ID. |
+| `selfLink` | `string` | No | The link to this cache instance. |
+| `body_bucket` | `string` | No | The name of the bucket containing this cache instance. |
+| `body_rapidCacheId` | `string` | No | The ID of the Rapid cache instance. |
+| `zone` | `string` | No | The zone in which the cache instance is running. For example, us-central1-a. |
+| `state` | `string` | No | The current state of the cache instance. |
+| `createTime` | `string` | No | The creation time of the cache instance in RFC 3339 format. |
+| `updateTime` | `string` | No | The modification time of the cache instance metadata in RFC 3339 format. |
+| `ttl` | `string` | No | The TTL of all cache entries in whole seconds. e.g., "7200s". |
+| `admissionPolicy` | `string` | No | The cache-level entry admission policy. |
+| `pendingUpdate` | `boolean` | No | True if the cache instance has an active Update long-running operation. |
+| `ingestOnWrite` | `boolean` | No | Specifies whether objects are ingested into the cache upon write. |
+| `cacheType` | `string` | No | The type of Rapid Cache this represents. Valid values include: "rapid-cache" and "rapid-cache-ultra". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `boolean \| null` | No | If the value is "false", it means the operation is still in progress. If "true", the operation is completed, and either "error" or "response" is available. |
+| `error` | `object \| null` | No | The "Status" type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each "Status" message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the "name" should be a resource name ending with "operations/&#123;operationId&#125;". |
+| `response` | `Record<string, any> \| null` | No | The normal response of the operation in case of success. If the original method returns no data on success, such as "Delete", the response is google.protobuf.Empty. If the original method is standard Get/Create/Update, the response should be the resource. For other methods, the response should have the type "XxxResponse", where "Xxx" is the original method name. For example, if the original method name is "TakeSnapshot()", the inferred response type is "TakeSnapshotResponse". |
+| `selfLink` | `string \| null` | No | The link to this long running operation. |
+| `kind` | `string \| null` | No | The kind of item this is. For operations, this is always storage#operation. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  details?: Record<string, any>[] | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## serviceAccount.get
+
+`storage.serviceAccount.get`
+
+Get the email address of this project's Google Cloud Storage service account
+
+**Risk:** `read`
+
+```ts
+await corsair.googlecloud.api.storage.serviceAccount.get({ projectId: 'demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID |
+| `userProject` | `string` | No | The project to be billed for this request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string \| null` | No | The ID of the notification. |
+| `kind` | `string \| null` | No | The kind of item this is. For notifications, this is always storage#notification. |
 
 
 

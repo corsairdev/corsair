@@ -1,11 +1,11 @@
 ---
 title: "PingOne API: Applications, part 1 of 2"
 sidebarTitle: "Applications (1/2)"
-description: "PingOne API reference for Applications, part 1 of 2: 46 `pingone.api.*` operations with input and output types."
+description: "PingOne API reference for Applications, part 1 of 2: 48 `pingone.api.*` operations with input and output types."
 ---
 
 <Info>
-This part has `applications.attributes.create` to `applications.trustedIssuerAssignments.update`. Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+This part has `applications.attributes.create` to `applications.updateDeviceRequirements`. Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
 ## attributes.create
@@ -4867,6 +4867,1035 @@ await corsair.pingone.api.applications.trustedIssuerAssignments.update({
   self?: {
     href?: string | null
   } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`applications.update`
+
+To update a property value associated with a selected application resource, use this call to modify the specified attribute values. Needs the PingOne permission `applications:update:application`. The reference documents these request shapes: OIDC; PingID app; SAML; WS-Federation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2',
+	enabled: true,
+	name: 'New Policy',
+	protocol: 'OPENID_CONNECT',
+	type: 'WEB_APP',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `accessControl` | `object` | No | — |
+| `description` | `string` | No | A string that specifies the description of the application. |
+| `enabled` | `boolean` | Yes | A string that specifies the current enabled state of the application. Options are ENABLED or DISABLED. |
+| `environment` | `object` | No | — |
+| `hiddenFromAppPortal` | `boolean` | No | A boolean to specify whether the application is hidden in the application portal despite the configured group access policy. |
+| `icon` | `object` | No | The HREF and the ID for the application icon. |
+| `loginPageUrl` | `string` | No | A string that specifies the custom login page URL for the application. If you set the loginPageUrl property for applications in an environment that sets a custom domain, the URL should include the top-level domain and at least one additional domain level. Warning To avoid issues with third-party cookies in some browsers, a custom domain must be used, giving your PingOne environment the same parent domain as your authentication application. For more information about custom domains, see Custom domains. |
+| `name` | `string` | Yes | A string that specifies the name of the application. This is a required property. |
+| `protocol` | `OPENID_CONNECT \| SAML \| WS_FED \| EXTERNAL_LINK` | Yes | A string that specifies the protocol for the Application. |
+| `type` | `WEB_APP \| NATIVE_APP \| SINGLE_PAGE_APP \| WORKER \| SERVICE \| AI_AGENT \| CUSTOM_APP \| PING_ONE_SELF_SERVICE \| PING_ONE_ADMIN_CONSOLE \| PING_ONE_PORTAL \| TEMPLATE_APP \| PORTAL_LINK_APP` | Yes | A string that specifies the type associated with the application. This is a required property. The `AI_AGENT` type is required when you have the Agent IAM Core license package. |
+| `homePageUrl` | `string` | No | A string that specifies the custom home page URL for the application. |
+| `acsUrls` | `string[]` | No | A string that specifies the Assertion Consumer Service URLs. The first URL in the list is used as default (there must be at least one URL). This is a required property. |
+| `assertionDuration` | `number \| number` | No | — |
+| `assertionSigned` | `boolean` | No | A boolean that specifies whether the SAML assertion itself should be signed. The default value is `true`. |
+| `corsSettings` | `object` | No | Allows customization of how the Authorization and Authentication APIs interact with CORS requests that reference the application. If omitted, the application allows CORS requests from any origin except for operations that expose sensitive information (e.g. `/as/authorize` and `/as/token`). This is legacy behavior, and it is recommended that applications migrate to include specific `corsSettings`. |
+| `defaultTargetUrl` | `string` | No | This is used as the RelayState parameter by the IdP to deep link into the application after authentication. This value can be overridden by the applicationUrl query parameter for GET Identity Provider Initiated SSO. Although both of these parameters are generally URLs, because they are used as deep links, this is not enforced. If neither defaultTargetUrl nor applicationUrl is specified during a SAML authentication flow, no RelayState value is supplied to the application. The defaultTargetUrl (or the applicationUrl) value is passed to the SAML application's ACS URL as a separate RelayState key value (not within the SAMLResponse key value). |
+| `enableRequestedAuthnContext` | `boolean` | No | Indicates whether `requestedAuthnContext` is taken into account in policy decision-making during authentication. |
+| `enableAlwaysAcceptAcsUrlInSignedAuthnRequest` | `boolean` | No | If enabled (true), this indicates that when a service provider (SP) specifies an ACS URL in its AuthnRequest, and signs the AuthnRequest, then assuming the identity provider (IdP) can validate the signature, the IdP can accept the ACS URL as valid. This is so, regardless of whether the ACS URL is specified in acsUrls as an allowable ACS URL (refer to [Applications SAML metadata settings data model](https://developer.pingidentity.com/pingone-api/platform/applications/applications-1.html#applications-saml-settings-metadata-model)). Enabling this setting is useful when an SP generates ACS URLs dynamically. |
+| `idpSigning` | `object` | No | — |
+| `nameIdFormat` | `string` | No | A string that specifies the format of the Subject NameID attibute in the SAML assertion |
+| `responseSigned` | `boolean` | No | A boolean that specifies whether the SAML assertion response itself should be signed. The default value is `false`. |
+| `sessionNotOnOrAfterDuration` | `number` | No | Update this value if the SAML application requires a different `SessionNotOnOrAfter` attribute value within the `AuthnStatement` element than the `NotOnOrAfter` value set by the `assertionDuration` property. |
+| `sloBinding` | `HTTP_REDIRECT \| HTTP_POST` | No | A string that specifies the binding protocol to be used for the logout response. Options are HTTP_REDIRECT or HTTP_POST. The default is HTTP_POST; existing configurations with no data default to HTTP_POST. |
+| `sloEndpoint` | `string \| string` | No | — |
+| `sloResponseEndpoint` | `string` | No | A string that specifies the endpoint URL to submit the logout response. If a value is not provided, the sloEndpoint property value is used to submit SLO response. |
+| `sloWindow` | `number` | No | Defines how long PingOne can exchange logout messages with the application, specifically a `LogoutRequest` from the application, since the initial request. PingOne can also send a `LogoutRequest` to the application when a single logout is initiated by the user from other session participants, such as an application or identity provider. This setting is per application. The SLO logout is separate from the user session logout that revokes all tokens. |
+| `spEncryption` | `object` | No | Enables PingOne to encrypt SAML assertions to be sent to the application. Assertions are not encrypted by default. |
+| `spEntityId` | `string` | No | A string that specifies the service provider entity ID used to lookup the application. This is a required property and is unique within the environment. |
+| `spVerification` | `object` | No | — |
+| `template` | `object` | No | — |
+| `virtualServerIdSettings` | `object` | No | Contains the virtual server ID or IDs to be used. |
+| `additionalRefreshTokenReplayProtectionEnabled` | `boolean \| null` | No | When set to `true` (the default), if you attempt to reuse the refresh token, the authorization server immediately revokes the reused refresh token, as well as all descendant tokens. Setting this to null equates to a `false` setting. |
+| `allowWildcardInRedirectUris` | `boolean` | No | A boolean to specify whether wildcards are allowed in redirect URIs. For more information, see [Wildcards in Redirect URIs](https://docs.pingidentity.com/csh?context=p1_c_wildcard_redirect_uri). |
+| `assignActorRoles` | `boolean` | No | A boolean that specifies whether the permissions service should assign default roles to the application. This property is set only on the POST request. The property is ignored when included in a PUT request. |
+| `clientId` | `string` | No | (Required when `clientSecret` is specified.) Supported only for `POST` operations. To modify the value of this field, the environment must be enabled with the feature flag to allow importing applications with administrator defined client ID and client secret values. This is the unique ID of an external application that is being migrated to PingOne. The ID must be a minimum of 8 alpha-numeric characters, and must be globally unique in PingOne. |
+| `devicePathId` | `string` | No | A string that specifies a unique identifier within an environment for a device authorization grant flow to provide a short identifier to the application. This property is ignored when the `deviceCustomVerificationUri` property is configured. The string can contain any letters, numbers, and some special characters (regex `a-zA-Z0-9_-`). It can have a length of no more than 50 characters (`min`/`max`=`1`/`50`). |
+| `deviceCustomVerificationUri` | `string` | No | A string that specifies an optional custom verification URI that is returned for the `/device_authorization` endpoint. |
+| `deviceTimeout` | `number` | No | An integer that specifies the length of time (in seconds) that the `userCode` and `deviceCode` returned by the `/device_authorization` endpoint are valid. This property is required only for applications in which the `grantTypes` property is set to `device_code`. The default value is `600` seconds. It can have a value of no more than `3600` seconds (`min`/`max`=`1`/`3600`). |
+| `devicePollingInterval` | `number` | No | An integer that specifies the frequency (in seconds) for the client to poll the `/as/token` endpoint. This property is required only for applications in which the `grantTypes` property is set to `device_code`. The default value is `5` seconds. It can have a value of no more than `60` seconds (`min`/`max`=`1`/`60`). |
+| `idpSignoff` | `boolean` | No | Set this to true to allow an application to request to terminate a user session using only the ID token. The application is not required to have access to the session token cookie. |
+| `includeX5t` | `boolean` | No | Specifies whether tokens signed for this application include the `x5t`` signature header in the signed JWT. Refer to [JSON Web Signature (JWS), section "x5t" (X.509 Certificate SHA-1 Thumbprint) Header Parameter](https://www.rfc-editor.org/rfc/rfc7515.html#section-4.1.7). |
+| `includeTyp` | `boolean` | No | Specifies whether tokens signed for this application include the `typ` header with a value of `at+jwt`, regardless of whether the intended audience is the UserInfo endpoint, PingOne APIs, or custom resources. This specifies the JWT as an OAuth 2.0 access token for increased security. On March 2, 2027, PingOne will always include the `typ` header with a value of `at+jwt` when minting access token for the UserInfo endpoint, PingOne APIs, or custom resources. Learn more in [Access token claims](https://apidocs.pingidentity.com/pingone/platform/v1/api/#access-token-claims), https://datatracker.ietf.org/doc/html/rfc7519#section-5.1, and https://datatracker.ietf.org/doc/html/rfc9068#section-2.1. |
+| `jwks` | `string` | No | A JWKS string that validates the signature of signed JWTs for applications that use the `PRIVATE_KEY_JWT` option for the `tokenEndpointAuthMethod`. This property is required when `tokenEndpointAuthMethod` is `PRIVATE_KEY_JWT` and the `jwksUrl` property is empty. For more information, see [Create a private_key_jwt JWKS string](https://apidocs.pingidentity.com/pingone/platform/v1/api/#create-a-private_key_jwt-jwks-string). This property is also required if the optional `request` property JWT on the authorize endpoint is signed using the RS256 (or RS384, RS512) signing algorithm and the `jwksUrl` property is empty. For more infornmation about signing the request property JWT, see [Create a request property JWT](https://apidocs.pingidentity.com/pingone/platform/v1/api/#create-a-request-property-jwt). |
+| `jwksUrl` | `string` | No | A URL (supports `https://` only) that provides access to a JWKS string that validates the signature of signed JWTs for applications that use the `PRIVATE_KEY_JWT` option for the `tokenEndpointAuthMethod`. This property is required when `tokenEndpointAuthMethod` is `PRIVATE_KEY_JWT` and the `jwks` property is empty. For more information, see [Create a private_key_jwt JWKS string](https://apidocs.pingidentity.com/pingone/platform/v1/api/#create-a-private_key_jwt-jwks-string). This property is also required if the optional `request` property JWT on the authorize endpoint is signed using the RS256 (or RS384, RS512) signing algorithm and the `jwks` property is empty. For more infornmation about signing the request property JWT, see [Create a request property JWT](https://apidocs.pingidentity.com/pingone/platform/v1/api/#create-a-request-property-jwt). |
+| `mobile` | `object` | No | — |
+| `kerberos` | `object` | No | — |
+| `grantTypes` | `(AUTHORIZATION_CODE \| IMPLICIT \| REFRESH_TOKEN \| CLIENT_CREDENTIALS \| DEVICE_CODE \| TOKEN_EXCHANGE \| CIBA)[]` | No | A string that specifies the grant type for the authorization request. Options are AUTHORIZATION_CODE, IMPLICIT, REFRESH_TOKEN, CLIENT_CREDENTIALS. |
+| `initiateLoginUri` | `string` | No | A string that specifies the URI to use for third-parties to begin the sign-on process for the application. If specified, PingOne redirects users to this URI to initiate SSO to PingOne. The application is responsible for implementing the relevant OIDC flow when the initiate login URI is requested. This property is required if you want the application to appear in the PingOne Application Portal. See the OIDC specification section of [Initiating Login from a Third Party](https://openid.net/specs/openid-connect-core-1_0.html#ThirdPartyInitiatedLogin) for more information. |
+| `opSessionCheckEnabled` | `boolean` | No | When enabled, PingOne includes the `session_state` parameter in the authentication response, per spec with [OpenID Connect Session Management 1.0](https://openid.net/specs/openid-connect-session-1_0.html). Refer to [OIDC Session Management](https://apidocs.pingidentity.com/pingone/main/v1/api/#oidc-session-management) in the Developer's Foundations for more information. This property is disabled by default. |
+| `parRequirement` | `REQUIRED \| OPTIONAL` | No | Whether pushed authorization requests (PAR) are required. Options are `REQUIRED` and `OPTIONAL`. The default value is `OPTIONAL`. |
+| `parTimeout` | `number` | No | PAR timeout in seconds. Must be between `1` and `600`. The default value is `60`. |
+| `pkceEnforcement` | `OPTIONAL \| REQUIRED \| S256_REQUIRED` | No | A string that specifies how PKCE request parameters are handled on the authorize request. Options are OPTIONAL PKCE code_challenge is optional and any code challenge method is acceptable. REQUIRED PKCE code_challenge is required and any code challenge method is acceptable. S256_REQUIRED PKCE code_challege is required and the code_challenge_method must be S256. |
+| `postLogoutRedirectUris` | `string[]` | No | A string that specifies the URLs that the browser can be redirected to after logout. |
+| `redirectUris` | `string[]` | No | A string that specifies the callback URI for the authentication response. |
+| `refreshTokenDuration` | `number` | No | An integer that specifies the lifetime in seconds of the refresh token. If a value is not provided, the default value is 2592000, or 30 days. Valid values are between 60 and 2147483647. If the `refreshTokenRollingDuration` property is specified for the application, then this property must be less than or equal to the value of `refreshTokenRollingDuration`. After this property is set, the value cannot be nullified. This value is used to generate the value for the exp claim when minting a new refresh token. |
+| `refreshTokenRollingDuration` | `number` | No | An integer that specifies the number of seconds a refresh token can be exchanged before re-authentication is required. If a value is not provided, the refresh token is valid forever. Valid values are between 60 and 2147483647. After this property is set, the value cannot be nullified. This value is used to generate the value for the exp claim when minting a new refresh token. |
+| `refreshTokenRollingGracePeriodDuration` | `number` | No | The number of seconds that a refresh token may be reused after having been exchanged for a new set of tokens. This is useful in the case of network errors on the client. Valid values are between 0 and 86400 seconds. Null is treated the same as 0. |
+| `refreshTokenType` | `JSON_WEB_TOKEN \| OPAQUE_TOKEN` | No | The format of the refresh token. As opaque tokens are more secure and the recommended format, Ping Identity is shifting towards deprecating JWT tokens. For more information, refer to [Refresh Tokens](https://developer.pingidentity.com/pingone-api/foundations/authentication-concepts/access-tokens-and-id-tokens.html#refresh-tokens). |
+| `requestScopesForMultipleResourcesEnabled` | `boolean` | No | Specifies whether the application can request scopes from multiple custom resources. The default value is `false`. For more information about scopes and access tokens, refer to [Resource Scopes](https://apidocs.pingidentity.com/pingone/platform/v1/api/#resource-scopes). |
+| `requireSignedRequestObject` | `boolean` | No | Indicates that the Java Web Token (JWT) for the [request query](https://openid.net/specs/openid-connect-core-1_0.html#RequestObject) parameter is required to be signed. If `false` or null (default), a signed request object is not required. Both `supportUnsignedRequestObject` and this property cannot be set to `true`. |
+| `responseTypes` | `(TOKEN \| ID_TOKEN \| CODE)[]` | No | The code or token type returned by an authorization request. Options are `TOKEN`, `ID_TOKEN`, and `CODE`. For hybrid flows that specify `CODE` with `TOKEN` or `ID_TOKEN`, see [Hybrid grant type](https://apidocs.pingidentity.com/pingone/main/v1/api/#hybrid-grant-type). |
+| `skipTokenSessionValidation` | `boolean` | No | Indicates whether the session associated with an access token or a refresh token should be taken into consideration when PingOne needs to determine the validity of the token. When set to `true`, PingOne ignores the session status, allowing the use of a valid token even if the user session has expired. When unset, this property's value is treated as `false`, which invalidates the token (regardless of the token's validity) if the user session is invalid. To learn more, refer to [Token validation](https://apidocs.pingidentity.com/pingone/platform/v1/api/#token-validation). |
+| `signing` | `object` | No | Configuration for the signing key. If absent, application tokens will be signed and verified by the PingOne default key at runtime. This property only applies to OIDC applications of type `WEB_APP`, `NATIVE_APP`, `SINGLE_PAGE_APP`, and `CUSTOM_APP`. |
+| `supportUnsignedRequestObject` | `boolean` | No | A boolean that specifies whether the [request query](https://openid.net/specs/openid-connect-core-1_0.html#RequestObject) parameter JWT is allowed to be unsigned. If false or null (default), an unsigned request object is not allowed. |
+| `tags` | `PING_FED_CONNECTION_INTEGRATION[]` | No | An array that specifies the list of labels associated with the application. Options are `PING_FED_CONNECTION_INTEGRATION`. Only applicable for creating worker applications. |
+| `targetLinkUri` | `string` | No | The URI for the application. If specified, PingOne will redirect application users to this URI after a user is authenticated. In the PingOne admin console, this becomes the value of the `target_link_uri` parameter used for the Initiate Single Sign-On URL field. |
+| `tokenEndpointAuthMethod` | `NONE \| CLIENT_SECRET_BASIC \| CLIENT_SECRET_POST \| PRIVATE_KEY_JWT \| CLIENT_SECRET_JWT` | No | A string that specifies the client authentication methods supported by the token endpoint. |
+| `audienceRestriction` | `string` | No | The service provider ID. Defaults to `urn:federation:MicrosoftOnline`. |
+| `domainName` | `string` | No | The federated domain name (for example, the Azure custom domain). |
+| `hybridJoinDeviceAttribute` | `string` | No | Required for Entra ID hybrid join. The value must be the name of a custom user attribute that an administrator has created. See [Creating attributes and a population for hybrid joined devices](https://docs.pingidentity.com/pingone/use_cases/p1_microsoft_entra_hybrid_join.html#p1-create-attributes) for more information. |
+| `stsTokenType` | `http://docs.oasis-open.org/wss/oasis-wss-saml-token-profile-1.1#SAMLV1.1 \| urn:oasis:names:tc:SAML:1.0:assertion` | No | The type of token to use for `stsTokenType`. Valid values are `http://docs.oasis-open.org/wss/oasis-wss-saml-token-profile-1.1#SAMLV1.1` (corresponds to SAML 1.1 in the admin console, not suitable for Entra ID hybrid join) and `urn:oasis:names:tc:SAML:1.0:assertion` (corresponds to SAML 1.1 for Office 365 in the admin console, required for Entra ID hybrid join). |
+| `useMex13` | `boolean` | No | Must be `true` to enable Entra ID hybrid join. After it's set to `true`, update Entra ID to use the new metadata exchange endpoint. See [Updating the federated IdP setting](https://docs.pingidentity.com/pingone/use_cases/p1_microsoft_entra_hybrid_join.html#p1-update-federated-idp) for more information. |
+| `userAttributeUsernameMatch` | `string` | No | Specifies the PingOne user attribute used to match the username from a Security Token Service (STS) request to an existing user profile. By default, PingOne matches the username against the user's email address. Configure this setting if the username in the token is the user's user principal name (`userPrincipalName` attribute in Active Directory) but it differs from their email address (`mail` attribute in Active Directory), or if the username is something other than the user's user principal name or email address. The selected attribute must match the username format in the token to ensure successful identification. When specifying a PingOne custom user attribute as the `userAttributeUsernameMatch` property value, the admin must ensure the attribute is configured with the schemaType `CUSTOM`, type `STRING`, unique `true`, enabled `true`, and multiValued `false`. |
+| `userAttributeX509Match` | `string` | No | The user attribute to match against the user information in the X.509 certificate. Supports Microsoft Windows primary refresh token (PRT) operations when users log on to their Windows devices, or unlock their locked Windows devices, using PingID. See [Integrating PingID with Windows Login](https://docs.pingidentity.com/pingid/pingid_integrations/pid_integrating_with_windows_login_passwordless.html). If this setting isn't specified, Windows PRT operations are still supported, but only when users log on to (or unlock) their Windows devices using their username and password. |
+| `validIssuanceCertificates` | `object[]` | No | Contains the list of valid issuance certificate IDs for the application. A maximum of 10 certificate IDs can be specified. Supports Microsoft Windows primary refresh token (PRT) operations when users log on to their Windows devices, or unlock their locked Windows devices, using PingID. See [Integrating PingID with Windows Login](https://docs.pingidentity.com/pingid/pingid_integrations/pid_integrating_with_windows_login_passwordless.html). If this setting isn't specified, Windows PRT operations are still supported, but only when users log on to (or unlock) their Windows devices using their username and password. |
+| `replyUrl` | `string` | No | The URL that the replying party (such as, Office365) uses to accept submissions of RequestSecurityTokenResponse messages that are a result of SSO requests. |
+| `subjectNameIdentifierFormat` | `urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified \| urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress` | No | The format to use for the SubjectNameIdentifier element. |
+| `wsTrustVersion` | `1.2 \| 1.3` | No | The WS-Trust (Web Services Trust) version to use. Valid values are `1.2` and `1.3`. |
+| `externalId` | `string` | No | For applications whose type is `PORTAL_LINK_APP`, you can use this field to specify an external ID that should be used for the application in contexts such as targeted risk policies. Note that `PORTAL_LINK_APP` applications that do not have an external ID specified are not displayed in the list of applications when defining a targeted risk policy in the UI. |
+| `applyDefaultTheme` | `boolean \| boolean` | No | — |
+| `logoutType` | `OIDC_RP_INITIATED \| SAML2_SLO` | No | The logout type for the application. This can be either `OIDC_RP_INITIATED` (the default) or `SAML2_SLO`. |
+| `enableDefaultThemeFooter` | `boolean` | No | If `true`, shows the default theme footer on the self service application. Applies only if `applyDefaultTheme` is also `true`. |
+| `manageDevicesViaMyAccountEnabled` | `boolean` | No | When set to `true`, PingID users can manage their devices using the MyAccount app. This will also add the MyAccount app to all PingID policies that already include Device Management. To limit the scope of PingID users, ensure an MFA policy or MFA DaVinci flow policy limiting their scope is added to the MyAccount app. For more information, refer to [Self service](https://docs.pingidentity.com/pingone/user_experience/p1_self_service.html) in the PingOne admin documentation. |
+
+<AccordionGroup>
+<Accordion title="accessControl full type">
+
+```text
+{
+  role?: {
+    type: ADMIN_USERS_ONLY
+  },
+  group?: {
+    type: ANY_GROUP | ALL_GROUPS,
+    groups: {
+      id: string
+    }[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="icon full type">
+
+```text
+{
+  id: string,
+  href: string
+}
+```
+</Accordion>
+
+<Accordion title="corsSettings full type">
+
+```text
+{
+  behavior: ALLOW_NO_ORIGINS | ALLOW_SPECIFIC_ORIGINS,
+  origins?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="idpSigning full type">
+
+```text
+{
+  key: {
+    id: string
+  },
+  algorithm?: SHA256withRSA | SHA384withRSA | SHA512withRSA | SHA256withECDSA | SHA384withECDSA | SHA512withECDSA
+} | {
+  algorithm: SHA256withRSA | SHA384withRSA | SHA512withRSA | SHA256withECDSA | SHA384withECDSA | SHA512withECDSA,
+  key: {
+    id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="spEncryption full type">
+
+```text
+{
+  algorithm: AES_128 | AES_256 | TRIPLEDES,
+  certificate: {
+    id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="spVerification full type">
+
+```text
+{
+  authnRequestSigned?: boolean,
+  certificates: {
+    id: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  configuration: Record<string, string>,
+  integration: {
+    id: string
+  },
+  version: {
+    id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="virtualServerIdSettings full type">
+
+```text
+{
+  enabled?: boolean,
+  virtualServerIds?: {
+    vsId: string,
+    default?: boolean
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="mobile full type">
+
+```text
+{
+  appleTeamId?: string,
+  bundleId?: string,
+  packageName?: string,
+  huaweiAppId?: string,
+  huaweiPackageName?: string,
+  passcodeGracePeriod?: number,
+  passcodeRefreshDuration?: {
+    duration: number,
+    timeUnit: SECONDS
+  },
+  integrityDetection?: {
+    excludedPlatforms?: (IOS | GOOGLE)[],
+    mode?: ENABLED | DISABLED,
+    appleAppAttestSettings?: {
+      enabled?: boolean
+    },
+    cacheDuration?: {
+      amount?: number,
+      units?: MINUTES | HOURS
+    },
+    googlePlay?: {
+      decryptionKey?: string,
+      serviceAccountCredentials?: string,
+      verificationKey?: string,
+      verificationType?: GOOGLE | INTERNAL
+    }
+  },
+  push?: {
+    numberMatching?: {
+      type?: SELECT_NUMBER | ENTER_MANUALLY
+    }
+  },
+  uriPrefix?: string,
+  pingIDSettings?: boolean,
+  allowAuthenticationDeviceLocked?: {
+    enabled?: boolean
+  },
+  allowUnPairAndChangeDeviceFromApp?: {
+    enabled?: boolean
+  },
+  mobileAppSecurityPinRequire?: {
+    enabled?: boolean,
+    requireForAllDevices?: boolean,
+    securityPinDigit?: FOUR_DIGIT | SIX_DIGIT
+  },
+  mobileDeviceBiometricsSetting?: {
+    required?: boolean,
+    devicePasscodeFallbackEnabled?: boolean,
+    faceIdConsentEnabled?: boolean,
+    notificationActionsEnabled?: boolean
+  },
+  notifyOptionalMobileVersionUpdates?: {
+    enabled?: boolean,
+    android?: string,
+    ios?: string
+  },
+  notifyRequireMobileVersionUpdates?: {
+    enabled?: boolean,
+    android?: string,
+    ios?: string
+  },
+  otpPushNotificationEnabled?: {
+    enabled?: boolean
+  },
+  showAuthenticationInformation?: {
+    enabled?: boolean
+  }
+}
+```
+</Accordion>
+
+<Accordion title="kerberos full type">
+
+```text
+{
+  key: {
+    id: string
+  }
+} | {
+  gateways?: {
+    id: string,
+    type: LDAP,
+    userType: {
+      id?: string
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="signing full type">
+
+```text
+{
+  keyRotationPolicy: {
+    id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="validIssuanceCertificates full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  accessControl?: {
+    role?: {
+      type?: string | null
+    } | null,
+    group?: {
+      type?: string | null,
+      groups?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  hiddenFromAppPortal?: boolean | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginPageUrl?: string | null,
+  name?: string | null,
+  protocol?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  homePageUrl?: string | null,
+  acsUrls?: string[] | null,
+  assertionDuration?: number | null,
+  assertionSigned?: boolean | null,
+  corsSettings?: {
+    behavior?: string | null,
+    origins?: string[] | null
+  } | null,
+  defaultTargetUrl?: string | null,
+  enableRequestedAuthnContext?: boolean | null,
+  enableAlwaysAcceptAcsUrlInSignedAuthnRequest?: boolean | null,
+  idpSigning?: {
+    key?: {
+      id?: string | null
+    } | null,
+    algorithm?: string | null
+  } | null,
+  nameIdFormat?: string | null,
+  responseSigned?: boolean | null,
+  sessionNotOnOrAfterDuration?: number | null,
+  sloBinding?: string | null,
+  sloEndpoint?: string | null,
+  sloResponseEndpoint?: string | null,
+  sloWindow?: number | null,
+  spEncryption?: {
+    algorithm?: string | null,
+    certificate?: {
+      id?: string | null
+    } | null
+  } | null,
+  spEntityId?: string | null,
+  spVerification?: {
+    authnRequestSigned?: boolean | null,
+    certificates?: {
+      id?: string | null
+    }[] | null
+  } | null,
+  template?: {
+    configuration?: Record<string, string> | null,
+    integration?: {
+      id?: string | null
+    } | null,
+    version?: {
+      id?: string | null
+    } | null
+  } | null,
+  virtualServerIdSettings?: {
+    enabled?: boolean | null,
+    virtualServerIds?: {
+      vsId?: string | null,
+      default?: boolean | null
+    }[] | null
+  } | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  accessControl?: {
+    role?: {
+      type?: string | null
+    } | null,
+    group?: {
+      type?: string | null,
+      groups?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  hiddenFromAppPortal?: boolean | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginPageUrl?: string | null,
+  name?: string | null,
+  protocol?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  additionalRefreshTokenReplayProtectionEnabled?: boolean | null,
+  allowWildcardInRedirectUris?: boolean | null,
+  assignActorRoles?: boolean | null,
+  clientId?: string | null,
+  clientSecret?: string | null,
+  corsSettings?: {
+    behavior?: string | null,
+    origins?: string[] | null
+  } | null,
+  devicePathId?: string | null,
+  deviceCustomVerificationUri?: string | null,
+  deviceTimeout?: number | null,
+  devicePollingInterval?: number | null,
+  idpSignoff?: boolean | null,
+  includeX5t?: boolean | null,
+  includeTyp?: boolean | null,
+  jwks?: string | null,
+  jwksUrl?: string | null,
+  mobile?: {
+    appleTeamId?: string | null,
+    bundleId?: string | null,
+    packageName?: string | null,
+    huaweiAppId?: string | null,
+    huaweiPackageName?: string | null,
+    passcodeGracePeriod?: number | null,
+    passcodeRefreshDuration?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null,
+    integrityDetection?: {
+      excludedPlatforms?: string[] | null,
+      mode?: string | null,
+      appleAppAttestSettings?: {
+        enabled?: boolean | null
+      } | null,
+      cacheDuration?: {
+        amount?: number | null,
+        units?: string | null
+      } | null,
+      googlePlay?: {
+        decryptionKey?: string | null,
+        serviceAccountCredentials?: string | null,
+        verificationKey?: string | null,
+        verificationType?: string | null
+      } | null
+    } | null,
+    push?: {
+      numberMatching?: {
+        type?: string | null
+      } | null
+    } | null,
+    uriPrefix?: string | null,
+    pingIDSettings?: boolean | null,
+    allowAuthenticationDeviceLocked?: {
+      enabled?: boolean | null
+    } | null,
+    allowUnPairAndChangeDeviceFromApp?: {
+      enabled?: boolean | null
+    } | null,
+    mobileAppSecurityPinRequire?: {
+      enabled?: boolean | null,
+      requireForAllDevices?: boolean | null,
+      securityPinDigit?: string | null
+    } | null,
+    mobileDeviceBiometricsSetting?: {
+      required?: boolean | null,
+      devicePasscodeFallbackEnabled?: boolean | null,
+      faceIdConsentEnabled?: boolean | null,
+      notificationActionsEnabled?: boolean | null
+    } | null,
+    notifyOptionalMobileVersionUpdates?: {
+      enabled?: boolean | null,
+      android?: string | null,
+      ios?: string | null
+    } | null,
+    notifyRequireMobileVersionUpdates?: {
+      enabled?: boolean | null,
+      android?: string | null,
+      ios?: string | null
+    } | null,
+    otpPushNotificationEnabled?: {
+      enabled?: boolean | null
+    } | null,
+    showAuthenticationInformation?: {
+      enabled?: boolean | null
+    } | null
+  } | null,
+  kerberos?: {
+    key?: {
+      id?: string | null
+    } | null
+  } | null,
+  grantTypes?: string[] | null,
+  homePageUrl?: string | null,
+  initiateLoginUri?: string | null,
+  opSessionCheckEnabled?: boolean | null,
+  parRequirement?: string | null,
+  parTimeout?: number | null,
+  pkceEnforcement?: string | null,
+  postLogoutRedirectUris?: string[] | null,
+  redirectUris?: string[] | null,
+  refreshTokenDuration?: number | null,
+  refreshTokenRollingDuration?: number | null,
+  refreshTokenRollingGracePeriodDuration?: number | null,
+  refreshTokenType?: string | null,
+  requestScopesForMultipleResourcesEnabled?: boolean | null,
+  requireSignedRequestObject?: boolean | null,
+  responseTypes?: string[] | null,
+  skipTokenSessionValidation?: boolean | null,
+  signing?: {
+    keyRotationPolicy?: {
+      id?: string | null
+    } | null
+  } | null,
+  supportUnsignedRequestObject?: boolean | null,
+  tags?: string[] | null,
+  targetLinkUri?: string | null,
+  template?: {
+    configuration?: Record<string, string> | null,
+    integration?: {
+      id?: string | null
+    } | null,
+    version?: {
+      id?: string | null
+    } | null
+  } | null,
+  tokenEndpointAuthMethod?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  accessControl?: {
+    role?: {
+      type?: string | null
+    } | null,
+    group?: {
+      type?: string | null,
+      groups?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  hiddenFromAppPortal?: boolean | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginPageUrl?: string | null,
+  name?: string | null,
+  protocol?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  assertionDuration?: number | null,
+  audienceRestriction?: string | null,
+  corsSettings?: {
+    behavior?: string | null,
+    origins?: string[] | null
+  } | null,
+  domainName?: string | null,
+  hybridJoinDeviceAttribute?: string | null,
+  stsTokenType?: string | null,
+  useMex13?: boolean | null,
+  userAttributeUsernameMatch?: string | null,
+  userAttributeX509Match?: string | null,
+  validIssuanceCertificates?: {
+    id?: string | null
+  }[] | null,
+  idpSigning?: {
+    algorithm?: string | null,
+    key?: {
+      id?: string | null
+    } | null
+  } | null,
+  kerberos?: {
+    gateways?: {
+      id?: string | null,
+      type?: string | null,
+      userType?: {
+        id?: string | null
+      } | null
+    }[] | null
+  } | null,
+  replyUrl?: string | null,
+  sloEndpoint?: string | null,
+  subjectNameIdentifierFormat?: string | null,
+  wsTrustVersion?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  accessControl?: {
+    role?: {
+      type?: string | null
+    } | null,
+    group?: {
+      type?: string | null,
+      groups?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  hiddenFromAppPortal?: boolean | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginPageUrl?: string | null,
+  name?: string | null,
+  protocol?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  homePageUrl?: string | null,
+  externalId?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  accessControl?: {
+    role?: {
+      type?: string | null
+    } | null,
+    group?: {
+      type?: string | null,
+      groups?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  hiddenFromAppPortal?: boolean | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginPageUrl?: string | null,
+  name?: string | null,
+  protocol?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  pkceEnforcement?: string | null,
+  tokenEndpointAuthMethod?: string | null,
+  applyDefaultTheme?: boolean | null,
+  logoutType?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  accessControl?: {
+    role?: {
+      type?: string | null
+    } | null,
+    group?: {
+      type?: string | null,
+      groups?: {
+        id?: string | null
+      }[] | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  environment?: {
+    id?: string | null
+  } | null,
+  hiddenFromAppPortal?: boolean | null,
+  icon?: {
+    id?: string | null,
+    href?: string | null
+  } | null,
+  id?: string | null,
+  loginPageUrl?: string | null,
+  name?: string | null,
+  protocol?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  pkceEnforcement?: string | null,
+  tokenEndpointAuthMethod?: string | null,
+  enableDefaultThemeFooter?: boolean | null,
+  applyDefaultTheme?: boolean | null,
+  logoutType?: string | null,
+  manageDevicesViaMyAccountEnabled?: boolean | null
+} | {
+  pkceEnforcement?: string | null,
+  tokenEndpointAuthMethod?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateDeviceRequirements
+
+`applications.updateDeviceRequirements`
+
+Defines device requirements for using the PingID app. When you update the requirements, any optional parameters left out result in the clearing of the corresponding settings. To prevent unintentional changes, always send a READ request to get the current device requirements before updating the settings, and use the response as the basis for the body of the PUT request. Note that the ID of the PingID app must be included in the URL of the request. Needs the PingOne permission `applications:update:application`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.applications.updateDeviceRequirements({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	applicationID: 'f5ff5402-f451-519a-b56a-5d02e25bd6d2',
+	deviceLockEnableRequire: { enabled: false },
+	restrictDevicesByBrand: {
+		enabled: true,
+		deviceBrandsAllowed: ['APPLE'],
+		deviceModelsAllowed: ['iPhone 17e'],
+		deviceBrandsDisAllowed: ['SAMSUNG', 'HUAWEI'],
+	},
+	minimumOSVersionRequire: { enabled: true, ios: '18.4', android: '15.0' },
+	deviceRequireBiometricsCapabilities: { enabled: false },
+	deviceNotAllowedRootedOrJailBroken: { enabled: false },
+	minimumPingIDAppVersionRequire: { enabled: true, android: '1.32.0', ios: '1.33.0' },
+	mobileDeviceManagementRequire: { enabled: true, effectiveDate: '2025-01-13T11:29:11.943Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `applicationID` | `string` | Yes | The ID of the application. |
+| `deviceLockEnableRequire` | `object` | No | — |
+| `restrictDevicesByBrand` | `object` | No | — |
+| `minimumOSVersionRequire` | `object` | No | — |
+| `deviceRequireBiometricsCapabilities` | `object` | No | — |
+| `deviceNotAllowedRootedOrJailBroken` | `object` | No | — |
+| `minimumPingIDAppVersionRequire` | `object` | No | — |
+| `mobileDeviceManagementRequire` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="deviceLockEnableRequire full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="restrictDevicesByBrand full type">
+
+```text
+{
+  enabled?: boolean,
+  deviceBrandsAllowed?: string[],
+  deviceModelsAllowed?: string[],
+  deviceBrandsDisAllowed?: string[],
+  deviceModelsDisAllowed?: any[]
+}
+```
+</Accordion>
+
+<Accordion title="minimumOSVersionRequire full type">
+
+```text
+{
+  enabled?: boolean,
+  ios?: string,
+  android?: string
+}
+```
+</Accordion>
+
+<Accordion title="deviceRequireBiometricsCapabilities full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="deviceNotAllowedRootedOrJailBroken full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="minimumPingIDAppVersionRequire full type">
+
+```text
+{
+  enabled?: boolean,
+  android?: string,
+  ios?: string
+}
+```
+</Accordion>
+
+<Accordion title="mobileDeviceManagementRequire full type">
+
+```text
+{
+  enabled?: boolean,
+  effectiveDate?: string,
+  tokens?: {
+    creationTime?: string,
+    token?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `application` | `object \| null` | No | — |
+| `deviceLockEnableRequire` | `object \| null` | No | — |
+| `restrictDevicesByBrand` | `object \| null` | No | — |
+| `minimumOSVersionRequire` | `object \| null` | No | — |
+| `deviceRequireBiometricsCapabilities` | `object \| null` | No | — |
+| `deviceNotAllowedRootedOrJailBroken` | `object \| null` | No | — |
+| `minimumPingIDAppVersionRequire` | `object \| null` | No | — |
+| `mobileDeviceManagementRequire` | `object \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  application?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="application full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deviceLockEnableRequire full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="restrictDevicesByBrand full type">
+
+```text
+{
+  enabled?: boolean | null,
+  deviceModelsAllowed?: string[] | null,
+  deviceBrandsAllowed?: string[] | null,
+  deviceBrandsDisAllowed?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="minimumOSVersionRequire full type">
+
+```text
+{
+  enabled?: boolean | null,
+  android?: string | null,
+  ios?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deviceRequireBiometricsCapabilities full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deviceNotAllowedRootedOrJailBroken full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="minimumPingIDAppVersionRequire full type">
+
+```text
+{
+  enabled?: boolean | null,
+  android?: string | null,
+  ios?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mobileDeviceManagementRequire full type">
+
+```text
+{
+  enabled?: boolean | null,
+  effectiveDate?: string | null,
+  tokens?: {
+    token?: string | null,
+    creationTime?: string | null
+  }[] | null
 } | null
 ```
 </Accordion>

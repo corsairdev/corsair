@@ -1,0 +1,111 @@
+---
+title: "HeyReach API: Sender Voices"
+sidebarTitle: "Sender Voices"
+description: "HeyReach API reference for Sender Voices: 3 `heyreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyReach API reference](/plugins/heyreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`senderVoices.get`
+
+Get the voice assigned to a sender (LinkedIn account).
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.senderVoices.get({ accountId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number \| null` | No | — |
+| `voiceId` | `number \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `usedInActiveCampaigns` | `boolean \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `unavailableReason` | `string \| null \| null` | No | Non-null for an ElevenLabs voice that cannot be used right now (same values as the GetVoices `unavailableReason`); this sender's voice steps then send the fallback text. |
+| `availableUntil` | `string \| null \| null` | No | UTC. Set only for an ElevenLabs Voice Library voice whose owner removed it from the ElevenLabs Voice Library: the date ElevenLabs stops serving it. The voice keeps working until then; assign another voice before that date. Null for every other voice. As of the last library sync: about once a day automatically while a sender in the workspace uses an ElevenLabs voice, or at once with **RefreshElevenLabsLibrary**. When `unavailableReason` is also set, the voice is already unusable and `unavailableReason` applies. |
+
+
+
+---
+
+## remove
+
+`senderVoices.remove`
+
+Unassign the sender's voice. Succeeds when the sender has no voice.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.senderVoices.remove({ accountId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+
+## set
+
+`senderVoices.set`
+
+Assign a voice to a sender (LinkedIn account). Provide exactly one of `predefinedVoiceId`, `customVoiceId` or `elevenLabsVoiceId`. An ElevenLabs voice is assigned by its `voiceId` from **GetElevenLabsVoices** as `customVoiceId`, or by its ElevenLabs id as `elevenLabsVoiceId`, which is looked up in the workspace's imported library; ElevenLabs itself is not called. A voice with an `availableUntil` date can still be assigned until that date.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.senderVoices.set({ accountId: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | — |
+| `predefinedVoiceId` | `number \| null` | No | — |
+| `customVoiceId` | `number \| null` | No | A cloned voice, or an imported ElevenLabs voice (`voiceId` from GetElevenLabsVoices). |
+| `elevenLabsVoiceId` | `string \| null` | No | An ElevenLabs voice id that is in the workspace's imported library. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HeyReach accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,263 @@
+---
+title: "SMTP2GO API: Subaccounts"
+sidebarTitle: "Subaccounts"
+description: "SMTP2GO API reference for Subaccounts: 5 `smtp2go.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SMTP2GO API reference](/plugins/smtp2go/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`subaccounts.add`
+
+Add a subaccount: adds a new subaccount on your master account. Note: This end-point is rate limited to 50 calls per hour. (emails an invitation when subaccount_email is set)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smtp2go.api.subaccounts.add({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fullname` | `string` | Yes | A full name used for the subaccount |
+| `subaccount_email` | `string` | No | An optional email address for the first team member in the subaccount. An email invitation will be sent to this address. |
+| `limit` | `number` | No | The number of emails the subaccount is allowed to send per billing cycle. Valid values:2000, 5000, 10000, 20000, 30000, 40000, 50000, 60000, 80000, 100000, 250000, 500000, 1000000, 2000000, 3000000,… |
+| `dedicated_ip` | `boolean` | No | Auto assign a dedicated IP to the subaccount (Only available if limit is greater than 100,000) |
+| `archiving` | `boolean` | No | Choose whether the subaccount is allowed to enable archiving. You still need to turn on archiving for individual senders within the subaccount. |
+| `enforce_2fa` | `boolean` | No | Enforce team members of this subaccount to use 2FA. |
+| `enable_sms` | `boolean` | No | Enable SMS messaging for the subaccount. Additional charges apply. |
+| `sms_limit` | `number` | No | Your subaccount will be able to send up to this monthly limit of SMS messages. Their sending will also be limited by the master account's overall monthly limit. |
+| `ip_pool` | `number` | No | If passed, will set the default ip_pool of this subaccount and any emails sent will use dedicated IP's in this IP Pool, This value can be found on the /v3/dedicated_ips/view endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  plan_size?: number | null,
+  plan_used?: number | null,
+  plan_remaining?: number | null,
+  state?: string | null,
+  dedicated_ip?: boolean | null,
+  archiving?: boolean | null,
+  enforce_2fa?: boolean | null,
+  sms_enabled?: boolean | null,
+  sms_limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## close
+
+`subaccounts.close`
+
+Close a subaccount: changes the status of an Active subaccount to Closed (stops the subaccount sending)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smtp2go.api.subaccounts.close({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the subaccount you want to close |
+| `email` | `string` | No | The email address of the subaccount you want to close |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `data` | `string \| null` | No | — |
+
+
+
+---
+
+## edit
+
+`subaccounts.edit`
+
+Update a subaccount: changes the details on an existing subaccount
+
+**Risk:** `write`
+
+```ts
+await corsair.smtp2go.api.subaccounts.edit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of an existing subaccount |
+| `fullname` | `string` | No | If provided, will set to the new full name for the subaccount |
+| `limit` | `number` | No | If provided, will set to the new limit for the subaccount |
+| `dedicated_ip` | `boolean` | No | If provided, will set to the new dedicated IP address for the subaccount (If limit is greater than 100,000) |
+| `archiving` | `boolean` | No | Choose whether the subaccount is allowed to enable archiving. You still need to turn on archiving for individual senders within the subaccount. |
+| `enforce_2fa` | `boolean` | No | Enforce team members of this subaccount to use 2FA. |
+| `enable_sms` | `boolean` | No | Enable SMS messaging for the subaccount. Additional charges apply. |
+| `sms_limit` | `number` | No | Your subaccount will be able to send up to this monthly limit of SMS messages. Their sending will also be limited by the master account's overall monthly limit. |
+| `ip_pool` | `number` | No | If passed, will set the default ip_pool of this subaccount and any emails sent will use dedicated IP's in this IP Pool, This value can be found on the /v3/dedicated_ips/view endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  plan_size?: number | null,
+  plan_used?: number | null,
+  plan_remaining?: number | null,
+  state?: string | null,
+  dedicated_ip?: boolean | null,
+  archiving?: boolean | null,
+  enforce_2fa?: boolean | null,
+  sms_enabled?: boolean | null,
+  sms_limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reopen
+
+`subaccounts.reopen`
+
+Reopen a closed subaccount: changes the status of a Closed subaccount back to Active
+
+**Risk:** `write`
+
+```ts
+await corsair.smtp2go.api.subaccounts.reopen({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | The email address of the subaccount you want to reopen |
+| `id` | `string` | Yes | The id of the subaccount you want to reopen |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`subaccounts.search`
+
+View subaccounts: returns any subaccounts that match search criteria
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.subaccounts.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fuzzy_search` | `boolean` | No | Determines if search terms match complete field values and are case sensitive (false) or partial fields and are case insensitive (true). Default: true |
+| `search_terms` | `string[]` | No | Return subaccounts with one or more of the strings in the following array.Note: See 'fuzzy_search' for impact on case sensitivity |
+| `states` | `string` | No | Controls which states you will be searched Valid values: all, active, closed, suspended |
+| `sort_direction` | `string` | No | Sort direction, sorts either asc or desc by subaccount name |
+| `page_size` | `number` | No | Number of subaccounts to retrieve per call |
+| `continue_token` | `string` | No | A token provided by a prior call to this endpoint, passing this will cause it to fetch the next page of results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  continue_token?: string | null,
+  total_count?: number | null,
+  subaccounts?: {
+    email?: string | null,
+    state?: string | null,
+    plan_size?: number | null,
+    plan_remaining?: number | null,
+    plan_used?: number | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

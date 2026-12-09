@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import type { ApiDocSection, DocsJson } from './api-docs-split.ts';
 import {
 	capTypeBlock,
+	estimateHtmlBytes,
 	fitsOnePage,
 	groupSlug,
 	headingAnchor,
@@ -24,16 +25,27 @@ const section = (
 	text: Array.from({ length: lines }, (_, i) => `${method} ${i}`).join('\n'),
 });
 
-test('textSize counts lines and UTF-8 bytes', () => {
-	assert.deepEqual(textSize('a\nb\nc'), { lines: 3, bytes: 5 });
-	assert.deepEqual(textSize('é'), { lines: 1, bytes: 2 });
+test('textSize counts lines and estimates the HTML', () => {
+	assert.deepEqual(textSize('a\nb\nc'), { lines: 3, html: 6 });
+	assert.deepEqual(textSize('é'), { lines: 1, html: 3 });
+});
+
+test('estimateHtmlBytes weighs tables, headings, accordions and code', () => {
+	assert.equal(estimateHtmlBytes('plain'), 6);
+	assert.equal(estimateHtmlBytes('## list'), 2_508);
+	assert.equal(estimateHtmlBytes('<Accordion title="x">'), 4_322);
+	assert.equal(estimateHtmlBytes('| `a` | `b` |'), 64);
+	// Fence lines are free; a `text` line costs its bytes plus 43.
+	assert.equal(estimateHtmlBytes('```text\nabcd\n```'), 48);
+	// `ts` costs per highlighted token: await, f, (, ), ;
+	assert.equal(estimateHtmlBytes('```ts\nawait f();\n```'), 750);
 });
 
 test('fitsOnePage checks both limits', () => {
 	const text = 'x\n'.repeat(9);
-	assert.equal(fitsOnePage(text, { maxLines: 10, maxBytes: 100 }), true);
-	assert.equal(fitsOnePage(text, { maxLines: 9, maxBytes: 100 }), false);
-	assert.equal(fitsOnePage(text, { maxLines: 10, maxBytes: 17 }), false);
+	assert.equal(fitsOnePage(text, { maxLines: 10, maxHtmlBytes: 100 }), true);
+	assert.equal(fitsOnePage(text, { maxLines: 9, maxHtmlBytes: 100 }), false);
+	assert.equal(fitsOnePage(text, { maxLines: 10, maxHtmlBytes: 17 }), false);
 });
 
 test('one page per resource, in input order', () => {
@@ -43,7 +55,7 @@ test('one page per resource, in input order', () => {
 			section('accounts', 'list', 5),
 			section('paymentIntents', 'create', 5),
 		],
-		{ maxLines: 100, maxBytes: 1e6 },
+		{ maxLines: 100, maxHtmlBytes: 1e6 },
 	);
 	assert.deepEqual(
 		pages.map((p) => [p.slug, p.group, p.part, p.parts, p.sections.length]),
@@ -62,7 +74,7 @@ test('a resource over the limit is cut into parts at operation boundaries', () =
 			section('ec2', 'c', 40),
 			section('rds', 'd', 10),
 		],
-		{ maxLines: 90, maxBytes: 1e6 },
+		{ maxLines: 90, maxHtmlBytes: 1e6 },
 	);
 	assert.deepEqual(
 		pages.map((p) => [
@@ -86,7 +98,7 @@ test('an operation over the limit by itself gets its own part', () => {
 			section('files', 'huge', 500),
 			section('files', 'tail', 5),
 		],
-		{ maxLines: 50, maxBytes: 1e6 },
+		{ maxLines: 50, maxHtmlBytes: 1e6 },
 	);
 	assert.deepEqual(
 		pages.map((p) => p.sections.map((s) => s.method)),
@@ -94,10 +106,10 @@ test('an operation over the limit by itself gets its own part', () => {
 	);
 });
 
-test('the byte limit cuts parts too', () => {
+test('the HTML limit cuts parts too', () => {
 	const pages = planApiPages([section('a', 'x', 1), section('a', 'y', 1)], {
 		maxLines: 1000,
-		maxBytes: 4,
+		maxHtmlBytes: 4,
 	});
 	assert.equal(pages.length, 2);
 });
@@ -109,7 +121,7 @@ test('slugs stay unique and never take the index name', () => {
 			section('foo_bar', 'b', 1),
 			section('index', 'c', 1),
 		],
-		{ maxLines: 100, maxBytes: 1e6 },
+		{ maxLines: 100, maxHtmlBytes: 1e6 },
 	);
 	assert.deepEqual(
 		pages.map((p) => p.slug),

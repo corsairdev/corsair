@@ -1,0 +1,249 @@
+---
+title: "WooCommerce API: Coupons"
+sidebarTitle: "Coupons"
+description: "WooCommerce API reference for Coupons: 6 `woocommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WooCommerce API reference](/plugins/woocommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batch
+
+`coupons.batch`
+
+Create, update and delete up to 100 coupons in one call
+
+**Risk:** `destructive`
+
+```ts
+await corsair.woocommerce.api.coupons.batch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `create` | `Record<string, any>[]` | No | Records to create, each with the same fields as the create operation. |
+| `update` | `Record<string, any>[]` | No | Records to update, each with its `id` (settings: `id` and `value`) and the fields to change. |
+| `delete` | `number[]` | No | Ids of records to delete (permanently). |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## create
+
+`coupons.create`
+
+Create a coupon
+
+**Risk:** `write`
+
+```ts
+await corsair.woocommerce.api.coupons.create({ code: 'SPRING10', discount_type: 'percent', amount: '10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | Coupon code. |
+| `amount` | `number \| string` | No | The amount of discount. Should always be numeric, even if setting a percentage. |
+| `status` | `string` | No | The status of the coupon. Should always be draft, published, or pending review |
+| `discount_type` | `percent \| fixed_cart \| fixed_product` | No | Determines the type of discount that will be applied. |
+| `description` | `string` | No | Coupon description. |
+| `date_expires` | `string \| null` | No | The date the coupon expires, in the site's timezone. |
+| `date_expires_gmt` | `string \| null` | No | The date the coupon expires, as GMT. |
+| `individual_use` | `boolean` | No | If true, the coupon can only be used individually. Other applied coupons will be removed from the cart. |
+| `product_ids` | `number[]` | No | List of product IDs the coupon can be used on. |
+| `excluded_product_ids` | `number[]` | No | List of product IDs the coupon cannot be used on. |
+| `usage_limit` | `number` | No | How many times the coupon can be used in total. |
+| `usage_limit_per_user` | `number` | No | How many times the coupon can be used per customer. |
+| `limit_usage_to_x_items` | `number` | No | Max number of items in the cart the coupon can be applied to. |
+| `free_shipping` | `boolean` | No | If true and if the free shipping method requires a coupon, this coupon will enable free shipping. |
+| `product_categories` | `number[]` | No | List of category IDs the coupon applies to. |
+| `excluded_product_categories` | `number[]` | No | List of category IDs the coupon does not apply to. |
+| `exclude_sale_items` | `boolean` | No | If true, this coupon will not be applied to items that have sale prices. |
+| `minimum_amount` | `number \| string` | No | Minimum order amount that needs to be in the cart before coupon applies. |
+| `maximum_amount` | `number \| string` | No | Maximum order amount allowed when using the coupon. |
+| `email_restrictions` | `string[]` | No | List of email addresses that can use this coupon. |
+| `meta_data` | `object[]` | No | Meta data. |
+
+<AccordionGroup>
+<Accordion title="meta_data full type">
+
+```text
+{
+  key?: string,
+  value?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## delete
+
+`coupons.delete`
+
+Delete a coupon; without force true it goes to the trash
+
+**Risk:** `destructive`
+
+```ts
+await corsair.woocommerce.api.coupons.delete({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the resource. |
+| `force` | `boolean` | No | Whether to bypass trash and force deletion. |
+
+
+
+**Output:** `unknown \| unknown`
+
+
+---
+
+## get
+
+`coupons.get`
+
+Get one coupon
+
+**Risk:** `read`
+
+```ts
+await corsair.woocommerce.api.coupons.get({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the resource. |
+| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## list
+
+`coupons.list`
+
+List coupons, one page at a time, with search and filters
+
+**Risk:** `read`
+
+```ts
+await corsair.woocommerce.api.coupons.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
+| `page` | `number` | No | Current page of the collection. |
+| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
+| `search` | `string` | No | Limit results to those matching a string. |
+| `after` | `string` | No | Limit response to resources published after a given ISO8601 compliant date. |
+| `before` | `string` | No | Limit response to resources published before a given ISO8601 compliant date. |
+| `modified_after` | `string` | No | Limit response to resources modified after a given ISO8601 compliant date. |
+| `modified_before` | `string` | No | Limit response to resources modified before a given ISO8601 compliant date. |
+| `dates_are_gmt` | `boolean` | No | Whether to consider GMT post dates when limiting response by published or modified date. |
+| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
+| `include` | `number[]` | No | Limit result set to specific ids. |
+| `offset` | `number` | No | Offset the result set by a specific number of items. |
+| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
+| `orderby` | `date \| id \| include \| title \| slug \| modified` | No | Sort collection by object attribute. |
+| `code` | `string` | No | Limit result set to resources with a specific code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `unknown[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
+
+
+
+---
+
+## update
+
+`coupons.update`
+
+Update a coupon: only the fields you pass change
+
+**Risk:** `write`
+
+```ts
+await corsair.woocommerce.api.coupons.update({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the resource. |
+| `code` | `string` | No | Coupon code. |
+| `amount` | `number \| string` | No | The amount of discount. Should always be numeric, even if setting a percentage. |
+| `status` | `string` | No | The status of the coupon. Should always be draft, published, or pending review |
+| `discount_type` | `percent \| fixed_cart \| fixed_product` | No | Determines the type of discount that will be applied. |
+| `description` | `string` | No | Coupon description. |
+| `date_expires` | `string \| null` | No | The date the coupon expires, in the site's timezone. |
+| `date_expires_gmt` | `string \| null` | No | The date the coupon expires, as GMT. |
+| `individual_use` | `boolean` | No | If true, the coupon can only be used individually. Other applied coupons will be removed from the cart. |
+| `product_ids` | `number[]` | No | List of product IDs the coupon can be used on. |
+| `excluded_product_ids` | `number[]` | No | List of product IDs the coupon cannot be used on. |
+| `usage_limit` | `number` | No | How many times the coupon can be used in total. |
+| `usage_limit_per_user` | `number` | No | How many times the coupon can be used per customer. |
+| `limit_usage_to_x_items` | `number` | No | Max number of items in the cart the coupon can be applied to. |
+| `free_shipping` | `boolean` | No | If true and if the free shipping method requires a coupon, this coupon will enable free shipping. |
+| `product_categories` | `number[]` | No | List of category IDs the coupon applies to. |
+| `excluded_product_categories` | `number[]` | No | List of category IDs the coupon does not apply to. |
+| `exclude_sale_items` | `boolean` | No | If true, this coupon will not be applied to items that have sale prices. |
+| `minimum_amount` | `number \| string` | No | Minimum order amount that needs to be in the cart before coupon applies. |
+| `maximum_amount` | `number \| string` | No | Maximum order amount allowed when using the coupon. |
+| `email_restrictions` | `string[]` | No | List of email addresses that can use this coupon. |
+| `meta_data` | `object[]` | No | Meta data. |
+
+<AccordionGroup>
+<Accordion title="meta_data full type">
+
+```text
+{
+  key?: string,
+  value?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `unknown`
+
+
+---
+

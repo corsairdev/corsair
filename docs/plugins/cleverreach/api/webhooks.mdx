@@ -1,0 +1,114 @@
+---
+title: "CleverReach API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "CleverReach API reference for Webhooks: 4 `cleverreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CleverReach API reference](/plugins/cleverreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`webhooks.delete`
+
+Deletes the webhook registration for an event or category. CleverReach answers 404 `nothing to delete` when there is none.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.webhooks.delete({ eventname: 'receiver' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventname` | `string` | Yes | The event or category the webhook was registered for (`receiver`, `receiver.subscribed`). |
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteForCondition
+
+`webhooks.deleteForCondition`
+
+Deletes the webhook registration for an event or category with one condition (a group, flow or automation collection ID). CleverReach answers 404 `nothing to delete` when there is none.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.webhooks.deleteForCondition({ eventname: 'receiver', condition: '1939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventname` | `string` | Yes | The event or category the webhook was registered for (`receiver`, `receiver.subscribed`). |
+| `condition` | `string` | Yes | The condition the webhook was registered with (a group, flow or automation collection ID). |
+
+
+
+**Output:** `any`
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Lists the account's webhook registrations: each event or category, its condition and URL; JSON null when there are none. A call token or secret in an entry is removed.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `any`
+
+
+---
+
+## register
+
+`webhooks.register`
+
+Registers a webhook for an event or category on `url`. CleverReach first checks the endpoint with a GET; the call answers it with this tenant's verify token, which it makes and stores on the tenant when there is none. CleverReach's call token (sent as `x-cr-calltoken` on every event) and encryption secret are stored on the tenant too and never returned; `tokens_stored` says whether they were. Put the tenant in `url` (`?tenantId=<tenant>`): a delivery names no account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.webhooks.register({ url: 'https://example.com/webhooks/cleverreach?tenantId=acme', event: 'receiver', condition: '1939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | HTTPS endpoint that receives the events and the verification GET; it must answer that GET before registration succeeds. |
+| `event` | `string` | Yes | An event (`receiver.subscribed`) or a whole category (`receiver`): receiver, form, flow, filter, group or automation. |
+| `condition` | `string` | No | Optional filter: a group ID for receiver, form, filter and group events, a flow ID for flow events, an automation collection ID for automation events. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `tokens_stored` | `boolean \| null` | No | Whether the registration's call token and secret were stored on this tenant, where the webhook check reads them. When false, events to this endpoint are refused: delete the registration (webhooks.deleteForCondition with the same event and condition when one was sent, else webhooks.delete) and register again once the tenant's key store works. |
+
+
+
+---
+

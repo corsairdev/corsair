@@ -1,0 +1,252 @@
+---
+title: "SurveyMonkey API: Messages"
+sidebarTitle: "Messages"
+description: "SurveyMonkey API reference for Messages: 5 `surveymonkey.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SurveyMonkey API reference](/plugins/surveymonkey/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`messages.create`
+
+Draft an invite or reminder for an email collector. Nothing is sent until send is called
+
+**Risk:** `write`
+
+```ts
+await corsair.surveymonkey.api.messages.create({ collector_id: '1234', type: 'invite', subject: 'Please take our survey', body_text: 'It takes two minutes: [SurveyLink] [OptOutLink] [PrivacyLink] [FooterLink]' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collector_id` | `string` | Yes | — |
+| `type` | `invite \| reminder \| thank_you` | No | — |
+| `subject` | `string` | Yes | — |
+| `body_text` | `string` | No | — |
+| `body_html` | `string` | No | — |
+| `from_collector_id` | `string` | No | — |
+| `from_message_id` | `string` | No | — |
+
+Answers the drafted message. `type` is `invite` for the first send, `reminder` to chase non-responders, and `thank_you` for the follow-up note. **Nothing is sent**: a message needs recipients and then `messages.send`. The body goes in `body_text` (or `body_html`, which wins) and must include `[SurveyLink]`, `[OptOutLink]`, `[PrivacyLink]` and `[FooterLink]`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `is_branding_enabled` | `boolean \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`messages.get`
+
+Read one message subject and body
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.messages.get({ collector_id: '1234', message_id: '2345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collector_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+
+Answers one message subject and body.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `is_branding_enabled` | `boolean \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`messages.list`
+
+List the invite and reminder messages of a collector
+
+**Risk:** `read`
+
+```ts
+await corsair.surveymonkey.api.messages.list({ collector_id: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collector_id` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+Answers `{ data }` of the collector's messages.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null,
+  prev?: string | null,
+  first?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  status?: string | null,
+  type?: string | null,
+  subject?: string | null,
+  body?: string | null,
+  is_branding_enabled?: boolean | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  href?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`messages.send`
+
+Send a message to every recipient on it. This mails real people, so check the recipients first
+
+**Risk:** `destructive`
+
+```ts
+await corsair.surveymonkey.api.messages.send({ collector_id: '1234', message_id: '2345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collector_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `scheduled_date` | `string` | No | — |
+
+Sends the message to every recipient on it. **This mails real people**, so list the recipients first. `scheduled_date` defers the send instead of sending now. The answer is the scheduled message (`is_scheduled`, `recipients`, `type`), which has no `id`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_scheduled` | `boolean \| null` | No | — |
+| `scheduled_date` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `recipients` | `(string \| number)[] \| null` | No | — |
+| `recipient_status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`messages.update`
+
+Change a message subject, body or type before it is sent
+
+**Risk:** `write`
+
+```ts
+await corsair.surveymonkey.api.messages.update({ collector_id: '1234', message_id: '2345', subject: 'A quick question' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collector_id` | `string` | Yes | — |
+| `message_id` | `string` | Yes | — |
+| `type` | `invite \| reminder \| thank_you` | No | — |
+| `subject` | `string` | No | — |
+| `body_text` | `string` | No | — |
+| `body_html` | `string` | No | — |
+
+Sends PATCH. A change is only possible before the message is sent.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `is_branding_enabled` | `boolean \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+
+
+
+---
+

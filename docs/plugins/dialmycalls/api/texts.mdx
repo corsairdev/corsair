@@ -1,0 +1,561 @@
+---
+title: "DialMyCalls API: Texts"
+sidebarTitle: "Texts"
+description: "DialMyCalls API reference for Texts: 9 `dialmycalls.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DialMyCalls API reference](/plugins/dialmycalls/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`texts.cancel`
+
+Cancel an outbound text broadcast
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialmycalls.api.texts.cancel({ textId: '00000000-0000-4000-8000-000000000007' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `textId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  result: success,
+  status: number,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`texts.create`
+
+Schedule or send a credit-consuming outbound text broadcast
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialmycalls.api.texts.create({
+	name: 'Example text broadcast',
+	keyword_id: '00000000-0000-4000-8000-000000000006',
+	messages: ['Example text message'],
+	send_immediately: true,
+	contacts: [{ phone: '5550100100' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `keyword_id` | `string` | Yes | — |
+| `messages` | `string[]` | Yes | — |
+| `send_at` | `string` | No | — |
+| `send_immediately` | `boolean` | No | — |
+| `send_email` | `boolean` | No | — |
+| `accessaccount_id` | `string` | No | — |
+| `shortcode_id` | `string` | No | — |
+| `concatenate_sms` | `boolean` | No | — |
+| `contacts` | `object[]` | Yes | — |
+
+Outbound texts may consume credits. The API reference allows up to 10 message strings and requires the `contacts` list field.
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  phone: string,
+  firstname?: string,
+  lastname?: string,
+  email?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string,
+  accessaccount_id?: string,
+  name?: string,
+  pending_cancel?: boolean,
+  credit_cost?: number,
+  total_recipients?: number,
+  send_at?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  result: success,
+  status: number,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteIncoming
+
+`texts.deleteIncoming`
+
+Delete one received text message
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialmycalls.api.texts.deleteIncoming({ textId: '00000000-0000-4000-8000-000000000008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `textId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  result: success,
+  status: number,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`texts.get`
+
+Retrieve an outbound text broadcast
+
+**Risk:** `read`
+
+```ts
+await corsair.dialmycalls.api.texts.get({ textId: '00000000-0000-4000-8000-000000000007' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `textId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string,
+  accessaccount_id?: string,
+  name?: string,
+  pending_cancel?: boolean,
+  credit_cost?: number,
+  total_recipients?: number,
+  send_at?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  result: success,
+  status: number,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIncoming
+
+`texts.getIncoming`
+
+Retrieve one received text message
+
+**Risk:** `read`
+
+```ts
+await corsair.dialmycalls.api.texts.getIncoming({ textId: '00000000-0000-4000-8000-000000000008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `textId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string,
+  from_number?: string,
+  to_number?: string,
+  message?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  result: success,
+  status: number,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`texts.list`
+
+List outgoing text broadcasts with optional Range pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.dialmycalls.api.texts.list({ range: 'records=1-25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `range` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string,
+  accessaccount_id?: string,
+  name?: string,
+  pending_cancel?: boolean,
+  credit_cost?: number,
+  total_recipients?: number,
+  send_at?: string,
+  created_at?: string,
+  updated_at?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  result: success,
+  status: number,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIncoming
+
+`texts.listIncoming`
+
+List received text messages with optional Range pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.dialmycalls.api.texts.listIncoming({ range: 'records=1-25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `range` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string,
+  from_number?: string,
+  to_number?: string,
+  message?: string,
+  created_at?: string,
+  updated_at?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  result: success,
+  status: number,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecipients
+
+`texts.listRecipients`
+
+List recipients and delivery results for a text
+
+**Risk:** `read`
+
+```ts
+await corsair.dialmycalls.api.texts.listRecipients({ textId: '00000000-0000-4000-8000-000000000007', range: 'records=1-25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `textId` | `string` | Yes | — |
+| `range` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  firstname?: string,
+  lastname?: string,
+  email?: string,
+  phone?: string,
+  status?: delivered | undeliverable | enroute | unknown | non_mobile | queued,
+  successful?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  result: success,
+  status: number,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShortcodes
+
+`texts.listShortcodes`
+
+List available shortcodes with optional Range pagination
+
+**Risk:** `read`
+
+```ts
+await corsair.dialmycalls.api.texts.listShortcodes({ range: 'records=1-25' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `range` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string,
+  shortcode?: string,
+  created_at?: string,
+  updated_at?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  result: success,
+  status: number,
+  request_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

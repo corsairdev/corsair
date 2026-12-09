@@ -1,11 +1,11 @@
 ---
-title: "AWS API: Ec2, part 1 of 11"
-sidebarTitle: "Ec2 (1/11)"
-description: "AWS API reference for Ec2, part 1 of 11: 86 `aws.api.*` operations with input and output types."
+title: "AWS API: Ec2, part 1 of 10"
+sidebarTitle: "Ec2 (1/10)"
+description: "AWS API reference for Ec2, part 1 of 10: 97 `aws.api.*` operations with input and output types."
 ---
 
 <Info>
-This part has `ec2.acceptAddressTransfer` to `ec2.createEgressOnlyInternetGateway`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+This part has `ec2.acceptAddressTransfer` to `ec2.createIpam`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
 ## acceptAddressTransfer
@@ -5670,6 +5670,1349 @@ await corsair.aws.api.ec2.createEgressOnlyInternetGateway({});
       Value?: string | null
     } | null
   )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFleet
+
+`ec2.createFleet`
+
+Creates an EC2 Fleet that contains the configuration information for On-Demand Instances and Spot Instances. Instances are launched immediately if there is available capacity.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.createFleet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. |
+| `SpotOptions` | `object` | No | Describes the configuration of Spot Instances in an EC2 Fleet. |
+| `OnDemandOptions` | `object` | No | Describes the configuration of On-Demand Instances in an EC2 Fleet. |
+| `ReservedCapacityOptions` | `object` | No | Defines EC2 Fleet preferences for utilizing reserved capacity when DefaultTargetCapacityType is set to reserved-capacity. |
+| `ExcessCapacityTerminationPolicy` | `string` | No | Indicates whether running instances should be terminated if the total target capacity of the EC2 Fleet is decreased below the current size of the EC2… One of: no-termination, termination. |
+| `LaunchTemplateConfigs` | `object[]` | Yes | The configuration for the EC2 Fleet. |
+| `TargetCapacitySpecification` | `object` | Yes | The number of units to request. |
+| `TerminateInstancesWithExpiration` | `boolean` | No | Indicates whether running instances should be terminated when the EC2 Fleet expires. |
+| `Type` | `string` | No | The fleet type. The default value is maintain. maintain - The EC2 Fleet places an asynchronous request for your desired capacity, and continues to mai… One of: request, maintain, instant. |
+| `ValidFrom` | `string \| number \| Date` | No | The start date and time of the request, in UTC format (for example, YYYY - MM - DD T HH : MM : SS Z). An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `ValidUntil` | `string \| number \| Date` | No | The end date and time of the request, in UTC format (for example, YYYY - MM - DD T HH : MM : SS Z). An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `ReplaceUnhealthyInstances` | `boolean` | No | Indicates whether EC2 Fleet should replace unhealthy Spot Instances. Supported only for fleets of type maintain. |
+| `TagSpecifications` | `object[]` | No | The key-value pair for tagging the EC2 Fleet request on creation. For more information, see Tag your resources. |
+| `Context` | `string` | No | Reserved. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="SpotOptions full type">
+
+```text
+{
+  AllocationStrategy?: string,
+  MaintenanceStrategies?: {
+    CapacityRebalance?: {
+      ReplacementStrategy?: string,
+      TerminationDelay?: number
+    }
+  },
+  InstanceInterruptionBehavior?: string,
+  InstancePoolsToUseCount?: number,
+  SingleInstanceType?: boolean,
+  SingleAvailabilityZone?: boolean,
+  MinTargetCapacity?: number,
+  MaxTotalPrice?: string
+}
+```
+</Accordion>
+
+<Accordion title="OnDemandOptions full type">
+
+```text
+{
+  AllocationStrategy?: string,
+  CapacityReservationOptions?: {
+    UsageStrategy?: string
+  },
+  SingleInstanceType?: boolean,
+  SingleAvailabilityZone?: boolean,
+  MinTargetCapacity?: number,
+  MaxTotalPrice?: string
+}
+```
+</Accordion>
+
+<Accordion title="ReservedCapacityOptions full type">
+
+```text
+{
+  AllocationStrategy?: string,
+  ReservationTypes?: string[],
+  CapacityReservationTarget?: {
+    CapacityReservationIds?: string[],
+    CapacityReservationResourceGroupArns?: string[]
+  },
+  ReservedCapacityFallbackOptions?: {
+    MarketTypes?: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="LaunchTemplateConfigs full type">
+
+```text
+{
+  LaunchTemplateSpecification?: {
+    LaunchTemplateId?: string,
+    LaunchTemplateName?: string,
+    Version?: string,
+    LaunchTemplateSpecificationUserData?: string
+  },
+  Overrides?: {
+    InstanceType?: string,
+    MaxPrice?: string,
+    SubnetId?: string,
+    AvailabilityZone?: string,
+    WeightedCapacity?: number,
+    Priority?: number,
+    Placement?: {
+      AvailabilityZoneId?: string,
+      Affinity?: string,
+      GroupName?: string,
+      PartitionNumber?: number,
+      HostId?: string,
+      Tenancy?: string,
+      SpreadDomain?: string,
+      HostResourceGroupArn?: string,
+      GroupId?: string,
+      AvailabilityZone?: string
+    },
+    KeyName?: string,
+    BlockDeviceMappings?: {
+      DeviceName?: string,
+      VirtualName?: string,
+      Ebs?: {
+        Encrypted?: boolean,
+        DeleteOnTermination?: boolean,
+        Iops?: number,
+        Throughput?: number,
+        KmsKeyId?: string,
+        SnapshotId?: string,
+        VolumeSize?: number,
+        VolumeType?: string,
+        MultiAvailabilityZoneConfiguration?: {
+          ConfigurationType?: string,
+          StandbyAvailabilityZones?: {
+            AvailabilityZone?: string,
+            AvailabilityZoneId?: string
+          }[]
+        }
+      },
+      NoDevice?: string
+    }[],
+    IamInstanceProfile?: {
+      Arn?: string,
+      Name?: string
+    },
+    MetadataOptions?: {
+      HttpTokens?: string,
+      HttpPutResponseHopLimit?: number,
+      HttpEndpoint?: string
+    },
+    InstanceRequirements?: {
+      VCpuCount: {
+        Min: number,
+        Max?: number
+      },
+      MemoryMiB: {
+        Min: number,
+        Max?: number
+      },
+      CpuManufacturers?: string[],
+      MemoryGiBPerVCpu?: {
+        Min?: number,
+        Max?: number
+      },
+      ExcludedInstanceTypes?: string[],
+      InstanceGenerations?: string[],
+      SpotMaxPricePercentageOverLowestPrice?: number,
+      OnDemandMaxPricePercentageOverLowestPrice?: number,
+      BareMetal?: string,
+      BurstablePerformance?: string,
+      RequireHibernateSupport?: boolean,
+      NetworkInterfaceCount?: {
+        Min?: number,
+        Max?: number
+      },
+      LocalStorage?: string,
+      LocalStorageTypes?: string[],
+      TotalLocalStorageGB?: {
+        Min?: number,
+        Max?: number
+      },
+      BaselineEbsBandwidthMbps?: {
+        Min?: number,
+        Max?: number
+      },
+      AcceleratorTypes?: string[],
+      AcceleratorCount?: {
+        Min?: number,
+        Max?: number
+      },
+      AcceleratorManufacturers?: string[],
+      AcceleratorNames?: string[],
+      AcceleratorTotalMemoryMiB?: {
+        Min?: number,
+        Max?: number
+      },
+      NetworkBandwidthGbps?: {
+        Min?: number,
+        Max?: number
+      },
+      AllowedInstanceTypes?: string[],
+      MaxSpotPriceAsPercentageOfOptimalOnDemandPrice?: number,
+      BaselinePerformanceFactors?: {
+        Cpu?: {
+          References?: {
+            InstanceFamily?: string
+          }[]
+        }
+      },
+      RequireEncryptionInTransit?: boolean
+    },
+    ImageId?: string,
+    AvailabilityZoneId?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="TargetCapacitySpecification full type">
+
+```text
+{
+  TotalTargetCapacity: number,
+  OnDemandTargetCapacity?: number,
+  SpotTargetCapacity?: number,
+  DefaultTargetCapacityType?: string,
+  TargetCapacityUnitType?: string
+}
+```
+</Accordion>
+
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FleetId` | `string \| null` | No | The ID of the EC2 Fleet. |
+| `Errors` | `object[] \| null` | No | Information about the instances that could not be launched by the fleet. Supported only for fleets of type instant. |
+| `Instances` | `object[] \| null` | No | Information about the instances that were launched by the fleet. Supported only for fleets of type instant. |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+(
+  {
+    LaunchTemplateAndOverrides?: {
+      LaunchTemplateSpecification?: {
+        LaunchTemplateId?: string | null,
+        LaunchTemplateName?: string | null,
+        Version?: string | null
+      } | null,
+      Overrides?: {
+        InstanceType?: string | null,
+        MaxPrice?: string | null,
+        SubnetId?: string | null,
+        AvailabilityZone?: string | null,
+        WeightedCapacity?: number | null,
+        Priority?: number | null,
+        Placement?: {
+          GroupName?: string | null
+        } | null,
+        InstanceRequirements?: {
+          VCpuCount?: {
+            Min?: number | null,
+            Max?: number | null
+          } | null,
+          MemoryMiB?: {
+            Min?: number | null,
+            Max?: number | null
+          } | null,
+          CpuManufacturers?: (string | null)[] | null,
+          MemoryGiBPerVCpu?: {
+            Min?: number | null,
+            Max?: number | null
+          } | null,
+          ExcludedInstanceTypes?: (string | null)[] | null,
+          InstanceGenerations?: (string | null)[] | null,
+          SpotMaxPricePercentageOverLowestPrice?: number | null,
+          OnDemandMaxPricePercentageOverLowestPrice?: number | null,
+          BareMetal?: string | null,
+          BurstablePerformance?: string | null,
+          RequireHibernateSupport?: boolean | null,
+          NetworkInterfaceCount?: {
+            Min?: number | null,
+            Max?: number | null
+          } | null,
+          LocalStorage?: string | null,
+          LocalStorageTypes?: (string | null)[] | null,
+          TotalLocalStorageGB?: {
+            Min?: number | null,
+            Max?: number | null
+          } | null,
+          BaselineEbsBandwidthMbps?: {
+            Min?: number | null,
+            Max?: number | null
+          } | null,
+          AcceleratorTypes?: (string | null)[] | null,
+          AcceleratorCount?: {
+            Min?: number | null,
+            Max?: number | null
+          } | null,
+          AcceleratorManufacturers?: (string | null)[] | null,
+          AcceleratorNames?: (string | null)[] | null,
+          AcceleratorTotalMemoryMiB?: {
+            Min?: number | null,
+            Max?: number | null
+          } | null,
+          NetworkBandwidthGbps?: {
+            Min?: number | null,
+            Max?: number | null
+          } | null,
+          AllowedInstanceTypes?: (string | null)[] | null,
+          MaxSpotPriceAsPercentageOfOptimalOnDemandPrice?: number | null,
+          BaselinePerformanceFactors?: {
+            Cpu?: {
+              References?: (
+                {
+                  InstanceFamily?: string | null
+                } | null
+              )[] | null
+            } | null
+          } | null,
+          RequireEncryptionInTransit?: boolean | null
+        } | null,
+        ImageId?: string | null,
+        BlockDeviceMappings?: (
+          {
+            DeviceName?: string | null,
+            VirtualName?: string | null,
+            Ebs?: {
+              Encrypted?: boolean | null,
+              DeleteOnTermination?: boolean | null,
+              Iops?: number | null,
+              Throughput?: number | null,
+              KmsKeyId?: string | null,
+              SnapshotId?: string | null,
+              VolumeSize?: number | null,
+              VolumeType?: string | null,
+              MultiAvailabilityZoneConfiguration?: {
+                ConfigurationType?: string | null,
+                StandbyAvailabilityZones?: (
+                  {
+                    AvailabilityZone?: string | null,
+                    AvailabilityZoneId?: string | null
+                  } | null
+                )[] | null
+              } | null
+            } | null,
+            NoDevice?: string | null
+          } | null
+        )[] | null,
+        AvailabilityZoneId?: string | null
+      } | null
+    } | null,
+    Lifecycle?: string | null,
+    ErrorCode?: string | null,
+    ErrorMessage?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Instances full type">
+
+```text
+(
+  {
+    LaunchTemplateAndOverrides?: {
+      LaunchTemplateSpecification?: {
+        LaunchTemplateId?: string | null,
+        LaunchTemplateName?: string | null,
+        Version?: string | null
+      } | null,
+      Overrides?: {
+        InstanceType?: string | null,
+        MaxPrice?: string | null,
+        SubnetId?: string | null,
+        AvailabilityZone?: string | null,
+        WeightedCapacity?: number | null,
+        Priority?: number | null,
+        Placement?: {
+          GroupName?: string | null
+        } | null,
+        InstanceRequirements?: {
+          VCpuCount?: {
+            Min?: number | null,
+            Max?: number | null
+          } | null,
+          MemoryMiB?: {
+            Min?: number | null,
+            Max?: number | null
+          } | null,
+          CpuManufacturers?: (string | null)[] | null,
+          MemoryGiBPerVCpu?: {
+            Min?: number | null,
+            Max?: number | null
+          } | null,
+          ExcludedInstanceTypes?: (string | null)[] | null,
+          InstanceGenerations?: (string | null)[] | null,
+          SpotMaxPricePercentageOverLowestPrice?: number | null,
+          OnDemandMaxPricePercentageOverLowestPrice?: number | null,
+          BareMetal?: string | null,
+          BurstablePerformance?: string | null,
+          RequireHibernateSupport?: boolean | null,
+          NetworkInterfaceCount?: {
+            Min?: number | null,
+            Max?: number | null
+          } | null,
+          LocalStorage?: string | null,
+          LocalStorageTypes?: (string | null)[] | null,
+          TotalLocalStorageGB?: {
+            Min?: number | null,
+            Max?: number | null
+          } | null,
+          BaselineEbsBandwidthMbps?: {
+            Min?: number | null,
+            Max?: number | null
+          } | null,
+          AcceleratorTypes?: (string | null)[] | null,
+          AcceleratorCount?: {
+            Min?: number | null,
+            Max?: number | null
+          } | null,
+          AcceleratorManufacturers?: (string | null)[] | null,
+          AcceleratorNames?: (string | null)[] | null,
+          AcceleratorTotalMemoryMiB?: {
+            Min?: number | null,
+            Max?: number | null
+          } | null,
+          NetworkBandwidthGbps?: {
+            Min?: number | null,
+            Max?: number | null
+          } | null,
+          AllowedInstanceTypes?: (string | null)[] | null,
+          MaxSpotPriceAsPercentageOfOptimalOnDemandPrice?: number | null,
+          BaselinePerformanceFactors?: {
+            Cpu?: {
+              References?: (
+                {
+                  InstanceFamily?: string | null
+                } | null
+              )[] | null
+            } | null
+          } | null,
+          RequireEncryptionInTransit?: boolean | null
+        } | null,
+        ImageId?: string | null,
+        BlockDeviceMappings?: (
+          {
+            DeviceName?: string | null,
+            VirtualName?: string | null,
+            Ebs?: {
+              Encrypted?: boolean | null,
+              DeleteOnTermination?: boolean | null,
+              Iops?: number | null,
+              Throughput?: number | null,
+              KmsKeyId?: string | null,
+              SnapshotId?: string | null,
+              VolumeSize?: number | null,
+              VolumeType?: string | null,
+              MultiAvailabilityZoneConfiguration?: {
+                ConfigurationType?: string | null,
+                StandbyAvailabilityZones?: (
+                  {
+                    AvailabilityZone?: string | null,
+                    AvailabilityZoneId?: string | null
+                  } | null
+                )[] | null
+              } | null
+            } | null,
+            NoDevice?: string | null
+          } | null
+        )[] | null,
+        AvailabilityZoneId?: string | null
+      } | null
+    } | null,
+    Lifecycle?: string | null,
+    InstanceIds?: (string | null)[] | null,
+    InstanceType?: string | null,
+    Platform?: string | null,
+    AvailabilityZoneId?: string | null,
+    AvailabilityZone?: string | null,
+    SubnetId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFlowLogs
+
+`ec2.createFlowLogs`
+
+Creates one or more flow logs to capture information about IP traffic for a specific network interface, subnet, or VPC. Flow log data for a monitored network interface is recorded as flow log records, which are log events consisting of fields that describe the traffic flow.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createFlowLogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see How to ensure idempotency. |
+| `DeliverLogsPermissionArn` | `string` | No | The ARN of the IAM role that allows Amazon EC2 to publish flow logs to the log destination. |
+| `DeliverCrossAccountRole` | `string` | No | The ARN of the IAM role that allows Amazon EC2 to publish flow logs across accounts. |
+| `LogGroupName` | `string` | No | The name of a new or existing CloudWatch Logs log group where Amazon EC2 publishes your flow logs. |
+| `ResourceIds` | `string[]` | Yes | The IDs of the resources to monitor. For example, if the resource type is VPC, specify the IDs of the VPCs. |
+| `ResourceType` | `string` | Yes | The type of resource to monitor. One of: VPC, Subnet, NetworkInterface, TransitGateway, TransitGatewayAttachment, RegionalNatGateway, CoreNetwork, CoreNetworkEdge, CoreNetworkAttachment. |
+| `TrafficType` | `string` | No | The type of traffic to monitor (accepted traffic, rejected traffic, or all traffic). One of: ACCEPT, REJECT, ALL. |
+| `LogDestinationType` | `string` | No | The type of destination for the flow log data. Default: cloud-watch-logs One of: cloud-watch-logs, s3, kinesis-data-firehose. |
+| `LogDestination` | `string` | No | The destination for the flow log data. The meaning of this parameter depends on the destination type. |
+| `LogFormat` | `string` | No | The fields to include in the flow log record. List the fields in the order in which they should appear. |
+| `TagSpecifications` | `object[]` | No | The tags to apply to the flow logs. |
+| `MaxAggregationInterval` | `number` | No | The maximum interval of time during which a flow of packets is captured and aggregated into a flow log record. |
+| `DestinationOptions` | `object` | No | The destination options. |
+| `TagFieldSpecifications` | `object[]` | No | The tag configuration associated with the Flow Logs Amazon EC2 Tags feature fields in your custom log format. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="DestinationOptions full type">
+
+```text
+{
+  FileFormat?: string,
+  HiveCompatiblePartitions?: boolean,
+  PerHourPartition?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="TagFieldSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  TagKeys?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientToken` | `string \| null` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. |
+| `FlowLogIds` | `(string \| null)[] \| null` | No | The IDs of the flow logs. |
+| `Unsuccessful` | `object[] \| null` | No | Information about the flow logs that could not be created successfully. |
+
+<AccordionGroup>
+<Accordion title="Unsuccessful full type">
+
+```text
+(
+  {
+    Error?: {
+      Code?: string | null,
+      Message?: string | null
+    } | null,
+    ResourceId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFpgaImage
+
+`ec2.createFpgaImage`
+
+Creates an Amazon FPGA Image (AFI) from the specified design checkpoint (DCP). The create operation is asynchronous. To verify that the AFI was successfully created and is ready for use, check the output logs. An AFI contains the FPGA bitstream that is ready to download to an FPGA.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createFpgaImage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `InputStorageLocation` | `object` | Yes | The location of the encrypted design checkpoint in Amazon S3. The input must be a tarball. |
+| `LogsStorageLocation` | `object` | No | The location in Amazon S3 for the output logs. |
+| `Description` | `string` | No | A description for the AFI. |
+| `Name` | `string` | No | A name for the AFI. |
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensuring Idempotency. |
+| `TagSpecifications` | `object[]` | No | The tags to apply to the FPGA image during creation. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="InputStorageLocation full type">
+
+```text
+{
+  Bucket?: string,
+  Key?: string
+}
+```
+</Accordion>
+
+<Accordion title="LogsStorageLocation full type">
+
+```text
+{
+  Bucket?: string,
+  Key?: string
+}
+```
+</Accordion>
+
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FpgaImageId` | `string \| null` | No | The FPGA image identifier (AFI ID). |
+| `FpgaImageGlobalId` | `string \| null` | No | The global FPGA image identifier (AGFI ID). |
+
+
+
+---
+
+## createImage
+
+`ec2.createImage`
+
+Creates an Amazon EBS-backed AMI from an Amazon EBS-backed instance that is either running or stopped. If you customized your instance with instance store volumes or Amazon EBS volumes in addition to the root device volume, the new AMI contains block device mapping information for those volumes.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createImage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TagSpecifications` | `object[]` | No | The tags to apply to the AMI and snapshots on creation. You can tag the AMI, the snapshots, or both. |
+| `SnapshotLocation` | `string` | No | Only supported for instances in Local Zones and for instances on Outposts that support local snapshots. One of: regional, local. |
+| `BootModeOverride` | `string` | No | The boot mode of the new image, which overrides the default boot mode. One of: uefi. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `InstanceId` | `string` | Yes | The ID of the instance. |
+| `Name` | `string` | Yes | A name for the new image. Constraints: 3-128 alphanumeric characters, parentheses (()), square brackets ([]), spaces ( ), periods (.), slashes (/), da… |
+| `Description` | `string` | No | A description for the new image. |
+| `NoReboot` | `boolean` | No | Indicates whether or not the instance should be automatically rebooted before creating the image. |
+| `BlockDeviceMappings` | `object[]` | No | The block device mappings. When using the CreateImage action: You can't change the volume size using the VolumeSize parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="BlockDeviceMappings full type">
+
+```text
+{
+  Ebs?: {
+    DeleteOnTermination?: boolean,
+    Iops?: number,
+    SnapshotId?: string,
+    VolumeSize?: number,
+    VolumeType?: string,
+    KmsKeyId?: string,
+    Throughput?: number,
+    OutpostArn?: string,
+    AvailabilityZone?: string,
+    MultiAvailabilityZoneConfiguration?: {
+      ConfigurationType?: string,
+      StandbyAvailabilityZones?: {
+        AvailabilityZone?: string,
+        AvailabilityZoneId?: string
+      }[]
+    },
+    Encrypted?: boolean,
+    VolumeInitializationRate?: number,
+    AvailabilityZoneId?: string,
+    EbsCardIndex?: number
+  },
+  NoDevice?: string,
+  DeviceName?: string,
+  VirtualName?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ImageId` | `string \| null` | No | The ID of the new AMI. |
+
+
+
+---
+
+## createImageUsageReport
+
+`ec2.createImageUsageReport`
+
+Creates a report that shows how your image is used across other Amazon Web Services accounts. The report provides visibility into which accounts are using the specified image, and how many resources (EC2 instances, EC2 launch templates, Image Builder image recipes, or Image Builder container recipes…
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createImageUsageReport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ImageId` | `string` | Yes | The ID of the image to report on. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `ResourceTypes` | `object[]` | Yes | The resource types to include in the report. |
+| `AccountIds` | `string[]` | No | The Amazon Web Services account IDs to include in the report. To include all accounts, omit this parameter. |
+| `ClientToken` | `string` | No | A unique, case-sensitive identifier that you provide to ensure idempotency of the request. |
+| `TagSpecifications` | `object[]` | No | The tags to apply to the report on creation. The ResourceType must be set to image-usage-report; any other value will cause the report creation to fai… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ResourceTypes full type">
+
+```text
+{
+  ResourceType?: string,
+  ResourceTypeOptions?: {
+    OptionName?: string,
+    OptionValues?: string[]
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReportId` | `string \| null` | No | The ID of the report. |
+
+
+
+---
+
+## createInstanceConnectEndpoint
+
+`ec2.createInstanceConnectEndpoint`
+
+Creates an EC2 Instance Connect Endpoint. An EC2 Instance Connect Endpoint allows you to connect to an instance, without requiring the instance to have a public IPv4 or public IPv6 address.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createInstanceConnectEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `SubnetId` | `string` | Yes | The ID of the subnet in which to create the EC2 Instance Connect Endpoint. |
+| `SecurityGroupIds` | `string[]` | No | One or more security groups to associate with the endpoint. If you don't specify a security group, the default security group for your VPC will be ass… |
+| `PreserveClientIp` | `boolean` | No | Indicates whether the client IP address is preserved as the source. The following are the possible values. |
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. |
+| `TagSpecifications` | `object[]` | No | The tags to apply to the EC2 Instance Connect Endpoint during creation. |
+| `IpAddressType` | `string` | No | The IP address type of the endpoint. If no value is specified, the default value is determined by the IP address type of the subnet: dualstack - If th… One of: ipv4, dualstack, ipv6. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceConnectEndpoint` | `object \| null` | No | Information about the EC2 Instance Connect Endpoint. |
+| `ClientToken` | `string \| null` | No | Unique, case-sensitive idempotency token provided by the client in the the request. |
+
+<AccordionGroup>
+<Accordion title="InstanceConnectEndpoint full type">
+
+```text
+{
+  OwnerId?: string | null,
+  InstanceConnectEndpointId?: string | null,
+  InstanceConnectEndpointArn?: string | null,
+  State?: string | null,
+  StateMessage?: string | null,
+  DnsName?: string | null,
+  FipsDnsName?: string | null,
+  NetworkInterfaceIds?: (string | null)[] | null,
+  VpcId?: string | null,
+  AvailabilityZone?: string | null,
+  CreatedAt?: string | null,
+  SubnetId?: string | null,
+  PreserveClientIp?: boolean | null,
+  SecurityGroupIds?: (string | null)[] | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  IpAddressType?: string | null,
+  PublicDnsNames?: {
+    Ipv4?: {
+      DnsName?: string | null,
+      FipsDnsName?: string | null
+    } | null,
+    Dualstack?: {
+      DnsName?: string | null,
+      FipsDnsName?: string | null
+    } | null
+  } | null,
+  AvailabilityZoneId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createInstanceEventWindow
+
+`ec2.createInstanceEventWindow`
+
+Creates an event window in which scheduled events for the associated Amazon EC2 instances can run. You can define either a set of time ranges or a cron expression when creating the event window, but not both. All event window times are in UTC.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createInstanceEventWindow({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Name` | `string` | No | The name of the event window. |
+| `TimeRanges` | `object[]` | No | The time range for the event window. If you specify a time range, you can't specify a cron expression. |
+| `CronExpression` | `string` | No | The cron expression for the event window, for example, * 0-4,20-23 * * 1,5. If you specify a cron expression, you can't specify a time range. |
+| `TagSpecifications` | `object[]` | No | The tags to apply to the event window. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TimeRanges full type">
+
+```text
+{
+  StartWeekDay?: string,
+  StartHour?: number,
+  EndWeekDay?: string,
+  EndHour?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceEventWindow` | `object \| null` | No | Information about the event window. |
+
+<AccordionGroup>
+<Accordion title="InstanceEventWindow full type">
+
+```text
+{
+  InstanceEventWindowId?: string | null,
+  TimeRanges?: (
+    {
+      StartWeekDay?: string | null,
+      StartHour?: number | null,
+      EndWeekDay?: string | null,
+      EndHour?: number | null
+    } | null
+  )[] | null,
+  Name?: string | null,
+  CronExpression?: string | null,
+  AssociationTarget?: {
+    InstanceIds?: (string | null)[] | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    DedicatedHostIds?: (string | null)[] | null
+  } | null,
+  State?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createInstanceExportTask
+
+`ec2.createInstanceExportTask`
+
+Exports a running or stopped instance to an Amazon S3 bucket. For information about the prerequisites for your Amazon S3 bucket, supported operating systems, image formats, and known limitations for the types of instances you can export, see Exporting an instance as a VM Using VM Import/Export in th…
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createInstanceExportTask({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TagSpecifications` | `object[]` | No | The tags to apply to the export instance task during creation. |
+| `Description` | `string` | No | A description for the conversion task or the resource being exported. The maximum length is 255 characters. |
+| `InstanceId` | `string` | Yes | The ID of the instance. |
+| `TargetEnvironment` | `string` | Yes | The target virtualization environment. One of: citrix, vmware, microsoft. |
+| `ExportToS3Task` | `object` | Yes | The format and location for an export instance task. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="ExportToS3Task full type">
+
+```text
+{
+  DiskImageFormat?: string,
+  ContainerFormat?: string,
+  S3Bucket?: string,
+  S3Prefix?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ExportTask` | `object \| null` | No | Information about the export instance task. |
+
+<AccordionGroup>
+<Accordion title="ExportTask full type">
+
+```text
+{
+  Description?: string | null,
+  ExportTaskId?: string | null,
+  ExportToS3Task?: {
+    ContainerFormat?: string | null,
+    DiskImageFormat?: string | null,
+    S3Bucket?: string | null,
+    S3Key?: string | null
+  } | null,
+  InstanceExportDetails?: {
+    InstanceId?: string | null,
+    TargetEnvironment?: string | null
+  } | null,
+  State?: string | null,
+  StatusMessage?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createInternetGateway
+
+`ec2.createInternetGateway`
+
+Creates an internet gateway for use with a VPC. After creating the internet gateway, you attach it to a VPC using AttachInternetGateway . For more information, see Internet gateways in the Amazon VPC User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createInternetGateway({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TagSpecifications` | `object[]` | No | The tags to assign to the internet gateway. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InternetGateway` | `object \| null` | No | Information about the internet gateway. |
+
+<AccordionGroup>
+<Accordion title="InternetGateway full type">
+
+```text
+{
+  Attachments?: (
+    {
+      State?: string | null,
+      VpcId?: string | null
+    } | null
+  )[] | null,
+  InternetGatewayId?: string | null,
+  OwnerId?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createInterruptibleCapacityReservationAllocation
+
+`ec2.createInterruptibleCapacityReservationAllocation`
+
+Creates an interruptible Capacity Reservation by specifying the number of unused instances you want to allocate from your source reservation. This helps you make unused capacity available for other workloads within your account while maintaining control to reclaim it.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createInterruptibleCapacityReservationAllocation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CapacityReservationId` | `string` | Yes | The ID of the source Capacity Reservation from which to create the interruptible Capacity Reservation. |
+| `InstanceCount` | `number` | Yes | The number of instances to allocate from your source reservation. You can only allocate available instances (also called unused capacity). |
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `TagSpecifications` | `object[]` | No | The tags to apply to the interruptible Capacity Reservation during creation. |
+| `ZeroSizePreference` | `string` | No | Specifies the behavior for the interruptible Capacity Reservation when you reduce its allocation to zero instances. One of: retain, default. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SourceCapacityReservationId` | `string \| null` | No | The ID of the source Capacity Reservation from which the interruptible Capacity Reservation was created. |
+| `TargetInstanceCount` | `number \| null` | No | The number of instances allocated to the interruptible reservation. |
+| `Status` | `string \| null` | No | The current status of the allocation request (creating, active, updating). One of: pending, active, updating, canceling, canceled, failed. |
+| `InterruptionType` | `string \| null` | No | The type of interruption applied to the interruptible reservation. One of: adhoc. |
+
+
+
+---
+
+## createIpam
+
+`ec2.createIpam`
+
+Create an IPAM. Amazon VPC IP Address Manager (IPAM) is a VPC feature that you can use to automate your IP address management workflows including assigning, tracking, troubleshooting, and auditing IP addresses across Amazon Web Services Regions and accounts throughout your Amazon Web Services Organi…
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.createIpam({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | A check for whether you have the required permissions for the action without actually making the request and provides an error response. |
+| `Description` | `string` | No | A description for the IPAM. |
+| `OperatingRegions` | `object[]` | No | The operating Regions for the IPAM. Operating Regions are Amazon Web Services Regions where the IPAM is allowed to manage IP address CIDRs. |
+| `TagSpecifications` | `object[]` | No | The key/value combination of a tag assigned to the resource. Use the tag key in the filter name and the tag value as the filter value. |
+| `ClientToken` | `string` | No | A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensuring idempotency. |
+| `Tier` | `string` | No | IPAM is offered in a Free Tier and an Advanced Tier. For more information about the features available in each tier and the costs associated with the… One of: free, advanced. |
+| `EnablePrivateGua` | `boolean` | No | Enable this option to use your own GUA ranges as private IPv6 addresses. This option is disabled by default. |
+| `MeteredAccount` | `string` | No | A metered account is an Amazon Web Services account that is charged for active IP addresses managed in IPAM. One of: ipam-owner, resource-owner. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="OperatingRegions full type">
+
+```text
+{
+  RegionName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Ipam` | `object \| null` | No | Information about the IPAM created. |
+
+<AccordionGroup>
+<Accordion title="Ipam full type">
+
+```text
+{
+  OwnerId?: string | null,
+  IpamId?: string | null,
+  IpamArn?: string | null,
+  IpamRegion?: string | null,
+  PublicDefaultScopeId?: string | null,
+  PrivateDefaultScopeId?: string | null,
+  ScopeCount?: number | null,
+  Description?: string | null,
+  OperatingRegions?: (
+    {
+      RegionName?: string | null
+    } | null
+  )[] | null,
+  State?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  DefaultResourceDiscoveryId?: string | null,
+  DefaultResourceDiscoveryAssociationId?: string | null,
+  ResourceDiscoveryAssociationCount?: number | null,
+  StateMessage?: string | null,
+  Tier?: string | null,
+  EnablePrivateGua?: boolean | null,
+  MeteredAccount?: string | null
 } | null
 ```
 </Accordion>

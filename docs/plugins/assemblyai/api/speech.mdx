@@ -1,0 +1,244 @@
+---
+title: "AssemblyAI API: Speech"
+sidebarTitle: "Speech"
+description: "AssemblyAI API reference for Speech: 5 `assemblyai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AssemblyAI API reference](/plugins/assemblyai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## generate
+
+`speech.generate`
+
+Synthesize `text` and return the audio as the response body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.assemblyai.api.speech.generate({ text: 'Spring products are available now.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `X-Client-Request-Id` | `string` | No | Your own id for the request, 1 to 512 printable ASCII characters. It is echoed in the response and kept with the request's records. It need not be unique; `X-Request-Id` is the unique key. An invalid value is ignored and not echoed. |
+| `text` | `string` | Yes | The text to speak, 1 to 5,000 Unicode code points. It may not be blank or hold U+0000 or an unpaired surrogate. It is not trimmed. It is read as on the WebSocket API, so the server writes out common forms such as amounts, phone numbers and dates with a year in words, and drops markup and emoji, before the model reads it; see [How text is read](https://www.assemblyai.com/docs/tts/prompting-guide#how-text-is-read). |
+| `voice_id` | `string` | No | The voice. The library slug of an [AssemblyAI voice](https://www.assemblyai.com/docs/tts/voices), such as `aai-kyla`; a voice's ID, a UUID in any letter case; or the slug of one of your account's voices, such as a [cloned voice](https://www.assemblyai.com/docs/tts/cloned-voices#speak-with-it). A slug is lowercase. Left out, the [default voice](https://www.assemblyai.com/docs/tts/voices#the-default-voice) of the language, such as `aai-kyla` in English. On `assemblyai-tts-1`, an AssemblyAI voice recorded in one of the 19 languages that only `assemblyai-tts-1-1` speaks is refused with `422 voice_not_paired` or `422 model_not_found`, or `422 invalid_request` for the default voice of one of the 19, depending on `language` ([Voices and models](https://www.assemblyai.com/docs/tts/getting-started/select-the-model#voices-and-models)). A cloned voice speaks its own language unless `language` names another one. In another language, results are usually worse than in the voice's own language ([Voice and language](https://www.assemblyai.com/docs/tts/voices#voice-and-language)). A voice the request cannot use is refused before any audio, with `422` and the code `voice_not_found`, `voice_expired`, `voice_blocked`, `voice_not_paired`, `model_retired` or `model_not_found`, or `invalid_parameter` on `language` for a language the voice does not speak; `503 voice_service_unavailable` when the voice could not be looked up. One of your own voices also needs the [biometric data terms](https://www.assemblyai.com/docs/tts/cloned-voices#biometric-data-terms), with `403 biometric_terms_not_accepted` when your account has not accepted them and `503 auth_unavailable` when they could not be checked. |
+| `model_id` | `string` | No | The name of the model to speak with, `assemblyai-tts-1` or `assemblyai-tts-1-1`, in lowercase. Left out, the default model of the language, `assemblyai-tts-1-1` in every language; see [Select the model](https://www.assemblyai.com/docs/tts/getting-started/select-the-model). The voice in `voice_id` must be ready to speak with it (`422 voice_not_paired` otherwise). A cloned voice must be paired with it, and an AssemblyAI voice recorded in one of the 19 languages that only `assemblyai-tts-1-1` speaks is ready on that model only. A model the region does not know, or one that does not speak the request's language, is refused with `422 model_not_found`. |
+| `extend_biometric_consent` | `boolean` | No | `true` renews the biometric consent of the cloned voice in `voice_id`, and attests renewed consent on behalf of the account that owns the voice; see [Renew consent](https://www.assemblyai.com/docs/tts/cloned-voices#renew-consent). Only the voice's owner may set it: on another account's voice it is refused with `422 not_owner`, and without `voice_id` with `422 invalid_parameter` (`extend_biometric_consent: extend_biometric_consent requires voice_id`). The account must have accepted the [biometric data terms](https://www.assemblyai.com/docs/tts/cloned-voices#biometric-data-terms) (`403 biometric_terms_not_accepted` otherwise). When the request passes its voice checks and renewals are available to your account, the server renews the consent in the background: the voice's expiry moves to 60 days after the request started, if that moves it later by at least one day. The renewal is not guaranteed: one that cannot be made leaves the expiry as it was. |
+| `language` | `english \| spanish \| german \| italian \| portuguese \| french \| japanese \| vietnamese \| chinese \| swedish \| dutch \| russian \| danish \| hindi \| arabic \| norwegian \| romanian \| finnish \| korean \| urdu \| catalan \| hebrew \| turkish \| cantonese \| afrikaans` | No | The language to speak, as its full name, case-insensitive. Left out, English, or with `voice_id` the voice's own language. A supported language no model of the region speaks is refused with `422 invalid_request`, and a value outside the supported set with `422 invalid_parameter`; see [Languages](https://www.assemblyai.com/docs/tts/voices#languages). With `voice_id`, a language the voice does not speak on the model is refused with `422 invalid_parameter`; `assemblyai-tts-1` and `assemblyai-tts-1-1` speak every voice they are ready on in each of their languages, though results are usually worse than in the voice's own language. See [Voice and language](https://www.assemblyai.com/docs/tts/voices#voice-and-language). |
+| `sample_rate` | `8000 \| 16000 \| 22050 \| 24000 \| 44100 \| 48000` | No | The sample rate of the audio in Hz. |
+| `encoding` | `pcm_s16le \| pcm_mulaw \| pcm_alaw \| mulaw \| alaw \| mp3` | No | The audio encoding, case-insensitive. `mulaw` and `alaw` are aliases, reported in canonical form. `opus`, `aac` and `flac` are refused. |
+| `container` | `raw \| wav` | No | `raw` sends the encoded samples alone; `wav` puts them in a WAV file. `wav` needs a `pcm_*` encoding, and MP3 has no container. Case-insensitive. |
+| `bit_rate` | `32000 \| 48000 \| 64000 \| 96000 \| 128000` | No | The MP3 bit rate in bits per second. MP3 only, and at most `64000` at 8 kHz. |
+| `stream` | `boolean` | No | `false` returns the whole clip at once, with `Content-Length`, instead of streaming it. |
+| `word_boundaries` | `boolean` | No | `true` is refused on this route: word timings come from [Stream speech with word timings](https://www.assemblyai.com/docs/tts/api-reference/http-api/stream-speech-events). |
+| `speed` | `number` | No | Accepted when it equals `1`; any other value is refused. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## generateOpenAi
+
+`speech.generateOpenAi`
+
+Create speech (OpenAI compatible).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.assemblyai.api.speech.generateOpenAi({ model: 'northwind-model', input: 'northwind-input' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `X-Client-Request-Id` | `string` | No | Your own id for the request, 1 to 512 printable ASCII characters, echoed in the response. An invalid value is refused with `400`, code `invalid_parameter`. |
+| `model` | `string` | Yes | The model's name, `assemblyai-tts-1-1` or `assemblyai-tts-1`, optionally prefixed `assemblyai/`. Case-insensitive. The name sets no language. A name that is not an AssemblyAI model name, OpenAI's model names such as `tts-1` included, is refused with `model_not_found`, and so is a model name the region does not serve. |
+| `input` | `string` | Yes | The text to speak, 1 to 5,000 Unicode code points, not blank. An array is refused. |
+| `voice` | `string \| object` | No | The library slug of an AssemblyAI voice, such as `aai-kyla`, a voice's UUID, or an OpenAI voice name such as `alloy`, `ash`, `ballad`, `cedar`, `coral`, `echo`, `fable`, `marin`, `nova`, `onyx`, `sage`, `shimmer` or `verse`. Every OpenAI voice name speaks with the [default voice](https://www.assemblyai.com/docs/tts/voices#the-default-voice) of the request's language, such as `aai-kyla` in English. OpenAI voice names are case-insensitive; a slug is lowercase. A bare AssemblyAI voice name such as `kyla` is refused with `422` (`invalid_parameter`) and `param` `voice`. Other values are not supported: a misspelt name, a file name, a path or a URL is refused with `422` like a bare name, and a slug or UUID that names no voice with `400` (`invalid_request`). Left out, the default voice of the language, such as `aai-kyla` in English. A [cloned voice](https://www.assemblyai.com/docs/tts/openai-compatibility#cloned-voices) goes in as `{"id": "<voice ID or slug>"}`, or as a string holding its UUID; the slug of one of your voices in a plain string is refused. |
+| `response_format` | `mp3 \| pcm \| wav \| mulaw \| alaw` | No | `mp3` (24 kHz, 64 kbps), `pcm` (raw 16-bit little-endian), `wav` (16-bit PCM in a WAV file), `mulaw` or `alaw` (raw G.711), case-insensitive. The sample rate is 24 kHz unless `sample_rate` says otherwise. `opus`, `aac` and `flac` are refused. |
+| `speed` | `number` | No | Accepted when it equals `1`; any other value is refused. |
+| `language` | `string` | No | Extension: the language of the text, as a name (`english`) or its code (`en`; `yue` for Cantonese). Left out, the own language of a voice named by its slug or ID, else English. |
+| `sample_rate` | `8000 \| 16000 \| 22050 \| 24000 \| 44100 \| 48000` | No | Extension: the sample rate of the audio in Hz. |
+| `voice_id` | `string` | No | Extension: the ID or slug of a voice, such as a cloned voice, for clients that cannot send `voice` as an object. Leave `voice` out. Next to a `voice`, it must repeat the same ID or slug (a UUID in any letter case): next to an OpenAI voice name such as `alloy`, or next to the same voice under its other identifier, such as its ID in `voice` and its slug in `voice_id`, it is refused with `invalid_parameter`. |
+| `extend_biometric_consent` | `boolean` | No | Extension: `true` renews the biometric consent of a cloned voice, and attests renewed consent on behalf of the account that owns the voice; see [Renew consent](https://www.assemblyai.com/docs/tts/cloned-voices#renew-consent). Only the voice's owner may set it. The voice must be named as `{"id": ...}` in `voice`, as its UUID in the `voice` string, or in `voice_id`: with no voice it is refused with `invalid_parameter` (`extend_biometric_consent: needs the voice by its id: {"id": ...} or a voice id in voice`), and on another account's voice, an AssemblyAI voice such as `aai-kyla` in any form included, or with an OpenAI voice name such as `alloy` in an English request, with `not_owner`. In another language, an OpenAI voice name is refused with `invalid_parameter`. The slug of one of your own voices in the `voice` string is refused with `422` `invalid_parameter` on `voice`; send it as `{"id": ...}`. The account must have accepted the [biometric data terms](https://www.assemblyai.com/docs/tts/cloned-voices#biometric-data-terms) (`403 biometric_terms_not_accepted`). The renewal is not guaranteed: one that cannot be made leaves the expiry as it was. |
+| `word_boundaries` | `boolean` | No | Must be `false` or left out; word timings come from `POST /v1/speech/events`. |
+
+<AccordionGroup>
+<Accordion title="voice full type">
+
+```text
+string | {
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getWordTimings
+
+`speech.getWordTimings`
+
+Stream speech with word timings.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.assemblyai.api.speech.getWordTimings({ text: 'Spring products are available now.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `X-Client-Request-Id` | `string` | No | Your own id for the request, 1 to 512 printable ASCII characters. It is echoed in the response and kept with the request's records. It need not be unique; `X-Request-Id` is the unique key. An invalid value is ignored and not echoed. |
+| `text` | `string` | Yes | The text to speak, 1 to 5,000 Unicode code points; see `SpeechRequest`. |
+| `voice_id` | `string` | No | The voice, by its library slug such as `aai-kyla`, its ID or the slug of one of your account's voices; see `SpeechRequest`. |
+| `model_id` | `string` | No | The name of the model to speak with; see `SpeechRequest`. |
+| `extend_biometric_consent` | `boolean` | No | `true` renews the biometric consent of the cloned voice in `voice_id`, by the voice's owner only; see `SpeechRequest`. The `Termination` event carries the expiry after the renewal. |
+| `language` | `english \| spanish \| german \| italian \| portuguese \| french \| japanese \| vietnamese \| chinese \| swedish \| dutch \| russian \| danish \| hindi \| arabic \| norwegian \| romanian \| finnish \| korean \| urdu \| catalan \| hebrew \| turkish \| cantonese \| afrikaans` | No | The language of the text, as its full name, case-insensitive; see `SpeechRequest`. |
+| `sample_rate` | `8000 \| 16000 \| 22050 \| 24000 \| 44100 \| 48000` | No | The sample rate of the audio in Hz. |
+| `encoding` | `pcm_s16le \| pcm_mulaw \| pcm_alaw \| mulaw \| alaw` | No | The encoding of the audio in the `Audio` events, case-insensitive. |
+| `container` | `raw` | No | `raw` only, case-insensitive: the events carry raw samples, and `wav` is refused. |
+| `word_boundaries` | `boolean` | No | `false` leaves out the `WordBoundaries` event; `Termination.word_boundaries_status` is then `disabled`. |
+| `speed` | `number` | No | Accepted when it equals `1`; any other value is refused. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type AssemblyAI answered with. |
+
+
+
+---
+
+## listOpenAiModels
+
+`speech.listOpenAiModels`
+
+List models (OpenAI compatible).
+
+**Risk:** `read`
+
+```ts
+await corsair.assemblyai.api.speech.listOpenAiModels({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  created?: number | null,
+  owned_by?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOpenRouterModels
+
+`speech.listOpenRouterModels`
+
+List models (OpenRouter).
+
+**Risk:** `read`
+
+```ts
+await corsair.assemblyai.api.speech.listOpenRouterModels({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  schema_version?: string | null,
+  id?: string | null,
+  name?: string | null,
+  created?: number | null,
+  description?: string | null,
+  input_modalities?: {
+  }[] | null,
+  output_modalities?: {
+  }[] | null,
+  datacenters?: {
+  }[] | null,
+  deployment_region?: string | null,
+  is_ready?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

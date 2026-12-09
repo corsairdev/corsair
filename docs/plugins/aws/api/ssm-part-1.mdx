@@ -1,11 +1,11 @@
 ---
 title: "AWS API: Ssm, part 1 of 2"
 sidebarTitle: "Ssm (1/2)"
-description: "AWS API reference for Ssm, part 1 of 2: 86 `aws.api.*` operations with input and output types."
+description: "AWS API reference for Ssm, part 1 of 2: 103 `aws.api.*` operations with input and output types."
 ---
 
 <Info>
-This part has `ssm.addTagsToResource` to `ssm.getOpsSummary`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+This part has `ssm.addTagsToResource` to `ssm.listDocumentMetadataHistory`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
 ## addTagsToResource
@@ -5904,6 +5904,1189 @@ await corsair.aws.api.ssm.getOpsSummary({});
     } | null> | null
   } | null
 )[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getParameter
+
+`ssm.getParameter`
+
+Get information about a single parameter by specifying the parameter name. Parameter names can't contain spaces. The service removes any spaces specified for the beginning or end of a parameter name.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getParameter({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name or Amazon Resource Name (ARN) of the parameter that you want to query. |
+| `WithDecryption` | `boolean` | No | Return decrypted values for secure string parameters. This flag is ignored for String and StringList parameter types. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Parameter` | `object \| null` | No | Information about a parameter. |
+
+<AccordionGroup>
+<Accordion title="Parameter full type">
+
+```text
+{
+  Name?: string | null,
+  Type?: string | null,
+  Value?: string | null,
+  Version?: number | null,
+  Selector?: string | null,
+  SourceResult?: string | null,
+  LastModifiedDate?: string | null,
+  ARN?: string | null,
+  DataType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getParameterHistory
+
+`ssm.getParameterHistory`
+
+Retrieves the history of all changes to a parameter. Parameter names can't contain spaces. The service removes any spaces specified for the beginning or end of a parameter name.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getParameterHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name or Amazon Resource Name (ARN) of the parameter for which you want to review history. |
+| `WithDecryption` | `boolean` | No | Return decrypted values for secure string parameters. This flag is ignored for String and StringList parameter types. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Parameters` | `object[] \| null` | No | A list of parameters returned by the request. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="Parameters full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    Type?: string | null,
+    KeyId?: string | null,
+    LastModifiedDate?: string | null,
+    LastModifiedUser?: string | null,
+    Description?: string | null,
+    Value?: string | null,
+    AllowedPattern?: string | null,
+    Version?: number | null,
+    Labels?: (string | null)[] | null,
+    Tier?: string | null,
+    Policies?: (
+      {
+        PolicyText?: string | null,
+        PolicyType?: string | null,
+        PolicyStatus?: string | null
+      } | null
+    )[] | null,
+    DataType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getParameters
+
+`ssm.getParameters`
+
+Get information about one or more parameters by specifying multiple parameter names. To get information about a single parameter, you can use the GetParameter operation instead. This operation is authorized against the ssm:GetParameters action, not against ssm:GetParameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getParameters({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Names` | `string[]` | Yes | The names or Amazon Resource Names (ARNs) of the parameters that you want to query. |
+| `WithDecryption` | `boolean` | No | Return decrypted secure string value. Return decrypted values for secure string parameters. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Parameters` | `object[] \| null` | No | A list of details for a parameter. |
+| `InvalidParameters` | `(string \| null)[] \| null` | No | A list of parameters that aren't formatted correctly or don't run during an execution. |
+
+<AccordionGroup>
+<Accordion title="Parameters full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    Type?: string | null,
+    Value?: string | null,
+    Version?: number | null,
+    Selector?: string | null,
+    SourceResult?: string | null,
+    LastModifiedDate?: string | null,
+    ARN?: string | null,
+    DataType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getParametersByPath
+
+`ssm.getParametersByPath`
+
+Retrieve information about one or more parameters under a specified level in a hierarchy. This operation is authorized against the ssm:GetParametersByPath action for the path that you specify in the request.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getParametersByPath({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Path` | `string` | Yes | The hierarchy for the parameter. Hierarchies start with a forward slash (/). |
+| `Recursive` | `boolean` | No | Retrieve all parameters within a hierarchy. |
+| `ParameterFilters` | `object[]` | No | Filters to limit the request results. The following Key values are supported for GetParametersByPath: Type, KeyId, and Label. |
+| `WithDecryption` | `boolean` | No | Retrieve all parameters in a hierarchy with their value decrypted. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | A token to start the list. Use this token to get the next set of results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ParameterFilters full type">
+
+```text
+{
+  Key: string,
+  Option?: string,
+  Values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Parameters` | `object[] \| null` | No | A list of parameters found in the specified hierarchy. |
+| `NextToken` | `string \| null` | No | The token for the next set of items to return. Use this token to get the next set of results. |
+
+<AccordionGroup>
+<Accordion title="Parameters full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    Type?: string | null,
+    Value?: string | null,
+    Version?: number | null,
+    Selector?: string | null,
+    SourceResult?: string | null,
+    LastModifiedDate?: string | null,
+    ARN?: string | null,
+    DataType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPatchBaseline
+
+`ssm.getPatchBaseline`
+
+Retrieves information about a patch baseline.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getPatchBaseline({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BaselineId` | `string` | Yes | The ID of the patch baseline to retrieve. To retrieve information about an Amazon Web Services managed patch baseline, specify the full Amazon Resourc… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BaselineId` | `string \| null` | No | The ID of the retrieved patch baseline. |
+| `Name` | `string \| null` | No | The name of the patch baseline. |
+| `OperatingSystem` | `string \| null` | No | Returns the operating system specified for the patch baseline. One of: WINDOWS, AMAZON_LINUX, AMAZON_LINUX_2, AMAZON_LINUX_2022, UBUNTU, REDHAT_ENTERPRISE_LINUX, SUSE, CENTOS, ORACLE_LINUX, DEBIAN, MACOS, RASPBIAN, ROCKY_LINUX, ALMA_LINUX, AMAZON_LINUX_2023. |
+| `GlobalFilters` | `object \| null` | No | A set of global filters used to exclude patches from the baseline. |
+| `ApprovalRules` | `object \| null` | No | A set of rules used to include patches in the baseline. |
+| `ApprovedPatches` | `(string \| null)[] \| null` | No | A list of explicitly approved patches for the baseline. |
+| `ApprovedPatchesComplianceLevel` | `string \| null` | No | Returns the specified compliance severity level for approved patches in the patch baseline. One of: CRITICAL, HIGH, MEDIUM, LOW, INFORMATIONAL, UNSPECIFIED. |
+| `ApprovedPatchesEnableNonSecurity` | `boolean \| null` | No | Indicates whether the list of approved patches includes non-security updates that should be applied to the managed nodes. The default value is false. |
+| `RejectedPatches` | `(string \| null)[] \| null` | No | A list of explicitly rejected patches for the baseline. |
+| `RejectedPatchesAction` | `string \| null` | No | The action specified to take on patches included in the RejectedPatches list. One of: ALLOW_AS_DEPENDENCY, BLOCK. |
+| `PatchGroups` | `(string \| null)[] \| null` | No | Patch groups included in the patch baseline. |
+| `CreatedDate` | `string \| null` | No | The date the patch baseline was created. ISO 8601 date-time. |
+| `ModifiedDate` | `string \| null` | No | The date the patch baseline was last modified. ISO 8601 date-time. |
+| `Description` | `string \| null` | No | A description of the patch baseline. |
+| `Sources` | `object[] \| null` | No | Information about the patches to use to update the managed nodes, including target operating systems and source repositories. |
+| `AvailableSecurityUpdatesComplianceStatus` | `string \| null` | No | Indicates the compliance status of managed nodes for which security-related patches are available but were not approved. One of: COMPLIANT, NON_COMPLIANT. |
+
+<AccordionGroup>
+<Accordion title="GlobalFilters full type">
+
+```text
+{
+  PatchFilters?: (
+    {
+      Key?: string | null,
+      Values?: (string | null)[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ApprovalRules full type">
+
+```text
+{
+  PatchRules?: (
+    {
+      PatchFilterGroup?: {
+        PatchFilters?: (
+          {
+            Key?: string | null,
+            Values?: (string | null)[] | null
+          } | null
+        )[] | null
+      } | null,
+      ComplianceLevel?: string | null,
+      ApproveAfterDays?: number | null,
+      ApproveUntilDate?: string | null,
+      EnableNonSecurity?: boolean | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Sources full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    Products?: (string | null)[] | null,
+    Configuration?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPatchBaselineForPatchGroup
+
+`ssm.getPatchBaselineForPatchGroup`
+
+Retrieves the patch baseline that should be used for the specified patch group.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getPatchBaselineForPatchGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PatchGroup` | `string` | Yes | The name of the patch group whose patch baseline should be retrieved. |
+| `OperatingSystem` | `string` | No | Returns the operating system rule specified for patch groups using the patch baseline. The default value is WINDOWS. One of: WINDOWS, AMAZON_LINUX, AMAZON_LINUX_2, AMAZON_LINUX_2022, UBUNTU, REDHAT_ENTERPRISE_LINUX, SUSE, CENTOS, ORACLE_LINUX, DEBIAN, MACOS, RASPBIAN, ROCKY_LINUX, ALMA_LINUX, AMAZON_LINUX_2023. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BaselineId` | `string \| null` | No | The ID of the patch baseline that should be used for the patch group. |
+| `PatchGroup` | `string \| null` | No | The name of the patch group. |
+| `OperatingSystem` | `string \| null` | No | The operating system rule specified for patch groups using the patch baseline. One of: WINDOWS, AMAZON_LINUX, AMAZON_LINUX_2, AMAZON_LINUX_2022, UBUNTU, REDHAT_ENTERPRISE_LINUX, SUSE, CENTOS, ORACLE_LINUX, DEBIAN, MACOS, RASPBIAN, ROCKY_LINUX, ALMA_LINUX, AMAZON_LINUX_2023. |
+
+
+
+---
+
+## getResourcePolicies
+
+`ssm.getResourcePolicies`
+
+Returns an array of the Policy object.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getResourcePolicies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | Amazon Resource Name (ARN) of the resource to which the policies are attached. |
+| `NextToken` | `string` | No | A token to start the list. Use this token to get the next set of results. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string \| null` | No | The token for the next set of items to return. Use this token to get the next set of results. |
+| `Policies` | `object[] \| null` | No | An array of the Policy object. |
+
+<AccordionGroup>
+<Accordion title="Policies full type">
+
+```text
+(
+  {
+    PolicyId?: string | null,
+    PolicyHash?: string | null,
+    Policy?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getServiceSetting
+
+`ssm.getServiceSetting`
+
+ServiceSetting is an account-level setting for an Amazon Web Services service. This setting defines how a user interacts with or uses a service or a feature of a service.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.getServiceSetting({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SettingId` | `string` | Yes | The ID of the service setting to get. The setting ID can be one of the following. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ServiceSetting` | `object \| null` | No | The query result of the current service setting. |
+
+<AccordionGroup>
+<Accordion title="ServiceSetting full type">
+
+```text
+{
+  SettingId?: string | null,
+  SettingValue?: string | null,
+  LastModifiedDate?: string | null,
+  LastModifiedUser?: string | null,
+  ARN?: string | null,
+  Status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## labelParameterVersion
+
+`ssm.labelParameterVersion`
+
+A parameter label is a user-defined alias to help you manage different versions of a parameter. When you modify a parameter, Amazon Web Services Systems Manager automatically saves a new version and increments the version number by one.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ssm.labelParameterVersion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The parameter name on which you want to attach one or more labels. |
+| `ParameterVersion` | `number` | No | The specific version of the parameter on which you want to attach one or more labels. |
+| `Labels` | `string[]` | Yes | One or more labels to attach to the specified parameter version. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InvalidLabels` | `(string \| null)[] \| null` | No | The label doesn't meet the requirements. For information about parameter label requirements, see Working with parameter labels in the Amazon Web Servi… |
+| `ParameterVersion` | `number \| null` | No | The version of the parameter that has been labeled. |
+
+
+
+---
+
+## listAssociations
+
+`ssm.listAssociations`
+
+Returns all State Manager associations in the current Amazon Web Services account and Amazon Web Services Region. You can limit the results to a specific State Manager association document or managed node by specifying a filter. State Manager is a tool in Amazon Web Services Systems Manager.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.listAssociations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AssociationFilterList` | `object[]` | No | One or more filters. Use a filter to return a more specific list of results. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="AssociationFilterList full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Associations` | `object[] \| null` | No | The associations. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. If there are no additional items to return, the string is empty. |
+
+<AccordionGroup>
+<Accordion title="Associations full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    InstanceId?: string | null,
+    AssociationId?: string | null,
+    AssociationVersion?: string | null,
+    DocumentVersion?: string | null,
+    Targets?: (
+      {
+        Key?: string | null,
+        Values?: (string | null)[] | null
+      } | null
+    )[] | null,
+    LastExecutionDate?: string | null,
+    Overview?: {
+      Status?: string | null,
+      DetailedStatus?: string | null,
+      AssociationStatusAggregatedCount?: Record<string, number | null> | null
+    } | null,
+    ScheduleExpression?: string | null,
+    AssociationName?: string | null,
+    ScheduleOffset?: number | null,
+    Duration?: number | null,
+    TargetMaps?: (Record<string, (string | null)[] | null> | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssociationVersions
+
+`ssm.listAssociationVersions`
+
+Retrieves all versions of an association for a specific association ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.listAssociationVersions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AssociationId` | `string` | Yes | The association ID for which you want to view all versions. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `NextToken` | `string` | No | A token to start the list. Use this token to get the next set of results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AssociationVersions` | `object[] \| null` | No | Information about all versions of the association for the specified association ID. |
+| `NextToken` | `string \| null` | No | The token for the next set of items to return. Use this token to get the next set of results. |
+
+<AccordionGroup>
+<Accordion title="AssociationVersions full type">
+
+```text
+(
+  {
+    AssociationId?: string | null,
+    AssociationVersion?: string | null,
+    CreatedDate?: string | null,
+    Name?: string | null,
+    DocumentVersion?: string | null,
+    Parameters?: Record<string, (string | null)[] | null> | null,
+    Targets?: (
+      {
+        Key?: string | null,
+        Values?: (string | null)[] | null
+      } | null
+    )[] | null,
+    ScheduleExpression?: string | null,
+    OutputLocation?: {
+      S3Location?: {
+        OutputS3Region?: string | null,
+        OutputS3BucketName?: string | null,
+        OutputS3KeyPrefix?: string | null
+      } | null
+    } | null,
+    AssociationName?: string | null,
+    MaxErrors?: string | null,
+    MaxConcurrency?: string | null,
+    ComplianceSeverity?: string | null,
+    SyncCompliance?: string | null,
+    ApplyOnlyAtCronInterval?: boolean | null,
+    CalendarNames?: (string | null)[] | null,
+    TargetLocations?: (
+      {
+        Accounts?: (string | null)[] | null,
+        Regions?: (string | null)[] | null,
+        TargetLocationMaxConcurrency?: string | null,
+        TargetLocationMaxErrors?: string | null,
+        ExecutionRoleName?: string | null,
+        TargetLocationAlarmConfiguration?: {
+          IgnorePollAlarmFailure?: boolean | null,
+          Alarms?: (
+            {
+              Name?: string | null
+            } | null
+          )[] | null
+        } | null,
+        IncludeChildOrganizationUnits?: boolean | null,
+        ExcludeAccounts?: (string | null)[] | null,
+        Targets?: (
+          {
+            Key?: string | null,
+            Values?: (string | null)[] | null
+          } | null
+        )[] | null,
+        TargetsMaxConcurrency?: string | null,
+        TargetsMaxErrors?: string | null
+      } | null
+    )[] | null,
+    ScheduleOffset?: number | null,
+    Duration?: number | null,
+    TargetMaps?: (Record<string, (string | null)[] | null> | null)[] | null,
+    AssociationDispatchAssumeRole?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCloudConnectors
+
+`ssm.listCloudConnectors`
+
+Returns a list of cloud connectors in the current Amazon Web Services account and Amazon Web Services Region.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.listCloudConnectors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `Filters` | `object[]` | No | One or more filters to limit the cloud connectors returned in the response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  FilterKey?: string,
+  FilterValues?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CloudConnectors` | `object[] \| null` | No | A list of cloud connector summary objects. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of items. |
+
+<AccordionGroup>
+<Accordion title="CloudConnectors full type">
+
+```text
+(
+  {
+    CloudConnectorId?: string | null,
+    DisplayName?: string | null,
+    Description?: string | null,
+    RoleArn?: string | null,
+    CreatedAt?: string | null,
+    UpdatedAt?: string | null,
+    Provider?: string | null,
+    ConfigConnectorArn?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCommandInvocations
+
+`ssm.listCommandInvocations`
+
+An invocation is copy of a command sent to a specific managed node. A command can apply to one or more managed nodes. A command invocation applies to one managed node.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.listCommandInvocations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CommandId` | `string` | No | (Optional) The invocations for a specific command ID. |
+| `InstanceId` | `string` | No | (Optional) The command execution details for a specific managed node ID. |
+| `MaxResults` | `number` | No | (Optional) The maximum number of items to return for this call. |
+| `NextToken` | `string` | No | (Optional) The token for the next set of items to return. (You received this token from a previous call.) |
+| `Filters` | `object[]` | No | (Optional) One or more filters. Use a filter to return a more specific list of results. |
+| `Details` | `boolean` | No | (Optional) If set this returns the response of the command executions and any command output. The default value is false. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CommandInvocations` | `object[] \| null` | No | (Optional) A list of all invocations. |
+| `NextToken` | `string \| null` | No | (Optional) The token for the next set of items to return. (You received this token from a previous call.) |
+
+<AccordionGroup>
+<Accordion title="CommandInvocations full type">
+
+```text
+(
+  {
+    CommandId?: string | null,
+    InstanceId?: string | null,
+    InstanceName?: string | null,
+    Comment?: string | null,
+    DocumentName?: string | null,
+    DocumentVersion?: string | null,
+    RequestedDateTime?: string | null,
+    Status?: string | null,
+    StatusDetails?: string | null,
+    TraceOutput?: string | null,
+    StandardOutputUrl?: string | null,
+    StandardErrorUrl?: string | null,
+    CommandPlugins?: (
+      {
+        Name?: string | null,
+        Status?: string | null,
+        StatusDetails?: string | null,
+        ResponseCode?: number | null,
+        ResponseStartDateTime?: string | null,
+        ResponseFinishDateTime?: string | null,
+        Output?: string | null,
+        StandardOutputUrl?: string | null,
+        StandardErrorUrl?: string | null,
+        OutputS3Region?: string | null,
+        OutputS3BucketName?: string | null,
+        OutputS3KeyPrefix?: string | null
+      } | null
+    )[] | null,
+    ServiceRole?: string | null,
+    NotificationConfig?: {
+      NotificationArn?: string | null,
+      NotificationEvents?: (string | null)[] | null,
+      NotificationType?: string | null
+    } | null,
+    CloudWatchOutputConfig?: {
+      CloudWatchLogGroupName?: string | null,
+      CloudWatchOutputEnabled?: boolean | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCommands
+
+`ssm.listCommands`
+
+Lists the commands requested by users of the Amazon Web Services account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.listCommands({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CommandId` | `string` | No | (Optional) If provided, lists only the specified command. |
+| `InstanceId` | `string` | No | (Optional) Lists commands issued against this managed node ID. |
+| `MaxResults` | `number` | No | (Optional) The maximum number of items to return for this call. |
+| `NextToken` | `string` | No | (Optional) The token for the next set of items to return. (You received this token from a previous call.) |
+| `Filters` | `object[]` | No | (Optional) One or more filters. Use a filter to return a more specific list of results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Commands` | `object[] \| null` | No | (Optional) The list of commands requested by the user. |
+| `NextToken` | `string \| null` | No | (Optional) The token for the next set of items to return. (You received this token from a previous call.) |
+
+<AccordionGroup>
+<Accordion title="Commands full type">
+
+```text
+(
+  {
+    CommandId?: string | null,
+    DocumentName?: string | null,
+    DocumentVersion?: string | null,
+    Comment?: string | null,
+    ExpiresAfter?: string | null,
+    Parameters?: Record<string, (string | null)[] | null> | null,
+    InstanceIds?: (string | null)[] | null,
+    Targets?: (
+      {
+        Key?: string | null,
+        Values?: (string | null)[] | null
+      } | null
+    )[] | null,
+    RequestedDateTime?: string | null,
+    Status?: string | null,
+    StatusDetails?: string | null,
+    OutputS3Region?: string | null,
+    OutputS3BucketName?: string | null,
+    OutputS3KeyPrefix?: string | null,
+    MaxConcurrency?: string | null,
+    MaxErrors?: string | null,
+    TargetCount?: number | null,
+    CompletedCount?: number | null,
+    ErrorCount?: number | null,
+    DeliveryTimedOutCount?: number | null,
+    ServiceRole?: string | null,
+    NotificationConfig?: {
+      NotificationArn?: string | null,
+      NotificationEvents?: (string | null)[] | null,
+      NotificationType?: string | null
+    } | null,
+    CloudWatchOutputConfig?: {
+      CloudWatchLogGroupName?: string | null,
+      CloudWatchOutputEnabled?: boolean | null
+    } | null,
+    TimeoutSeconds?: number | null,
+    AlarmConfiguration?: {
+      IgnorePollAlarmFailure?: boolean | null,
+      Alarms?: (
+        {
+          Name?: string | null
+        } | null
+      )[] | null
+    } | null,
+    TriggeredAlarms?: (
+      {
+        Name?: string | null,
+        State?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComplianceItems
+
+`ssm.listComplianceItems`
+
+For a specified resource ID, this API operation returns a list of compliance statuses for different resource types. Currently, you can only specify one resource ID per call. List results depend on the criteria specified in the filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.listComplianceItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Filters` | `object[]` | No | One or more compliance filters. Use a filter to return a more specific list of results. |
+| `ResourceIds` | `string[]` | No | The ID for the resources from which to get compliance information. Currently, you can only specify one resource ID. |
+| `ResourceTypes` | `string[]` | No | The type of resource from which to get compliance information. Currently, the only supported resource type is ManagedInstance. |
+| `NextToken` | `string` | No | A token to start the list. Use this token to get the next set of results. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Key?: string,
+  Values?: string[],
+  Type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ComplianceItems` | `object[] \| null` | No | A list of compliance information for the specified resource ID. |
+| `NextToken` | `string \| null` | No | The token for the next set of items to return. Use this token to get the next set of results. |
+
+<AccordionGroup>
+<Accordion title="ComplianceItems full type">
+
+```text
+(
+  {
+    ComplianceType?: string | null,
+    ResourceType?: string | null,
+    ResourceId?: string | null,
+    Id?: string | null,
+    Title?: string | null,
+    Status?: string | null,
+    Severity?: string | null,
+    ExecutionSummary?: {
+      ExecutionTime?: string | null,
+      ExecutionId?: string | null,
+      ExecutionType?: string | null
+    } | null,
+    Details?: Record<string, string | null> | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComplianceSummaries
+
+`ssm.listComplianceSummaries`
+
+Returns a summary count of compliant and non-compliant resources for a compliance type. For example, this call can return State Manager associations, patches, or custom compliance types according to the filter criteria that you specify.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.listComplianceSummaries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Filters` | `object[]` | No | One or more compliance or inventory filters. Use a filter to return a more specific list of results. |
+| `NextToken` | `string` | No | A token to start the list. Use this token to get the next set of results. |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. Currently, you can specify null or 50. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Filters full type">
+
+```text
+{
+  Key?: string,
+  Values?: string[],
+  Type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ComplianceSummaryItems` | `object[] \| null` | No | A list of compliant and non-compliant summary counts based on compliance types. |
+| `NextToken` | `string \| null` | No | The token for the next set of items to return. Use this token to get the next set of results. |
+
+<AccordionGroup>
+<Accordion title="ComplianceSummaryItems full type">
+
+```text
+(
+  {
+    ComplianceType?: string | null,
+    CompliantSummary?: {
+      CompliantCount?: number | null,
+      SeveritySummary?: {
+        CriticalCount?: number | null,
+        HighCount?: number | null,
+        MediumCount?: number | null,
+        LowCount?: number | null,
+        InformationalCount?: number | null,
+        UnspecifiedCount?: number | null
+      } | null
+    } | null,
+    NonCompliantSummary?: {
+      NonCompliantCount?: number | null,
+      SeveritySummary?: {
+        CriticalCount?: number | null,
+        HighCount?: number | null,
+        MediumCount?: number | null,
+        LowCount?: number | null,
+        InformationalCount?: number | null,
+        UnspecifiedCount?: number | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDocumentMetadataHistory
+
+`ssm.listDocumentMetadataHistory`
+
+Amazon Web Services Systems Manager Change Manager is no longer open to new customers. Existing customers can continue to use the service as normal. For more information, see Amazon Web Services Systems Manager Change Manager availability change.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ssm.listDocumentMetadataHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the change template. |
+| `DocumentVersion` | `string` | No | The version of the change template. |
+| `Metadata` | `string` | Yes | The type of data for which details are being requested. Currently, the only supported value is DocumentReviews. One of: DocumentReviews. |
+| `NextToken` | `string` | No | The token for the next set of items to return. (You received this token from a previous call.) |
+| `MaxResults` | `number` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string \| null` | No | The name of the change template. |
+| `DocumentVersion` | `string \| null` | No | The version of the change template. |
+| `Author` | `string \| null` | No | The user ID of the person in the organization who requested the review of the change template. |
+| `Metadata` | `object \| null` | No | Information about the response to the change template approval request. |
+| `NextToken` | `string \| null` | No | The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of re… |
+
+<AccordionGroup>
+<Accordion title="Metadata full type">
+
+```text
+{
+  ReviewerResponse?: (
+    {
+      CreateTime?: string | null,
+      UpdatedTime?: string | null,
+      ReviewStatus?: string | null,
+      Comment?: (
+        {
+          Type?: string | null,
+          Content?: string | null
+        } | null
+      )[] | null,
+      Reviewer?: string | null
+    } | null
+  )[] | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>

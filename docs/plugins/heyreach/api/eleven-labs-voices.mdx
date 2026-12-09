@@ -1,0 +1,114 @@
+---
+title: "HeyReach API: Eleven Labs Voices"
+sidebarTitle: "Eleven Labs Voices"
+description: "HeyReach API reference for Eleven Labs Voices: 2 `heyreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyReach API reference](/plugins/heyreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`elevenLabsVoices.list`
+
+The workspace's imported ElevenLabs library, ordered by name. Reads what the last import, the daily library sync or **RefreshElevenLabsLibrary** stored; ElevenLabs is not called. The daily sync runs while a sender in the workspace uses an ElevenLabs voice. Assign a voice with **SetSenderVoice** by its `voiceId` (as `customVoiceId`) or its `elevenLabsVoiceId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.heyreach.api.elevenLabsVoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Case-insensitive match on the voice name. |
+| `offset` | `number` | No | How many voices to skip. 0 or more; defaults to 0. |
+| `limit` | `number` | No | How many voices to return, 1 to 500; defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isConnected` | `boolean \| null` | No | — |
+| `connectionStatus` | `string \| null \| null` | No | Null while not connected. |
+| `lastSyncedAt` | `string \| null \| null` | No | — |
+| `libraryTruncated` | `boolean \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+| `voices` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="voices full type">
+
+```text
+{
+  voiceId?: number | null,
+  elevenLabsVoiceId?: string | null,
+  name?: string | null,
+  category?: string | null | null,
+  gender?: string | null,
+  genderKnown?: boolean | null,
+  accent?: string | null | null,
+  language?: string | null | null,
+  description?: string | null | null,
+  descriptors?: string | null | null,
+  hasPreview?: boolean | null,
+  unavailableReason?: string | null | null,
+  availableUntil?: string | null | null,
+  assignedAccountIds?: number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refresh
+
+`elevenLabsVoices.refresh`
+
+Re-sync the imported library with the workspace's ElevenLabs account: voices new in ElevenLabs are added, changed ones updated (including a new `availableUntil` date), removed ones dropped (an assigned one is kept and marked unavailable) and returned ones restored. No body. Answers the connection, in the shape **GetElevenLabsConnection** returns, and what the sync did.
+
+**Risk:** `write`
+
+```ts
+await corsair.heyreach.api.elevenLabsVoices.refresh({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection` | `Record<string, any> \| null` | No | The connection after the sync, in the shape GetElevenLabsConnection returns. |
+| `sync` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sync full type">
+
+```text
+{
+  importedCount?: number | null,
+  addedCount?: number | null,
+  updatedCount?: number | null,
+  unavailableCount?: number | null,
+  removedCount?: number | null,
+  restoredCount?: number | null,
+  truncated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

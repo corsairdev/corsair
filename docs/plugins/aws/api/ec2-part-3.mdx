@@ -1,2107 +1,12 @@
 ---
-title: "AWS API: Ec2, part 3 of 11"
-sidebarTitle: "Ec2 (3/11)"
-description: "AWS API reference for Ec2, part 3 of 11: 79 `aws.api.*` operations with input and output types."
+title: "AWS API: Ec2, part 3 of 10"
+sidebarTitle: "Ec2 (3/10)"
+description: "AWS API reference for Ec2, part 3 of 10: 116 `aws.api.*` operations with input and output types."
 ---
 
 <Info>
-This part has `ec2.createSnapshot` to `ec2.deleteLaunchTemplateVersions`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+This part has `ec2.createVerifiedAccessEndpoint` to `ec2.deleteVirtualEdgeNetworkGatewayAllowedAdvertisement`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
-
-## createSnapshot
-
-`ec2.createSnapshot`
-
-Creates a snapshot of an EBS volume and stores it in Amazon S3. You can use snapshots for backups, to make copies of EBS volumes, and to save data before shutting down an instance. The location of the source EBS volume determines where you can create the snapshot.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createSnapshot({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Description` | `string` | No | A description for the snapshot. |
-| `OutpostArn` | `string` | No | Only supported for volumes on Outposts. If the source volume is not on an Outpost, omit this parameter. |
-| `VolumeId` | `string` | Yes | The ID of the Amazon EBS volume. |
-| `TagSpecifications` | `object[]` | No | The tags to apply to the snapshot during creation. |
-| `Location` | `string` | No | Only supported for volumes in Local Zones. If the source volume is not in a Local Zone, omit this parameter. One of: regional, local. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `OwnerAlias` | `string \| null` | No | The Amazon Web Services owner alias, from an Amazon-maintained list (amazon). |
-| `OutpostArn` | `string \| null` | No | The ARN of the Outpost on which the snapshot is stored. For more information, see Amazon EBS local snapshots on Outposts in the Amazon EBS User Guide… |
-| `Tags` | `object[] \| null` | No | Any tags assigned to the snapshot. |
-| `StorageTier` | `string \| null` | No | The storage tier in which the snapshot is stored. standard indicates that the snapshot is stored in the standard snapshot storage tier and that it is… One of: archive, standard. |
-| `RestoreExpiryTime` | `string \| null` | No | Only for archived snapshots that are temporarily restored. Indicates the date and time when a temporarily restored snapshot will be automatically re-a… ISO 8601 date-time. |
-| `SseType` | `string \| null` | No | Reserved for future use. One of: sse-ebs, sse-kms, none. |
-| `AvailabilityZone` | `string \| null` | No | The Availability Zone or Local Zone of the snapshot. For example, us-west-1a (Availability Zone) or us-west-2-lax-1a (Local Zone). |
-| `TransferType` | `string \| null` | No | Only for snapshot copies. Indicates whether the snapshot copy was created with a standard or time-based snapshot copy operation. One of: time-based, standard. |
-| `CompletionDurationMinutes` | `number \| null` | No | Only for snapshot copies created with time-based snapshot copy operations. |
-| `CompletionTime` | `string \| null` | No | The time stamp when the snapshot was completed. ISO 8601 date-time. |
-| `FullSnapshotSizeInBytes` | `number \| null` | No | The full size of the snapshot, in bytes. This is not the incremental size of the snapshot. |
-| `AssociatedKmsKeys` | `object[] \| null` | No | The additional KMS keys that are associated with the snapshot. |
-| `SnapshotId` | `string \| null` | No | The ID of the snapshot. Each snapshot receives a unique identifier when it is created. |
-| `VolumeId` | `string \| null` | No | The ID of the volume that was used to create the snapshot. Snapshots created by a copy snapshot operation have an arbitrary volume ID that you should… |
-| `State` | `string \| null` | No | The snapshot state. One of: pending, completed, error, recoverable, recovering. |
-| `StateMessage` | `string \| null` | No | Encrypted Amazon EBS snapshots are copied asynchronously. If a snapshot copy operation fails (for example, if the proper KMS permissions are not obtai… |
-| `StartTime` | `string \| null` | No | The time stamp when the snapshot was initiated. ISO 8601 date-time. |
-| `Progress` | `string \| null` | No | The progress of the snapshot, as a percentage. |
-| `OwnerId` | `string \| null` | No | The ID of the Amazon Web Services account that owns the EBS snapshot. |
-| `Description` | `string \| null` | No | The description for the snapshot. |
-| `VolumeSize` | `number \| null` | No | The size of the volume, in GiB. |
-| `Encrypted` | `boolean \| null` | No | Indicates whether the snapshot is encrypted. |
-| `KmsKeyId` | `string \| null` | No | The Amazon Resource Name (ARN) of the KMS key that was used to protect the volume encryption key for the parent volume. |
-| `DataEncryptionKeyId` | `string \| null` | No | The data encryption key identifier for the snapshot. This value is a unique identifier that corresponds to the data encryption key that was used to en… |
-
-<AccordionGroup>
-<Accordion title="Tags full type">
-
-```text
-(
-  {
-    Key?: string | null,
-    Value?: string | null
-  } | null
-)[] | null
-```
-</Accordion>
-
-<Accordion title="AssociatedKmsKeys full type">
-
-```text
-(
-  {
-    KmsKeyId?: string | null
-  } | null
-)[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createSnapshots
-
-`ec2.createSnapshots`
-
-Creates crash-consistent snapshots of multiple EBS volumes attached to an Amazon EC2 instance. Volumes are chosen by specifying an instance. Each volume attached to the specified instance will produce one snapshot that is crash-consistent across the instance.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createSnapshots({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Description` | `string` | No | A description propagated to every snapshot specified by the instance. |
-| `InstanceSpecification` | `object` | Yes | The instance to specify which volumes should be included in the snapshots. |
-| `OutpostArn` | `string` | No | Only supported for instances on Outposts. If the source instance is not on an Outpost, omit this parameter. |
-| `TagSpecifications` | `object[]` | No | Tags to apply to every snapshot specified by the instance. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `CopyTagsFromSource` | `string` | No | Copies the tags from the specified volume to corresponding snapshot. One of: volume. |
-| `Location` | `string` | No | Only supported for instances in Local Zones. If the source instance is not in a Local Zone, omit this parameter. One of: regional, local. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="InstanceSpecification full type">
-
-```text
-{
-  InstanceId: string,
-  ExcludeBootVolume?: boolean,
-  ExcludeDataVolumeIds?: string[]
-}
-```
-</Accordion>
-
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Snapshots` | `object[] \| null` | No | List of snapshots. |
-
-<AccordionGroup>
-<Accordion title="Snapshots full type">
-
-```text
-(
-  {
-    Description?: string | null,
-    Tags?: (
-      {
-        Key?: string | null,
-        Value?: string | null
-      } | null
-    )[] | null,
-    Encrypted?: boolean | null,
-    VolumeId?: string | null,
-    State?: string | null,
-    VolumeSize?: number | null,
-    StartTime?: string | null,
-    Progress?: string | null,
-    OwnerId?: string | null,
-    SnapshotId?: string | null,
-    OutpostArn?: string | null,
-    SseType?: string | null,
-    AvailabilityZone?: string | null
-  } | null
-)[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createSpotDatafeedSubscription
-
-`ec2.createSpotDatafeedSubscription`
-
-Creates a data feed for Spot Instances, enabling you to view Spot Instance usage logs. You can create one data feed per Amazon Web Services account. For more information, see Spot Instance data feed in the Amazon EC2 User Guide .
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createSpotDatafeedSubscription({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `Bucket` | `string` | Yes | The name of the Amazon S3 bucket in which to store the Spot Instance data feed. |
-| `Prefix` | `string` | No | The prefix for the data feed file names. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `SpotDatafeedSubscription` | `object \| null` | No | The Spot Instance data feed subscription. |
-
-<AccordionGroup>
-<Accordion title="SpotDatafeedSubscription full type">
-
-```text
-{
-  Bucket?: string | null,
-  Fault?: {
-    Code?: string | null,
-    Message?: string | null
-  } | null,
-  OwnerId?: string | null,
-  Prefix?: string | null,
-  State?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createStoreImageTask
-
-`ec2.createStoreImageTask`
-
-Stores an AMI as a single object in an Amazon S3 bucket. To use this API, you must have the required permissions. For more information, see Permissions for storing and restoring AMIs using S3 in the Amazon EC2 User Guide .
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createStoreImageTask({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ImageId` | `string` | Yes | The ID of the AMI. |
-| `Bucket` | `string` | Yes | The name of the Amazon S3 bucket in which the AMI object will be stored. The bucket must be in the Region in which the request is being made. |
-| `S3ObjectTags` | `object[]` | No | The tags to apply to the AMI object that will be stored in the Amazon S3 bucket. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="S3ObjectTags full type">
-
-```text
-{
-  Key?: string,
-  Value?: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ObjectKey` | `string \| null` | No | The name of the stored AMI object in the S3 bucket. |
-
-
-
----
-
-## createSubnet
-
-`ec2.createSubnet`
-
-Creates a subnet in the specified VPC. For an IPv4 only subnet, specify an IPv4 CIDR block. If the VPC has an IPv6 CIDR block, you can create an IPv6 only subnet or a dual stack subnet instead. For an IPv6 only subnet, specify an IPv6 CIDR block.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createSubnet({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TagSpecifications` | `object[]` | No | The tags to assign to the subnet. |
-| `AvailabilityZone` | `string` | No | The Availability Zone or Local Zone for the subnet. Default: Amazon Web Services selects one for you. |
-| `AvailabilityZoneId` | `string` | No | The AZ ID or the Local Zone ID of the subnet. |
-| `CidrBlock` | `string` | No | The IPv4 network range for the subnet, in CIDR notation. For example, 10.0.0.0/24. |
-| `Ipv6CidrBlock` | `string` | No | The IPv6 network range for the subnet, in CIDR notation. This parameter is required for an IPv6 only subnet. |
-| `OutpostArn` | `string` | No | The Amazon Resource Name (ARN) of the Outpost. If you specify an Outpost ARN, you must also specify the Availability Zone of the Outpost subnet. |
-| `VpcId` | `string` | Yes | The ID of the VPC. |
-| `Ipv6Native` | `boolean` | No | Indicates whether to create an IPv6 only subnet. |
-| `Ipv4IpamPoolId` | `string` | No | An IPv4 IPAM pool ID for the subnet. |
-| `Ipv4NetmaskLength` | `number` | No | An IPv4 netmask length for the subnet. |
-| `Ipv6IpamPoolId` | `string` | No | An IPv6 IPAM pool ID for the subnet. |
-| `Ipv6NetmaskLength` | `number` | No | An IPv6 netmask length for the subnet. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Subnet` | `object \| null` | No | Information about the subnet. |
-
-<AccordionGroup>
-<Accordion title="Subnet full type">
-
-```text
-{
-  AvailabilityZoneId?: string | null,
-  EnableLniAtDeviceIndex?: number | null,
-  MapCustomerOwnedIpOnLaunch?: boolean | null,
-  CustomerOwnedIpv4Pool?: string | null,
-  OwnerId?: string | null,
-  AssignIpv6AddressOnCreation?: boolean | null,
-  Ipv6CidrBlockAssociationSet?: (
-    {
-      AssociationId?: string | null,
-      Ipv6CidrBlock?: string | null,
-      Ipv6CidrBlockState?: {
-        State?: string | null,
-        StatusMessage?: string | null
-      } | null,
-      Ipv6AddressAttribute?: string | null,
-      IpSource?: string | null
-    } | null
-  )[] | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null,
-  SubnetArn?: string | null,
-  OutpostArn?: string | null,
-  EnableDns64?: boolean | null,
-  Ipv6Native?: boolean | null,
-  PrivateDnsNameOptionsOnLaunch?: {
-    HostnameType?: string | null,
-    EnableResourceNameDnsARecord?: boolean | null,
-    EnableResourceNameDnsAAAARecord?: boolean | null
-  } | null,
-  BlockPublicAccessStates?: {
-    InternetGatewayBlockMode?: string | null
-  } | null,
-  Type?: string | null,
-  NetworkFirewallConnectivityType?: string | null,
-  SubnetId?: string | null,
-  State?: string | null,
-  VpcId?: string | null,
-  CidrBlock?: string | null,
-  AvailableIpAddressCount?: number | null,
-  AvailabilityZone?: string | null,
-  DefaultForAz?: boolean | null,
-  MapPublicIpOnLaunch?: boolean | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createSubnetCidrReservation
-
-`ec2.createSubnetCidrReservation`
-
-Creates a subnet CIDR reservation. For more information, see Subnet CIDR reservations in the Amazon VPC User Guide and Manage prefixes for your network interfaces in the Amazon EC2 User Guide .
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createSubnetCidrReservation({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `SubnetId` | `string` | Yes | The ID of the subnet. |
-| `Cidr` | `string` | Yes | The IPv4 or IPV6 CIDR range to reserve. |
-| `ReservationType` | `string` | Yes | The type of reservation. The reservation type determines how the reserved IP addresses are assigned to resources. One of: prefix, explicit. |
-| `Description` | `string` | No | The description to assign to the subnet CIDR reservation. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `TagSpecifications` | `object[]` | No | The tags to assign to the subnet CIDR reservation. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `SubnetCidrReservation` | `object \| null` | No | Information about the created subnet CIDR reservation. |
-
-<AccordionGroup>
-<Accordion title="SubnetCidrReservation full type">
-
-```text
-{
-  SubnetCidrReservationId?: string | null,
-  SubnetId?: string | null,
-  Cidr?: string | null,
-  ReservationType?: string | null,
-  OwnerId?: string | null,
-  Description?: string | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createTags
-
-`ec2.createTags`
-
-Adds or overwrites only the specified tags for the specified Amazon EC2 resource or resources. When you specify an existing tag key, the value is overwritten with the new value. Each resource can have a maximum of 50 tags. Each tag consists of a key and optional value.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createTags({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `Resources` | `string[]` | Yes | The IDs of the resources, separated by spaces. Constraints: Up to 1000 resource IDs. We recommend breaking up this request into smaller batches. |
-| `Tags` | `object[]` | Yes | The tags. The value parameter is required, but if you don't want the tag to have a value, specify the parameter with no value, and we set the value to… |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="Tags full type">
-
-```text
-{
-  Key?: string,
-  Value?: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** _empty object_
-
-
----
-
-## createTrafficMirrorFilter
-
-`ec2.createTrafficMirrorFilter`
-
-Creates a Traffic Mirror filter. A Traffic Mirror filter is a set of rules that defines the traffic to mirror. By default, no traffic is mirrored. To mirror traffic, use CreateTrafficMirrorFilterRule to add Traffic Mirror rules to the filter. The rules you add define what traffic gets mirrored.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createTrafficMirrorFilter({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Description` | `string` | No | The description of the Traffic Mirror filter. |
-| `TagSpecifications` | `object[]` | No | The tags to assign to a Traffic Mirror filter. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see How to ensure idempotency. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TrafficMirrorFilter` | `object \| null` | No | Information about the Traffic Mirror filter. |
-| `ClientToken` | `string \| null` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see How to ensure idempotency. |
-
-<AccordionGroup>
-<Accordion title="TrafficMirrorFilter full type">
-
-```text
-{
-  TrafficMirrorFilterId?: string | null,
-  IngressFilterRules?: (
-    {
-      TrafficMirrorFilterRuleId?: string | null,
-      TrafficMirrorFilterId?: string | null,
-      TrafficDirection?: string | null,
-      RuleNumber?: number | null,
-      RuleAction?: string | null,
-      Protocol?: number | null,
-      DestinationPortRange?: {
-        FromPort?: number | null,
-        ToPort?: number | null
-      } | null,
-      SourcePortRange?: {
-        FromPort?: number | null,
-        ToPort?: number | null
-      } | null,
-      DestinationCidrBlock?: string | null,
-      SourceCidrBlock?: string | null,
-      Description?: string | null,
-      Tags?: (
-        {
-          Key?: string | null,
-          Value?: string | null
-        } | null
-      )[] | null
-    } | null
-  )[] | null,
-  EgressFilterRules?: (
-    {
-      TrafficMirrorFilterRuleId?: string | null,
-      TrafficMirrorFilterId?: string | null,
-      TrafficDirection?: string | null,
-      RuleNumber?: number | null,
-      RuleAction?: string | null,
-      Protocol?: number | null,
-      DestinationPortRange?: {
-        FromPort?: number | null,
-        ToPort?: number | null
-      } | null,
-      SourcePortRange?: {
-        FromPort?: number | null,
-        ToPort?: number | null
-      } | null,
-      DestinationCidrBlock?: string | null,
-      SourceCidrBlock?: string | null,
-      Description?: string | null,
-      Tags?: (
-        {
-          Key?: string | null,
-          Value?: string | null
-        } | null
-      )[] | null
-    } | null
-  )[] | null,
-  NetworkServices?: (string | null)[] | null,
-  Description?: string | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createTrafficMirrorFilterRule
-
-`ec2.createTrafficMirrorFilterRule`
-
-Creates a Traffic Mirror filter rule. A Traffic Mirror rule defines the Traffic Mirror source traffic to mirror. You need the Traffic Mirror filter ID when you create the rule.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createTrafficMirrorFilterRule({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TrafficMirrorFilterId` | `string` | Yes | The ID of the filter that this rule is associated with. |
-| `TrafficDirection` | `string` | Yes | The type of traffic. One of: ingress, egress. |
-| `RuleNumber` | `number` | Yes | The number of the Traffic Mirror rule. This number must be unique for each Traffic Mirror rule in a given direction. |
-| `RuleAction` | `string` | Yes | The action to take on the filtered traffic. One of: accept, reject. |
-| `DestinationPortRange` | `object` | No | The destination port range. |
-| `SourcePortRange` | `object` | No | The source port range. |
-| `Protocol` | `number` | No | The protocol, for example UDP, to assign to the Traffic Mirror rule. |
-| `DestinationCidrBlock` | `string` | Yes | The destination CIDR block to assign to the Traffic Mirror rule. |
-| `SourceCidrBlock` | `string` | Yes | The source CIDR block to assign to the Traffic Mirror rule. |
-| `Description` | `string` | No | The description of the Traffic Mirror rule. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see How to ensure idempotency. |
-| `TagSpecifications` | `object[]` | No | Traffic Mirroring tags specifications. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="DestinationPortRange full type">
-
-```text
-{
-  FromPort?: number,
-  ToPort?: number
-}
-```
-</Accordion>
-
-<Accordion title="SourcePortRange full type">
-
-```text
-{
-  FromPort?: number,
-  ToPort?: number
-}
-```
-</Accordion>
-
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TrafficMirrorFilterRule` | `object \| null` | No | The Traffic Mirror rule. |
-| `ClientToken` | `string \| null` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see How to ensure idempotency. |
-
-<AccordionGroup>
-<Accordion title="TrafficMirrorFilterRule full type">
-
-```text
-{
-  TrafficMirrorFilterRuleId?: string | null,
-  TrafficMirrorFilterId?: string | null,
-  TrafficDirection?: string | null,
-  RuleNumber?: number | null,
-  RuleAction?: string | null,
-  Protocol?: number | null,
-  DestinationPortRange?: {
-    FromPort?: number | null,
-    ToPort?: number | null
-  } | null,
-  SourcePortRange?: {
-    FromPort?: number | null,
-    ToPort?: number | null
-  } | null,
-  DestinationCidrBlock?: string | null,
-  SourceCidrBlock?: string | null,
-  Description?: string | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createTrafficMirrorSession
-
-`ec2.createTrafficMirrorSession`
-
-Creates a Traffic Mirror session. A Traffic Mirror session actively copies packets from a Traffic Mirror source to a Traffic Mirror target. Create a filter, and then assign it to the session to define a subset of the traffic to mirror, for example all TCP traffic.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createTrafficMirrorSession({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `NetworkInterfaceId` | `string` | Yes | The ID of the source network interface. |
-| `TrafficMirrorTargetId` | `string` | Yes | The ID of the Traffic Mirror target. |
-| `TrafficMirrorFilterId` | `string` | Yes | The ID of the Traffic Mirror filter. |
-| `PacketLength` | `number` | No | The number of bytes in each packet to mirror. These are bytes after the VXLAN header. |
-| `SessionNumber` | `number` | Yes | The session number determines the order in which sessions are evaluated when an interface is used by multiple sessions. |
-| `VirtualNetworkId` | `number` | No | The VXLAN ID for the Traffic Mirror session. For more information about the VXLAN protocol, see RFC 7348. |
-| `Description` | `string` | No | The description of the Traffic Mirror session. |
-| `TagSpecifications` | `object[]` | No | The tags to assign to a Traffic Mirror session. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see How to ensure idempotency. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TrafficMirrorSession` | `object \| null` | No | Information about the Traffic Mirror session. |
-| `ClientToken` | `string \| null` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see How to ensure idempotency. |
-
-<AccordionGroup>
-<Accordion title="TrafficMirrorSession full type">
-
-```text
-{
-  TrafficMirrorSessionId?: string | null,
-  TrafficMirrorTargetId?: string | null,
-  TrafficMirrorFilterId?: string | null,
-  NetworkInterfaceId?: string | null,
-  OwnerId?: string | null,
-  PacketLength?: number | null,
-  SessionNumber?: number | null,
-  VirtualNetworkId?: number | null,
-  Description?: string | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createTrafficMirrorTarget
-
-`ec2.createTrafficMirrorTarget`
-
-Creates a target for your Traffic Mirror session. A Traffic Mirror target is the destination for mirrored traffic. The Traffic Mirror source and the Traffic Mirror target (monitoring appliances) can be in the same VPC, or in different VPCs connected via VPC peering or a transit gateway.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createTrafficMirrorTarget({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `NetworkInterfaceId` | `string` | No | The network interface ID that is associated with the target. |
-| `NetworkLoadBalancerArn` | `string` | No | The Amazon Resource Name (ARN) of the Network Load Balancer that is associated with the target. |
-| `Description` | `string` | No | The description of the Traffic Mirror target. |
-| `TagSpecifications` | `object[]` | No | The tags to assign to the Traffic Mirror target. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see How to ensure idempotency. |
-| `GatewayLoadBalancerEndpointId` | `string` | No | The ID of the Gateway Load Balancer endpoint. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TrafficMirrorTarget` | `object \| null` | No | Information about the Traffic Mirror target. |
-| `ClientToken` | `string \| null` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see How to ensure idempotency. |
-
-<AccordionGroup>
-<Accordion title="TrafficMirrorTarget full type">
-
-```text
-{
-  TrafficMirrorTargetId?: string | null,
-  NetworkInterfaceId?: string | null,
-  NetworkLoadBalancerArn?: string | null,
-  Type?: string | null,
-  Description?: string | null,
-  OwnerId?: string | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null,
-  GatewayLoadBalancerEndpointId?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createTransitGateway
-
-`ec2.createTransitGateway`
-
-Creates a transit gateway. You can use a transit gateway to interconnect your virtual private clouds (VPC) and on-premises networks. After the transit gateway enters the available state, you can attach your VPCs and VPN connections to the transit gateway.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.aws.api.ec2.createTransitGateway({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Description` | `string` | No | A description of the transit gateway. |
-| `Options` | `object` | No | The transit gateway options. |
-| `TagSpecifications` | `object[]` | No | The tags to apply to the transit gateway. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="Options full type">
-
-```text
-{
-  AmazonSideAsn?: number,
-  AutoAcceptSharedAttachments?: string,
-  DefaultRouteTableAssociation?: string,
-  DefaultRouteTablePropagation?: string,
-  VpnEcmpSupport?: string,
-  DnsSupport?: string,
-  SecurityGroupReferencingSupport?: string,
-  MulticastSupport?: string,
-  TransitGatewayCidrBlocks?: string[]
-}
-```
-</Accordion>
-
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGateway` | `object \| null` | No | Information about the transit gateway. |
-
-<AccordionGroup>
-<Accordion title="TransitGateway full type">
-
-```text
-{
-  TransitGatewayId?: string | null,
-  TransitGatewayArn?: string | null,
-  State?: string | null,
-  OwnerId?: string | null,
-  Description?: string | null,
-  CreationTime?: string | null,
-  Options?: {
-    AmazonSideAsn?: number | null,
-    TransitGatewayCidrBlocks?: (string | null)[] | null,
-    AutoAcceptSharedAttachments?: string | null,
-    DefaultRouteTableAssociation?: string | null,
-    AssociationDefaultRouteTableId?: string | null,
-    DefaultRouteTablePropagation?: string | null,
-    PropagationDefaultRouteTableId?: string | null,
-    VpnEcmpSupport?: string | null,
-    DnsSupport?: string | null,
-    SecurityGroupReferencingSupport?: string | null,
-    MulticastSupport?: string | null,
-    EncryptionSupport?: {
-      EncryptionState?: string | null,
-      StateMessage?: string | null
-    } | null
-  } | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createTransitGatewayConnect
-
-`ec2.createTransitGatewayConnect`
-
-Creates a Connect attachment from a specified transit gateway attachment. A Connect attachment is a GRE-based tunnel attachment that you can use to establish a connection between a transit gateway and an appliance.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createTransitGatewayConnect({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransportTransitGatewayAttachmentId` | `string` | Yes | The ID of the transit gateway attachment. You can specify a VPC attachment or Amazon Web Services Direct Connect attachment. |
-| `Options` | `object` | Yes | The Connect attachment options. |
-| `TagSpecifications` | `object[]` | No | The tags to apply to the Connect attachment. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="Options full type">
-
-```text
-{
-  Protocol: string
-}
-```
-</Accordion>
-
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayConnect` | `object \| null` | No | Information about the Connect attachment. |
-
-<AccordionGroup>
-<Accordion title="TransitGatewayConnect full type">
-
-```text
-{
-  TransitGatewayAttachmentId?: string | null,
-  TransportTransitGatewayAttachmentId?: string | null,
-  TransitGatewayId?: string | null,
-  State?: string | null,
-  CreationTime?: string | null,
-  Options?: {
-    Protocol?: string | null
-  } | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createTransitGatewayConnectPeer
-
-`ec2.createTransitGatewayConnectPeer`
-
-Creates a Connect peer for a specified transit gateway Connect attachment between a transit gateway and an appliance. The peer address and transit gateway address must be the same IP address family (IPv4 or IPv6).
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createTransitGatewayConnectPeer({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayAttachmentId` | `string` | Yes | The ID of the Connect attachment. |
-| `TransitGatewayAddress` | `string` | No | The peer IP address (GRE outer IP address) on the transit gateway side of the Connect peer, which must be specified from a transit gateway CIDR block.… |
-| `PeerAddress` | `string` | Yes | The peer IP address (GRE outer IP address) on the appliance side of the Connect peer. |
-| `BgpOptions` | `object` | No | The BGP options for the Connect peer. |
-| `InsideCidrBlocks` | `string[]` | Yes | The range of inside IP addresses that are used for BGP peering. You must specify a size /29 IPv4 CIDR block from the 169.254.0.0/16 range. |
-| `TagSpecifications` | `object[]` | No | The tags to apply to the Connect peer. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="BgpOptions full type">
-
-```text
-{
-  PeerAsn?: number
-}
-```
-</Accordion>
-
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayConnectPeer` | `object \| null` | No | Information about the Connect peer. |
-
-<AccordionGroup>
-<Accordion title="TransitGatewayConnectPeer full type">
-
-```text
-{
-  TransitGatewayAttachmentId?: string | null,
-  TransitGatewayConnectPeerId?: string | null,
-  State?: string | null,
-  CreationTime?: string | null,
-  ConnectPeerConfiguration?: {
-    TransitGatewayAddress?: string | null,
-    PeerAddress?: string | null,
-    InsideCidrBlocks?: (string | null)[] | null,
-    Protocol?: string | null,
-    BgpConfigurations?: (
-      {
-        TransitGatewayAsn?: number | null,
-        PeerAsn?: number | null,
-        TransitGatewayAddress?: string | null,
-        PeerAddress?: string | null,
-        BgpStatus?: string | null
-      } | null
-    )[] | null
-  } | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createTransitGatewayMeteringPolicy
-
-`ec2.createTransitGatewayMeteringPolicy`
-
-Creates a metering policy for a transit gateway to track and measure network traffic.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createTransitGatewayMeteringPolicy({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayId` | `string` | Yes | The ID of the transit gateway for which to create the metering policy. |
-| `MiddleboxAttachmentIds` | `string[]` | No | The IDs of the middlebox attachments to include in the metering policy. |
-| `TagSpecifications` | `object[]` | No | The tags to assign to the metering policy. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayMeteringPolicy` | `object \| null` | No | Information about the created transit gateway metering policy. |
-
-<AccordionGroup>
-<Accordion title="TransitGatewayMeteringPolicy full type">
-
-```text
-{
-  TransitGatewayMeteringPolicyId?: string | null,
-  TransitGatewayId?: string | null,
-  MiddleboxAttachmentIds?: (string | null)[] | null,
-  State?: string | null,
-  UpdateEffectiveAt?: string | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createTransitGatewayMeteringPolicyEntry
-
-`ec2.createTransitGatewayMeteringPolicyEntry`
-
-Creates an entry in a transit gateway metering policy to define traffic measurement rules.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createTransitGatewayMeteringPolicyEntry({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayMeteringPolicyId` | `string` | Yes | The ID of the transit gateway metering policy to add the entry to. |
-| `PolicyRuleNumber` | `number` | Yes | The rule number for the metering policy entry. Rules are processed in order from lowest to highest number. |
-| `SourceTransitGatewayAttachmentId` | `string` | No | The ID of the source transit gateway attachment for traffic matching. |
-| `SourceTransitGatewayAttachmentType` | `string` | No | The type of the source transit gateway attachment for traffic matching. Note that the tgw-peering resource type has been deprecated. One of: vpc, vpn, vpn-concentrator, direct-connect-gateway, connect, peering, tgw-peering, network-function, client-vpn, sse-connect. |
-| `SourceCidrBlock` | `string` | No | The source CIDR block for traffic matching. |
-| `SourcePortRange` | `string` | No | The source port range for traffic matching. |
-| `DestinationTransitGatewayAttachmentId` | `string` | No | The ID of the destination transit gateway attachment for traffic matching. |
-| `DestinationTransitGatewayAttachmentType` | `string` | No | The type of the destination transit gateway attachment for traffic matching. Note that the tgw-peering resource type has been deprecated. One of: vpc, vpn, vpn-concentrator, direct-connect-gateway, connect, peering, tgw-peering, network-function, client-vpn, sse-connect. |
-| `DestinationCidrBlock` | `string` | No | The destination CIDR block for traffic matching. |
-| `DestinationPortRange` | `string` | No | The destination port range for traffic matching. |
-| `Protocol` | `string` | No | The protocol for traffic matching (1, 6, 17, etc.). |
-| `MeteredAccount` | `string` | Yes | The Amazon Web Services account ID to which the metered traffic should be attributed. One of: source-attachment-owner, destination-attachment-owner, transit-gateway-owner. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayMeteringPolicyEntry` | `object \| null` | No | Information about the created transit gateway metering policy entry. |
-
-<AccordionGroup>
-<Accordion title="TransitGatewayMeteringPolicyEntry full type">
-
-```text
-{
-  PolicyRuleNumber?: string | null,
-  MeteredAccount?: string | null,
-  State?: string | null,
-  UpdatedAt?: string | null,
-  UpdateEffectiveAt?: string | null,
-  MeteringPolicyRule?: {
-    SourceTransitGatewayAttachmentId?: string | null,
-    SourceTransitGatewayAttachmentType?: string | null,
-    SourceCidrBlock?: string | null,
-    SourcePortRange?: string | null,
-    DestinationTransitGatewayAttachmentId?: string | null,
-    DestinationTransitGatewayAttachmentType?: string | null,
-    DestinationCidrBlock?: string | null,
-    DestinationPortRange?: string | null,
-    Protocol?: string | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createTransitGatewayMulticastDomain
-
-`ec2.createTransitGatewayMulticastDomain`
-
-Creates a multicast domain using the specified transit gateway. The transit gateway must be in the available state before you create a domain. Use DescribeTransitGateways to see the state of transit gateway.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createTransitGatewayMulticastDomain({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayId` | `string` | Yes | The ID of the transit gateway. |
-| `Options` | `object` | No | The options for the transit gateway multicast domain. |
-| `TagSpecifications` | `object[]` | No | The tags for the transit gateway multicast domain. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="Options full type">
-
-```text
-{
-  Igmpv2Support?: string,
-  StaticSourcesSupport?: string,
-  AutoAcceptSharedAssociations?: string
-}
-```
-</Accordion>
-
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayMulticastDomain` | `object \| null` | No | Information about the transit gateway multicast domain. |
-
-<AccordionGroup>
-<Accordion title="TransitGatewayMulticastDomain full type">
-
-```text
-{
-  TransitGatewayMulticastDomainId?: string | null,
-  TransitGatewayId?: string | null,
-  TransitGatewayMulticastDomainArn?: string | null,
-  OwnerId?: string | null,
-  Options?: {
-    Igmpv2Support?: string | null,
-    StaticSourcesSupport?: string | null,
-    AutoAcceptSharedAssociations?: string | null
-  } | null,
-  State?: string | null,
-  CreationTime?: string | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createTransitGatewayNetworkFunctionAttachment
-
-`ec2.createTransitGatewayNetworkFunctionAttachment`
-
-Creates a network function attachment that connects the specified transit gateway to a Gateway Load Balancer endpoint service. Traffic that you route to the attachment is sent to the network function appliances behind the endpoint service.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createTransitGatewayNetworkFunctionAttachment({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayId` | `string` | Yes | The ID of the transit gateway. The transit gateway must be in the available state. |
-| `ServiceName` | `string` | Yes | The name of the Gateway Load Balancer endpoint service. |
-| `AvailabilityZones` | `string[]` | No | The names of the Availability Zones for the attachment. You must specify at least one Availability Zone, using this parameter, AvailabilityZoneIds, or… |
-| `AvailabilityZoneIds` | `string[]` | No | The IDs of the Availability Zones for the attachment. You must specify at least one Availability Zone, using this parameter, AvailabilityZones, or bot… |
-| `TagSpecifications` | `object[]` | No | The tags to apply to the network function attachment. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayNetworkFunctionAttachment` | `object \| null` | No | Information about the network function attachment. |
-
-<AccordionGroup>
-<Accordion title="TransitGatewayNetworkFunctionAttachment full type">
-
-```text
-{
-  TransitGatewayAttachmentId?: string | null,
-  TransitGatewayId?: string | null,
-  TransitGatewayOwnerId?: string | null,
-  ResourceOwnerId?: string | null,
-  ResourceId?: string | null,
-  AvailabilityZones?: (string | null)[] | null,
-  AvailabilityZoneIds?: (string | null)[] | null,
-  State?: string | null,
-  CreationTime?: string | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createTransitGatewayPeeringAttachment
-
-`ec2.createTransitGatewayPeeringAttachment`
-
-Requests a transit gateway peering attachment between the specified transit gateway (requester) and a peer transit gateway (accepter). The peer transit gateway can be in your account or a different Amazon Web Services account.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createTransitGatewayPeeringAttachment({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayId` | `string` | Yes | The ID of the transit gateway. |
-| `PeerTransitGatewayId` | `string` | Yes | The ID of the peer transit gateway with which to create the peering attachment. |
-| `PeerAccountId` | `string` | Yes | The ID of the Amazon Web Services account that owns the peer transit gateway. |
-| `PeerRegion` | `string` | Yes | The Region where the peer transit gateway is located. |
-| `Options` | `object` | No | Requests a transit gateway peering attachment. |
-| `TagSpecifications` | `object[]` | No | The tags to apply to the transit gateway peering attachment. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="Options full type">
-
-```text
-{
-  DynamicRouting?: string,
-  AllowMultipathResilience?: boolean,
-  MultipathResilienceMode?: string
-}
-```
-</Accordion>
-
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayPeeringAttachment` | `object \| null` | No | The transit gateway peering attachment. |
-
-<AccordionGroup>
-<Accordion title="TransitGatewayPeeringAttachment full type">
-
-```text
-{
-  TransitGatewayAttachmentId?: string | null,
-  AccepterTransitGatewayAttachmentId?: string | null,
-  RequesterTgwInfo?: {
-    TransitGatewayId?: string | null,
-    CoreNetworkId?: string | null,
-    OwnerId?: string | null,
-    Region?: string | null
-  } | null,
-  AccepterTgwInfo?: {
-    TransitGatewayId?: string | null,
-    CoreNetworkId?: string | null,
-    OwnerId?: string | null,
-    Region?: string | null
-  } | null,
-  Options?: {
-    DynamicRouting?: string | null,
-    RequesterAllowMultipathResilience?: boolean | null,
-    RequesterMultipathResilienceMode?: string | null,
-    AccepterAllowMultipathResilience?: boolean | null,
-    AccepterMultipathResilienceMode?: string | null,
-    MultipathResilienceStatus?: string | null
-  } | null,
-  Status?: {
-    Code?: string | null,
-    Message?: string | null
-  } | null,
-  State?: string | null,
-  CreationTime?: string | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createTransitGatewayPolicyTable
-
-`ec2.createTransitGatewayPolicyTable`
-
-Creates a transit gateway policy table.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createTransitGatewayPolicyTable({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayId` | `string` | Yes | The ID of the transit gateway used for the policy table. |
-| `TagSpecifications` | `object[]` | No | The tags specification for the transit gateway policy table created during the request. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayPolicyTable` | `object \| null` | No | Describes the created transit gateway policy table. |
-
-<AccordionGroup>
-<Accordion title="TransitGatewayPolicyTable full type">
-
-```text
-{
-  TransitGatewayPolicyTableId?: string | null,
-  TransitGatewayId?: string | null,
-  State?: string | null,
-  CreationTime?: string | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createTransitGatewayPolicyTableEntry
-
-`ec2.createTransitGatewayPolicyTableEntry`
-
-Creates an entry in a transit gateway policy table to route matching traffic to a specified route table.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createTransitGatewayPolicyTableEntry({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayPolicyTableId` | `string` | Yes | The ID of the transit gateway policy table. |
-| `PolicyRuleNumber` | `string` | Yes | The rule number for the policy table entry. Lower rule numbers are evaluated first and take precedence. |
-| `PolicyRule` | `object` | No | The matching criteria for the policy table entry. |
-| `TargetRouteTableId` | `string` | Yes | The ID of the transit gateway route table to use for traffic matching this rule. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="PolicyRule full type">
-
-```text
-{
-  SourceCidrBlock?: string,
-  SourcePortRange?: string,
-  DestinationCidrBlock?: string,
-  DestinationPortRange?: string,
-  Protocol?: string,
-  MetaData?: {
-    MetaDataKey?: string,
-    MetaDataValue?: string
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayPolicyTableEntry` | `object \| null` | No | Describes a transit gateway policy table entry |
-
-<AccordionGroup>
-<Accordion title="TransitGatewayPolicyTableEntry full type">
-
-```text
-{
-  PolicyRuleNumber?: string | null,
-  PolicyRule?: {
-    SourceCidrBlock?: string | null,
-    SourcePortRange?: string | null,
-    DestinationCidrBlock?: string | null,
-    DestinationPortRange?: string | null,
-    Protocol?: string | null,
-    MetaData?: {
-      MetaDataKey?: string | null,
-      MetaDataValue?: string | null
-    } | null
-  } | null,
-  TargetRouteTableId?: string | null,
-  State?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createTransitGatewayPrefixListReference
-
-`ec2.createTransitGatewayPrefixListReference`
-
-Creates a reference (route) to a prefix list in a specified transit gateway route table.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createTransitGatewayPrefixListReference({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayRouteTableId` | `string` | Yes | The ID of the transit gateway route table. |
-| `PrefixListId` | `string` | Yes | The ID of the prefix list that is used for destination matches. |
-| `TransitGatewayAttachmentId` | `string` | No | The ID of the attachment to which traffic is routed. |
-| `Blackhole` | `boolean` | No | Indicates whether to drop traffic that matches this route. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayPrefixListReference` | `object \| null` | No | Information about the prefix list reference. |
-
-<AccordionGroup>
-<Accordion title="TransitGatewayPrefixListReference full type">
-
-```text
-{
-  TransitGatewayRouteTableId?: string | null,
-  PrefixListId?: string | null,
-  PrefixListOwnerId?: string | null,
-  State?: string | null,
-  Blackhole?: boolean | null,
-  TransitGatewayAttachment?: {
-    TransitGatewayAttachmentId?: string | null,
-    ResourceType?: string | null,
-    ResourceId?: string | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createTransitGatewayRoute
-
-`ec2.createTransitGatewayRoute`
-
-Creates a static route for the specified transit gateway route table.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createTransitGatewayRoute({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `DestinationCidrBlock` | `string` | Yes | The CIDR range used for destination matches. Routing decisions are based on the most specific match. |
-| `TransitGatewayRouteTableId` | `string` | Yes | The ID of the transit gateway route table. |
-| `TransitGatewayAttachmentId` | `string` | No | The ID of the attachment. |
-| `Blackhole` | `boolean` | No | Indicates whether to drop traffic that matches this route. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Route` | `object \| null` | No | Information about the route. |
-
-<AccordionGroup>
-<Accordion title="Route full type">
-
-```text
-{
-  DestinationCidrBlock?: string | null,
-  PrefixListId?: string | null,
-  TransitGatewayRouteTableAnnouncementId?: string | null,
-  TransitGatewayAttachments?: (
-    {
-      ResourceId?: string | null,
-      TransitGatewayAttachmentId?: string | null,
-      ResourceType?: string | null
-    } | null
-  )[] | null,
-  Type?: string | null,
-  State?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createTransitGatewayRouteTable
-
-`ec2.createTransitGatewayRouteTable`
-
-Creates a route table for the specified transit gateway.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createTransitGatewayRouteTable({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayId` | `string` | Yes | The ID of the transit gateway. |
-| `TagSpecifications` | `object[]` | No | The tags to apply to the transit gateway route table. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayRouteTable` | `object \| null` | No | Information about the transit gateway route table. |
-
-<AccordionGroup>
-<Accordion title="TransitGatewayRouteTable full type">
-
-```text
-{
-  TransitGatewayRouteTableId?: string | null,
-  TransitGatewayId?: string | null,
-  State?: string | null,
-  DefaultAssociationRouteTable?: boolean | null,
-  DefaultPropagationRouteTable?: boolean | null,
-  CreationTime?: string | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createTransitGatewayRouteTableAnnouncement
-
-`ec2.createTransitGatewayRouteTableAnnouncement`
-
-Advertises a new transit gateway route table.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createTransitGatewayRouteTableAnnouncement({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayRouteTableId` | `string` | Yes | The ID of the transit gateway route table. |
-| `PeeringAttachmentId` | `string` | Yes | The ID of the peering attachment. |
-| `TagSpecifications` | `object[]` | No | The tags specifications applied to the transit gateway route table announcement. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayRouteTableAnnouncement` | `object \| null` | No | Provides details about the transit gateway route table announcement. |
-
-<AccordionGroup>
-<Accordion title="TransitGatewayRouteTableAnnouncement full type">
-
-```text
-{
-  TransitGatewayRouteTableAnnouncementId?: string | null,
-  TransitGatewayId?: string | null,
-  CoreNetworkId?: string | null,
-  PeerTransitGatewayId?: string | null,
-  PeerCoreNetworkId?: string | null,
-  PeeringAttachmentId?: string | null,
-  AnnouncementDirection?: string | null,
-  TransitGatewayRouteTableId?: string | null,
-  State?: string | null,
-  CreationTime?: string | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createTransitGatewayVpcAttachment
-
-`ec2.createTransitGatewayVpcAttachment`
-
-Attaches the specified VPC to the specified transit gateway. If you attach a VPC with a CIDR range that overlaps the CIDR range of a VPC that is already attached, the new VPC CIDR range is not propagated to the default propagation route table.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createTransitGatewayVpcAttachment({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayId` | `string` | Yes | The ID of the transit gateway. |
-| `VpcId` | `string` | Yes | The ID of the VPC. |
-| `SubnetIds` | `string[]` | Yes | The IDs of one or more subnets. You can specify only one subnet per Availability Zone. |
-| `Options` | `object` | No | The VPC attachment options. |
-| `TagSpecifications` | `object[]` | No | The tags to apply to the VPC attachment. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="Options full type">
-
-```text
-{
-  DnsSupport?: string,
-  SecurityGroupReferencingSupport?: string,
-  Ipv6Support?: string,
-  ApplianceModeSupport?: string
-}
-```
-</Accordion>
-
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TransitGatewayVpcAttachment` | `object \| null` | No | Information about the VPC attachment. |
-
-<AccordionGroup>
-<Accordion title="TransitGatewayVpcAttachment full type">
-
-```text
-{
-  TransitGatewayAttachmentId?: string | null,
-  TransitGatewayId?: string | null,
-  VpcId?: string | null,
-  VpcOwnerId?: string | null,
-  State?: string | null,
-  SubnetIds?: (string | null)[] | null,
-  CreationTime?: string | null,
-  Options?: {
-    DnsSupport?: string | null,
-    SecurityGroupReferencingSupport?: string | null,
-    Ipv6Support?: string | null,
-    ApplianceModeSupport?: string | null
-  } | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
 
 ## createVerifiedAccessEndpoint
 
@@ -6150,6 +4055,3160 @@ await corsair.aws.api.ec2.deleteLaunchTemplateVersions({});
     } | null
   } | null
 )[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteLocalGatewayRoute
+
+`ec2.deleteLocalGatewayRoute`
+
+Deletes the specified route from the specified local gateway route table.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteLocalGatewayRoute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DestinationCidrBlock` | `string` | No | The CIDR range for the route. This must match the CIDR for the route exactly. |
+| `LocalGatewayRouteTableId` | `string` | Yes | The ID of the local gateway route table. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `DestinationPrefixListId` | `string` | No | Use a prefix list in place of DestinationCidrBlock. You cannot use DestinationPrefixListId and DestinationCidrBlock in the same request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Route` | `object \| null` | No | Information about the route. |
+
+<AccordionGroup>
+<Accordion title="Route full type">
+
+```text
+{
+  DestinationCidrBlock?: string | null,
+  LocalGatewayVirtualInterfaceGroupId?: string | null,
+  Type?: string | null,
+  State?: string | null,
+  LocalGatewayRouteTableId?: string | null,
+  LocalGatewayRouteTableArn?: string | null,
+  OwnerId?: string | null,
+  SubnetId?: string | null,
+  CoipPoolId?: string | null,
+  NetworkInterfaceId?: string | null,
+  DestinationPrefixListId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteLocalGatewayRouteTable
+
+`ec2.deleteLocalGatewayRouteTable`
+
+Deletes a local gateway route table.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteLocalGatewayRouteTable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayRouteTableId` | `string` | Yes | The ID of the local gateway route table. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayRouteTable` | `object \| null` | No | Information about the local gateway route table. |
+
+<AccordionGroup>
+<Accordion title="LocalGatewayRouteTable full type">
+
+```text
+{
+  LocalGatewayRouteTableId?: string | null,
+  LocalGatewayRouteTableArn?: string | null,
+  LocalGatewayId?: string | null,
+  OutpostArn?: string | null,
+  OwnerId?: string | null,
+  State?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  Mode?: string | null,
+  StateReason?: {
+    Code?: string | null,
+    Message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteLocalGatewayRouteTableVirtualInterfaceGroupAssociation
+
+`ec2.deleteLocalGatewayRouteTableVirtualInterfaceGroupAssociation`
+
+Deletes a local gateway route table virtual interface group association.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteLocalGatewayRouteTableVirtualInterfaceGroupAssociation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayRouteTableVirtualInterfaceGroupAssociationId` | `string` | Yes | The ID of the local gateway route table virtual interface group association. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayRouteTableVirtualInterfaceGroupAssociation` | `object \| null` | No | Information about the association. |
+
+<AccordionGroup>
+<Accordion title="LocalGatewayRouteTableVirtualInterfaceGroupAssociation full type">
+
+```text
+{
+  LocalGatewayRouteTableVirtualInterfaceGroupAssociationId?: string | null,
+  LocalGatewayVirtualInterfaceGroupId?: string | null,
+  LocalGatewayId?: string | null,
+  LocalGatewayRouteTableId?: string | null,
+  LocalGatewayRouteTableArn?: string | null,
+  OwnerId?: string | null,
+  State?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteLocalGatewayRouteTableVpcAssociation
+
+`ec2.deleteLocalGatewayRouteTableVpcAssociation`
+
+Deletes the specified association between a VPC and local gateway route table.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteLocalGatewayRouteTableVpcAssociation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayRouteTableVpcAssociationId` | `string` | Yes | The ID of the association. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayRouteTableVpcAssociation` | `object \| null` | No | Information about the association. |
+
+<AccordionGroup>
+<Accordion title="LocalGatewayRouteTableVpcAssociation full type">
+
+```text
+{
+  LocalGatewayRouteTableVpcAssociationId?: string | null,
+  LocalGatewayRouteTableId?: string | null,
+  LocalGatewayRouteTableArn?: string | null,
+  LocalGatewayId?: string | null,
+  VpcId?: string | null,
+  OwnerId?: string | null,
+  State?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteLocalGatewayVirtualInterface
+
+`ec2.deleteLocalGatewayVirtualInterface`
+
+Deletes the specified local gateway virtual interface.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteLocalGatewayVirtualInterface({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayVirtualInterfaceId` | `string` | Yes | The ID of the local virtual interface to delete. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayVirtualInterface` | `object \| null` | No | Information about the deleted local gateway virtual interface. |
+
+<AccordionGroup>
+<Accordion title="LocalGatewayVirtualInterface full type">
+
+```text
+{
+  LocalGatewayVirtualInterfaceId?: string | null,
+  LocalGatewayId?: string | null,
+  LocalGatewayVirtualInterfaceGroupId?: string | null,
+  LocalGatewayVirtualInterfaceArn?: string | null,
+  OutpostLagId?: string | null,
+  Vlan?: number | null,
+  LocalAddress?: string | null,
+  PeerAddress?: string | null,
+  LocalBgpAsn?: number | null,
+  PeerBgpAsn?: number | null,
+  PeerBgpAsnExtended?: number | null,
+  OwnerId?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  ConfigurationState?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteLocalGatewayVirtualInterfaceGroup
+
+`ec2.deleteLocalGatewayVirtualInterfaceGroup`
+
+Delete the specified local gateway interface group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteLocalGatewayVirtualInterfaceGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayVirtualInterfaceGroupId` | `string` | Yes | The ID of the local gateway virtual interface group to delete. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LocalGatewayVirtualInterfaceGroup` | `object \| null` | No | Information about the deleted local gateway virtual interface group. |
+
+<AccordionGroup>
+<Accordion title="LocalGatewayVirtualInterfaceGroup full type">
+
+```text
+{
+  LocalGatewayVirtualInterfaceGroupId?: string | null,
+  LocalGatewayVirtualInterfaceIds?: (string | null)[] | null,
+  LocalGatewayId?: string | null,
+  OwnerId?: string | null,
+  LocalBgpAsn?: number | null,
+  LocalBgpAsnExtended?: number | null,
+  LocalGatewayVirtualInterfaceGroupArn?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  ConfigurationState?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteManagedPrefixList
+
+`ec2.deleteManagedPrefixList`
+
+Deletes the specified managed prefix list. You must first remove all references to the prefix list in your resources.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteManagedPrefixList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `PrefixListId` | `string` | Yes | The ID of the prefix list. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PrefixList` | `object \| null` | No | Information about the prefix list. |
+
+<AccordionGroup>
+<Accordion title="PrefixList full type">
+
+```text
+{
+  PrefixListId?: string | null,
+  AddressFamily?: string | null,
+  State?: string | null,
+  StateMessage?: string | null,
+  PrefixListArn?: string | null,
+  PrefixListName?: string | null,
+  MaxEntries?: number | null,
+  Version?: number | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  OwnerId?: string | null,
+  IpamPrefixListResolverTargetId?: string | null,
+  IpamPrefixListResolverSyncEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMetricCategory
+
+`ec2.deleteMetricCategory`
+
+Deletes the specified metric category. Associations between the metric category and your instances are removed asynchronously. For more information, see Use metric categories for additional metrics in the Amazon EC2 User Guide .
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteMetricCategory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MetricCategoryId` | `string` | Yes | The ID of the metric category. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the operation, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MetricCategoryId` | `string \| null` | No | The ID of the metric category that was deleted. |
+
+
+
+---
+
+## deleteNatGateway
+
+`ec2.deleteNatGateway`
+
+Deletes the specified NAT gateway. Deleting a public NAT gateway disassociates its Elastic IP address, but does not release the address from your account. Deleting a NAT gateway does not delete any NAT gateway routes in your route tables.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteNatGateway({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `NatGatewayId` | `string` | Yes | The ID of the NAT gateway. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NatGatewayId` | `string \| null` | No | The ID of the NAT gateway. |
+
+
+
+---
+
+## deleteNetworkAcl
+
+`ec2.deleteNetworkAcl`
+
+Deletes the specified network ACL. You can't delete the ACL if it's associated with any subnets. You can't delete the default network ACL.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteNetworkAcl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `NetworkAclId` | `string` | Yes | The ID of the network ACL. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteNetworkAclEntry
+
+`ec2.deleteNetworkAclEntry`
+
+Deletes the specified ingress or egress entry (rule) from the specified network ACL.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteNetworkAclEntry({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `NetworkAclId` | `string` | Yes | The ID of the network ACL. |
+| `RuleNumber` | `number` | Yes | The rule number of the entry to delete. |
+| `Egress` | `boolean` | Yes | Indicates whether the rule is an egress rule. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteNetworkingFlexCostAllocationPolicies
+
+`ec2.deleteNetworkingFlexCostAllocationPolicies`
+
+Deletes one or more flex cost allocation policies.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteNetworkingFlexCostAllocationPolicies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FcaPolicyIds` | `string[]` | Yes | The IDs of the flex cost allocation policies to delete. You can specify up to 50 policy IDs. This parameter is required. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Successful` | `(string \| null)[] \| null` | No | The IDs of the policies that were successfully deleted. |
+| `Failed` | `object[] \| null` | No | Information about the policies that could not be deleted. |
+
+<AccordionGroup>
+<Accordion title="Failed full type">
+
+```text
+(
+  {
+    ResourceId?: string | null,
+    FailureCode?: string | null,
+    FailureReason?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteNetworkInsightsAccessScope
+
+`ec2.deleteNetworkInsightsAccessScope`
+
+Deletes the specified Network Access Scope.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteNetworkInsightsAccessScope({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `NetworkInsightsAccessScopeId` | `string` | Yes | The ID of the Network Access Scope. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInsightsAccessScopeId` | `string \| null` | No | The ID of the Network Access Scope. |
+
+
+
+---
+
+## deleteNetworkInsightsAccessScopeAnalysis
+
+`ec2.deleteNetworkInsightsAccessScopeAnalysis`
+
+Deletes the specified Network Access Scope analysis.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteNetworkInsightsAccessScopeAnalysis({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInsightsAccessScopeAnalysisId` | `string` | Yes | The ID of the Network Access Scope analysis. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInsightsAccessScopeAnalysisId` | `string \| null` | No | The ID of the Network Access Scope analysis. |
+
+
+
+---
+
+## deleteNetworkInsightsAnalysis
+
+`ec2.deleteNetworkInsightsAnalysis`
+
+Deletes the specified network insights analysis.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteNetworkInsightsAnalysis({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `NetworkInsightsAnalysisId` | `string` | Yes | The ID of the network insights analysis. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInsightsAnalysisId` | `string \| null` | No | The ID of the network insights analysis. |
+
+
+
+---
+
+## deleteNetworkInsightsPath
+
+`ec2.deleteNetworkInsightsPath`
+
+Deletes the specified path.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteNetworkInsightsPath({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `NetworkInsightsPathId` | `string` | Yes | The ID of the path. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInsightsPathId` | `string \| null` | No | The ID of the path. |
+
+
+
+---
+
+## deleteNetworkInterface
+
+`ec2.deleteNetworkInterface`
+
+Deletes the specified network interface. You must detach the network interface before you can delete it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteNetworkInterface({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `NetworkInterfaceId` | `string` | Yes | The ID of the network interface. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteNetworkInterfacePermission
+
+`ec2.deleteNetworkInterfacePermission`
+
+Deletes a permission for a network interface. By default, you cannot delete the permission if the account for which you're removing the permission has attached the network interface to an instance. However, you can force delete the permission, regardless of any attachment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteNetworkInterfacePermission({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInterfacePermissionId` | `string` | Yes | The ID of the network interface permission. |
+| `Force` | `boolean` | No | Specify true to remove the permission even if the network interface is attached to an instance. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Return` | `boolean \| null` | No | Is true if the request succeeds and an error otherwise. |
+
+
+
+---
+
+## deletePlacementGroup
+
+`ec2.deletePlacementGroup`
+
+Deletes the specified placement group. You must terminate all instances in the placement group before you can delete the placement group. You cannot delete a placement group that is a parent of a cluster placement group. Delete the cluster placement groups first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deletePlacementGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the operation, without actually making the request, and provides an error response. |
+| `GroupName` | `string` | Yes | The name of the placement group. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deletePublicIpv4Pool
+
+`ec2.deletePublicIpv4Pool`
+
+Delete a public IPv4 pool. A public IPv4 pool is an EC2 IP address pool required for the public IPv4 CIDRs that you own and bring to Amazon Web Services to manage with IPAM. IPv6 addresses you bring to Amazon Web Services, however, use IPAM pools only.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deletePublicIpv4Pool({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | A check for whether you have the required permissions for the action without actually making the request and provides an error response. |
+| `PoolId` | `string` | Yes | The ID of the public IPv4 pool you want to delete. |
+| `NetworkBorderGroup` | `string` | No | The Availability Zone (AZ) or Local Zone (LZ) network border group that the resource that the IP address is assigned to is in. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReturnValue` | `boolean \| null` | No | Information about the result of deleting the public IPv4 pool. |
+
+
+
+---
+
+## deleteQueuedReservedInstances
+
+`ec2.deleteQueuedReservedInstances`
+
+Deletes the queued purchases for the specified Reserved Instances.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteQueuedReservedInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `ReservedInstancesIds` | `string[]` | Yes | The IDs of the Reserved Instances. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SuccessfulQueuedPurchaseDeletions` | `object[] \| null` | No | Information about the queued purchases that were successfully deleted. |
+| `FailedQueuedPurchaseDeletions` | `object[] \| null` | No | Information about the queued purchases that could not be deleted. |
+
+<AccordionGroup>
+<Accordion title="SuccessfulQueuedPurchaseDeletions full type">
+
+```text
+(
+  {
+    ReservedInstancesId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="FailedQueuedPurchaseDeletions full type">
+
+```text
+(
+  {
+    Error?: {
+      Code?: string | null,
+      Message?: string | null
+    } | null,
+    ReservedInstancesId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteRoute
+
+`ec2.deleteRoute`
+
+Deletes the specified route from the specified route table.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteRoute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DestinationPrefixListId` | `string` | No | The ID of the prefix list for the route. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `RouteTableId` | `string` | Yes | The ID of the route table. |
+| `DestinationCidrBlock` | `string` | No | The IPv4 CIDR range for the route. The value you specify must match the CIDR for the route exactly. |
+| `DestinationIpv6CidrBlock` | `string` | No | The IPv6 CIDR range for the route. The value you specify must match the CIDR for the route exactly. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteRouteServer
+
+`ec2.deleteRouteServer`
+
+Deletes the specified route server. Amazon VPC Route Server simplifies routing for traffic between workloads that are deployed within a VPC and its internet gateways.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteRouteServer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RouteServerId` | `string` | Yes | The ID of the route server to delete. |
+| `DryRun` | `boolean` | No | A check for whether you have the required permissions for the action without actually making the request and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RouteServer` | `object \| null` | No | Information about the deleted route server. |
+
+<AccordionGroup>
+<Accordion title="RouteServer full type">
+
+```text
+{
+  RouteServerId?: string | null,
+  AmazonSideAsn?: number | null,
+  State?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  PersistRoutesState?: string | null,
+  PersistRoutesDuration?: number | null,
+  SnsNotificationsEnabled?: boolean | null,
+  SnsTopicArn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteRouteServerEndpoint
+
+`ec2.deleteRouteServerEndpoint`
+
+Deletes the specified route server endpoint. A route server endpoint is an Amazon Web Services-managed component inside a subnet that facilitates BGP (Border Gateway Protocol) connections between your route server and your BGP peers.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteRouteServerEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RouteServerEndpointId` | `string` | Yes | The ID of the route server endpoint to delete. |
+| `DryRun` | `boolean` | No | A check for whether you have the required permissions for the action without actually making the request and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RouteServerEndpoint` | `object \| null` | No | Information about the deleted route server endpoint. |
+
+<AccordionGroup>
+<Accordion title="RouteServerEndpoint full type">
+
+```text
+{
+  RouteServerId?: string | null,
+  RouteServerEndpointId?: string | null,
+  VpcId?: string | null,
+  SubnetId?: string | null,
+  EniId?: string | null,
+  EniAddress?: string | null,
+  State?: string | null,
+  FailureReason?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteRouteServerPeer
+
+`ec2.deleteRouteServerPeer`
+
+Deletes the specified BGP peer from a route server. A route server peer is a session between a route server endpoint and the device deployed in Amazon Web Services (such as a firewall appliance or other network security function running on an EC2 instance).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteRouteServerPeer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RouteServerPeerId` | `string` | Yes | The ID of the route server peer to delete. |
+| `DryRun` | `boolean` | No | A check for whether you have the required permissions for the action without actually making the request and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RouteServerPeer` | `object \| null` | No | Information about the deleted route server peer. |
+
+<AccordionGroup>
+<Accordion title="RouteServerPeer full type">
+
+```text
+{
+  RouteServerPeerId?: string | null,
+  RouteServerEndpointId?: string | null,
+  RouteServerId?: string | null,
+  VpcId?: string | null,
+  SubnetId?: string | null,
+  State?: string | null,
+  FailureReason?: string | null,
+  EndpointEniId?: string | null,
+  EndpointEniAddress?: string | null,
+  PeerAddress?: string | null,
+  BgpOptions?: {
+    PeerAsn?: number | null,
+    PeerLivenessDetection?: string | null
+  } | null,
+  BgpStatus?: {
+    Status?: string | null
+  } | null,
+  BfdStatus?: {
+    Status?: string | null
+  } | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteRouteTable
+
+`ec2.deleteRouteTable`
+
+Deletes the specified route table. You must disassociate the route table from any subnets before you can delete it. You can't delete the main route table.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteRouteTable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `RouteTableId` | `string` | Yes | The ID of the route table. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteSecondaryNetwork
+
+`ec2.deleteSecondaryNetwork`
+
+Deletes a secondary network. You must delete all secondary subnets, virtual edge network gateways, and secondary network ACLs in the secondary network before you can delete the secondary network.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteSecondaryNetwork({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensure Idempotency. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `SecondaryNetworkId` | `string` | Yes | The ID of the secondary network. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SecondaryNetwork` | `object \| null` | No | Information about the secondary network. |
+| `ClientToken` | `string \| null` | No | Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request. |
+
+<AccordionGroup>
+<Accordion title="SecondaryNetwork full type">
+
+```text
+{
+  SecondaryNetworkId?: string | null,
+  SecondaryNetworkArn?: string | null,
+  OwnerId?: string | null,
+  Type?: string | null,
+  VlanMode?: string | null,
+  State?: string | null,
+  StateReason?: string | null,
+  Ipv4CidrBlockAssociations?: (
+    {
+      AssociationId?: string | null,
+      CidrBlock?: string | null,
+      State?: string | null,
+      StateReason?: string | null
+    } | null
+  )[] | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  AvailabilityZone?: string | null,
+  AvailabilityZoneId?: string | null,
+  DefaultNativeVlan?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSecondaryNetworkAcl
+
+`ec2.deleteSecondaryNetworkAcl`
+
+Deletes a secondary network ACL. You must delete all associations for the secondary network ACL before you can delete it. You don't need to delete its entries first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteSecondaryNetworkAcl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensure Idempotency. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `SecondaryNetworkAclId` | `string` | Yes | The ID of the secondary network ACL. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SecondaryNetworkAcl` | `object \| null` | No | Information about the secondary network ACL. |
+| `ClientToken` | `string \| null` | No | Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request. |
+
+<AccordionGroup>
+<Accordion title="SecondaryNetworkAcl full type">
+
+```text
+{
+  SecondaryNetworkAclId?: string | null,
+  SecondaryNetworkAclArn?: string | null,
+  SecondaryNetworkId?: string | null,
+  OwnerId?: string | null,
+  AvailabilityZoneId?: string | null,
+  AvailabilityZone?: string | null,
+  AddressType?: string | null,
+  State?: string | null,
+  StateReason?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSecondaryNetworkAclAssociation
+
+`ec2.deleteSecondaryNetworkAclAssociation`
+
+Deletes an association between a secondary network ACL and a secondary subnet. A secondary subnet that isn't associated with a secondary network ACL denies all inbound and outbound traffic.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteSecondaryNetworkAclAssociation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensure Idempotency. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `SecondaryNetworkAclAssociationId` | `string` | Yes | The ID of the secondary network ACL association. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SecondaryNetworkAclAssociation` | `object \| null` | No | Information about the secondary network ACL association. |
+| `ClientToken` | `string \| null` | No | Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request. |
+
+<AccordionGroup>
+<Accordion title="SecondaryNetworkAclAssociation full type">
+
+```text
+{
+  SecondaryNetworkAclAssociationId?: string | null,
+  SecondaryNetworkAclAssociationArn?: string | null,
+  SecondaryNetworkAclId?: string | null,
+  SecondarySubnetId?: string | null,
+  OwnerId?: string | null,
+  AvailabilityZoneId?: string | null,
+  AvailabilityZone?: string | null,
+  State?: string | null,
+  StateReason?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSecondaryNetworkAclEntries
+
+`ec2.deleteSecondaryNetworkAclEntries`
+
+Deletes one or more entries from a secondary network ACL. You identify each entry by its direction and rule number.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteSecondaryNetworkAclEntries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Entries` | `object[]` | No | The entries to delete. Each entry must exist in the secondary network ACL. |
+| `SecondaryNetworkAclId` | `string` | Yes | The ID of the secondary network ACL. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Entries full type">
+
+```text
+{
+  Direction?: string,
+  RuleNumber?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SecondaryNetworkAclEntries` | `object[] \| null` | No | Information about the entries that were deleted. |
+
+<AccordionGroup>
+<Accordion title="SecondaryNetworkAclEntries full type">
+
+```text
+(
+  {
+    SecondaryNetworkAclId?: string | null,
+    RuleNumber?: number | null,
+    Protocol?: number | null,
+    PortRange?: {
+      From?: number | null,
+      To?: number | null
+    } | null,
+    IcmpTypeCode?: {
+      Code?: number | null,
+      Type?: number | null
+    } | null,
+    Ipv4CidrBlock?: string | null,
+    Ipv6CidrBlock?: string | null,
+    Direction?: string | null,
+    Action?: string | null,
+    OwnerId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSecondarySubnet
+
+`ec2.deleteSecondarySubnet`
+
+Deletes a secondary subnet. A secondary subnet must not contain any secondary interfaces prior to deletion. A virtual-edge secondary subnet also must not have a route table association, route server peers, or a secondary network ACL association prior to deletion.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteSecondarySubnet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensure Idempotency. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `SecondarySubnetId` | `string` | Yes | The ID of the secondary subnet to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SecondarySubnet` | `object \| null` | No | Information about the secondary subnet being deleted. |
+| `ClientToken` | `string \| null` | No | Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request. |
+
+<AccordionGroup>
+<Accordion title="SecondarySubnet full type">
+
+```text
+{
+  SecondarySubnetId?: string | null,
+  SecondarySubnetArn?: string | null,
+  SecondaryNetworkId?: string | null,
+  SecondaryNetworkType?: string | null,
+  OwnerId?: string | null,
+  AvailabilityZoneId?: string | null,
+  AvailabilityZone?: string | null,
+  Ipv4CidrBlockAssociations?: (
+    {
+      AssociationId?: string | null,
+      CidrBlock?: string | null,
+      State?: string | null,
+      StateReason?: string | null
+    } | null
+  )[] | null,
+  State?: string | null,
+  StateReason?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  Ipv6CidrBlockAssociations?: (
+    {
+      AssociationId?: string | null,
+      Ipv6CidrBlock?: string | null,
+      State?: string | null,
+      StateReason?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSecurityGroup
+
+`ec2.deleteSecurityGroup`
+
+Deletes a security group. If you attempt to delete a security group that is associated with an instance or network interface, is referenced by another security group in the same VPC, or has a VPC association, the operation fails with DependencyViolation.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteSecurityGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GroupId` | `string` | No | The ID of the security group. |
+| `GroupName` | `string` | No | [Default VPC] The name of the security group. You can specify either the security group name or the security group ID. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Return` | `boolean \| null` | No | Returns true if the request succeeds; otherwise, returns an error. |
+| `GroupId` | `string \| null` | No | The ID of the deleted security group. |
+
+
+
+---
+
+## deleteSnapshot
+
+`ec2.deleteSnapshot`
+
+Deletes the specified snapshot. When you make periodic snapshots of a volume, the snapshots are incremental, and only the blocks on the device that have changed since your last snapshot are saved in the new snapshot.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteSnapshot({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SnapshotId` | `string` | Yes | The ID of the EBS snapshot. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteSpotDatafeedSubscription
+
+`ec2.deleteSpotDatafeedSubscription`
+
+Deletes the data feed for Spot Instances.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteSpotDatafeedSubscription({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteSubnet
+
+`ec2.deleteSubnet`
+
+Deletes the specified subnet. You must terminate all running instances in the subnet before you can delete the subnet.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteSubnet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SubnetId` | `string` | Yes | The ID of the subnet. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteSubnetCidrReservation
+
+`ec2.deleteSubnetCidrReservation`
+
+Deletes a subnet CIDR reservation.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteSubnetCidrReservation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SubnetCidrReservationId` | `string` | Yes | The ID of the subnet CIDR reservation. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DeletedSubnetCidrReservation` | `object \| null` | No | Information about the deleted subnet CIDR reservation. |
+
+<AccordionGroup>
+<Accordion title="DeletedSubnetCidrReservation full type">
+
+```text
+{
+  SubnetCidrReservationId?: string | null,
+  SubnetId?: string | null,
+  Cidr?: string | null,
+  ReservationType?: string | null,
+  OwnerId?: string | null,
+  Description?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTags
+
+`ec2.deleteTags`
+
+Deletes the specified set of tags from the specified set of resources. To list the current tags, use DescribeTags . For more information about tags, see Tag your Amazon EC2 resources in the Amazon Elastic Compute Cloud User Guide .
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Resources` | `string[]` | Yes | The IDs of the resources, separated by spaces. Constraints: Up to 1000 resource IDs. We recommend breaking up this request into smaller batches. |
+| `Tags` | `object[]` | No | The tags to delete. Specify a tag key and an optional tag value to delete specific tags. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key?: string,
+  Value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteTrafficMirrorFilter
+
+`ec2.deleteTrafficMirrorFilter`
+
+Deletes the specified Traffic Mirror filter. You cannot delete a Traffic Mirror filter that is in use by a Traffic Mirror session.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteTrafficMirrorFilter({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficMirrorFilterId` | `string` | Yes | The ID of the Traffic Mirror filter. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficMirrorFilterId` | `string \| null` | No | The ID of the Traffic Mirror filter. |
+
+
+
+---
+
+## deleteTrafficMirrorFilterRule
+
+`ec2.deleteTrafficMirrorFilterRule`
+
+Deletes the specified Traffic Mirror rule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteTrafficMirrorFilterRule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficMirrorFilterRuleId` | `string` | Yes | The ID of the Traffic Mirror rule. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficMirrorFilterRuleId` | `string \| null` | No | The ID of the deleted Traffic Mirror rule. |
+
+
+
+---
+
+## deleteTrafficMirrorSession
+
+`ec2.deleteTrafficMirrorSession`
+
+Deletes the specified Traffic Mirror session.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteTrafficMirrorSession({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficMirrorSessionId` | `string` | Yes | The ID of the Traffic Mirror session. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficMirrorSessionId` | `string \| null` | No | The ID of the deleted Traffic Mirror session. |
+
+
+
+---
+
+## deleteTrafficMirrorTarget
+
+`ec2.deleteTrafficMirrorTarget`
+
+Deletes the specified Traffic Mirror target. You cannot delete a Traffic Mirror target that is in use by a Traffic Mirror session.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteTrafficMirrorTarget({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficMirrorTargetId` | `string` | Yes | The ID of the Traffic Mirror target. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficMirrorTargetId` | `string \| null` | No | The ID of the deleted Traffic Mirror target. |
+
+
+
+---
+
+## deleteTransitGateway
+
+`ec2.deleteTransitGateway`
+
+Deletes the specified transit gateway.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteTransitGateway({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayId` | `string` | Yes | The ID of the transit gateway. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGateway` | `object \| null` | No | Information about the deleted transit gateway. |
+
+<AccordionGroup>
+<Accordion title="TransitGateway full type">
+
+```text
+{
+  TransitGatewayId?: string | null,
+  TransitGatewayArn?: string | null,
+  State?: string | null,
+  OwnerId?: string | null,
+  Description?: string | null,
+  CreationTime?: string | null,
+  Options?: {
+    AmazonSideAsn?: number | null,
+    TransitGatewayCidrBlocks?: (string | null)[] | null,
+    AutoAcceptSharedAttachments?: string | null,
+    DefaultRouteTableAssociation?: string | null,
+    AssociationDefaultRouteTableId?: string | null,
+    DefaultRouteTablePropagation?: string | null,
+    PropagationDefaultRouteTableId?: string | null,
+    VpnEcmpSupport?: string | null,
+    DnsSupport?: string | null,
+    SecurityGroupReferencingSupport?: string | null,
+    MulticastSupport?: string | null,
+    EncryptionSupport?: {
+      EncryptionState?: string | null,
+      StateMessage?: string | null
+    } | null
+  } | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTransitGatewayClientVpnAttachment
+
+`ec2.deleteTransitGatewayClientVpnAttachment`
+
+Deletes a Transit Gateway attachment for a Client VPN endpoint. The Transit Gateway owner can delete the attachment to remove the association between the Client VPN endpoint and the Transit Gateway.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteTransitGatewayClientVpnAttachment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayAttachmentId` | `string` | Yes | The ID of the Transit Gateway attachment. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayClientVpnAttachment` | `object \| null` | No | Information about the Transit Gateway Client VPN attachment. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayClientVpnAttachment full type">
+
+```text
+{
+  TransitGatewayAttachmentId?: string | null,
+  TransitGatewayId?: string | null,
+  ClientVpnEndpointId?: string | null,
+  ClientVpnOwnerId?: string | null,
+  State?: string | null,
+  CreationTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTransitGatewayConnect
+
+`ec2.deleteTransitGatewayConnect`
+
+Deletes the specified Connect attachment. You must first delete any Connect peers for the attachment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteTransitGatewayConnect({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayAttachmentId` | `string` | Yes | The ID of the Connect attachment. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayConnect` | `object \| null` | No | Information about the deleted Connect attachment. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayConnect full type">
+
+```text
+{
+  TransitGatewayAttachmentId?: string | null,
+  TransportTransitGatewayAttachmentId?: string | null,
+  TransitGatewayId?: string | null,
+  State?: string | null,
+  CreationTime?: string | null,
+  Options?: {
+    Protocol?: string | null
+  } | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTransitGatewayConnectPeer
+
+`ec2.deleteTransitGatewayConnectPeer`
+
+Deletes the specified Connect peer.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteTransitGatewayConnectPeer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayConnectPeerId` | `string` | Yes | The ID of the Connect peer. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayConnectPeer` | `object \| null` | No | Information about the deleted Connect peer. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayConnectPeer full type">
+
+```text
+{
+  TransitGatewayAttachmentId?: string | null,
+  TransitGatewayConnectPeerId?: string | null,
+  State?: string | null,
+  CreationTime?: string | null,
+  ConnectPeerConfiguration?: {
+    TransitGatewayAddress?: string | null,
+    PeerAddress?: string | null,
+    InsideCidrBlocks?: (string | null)[] | null,
+    Protocol?: string | null,
+    BgpConfigurations?: (
+      {
+        TransitGatewayAsn?: number | null,
+        PeerAsn?: number | null,
+        TransitGatewayAddress?: string | null,
+        PeerAddress?: string | null,
+        BgpStatus?: string | null
+      } | null
+    )[] | null
+  } | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTransitGatewayMeteringPolicy
+
+`ec2.deleteTransitGatewayMeteringPolicy`
+
+Deletes a transit gateway metering policy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteTransitGatewayMeteringPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayMeteringPolicyId` | `string` | Yes | The ID of the transit gateway metering policy to delete. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayMeteringPolicy` | `object \| null` | No | Information about the deleted transit gateway metering policy. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayMeteringPolicy full type">
+
+```text
+{
+  TransitGatewayMeteringPolicyId?: string | null,
+  TransitGatewayId?: string | null,
+  MiddleboxAttachmentIds?: (string | null)[] | null,
+  State?: string | null,
+  UpdateEffectiveAt?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTransitGatewayMeteringPolicyEntry
+
+`ec2.deleteTransitGatewayMeteringPolicyEntry`
+
+Deletes an entry from a transit gateway metering policy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteTransitGatewayMeteringPolicyEntry({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayMeteringPolicyId` | `string` | Yes | The ID of the transit gateway metering policy containing the entry to delete. |
+| `PolicyRuleNumber` | `number` | Yes | The rule number of the metering policy entry to delete. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayMeteringPolicyEntry` | `object \| null` | No | Information about the deleted transit gateway metering policy entry. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayMeteringPolicyEntry full type">
+
+```text
+{
+  PolicyRuleNumber?: string | null,
+  MeteredAccount?: string | null,
+  State?: string | null,
+  UpdatedAt?: string | null,
+  UpdateEffectiveAt?: string | null,
+  MeteringPolicyRule?: {
+    SourceTransitGatewayAttachmentId?: string | null,
+    SourceTransitGatewayAttachmentType?: string | null,
+    SourceCidrBlock?: string | null,
+    SourcePortRange?: string | null,
+    DestinationTransitGatewayAttachmentId?: string | null,
+    DestinationTransitGatewayAttachmentType?: string | null,
+    DestinationCidrBlock?: string | null,
+    DestinationPortRange?: string | null,
+    Protocol?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTransitGatewayMulticastDomain
+
+`ec2.deleteTransitGatewayMulticastDomain`
+
+Deletes the specified transit gateway multicast domain.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteTransitGatewayMulticastDomain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayMulticastDomainId` | `string` | Yes | The ID of the transit gateway multicast domain. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayMulticastDomain` | `object \| null` | No | Information about the deleted transit gateway multicast domain. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayMulticastDomain full type">
+
+```text
+{
+  TransitGatewayMulticastDomainId?: string | null,
+  TransitGatewayId?: string | null,
+  TransitGatewayMulticastDomainArn?: string | null,
+  OwnerId?: string | null,
+  Options?: {
+    Igmpv2Support?: string | null,
+    StaticSourcesSupport?: string | null,
+    AutoAcceptSharedAssociations?: string | null
+  } | null,
+  State?: string | null,
+  CreationTime?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTransitGatewayNetworkFunctionAttachment
+
+`ec2.deleteTransitGatewayNetworkFunctionAttachment`
+
+Deletes the specified network function attachment. The attachment must be in the available or pendingAcceptance state.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteTransitGatewayNetworkFunctionAttachment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayAttachmentId` | `string` | Yes | The ID of the network function attachment. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayNetworkFunctionAttachment` | `object \| null` | No | Information about the deleted network function attachment. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayNetworkFunctionAttachment full type">
+
+```text
+{
+  TransitGatewayAttachmentId?: string | null,
+  TransitGatewayId?: string | null,
+  TransitGatewayOwnerId?: string | null,
+  ResourceOwnerId?: string | null,
+  ResourceId?: string | null,
+  AvailabilityZones?: (string | null)[] | null,
+  AvailabilityZoneIds?: (string | null)[] | null,
+  State?: string | null,
+  CreationTime?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTransitGatewayPeeringAttachment
+
+`ec2.deleteTransitGatewayPeeringAttachment`
+
+Deletes a transit gateway peering attachment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteTransitGatewayPeeringAttachment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayAttachmentId` | `string` | Yes | The ID of the transit gateway peering attachment. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayPeeringAttachment` | `object \| null` | No | The transit gateway peering attachment. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayPeeringAttachment full type">
+
+```text
+{
+  TransitGatewayAttachmentId?: string | null,
+  AccepterTransitGatewayAttachmentId?: string | null,
+  RequesterTgwInfo?: {
+    TransitGatewayId?: string | null,
+    CoreNetworkId?: string | null,
+    OwnerId?: string | null,
+    Region?: string | null
+  } | null,
+  AccepterTgwInfo?: {
+    TransitGatewayId?: string | null,
+    CoreNetworkId?: string | null,
+    OwnerId?: string | null,
+    Region?: string | null
+  } | null,
+  Options?: {
+    DynamicRouting?: string | null,
+    RequesterAllowMultipathResilience?: boolean | null,
+    RequesterMultipathResilienceMode?: string | null,
+    AccepterAllowMultipathResilience?: boolean | null,
+    AccepterMultipathResilienceMode?: string | null,
+    MultipathResilienceStatus?: string | null
+  } | null,
+  Status?: {
+    Code?: string | null,
+    Message?: string | null
+  } | null,
+  State?: string | null,
+  CreationTime?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTransitGatewayPolicyTable
+
+`ec2.deleteTransitGatewayPolicyTable`
+
+Deletes the specified transit gateway policy table.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteTransitGatewayPolicyTable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayPolicyTableId` | `string` | Yes | The transit gateway policy table to delete. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayPolicyTable` | `object \| null` | No | Provides details about the deleted transit gateway policy table. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayPolicyTable full type">
+
+```text
+{
+  TransitGatewayPolicyTableId?: string | null,
+  TransitGatewayId?: string | null,
+  State?: string | null,
+  CreationTime?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTransitGatewayPolicyTableEntry
+
+`ec2.deleteTransitGatewayPolicyTableEntry`
+
+Deletes the specified transit gateway policy table entry.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteTransitGatewayPolicyTableEntry({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayPolicyTableId` | `string` | Yes | The ID of the transit gateway policy table. |
+| `PolicyRuleNumber` | `string` | Yes | The rule number of the policy table entry to delete. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayPolicyTableEntry` | `object \| null` | No | Describes a transit gateway policy table entry |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayPolicyTableEntry full type">
+
+```text
+{
+  PolicyRuleNumber?: string | null,
+  PolicyRule?: {
+    SourceCidrBlock?: string | null,
+    SourcePortRange?: string | null,
+    DestinationCidrBlock?: string | null,
+    DestinationPortRange?: string | null,
+    Protocol?: string | null,
+    MetaData?: {
+      MetaDataKey?: string | null,
+      MetaDataValue?: string | null
+    } | null
+  } | null,
+  TargetRouteTableId?: string | null,
+  State?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTransitGatewayPrefixListReference
+
+`ec2.deleteTransitGatewayPrefixListReference`
+
+Deletes a reference (route) to a prefix list in a specified transit gateway route table.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteTransitGatewayPrefixListReference({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayRouteTableId` | `string` | Yes | The ID of the route table. |
+| `PrefixListId` | `string` | Yes | The ID of the prefix list. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayPrefixListReference` | `object \| null` | No | Information about the deleted prefix list reference. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayPrefixListReference full type">
+
+```text
+{
+  TransitGatewayRouteTableId?: string | null,
+  PrefixListId?: string | null,
+  PrefixListOwnerId?: string | null,
+  State?: string | null,
+  Blackhole?: boolean | null,
+  TransitGatewayAttachment?: {
+    TransitGatewayAttachmentId?: string | null,
+    ResourceType?: string | null,
+    ResourceId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTransitGatewayRoute
+
+`ec2.deleteTransitGatewayRoute`
+
+Deletes the specified route from the specified transit gateway route table.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteTransitGatewayRoute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayRouteTableId` | `string` | Yes | The ID of the transit gateway route table. |
+| `DestinationCidrBlock` | `string` | Yes | The CIDR range for the route. This must match the CIDR for the route exactly. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Route` | `object \| null` | No | Information about the route. |
+
+<AccordionGroup>
+<Accordion title="Route full type">
+
+```text
+{
+  DestinationCidrBlock?: string | null,
+  PrefixListId?: string | null,
+  TransitGatewayRouteTableAnnouncementId?: string | null,
+  TransitGatewayAttachments?: (
+    {
+      ResourceId?: string | null,
+      TransitGatewayAttachmentId?: string | null,
+      ResourceType?: string | null
+    } | null
+  )[] | null,
+  Type?: string | null,
+  State?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTransitGatewayRouteTable
+
+`ec2.deleteTransitGatewayRouteTable`
+
+Deletes the specified transit gateway route table. Before you can delete a transit gateway route table, you must disassociate all attachments from it by using DisassociateTransitGatewayRouteTable and wait for the disassociations to complete.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteTransitGatewayRouteTable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayRouteTableId` | `string` | Yes | The ID of the transit gateway route table. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayRouteTable` | `object \| null` | No | Information about the deleted transit gateway route table. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayRouteTable full type">
+
+```text
+{
+  TransitGatewayRouteTableId?: string | null,
+  TransitGatewayId?: string | null,
+  State?: string | null,
+  DefaultAssociationRouteTable?: boolean | null,
+  DefaultPropagationRouteTable?: boolean | null,
+  CreationTime?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTransitGatewayRouteTableAnnouncement
+
+`ec2.deleteTransitGatewayRouteTableAnnouncement`
+
+Advertises to the transit gateway that a transit gateway route table is deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteTransitGatewayRouteTableAnnouncement({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayRouteTableAnnouncementId` | `string` | Yes | The transit gateway route table ID that's being deleted. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayRouteTableAnnouncement` | `object \| null` | No | Provides details about a deleted transit gateway route table. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayRouteTableAnnouncement full type">
+
+```text
+{
+  TransitGatewayRouteTableAnnouncementId?: string | null,
+  TransitGatewayId?: string | null,
+  CoreNetworkId?: string | null,
+  PeerTransitGatewayId?: string | null,
+  PeerCoreNetworkId?: string | null,
+  PeeringAttachmentId?: string | null,
+  AnnouncementDirection?: string | null,
+  TransitGatewayRouteTableId?: string | null,
+  State?: string | null,
+  CreationTime?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTransitGatewayVpcAttachment
+
+`ec2.deleteTransitGatewayVpcAttachment`
+
+Deletes the specified VPC attachment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteTransitGatewayVpcAttachment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayAttachmentId` | `string` | Yes | The ID of the attachment. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayVpcAttachment` | `object \| null` | No | Information about the deleted VPC attachment. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayVpcAttachment full type">
+
+```text
+{
+  TransitGatewayAttachmentId?: string | null,
+  TransitGatewayId?: string | null,
+  VpcId?: string | null,
+  VpcOwnerId?: string | null,
+  State?: string | null,
+  SubnetIds?: (string | null)[] | null,
+  CreationTime?: string | null,
+  Options?: {
+    DnsSupport?: string | null,
+    SecurityGroupReferencingSupport?: string | null,
+    Ipv6Support?: string | null,
+    ApplianceModeSupport?: string | null
+  } | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteVerifiedAccessEndpoint
+
+`ec2.deleteVerifiedAccessEndpoint`
+
+Delete an Amazon Web Services Verified Access endpoint.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteVerifiedAccessEndpoint({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VerifiedAccessEndpointId` | `string` | Yes | The ID of the Verified Access endpoint. |
+| `ClientToken` | `string` | No | A unique, case-sensitive token that you provide to ensure idempotency of your modification request. For more information, see Ensuring idempotency. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VerifiedAccessEndpoint` | `object \| null` | No | Details about the Verified Access endpoint. |
+
+<AccordionGroup>
+<Accordion title="VerifiedAccessEndpoint full type">
+
+```text
+{
+  VerifiedAccessInstanceId?: string | null,
+  VerifiedAccessGroupId?: string | null,
+  VerifiedAccessEndpointId?: string | null,
+  ApplicationDomain?: string | null,
+  EndpointType?: string | null,
+  AttachmentType?: string | null,
+  DomainCertificateArn?: string | null,
+  EndpointDomain?: string | null,
+  DeviceValidationDomain?: string | null,
+  SecurityGroupIds?: (string | null)[] | null,
+  LoadBalancerOptions?: {
+    Protocol?: string | null,
+    Port?: number | null,
+    LoadBalancerArn?: string | null,
+    SubnetIds?: (string | null)[] | null,
+    PortRanges?: (
+      {
+        FromPort?: number | null,
+        ToPort?: number | null
+      } | null
+    )[] | null
+  } | null,
+  NetworkInterfaceOptions?: {
+    NetworkInterfaceId?: string | null,
+    Protocol?: string | null,
+    Port?: number | null,
+    PortRanges?: (
+      {
+        FromPort?: number | null,
+        ToPort?: number | null
+      } | null
+    )[] | null
+  } | null,
+  Status?: {
+    Code?: string | null,
+    Message?: string | null
+  } | null,
+  Description?: string | null,
+  CreationTime?: string | null,
+  LastUpdatedTime?: string | null,
+  DeletionTime?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  SseSpecification?: {
+    CustomerManagedKeyEnabled?: boolean | null,
+    KmsKeyArn?: string | null
+  } | null,
+  RdsOptions?: {
+    Protocol?: string | null,
+    Port?: number | null,
+    RdsDbInstanceArn?: string | null,
+    RdsDbClusterArn?: string | null,
+    RdsDbProxyArn?: string | null,
+    RdsEndpoint?: string | null,
+    SubnetIds?: (string | null)[] | null
+  } | null,
+  CidrOptions?: {
+    Cidr?: string | null,
+    PortRanges?: (
+      {
+        FromPort?: number | null,
+        ToPort?: number | null
+      } | null
+    )[] | null,
+    Protocol?: string | null,
+    SubnetIds?: (string | null)[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteVerifiedAccessGroup
+
+`ec2.deleteVerifiedAccessGroup`
+
+Delete an Amazon Web Services Verified Access group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteVerifiedAccessGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VerifiedAccessGroupId` | `string` | Yes | The ID of the Verified Access group. |
+| `ClientToken` | `string` | No | A unique, case-sensitive token that you provide to ensure idempotency of your modification request. For more information, see Ensuring idempotency. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VerifiedAccessGroup` | `object \| null` | No | Details about the Verified Access group. |
+
+<AccordionGroup>
+<Accordion title="VerifiedAccessGroup full type">
+
+```text
+{
+  VerifiedAccessGroupId?: string | null,
+  VerifiedAccessInstanceId?: string | null,
+  Description?: string | null,
+  Owner?: string | null,
+  VerifiedAccessGroupArn?: string | null,
+  CreationTime?: string | null,
+  LastUpdatedTime?: string | null,
+  DeletionTime?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  SseSpecification?: {
+    CustomerManagedKeyEnabled?: boolean | null,
+    KmsKeyArn?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteVerifiedAccessInstance
+
+`ec2.deleteVerifiedAccessInstance`
+
+Delete an Amazon Web Services Verified Access instance.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteVerifiedAccessInstance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VerifiedAccessInstanceId` | `string` | Yes | The ID of the Verified Access instance. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `ClientToken` | `string` | No | A unique, case-sensitive token that you provide to ensure idempotency of your modification request. For more information, see Ensuring idempotency. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VerifiedAccessInstance` | `object \| null` | No | Details about the Verified Access instance. |
+
+<AccordionGroup>
+<Accordion title="VerifiedAccessInstance full type">
+
+```text
+{
+  VerifiedAccessInstanceId?: string | null,
+  Description?: string | null,
+  VerifiedAccessTrustProviders?: (
+    {
+      VerifiedAccessTrustProviderId?: string | null,
+      Description?: string | null,
+      TrustProviderType?: string | null,
+      UserTrustProviderType?: string | null,
+      DeviceTrustProviderType?: string | null
+    } | null
+  )[] | null,
+  CreationTime?: string | null,
+  LastUpdatedTime?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  FipsEnabled?: boolean | null,
+  CidrEndpointsCustomSubDomain?: {
+    SubDomain?: string | null,
+    Nameservers?: (string | null)[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteVerifiedAccessTrustProvider
+
+`ec2.deleteVerifiedAccessTrustProvider`
+
+Delete an Amazon Web Services Verified Access trust provider.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteVerifiedAccessTrustProvider({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VerifiedAccessTrustProviderId` | `string` | Yes | The ID of the Verified Access trust provider. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `ClientToken` | `string` | No | A unique, case-sensitive token that you provide to ensure idempotency of your modification request. For more information, see Ensuring idempotency. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VerifiedAccessTrustProvider` | `object \| null` | No | Details about the Verified Access trust provider. |
+
+<AccordionGroup>
+<Accordion title="VerifiedAccessTrustProvider full type">
+
+```text
+{
+  VerifiedAccessTrustProviderId?: string | null,
+  Description?: string | null,
+  TrustProviderType?: string | null,
+  UserTrustProviderType?: string | null,
+  DeviceTrustProviderType?: string | null,
+  OidcOptions?: {
+    Issuer?: string | null,
+    AuthorizationEndpoint?: string | null,
+    TokenEndpoint?: string | null,
+    UserInfoEndpoint?: string | null,
+    ClientId?: string | null,
+    ClientSecret?: string | null,
+    Scope?: string | null
+  } | null,
+  DeviceOptions?: {
+    TenantId?: string | null,
+    PublicSigningKeyUrl?: string | null
+  } | null,
+  PolicyReferenceName?: string | null,
+  CreationTime?: string | null,
+  LastUpdatedTime?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  SseSpecification?: {
+    CustomerManagedKeyEnabled?: boolean | null,
+    KmsKeyArn?: string | null
+  } | null,
+  NativeApplicationOidcOptions?: {
+    PublicSigningKeyEndpoint?: string | null,
+    Issuer?: string | null,
+    AuthorizationEndpoint?: string | null,
+    TokenEndpoint?: string | null,
+    UserInfoEndpoint?: string | null,
+    ClientId?: string | null,
+    Scope?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteVirtualEdgeNetworkGateway
+
+`ec2.deleteVirtualEdgeNetworkGateway`
+
+Deletes a virtual edge network gateway. A virtual edge network gateway must not have any route tables or allowed advertisements prior to deletion.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteVirtualEdgeNetworkGateway({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensure Idempotency. |
+| `VirtualEdgeNetworkGatewayId` | `string` | Yes | The ID of the virtual edge network gateway. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VirtualEdgeNetworkGateway` | `object \| null` | No | Information about the virtual edge network gateway. |
+| `ClientToken` | `string \| null` | No | Unique, case-sensitive identifier to ensure the idempotency of the request. Only returned if a client token was provided in the request. |
+
+<AccordionGroup>
+<Accordion title="VirtualEdgeNetworkGateway full type">
+
+```text
+{
+  VirtualEdgeNetworkGatewayId?: string | null,
+  VirtualEdgeNetworkGatewayArn?: string | null,
+  OwnerId?: string | null,
+  SecondaryNetworkId?: string | null,
+  AvailabilityZoneId?: string | null,
+  AvailabilityZone?: string | null,
+  State?: string | null,
+  StateReason?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteVirtualEdgeNetworkGatewayAllowedAdvertisement
+
+`ec2.deleteVirtualEdgeNetworkGatewayAllowedAdvertisement`
+
+Deletes an allowed advertisement from a virtual edge network gateway. An allowed advertisement is identified by the ID of the virtual edge network gateway and its CIDR block. An allowed advertisement must not be used by a secondary subnet, and must not cover an advertised route, prior to deletion.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.ec2.deleteVirtualEdgeNetworkGatewayAllowedAdvertisement({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VirtualEdgeNetworkGatewayId` | `string` | Yes | The ID of the virtual edge network gateway. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Ipv4CidrBlock` | `string` | No | The IPv4 CIDR block of the allowed advertisement. You must specify either Ipv4CidrBlock or Ipv6CidrBlock, but not both. |
+| `Ipv6CidrBlock` | `string` | No | The IPv6 CIDR block of the allowed advertisement. You must specify either Ipv4CidrBlock or Ipv6CidrBlock, but not both. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VirtualEdgeNetworkGatewayAllowedAdvertisement` | `object \| null` | No | Information about the allowed advertisement. |
+
+<AccordionGroup>
+<Accordion title="VirtualEdgeNetworkGatewayAllowedAdvertisement full type">
+
+```text
+{
+  VirtualEdgeNetworkGatewayId?: string | null,
+  IpamPoolId?: string | null,
+  Ipv4CidrBlock?: string | null,
+  Ipv6CidrBlock?: string | null,
+  OwnerId?: string | null,
+  State?: string | null,
+  StateReason?: string | null,
+  Types?: (string | null)[] | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>

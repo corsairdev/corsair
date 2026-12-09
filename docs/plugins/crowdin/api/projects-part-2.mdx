@@ -1,1036 +1,12 @@
 ---
 title: "Crowdin API: Projects, part 2 of 3"
 sidebarTitle: "Projects (2/3)"
-description: "Crowdin API reference for Projects, part 2 of 3: 58 `crowdin.api.*` operations with input and output types."
+description: "Crowdin API reference for Projects, part 2 of 3: 85 `crowdin.api.*` operations with input and output types."
 ---
 
 <Info>
-This part has `projects.files.create` to `projects.reportsSettingsTemplates.get`. Part of the [Crowdin API reference](/plugins/crowdin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+This part has `projects.files.replace` to `projects.systemPlaceholders.list`. Part of the [Crowdin API reference](/plugins/crowdin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
-
-## files.create
-
-`projects.files.create`
-
-Add File (POST /projects/&#123;projectId&#125;/files).
-
-**Risk:** `write`
-
-```ts
-await corsair.crowdin.api.projects.files.create({ projectId: 42, storageId: 1, name: 'Checkout' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
-| `storageId` | `number` | Yes | Storage Identifier. Get via [List Storages](#operation/api.storages.getMany) |
-| `name` | `string` | Yes | File name __Note:__ Can't contain `\\ / : * ? " < > \|` symbols. `ZIP` files are not allowed. |
-| `branchId` | `number` | No | Branch Identifier — defines branch to which file will be added. Get via [List Branches](#operation/api.projects.branches.getMany) __Note:__ Can't be used with `directoryId` in same request |
-| `directoryId` | `number` | No | Directory Identifier — defines directory to which file will be added. Get via [List Directories](#operation/api.projects.directories.getMany) __Note:__ Can't be used with `branchId` in same request |
-| `title` | `string` | No | Use to provide more details for translators. Title is available in UI only |
-| `context` | `string` | No | Use to provide context about whole file |
-| `type` | `auto \| android \| macosx \| resx \| properties \| gettext \| yaml \| php \| json \| xml \| ini \| rc \| resw \| resjson \| qtts \| joomla \| chrome \| dtd \| dklang \| flex \| nsh \| wxl \| xliff \| xliff_two \| html \| haml \| txt \| csv \| md \| mdx_v1 \| mdx_v2 \| flsnp \| fm_html \| fm_md \| mediawiki \| docx \| vsdx \| pdf \| xlsx \| sbv \| properties_play \| properties_xml \| maxthon \| go_json \| dita \| idml \| mif \| stringsdict \| plist \| vtt \| vdf \| srt \| stf \| toml \| contentful_rt \| svg \| js \| coffee \| ts \| i18next_json \| xaml \| arb \| adoc \| fbt \| webxml \| nestjs_i18n \| loc` | No | Values available: - empty value or 'auto' — Try to detect file type by extension or MIME type - 'android' — Android (*.xml) - 'macosx' — Mac OS X / iOS (*.strings) - 'resx' — .NET, Windows Phone (*.resx) - 'properties' — Java (*.properties) - 'gettext' — GNU GetText (*.po, *.pot) - 'yaml' — Ruby On Rails (*.yaml, *.yml) - 'php' — Hypertext Preprocessor (*.php) - 'json' — Generic JSON (*.json) - 'xml' — Generic XML (*.xml) - 'ini' — Generic INI (*.ini) - 'rc' — Windows Resources (*.rc) - 'resw' — Windows 8 Metro (*.resw) - 'resjson' — Windows 8 Metro (*.resjson) - 'qtts' — Nokia Qt (*.ts) - 'joomla' — Joomla localizable resources (*.ini) - 'chrome' — Google Chrome Extension (*.json) - 'dtd' — Mozilla DTD (*.dtd) - 'dklang' — Delphi DKLang (*.dklang) - 'flex' — Flex (*.properties) - 'nsh' — NSIS Installer Resources (*.nsh) - 'wxl' — WiX Installer (*.wxl) - 'xliff' — XLIFF (*.xliff, *.xlf) - 'xliff_two' — XLIFF 2.0 (*.xliff, *.xlf) - 'html' — HTML (*.html, *.htm, *.xhtml, *.xhtm, *.xht, *.hbs, *.liquid) - 'haml' — Haml (*.haml) - 'txt' — Plain Text (*.txt) - 'csv' — Comma Separated Values (*.csv) - 'md' — Markdown (*.md, *.text, *.markdown...) - 'flsnp' — MadCap Flare (*.flnsp, .flpgpl .fltoc) - 'fm_html' — Jekyll HTML (*.html) - 'fm_md' — Jekyll Markdown (*.md) - 'mediawiki' — MediaWiki (*.wiki, *.wikitext, *.mediawiki) - 'docx' — Microsoft Office, OpenOffice.org Documents, Adobe InDesign, Adobe FrameMaker(*.docx, *.dotx, *.docm, *.dotm, *.xlsx, *.xltx, *.xlsm, *.xltm, *.pptx, *.potx, *.ppsx, *.pptm, *.potm, *.ppsm, *.odt, *.ods, *.odg, *.odp, *.imdl, *.mif) - 'vsdx' — Microsoft Visio (*.vsdx, *.vsdm) - 'pdf' — PDF (*.pdf) - 'xlsx' — Microsoft Excel (*.xlsx) - 'sbv' — Youtube .sbv (*.sbv) - 'properties_play' — Play Framework - 'properties_xml' — Java Application (*.xml) - 'maxthon' — Maxthon Browser (*.ini) - 'go_json' — Go (*.gotext.json) - 'dita' — DITA Document (*.dita, *.ditamap) - 'mif' — Adobe FrameMaker (*.mif) - 'idml' — Adobe InDesign (*.idml) - 'stringsdict' — iOS (*.stringsdict) - 'plist' — Mac OS property list (*.plist) - 'vtt' — Video Subtitling and WebVTT (*.vtt) - 'vdf' — Steamworks Localization Valve Data File (*.vdf) - 'srt' — SubRip .srt (*.srt) - 'stf' — Salesforce (*.stf) - 'toml' — Toml (*.toml) - 'contentful_rt' — Contentful (*.json) - 'svg' — SVG (*.svg) - 'js' — JavaScript (*.js) - 'coffee' — CoffeeScript (*.coffee) - 'nestjs_i18n' - NestJS i18n - 'loc' — LOC (*.loc) __Note__: Use `docx` type to import each cell as a separate source string for XLSX file |
-| `parserVersion` | `number` | No | Using latest parser version by default. __Note:__ Must be used together with `type` |
-| `importOptions` | `object` | No | — |
-| `exportOptions` | `object` | No | — |
-| `excludedTargetLanguages` | `string[] \| null` | No | Set Target Languages the file should not be translated into. Do not use this option if the file should be available for all project languages. |
-| `attachLabelIds` | `number[]` | No | Attach labels to strings. Get via [List Labels](#operation/api.projects.labels.getMany) |
-
-<AccordionGroup>
-<Accordion title="importOptions full type">
-
-```text
-{
-  firstLineContainsHeader?: boolean,
-  importHiddenSheets?: boolean,
-  importHiddenRows?: boolean,
-  importEqSuggestions?: boolean,
-  autoApproveImported?: boolean,
-  translateHidden?: boolean,
-  addToTm?: boolean,
-  contentSegmentation?: boolean,
-  srxStorageId?: number,
-  importTranslations?: boolean,
-  scheme?: {
-    none?: number,
-    identifier?: number,
-    sourcePhrase?: number,
-    sourceOrTranslation?: number,
-    translation?: number,
-    context?: number,
-    maxLength?: number,
-    translatable?: number,
-    labels?: number
-  }
-} | {
-  translateContent?: boolean,
-  translateAttributes?: boolean,
-  inlineTags?: string[],
-  contentSegmentation?: boolean,
-  translatableElements?: string[],
-  srxStorageId?: number
-} | {
-  inlineTags?: string[],
-  hideAttributeValues?: boolean,
-  contentSegmentation?: boolean,
-  srxStorageId?: number
-} | {
-  cleanTagsAggressively?: boolean,
-  translateHiddenText?: boolean,
-  translateHyperlinkUrls?: boolean,
-  translateHiddenRowsAndColumns?: boolean,
-  importNotes?: boolean,
-  importHiddenSlides?: boolean,
-  contentSegmentation?: boolean,
-  srxStorageId?: number,
-  translateDocProperties?: boolean,
-  translateComments?: boolean,
-  ignoreWhitespaceStyles?: boolean,
-  addTabAsCharacter?: boolean,
-  addLineSeparatorAsCharacter?: boolean,
-  lineSeparatorReplacement?: string,
-  replaceNoBreakHyphenTag?: boolean,
-  ignoreSoftHyphenTag?: boolean,
-  complexFieldDefinitionsToExtract?: string[],
-  translateWordHeadersFooters?: boolean,
-  translateWordGraphicName?: boolean,
-  translateWordGraphicDescription?: boolean,
-  ignoreWordFontColors?: boolean,
-  wordFontColorsMinIgnoranceThreshold?: string,
-  wordFontColorsMaxIgnoranceThreshold?: string,
-  excludeWordStyles?: string[],
-  translateWordInExcludeStyleMode?: boolean,
-  wordHighlightColors?: string[],
-  translateWordInExcludeHighlightMode?: boolean,
-  translateWordExcludeColors?: boolean,
-  wordExcludedColors?: string[],
-  translateExcelCellsCopied?: boolean,
-  translateExcelSheetNames?: boolean,
-  excelExcludedColors?: string[],
-  translateExcelDiagramData?: boolean,
-  translateExcelDrawings?: boolean
-} | {
-  cleanTagsAggressively?: boolean,
-  translateHyperlinkUrls?: boolean,
-  contentSegmentation?: boolean,
-  srxStorageId?: number
-} | {
-  inlineHyperlinkText?: boolean,
-  contentSegmentation?: boolean,
-  srxStorageId?: number
-} | {
-  excludedElements?: string[],
-  inlineTags?: string[],
-  hideAttributeValues?: boolean,
-  contentSegmentation?: boolean,
-  srxStorageId?: number
-} | {
-  excludedElements?: string[],
-  excludedFrontMatterElements?: string[],
-  inlineTags?: string[],
-  hideAttributeValues?: boolean,
-  contentSegmentation?: boolean,
-  srxStorageId?: number
-} | {
-  excludedFrontMatterElements?: string[],
-  excludeCodeBlocks?: boolean,
-  contentSegmentation?: boolean,
-  srxStorageId?: number
-} | {
-  excludedFrontMatterElements?: string[],
-  excludeCodeBlocks?: boolean,
-  contentSegmentation?: boolean,
-  srxStorageId?: number
-} | {
-  excludedFrontMatterElements?: string[],
-  excludeCodeBlocks?: boolean,
-  inlineTags?: string[],
-  contentSegmentation?: boolean,
-  srxStorageId?: number
-} | {
-  importKeyAsSource?: boolean,
-  importTranslations?: boolean
-} | {
-  excludeIncludeDirectives?: boolean
-} | {
-  convertIcu?: boolean,
-  addGenderArgument?: boolean
-} | {
-  contentSegmentation?: boolean,
-  srxStorageId?: number
-}
-```
-</Accordion>
-
-<Accordion title="exportOptions full type">
-
-```text
-{
-  exportPattern?: string
-} | {
-  exportPattern?: string,
-  escapeQuotes?: 0 | 1 | 2 | 3,
-  escapeSpecialCharacters?: 0 | 1
-} | {
-  exportPattern?: string,
-  exportQuotes?: single | double
-} | {
-  exportPattern?: string,
-  strongMarker?: asterisk | underscore,
-  emphasisMarker?: asterisk | underscore,
-  unorderedListBullet?: asterisks | plus | dash,
-  tableColumnWidth?: consolidate | evenly_distribute_cells,
-  frontMatterQuotes?: auto | single | double
-} | {
-  exportPattern?: string,
-  strongMarker?: asterisk | underscore,
-  emphasisMarker?: asterisk | underscore,
-  unorderedListBullet?: asterisks | plus | dash,
-  tableColumnWidth?: consolidate | evenly_distribute_cells
-} | {
-  exportPattern?: string,
-  strongMarker?: asterisk | underscore,
-  emphasisMarker?: asterisk | underscore,
-  unorderedListBullet?: asterisks | plus | dash,
-  tableColumnWidth?: consolidate | evenly_distribute_cells
-} | {
-  exportPattern?: string,
-  allowWordStyleOptimization?: boolean,
-  translateExcelExcludeColors?: boolean
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object \| null` | No | — |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  webUrl?: string | null,
-  id?: number | null,
-  projectId?: number | null,
-  branchId?: number | null | null,
-  directoryId?: number | null | null,
-  name?: string | null,
-  title?: string | null | null,
-  context?: string | null | null,
-  type?: string | null,
-  path?: string | null,
-  status?: string & string | null,
-  revisionId?: number | null,
-  priority?: string | null,
-  importOptions?: {
-    importTranslations?: boolean | null,
-    firstLineContainsHeader?: boolean | null,
-    contentSegmentation?: boolean | null,
-    customSegmentation?: boolean | null,
-    scheme?: {
-      identifier?: number | null,
-      sourcePhrase?: number | null
-    } | null
-  } | {
-    contentSegmentation?: boolean | null,
-    customSegmentation?: boolean | null,
-    inlineTags?: string[] | null,
-    hideAttributeValues?: boolean | null
-  } | {
-    importTranslations?: boolean | null,
-    firstLineContainsHeader?: boolean | null,
-    importHiddenSheets?: boolean | null,
-    importHiddenRows?: boolean | null,
-    contentSegmentation?: boolean | null,
-    customSegmentation?: boolean | null,
-    scheme?: {
-      identifier?: number | null,
-      sourcePhrase?: number | null
-    } | null
-  } | {
-    contentSegmentation?: boolean | null,
-    customSegmentation?: boolean | null,
-    excludedElements?: string[] | null,
-    inlineTags?: string[] | null,
-    hideAttributeValues?: boolean | null
-  } | {
-    contentSegmentation?: boolean | null,
-    customSegmentation?: boolean | null,
-    excludedElements?: string[] | null,
-    inlineTags?: string[] | null,
-    excludedFrontMatterElements?: string[] | null,
-    hideAttributeValues?: boolean | null
-  } | {
-    contentSegmentation?: boolean | null,
-    customSegmentation?: boolean | null,
-    excludeCodeBlocks?: boolean | null,
-    excludedFrontMatterElements?: string[] | null
-  } | {
-    contentSegmentation?: boolean | null,
-    customSegmentation?: boolean | null,
-    excludeCodeBlocks?: boolean | null,
-    excludedFrontMatterElements?: string[] | null
-  } | {
-    contentSegmentation?: boolean | null,
-    customSegmentation?: boolean | null,
-    excludeCodeBlocks?: boolean | null,
-    excludedFrontMatterElements?: string[] | null,
-    inlineTags?: string[] | null
-  } | {
-    translateContent?: boolean | null,
-    translateAttributes?: boolean | null,
-    contentSegmentation?: boolean | null,
-    translatableElements?: string[] | null,
-    customSegmentation?: boolean | null,
-    inlineTags?: string[] | null
-  } | {
-    cleanTagsAggressively?: boolean | null,
-    translateHiddenText?: boolean | null,
-    translateHyperlinkUrls?: boolean | null,
-    translateHiddenRowsAndColumns?: boolean | null,
-    importNotes?: boolean | null,
-    importHiddenSlides?: boolean | null,
-    contentSegmentation?: boolean | null,
-    customSegmentation?: boolean | null,
-    translateDocProperties?: boolean | null,
-    translateComments?: boolean | null,
-    ignoreWhitespaceStyles?: boolean | null,
-    addTabAsCharacter?: boolean | null,
-    addLineSeparatorAsCharacter?: boolean | null,
-    lineSeparatorReplacement?: string | null,
-    replaceNoBreakHyphenTag?: boolean | null,
-    ignoreSoftHyphenTag?: boolean | null,
-    complexFieldDefinitionsToExtract?: string[] | null,
-    translateWordHeadersFooters?: boolean | null,
-    translateWordGraphicName?: boolean | null,
-    translateWordGraphicDescription?: boolean | null,
-    ignoreWordFontColors?: boolean | null,
-    wordFontColorsMinIgnoranceThreshold?: string | null,
-    wordFontColorsMaxIgnoranceThreshold?: string | null,
-    excludeWordStyles?: string[] | null,
-    translateWordInExcludeStyleMode?: boolean | null,
-    wordHighlightColors?: string[] | null,
-    translateWordInExcludeHighlightMode?: boolean | null,
-    translateWordExcludeColors?: boolean | null,
-    wordExcludedColors?: string[] | null,
-    translateExcelCellsCopied?: boolean | null,
-    translateExcelSheetNames?: boolean | null,
-    excelExcludedColors?: string[] | null,
-    translateExcelDiagramData?: boolean | null,
-    translateExcelDrawings?: boolean | null
-  } | {
-    cleanTagsAggressively?: boolean | null,
-    translateHiddenText?: boolean | null,
-    translateHyperlinkUrls?: boolean | null,
-    translateHiddenRowsAndColumns?: boolean | null,
-    importNotes?: boolean | null,
-    importHiddenSlides?: boolean | null,
-    contentSegmentation?: boolean | null,
-    customSegmentation?: boolean | null
-  } | {
-    cleanTagsAggressively?: boolean | null,
-    translateHyperlinkUrls?: boolean | null,
-    contentSegmentation?: boolean | null,
-    customSegmentation?: boolean | null
-  } | {
-    inlineHyperlinkText?: boolean | null,
-    contentSegmentation?: boolean | null,
-    customSegmentation?: boolean | null
-  } | {
-    convertIcu?: boolean | null,
-    addGenderArgument?: boolean | null
-  } | {
-    contentSegmentation?: boolean | null,
-    customSegmentation?: boolean | null
-  } | {
-    customSegmentation?: boolean | null
-  } | {
-    importKeyAsSource?: boolean | null,
-    importTranslations?: boolean | null
-  } | {
-    contentSegmentation?: boolean | null,
-    customSegmentation?: boolean | null,
-    excludeIncludeDirectives?: boolean | null
-  } | null | null,
-  exportOptions?: {
-    exportPattern?: string | null | null
-  } | {
-    exportPattern?: string | null | null,
-    allowWordStyleOptimization?: boolean | null,
-    translateExcelExcludeColors?: boolean | null
-  } | {
-    escapeQuotes?: number | null | null,
-    escapeSpecialCharacters?: number | null | null,
-    exportPattern?: string | null | null
-  } | {
-    exportQuotes?: string | null,
-    exportPattern?: string | null | null
-  } | {
-    exportPattern?: string | null | null,
-    strongMarker?: string | null,
-    emphasisMarker?: string | null,
-    unorderedListBullet?: string | null,
-    tableColumnWidth?: string | null,
-    frontMatterQuotes?: string | null
-  } | {
-    exportPattern?: string | null | null,
-    strongMarker?: string | null,
-    emphasisMarker?: string | null,
-    unorderedListBullet?: string | null,
-    tableColumnWidth?: string | null
-  } | {
-    exportPattern?: string | null | null,
-    strongMarker?: string | null,
-    emphasisMarker?: string | null,
-    unorderedListBullet?: string | null,
-    tableColumnWidth?: string | null
-  } | null | null,
-  excludedTargetLanguages?: string[] | null | null,
-  parserVersion?: number | null | null,
-  createdAt?: string | null | null,
-  updatedAt?: string | null | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## files.delete
-
-`projects.files.delete`
-
-Delete File (DELETE /projects/&#123;projectId&#125;/files/&#123;fileId&#125;).
-
-**Risk:** `destructive` · **Irreversible**
-
-```ts
-await corsair.crowdin.api.projects.files.delete({ projectId: 42, fileId: 54 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
-| `fileId` | `number` | Yes | File Identifier. Get via [List Files](#operation/api.projects.files.getMany) |
-| `prefer` | `string` | No | **[Recommended]** Set to `respond-async` (RFC 7240) to delete asynchronously. The endpoint then returns 202 with a delete operation to poll. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  data?: {
-    identifier?: string | null,
-    status?: string | null,
-    progress?: number | null,
-    attributes?: {
-      branchId?: number | null
-    } | {
-      directoryId?: number | null
-    } | {
-      fileId?: number | null
-    } | null,
-    createdAt?: string | null,
-    updatedAt?: string | null,
-    startedAt?: string | null | null,
-    finishedAt?: string | null | null,
-    error?: {
-      message?: string | null
-    } | null
-  } | null
-} | {
-  success: true
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## files.download
-
-`projects.files.download`
-
-Download File (GET /projects/&#123;projectId&#125;/files/&#123;fileId&#125;/download).
-
-**Risk:** `read`
-
-```ts
-await corsair.crowdin.api.projects.files.download({ projectId: 42, fileId: 54 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
-| `fileId` | `number` | Yes | File Identifier. Get via [List Files](#operation/api.projects.files.getMany) |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object \| null` | No | Class DownloadLinkResponseModel |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  url?: string | null,
-  expireIn?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## files.get
-
-`projects.files.get`
-
-Get File (GET /projects/&#123;projectId&#125;/files/&#123;fileId&#125;).
-
-**Risk:** `read`
-
-```ts
-await corsair.crowdin.api.projects.files.get({ projectId: 42, fileId: 54 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
-| `fileId` | `number` | Yes | File Identifier. Get via [List Files](#operation/api.projects.files.getMany) |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  data?: {
-    webUrl?: string | null,
-    id?: number | null,
-    projectId?: number | null,
-    branchId?: number | null | null,
-    directoryId?: number | null | null,
-    name?: string | null,
-    title?: string | null | null,
-    context?: string | null | null,
-    type?: string | null,
-    path?: string | null,
-    status?: string | null
-  } | null
-} | {
-  data?: {
-    webUrl?: string | null,
-    id?: number | null,
-    projectId?: number | null,
-    branchId?: number | null | null,
-    directoryId?: number | null | null,
-    name?: string | null,
-    title?: string | null | null,
-    context?: string | null | null,
-    type?: string | null,
-    path?: string | null,
-    status?: string & string | null,
-    revisionId?: number | null,
-    priority?: string | null,
-    importOptions?: {
-      importTranslations?: boolean | null,
-      firstLineContainsHeader?: boolean | null,
-      contentSegmentation?: boolean | null,
-      customSegmentation?: boolean | null,
-      scheme?: {
-        identifier?: number | null,
-        sourcePhrase?: number | null
-      } | null
-    } | {
-      contentSegmentation?: boolean | null,
-      customSegmentation?: boolean | null,
-      inlineTags?: string[] | null,
-      hideAttributeValues?: boolean | null
-    } | {
-      importTranslations?: boolean | null,
-      firstLineContainsHeader?: boolean | null,
-      importHiddenSheets?: boolean | null,
-      importHiddenRows?: boolean | null,
-      contentSegmentation?: boolean | null,
-      customSegmentation?: boolean | null,
-      scheme?: {
-        identifier?: number | null,
-        sourcePhrase?: number | null
-      } | null
-    } | {
-      contentSegmentation?: boolean | null,
-      customSegmentation?: boolean | null,
-      excludedElements?: string[] | null,
-      inlineTags?: string[] | null,
-      hideAttributeValues?: boolean | null
-    } | {
-      contentSegmentation?: boolean | null,
-      customSegmentation?: boolean | null,
-      excludedElements?: string[] | null,
-      inlineTags?: string[] | null,
-      excludedFrontMatterElements?: string[] | null,
-      hideAttributeValues?: boolean | null
-    } | {
-      contentSegmentation?: boolean | null,
-      customSegmentation?: boolean | null,
-      excludeCodeBlocks?: boolean | null,
-      excludedFrontMatterElements?: string[] | null
-    } | {
-      contentSegmentation?: boolean | null,
-      customSegmentation?: boolean | null,
-      excludeCodeBlocks?: boolean | null,
-      excludedFrontMatterElements?: string[] | null
-    } | {
-      contentSegmentation?: boolean | null,
-      customSegmentation?: boolean | null,
-      excludeCodeBlocks?: boolean | null,
-      excludedFrontMatterElements?: string[] | null,
-      inlineTags?: string[] | null
-    } | {
-      translateContent?: boolean | null,
-      translateAttributes?: boolean | null,
-      contentSegmentation?: boolean | null,
-      translatableElements?: string[] | null,
-      customSegmentation?: boolean | null,
-      inlineTags?: string[] | null
-    } | {
-      cleanTagsAggressively?: boolean | null,
-      translateHiddenText?: boolean | null,
-      translateHyperlinkUrls?: boolean | null,
-      translateHiddenRowsAndColumns?: boolean | null,
-      importNotes?: boolean | null,
-      importHiddenSlides?: boolean | null,
-      contentSegmentation?: boolean | null,
-      customSegmentation?: boolean | null,
-      translateDocProperties?: boolean | null,
-      translateComments?: boolean | null,
-      ignoreWhitespaceStyles?: boolean | null,
-      addTabAsCharacter?: boolean | null,
-      addLineSeparatorAsCharacter?: boolean | null,
-      lineSeparatorReplacement?: string | null,
-      replaceNoBreakHyphenTag?: boolean | null,
-      ignoreSoftHyphenTag?: boolean | null,
-      complexFieldDefinitionsToExtract?: string[] | null,
-      translateWordHeadersFooters?: boolean | null,
-      translateWordGraphicName?: boolean | null,
-      translateWordGraphicDescription?: boolean | null,
-      ignoreWordFontColors?: boolean | null,
-      wordFontColorsMinIgnoranceThreshold?: string | null,
-      wordFontColorsMaxIgnoranceThreshold?: string | null,
-      excludeWordStyles?: string[] | null,
-      translateWordInExcludeStyleMode?: boolean | null,
-      wordHighlightColors?: string[] | null,
-      translateWordInExcludeHighlightMode?: boolean | null,
-      translateWordExcludeColors?: boolean | null,
-      wordExcludedColors?: string[] | null,
-      translateExcelCellsCopied?: boolean | null,
-      translateExcelSheetNames?: boolean | null,
-      excelExcludedColors?: string[] | null,
-      translateExcelDiagramData?: boolean | null,
-      translateExcelDrawings?: boolean | null
-    } | {
-      cleanTagsAggressively?: boolean | null,
-      translateHiddenText?: boolean | null,
-      translateHyperlinkUrls?: boolean | null,
-      translateHiddenRowsAndColumns?: boolean | null,
-      importNotes?: boolean | null,
-      importHiddenSlides?: boolean | null,
-      contentSegmentation?: boolean | null,
-      customSegmentation?: boolean | null
-    } | {
-      cleanTagsAggressively?: boolean | null,
-      translateHyperlinkUrls?: boolean | null,
-      contentSegmentation?: boolean | null,
-      customSegmentation?: boolean | null
-    } | {
-      inlineHyperlinkText?: boolean | null,
-      contentSegmentation?: boolean | null,
-      customSegmentation?: boolean | null
-    } | {
-      convertIcu?: boolean | null,
-      addGenderArgument?: boolean | null
-    } | {
-      contentSegmentation?: boolean | null,
-      customSegmentation?: boolean | null
-    } | {
-      customSegmentation?: boolean | null
-    } | {
-      importKeyAsSource?: boolean | null,
-      importTranslations?: boolean | null
-    } | {
-      contentSegmentation?: boolean | null,
-      customSegmentation?: boolean | null,
-      excludeIncludeDirectives?: boolean | null
-    } | null | null,
-    exportOptions?: {
-      exportPattern?: string | null | null
-    } | {
-      exportPattern?: string | null | null,
-      allowWordStyleOptimization?: boolean | null,
-      translateExcelExcludeColors?: boolean | null
-    } | {
-      escapeQuotes?: number | null | null,
-      escapeSpecialCharacters?: number | null | null,
-      exportPattern?: string | null | null
-    } | {
-      exportQuotes?: string | null,
-      exportPattern?: string | null | null
-    } | {
-      exportPattern?: string | null | null,
-      strongMarker?: string | null,
-      emphasisMarker?: string | null,
-      unorderedListBullet?: string | null,
-      tableColumnWidth?: string | null,
-      frontMatterQuotes?: string | null
-    } | {
-      exportPattern?: string | null | null,
-      strongMarker?: string | null,
-      emphasisMarker?: string | null,
-      unorderedListBullet?: string | null,
-      tableColumnWidth?: string | null
-    } | {
-      exportPattern?: string | null | null,
-      strongMarker?: string | null,
-      emphasisMarker?: string | null,
-      unorderedListBullet?: string | null,
-      tableColumnWidth?: string | null
-    } | null | null,
-    excludedTargetLanguages?: string[] | null | null,
-    parserVersion?: number | null | null,
-    createdAt?: string | null | null,
-    updatedAt?: string | null | null
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## files.list
-
-`projects.files.list`
-
-List Files (GET /projects/&#123;projectId&#125;/files).
-
-**Risk:** `read`
-
-```ts
-await corsair.crowdin.api.projects.files.list({ projectId: 42 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
-| `orderBy` | `id \| name \| title \| status \| exportPattern \| priority \| createdAt \| updatedAt` | No | Read more about [sorting rules](#section/Introduction/Sorting) |
-| `branchId` | `number` | No | List branch files __Note:__ Can't be used with `directoryId` in the same request. To list the files from all the nested levels within the branch, ensure to use the `recursion` parameter with the `branchId` parameter. |
-| `directoryId` | `number` | No | List directory files __Note:__ Can't be used with `branchId` in the same request. To list the files from all the nested levels within the directory, ensure to use the `recursion` parameter with the `directoryId` parameter. |
-| `filter` | `string` | No | Filter files by `name` |
-| `recursion` | `boolean` | No | Use to list files recursively __Note:__ Works only when `directoryId` or `branchId` parameter is specified |
-| `limit` | `number` | No | A maximum number of items to retrieve |
-| `offset` | `number` | No | A starting offset in the collection |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  data?: {
-    data?: {
-      webUrl?: string | null,
-      id?: number | null,
-      projectId?: number | null,
-      branchId?: number | null | null,
-      directoryId?: number | null | null,
-      name?: string | null,
-      title?: string | null | null,
-      context?: string | null | null,
-      type?: string | null,
-      path?: string | null,
-      status?: string | null
-    } | null
-  }[] | null,
-  pagination?: {
-    offset?: number | null,
-    limit?: number | null
-  } | null
-} | {
-  data?: {
-    data?: {
-      webUrl?: string | null,
-      id?: number | null,
-      projectId?: number | null,
-      branchId?: number | null | null,
-      directoryId?: number | null | null,
-      name?: string | null,
-      title?: string | null | null,
-      context?: string | null | null,
-      type?: string | null,
-      path?: string | null,
-      status?: string & string | null,
-      revisionId?: number | null,
-      priority?: string | null,
-      importOptions?: {
-        importTranslations?: boolean | null,
-        firstLineContainsHeader?: boolean | null,
-        contentSegmentation?: boolean | null,
-        customSegmentation?: boolean | null,
-        scheme?: {
-          identifier?: number | null,
-          sourcePhrase?: number | null
-        } | null
-      } | {
-        contentSegmentation?: boolean | null,
-        customSegmentation?: boolean | null,
-        inlineTags?: string[] | null,
-        hideAttributeValues?: boolean | null
-      } | {
-        importTranslations?: boolean | null,
-        firstLineContainsHeader?: boolean | null,
-        importHiddenSheets?: boolean | null,
-        importHiddenRows?: boolean | null,
-        contentSegmentation?: boolean | null,
-        customSegmentation?: boolean | null,
-        scheme?: {
-          identifier?: number | null,
-          sourcePhrase?: number | null
-        } | null
-      } | {
-        contentSegmentation?: boolean | null,
-        customSegmentation?: boolean | null,
-        excludedElements?: string[] | null,
-        inlineTags?: string[] | null,
-        hideAttributeValues?: boolean | null
-      } | {
-        contentSegmentation?: boolean | null,
-        customSegmentation?: boolean | null,
-        excludedElements?: string[] | null,
-        inlineTags?: string[] | null,
-        excludedFrontMatterElements?: string[] | null,
-        hideAttributeValues?: boolean | null
-      } | {
-        contentSegmentation?: boolean | null,
-        customSegmentation?: boolean | null,
-        excludeCodeBlocks?: boolean | null,
-        excludedFrontMatterElements?: string[] | null
-      } | {
-        contentSegmentation?: boolean | null,
-        customSegmentation?: boolean | null,
-        excludeCodeBlocks?: boolean | null,
-        excludedFrontMatterElements?: string[] | null
-      } | {
-        contentSegmentation?: boolean | null,
-        customSegmentation?: boolean | null,
-        excludeCodeBlocks?: boolean | null,
-        excludedFrontMatterElements?: string[] | null,
-        inlineTags?: string[] | null
-      } | {
-        translateContent?: boolean | null,
-        translateAttributes?: boolean | null,
-        contentSegmentation?: boolean | null,
-        translatableElements?: string[] | null,
-        customSegmentation?: boolean | null,
-        inlineTags?: string[] | null
-      } | {
-        cleanTagsAggressively?: boolean | null,
-        translateHiddenText?: boolean | null,
-        translateHyperlinkUrls?: boolean | null,
-        translateHiddenRowsAndColumns?: boolean | null,
-        importNotes?: boolean | null,
-        importHiddenSlides?: boolean | null,
-        contentSegmentation?: boolean | null,
-        customSegmentation?: boolean | null,
-        translateDocProperties?: boolean | null,
-        translateComments?: boolean | null,
-        ignoreWhitespaceStyles?: boolean | null,
-        addTabAsCharacter?: boolean | null,
-        addLineSeparatorAsCharacter?: boolean | null,
-        lineSeparatorReplacement?: string | null,
-        replaceNoBreakHyphenTag?: boolean | null,
-        ignoreSoftHyphenTag?: boolean | null,
-        complexFieldDefinitionsToExtract?: string[] | null,
-        translateWordHeadersFooters?: boolean | null,
-        translateWordGraphicName?: boolean | null,
-        translateWordGraphicDescription?: boolean | null,
-        ignoreWordFontColors?: boolean | null,
-        wordFontColorsMinIgnoranceThreshold?: string | null,
-        wordFontColorsMaxIgnoranceThreshold?: string | null,
-        excludeWordStyles?: string[] | null,
-        translateWordInExcludeStyleMode?: boolean | null,
-        wordHighlightColors?: string[] | null,
-        translateWordInExcludeHighlightMode?: boolean | null,
-        translateWordExcludeColors?: boolean | null,
-        wordExcludedColors?: string[] | null,
-        translateExcelCellsCopied?: boolean | null,
-        translateExcelSheetNames?: boolean | null,
-        excelExcludedColors?: string[] | null,
-        translateExcelDiagramData?: boolean | null,
-        translateExcelDrawings?: boolean | null
-      } | {
-        cleanTagsAggressively?: boolean | null,
-        translateHiddenText?: boolean | null,
-        translateHyperlinkUrls?: boolean | null,
-        translateHiddenRowsAndColumns?: boolean | null,
-        importNotes?: boolean | null,
-        importHiddenSlides?: boolean | null,
-        contentSegmentation?: boolean | null,
-        customSegmentation?: boolean | null
-      } | {
-        cleanTagsAggressively?: boolean | null,
-        translateHyperlinkUrls?: boolean | null,
-        contentSegmentation?: boolean | null,
-        customSegmentation?: boolean | null
-      } | {
-        inlineHyperlinkText?: boolean | null,
-        contentSegmentation?: boolean | null,
-        customSegmentation?: boolean | null
-      } | {
-        convertIcu?: boolean | null,
-        addGenderArgument?: boolean | null
-      } | {
-        contentSegmentation?: boolean | null,
-        customSegmentation?: boolean | null
-      } | {
-        customSegmentation?: boolean | null
-      } | {
-        importKeyAsSource?: boolean | null,
-        importTranslations?: boolean | null
-      } | {
-        contentSegmentation?: boolean | null,
-        customSegmentation?: boolean | null,
-        excludeIncludeDirectives?: boolean | null
-      } | null | null,
-      exportOptions?: {
-        exportPattern?: string | null | null
-      } | {
-        exportPattern?: string | null | null,
-        allowWordStyleOptimization?: boolean | null,
-        translateExcelExcludeColors?: boolean | null
-      } | {
-        escapeQuotes?: number | null | null,
-        escapeSpecialCharacters?: number | null | null,
-        exportPattern?: string | null | null
-      } | {
-        exportQuotes?: string | null,
-        exportPattern?: string | null | null
-      } | {
-        exportPattern?: string | null | null,
-        strongMarker?: string | null,
-        emphasisMarker?: string | null,
-        unorderedListBullet?: string | null,
-        tableColumnWidth?: string | null,
-        frontMatterQuotes?: string | null
-      } | {
-        exportPattern?: string | null | null,
-        strongMarker?: string | null,
-        emphasisMarker?: string | null,
-        unorderedListBullet?: string | null,
-        tableColumnWidth?: string | null
-      } | {
-        exportPattern?: string | null | null,
-        strongMarker?: string | null,
-        emphasisMarker?: string | null,
-        unorderedListBullet?: string | null,
-        tableColumnWidth?: string | null
-      } | null | null,
-      excludedTargetLanguages?: string[] | null | null,
-      parserVersion?: number | null | null,
-      createdAt?: string | null | null,
-      updatedAt?: string | null | null
-    } | null
-  }[] | null,
-  pagination?: {
-    offset?: number | null,
-    limit?: number | null
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## files.preview
-
-`projects.files.preview`
-
-Download File Preview.
-
-**Risk:** `read`
-
-```ts
-await corsair.crowdin.api.projects.files.preview({ projectId: 42, fileId: 54 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
-| `fileId` | `number` | Yes | File Identifier. Get via [List Files](#operation/api.projects.files.getMany) |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object \| null` | No | Class DownloadLinkResponseModel |
-
-<AccordionGroup>
-<Accordion title="data full type">
-
-```text
-{
-  url?: string | null,
-  expireIn?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
 
 ## files.replace
 
@@ -6227,6 +5203,2246 @@ await corsair.crowdin.api.projects.reportsSettingsTemplates.get({ projectId: 42,
   updatedAt?: string | null | null,
   isPublic?: boolean | null,
   isGlobal?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reportsSettingsTemplates.list
+
+`projects.reportsSettingsTemplates.list`
+
+List Report Settings Templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.reportsSettingsTemplates.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    name?: string | null,
+    currency?: string | null,
+    unit?: string | null,
+    config?: {
+      baseRates?: {
+        fullTranslation?: number | null,
+        proofread?: number | null
+      } | null,
+      individualRates?: {
+        languageIds?: string[] | null,
+        userIds?: number[] | null,
+        fullTranslation?: number | null,
+        proofread?: number | null
+      }[] | null,
+      netRateSchemes?: {
+        tmMatch?: {
+          matchType?: string | null,
+          price?: number | null
+        }[] | null,
+        mtMatch?: {
+          matchType?: string | null,
+          price?: number | null
+        }[] | null | null,
+        aiMatch?: {
+          matchType?: string | null,
+          price?: number | null
+        }[] | null | null,
+        suggestionMatch?: {
+          matchType?: string | null,
+          price?: number | null
+        }[] | null | null
+      } | null,
+      calculateInternalMatches?: boolean | null,
+      includePreTranslatedStrings?: boolean | null,
+      excludeApprovalsForEditedTranslations?: boolean | null,
+      preTranslatedStringsCategorizationAdjustment?: boolean | null,
+      useCategoryBasedProofreadRates?: boolean | null,
+      useTmEditDistance?: boolean | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null,
+    isPublic?: boolean | null,
+    isGlobal?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reportsSettingsTemplates.update
+
+`projects.reportsSettingsTemplates.update`
+
+Edit Report Settings Template.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.reportsSettingsTemplates.update({ projectId: 42, reportSettingsTemplateId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `reportSettingsTemplateId` | `number` | Yes | Report Settings Template Identifier. Get via [List Report Settings Template](#operation/api.projects.reports.settings-templates.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test,
+  path: /name | /isPublic | /currency | /unit | /mode | /config
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  currency?: string | null,
+  unit?: string | null,
+  config?: {
+    baseRates?: {
+      fullTranslation?: number | null,
+      proofread?: number | null
+    } | null,
+    individualRates?: {
+      languageIds?: string[] | null,
+      userIds?: number[] | null,
+      fullTranslation?: number | null,
+      proofread?: number | null
+    }[] | null,
+    netRateSchemes?: {
+      tmMatch?: {
+        matchType?: string | null,
+        price?: number | null
+      }[] | null,
+      mtMatch?: {
+        matchType?: string | null,
+        price?: number | null
+      }[] | null | null,
+      aiMatch?: {
+        matchType?: string | null,
+        price?: number | null
+      }[] | null | null,
+      suggestionMatch?: {
+        matchType?: string | null,
+        price?: number | null
+      }[] | null | null
+    } | null,
+    calculateInternalMatches?: boolean | null,
+    includePreTranslatedStrings?: boolean | null,
+    excludeApprovalsForEditedTranslations?: boolean | null,
+    preTranslatedStringsCategorizationAdjustment?: boolean | null,
+    useCategoryBasedProofreadRates?: boolean | null,
+    useTmEditDistance?: boolean | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  isPublic?: boolean | null,
+  isGlobal?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## screenshots.create
+
+`projects.screenshots.create`
+
+Add Screenshot (POST /projects/&#123;projectId&#125;/screenshots).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.screenshots.create({ projectId: 42, storageId: 1, name: 'Checkout' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `storageId` | `number` | Yes | Storage Identifier. Get via [List Storages](#operation/api.storages.getMany). Storage file must be image in one of the following formats: * 'jpeg' * 'jpg' * 'png' * 'gif' |
+| `name` | `string` | Yes | Screenshot name |
+| `autoTag` | `boolean` | No | Automatically tags screenshot |
+| `fileId` | `number` | No | File Identifier. Get via [List Files](#operation/api.projects.files.getMany) __Note:__ Must be used together with `autoTag`. Can't be used with `directoryId` or `branchId` in same request |
+| `branchId` | `number` | No | Branch identifier. Get via [List Branches](#operation/api.projects.branches.getMany) __Note:__ Must be used together with `autoTag`. Can't be used with `fileId` or `directoryId` in the same request |
+| `directoryId` | `number` | No | Directory Identifier. Get via [List Directories](#operation/api.projects.directories.getMany) __Note:__ Must be used together with `autoTag`. Can't be used with fileId or branchId in same request |
+| `labelIds` | `number[]` | No | Attach labels to the screenshot. Get label ids via [List Labels](#operation/api.projects.labels.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  userId?: number | null,
+  url?: string | null,
+  webUrl?: string | null,
+  name?: string | null,
+  size?: {
+    width?: number | null,
+    height?: number | null
+  } | null,
+  tagsCount?: number | null,
+  tags?: {
+    id?: number | null,
+    screenshotId?: number | null,
+    stringId?: number | null,
+    position?: {
+      x?: number | null,
+      y?: number | null,
+      width?: number | null,
+      height?: number | null
+    } | null,
+    createdAt?: string | null
+  }[] | null,
+  labels?: number[] | null,
+  labelIds?: number[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## screenshots.delete
+
+`projects.screenshots.delete`
+
+Delete Screenshot (DELETE /projects/&#123;projectId&#125;/screenshots/&#123;screenshotId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.screenshots.delete({ projectId: 42, screenshotId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `screenshotId` | `number` | Yes | Screenshot Identifier. Get via [List Screenshots](#operation/api.projects.screenshots.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## screenshots.get
+
+`projects.screenshots.get`
+
+Get Screenshot (GET /projects/&#123;projectId&#125;/screenshots/&#123;screenshotId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.screenshots.get({ projectId: 42, screenshotId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `screenshotId` | `number` | Yes | Screenshot Identifier. Get via [List Screenshots](#operation/api.projects.screenshots.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  userId?: number | null,
+  url?: string | null,
+  webUrl?: string | null,
+  name?: string | null,
+  size?: {
+    width?: number | null,
+    height?: number | null
+  } | null,
+  tagsCount?: number | null,
+  tags?: {
+    id?: number | null,
+    screenshotId?: number | null,
+    stringId?: number | null,
+    position?: {
+      x?: number | null,
+      y?: number | null,
+      width?: number | null,
+      height?: number | null
+    } | null,
+    createdAt?: string | null
+  }[] | null,
+  labels?: number[] | null,
+  labelIds?: number[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## screenshots.list
+
+`projects.screenshots.list`
+
+List Screenshots (GET /projects/&#123;projectId&#125;/screenshots).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.screenshots.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `search` | `string` | No | Search screenshots by name, tagged strings or file names that include screenshots. |
+| `orderBy` | `id \| name \| tagsCount \| createdAt \| updatedAt` | No | Read more about [sorting rules](#section/Introduction/Sorting) |
+| `stringId` | `number` | No | String Identifier. Get via [List Strings](#operation/api.projects.strings.getMany). __Note:__ Can't be used with `stringIds` in the same request. |
+| `stringIds` | `string` | No | String Identifiers. Get via [List Strings](#operation/api.projects.strings.getMany). __Note:__ Can't be used with `stringId` in the same request. |
+| `labelIds` | `string` | No | Label Identifiers. Get via [List Labels](#operation/api.projects.labels.getMany) |
+| `excludeLabelIds` | `string` | No | Label Identifiers. Get via [List Labels](#operation/api.projects.labels.getMany) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    userId?: number | null,
+    url?: string | null,
+    webUrl?: string | null,
+    name?: string | null,
+    size?: {
+      width?: number | null,
+      height?: number | null
+    } | null,
+    tagsCount?: number | null,
+    tags?: {
+      id?: number | null,
+      screenshotId?: number | null,
+      stringId?: number | null,
+      position?: {
+        x?: number | null,
+        y?: number | null,
+        width?: number | null,
+        height?: number | null
+      } | null,
+      createdAt?: string | null
+    }[] | null,
+    labels?: number[] | null,
+    labelIds?: number[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## screenshots.replace
+
+`projects.screenshots.replace`
+
+Update Screenshot (PUT /projects/&#123;projectId&#125;/screenshots/&#123;screenshotId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.screenshots.replace({
+	projectId: 42,
+	screenshotId: 1,
+	storageId: 1,
+	name: 'Checkout',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `screenshotId` | `number` | Yes | Screenshot Identifier. Get via [List Screenshots](#operation/api.projects.screenshots.getMany) |
+| `storageId` | `number` | Yes | Storage Identifier. Get via [List Storages](#operation/api.storages.getMany) |
+| `name` | `string` | Yes | Screenshot name |
+| `usePreviousTags` | `boolean` | No | Use previous tags |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  userId?: number | null,
+  url?: string | null,
+  webUrl?: string | null,
+  name?: string | null,
+  size?: {
+    width?: number | null,
+    height?: number | null
+  } | null,
+  tagsCount?: number | null,
+  tags?: {
+    id?: number | null,
+    screenshotId?: number | null,
+    stringId?: number | null,
+    position?: {
+      x?: number | null,
+      y?: number | null,
+      width?: number | null,
+      height?: number | null
+    } | null,
+    createdAt?: string | null
+  }[] | null,
+  labels?: number[] | null,
+  labelIds?: number[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## screenshots.update
+
+`projects.screenshots.update`
+
+Edit Screenshot (PATCH /projects/&#123;projectId&#125;/screenshots/&#123;screenshotId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.screenshots.update({ projectId: 42, screenshotId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `screenshotId` | `number` | Yes | Screenshot Identifier. Get via [List Screenshots](#operation/api.projects.screenshots.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test,
+  path: /name | /labelIds
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  userId?: number | null,
+  url?: string | null,
+  webUrl?: string | null,
+  name?: string | null,
+  size?: {
+    width?: number | null,
+    height?: number | null
+  } | null,
+  tagsCount?: number | null,
+  tags?: {
+    id?: number | null,
+    screenshotId?: number | null,
+    stringId?: number | null,
+    position?: {
+      x?: number | null,
+      y?: number | null,
+      width?: number | null,
+      height?: number | null
+    } | null,
+    createdAt?: string | null
+  }[] | null,
+  labels?: number[] | null,
+  labelIds?: number[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## screenshotsTags.create
+
+`projects.screenshotsTags.create`
+
+Add Tag (POST /projects/&#123;projectId&#125;/screenshots/&#123;screenshotId&#125;/tags).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.screenshotsTags.create({ projectId: 42, screenshotId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `screenshotId` | `number` | Yes | Screenshot Identifier. Get via [List Screenshots](#operation/api.projects.screenshots.getMany) |
+| `body` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  stringId: number,
+  position?: {
+    x: number,
+    y: number,
+    width: number,
+    height: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    screenshotId?: number | null,
+    stringId?: number | null,
+    position?: {
+      x?: number | null,
+      y?: number | null,
+      width?: number | null,
+      height?: number | null
+    } | null,
+    createdAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## screenshotsTags.delete
+
+`projects.screenshotsTags.delete`
+
+Delete Tag (DELETE /projects/&#123;projectId&#125;/screenshots/&#123;screenshotId&#125;/tags/&#123;tagId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.screenshotsTags.delete({ projectId: 42, screenshotId: 1, tagId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `screenshotId` | `number` | Yes | Screenshot Identifier. Get via [List Screenshots](#operation/api.projects.screenshots.getMany) |
+| `tagId` | `number` | Yes | Tag Identifier. Get via [List Tags](#operation/api.projects.screenshots.tags.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## screenshotsTags.deleteMany
+
+`projects.screenshotsTags.deleteMany`
+
+Clear Tags (DELETE /projects/&#123;projectId&#125;/screenshots/&#123;screenshotId&#125;/tags).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.screenshotsTags.deleteMany({ projectId: 42, screenshotId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `screenshotId` | `number` | Yes | Screenshot Identifier. Get via [List Screenshots](#operation/api.projects.screenshots.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## screenshotsTags.get
+
+`projects.screenshotsTags.get`
+
+Get Tag (GET /projects/&#123;projectId&#125;/screenshots/&#123;screenshotId&#125;/tags/&#123;tagId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.screenshotsTags.get({ projectId: 42, screenshotId: 1, tagId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `screenshotId` | `number` | Yes | Screenshot Identifier. Get via [List Screenshots](#operation/api.projects.screenshots.getMany) |
+| `tagId` | `number` | Yes | Tag Identifier. Get via [List Tags](#operation/api.projects.screenshots.tags.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  screenshotId?: number | null,
+  stringId?: number | null,
+  position?: {
+    x?: number | null,
+    y?: number | null,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## screenshotsTags.list
+
+`projects.screenshotsTags.list`
+
+List Tags (GET /projects/&#123;projectId&#125;/screenshots/&#123;screenshotId&#125;/tags).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.screenshotsTags.list({ projectId: 42, screenshotId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `screenshotId` | `number` | Yes | Screenshot Identifier. Get via [List Screenshots](#operation/api.projects.screenshots.getMany) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    screenshotId?: number | null,
+    stringId?: number | null,
+    position?: {
+      x?: number | null,
+      y?: number | null,
+      width?: number | null,
+      height?: number | null
+    } | null,
+    createdAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## screenshotsTags.replace
+
+`projects.screenshotsTags.replace`
+
+Replace Tags (Auto Tag).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.screenshotsTags.replace({ projectId: 42, screenshotId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `screenshotId` | `number` | Yes | Screenshot Identifier. Get via [List Screenshots](#operation/api.projects.screenshots.getMany) |
+| `body` | `object[] \| object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  stringId: number,
+  position?: {
+    x: number,
+    y: number,
+    width: number,
+    height: number
+  }
+}[] | {
+  autoTag: boolean,
+  fileId?: number,
+  branchId?: number,
+  directoryId?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    screenshotId?: number | null,
+    stringId?: number | null,
+    position?: {
+      x?: number | null,
+      y?: number | null,
+      width?: number | null,
+      height?: number | null
+    } | null,
+    createdAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## screenshotsTags.update
+
+`projects.screenshotsTags.update`
+
+Edit Tag (PATCH /projects/&#123;projectId&#125;/screenshots/&#123;screenshotId&#125;/tags/&#123;tagId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.screenshotsTags.update({ projectId: 42, screenshotId: 1, tagId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `screenshotId` | `number` | Yes | Screenshot Identifier. Get via [List Screenshots](#operation/api.projects.screenshots.getMany) |
+| `tagId` | `number` | Yes | Tag Identifier. Get via [List Tags](#operation/api.projects.screenshots.tags.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test,
+  path: /stringId | /position
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  screenshotId?: number | null,
+  stringId?: number | null,
+  position?: {
+    x?: number | null,
+    y?: number | null,
+    width?: number | null,
+    height?: number | null
+  } | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## strings.create
+
+`projects.strings.create`
+
+Add String (POST /projects/&#123;projectId&#125;/strings).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.strings.create({
+	projectId: 42,
+	text: 'Continue to payment',
+	identifier: 'checkout.continue_to_payment',
+	fileId: 54,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `text` | `string \| object` | Yes | — |
+| `identifier` | `string \| string \| string` | No | — |
+| `fileId` | `number` | No | File Identifier. Get via [List Files](#operation/api.projects.files.getMany) |
+| `context` | `string` | No | Use to provide additional information for better source text understanding |
+| `isHidden` | `boolean` | No | Defines whether to make string unavailable for translation |
+| `maxLength` | `number` | No | Max. length of translated text (0 – unlimited) |
+| `labelIds` | `number[]` | No | Label Identifiers. Get via [List Labels](#operation/api.projects.labels.getMany) |
+| `branchId` | `number` | No | Branch Identifier. Get via [List Branches](#operation/api.projects.branches.getMany) |
+
+<AccordionGroup>
+<Accordion title="text full type">
+
+```text
+string | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  projectId?: number | null,
+  branchId?: number | null | null,
+  identifier?: string | null,
+  text?: string | {
+  } | null | null,
+  type?: string | null,
+  context?: string | null,
+  maxLength?: number | null,
+  isHidden?: boolean | null,
+  isDuplicate?: boolean | null,
+  masterStringId?: number | null | null,
+  hasPlurals?: boolean | null,
+  isIcu?: boolean | null,
+  labelIds?: number[] | null,
+  webUrl?: string | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null,
+  fileId?: number | null,
+  directoryId?: number | null | null,
+  revision?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## strings.delete
+
+`projects.strings.delete`
+
+Delete String (DELETE /projects/&#123;projectId&#125;/strings/&#123;stringId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.strings.delete({ projectId: 42, stringId: 21 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `stringId` | `number` | Yes | String Identifier. Get via [List Strings](#operation/api.projects.strings.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## strings.get
+
+`projects.strings.get`
+
+Get String (GET /projects/&#123;projectId&#125;/strings/&#123;stringId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.strings.get({ projectId: 42, stringId: 21 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `stringId` | `number` | Yes | String Identifier. Get via [List Strings](#operation/api.projects.strings.getMany) |
+| `denormalizePlaceholders` | `0 \| 1` | No | Enable denormalize placeholders |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  projectId?: number | null,
+  branchId?: number | null | null,
+  identifier?: string | null,
+  text?: string | {
+  } | null | null,
+  type?: string | null,
+  context?: string | null,
+  maxLength?: number | null,
+  isHidden?: boolean | null,
+  isDuplicate?: boolean | null,
+  masterStringId?: number | null | null,
+  hasPlurals?: boolean | null,
+  isIcu?: boolean | null,
+  labelIds?: number[] | null,
+  webUrl?: string | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null,
+  fileId?: number | null,
+  directoryId?: number | null | null,
+  revision?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## strings.list
+
+`projects.strings.list`
+
+List Strings (GET /projects/&#123;projectId&#125;/strings).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.strings.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `orderBy` | `id \| text \| identifier \| context \| createdAt \| updatedAt \| type` | No | Read more about [sorting rules](#section/Introduction/Sorting) |
+| `denormalizePlaceholders` | `0 \| 1` | No | Enable denormalize placeholders |
+| `labelIds` | `string` | No | Filter strings by `labelIds`. Label Identifiers. Get via [List Labels](#operation/api.projects.labels.getMany) |
+| `fileId` | `number` | No | File Identifier. Get via [List Files](#operation/api.projects.files.getMany) __Note:__ Can't be used with `taskId`, `directoryId` or `branchId` in same request |
+| `branchId` | `number` | No | Branch Identifier. Get via [List Branches](#operation/api.projects.branches.getMany) __Note:__ Can't be used with `taskId`, `fileId` or `directoryId` in the same request |
+| `directoryId` | `number` | No | Directory Identifier. Get via [List Directories](#operation/api.projects.directories.getMany) __Note:__ Can't be used with `taskId`, `fileId` or `branchId` in same request |
+| `taskId` | `number` | No | Task Identifier. Get via [List Tasks](#operation/api.projects.tasks.getMany) __Note:__ Can't be used with `fileId`, `directoryId` or `branchId` in same request |
+| `croql` | `string` | No | Filter strings by [CroQL](https://developer.crowdin.com/croql/) __Note:__ Can be used only with `denormalizePlaceholders`, `orderBy`, `offset` and `limit` in same request |
+| `filter` | `string` | No | Filter strings by `identifier`, `text` or `context` |
+| `scope` | `identifier \| text \| context` | No | Specify field to be the target of filtering. It can be one scope or a list of comma-separated scopes |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    projectId?: number | null,
+    branchId?: number | null | null,
+    identifier?: string | null,
+    text?: string | {
+    } | null | null,
+    type?: string | null,
+    context?: string | null,
+    maxLength?: number | null,
+    isHidden?: boolean | null,
+    isDuplicate?: boolean | null,
+    masterStringId?: number | null | null,
+    hasPlurals?: boolean | null,
+    isIcu?: boolean | null,
+    labelIds?: number[] | null,
+    webUrl?: string | null,
+    createdAt?: string | null | null,
+    updatedAt?: string | null | null,
+    fileId?: number | null,
+    directoryId?: number | null | null,
+    revision?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## strings.update
+
+`projects.strings.update`
+
+Edit String (PATCH /projects/&#123;projectId&#125;/strings/&#123;stringId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.strings.update({ projectId: 42, stringId: 21 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `stringId` | `number` | Yes | String Identifier. Get via [List Strings](#operation/api.projects.strings.getMany) |
+| `updateOption` | `keep_translations_and_approvals \| keep_translations \| clear_translations_and_approvals` | No | Defines whether to keep existing translations and approvals for updated string. __NOTE:__ Applied only when `text` or `identifier` is changed. |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test,
+  path: /identifier | /text | /text/{
+    pluralCategoryName
+  } | /context | /isHidden | /maxLength | /labelIds
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  projectId?: number | null,
+  branchId?: number | null | null,
+  identifier?: string | null,
+  text?: string | {
+  } | null | null,
+  type?: string | null,
+  context?: string | null,
+  maxLength?: number | null,
+  isHidden?: boolean | null,
+  isDuplicate?: boolean | null,
+  masterStringId?: number | null | null,
+  hasPlurals?: boolean | null,
+  isIcu?: boolean | null,
+  labelIds?: number[] | null,
+  webUrl?: string | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null,
+  fileId?: number | null,
+  directoryId?: number | null | null,
+  revision?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## strings.updateMany
+
+`projects.strings.updateMany`
+
+String Batch Operations.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.strings.updateMany({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `updateOption` | `keep_translations_and_approvals \| keep_translations \| clear_translations_and_approvals` | No | Defines whether to keep existing translations and approvals for updated strings. __NOTE:__ Applied only when `text` or `identifier` is changed. |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | remove | add,
+  path: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    projectId?: number | null,
+    branchId?: number | null | null,
+    identifier?: string | null,
+    text?: string | {
+    } | null | null,
+    type?: string | null,
+    context?: string | null,
+    maxLength?: number | null,
+    isHidden?: boolean | null,
+    isDuplicate?: boolean | null,
+    masterStringId?: number | null | null,
+    hasPlurals?: boolean | null,
+    isIcu?: boolean | null,
+    labelIds?: number[] | null,
+    webUrl?: string | null,
+    createdAt?: string | null | null,
+    updatedAt?: string | null | null,
+    fileId?: number | null,
+    directoryId?: number | null | null,
+    revision?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stringsExporterSettings.create
+
+`projects.stringsExporterSettings.create`
+
+Add Project Strings Exporter Settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.stringsExporterSettings.create({
+	projectId: 42,
+	format: 'android',
+	settings: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `format` | `string \| string \| string` | Yes | — |
+| `settings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  convertPlaceholders?: boolean,
+  convertLineBreaks?: boolean,
+  useCdataForStringsWithTags?: boolean
+} | {
+  convertPlaceholders?: boolean,
+  convertLineBreaks?: boolean,
+  exportContext?: boolean
+} | {
+  languagePairMapping?: Record<string, {
+    sourceLanguageId?: string
+  }>,
+  copySourceToEmptyTarget?: boolean,
+  exportTranslatorsComment?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  format?: string | null,
+  settings?: {
+    convertPlaceholders?: boolean | null,
+    convertLineBreaks?: boolean | null,
+    useCdataForStringsWithTags?: boolean | null
+  } | {
+    convertPlaceholders?: boolean | null,
+    convertLineBreaks?: boolean | null,
+    exportContext?: boolean | null
+  } | {
+    languagePairMapping?: Record<string, {
+      sourceLanguageId?: string | null
+    }> | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stringsExporterSettings.delete
+
+`projects.stringsExporterSettings.delete`
+
+Delete Project Strings Exporter Settings.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.stringsExporterSettings.delete({ projectId: 42, systemStringsExporterSettingsId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `systemStringsExporterSettingsId` | `number` | Yes | System strings exporter Settings Identifier. Get via [List Project Strings Exporter Settings](#operation/api.projects.strings-exporter-settings.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## stringsExporterSettings.get
+
+`projects.stringsExporterSettings.get`
+
+Get Project Strings Exporter Settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.stringsExporterSettings.get({ projectId: 42, systemStringsExporterSettingsId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `systemStringsExporterSettingsId` | `number` | Yes | System strings exporter Settings Identifier. Get via [List Project Strings Exporter Settings](#operation/api.projects.strings-exporter-settings.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  format?: string | null,
+  settings?: {
+    convertPlaceholders?: boolean | null,
+    convertLineBreaks?: boolean | null,
+    useCdataForStringsWithTags?: boolean | null
+  } | {
+    convertPlaceholders?: boolean | null,
+    convertLineBreaks?: boolean | null,
+    exportContext?: boolean | null
+  } | {
+    languagePairMapping?: Record<string, {
+      sourceLanguageId?: string | null
+    }> | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stringsExporterSettings.list
+
+`projects.stringsExporterSettings.list`
+
+List Project Strings Exporter Settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.stringsExporterSettings.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    format?: string | null,
+    settings?: {
+      convertPlaceholders?: boolean | null,
+      convertLineBreaks?: boolean | null,
+      useCdataForStringsWithTags?: boolean | null
+    } | {
+      convertPlaceholders?: boolean | null,
+      convertLineBreaks?: boolean | null,
+      exportContext?: boolean | null
+    } | {
+      languagePairMapping?: Record<string, {
+        sourceLanguageId?: string | null
+      }> | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stringsExporterSettings.update
+
+`projects.stringsExporterSettings.update`
+
+Edit Project Strings Exporter Settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.stringsExporterSettings.update({ projectId: 42, systemStringsExporterSettingsId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `systemStringsExporterSettingsId` | `number` | Yes | System strings exporter Settings Identifier. Get via [List Project Strings Exporter Settings](#operation/api.projects.strings-exporter-settings.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test,
+  path: /format | /settings
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  format?: string | null,
+  settings?: {
+    convertPlaceholders?: boolean | null,
+    convertLineBreaks?: boolean | null,
+    useCdataForStringsWithTags?: boolean | null
+  } | {
+    convertPlaceholders?: boolean | null,
+    convertLineBreaks?: boolean | null,
+    exportContext?: boolean | null
+  } | {
+    languagePairMapping?: Record<string, {
+      sourceLanguageId?: string | null
+    }> | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stringsReplacements.create
+
+`projects.stringsReplacements.create`
+
+Replace Text in Source Strings.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.stringsReplacements.create({ projectId: 42, text: 'Continue to payment', replaceWith: 'Space' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `text` | `string` | Yes | Text to find in the source strings, 1 to 128 characters. Matched literally, without regular expressions __Note:__ In plural strings, only the main form is searched. On a match, file-based projects get the text replaced in every form, string-based projects in the main form only |
+| `replaceWith` | `string` | Yes | Text that replaces every match, up to 10000 characters. Inserted literally: `$1` or `\\0` stay as typed. An empty string removes the matches |
+| `matchMode` | `phrase \| allWords \| entireText` | No | How `text` is matched. One of: `phrase` finds the whole phrase anywhere in a string, `allWords` finds strings that contain every word of `text` and replaces each of these words, `entireText` finds strings whose whole text equals `text`. Default is `phrase` |
+| `caseSensitive` | `boolean` | No | If `true`, the letter case of `text` must match. Default is `false` |
+| `fileIds` | `number[]` | No | Limit the replacement to the strings of the given files. Get via [List Files](#operation/api.projects.files.getMany). All project files by default __Note:__ Can't be used with `directoryIds` or `branchIds` in the same request |
+| `directoryIds` | `number[]` | No | Limit the replacement to the strings of the files in the given directories, nested directories included. Get via [List Directories](#operation/api.projects.directories.getMany) __Note:__ Can't be used with `fileIds` or `branchIds` in the same request |
+| `branchIds` | `number[]` | No | Limit the replacement to the strings of the files in the given branches. Get via [List Branches](#operation/api.projects.branches.getMany) __Note:__ Can't be used with `fileIds` or `directoryIds` in the same request |
+| `stringIds` | `number[]` | No | Limit the replacement to the given strings, for example to the matches of a dry run that should really be replaced. Get via [List String Replacement Matches](#operation/api.projects.strings.replacements.matches.getMany). Up to 10000 IDs |
+| `updateOption` | `keep_translations_and_approvals \| keep_translations \| clear_translations_and_approvals` | No | What happens to the translations of the changed strings. One of: `keep_translations_and_approvals`, `keep_translations` (approvals are removed), `clear_translations_and_approvals`. Default is `keep_translations_and_approvals` |
+| `dryRun` | `boolean` | No | If `true`, the matches are found and listed, but no string is changed. Default is `false` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    text?: string | null,
+    replaceWith?: string | null,
+    matchMode?: string | null,
+    caseSensitive?: boolean | null,
+    fileIds?: number[] | null,
+    directoryIds?: number[] | null,
+    branchIds?: number[] | null,
+    stringIds?: number[] | null,
+    updateOption?: string | null,
+    dryRun?: boolean | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stringsReplacements.get
+
+`projects.stringsReplacements.get`
+
+Get String Replacement Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.stringsReplacements.get({ projectId: 42, replacementId: '50fb3506-4127-4ba8-8296-f97dc7e3e0c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `replacementId` | `string` | Yes | ID of the source string replacement. Get via [Replace Text in Source Strings](#operation/api.projects.strings.replacements.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    text?: string | null,
+    replaceWith?: string | null,
+    matchMode?: string | null,
+    caseSensitive?: boolean | null,
+    fileIds?: number[] | null,
+    directoryIds?: number[] | null,
+    branchIds?: number[] | null,
+    stringIds?: number[] | null,
+    updateOption?: string | null,
+    dryRun?: boolean | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stringsReplacementsMatches.list
+
+`projects.stringsReplacementsMatches.list`
+
+List String Replacement Matches.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.stringsReplacementsMatches.list({ projectId: 42, replacementId: '50fb3506-4127-4ba8-8296-f97dc7e3e0c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `replacementId` | `string` | Yes | ID of the source string replacement. Get via [Replace Text in Source Strings](#operation/api.projects.strings.replacements.post) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    stringId?: number | null,
+    text?: string | null | null,
+    replacedText?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stringsReplacementsSummary.get
+
+`projects.stringsReplacementsSummary.get`
+
+Get String Replacement Summary.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.stringsReplacementsSummary.get({ projectId: 42, replacementId: '50fb3506-4127-4ba8-8296-f97dc7e3e0c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `replacementId` | `string` | Yes | ID of the source string replacement. Get via [Replace Text in Source Strings](#operation/api.projects.strings.replacements.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dryRun?: boolean | null,
+  status?: string | null,
+  details?: {
+    matched?: number | null,
+    replaced?: number | null,
+    skippedProtected?: number | null,
+    skippedUnsupported?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stringsUploads.create
+
+`projects.stringsUploads.create`
+
+Upload Strings (POST /projects/&#123;projectId&#125;/strings/uploads).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.stringsUploads.create({ projectId: 42, storageId: 1, branchId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `storageId` | `number` | Yes | Storage Identifier. Get via [List Storages](#operation/api.storages.getMany) |
+| `branchId` | `number` | Yes | Branch Identifier — defines branch to which file will be added. Get via [List Branches](#operation/api.projects.branches.getMany) |
+| `type` | `auto \| android \| macosx \| arb \| csv \| json \| xlsx \| xliff \| xliff_two \| resx \| gettext \| i18next_json \| properties \| properties_xml \| properties_play \| yaml \| string_catalog \| nestjs_i18n \| stringsdict` | No | Values available: * empty value or 'auto' — Try to detect file type by extension or MIME type * 'android' — Android (*.xml) * 'macosx' — Mac OS X / iOS (*.strings) * 'arb' — Application Resource Bundle (*.arb) * 'csv' — Comma Separated Values (*.csv) * 'json' — Generic JSON (*.json) * 'xliff' — XLIFF (*.xliff, *.xlf) * 'xliff_two' — XLIFF 2.0 (*.xliff, *.xlf) * 'xlsx' — Microsoft Excel (*.xlsx) * 'resx' — .NET, Windows Phone (*.resx) * 'gettext' — GNU GetText (*.po, *.pot) * 'i18next_json' — i18next (*.json) * 'properties' — Java (*.properties) * 'properties_xml' — Java Application (*.xml) * 'properties_play' — Play Framework * 'yaml' — Ruby On Rails (*.yaml, *.yml) * 'string_catalog' — String Catalog (*.xcstrings) * 'nestjs_i18n' — NestJS i18n (*.json) * 'stringsdict' — iOS (*.stringsdict) |
+| `parserVersion` | `number` | No | Using latest parser version by default. __Note:__ Must be used together with `type` |
+| `labelIds` | `number[]` | No | Attach labels to strings. Get via [List Labels](#operation/api.projects.labels.getMany) |
+| `updateStrings` | `boolean` | No | Update strings that have the same keys |
+| `cleanupMode` | `boolean` | No | If `true`, all strings with a system label that do not exist in the file will be deleted. |
+| `importOptions` | `object` | No | — |
+| `updateOption` | `clear_translations_and_approvals \| keep_translations \| keep_translations_and_approvals` | No | Defines whether to keep existing translations and approvals for updated strings. __Note:__ Must be used together with `updateStrings = true` |
+
+<AccordionGroup>
+<Accordion title="importOptions full type">
+
+```text
+{
+  scheme?: {
+    none?: number,
+    identifier?: number,
+    sourcePhrase?: number,
+    sourceOrTranslation?: number,
+    translation?: number,
+    context?: number,
+    translatable?: number
+  }
+} | {
+  importKeyAsSource?: boolean,
+  importTranslations?: boolean
+} | {
+  contentSegmentation?: boolean,
+  srxStorageId?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    branchId?: number | null,
+    storageId?: number | null,
+    fileType?: string | null,
+    parserVersion?: number | null,
+    labelIds?: number[] | null,
+    updateStrings?: boolean | null,
+    cleanupMode?: boolean | null,
+    importOptions?: {
+      scheme?: {
+        none?: number | null,
+        identifier?: number | null,
+        sourcePhrase?: number | null,
+        sourceOrTranslation?: number | null,
+        translation?: number | null,
+        context?: number | null,
+        translatable?: number | null
+      } | null
+    } | {
+      importKeyAsSource?: boolean | null,
+      importTranslations?: boolean | null
+    } | {
+      contentSegmentation?: boolean | null,
+      srxStorageId?: number | null
+    } | null,
+    updateOption?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stringsUploads.get
+
+`projects.stringsUploads.get`
+
+Upload Strings Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.stringsUploads.get({ projectId: 42, uploadId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `uploadId` | `string` | Yes | Upload Strings Identifier, consists of 36 characters. Get via [Upload Strings](#operation/api.projects.strings.uploads.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    branchId?: number | null,
+    storageId?: number | null,
+    fileType?: string | null,
+    parserVersion?: number | null,
+    labelIds?: number[] | null,
+    updateStrings?: boolean | null,
+    cleanupMode?: boolean | null,
+    importOptions?: {
+      scheme?: {
+        none?: number | null,
+        identifier?: number | null,
+        sourcePhrase?: number | null,
+        sourceOrTranslation?: number | null,
+        translation?: number | null,
+        context?: number | null,
+        translatable?: number | null
+      } | null
+    } | {
+      importKeyAsSource?: boolean | null,
+      importTranslations?: boolean | null
+    } | {
+      contentSegmentation?: boolean | null,
+      srxStorageId?: number | null
+    } | null,
+    updateOption?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## systemPlaceholders.list
+
+`projects.systemPlaceholders.list`
+
+List Project System Placeholders.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.systemPlaceholders.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    isEnabled?: boolean | null,
+    label?: string | null,
+    examples?: string[] | null,
+    description?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
 } | null
 ```
 </Accordion>

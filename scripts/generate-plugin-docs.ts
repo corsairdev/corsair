@@ -45,6 +45,7 @@ import {
 	navEntryPages,
 	pageAnchors,
 	planApiPages,
+	SPLIT_PAGE_LIMITS,
 	shortSummary,
 	syncPluginReferenceTab,
 } from './api-docs-split.ts';
@@ -1667,6 +1668,7 @@ function buildApiMdx(
 	apiExamples: PluginDocsFile['apiExamples'],
 	apiNotes?: PluginDocsFile['apiNotes'],
 	limits: ApiPageLimits = API_PAGE_LIMITS,
+	splitLimits: ApiPageLimits = SPLIT_PAGE_LIMITS,
 ): SplitDocsOutput {
 	const byGroup = new Map<string, typeof data.api>();
 	for (const ep of data.api) {
@@ -1714,8 +1716,8 @@ ${sections.join('\n')}
 	// The limits count operations only; leave room for each page's
 	// frontmatter and intro so the whole page stays under them.
 	const pageLimits: ApiPageLimits = {
-		maxLines: limits.maxLines - 100,
-		maxBytes: limits.maxBytes - 10_000,
+		maxLines: splitLimits.maxLines - 100,
+		maxHtmlBytes: splitLimits.maxHtmlBytes - 20_000,
 	};
 	const plan = planApiPages(
 		groupNames.flatMap((g) =>
@@ -1947,6 +1949,7 @@ function buildWebhooksMdx(
 	title: string,
 	data: PluginDocsIntrospection,
 	limits: ApiPageLimits = API_PAGE_LIMITS,
+	splitLimits: ApiPageLimits = SPLIT_PAGE_LIMITS,
 ): SplitDocsOutput {
 	const entries = data.webhooks
 		.map((wh) => {
@@ -2114,8 +2117,8 @@ ${events}
 	// map and handler setup stay here, and each group of events gets a page,
 	// with its events under `##`.
 	const pageLimits: ApiPageLimits = {
-		maxLines: limits.maxLines - 100,
-		maxBytes: limits.maxBytes - 10_000,
+		maxLines: splitLimits.maxLines - 100,
+		maxHtmlBytes: splitLimits.maxHtmlBytes - 20_000,
 	};
 	const entryByKey = new Map<string, WebhookEntry>();
 	const plan = planApiPages(

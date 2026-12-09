@@ -1,31 +1,48 @@
 ---
-title: "Stripe API: Issuing, part 2 of 4"
-sidebarTitle: "Issuing (2/4)"
-description: "Stripe API reference for Issuing, part 2 of 4: 3 `stripe.api.*` operations with input and output types."
+title: "Stripe API: Issuing, part 2 of 2"
+sidebarTitle: "Issuing (2/2)"
+description: "Stripe API reference for Issuing, part 2 of 2: 10 `stripe.api.*` operations with input and output types."
 ---
 
 <Info>
-This part has `issuing.cardholders.get` to `issuing.cardholders.update`. Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+This part has `issuing.personalizationDesigns.list` to `issuing.transactions.update`. Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## cardholders.get
+## personalizationDesigns.list
 
-`issuing.cardholders.get`
+`issuing.personalizationDesigns.list`
 
-Retrieve a cardholder. Retrieves an Issuing Cardholder object.
+List all personalization designs. Returns a list of personalization design objects. The objects are sorted in descending order by creation date, with the most recently created object appearing first.
 
 **Risk:** `read`
 
 ```ts
-await corsair.stripe.api.issuing.cardholders.get({});
+await corsair.stripe.api.issuing.personalizationDesigns.list({});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `cardholder` | `string` | Yes | Unique identifier for the object. |
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
 | `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `lookup_keys` | `string[]` | No | Only return personalization designs with the given lookup keys. |
+| `preferences` | `object` | No | Only return personalization designs with the given preferences. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+| `status` | `active \| inactive \| rejected \| review` | No | Only return personalization designs with the given status. |
+
+<AccordionGroup>
+<Accordion title="preferences full type">
+
+```text
+{
+  is_default?: boolean,
+  is_platform_default?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -33,72 +50,155 @@ await corsair.stripe.api.issuing.cardholders.get({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `billing` | `object \| null` | No | — |
-| `company` | `object \| null` | No | Additional information about a `company` cardholder. |
-| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
-| `email` | `string \| null \| null` | No | The cardholder's email address. |
-| `id` | `string \| null` | No | Unique identifier for the object. |
-| `individual` | `object \| null` | No | Additional information about an `individual` cardholder. |
-| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
-| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
-| `name` | `string \| null` | No | The cardholder's name. This will be printed on cards issued to them. |
-| `object` | `issuing.cardholder \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
-| `phone_number` | `string \| null \| null` | No | The cardholder's phone number. This is required for all cardholders who will be creating EU cards. See the [3D Secure documentation](https://docs.stripe.com/issuing/3d-secure#when-is-3d-secure-applied) for more details. |
-| `preferred_locales` | `(de \| en \| es \| fr \| it \| string \| null)[] \| null \| null` | No | The cardholder’s preferred locales (languages), ordered by preference. Locales can be `de`, `en`, `es`, `fr`, or `it`. This changes the language of the [3D Secure flow](https://docs.stripe.com/issuing/3d-secure) and one-time password messages sent to the cardholder. |
-| `requirements` | `object \| null` | No | — |
-| `spending_controls` | `object \| null` | No | Rules that control spending across this cardholder's cards. Refer to our [documentation](https://docs.stripe.com/issuing/controls/spending-controls) for more details. |
-| `status` | `active \| blocked \| inactive \| string \| null` | No | Specifies whether to permit authorizations on this cardholder's cards. |
-| `type` | `company \| individual \| string \| null` | No | One of `individual` or `company`. See [Choose a cardholder type](https://docs.stripe.com/issuing/other/choose-cardholder) for more details. |
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
 
 <AccordionGroup>
-<Accordion title="billing full type">
+<Accordion title="data full type">
+
+```text
+(
+  {
+    card_logo?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    carrier_text?: {
+      footer_body?: string | null | null,
+      footer_title?: string | null | null,
+      header_body?: string | null | null,
+      header_title?: string | null | null
+    } | null | null,
+    created?: number | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    lookup_key?: string | null | null,
+    metadata?: {
+    } | null,
+    name?: string | null | null,
+    object?: issuing.personalization_design | string | null,
+    physical_bundle?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    preferences?: {
+      is_default?: boolean | null,
+      is_platform_default?: boolean | null | null
+    } | null,
+    rejection_reasons?: {
+      card_logo?: (geographic_location | inappropriate | network_name | non_binary_image | non_fiat_currency | other | other_entity | promotional_material | string | null)[] | null | null,
+      carrier_text?: (geographic_location | inappropriate | network_name | non_fiat_currency | other | other_entity | promotional_material | string | null)[] | null | null
+    } | null,
+    status?: active | inactive | rejected | review | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## personalizationDesigns.update
+
+`issuing.personalizationDesigns.update`
+
+Update a personalization design. Updates a card personalization object.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.issuing.personalizationDesigns.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personalization_design` | `string` | Yes | Unique identifier for the object. |
+| `card_logo` | `string \| ""` | No | The file for the card logo, for use with physical bundles that support card logos. Must have a `purpose` value of `issuing_logo`. |
+| `carrier_text` | `object \| ""` | No | Hash containing carrier text, for use with physical bundles that support carrier text. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `lookup_key` | `string \| ""` | No | A lookup key used to retrieve personalization designs dynamically from a static string. This may be up to 200 characters. |
+| `metadata` | `object` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
+| `name` | `string \| ""` | No | Friendly display name. Providing an empty string will set the field to null. |
+| `physical_bundle` | `string` | No | The physical bundle object belonging to this personalization design. |
+| `preferences` | `object` | No | Information on whether this personalization design is used to create cards when one is not specified. |
+| `transfer_lookup_key` | `boolean` | No | If set to true, will atomically remove the lookup key from the existing personalization design, and assign it to this personalization design. |
+
+<AccordionGroup>
+<Accordion title="carrier_text full type">
 
 ```text
 {
-  address?: {
-    city?: string | null | null,
-    country?: string | null | null,
-    line1?: string | null | null,
-    line2?: string | null | null,
-    postal_code?: string | null | null,
-    state?: string | null | null
-  } | null
-} | null
+  footer_body?: string | "",
+  footer_title?: string | "",
+  header_body?: string | "",
+  header_title?: string | ""
+} | ""
 ```
 </Accordion>
 
-<Accordion title="company full type">
+<Accordion title="metadata full type">
 
 ```text
 {
-  tax_id_provided?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="preferences full type">
+
+```text
+{
+  is_default: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_logo` | `string \| object \| null` | No | The file for the card logo to use with physical bundles that support card logos. Must have a `purpose` value of `issuing_logo`. Image must be in PNG format with dimensions of 1000px by 200px. It must be a binary (black and white) image containing a black logo on a white background. We don't accept grayscale. |
+| `carrier_text` | `object \| null` | No | Hash containing carrier text, for use with physical bundles that support carrier text. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `lookup_key` | `string \| null \| null` | No | A lookup key used to retrieve personalization designs dynamically from a static string. This may be up to 200 characters. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `name` | `string \| null \| null` | No | Friendly display name. |
+| `object` | `issuing.personalization_design \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `physical_bundle` | `string \| object \| null` | No | The physical bundle object belonging to this personalization design. |
+| `preferences` | `object \| null` | No | — |
+| `rejection_reasons` | `object \| null` | No | — |
+| `status` | `active \| inactive \| rejected \| review \| string \| null` | No | Whether this personalization design can be used to create cards. |
+
+<AccordionGroup>
+<Accordion title="card_logo full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
 } | null | null
 ```
 </Accordion>
 
-<Accordion title="individual full type">
+<Accordion title="carrier_text full type">
 
 ```text
 {
-  card_issuing?: {
-    user_terms_acceptance?: {
-      id?: string | null,
-      object?: string | null
-    } | null | null
-  } | null | null,
-  dob?: {
-    day?: number | null | null,
-    month?: number | null | null,
-    year?: number | null | null
-  } | null | null,
-  first_name?: string | null | null,
-  last_name?: string | null | null,
-  verification?: {
-    document?: {
-      id?: string | null,
-      object?: string | null
-    } | null | null
-  } | null | null
+  footer_body?: string | null | null,
+  footer_title?: string | null | null,
+  header_body?: string | null | null,
+  header_title?: string | null | null
 } | null | null
 ```
 </Accordion>
@@ -111,35 +211,33 @@ await corsair.stripe.api.issuing.cardholders.get({});
 ```
 </Accordion>
 
-<Accordion title="requirements full type">
+<Accordion title="physical_bundle full type">
 
 ```text
-{
-  disabled_reason?: listed | rejected.listed | requirements.past_due | under_review | string | null | null,
-  past_due?: (company.tax_id | individual.card_issuing.user_terms_acceptance.date | individual.card_issuing.user_terms_acceptance.ip | individual.dob.day | individual.dob.month | individual.dob.year | individual.first_name | individual.last_name | individual.verification.document | string | null)[] | null | null
+string | {
+  id?: string | null,
+  object?: string | null
 } | null
 ```
 </Accordion>
 
-<Accordion title="spending_controls full type">
+<Accordion title="preferences full type">
 
 ```text
 {
-  allowed_card_presences?: (not_present | present | string | null)[] | null | null,
-  allowed_categories?: (ac_refrigeration_repair | accounting_bookkeeping_services | advertising_services | agricultural_cooperative | airlines_air_carriers | airports_flying_fields | ambulance_services | amusement_parks_carnivals | antique_reproductions | antique_shops | aquariums | architectural_surveying_services | art_dealers_and_galleries | artists_supply_and_craft_shops | auto_and_home_supply_stores | auto_body_repair_shops | auto_paint_shops | auto_service_shops | automated_cash_disburse | automated_fuel_dispensers | automobile_associations | automotive_parts_and_accessories_stores | automotive_tire_stores | bail_and_bond_payments | bakeries | bands_orchestras | barber_and_beauty_shops | betting_casino_gambling | bicycle_shops | billiard_pool_establishments | boat_dealers | boat_rentals_and_leases | book_stores | books_periodicals_and_newspapers | bowling_alleys | bus_lines | business_secretarial_schools | buying_shopping_services | cable_satellite_and_other_pay_television_and_radio | camera_and_photographic_supply_stores | candy_nut_and_confectionery_stores | car_and_truck_dealers_new_used | car_and_truck_dealers_used_only | car_rental_agencies | car_washes | carpentry_services | carpet_upholstery_cleaning | caterers | charitable_and_social_service_organizations_fundraising | chemicals_and_allied_products | child_care_services | childrens_and_infants_wear_stores | chiropodists_podiatrists | chiropractors | cigar_stores_and_stands | civic_social_fraternal_associations | cleaning_and_maintenance | clothing_rental | colleges_universities | commercial_equipment | commercial_footwear | commercial_photography_art_and_graphics | commuter_transport_and_ferries | computer_network_services | computer_programming | computer_repair | computer_software_stores | computers_peripherals_and_software | concrete_work_services | construction_materials | consulting_public_relations | correspondence_schools | cosmetic_stores | counseling_services | country_clubs | courier_services | court_costs | credit_reporting_agencies | cruise_lines | dairy_products_stores | dance_hall_studios_schools | dating_escort_services | dentists_orthodontists | department_stores | detective_agencies | digital_goods_applications | digital_goods_games | digital_goods_large_volume | digital_goods_media | direct_marketing_catalog_merchant | direct_marketing_combination_catalog_and_retail_merchant | direct_marketing_inbound_telemarketing | direct_marketing_insurance_services | direct_marketing_other | direct_marketing_outbound_telemarketing | direct_marketing_subscription | direct_marketing_travel | discount_stores | doctors | door_to_door_sales | drapery_window_covering_and_upholstery_stores | drinking_places | drug_stores_and_pharmacies | drugs_drug_proprietaries_and_druggist_sundries | dry_cleaners | durable_goods | duty_free_stores | eating_places_restaurants | educational_services | electric_razor_stores | electric_vehicle_charging | electrical_parts_and_equipment | electrical_services | electronics_repair_shops | electronics_stores | elementary_secondary_schools | emergency_services_gcas_visa_use_only | employment_temp_agencies | equipment_rental | exterminating_services | family_clothing_stores | fast_food_restaurants | financial_institutions | fines_government_administrative_entities | fireplace_fireplace_screens_and_accessories_stores | floor_covering_stores | florists | florists_supplies_nursery_stock_and_flowers | freezer_and_locker_meat_provisioners | fuel_dealers_non_automotive | funeral_services_crematories | furniture_home_furnishings_and_equipment_stores_except_appliances | furniture_repair_refinishing | furriers_and_fur_shops | general_services | gift_card_novelty_and_souvenir_shops | glass_paint_and_wallpaper_stores | glassware_crystal_stores | golf_courses_public | government_licensed_horse_dog_racing_us_region_only | government_licensed_online_casions_online_gambling_us_region_only | government_owned_lotteries_non_us_region | government_owned_lotteries_us_region_only | government_services | grocery_stores_supermarkets | hardware_equipment_and_supplies | hardware_stores | health_and_beauty_spas | hearing_aids_sales_and_supplies | heating_plumbing_a_c | hobby_toy_and_game_shops | home_supply_warehouse_stores | hospitals | hotels_motels_and_resorts | household_appliance_stores | industrial_supplies | information_retrieval_services | insurance_default | insurance_underwriting_premiums | intra_company_purchases | jewelry_stores_watches_clocks_and_silverware_stores | landscaping_services | laundries | laundry_cleaning_services | legal_services_attorneys | luggage_and_leather_goods_stores | lumber_building_materials_stores | manual_cash_disburse | marinas_service_and_supplies | marketplaces | masonry_stonework_and_plaster | massage_parlors | medical_and_dental_labs | medical_dental_ophthalmic_and_hospital_equipment_and_supplies | medical_services | membership_organizations | mens_and_boys_clothing_and_accessories_stores | mens_womens_clothing_stores | metal_service_centers | miscellaneous | miscellaneous_apparel_and_accessory_shops | miscellaneous_auto_dealers | miscellaneous_business_services | miscellaneous_food_stores | miscellaneous_general_merchandise | miscellaneous_general_services | miscellaneous_home_furnishing_specialty_stores | miscellaneous_publishing_and_printing | miscellaneous_recreation_services | miscellaneous_repair_shops | miscellaneous_specialty_retail | mobile_home_dealers | motion_picture_theaters | motor_freight_carriers_and_trucking | motor_homes_dealers | motor_vehicle_supplies_and_new_parts | motorcycle_shops_and_dealers | motorcycle_shops_dealers | music_stores_musical_instruments_pianos_and_sheet_music | news_dealers_and_newsstands | non_fi_money_orders | non_fi_stored_value_card_purchase_load | nondurable_goods | nurseries_lawn_and_garden_supply_stores | nursing_personal_care | office_and_commercial_furniture | opticians_eyeglasses | optometrists_ophthalmologist | orthopedic_goods_prosthetic_devices | osteopaths | package_stores_beer_wine_and_liquor | paints_varnishes_and_supplies | parking_lots_garages | passenger_railways | pawn_shops | pet_shops_pet_food_and_supplies | petroleum_and_petroleum_products | photo_developing | photographic_photocopy_microfilm_equipment_and_supplies | photographic_studios | picture_video_production | piece_goods_notions_and_other_dry_goods | plumbing_heating_equipment_and_supplies | political_organizations | postal_services_government_only | precious_stones_and_metals_watches_and_jewelry | professional_services | public_warehousing_and_storage | quick_copy_repro_and_blueprint | railroads | real_estate_agents_and_managers_rentals | record_stores | recreational_vehicle_rentals | religious_goods_stores | religious_organizations | roofing_siding_sheet_metal | secretarial_support_services | security_brokers_dealers | service_stations | sewing_needlework_fabric_and_piece_goods_stores | shoe_repair_hat_cleaning | shoe_stores | small_appliance_repair | snowmobile_dealers | special_trade_services | specialty_cleaning | sporting_goods_stores | sporting_recreation_camps | sports_and_riding_apparel_stores | sports_clubs_fields | stamp_and_coin_stores | stationary_office_supplies_printing_and_writing_paper | stationery_stores_office_and_school_supply_stores | swimming_pools_sales | t_ui_travel_germany | tailors_alterations | tax_payments_government_agencies | tax_preparation_services | taxicabs_limousines | telecommunication_equipment_and_telephone_sales | telecommunication_services | telegraph_services | tent_and_awning_shops | testing_laboratories | theatrical_ticket_agencies | timeshares | tire_retreading_and_repair | tolls_bridge_fees | tourist_attractions_and_exhibits | towing_services | trailer_parks_campgrounds | transportation_services | travel_agencies_tour_operators | truck_stop_iteration | truck_utility_trailer_rentals | typesetting_plate_making_and_related_services | typewriter_stores | u_s_federal_government_agencies_or_departments | uniforms_commercial_clothing | used_merchandise_and_secondhand_stores | utilities | variety_stores | veterinary_services | video_amusement_game_supplies | video_game_arcades | video_tape_rental_stores | vocational_trade_schools | watch_jewelry_repair | welding_repair | wholesale_clubs | wig_and_toupee_stores | wires_money_orders | womens_accessory_and_specialty_shops | womens_ready_to_wear_stores | wrecking_and_salvage_yards | string | null)[] | null | null,
-  allowed_merchant_countries?: (string | null)[] | null | null,
-  blocked_card_presences?: (not_present | present | string | null)[] | null | null,
-  blocked_categories?: (ac_refrigeration_repair | accounting_bookkeeping_services | advertising_services | agricultural_cooperative | airlines_air_carriers | airports_flying_fields | ambulance_services | amusement_parks_carnivals | antique_reproductions | antique_shops | aquariums | architectural_surveying_services | art_dealers_and_galleries | artists_supply_and_craft_shops | auto_and_home_supply_stores | auto_body_repair_shops | auto_paint_shops | auto_service_shops | automated_cash_disburse | automated_fuel_dispensers | automobile_associations | automotive_parts_and_accessories_stores | automotive_tire_stores | bail_and_bond_payments | bakeries | bands_orchestras | barber_and_beauty_shops | betting_casino_gambling | bicycle_shops | billiard_pool_establishments | boat_dealers | boat_rentals_and_leases | book_stores | books_periodicals_and_newspapers | bowling_alleys | bus_lines | business_secretarial_schools | buying_shopping_services | cable_satellite_and_other_pay_television_and_radio | camera_and_photographic_supply_stores | candy_nut_and_confectionery_stores | car_and_truck_dealers_new_used | car_and_truck_dealers_used_only | car_rental_agencies | car_washes | carpentry_services | carpet_upholstery_cleaning | caterers | charitable_and_social_service_organizations_fundraising | chemicals_and_allied_products | child_care_services | childrens_and_infants_wear_stores | chiropodists_podiatrists | chiropractors | cigar_stores_and_stands | civic_social_fraternal_associations | cleaning_and_maintenance | clothing_rental | colleges_universities | commercial_equipment | commercial_footwear | commercial_photography_art_and_graphics | commuter_transport_and_ferries | computer_network_services | computer_programming | computer_repair | computer_software_stores | computers_peripherals_and_software | concrete_work_services | construction_materials | consulting_public_relations | correspondence_schools | cosmetic_stores | counseling_services | country_clubs | courier_services | court_costs | credit_reporting_agencies | cruise_lines | dairy_products_stores | dance_hall_studios_schools | dating_escort_services | dentists_orthodontists | department_stores | detective_agencies | digital_goods_applications | digital_goods_games | digital_goods_large_volume | digital_goods_media | direct_marketing_catalog_merchant | direct_marketing_combination_catalog_and_retail_merchant | direct_marketing_inbound_telemarketing | direct_marketing_insurance_services | direct_marketing_other | direct_marketing_outbound_telemarketing | direct_marketing_subscription | direct_marketing_travel | discount_stores | doctors | door_to_door_sales | drapery_window_covering_and_upholstery_stores | drinking_places | drug_stores_and_pharmacies | drugs_drug_proprietaries_and_druggist_sundries | dry_cleaners | durable_goods | duty_free_stores | eating_places_restaurants | educational_services | electric_razor_stores | electric_vehicle_charging | electrical_parts_and_equipment | electrical_services | electronics_repair_shops | electronics_stores | elementary_secondary_schools | emergency_services_gcas_visa_use_only | employment_temp_agencies | equipment_rental | exterminating_services | family_clothing_stores | fast_food_restaurants | financial_institutions | fines_government_administrative_entities | fireplace_fireplace_screens_and_accessories_stores | floor_covering_stores | florists | florists_supplies_nursery_stock_and_flowers | freezer_and_locker_meat_provisioners | fuel_dealers_non_automotive | funeral_services_crematories | furniture_home_furnishings_and_equipment_stores_except_appliances | furniture_repair_refinishing | furriers_and_fur_shops | general_services | gift_card_novelty_and_souvenir_shops | glass_paint_and_wallpaper_stores | glassware_crystal_stores | golf_courses_public | government_licensed_horse_dog_racing_us_region_only | government_licensed_online_casions_online_gambling_us_region_only | government_owned_lotteries_non_us_region | government_owned_lotteries_us_region_only | government_services | grocery_stores_supermarkets | hardware_equipment_and_supplies | hardware_stores | health_and_beauty_spas | hearing_aids_sales_and_supplies | heating_plumbing_a_c | hobby_toy_and_game_shops | home_supply_warehouse_stores | hospitals | hotels_motels_and_resorts | household_appliance_stores | industrial_supplies | information_retrieval_services | insurance_default | insurance_underwriting_premiums | intra_company_purchases | jewelry_stores_watches_clocks_and_silverware_stores | landscaping_services | laundries | laundry_cleaning_services | legal_services_attorneys | luggage_and_leather_goods_stores | lumber_building_materials_stores | manual_cash_disburse | marinas_service_and_supplies | marketplaces | masonry_stonework_and_plaster | massage_parlors | medical_and_dental_labs | medical_dental_ophthalmic_and_hospital_equipment_and_supplies | medical_services | membership_organizations | mens_and_boys_clothing_and_accessories_stores | mens_womens_clothing_stores | metal_service_centers | miscellaneous | miscellaneous_apparel_and_accessory_shops | miscellaneous_auto_dealers | miscellaneous_business_services | miscellaneous_food_stores | miscellaneous_general_merchandise | miscellaneous_general_services | miscellaneous_home_furnishing_specialty_stores | miscellaneous_publishing_and_printing | miscellaneous_recreation_services | miscellaneous_repair_shops | miscellaneous_specialty_retail | mobile_home_dealers | motion_picture_theaters | motor_freight_carriers_and_trucking | motor_homes_dealers | motor_vehicle_supplies_and_new_parts | motorcycle_shops_and_dealers | motorcycle_shops_dealers | music_stores_musical_instruments_pianos_and_sheet_music | news_dealers_and_newsstands | non_fi_money_orders | non_fi_stored_value_card_purchase_load | nondurable_goods | nurseries_lawn_and_garden_supply_stores | nursing_personal_care | office_and_commercial_furniture | opticians_eyeglasses | optometrists_ophthalmologist | orthopedic_goods_prosthetic_devices | osteopaths | package_stores_beer_wine_and_liquor | paints_varnishes_and_supplies | parking_lots_garages | passenger_railways | pawn_shops | pet_shops_pet_food_and_supplies | petroleum_and_petroleum_products | photo_developing | photographic_photocopy_microfilm_equipment_and_supplies | photographic_studios | picture_video_production | piece_goods_notions_and_other_dry_goods | plumbing_heating_equipment_and_supplies | political_organizations | postal_services_government_only | precious_stones_and_metals_watches_and_jewelry | professional_services | public_warehousing_and_storage | quick_copy_repro_and_blueprint | railroads | real_estate_agents_and_managers_rentals | record_stores | recreational_vehicle_rentals | religious_goods_stores | religious_organizations | roofing_siding_sheet_metal | secretarial_support_services | security_brokers_dealers | service_stations | sewing_needlework_fabric_and_piece_goods_stores | shoe_repair_hat_cleaning | shoe_stores | small_appliance_repair | snowmobile_dealers | special_trade_services | specialty_cleaning | sporting_goods_stores | sporting_recreation_camps | sports_and_riding_apparel_stores | sports_clubs_fields | stamp_and_coin_stores | stationary_office_supplies_printing_and_writing_paper | stationery_stores_office_and_school_supply_stores | swimming_pools_sales | t_ui_travel_germany | tailors_alterations | tax_payments_government_agencies | tax_preparation_services | taxicabs_limousines | telecommunication_equipment_and_telephone_sales | telecommunication_services | telegraph_services | tent_and_awning_shops | testing_laboratories | theatrical_ticket_agencies | timeshares | tire_retreading_and_repair | tolls_bridge_fees | tourist_attractions_and_exhibits | towing_services | trailer_parks_campgrounds | transportation_services | travel_agencies_tour_operators | truck_stop_iteration | truck_utility_trailer_rentals | typesetting_plate_making_and_related_services | typewriter_stores | u_s_federal_government_agencies_or_departments | uniforms_commercial_clothing | used_merchandise_and_secondhand_stores | utilities | variety_stores | veterinary_services | video_amusement_game_supplies | video_game_arcades | video_tape_rental_stores | vocational_trade_schools | watch_jewelry_repair | welding_repair | wholesale_clubs | wig_and_toupee_stores | wires_money_orders | womens_accessory_and_specialty_shops | womens_ready_to_wear_stores | wrecking_and_salvage_yards | string | null)[] | null | null,
-  blocked_merchant_countries?: (string | null)[] | null | null,
-  spending_limits?: (
-    {
-      amount?: number | null,
-      categories?: (ac_refrigeration_repair | accounting_bookkeeping_services | advertising_services | agricultural_cooperative | airlines_air_carriers | airports_flying_fields | ambulance_services | amusement_parks_carnivals | antique_reproductions | antique_shops | aquariums | architectural_surveying_services | art_dealers_and_galleries | artists_supply_and_craft_shops | auto_and_home_supply_stores | auto_body_repair_shops | auto_paint_shops | auto_service_shops | automated_cash_disburse | automated_fuel_dispensers | automobile_associations | automotive_parts_and_accessories_stores | automotive_tire_stores | bail_and_bond_payments | bakeries | bands_orchestras | barber_and_beauty_shops | betting_casino_gambling | bicycle_shops | billiard_pool_establishments | boat_dealers | boat_rentals_and_leases | book_stores | books_periodicals_and_newspapers | bowling_alleys | bus_lines | business_secretarial_schools | buying_shopping_services | cable_satellite_and_other_pay_television_and_radio | camera_and_photographic_supply_stores | candy_nut_and_confectionery_stores | car_and_truck_dealers_new_used | car_and_truck_dealers_used_only | car_rental_agencies | car_washes | carpentry_services | carpet_upholstery_cleaning | caterers | charitable_and_social_service_organizations_fundraising | chemicals_and_allied_products | child_care_services | childrens_and_infants_wear_stores | chiropodists_podiatrists | chiropractors | cigar_stores_and_stands | civic_social_fraternal_associations | cleaning_and_maintenance | clothing_rental | colleges_universities | commercial_equipment | commercial_footwear | commercial_photography_art_and_graphics | commuter_transport_and_ferries | computer_network_services | computer_programming | computer_repair | computer_software_stores | computers_peripherals_and_software | concrete_work_services | construction_materials | consulting_public_relations | correspondence_schools | cosmetic_stores | counseling_services | country_clubs | courier_services | court_costs | credit_reporting_agencies | cruise_lines | dairy_products_stores | dance_hall_studios_schools | dating_escort_services | dentists_orthodontists | department_stores | detective_agencies | digital_goods_applications | digital_goods_games | digital_goods_large_volume | digital_goods_media | direct_marketing_catalog_merchant | direct_marketing_combination_catalog_and_retail_merchant | direct_marketing_inbound_telemarketing | direct_marketing_insurance_services | direct_marketing_other | direct_marketing_outbound_telemarketing | direct_marketing_subscription | direct_marketing_travel | discount_stores | doctors | door_to_door_sales | drapery_window_covering_and_upholstery_stores | drinking_places | drug_stores_and_pharmacies | drugs_drug_proprietaries_and_druggist_sundries | dry_cleaners | durable_goods | duty_free_stores | eating_places_restaurants | educational_services | electric_razor_stores | electric_vehicle_charging | electrical_parts_and_equipment | electrical_services | electronics_repair_shops | electronics_stores | elementary_secondary_schools | emergency_services_gcas_visa_use_only | employment_temp_agencies | equipment_rental | exterminating_services | family_clothing_stores | fast_food_restaurants | financial_institutions | fines_government_administrative_entities | fireplace_fireplace_screens_and_accessories_stores | floor_covering_stores | florists | florists_supplies_nursery_stock_and_flowers | freezer_and_locker_meat_provisioners | fuel_dealers_non_automotive | funeral_services_crematories | furniture_home_furnishings_and_equipment_stores_except_appliances | furniture_repair_refinishing | furriers_and_fur_shops | general_services | gift_card_novelty_and_souvenir_shops | glass_paint_and_wallpaper_stores | glassware_crystal_stores | golf_courses_public | government_licensed_horse_dog_racing_us_region_only | government_licensed_online_casions_online_gambling_us_region_only | government_owned_lotteries_non_us_region | government_owned_lotteries_us_region_only | government_services | grocery_stores_supermarkets | hardware_equipment_and_supplies | hardware_stores | health_and_beauty_spas | hearing_aids_sales_and_supplies | heating_plumbing_a_c | hobby_toy_and_game_shops | home_supply_warehouse_stores | hospitals | hotels_motels_and_resorts | household_appliance_stores | industrial_supplies | information_retrieval_services | insurance_default | insurance_underwriting_premiums | intra_company_purchases | jewelry_stores_watches_clocks_and_silverware_stores | landscaping_services | laundries | laundry_cleaning_services | legal_services_attorneys | luggage_and_leather_goods_stores | lumber_building_materials_stores | manual_cash_disburse | marinas_service_and_supplies | marketplaces | masonry_stonework_and_plaster | massage_parlors | medical_and_dental_labs | medical_dental_ophthalmic_and_hospital_equipment_and_supplies | medical_services | membership_organizations | mens_and_boys_clothing_and_accessories_stores | mens_womens_clothing_stores | metal_service_centers | miscellaneous | miscellaneous_apparel_and_accessory_shops | miscellaneous_auto_dealers | miscellaneous_business_services | miscellaneous_food_stores | miscellaneous_general_merchandise | miscellaneous_general_services | miscellaneous_home_furnishing_specialty_stores | miscellaneous_publishing_and_printing | miscellaneous_recreation_services | miscellaneous_repair_shops | miscellaneous_specialty_retail | mobile_home_dealers | motion_picture_theaters | motor_freight_carriers_and_trucking | motor_homes_dealers | motor_vehicle_supplies_and_new_parts | motorcycle_shops_and_dealers | motorcycle_shops_dealers | music_stores_musical_instruments_pianos_and_sheet_music | news_dealers_and_newsstands | non_fi_money_orders | non_fi_stored_value_card_purchase_load | nondurable_goods | nurseries_lawn_and_garden_supply_stores | nursing_personal_care | office_and_commercial_furniture | opticians_eyeglasses | optometrists_ophthalmologist | orthopedic_goods_prosthetic_devices | osteopaths | package_stores_beer_wine_and_liquor | paints_varnishes_and_supplies | parking_lots_garages | passenger_railways | pawn_shops | pet_shops_pet_food_and_supplies | petroleum_and_petroleum_products | photo_developing | photographic_photocopy_microfilm_equipment_and_supplies | photographic_studios | picture_video_production | piece_goods_notions_and_other_dry_goods | plumbing_heating_equipment_and_supplies | political_organizations | postal_services_government_only | precious_stones_and_metals_watches_and_jewelry | professional_services | public_warehousing_and_storage | quick_copy_repro_and_blueprint | railroads | real_estate_agents_and_managers_rentals | record_stores | recreational_vehicle_rentals | religious_goods_stores | religious_organizations | roofing_siding_sheet_metal | secretarial_support_services | security_brokers_dealers | service_stations | sewing_needlework_fabric_and_piece_goods_stores | shoe_repair_hat_cleaning | shoe_stores | small_appliance_repair | snowmobile_dealers | special_trade_services | specialty_cleaning | sporting_goods_stores | sporting_recreation_camps | sports_and_riding_apparel_stores | sports_clubs_fields | stamp_and_coin_stores | stationary_office_supplies_printing_and_writing_paper | stationery_stores_office_and_school_supply_stores | swimming_pools_sales | t_ui_travel_germany | tailors_alterations | tax_payments_government_agencies | tax_preparation_services | taxicabs_limousines | telecommunication_equipment_and_telephone_sales | telecommunication_services | telegraph_services | tent_and_awning_shops | testing_laboratories | theatrical_ticket_agencies | timeshares | tire_retreading_and_repair | tolls_bridge_fees | tourist_attractions_and_exhibits | towing_services | trailer_parks_campgrounds | transportation_services | travel_agencies_tour_operators | truck_stop_iteration | truck_utility_trailer_rentals | typesetting_plate_making_and_related_services | typewriter_stores | u_s_federal_government_agencies_or_departments | uniforms_commercial_clothing | used_merchandise_and_secondhand_stores | utilities | variety_stores | veterinary_services | video_amusement_game_supplies | video_game_arcades | video_tape_rental_stores | vocational_trade_schools | watch_jewelry_repair | welding_repair | wholesale_clubs | wig_and_toupee_stores | wires_money_orders | womens_accessory_and_specialty_shops | womens_ready_to_wear_stores | wrecking_and_salvage_yards | string | null)[] | null | null,
-      interval?: all_time | daily | monthly | per_authorization | weekly | yearly | string | null
-    } | null
-  )[] | null | null,
-  spending_limits_currency?: string | null | null
-} | null | null
+  is_default?: boolean | null,
+  is_platform_default?: boolean | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rejection_reasons full type">
+
+```text
+{
+  card_logo?: (geographic_location | inappropriate | network_name | non_binary_image | non_fiat_currency | other | other_entity | promotional_material | string | null)[] | null | null,
+  carrier_text?: (geographic_location | inappropriate | network_name | non_fiat_currency | other | other_entity | promotional_material | string | null)[] | null | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -148,31 +246,238 @@ await corsair.stripe.api.issuing.cardholders.get({});
 
 ---
 
-## cardholders.list
+## physicalBundles.get
 
-`issuing.cardholders.list`
+`issuing.physicalBundles.get`
 
-List all cardholders. Returns a list of Issuing Cardholder objects. The objects are sorted in descending order by creation date, with the most recently created object appearing first.
+Retrieve a physical bundle. Retrieves a physical bundle object.
 
 **Risk:** `read`
 
 ```ts
-await corsair.stripe.api.issuing.cardholders.list({});
+await corsair.stripe.api.issuing.physicalBundles.get({});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `created` | `object \| number` | No | Only return cardholders that were created during the given date interval. |
-| `email` | `string` | No | Only return cardholders that have the given email address. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `physical_bundle` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `features` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `name` | `string \| null` | No | Friendly display name. |
+| `object` | `issuing.physical_bundle \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `status` | `active \| inactive \| review \| string \| null` | No | Whether this physical bundle can be used to create cards. |
+| `type` | `custom \| standard \| string \| null` | No | Whether this physical bundle is a standard Stripe offering or custom-made for you. |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  card_logo?: optional | required | unsupported | string | null,
+  carrier_text?: optional | required | unsupported | string | null,
+  second_line?: optional | required | unsupported | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## physicalBundles.list
+
+`issuing.physicalBundles.list`
+
+List all physical bundles. Returns a list of physical bundle objects. The objects are sorted in descending order by creation date, with the most recently created object appearing first.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.issuing.physicalBundles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
 | `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
 | `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
 | `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
-| `phone_number` | `string` | No | Only return cardholders that have the given phone number. |
 | `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
-| `status` | `active \| blocked \| inactive` | No | Only return cardholders that have the given status. One of `active`, `inactive`, or `blocked`. |
-| `type` | `company \| individual` | No | Only return cardholders that have the given type. One of `individual` or `company`. |
+| `status` | `active \| inactive \| review` | No | Only return physical bundles with the given status. |
+| `type` | `custom \| standard` | No | Only return physical bundles with the given type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    features?: {
+      card_logo?: optional | required | unsupported | string | null,
+      carrier_text?: optional | required | unsupported | string | null,
+      second_line?: optional | required | unsupported | string | null
+    } | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    name?: string | null,
+    object?: issuing.physical_bundle | string | null,
+    status?: active | inactive | review | string | null,
+    type?: custom | standard | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tokens.get
+
+`issuing.tokens.get`
+
+Retrieve an issuing token. Retrieves an Issuing Token object.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.issuing.tokens.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `token` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card` | `string \| object \| null` | No | Card associated with this token. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `device_fingerprint` | `string \| null \| null` | No | The hashed ID derived from the device ID from the card network associated with the token. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `last4` | `string \| null` | No | The last four digits of the token. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `network` | `mastercard \| visa \| string \| null` | No | The token service provider / card network associated with the token. |
+| `network_data` | `object \| null` | No | — |
+| `network_updated_at` | `number \| null` | No | Time at which the token was last updated by the card network. Measured in seconds since the Unix epoch. |
+| `object` | `issuing.token \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `status` | `active \| deleted \| requested \| suspended \| string \| null` | No | The usage state of the token. |
+| `wallet_provider` | `apple_pay \| google_pay \| samsung_pay \| string \| null` | No | The digital wallet for this token, if one was used. |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="network_data full type">
+
+```text
+{
+  device?: {
+    device_fingerprint?: string | null,
+    ip_address?: string | null,
+    location?: string | null,
+    name?: string | null,
+    phone_number?: string | null,
+    type?: other | phone | watch | string | null
+  } | null,
+  mastercard?: {
+    card_reference_id?: string | null,
+    token_reference_id?: string | null,
+    token_requestor_id?: string | null,
+    token_requestor_name?: string | null
+  } | null,
+  type?: mastercard | visa | string | null,
+  visa?: {
+    card_reference_id?: string | null | null,
+    token_reference_id?: string | null,
+    token_requestor_id?: string | null,
+    token_risk_score?: string | null
+  } | null,
+  wallet_provider?: {
+    account_id?: string | null,
+    account_trust_score?: number | null,
+    card_number_source?: app | manual | on_file | other | string | null,
+    cardholder_address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    cardholder_name?: string | null,
+    device_trust_score?: number | null,
+    hashed_account_email_address?: string | null,
+    reason_codes?: (account_card_too_new | account_recently_changed | account_too_new | account_too_new_since_launch | additional_device | data_expired | defer_id_v_decision | device_recently_lost | good_activity_history | has_suspended_tokens | high_risk | inactive_account | long_account_tenure | low_account_score | low_device_score | low_phone_number_score | network_service_error | outside_home_territory | provisioning_cardholder_mismatch | provisioning_device_and_cardholder_mismatch | provisioning_device_mismatch | same_device_no_prior_authentication | same_device_successful_prior_authentication | software_update | suspicious_activity | too_many_different_cardholders | too_many_recent_attempts | too_many_recent_tokens | string | null)[] | null,
+    suggested_decision?: approve | decline | require_auth | string | null,
+    suggested_decision_version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tokens.list
+
+`issuing.tokens.list`
+
+List all issuing tokens for card. Lists all Issuing Token objects for a given card.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.issuing.tokens.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card` | `string` | Yes | The Issuing card identifier to list tokens for. |
+| `created` | `object \| number` | No | Only return Issuing tokens that were created during the given date interval. |
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+| `status` | `active \| deleted \| requested \| suspended` | No | Select Issuing tokens with the given status. |
 
 <AccordionGroup>
 <Accordion title="created full type">
@@ -205,72 +510,58 @@ await corsair.stripe.api.issuing.cardholders.list({});
 ```text
 (
   {
-    billing?: {
-      address?: {
-        city?: string | null | null,
-        country?: string | null | null,
-        line1?: string | null | null,
-        line2?: string | null | null,
-        postal_code?: string | null | null,
-        state?: string | null | null
+    card?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    created?: number | null,
+    device_fingerprint?: string | null | null,
+    id?: string | null,
+    last4?: string | null,
+    livemode?: boolean | null,
+    network?: mastercard | visa | string | null,
+    network_data?: {
+      device?: {
+        device_fingerprint?: string | null,
+        ip_address?: string | null,
+        location?: string | null,
+        name?: string | null,
+        phone_number?: string | null,
+        type?: other | phone | watch | string | null
+      } | null,
+      mastercard?: {
+        card_reference_id?: string | null,
+        token_reference_id?: string | null,
+        token_requestor_id?: string | null,
+        token_requestor_name?: string | null
+      } | null,
+      type?: mastercard | visa | string | null,
+      visa?: {
+        card_reference_id?: string | null | null,
+        token_reference_id?: string | null,
+        token_requestor_id?: string | null,
+        token_risk_score?: string | null
+      } | null,
+      wallet_provider?: {
+        account_id?: string | null,
+        account_trust_score?: number | null,
+        card_number_source?: app | manual | on_file | other | string | null,
+        cardholder_address?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        cardholder_name?: string | null,
+        device_trust_score?: number | null,
+        hashed_account_email_address?: string | null,
+        reason_codes?: (account_card_too_new | account_recently_changed | account_too_new | account_too_new_since_launch | additional_device | data_expired | defer_id_v_decision | device_recently_lost | good_activity_history | has_suspended_tokens | high_risk | inactive_account | long_account_tenure | low_account_score | low_device_score | low_phone_number_score | network_service_error | outside_home_territory | provisioning_cardholder_mismatch | provisioning_device_and_cardholder_mismatch | provisioning_device_mismatch | same_device_no_prior_authentication | same_device_successful_prior_authentication | software_update | suspicious_activity | too_many_different_cardholders | too_many_recent_attempts | too_many_recent_tokens | string | null)[] | null,
+        suggested_decision?: approve | decline | require_auth | string | null,
+        suggested_decision_version?: string | null
       } | null
     } | null,
-    company?: {
-      tax_id_provided?: boolean | null
-    } | null | null,
-    created?: number | null,
-    email?: string | null | null,
-    id?: string | null,
-    individual?: {
-      card_issuing?: {
-        user_terms_acceptance?: {
-          id?: string | null,
-          object?: string | null
-        } | null | null
-      } | null | null,
-      dob?: {
-        day?: number | null | null,
-        month?: number | null | null,
-        year?: number | null | null
-      } | null | null,
-      first_name?: string | null | null,
-      last_name?: string | null | null,
-      verification?: {
-        document?: {
-          id?: string | null,
-          object?: string | null
-        } | null | null
-      } | null | null
-    } | null | null,
-    livemode?: boolean | null,
-    metadata?: {
-    } | null,
-    name?: string | null,
-    object?: issuing.cardholder | string | null,
-    phone_number?: string | null | null,
-    preferred_locales?: (de | en | es | fr | it | string | null)[] | null | null,
-    requirements?: {
-      disabled_reason?: listed | rejected.listed | requirements.past_due | under_review | string | null | null,
-      past_due?: (company.tax_id | individual.card_issuing.user_terms_acceptance.date | individual.card_issuing.user_terms_acceptance.ip | individual.dob.day | individual.dob.month | individual.dob.year | individual.first_name | individual.last_name | individual.verification.document | string | null)[] | null | null
-    } | null,
-    spending_controls?: {
-      allowed_card_presences?: (not_present | present | string | null)[] | null | null,
-      allowed_categories?: (ac_refrigeration_repair | accounting_bookkeeping_services | advertising_services | agricultural_cooperative | airlines_air_carriers | airports_flying_fields | ambulance_services | amusement_parks_carnivals | antique_reproductions | antique_shops | aquariums | architectural_surveying_services | art_dealers_and_galleries | artists_supply_and_craft_shops | auto_and_home_supply_stores | auto_body_repair_shops | auto_paint_shops | auto_service_shops | automated_cash_disburse | automated_fuel_dispensers | automobile_associations | automotive_parts_and_accessories_stores | automotive_tire_stores | bail_and_bond_payments | bakeries | bands_orchestras | barber_and_beauty_shops | betting_casino_gambling | bicycle_shops | billiard_pool_establishments | boat_dealers | boat_rentals_and_leases | book_stores | books_periodicals_and_newspapers | bowling_alleys | bus_lines | business_secretarial_schools | buying_shopping_services | cable_satellite_and_other_pay_television_and_radio | camera_and_photographic_supply_stores | candy_nut_and_confectionery_stores | car_and_truck_dealers_new_used | car_and_truck_dealers_used_only | car_rental_agencies | car_washes | carpentry_services | carpet_upholstery_cleaning | caterers | charitable_and_social_service_organizations_fundraising | chemicals_and_allied_products | child_care_services | childrens_and_infants_wear_stores | chiropodists_podiatrists | chiropractors | cigar_stores_and_stands | civic_social_fraternal_associations | cleaning_and_maintenance | clothing_rental | colleges_universities | commercial_equipment | commercial_footwear | commercial_photography_art_and_graphics | commuter_transport_and_ferries | computer_network_services | computer_programming | computer_repair | computer_software_stores | computers_peripherals_and_software | concrete_work_services | construction_materials | consulting_public_relations | correspondence_schools | cosmetic_stores | counseling_services | country_clubs | courier_services | court_costs | credit_reporting_agencies | cruise_lines | dairy_products_stores | dance_hall_studios_schools | dating_escort_services | dentists_orthodontists | department_stores | detective_agencies | digital_goods_applications | digital_goods_games | digital_goods_large_volume | digital_goods_media | direct_marketing_catalog_merchant | direct_marketing_combination_catalog_and_retail_merchant | direct_marketing_inbound_telemarketing | direct_marketing_insurance_services | direct_marketing_other | direct_marketing_outbound_telemarketing | direct_marketing_subscription | direct_marketing_travel | discount_stores | doctors | door_to_door_sales | drapery_window_covering_and_upholstery_stores | drinking_places | drug_stores_and_pharmacies | drugs_drug_proprietaries_and_druggist_sundries | dry_cleaners | durable_goods | duty_free_stores | eating_places_restaurants | educational_services | electric_razor_stores | electric_vehicle_charging | electrical_parts_and_equipment | electrical_services | electronics_repair_shops | electronics_stores | elementary_secondary_schools | emergency_services_gcas_visa_use_only | employment_temp_agencies | equipment_rental | exterminating_services | family_clothing_stores | fast_food_restaurants | financial_institutions | fines_government_administrative_entities | fireplace_fireplace_screens_and_accessories_stores | floor_covering_stores | florists | florists_supplies_nursery_stock_and_flowers | freezer_and_locker_meat_provisioners | fuel_dealers_non_automotive | funeral_services_crematories | furniture_home_furnishings_and_equipment_stores_except_appliances | furniture_repair_refinishing | furriers_and_fur_shops | general_services | gift_card_novelty_and_souvenir_shops | glass_paint_and_wallpaper_stores | glassware_crystal_stores | golf_courses_public | government_licensed_horse_dog_racing_us_region_only | government_licensed_online_casions_online_gambling_us_region_only | government_owned_lotteries_non_us_region | government_owned_lotteries_us_region_only | government_services | grocery_stores_supermarkets | hardware_equipment_and_supplies | hardware_stores | health_and_beauty_spas | hearing_aids_sales_and_supplies | heating_plumbing_a_c | hobby_toy_and_game_shops | home_supply_warehouse_stores | hospitals | hotels_motels_and_resorts | household_appliance_stores | industrial_supplies | information_retrieval_services | insurance_default | insurance_underwriting_premiums | intra_company_purchases | jewelry_stores_watches_clocks_and_silverware_stores | landscaping_services | laundries | laundry_cleaning_services | legal_services_attorneys | luggage_and_leather_goods_stores | lumber_building_materials_stores | manual_cash_disburse | marinas_service_and_supplies | marketplaces | masonry_stonework_and_plaster | massage_parlors | medical_and_dental_labs | medical_dental_ophthalmic_and_hospital_equipment_and_supplies | medical_services | membership_organizations | mens_and_boys_clothing_and_accessories_stores | mens_womens_clothing_stores | metal_service_centers | miscellaneous | miscellaneous_apparel_and_accessory_shops | miscellaneous_auto_dealers | miscellaneous_business_services | miscellaneous_food_stores | miscellaneous_general_merchandise | miscellaneous_general_services | miscellaneous_home_furnishing_specialty_stores | miscellaneous_publishing_and_printing | miscellaneous_recreation_services | miscellaneous_repair_shops | miscellaneous_specialty_retail | mobile_home_dealers | motion_picture_theaters | motor_freight_carriers_and_trucking | motor_homes_dealers | motor_vehicle_supplies_and_new_parts | motorcycle_shops_and_dealers | motorcycle_shops_dealers | music_stores_musical_instruments_pianos_and_sheet_music | news_dealers_and_newsstands | non_fi_money_orders | non_fi_stored_value_card_purchase_load | nondurable_goods | nurseries_lawn_and_garden_supply_stores | nursing_personal_care | office_and_commercial_furniture | opticians_eyeglasses | optometrists_ophthalmologist | orthopedic_goods_prosthetic_devices | osteopaths | package_stores_beer_wine_and_liquor | paints_varnishes_and_supplies | parking_lots_garages | passenger_railways | pawn_shops | pet_shops_pet_food_and_supplies | petroleum_and_petroleum_products | photo_developing | photographic_photocopy_microfilm_equipment_and_supplies | photographic_studios | picture_video_production | piece_goods_notions_and_other_dry_goods | plumbing_heating_equipment_and_supplies | political_organizations | postal_services_government_only | precious_stones_and_metals_watches_and_jewelry | professional_services | public_warehousing_and_storage | quick_copy_repro_and_blueprint | railroads | real_estate_agents_and_managers_rentals | record_stores | recreational_vehicle_rentals | religious_goods_stores | religious_organizations | roofing_siding_sheet_metal | secretarial_support_services | security_brokers_dealers | service_stations | sewing_needlework_fabric_and_piece_goods_stores | shoe_repair_hat_cleaning | shoe_stores | small_appliance_repair | snowmobile_dealers | special_trade_services | specialty_cleaning | sporting_goods_stores | sporting_recreation_camps | sports_and_riding_apparel_stores | sports_clubs_fields | stamp_and_coin_stores | stationary_office_supplies_printing_and_writing_paper | stationery_stores_office_and_school_supply_stores | swimming_pools_sales | t_ui_travel_germany | tailors_alterations | tax_payments_government_agencies | tax_preparation_services | taxicabs_limousines | telecommunication_equipment_and_telephone_sales | telecommunication_services | telegraph_services | tent_and_awning_shops | testing_laboratories | theatrical_ticket_agencies | timeshares | tire_retreading_and_repair | tolls_bridge_fees | tourist_attractions_and_exhibits | towing_services | trailer_parks_campgrounds | transportation_services | travel_agencies_tour_operators | truck_stop_iteration | truck_utility_trailer_rentals | typesetting_plate_making_and_related_services | typewriter_stores | u_s_federal_government_agencies_or_departments | uniforms_commercial_clothing | used_merchandise_and_secondhand_stores | utilities | variety_stores | veterinary_services | video_amusement_game_supplies | video_game_arcades | video_tape_rental_stores | vocational_trade_schools | watch_jewelry_repair | welding_repair | wholesale_clubs | wig_and_toupee_stores | wires_money_orders | womens_accessory_and_specialty_shops | womens_ready_to_wear_stores | wrecking_and_salvage_yards | string | null)[] | null | null,
-      allowed_merchant_countries?: (string | null)[] | null | null,
-      blocked_card_presences?: (not_present | present | string | null)[] | null | null,
-      blocked_categories?: (ac_refrigeration_repair | accounting_bookkeeping_services | advertising_services | agricultural_cooperative | airlines_air_carriers | airports_flying_fields | ambulance_services | amusement_parks_carnivals | antique_reproductions | antique_shops | aquariums | architectural_surveying_services | art_dealers_and_galleries | artists_supply_and_craft_shops | auto_and_home_supply_stores | auto_body_repair_shops | auto_paint_shops | auto_service_shops | automated_cash_disburse | automated_fuel_dispensers | automobile_associations | automotive_parts_and_accessories_stores | automotive_tire_stores | bail_and_bond_payments | bakeries | bands_orchestras | barber_and_beauty_shops | betting_casino_gambling | bicycle_shops | billiard_pool_establishments | boat_dealers | boat_rentals_and_leases | book_stores | books_periodicals_and_newspapers | bowling_alleys | bus_lines | business_secretarial_schools | buying_shopping_services | cable_satellite_and_other_pay_television_and_radio | camera_and_photographic_supply_stores | candy_nut_and_confectionery_stores | car_and_truck_dealers_new_used | car_and_truck_dealers_used_only | car_rental_agencies | car_washes | carpentry_services | carpet_upholstery_cleaning | caterers | charitable_and_social_service_organizations_fundraising | chemicals_and_allied_products | child_care_services | childrens_and_infants_wear_stores | chiropodists_podiatrists | chiropractors | cigar_stores_and_stands | civic_social_fraternal_associations | cleaning_and_maintenance | clothing_rental | colleges_universities | commercial_equipment | commercial_footwear | commercial_photography_art_and_graphics | commuter_transport_and_ferries | computer_network_services | computer_programming | computer_repair | computer_software_stores | computers_peripherals_and_software | concrete_work_services | construction_materials | consulting_public_relations | correspondence_schools | cosmetic_stores | counseling_services | country_clubs | courier_services | court_costs | credit_reporting_agencies | cruise_lines | dairy_products_stores | dance_hall_studios_schools | dating_escort_services | dentists_orthodontists | department_stores | detective_agencies | digital_goods_applications | digital_goods_games | digital_goods_large_volume | digital_goods_media | direct_marketing_catalog_merchant | direct_marketing_combination_catalog_and_retail_merchant | direct_marketing_inbound_telemarketing | direct_marketing_insurance_services | direct_marketing_other | direct_marketing_outbound_telemarketing | direct_marketing_subscription | direct_marketing_travel | discount_stores | doctors | door_to_door_sales | drapery_window_covering_and_upholstery_stores | drinking_places | drug_stores_and_pharmacies | drugs_drug_proprietaries_and_druggist_sundries | dry_cleaners | durable_goods | duty_free_stores | eating_places_restaurants | educational_services | electric_razor_stores | electric_vehicle_charging | electrical_parts_and_equipment | electrical_services | electronics_repair_shops | electronics_stores | elementary_secondary_schools | emergency_services_gcas_visa_use_only | employment_temp_agencies | equipment_rental | exterminating_services | family_clothing_stores | fast_food_restaurants | financial_institutions | fines_government_administrative_entities | fireplace_fireplace_screens_and_accessories_stores | floor_covering_stores | florists | florists_supplies_nursery_stock_and_flowers | freezer_and_locker_meat_provisioners | fuel_dealers_non_automotive | funeral_services_crematories | furniture_home_furnishings_and_equipment_stores_except_appliances | furniture_repair_refinishing | furriers_and_fur_shops | general_services | gift_card_novelty_and_souvenir_shops | glass_paint_and_wallpaper_stores | glassware_crystal_stores | golf_courses_public | government_licensed_horse_dog_racing_us_region_only | government_licensed_online_casions_online_gambling_us_region_only | government_owned_lotteries_non_us_region | government_owned_lotteries_us_region_only | government_services | grocery_stores_supermarkets | hardware_equipment_and_supplies | hardware_stores | health_and_beauty_spas | hearing_aids_sales_and_supplies | heating_plumbing_a_c | hobby_toy_and_game_shops | home_supply_warehouse_stores | hospitals | hotels_motels_and_resorts | household_appliance_stores | industrial_supplies | information_retrieval_services | insurance_default | insurance_underwriting_premiums | intra_company_purchases | jewelry_stores_watches_clocks_and_silverware_stores | landscaping_services | laundries | laundry_cleaning_services | legal_services_attorneys | luggage_and_leather_goods_stores | lumber_building_materials_stores | manual_cash_disburse | marinas_service_and_supplies | marketplaces | masonry_stonework_and_plaster | massage_parlors | medical_and_dental_labs | medical_dental_ophthalmic_and_hospital_equipment_and_supplies | medical_services | membership_organizations | mens_and_boys_clothing_and_accessories_stores | mens_womens_clothing_stores | metal_service_centers | miscellaneous | miscellaneous_apparel_and_accessory_shops | miscellaneous_auto_dealers | miscellaneous_business_services | miscellaneous_food_stores | miscellaneous_general_merchandise | miscellaneous_general_services | miscellaneous_home_furnishing_specialty_stores | miscellaneous_publishing_and_printing | miscellaneous_recreation_services | miscellaneous_repair_shops | miscellaneous_specialty_retail | mobile_home_dealers | motion_picture_theaters | motor_freight_carriers_and_trucking | motor_homes_dealers | motor_vehicle_supplies_and_new_parts | motorcycle_shops_and_dealers | motorcycle_shops_dealers | music_stores_musical_instruments_pianos_and_sheet_music | news_dealers_and_newsstands | non_fi_money_orders | non_fi_stored_value_card_purchase_load | nondurable_goods | nurseries_lawn_and_garden_supply_stores | nursing_personal_care | office_and_commercial_furniture | opticians_eyeglasses | optometrists_ophthalmologist | orthopedic_goods_prosthetic_devices | osteopaths | package_stores_beer_wine_and_liquor | paints_varnishes_and_supplies | parking_lots_garages | passenger_railways | pawn_shops | pet_shops_pet_food_and_supplies | petroleum_and_petroleum_products | photo_developing | photographic_photocopy_microfilm_equipment_and_supplies | photographic_studios | picture_video_production | piece_goods_notions_and_other_dry_goods | plumbing_heating_equipment_and_supplies | political_organizations | postal_services_government_only | precious_stones_and_metals_watches_and_jewelry | professional_services | public_warehousing_and_storage | quick_copy_repro_and_blueprint | railroads | real_estate_agents_and_managers_rentals | record_stores | recreational_vehicle_rentals | religious_goods_stores | religious_organizations | roofing_siding_sheet_metal | secretarial_support_services | security_brokers_dealers | service_stations | sewing_needlework_fabric_and_piece_goods_stores | shoe_repair_hat_cleaning | shoe_stores | small_appliance_repair | snowmobile_dealers | special_trade_services | specialty_cleaning | sporting_goods_stores | sporting_recreation_camps | sports_and_riding_apparel_stores | sports_clubs_fields | stamp_and_coin_stores | stationary_office_supplies_printing_and_writing_paper | stationery_stores_office_and_school_supply_stores | swimming_pools_sales | t_ui_travel_germany | tailors_alterations | tax_payments_government_agencies | tax_preparation_services | taxicabs_limousines | telecommunication_equipment_and_telephone_sales | telecommunication_services | telegraph_services | tent_and_awning_shops | testing_laboratories | theatrical_ticket_agencies | timeshares | tire_retreading_and_repair | tolls_bridge_fees | tourist_attractions_and_exhibits | towing_services | trailer_parks_campgrounds | transportation_services | travel_agencies_tour_operators | truck_stop_iteration | truck_utility_trailer_rentals | typesetting_plate_making_and_related_services | typewriter_stores | u_s_federal_government_agencies_or_departments | uniforms_commercial_clothing | used_merchandise_and_secondhand_stores | utilities | variety_stores | veterinary_services | video_amusement_game_supplies | video_game_arcades | video_tape_rental_stores | vocational_trade_schools | watch_jewelry_repair | welding_repair | wholesale_clubs | wig_and_toupee_stores | wires_money_orders | womens_accessory_and_specialty_shops | womens_ready_to_wear_stores | wrecking_and_salvage_yards | string | null)[] | null | null,
-      blocked_merchant_countries?: (string | null)[] | null | null,
-      spending_limits?: (
-        {
-          amount?: number | null,
-          categories?: (ac_refrigeration_repair | accounting_bookkeeping_services | advertising_services | agricultural_cooperative | airlines_air_carriers | airports_flying_fields | ambulance_services | amusement_parks_carnivals | antique_reproductions | antique_shops | aquariums | architectural_surveying_services | art_dealers_and_galleries | artists_supply_and_craft_shops | auto_and_home_supply_stores | auto_body_repair_shops | auto_paint_shops | auto_service_shops | automated_cash_disburse | automated_fuel_dispensers | automobile_associations | automotive_parts_and_accessories_stores | automotive_tire_stores | bail_and_bond_payments | bakeries | bands_orchestras | barber_and_beauty_shops | betting_casino_gambling | bicycle_shops | billiard_pool_establishments | boat_dealers | boat_rentals_and_leases | book_stores | books_periodicals_and_newspapers | bowling_alleys | bus_lines | business_secretarial_schools | buying_shopping_services | cable_satellite_and_other_pay_television_and_radio | camera_and_photographic_supply_stores | candy_nut_and_confectionery_stores | car_and_truck_dealers_new_used | car_and_truck_dealers_used_only | car_rental_agencies | car_washes | carpentry_services | carpet_upholstery_cleaning | caterers | charitable_and_social_service_organizations_fundraising | chemicals_and_allied_products | child_care_services | childrens_and_infants_wear_stores | chiropodists_podiatrists | chiropractors | cigar_stores_and_stands | civic_social_fraternal_associations | cleaning_and_maintenance | clothing_rental | colleges_universities | commercial_equipment | commercial_footwear | commercial_photography_art_and_graphics | commuter_transport_and_ferries | computer_network_services | computer_programming | computer_repair | computer_software_stores | computers_peripherals_and_software | concrete_work_services | construction_materials | consulting_public_relations | correspondence_schools | cosmetic_stores | counseling_services | country_clubs | courier_services | court_costs | credit_reporting_agencies | cruise_lines | dairy_products_stores | dance_hall_studios_schools | dating_escort_services | dentists_orthodontists | department_stores | detective_agencies | digital_goods_applications | digital_goods_games | digital_goods_large_volume | digital_goods_media | direct_marketing_catalog_merchant | direct_marketing_combination_catalog_and_retail_merchant | direct_marketing_inbound_telemarketing | direct_marketing_insurance_services | direct_marketing_other | direct_marketing_outbound_telemarketing | direct_marketing_subscription | direct_marketing_travel | discount_stores | doctors | door_to_door_sales | drapery_window_covering_and_upholstery_stores | drinking_places | drug_stores_and_pharmacies | drugs_drug_proprietaries_and_druggist_sundries | dry_cleaners | durable_goods | duty_free_stores | eating_places_restaurants | educational_services | electric_razor_stores | electric_vehicle_charging | electrical_parts_and_equipment | electrical_services | electronics_repair_shops | electronics_stores | elementary_secondary_schools | emergency_services_gcas_visa_use_only | employment_temp_agencies | equipment_rental | exterminating_services | family_clothing_stores | fast_food_restaurants | financial_institutions | fines_government_administrative_entities | fireplace_fireplace_screens_and_accessories_stores | floor_covering_stores | florists | florists_supplies_nursery_stock_and_flowers | freezer_and_locker_meat_provisioners | fuel_dealers_non_automotive | funeral_services_crematories | furniture_home_furnishings_and_equipment_stores_except_appliances | furniture_repair_refinishing | furriers_and_fur_shops | general_services | gift_card_novelty_and_souvenir_shops | glass_paint_and_wallpaper_stores | glassware_crystal_stores | golf_courses_public | government_licensed_horse_dog_racing_us_region_only | government_licensed_online_casions_online_gambling_us_region_only | government_owned_lotteries_non_us_region | government_owned_lotteries_us_region_only | government_services | grocery_stores_supermarkets | hardware_equipment_and_supplies | hardware_stores | health_and_beauty_spas | hearing_aids_sales_and_supplies | heating_plumbing_a_c | hobby_toy_and_game_shops | home_supply_warehouse_stores | hospitals | hotels_motels_and_resorts | household_appliance_stores | industrial_supplies | information_retrieval_services | insurance_default | insurance_underwriting_premiums | intra_company_purchases | jewelry_stores_watches_clocks_and_silverware_stores | landscaping_services | laundries | laundry_cleaning_services | legal_services_attorneys | luggage_and_leather_goods_stores | lumber_building_materials_stores | manual_cash_disburse | marinas_service_and_supplies | marketplaces | masonry_stonework_and_plaster | massage_parlors | medical_and_dental_labs | medical_dental_ophthalmic_and_hospital_equipment_and_supplies | medical_services | membership_organizations | mens_and_boys_clothing_and_accessories_stores | mens_womens_clothing_stores | metal_service_centers | miscellaneous | miscellaneous_apparel_and_accessory_shops | miscellaneous_auto_dealers | miscellaneous_business_services | miscellaneous_food_stores | miscellaneous_general_merchandise | miscellaneous_general_services | miscellaneous_home_furnishing_specialty_stores | miscellaneous_publishing_and_printing | miscellaneous_recreation_services | miscellaneous_repair_shops | miscellaneous_specialty_retail | mobile_home_dealers | motion_picture_theaters | motor_freight_carriers_and_trucking | motor_homes_dealers | motor_vehicle_supplies_and_new_parts | motorcycle_shops_and_dealers | motorcycle_shops_dealers | music_stores_musical_instruments_pianos_and_sheet_music | news_dealers_and_newsstands | non_fi_money_orders | non_fi_stored_value_card_purchase_load | nondurable_goods | nurseries_lawn_and_garden_supply_stores | nursing_personal_care | office_and_commercial_furniture | opticians_eyeglasses | optometrists_ophthalmologist | orthopedic_goods_prosthetic_devices | osteopaths | package_stores_beer_wine_and_liquor | paints_varnishes_and_supplies | parking_lots_garages | passenger_railways | pawn_shops | pet_shops_pet_food_and_supplies | petroleum_and_petroleum_products | photo_developing | photographic_photocopy_microfilm_equipment_and_supplies | photographic_studios | picture_video_production | piece_goods_notions_and_other_dry_goods | plumbing_heating_equipment_and_supplies | political_organizations | postal_services_government_only | precious_stones_and_metals_watches_and_jewelry | professional_services | public_warehousing_and_storage | quick_copy_repro_and_blueprint | railroads | real_estate_agents_and_managers_rentals | record_stores | recreational_vehicle_rentals | religious_goods_stores | religious_organizations | roofing_siding_sheet_metal | secretarial_support_services | security_brokers_dealers | service_stations | sewing_needlework_fabric_and_piece_goods_stores | shoe_repair_hat_cleaning | shoe_stores | small_appliance_repair | snowmobile_dealers | special_trade_services | specialty_cleaning | sporting_goods_stores | sporting_recreation_camps | sports_and_riding_apparel_stores | sports_clubs_fields | stamp_and_coin_stores | stationary_office_supplies_printing_and_writing_paper | stationery_stores_office_and_school_supply_stores | swimming_pools_sales | t_ui_travel_germany | tailors_alterations | tax_payments_government_agencies | tax_preparation_services | taxicabs_limousines | telecommunication_equipment_and_telephone_sales | telecommunication_services | telegraph_services | tent_and_awning_shops | testing_laboratories | theatrical_ticket_agencies | timeshares | tire_retreading_and_repair | tolls_bridge_fees | tourist_attractions_and_exhibits | towing_services | trailer_parks_campgrounds | transportation_services | travel_agencies_tour_operators | truck_stop_iteration | truck_utility_trailer_rentals | typesetting_plate_making_and_related_services | typewriter_stores | u_s_federal_government_agencies_or_departments | uniforms_commercial_clothing | used_merchandise_and_secondhand_stores | utilities | variety_stores | veterinary_services | video_amusement_game_supplies | video_game_arcades | video_tape_rental_stores | vocational_trade_schools | watch_jewelry_repair | welding_repair | wholesale_clubs | wig_and_toupee_stores | wires_money_orders | womens_accessory_and_specialty_shops | womens_ready_to_wear_stores | wrecking_and_salvage_yards | string | null)[] | null | null,
-          interval?: all_time | daily | monthly | per_authorization | weekly | yearly | string | null
-        } | null
-      )[] | null | null,
-      spending_limits_currency?: string | null | null
-    } | null | null,
-    status?: active | blocked | inactive | string | null,
-    type?: company | individual | string | null
+    network_updated_at?: number | null,
+    object?: issuing.token | string | null,
+    status?: active | deleted | requested | suspended | string | null,
+    wallet_provider?: apple_pay | google_pay | samsung_pay | string | null
   } | null
 )[] | null
 ```
@@ -281,85 +572,230 @@ await corsair.stripe.api.issuing.cardholders.list({});
 
 ---
 
-## cardholders.update
+## tokens.update
 
-`issuing.cardholders.update`
+`issuing.tokens.update`
 
-Update a cardholder. Updates the specified Issuing Cardholder object by setting the values of the parameters passed. Any parameters not provided will be left unchanged.
+Update a token status. Attempts to update the specified Issuing Token object to the status specified.
 
 **Risk:** `write`
 
 ```ts
-await corsair.stripe.api.issuing.cardholders.update({});
+await corsair.stripe.api.issuing.tokens.update({});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `cardholder` | `string` | Yes | Unique identifier for the object. |
-| `billing` | `object` | No | The cardholder's billing address. |
-| `company` | `object` | No | Additional information about a `company` cardholder. |
-| `email` | `string` | No | The cardholder's email address. |
+| `token` | `string` | Yes | Unique identifier for the object. |
 | `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
-| `individual` | `object` | No | Additional information about an `individual` cardholder. |
-| `metadata` | `object` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
-| `phone_number` | `string` | No | The cardholder's phone number. This is required for all cardholders who will be creating EU cards. See the [3D Secure documentation](https://docs.stripe.com/issuing/3d-secure) for more details. |
-| `preferred_locales` | `(de \| en \| es \| fr \| it)[]` | No | The cardholder’s preferred locales (languages), ordered by preference. Locales can be `de`, `en`, `es`, `fr`, or `it`. This changes the language of the [3D Secure flow](https://docs.stripe.com/issuing/3d-secure) and one-time password messages sent to the cardholder. |
-| `spending_controls` | `object` | No | Rules that control spending across this cardholder's cards. Refer to our [documentation](https://docs.stripe.com/issuing/controls/spending-controls) for more details. |
-| `status` | `active \| inactive` | No | Specifies whether to permit authorizations on this cardholder's cards. |
+| `status` | `active \| deleted \| suspended` | Yes | Specifies which status the token should be updated to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card` | `string \| object \| null` | No | Card associated with this token. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `device_fingerprint` | `string \| null \| null` | No | The hashed ID derived from the device ID from the card network associated with the token. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `last4` | `string \| null` | No | The last four digits of the token. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `network` | `mastercard \| visa \| string \| null` | No | The token service provider / card network associated with the token. |
+| `network_data` | `object \| null` | No | — |
+| `network_updated_at` | `number \| null` | No | Time at which the token was last updated by the card network. Measured in seconds since the Unix epoch. |
+| `object` | `issuing.token \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `status` | `active \| deleted \| requested \| suspended \| string \| null` | No | The usage state of the token. |
+| `wallet_provider` | `apple_pay \| google_pay \| samsung_pay \| string \| null` | No | The digital wallet for this token, if one was used. |
 
 <AccordionGroup>
-<Accordion title="billing full type">
+<Accordion title="card full type">
 
 ```text
-{
-  address: {
-    city: string,
-    country: string,
-    line1: string,
-    line2?: string,
-    postal_code: string,
-    state?: string
-  }
-}
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
 ```
 </Accordion>
 
-<Accordion title="company full type">
+<Accordion title="network_data full type">
 
 ```text
 {
-  tax_id?: string
-}
+  device?: {
+    device_fingerprint?: string | null,
+    ip_address?: string | null,
+    location?: string | null,
+    name?: string | null,
+    phone_number?: string | null,
+    type?: other | phone | watch | string | null
+  } | null,
+  mastercard?: {
+    card_reference_id?: string | null,
+    token_reference_id?: string | null,
+    token_requestor_id?: string | null,
+    token_requestor_name?: string | null
+  } | null,
+  type?: mastercard | visa | string | null,
+  visa?: {
+    card_reference_id?: string | null | null,
+    token_reference_id?: string | null,
+    token_requestor_id?: string | null,
+    token_risk_score?: string | null
+  } | null,
+  wallet_provider?: {
+    account_id?: string | null,
+    account_trust_score?: number | null,
+    card_number_source?: app | manual | on_file | other | string | null,
+    cardholder_address?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    cardholder_name?: string | null,
+    device_trust_score?: number | null,
+    hashed_account_email_address?: string | null,
+    reason_codes?: (account_card_too_new | account_recently_changed | account_too_new | account_too_new_since_launch | additional_device | data_expired | defer_id_v_decision | device_recently_lost | good_activity_history | has_suspended_tokens | high_risk | inactive_account | long_account_tenure | low_account_score | low_device_score | low_phone_number_score | network_service_error | outside_home_territory | provisioning_cardholder_mismatch | provisioning_device_and_cardholder_mismatch | provisioning_device_mismatch | same_device_no_prior_authentication | same_device_successful_prior_authentication | software_update | suspicious_activity | too_many_different_cardholders | too_many_recent_attempts | too_many_recent_tokens | string | null)[] | null,
+    suggested_decision?: approve | decline | require_auth | string | null,
+    suggested_decision_version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactions.get
+
+`issuing.transactions.get`
+
+Retrieve a transaction. Retrieves an Issuing Transaction object.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.issuing.transactions.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `transaction` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | The transaction amount, which will be reflected in your balance. This amount is in your currency and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). |
+| `amount_details` | `object \| null` | No | Detailed breakdown of amount components. These amounts are denominated in `currency` and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). |
+| `authorization` | `string \| object \| null` | No | The `Authorization` object that led to this transaction. |
+| `balance_transaction` | `string \| object \| null` | No | ID of the [balance transaction](https://docs.stripe.com/api/balance_transactions) associated with this transaction. |
+| `card` | `string \| object \| null` | No | The card used to make this transaction. |
+| `cardholder` | `string \| object \| null` | No | The cardholder to whom this transaction belongs. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `dispute` | `string \| object \| null` | No | If you've disputed the transaction, the ID of the dispute. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `merchant_amount` | `number \| null` | No | The amount that the merchant will receive, denominated in `merchant_currency` and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). It will be different from `amount` if the merchant is taking payment in a different currency. |
+| `merchant_currency` | `string \| null` | No | The currency with which the merchant is taking payment. |
+| `merchant_data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `network_data` | `object \| null` | No | Details about the transaction, such as processing dates, set by the card network. |
+| `object` | `issuing.transaction \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `purchase_details` | `object \| null` | No | Additional purchase information that is optionally provided by the merchant. |
+| `token` | `string \| object \| null` | No | [Token](https://docs.stripe.com/api/issuing/tokens/object) object used for this transaction. If a network token was not used for this transaction, this field will be null. |
+| `treasury` | `object \| null` | No | [Treasury](https://docs.stripe.com/api/treasury) details related to this transaction if it was created on a [FinancialAccount](/docs/api/treasury/financial_accounts |
+| `type` | `capture \| refund \| string \| null` | No | The nature of the transaction. |
+| `wallet` | `apple_pay \| google_pay \| samsung_pay \| string \| null \| null` | No | The digital wallet used for this transaction. One of `apple_pay`, `google_pay`, or `samsung_pay`. |
+
+<AccordionGroup>
+<Accordion title="amount_details full type">
+
+```text
+{
+  atm_fee?: number | null | null,
+  cashback_amount?: number | null | null
+} | null | null
 ```
 </Accordion>
 
-<Accordion title="individual full type">
+<Accordion title="authorization full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="balance_transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cardholder full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="dispute full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="merchant_data full type">
 
 ```text
 {
-  card_issuing?: {
-    user_terms_acceptance?: {
-      date?: number,
-      ip?: string,
-      user_agent?: string | ""
-    }
-  },
-  dob?: {
-    day: number,
-    month: number,
-    year: number
-  },
-  first_name?: string,
-  last_name?: string,
-  verification?: {
-    document?: {
-      back?: string,
-      front?: string
-    }
-  }
-}
+  category?: string | null,
+  category_code?: string | null,
+  city?: string | null | null,
+  country?: string | null | null,
+  name?: string | null | null,
+  network_id?: string | null,
+  postal_code?: string | null | null,
+  state?: string | null | null,
+  tax_id?: string | null | null,
+  terminal_id?: string | null | null,
+  url?: string | null | null
+} | null
 ```
 </Accordion>
 
@@ -367,27 +803,133 @@ await corsair.stripe.api.issuing.cardholders.update({});
 
 ```text
 {
-}
+} | null
 ```
 </Accordion>
 
-<Accordion title="spending_controls full type">
+<Accordion title="network_data full type">
 
 ```text
 {
-  allowed_card_presences?: (not_present | present)[],
-  allowed_categories?: (ac_refrigeration_repair | accounting_bookkeeping_services | advertising_services | agricultural_cooperative | airlines_air_carriers | airports_flying_fields | ambulance_services | amusement_parks_carnivals | antique_reproductions | antique_shops | aquariums | architectural_surveying_services | art_dealers_and_galleries | artists_supply_and_craft_shops | auto_and_home_supply_stores | auto_body_repair_shops | auto_paint_shops | auto_service_shops | automated_cash_disburse | automated_fuel_dispensers | automobile_associations | automotive_parts_and_accessories_stores | automotive_tire_stores | bail_and_bond_payments | bakeries | bands_orchestras | barber_and_beauty_shops | betting_casino_gambling | bicycle_shops | billiard_pool_establishments | boat_dealers | boat_rentals_and_leases | book_stores | books_periodicals_and_newspapers | bowling_alleys | bus_lines | business_secretarial_schools | buying_shopping_services | cable_satellite_and_other_pay_television_and_radio | camera_and_photographic_supply_stores | candy_nut_and_confectionery_stores | car_and_truck_dealers_new_used | car_and_truck_dealers_used_only | car_rental_agencies | car_washes | carpentry_services | carpet_upholstery_cleaning | caterers | charitable_and_social_service_organizations_fundraising | chemicals_and_allied_products | child_care_services | childrens_and_infants_wear_stores | chiropodists_podiatrists | chiropractors | cigar_stores_and_stands | civic_social_fraternal_associations | cleaning_and_maintenance | clothing_rental | colleges_universities | commercial_equipment | commercial_footwear | commercial_photography_art_and_graphics | commuter_transport_and_ferries | computer_network_services | computer_programming | computer_repair | computer_software_stores | computers_peripherals_and_software | concrete_work_services | construction_materials | consulting_public_relations | correspondence_schools | cosmetic_stores | counseling_services | country_clubs | courier_services | court_costs | credit_reporting_agencies | cruise_lines | dairy_products_stores | dance_hall_studios_schools | dating_escort_services | dentists_orthodontists | department_stores | detective_agencies | digital_goods_applications | digital_goods_games | digital_goods_large_volume | digital_goods_media | direct_marketing_catalog_merchant | direct_marketing_combination_catalog_and_retail_merchant | direct_marketing_inbound_telemarketing | direct_marketing_insurance_services | direct_marketing_other | direct_marketing_outbound_telemarketing | direct_marketing_subscription | direct_marketing_travel | discount_stores | doctors | door_to_door_sales | drapery_window_covering_and_upholstery_stores | drinking_places | drug_stores_and_pharmacies | drugs_drug_proprietaries_and_druggist_sundries | dry_cleaners | durable_goods | duty_free_stores | eating_places_restaurants | educational_services | electric_razor_stores | electric_vehicle_charging | electrical_parts_and_equipment | electrical_services | electronics_repair_shops | electronics_stores | elementary_secondary_schools | emergency_services_gcas_visa_use_only | employment_temp_agencies | equipment_rental | exterminating_services | family_clothing_stores | fast_food_restaurants | financial_institutions | fines_government_administrative_entities | fireplace_fireplace_screens_and_accessories_stores | floor_covering_stores | florists | florists_supplies_nursery_stock_and_flowers | freezer_and_locker_meat_provisioners | fuel_dealers_non_automotive | funeral_services_crematories | furniture_home_furnishings_and_equipment_stores_except_appliances | furniture_repair_refinishing | furriers_and_fur_shops | general_services | gift_card_novelty_and_souvenir_shops | glass_paint_and_wallpaper_stores | glassware_crystal_stores | golf_courses_public | government_licensed_horse_dog_racing_us_region_only | government_licensed_online_casions_online_gambling_us_region_only | government_owned_lotteries_non_us_region | government_owned_lotteries_us_region_only | government_services | grocery_stores_supermarkets | hardware_equipment_and_supplies | hardware_stores | health_and_beauty_spas | hearing_aids_sales_and_supplies | heating_plumbing_a_c | hobby_toy_and_game_shops | home_supply_warehouse_stores | hospitals | hotels_motels_and_resorts | household_appliance_stores | industrial_supplies | information_retrieval_services | insurance_default | insurance_underwriting_premiums | intra_company_purchases | jewelry_stores_watches_clocks_and_silverware_stores | landscaping_services | laundries | laundry_cleaning_services | legal_services_attorneys | luggage_and_leather_goods_stores | lumber_building_materials_stores | manual_cash_disburse | marinas_service_and_supplies | marketplaces | masonry_stonework_and_plaster | massage_parlors | medical_and_dental_labs | medical_dental_ophthalmic_and_hospital_equipment_and_supplies | medical_services | membership_organizations | mens_and_boys_clothing_and_accessories_stores | mens_womens_clothing_stores | metal_service_centers | miscellaneous | miscellaneous_apparel_and_accessory_shops | miscellaneous_auto_dealers | miscellaneous_business_services | miscellaneous_food_stores | miscellaneous_general_merchandise | miscellaneous_general_services | miscellaneous_home_furnishing_specialty_stores | miscellaneous_publishing_and_printing | miscellaneous_recreation_services | miscellaneous_repair_shops | miscellaneous_specialty_retail | mobile_home_dealers | motion_picture_theaters | motor_freight_carriers_and_trucking | motor_homes_dealers | motor_vehicle_supplies_and_new_parts | motorcycle_shops_and_dealers | motorcycle_shops_dealers | music_stores_musical_instruments_pianos_and_sheet_music | news_dealers_and_newsstands | non_fi_money_orders | non_fi_stored_value_card_purchase_load | nondurable_goods | nurseries_lawn_and_garden_supply_stores | nursing_personal_care | office_and_commercial_furniture | opticians_eyeglasses | optometrists_ophthalmologist | orthopedic_goods_prosthetic_devices | osteopaths | package_stores_beer_wine_and_liquor | paints_varnishes_and_supplies | parking_lots_garages | passenger_railways | pawn_shops | pet_shops_pet_food_and_supplies | petroleum_and_petroleum_products | photo_developing | photographic_photocopy_microfilm_equipment_and_supplies | photographic_studios | picture_video_production | piece_goods_notions_and_other_dry_goods | plumbing_heating_equipment_and_supplies | political_organizations | postal_services_government_only | precious_stones_and_metals_watches_and_jewelry | professional_services | public_warehousing_and_storage | quick_copy_repro_and_blueprint | railroads | real_estate_agents_and_managers_rentals | record_stores | recreational_vehicle_rentals | religious_goods_stores | religious_organizations | roofing_siding_sheet_metal | secretarial_support_services | security_brokers_dealers | service_stations | sewing_needlework_fabric_and_piece_goods_stores | shoe_repair_hat_cleaning | shoe_stores | small_appliance_repair | snowmobile_dealers | special_trade_services | specialty_cleaning | sporting_goods_stores | sporting_recreation_camps | sports_and_riding_apparel_stores | sports_clubs_fields | stamp_and_coin_stores | stationary_office_supplies_printing_and_writing_paper | stationery_stores_office_and_school_supply_stores | swimming_pools_sales | t_ui_travel_germany | tailors_alterations | tax_payments_government_agencies | tax_preparation_services | taxicabs_limousines | telecommunication_equipment_and_telephone_sales | telecommunication_services | telegraph_services | tent_and_awning_shops | testing_laboratories | theatrical_ticket_agencies | timeshares | tire_retreading_and_repair | tolls_bridge_fees | tourist_attractions_and_exhibits | towing_services | trailer_parks_campgrounds | transportation_services | travel_agencies_tour_operators | truck_stop_iteration | truck_utility_trailer_rentals | typesetting_plate_making_and_related_services | typewriter_stores | u_s_federal_government_agencies_or_departments | uniforms_commercial_clothing | used_merchandise_and_secondhand_stores | utilities | variety_stores | veterinary_services | video_amusement_game_supplies | video_game_arcades | video_tape_rental_stores | vocational_trade_schools | watch_jewelry_repair | welding_repair | wholesale_clubs | wig_and_toupee_stores | wires_money_orders | womens_accessory_and_specialty_shops | womens_ready_to_wear_stores | wrecking_and_salvage_yards)[],
-  allowed_merchant_countries?: string[],
-  blocked_card_presences?: (not_present | present)[],
-  blocked_categories?: (ac_refrigeration_repair | accounting_bookkeeping_services | advertising_services | agricultural_cooperative | airlines_air_carriers | airports_flying_fields | ambulance_services | amusement_parks_carnivals | antique_reproductions | antique_shops | aquariums | architectural_surveying_services | art_dealers_and_galleries | artists_supply_and_craft_shops | auto_and_home_supply_stores | auto_body_repair_shops | auto_paint_shops | auto_service_shops | automated_cash_disburse | automated_fuel_dispensers | automobile_associations | automotive_parts_and_accessories_stores | automotive_tire_stores | bail_and_bond_payments | bakeries | bands_orchestras | barber_and_beauty_shops | betting_casino_gambling | bicycle_shops | billiard_pool_establishments | boat_dealers | boat_rentals_and_leases | book_stores | books_periodicals_and_newspapers | bowling_alleys | bus_lines | business_secretarial_schools | buying_shopping_services | cable_satellite_and_other_pay_television_and_radio | camera_and_photographic_supply_stores | candy_nut_and_confectionery_stores | car_and_truck_dealers_new_used | car_and_truck_dealers_used_only | car_rental_agencies | car_washes | carpentry_services | carpet_upholstery_cleaning | caterers | charitable_and_social_service_organizations_fundraising | chemicals_and_allied_products | child_care_services | childrens_and_infants_wear_stores | chiropodists_podiatrists | chiropractors | cigar_stores_and_stands | civic_social_fraternal_associations | cleaning_and_maintenance | clothing_rental | colleges_universities | commercial_equipment | commercial_footwear | commercial_photography_art_and_graphics | commuter_transport_and_ferries | computer_network_services | computer_programming | computer_repair | computer_software_stores | computers_peripherals_and_software | concrete_work_services | construction_materials | consulting_public_relations | correspondence_schools | cosmetic_stores | counseling_services | country_clubs | courier_services | court_costs | credit_reporting_agencies | cruise_lines | dairy_products_stores | dance_hall_studios_schools | dating_escort_services | dentists_orthodontists | department_stores | detective_agencies | digital_goods_applications | digital_goods_games | digital_goods_large_volume | digital_goods_media | direct_marketing_catalog_merchant | direct_marketing_combination_catalog_and_retail_merchant | direct_marketing_inbound_telemarketing | direct_marketing_insurance_services | direct_marketing_other | direct_marketing_outbound_telemarketing | direct_marketing_subscription | direct_marketing_travel | discount_stores | doctors | door_to_door_sales | drapery_window_covering_and_upholstery_stores | drinking_places | drug_stores_and_pharmacies | drugs_drug_proprietaries_and_druggist_sundries | dry_cleaners | durable_goods | duty_free_stores | eating_places_restaurants | educational_services | electric_razor_stores | electric_vehicle_charging | electrical_parts_and_equipment | electrical_services | electronics_repair_shops | electronics_stores | elementary_secondary_schools | emergency_services_gcas_visa_use_only | employment_temp_agencies | equipment_rental | exterminating_services | family_clothing_stores | fast_food_restaurants | financial_institutions | fines_government_administrative_entities | fireplace_fireplace_screens_and_accessories_stores | floor_covering_stores | florists | florists_supplies_nursery_stock_and_flowers | freezer_and_locker_meat_provisioners | fuel_dealers_non_automotive | funeral_services_crematories | furniture_home_furnishings_and_equipment_stores_except_appliances | furniture_repair_refinishing | furriers_and_fur_shops | general_services | gift_card_novelty_and_souvenir_shops | glass_paint_and_wallpaper_stores | glassware_crystal_stores | golf_courses_public | government_licensed_horse_dog_racing_us_region_only | government_licensed_online_casions_online_gambling_us_region_only | government_owned_lotteries_non_us_region | government_owned_lotteries_us_region_only | government_services | grocery_stores_supermarkets | hardware_equipment_and_supplies | hardware_stores | health_and_beauty_spas | hearing_aids_sales_and_supplies | heating_plumbing_a_c | hobby_toy_and_game_shops | home_supply_warehouse_stores | hospitals | hotels_motels_and_resorts | household_appliance_stores | industrial_supplies | information_retrieval_services | insurance_default | insurance_underwriting_premiums | intra_company_purchases | jewelry_stores_watches_clocks_and_silverware_stores | landscaping_services | laundries | laundry_cleaning_services | legal_services_attorneys | luggage_and_leather_goods_stores | lumber_building_materials_stores | manual_cash_disburse | marinas_service_and_supplies | marketplaces | masonry_stonework_and_plaster | massage_parlors | medical_and_dental_labs | medical_dental_ophthalmic_and_hospital_equipment_and_supplies | medical_services | membership_organizations | mens_and_boys_clothing_and_accessories_stores | mens_womens_clothing_stores | metal_service_centers | miscellaneous | miscellaneous_apparel_and_accessory_shops | miscellaneous_auto_dealers | miscellaneous_business_services | miscellaneous_food_stores | miscellaneous_general_merchandise | miscellaneous_general_services | miscellaneous_home_furnishing_specialty_stores | miscellaneous_publishing_and_printing | miscellaneous_recreation_services | miscellaneous_repair_shops | miscellaneous_specialty_retail | mobile_home_dealers | motion_picture_theaters | motor_freight_carriers_and_trucking | motor_homes_dealers | motor_vehicle_supplies_and_new_parts | motorcycle_shops_and_dealers | motorcycle_shops_dealers | music_stores_musical_instruments_pianos_and_sheet_music | news_dealers_and_newsstands | non_fi_money_orders | non_fi_stored_value_card_purchase_load | nondurable_goods | nurseries_lawn_and_garden_supply_stores | nursing_personal_care | office_and_commercial_furniture | opticians_eyeglasses | optometrists_ophthalmologist | orthopedic_goods_prosthetic_devices | osteopaths | package_stores_beer_wine_and_liquor | paints_varnishes_and_supplies | parking_lots_garages | passenger_railways | pawn_shops | pet_shops_pet_food_and_supplies | petroleum_and_petroleum_products | photo_developing | photographic_photocopy_microfilm_equipment_and_supplies | photographic_studios | picture_video_production | piece_goods_notions_and_other_dry_goods | plumbing_heating_equipment_and_supplies | political_organizations | postal_services_government_only | precious_stones_and_metals_watches_and_jewelry | professional_services | public_warehousing_and_storage | quick_copy_repro_and_blueprint | railroads | real_estate_agents_and_managers_rentals | record_stores | recreational_vehicle_rentals | religious_goods_stores | religious_organizations | roofing_siding_sheet_metal | secretarial_support_services | security_brokers_dealers | service_stations | sewing_needlework_fabric_and_piece_goods_stores | shoe_repair_hat_cleaning | shoe_stores | small_appliance_repair | snowmobile_dealers | special_trade_services | specialty_cleaning | sporting_goods_stores | sporting_recreation_camps | sports_and_riding_apparel_stores | sports_clubs_fields | stamp_and_coin_stores | stationary_office_supplies_printing_and_writing_paper | stationery_stores_office_and_school_supply_stores | swimming_pools_sales | t_ui_travel_germany | tailors_alterations | tax_payments_government_agencies | tax_preparation_services | taxicabs_limousines | telecommunication_equipment_and_telephone_sales | telecommunication_services | telegraph_services | tent_and_awning_shops | testing_laboratories | theatrical_ticket_agencies | timeshares | tire_retreading_and_repair | tolls_bridge_fees | tourist_attractions_and_exhibits | towing_services | trailer_parks_campgrounds | transportation_services | travel_agencies_tour_operators | truck_stop_iteration | truck_utility_trailer_rentals | typesetting_plate_making_and_related_services | typewriter_stores | u_s_federal_government_agencies_or_departments | uniforms_commercial_clothing | used_merchandise_and_secondhand_stores | utilities | variety_stores | veterinary_services | video_amusement_game_supplies | video_game_arcades | video_tape_rental_stores | vocational_trade_schools | watch_jewelry_repair | welding_repair | wholesale_clubs | wig_and_toupee_stores | wires_money_orders | womens_accessory_and_specialty_shops | womens_ready_to_wear_stores | wrecking_and_salvage_yards)[],
-  blocked_merchant_countries?: string[],
-  spending_limits?: {
-    amount: number,
-    categories?: (ac_refrigeration_repair | accounting_bookkeeping_services | advertising_services | agricultural_cooperative | airlines_air_carriers | airports_flying_fields | ambulance_services | amusement_parks_carnivals | antique_reproductions | antique_shops | aquariums | architectural_surveying_services | art_dealers_and_galleries | artists_supply_and_craft_shops | auto_and_home_supply_stores | auto_body_repair_shops | auto_paint_shops | auto_service_shops | automated_cash_disburse | automated_fuel_dispensers | automobile_associations | automotive_parts_and_accessories_stores | automotive_tire_stores | bail_and_bond_payments | bakeries | bands_orchestras | barber_and_beauty_shops | betting_casino_gambling | bicycle_shops | billiard_pool_establishments | boat_dealers | boat_rentals_and_leases | book_stores | books_periodicals_and_newspapers | bowling_alleys | bus_lines | business_secretarial_schools | buying_shopping_services | cable_satellite_and_other_pay_television_and_radio | camera_and_photographic_supply_stores | candy_nut_and_confectionery_stores | car_and_truck_dealers_new_used | car_and_truck_dealers_used_only | car_rental_agencies | car_washes | carpentry_services | carpet_upholstery_cleaning | caterers | charitable_and_social_service_organizations_fundraising | chemicals_and_allied_products | child_care_services | childrens_and_infants_wear_stores | chiropodists_podiatrists | chiropractors | cigar_stores_and_stands | civic_social_fraternal_associations | cleaning_and_maintenance | clothing_rental | colleges_universities | commercial_equipment | commercial_footwear | commercial_photography_art_and_graphics | commuter_transport_and_ferries | computer_network_services | computer_programming | computer_repair | computer_software_stores | computers_peripherals_and_software | concrete_work_services | construction_materials | consulting_public_relations | correspondence_schools | cosmetic_stores | counseling_services | country_clubs | courier_services | court_costs | credit_reporting_agencies | cruise_lines | dairy_products_stores | dance_hall_studios_schools | dating_escort_services | dentists_orthodontists | department_stores | detective_agencies | digital_goods_applications | digital_goods_games | digital_goods_large_volume | digital_goods_media | direct_marketing_catalog_merchant | direct_marketing_combination_catalog_and_retail_merchant | direct_marketing_inbound_telemarketing | direct_marketing_insurance_services | direct_marketing_other | direct_marketing_outbound_telemarketing | direct_marketing_subscription | direct_marketing_travel | discount_stores | doctors | door_to_door_sales | drapery_window_covering_and_upholstery_stores | drinking_places | drug_stores_and_pharmacies | drugs_drug_proprietaries_and_druggist_sundries | dry_cleaners | durable_goods | duty_free_stores | eating_places_restaurants | educational_services | electric_razor_stores | electric_vehicle_charging | electrical_parts_and_equipment | electrical_services | electronics_repair_shops | electronics_stores | elementary_secondary_schools | emergency_services_gcas_visa_use_only | employment_temp_agencies | equipment_rental | exterminating_services | family_clothing_stores | fast_food_restaurants | financial_institutions | fines_government_administrative_entities | fireplace_fireplace_screens_and_accessories_stores | floor_covering_stores | florists | florists_supplies_nursery_stock_and_flowers | freezer_and_locker_meat_provisioners | fuel_dealers_non_automotive | funeral_services_crematories | furniture_home_furnishings_and_equipment_stores_except_appliances | furniture_repair_refinishing | furriers_and_fur_shops | general_services | gift_card_novelty_and_souvenir_shops | glass_paint_and_wallpaper_stores | glassware_crystal_stores | golf_courses_public | government_licensed_horse_dog_racing_us_region_only | government_licensed_online_casions_online_gambling_us_region_only | government_owned_lotteries_non_us_region | government_owned_lotteries_us_region_only | government_services | grocery_stores_supermarkets | hardware_equipment_and_supplies | hardware_stores | health_and_beauty_spas | hearing_aids_sales_and_supplies | heating_plumbing_a_c | hobby_toy_and_game_shops | home_supply_warehouse_stores | hospitals | hotels_motels_and_resorts | household_appliance_stores | industrial_supplies | information_retrieval_services | insurance_default | insurance_underwriting_premiums | intra_company_purchases | jewelry_stores_watches_clocks_and_silverware_stores | landscaping_services | laundries | laundry_cleaning_services | legal_services_attorneys | luggage_and_leather_goods_stores | lumber_building_materials_stores | manual_cash_disburse | marinas_service_and_supplies | marketplaces | masonry_stonework_and_plaster | massage_parlors | medical_and_dental_labs | medical_dental_ophthalmic_and_hospital_equipment_and_supplies | medical_services | membership_organizations | mens_and_boys_clothing_and_accessories_stores | mens_womens_clothing_stores | metal_service_centers | miscellaneous | miscellaneous_apparel_and_accessory_shops | miscellaneous_auto_dealers | miscellaneous_business_services | miscellaneous_food_stores | miscellaneous_general_merchandise | miscellaneous_general_services | miscellaneous_home_furnishing_specialty_stores | miscellaneous_publishing_and_printing | miscellaneous_recreation_services | miscellaneous_repair_shops | miscellaneous_specialty_retail | mobile_home_dealers | motion_picture_theaters | motor_freight_carriers_and_trucking | motor_homes_dealers | motor_vehicle_supplies_and_new_parts | motorcycle_shops_and_dealers | motorcycle_shops_dealers | music_stores_musical_instruments_pianos_and_sheet_music | news_dealers_and_newsstands | non_fi_money_orders | non_fi_stored_value_card_purchase_load | nondurable_goods | nurseries_lawn_and_garden_supply_stores | nursing_personal_care | office_and_commercial_furniture | opticians_eyeglasses | optometrists_ophthalmologist | orthopedic_goods_prosthetic_devices | osteopaths | package_stores_beer_wine_and_liquor | paints_varnishes_and_supplies | parking_lots_garages | passenger_railways | pawn_shops | pet_shops_pet_food_and_supplies | petroleum_and_petroleum_products | photo_developing | photographic_photocopy_microfilm_equipment_and_supplies | photographic_studios | picture_video_production | piece_goods_notions_and_other_dry_goods | plumbing_heating_equipment_and_supplies | political_organizations | postal_services_government_only | precious_stones_and_metals_watches_and_jewelry | professional_services | public_warehousing_and_storage | quick_copy_repro_and_blueprint | railroads | real_estate_agents_and_managers_rentals | record_stores | recreational_vehicle_rentals | religious_goods_stores | religious_organizations | roofing_siding_sheet_metal | secretarial_support_services | security_brokers_dealers | service_stations | sewing_needlework_fabric_and_piece_goods_stores | shoe_repair_hat_cleaning | shoe_stores | small_appliance_repair | snowmobile_dealers | special_trade_services | specialty_cleaning | sporting_goods_stores | sporting_recreation_camps | sports_and_riding_apparel_stores | sports_clubs_fields | stamp_and_coin_stores | stationary_office_supplies_printing_and_writing_paper | stationery_stores_office_and_school_supply_stores | swimming_pools_sales | t_ui_travel_germany | tailors_alterations | tax_payments_government_agencies | tax_preparation_services | taxicabs_limousines | telecommunication_equipment_and_telephone_sales | telecommunication_services | telegraph_services | tent_and_awning_shops | testing_laboratories | theatrical_ticket_agencies | timeshares | tire_retreading_and_repair | tolls_bridge_fees | tourist_attractions_and_exhibits | towing_services | trailer_parks_campgrounds | transportation_services | travel_agencies_tour_operators | truck_stop_iteration | truck_utility_trailer_rentals | typesetting_plate_making_and_related_services | typewriter_stores | u_s_federal_government_agencies_or_departments | uniforms_commercial_clothing | used_merchandise_and_secondhand_stores | utilities | variety_stores | veterinary_services | video_amusement_game_supplies | video_game_arcades | video_tape_rental_stores | vocational_trade_schools | watch_jewelry_repair | welding_repair | wholesale_clubs | wig_and_toupee_stores | wires_money_orders | womens_accessory_and_specialty_shops | womens_ready_to_wear_stores | wrecking_and_salvage_yards)[],
-    interval: all_time | daily | monthly | per_authorization | weekly | yearly
-  }[],
-  spending_limits_currency?: string
-}
+  authorization_code?: string | null | null,
+  processing_date?: string | null | null,
+  transaction_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="purchase_details full type">
+
+```text
+{
+  fleet?: {
+    cardholder_prompt_data?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    purchase_type?: string | null | null,
+    reported_breakdown?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    service_type?: string | null | null
+  } | null | null,
+  flight?: {
+    departure_at?: number | null | null,
+    passenger_name?: string | null | null,
+    refundable?: boolean | null | null,
+    segments?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null | null,
+    travel_agency?: string | null | null
+  } | null | null,
+  fuel?: {
+    industry_product_code?: string | null | null,
+    quantity_decimal?: string | null | null,
+    type?: string | null,
+    unit?: string | null,
+    unit_cost_decimal?: string | null
+  } | null | null,
+  lodging?: {
+    check_in_at?: number | null | null,
+    nights?: number | null | null
+  } | null | null,
+  receipt?: (
+    {
+      description?: string | null | null,
+      quantity?: number | null | null,
+      total?: number | null | null,
+      unit_cost?: number | null | null
+    } | null
+  )[] | null | null,
+  reference?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="token full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="treasury full type">
+
+```text
+{
+  received_credit?: string | null | null,
+  received_debit?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactions.list
+
+`issuing.transactions.list`
+
+List all transactions. Returns a list of Issuing Transaction objects. The objects are sorted in descending order by creation date, with the most recently created object appearing first.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.issuing.transactions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card` | `string` | No | Only return transactions that belong to the given card. |
+| `cardholder` | `string` | No | Only return transactions that belong to the given cardholder. |
+| `created` | `object \| number` | No | Only return transactions that were created during the given date interval. |
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+| `type` | `capture \| refund` | No | Only return transactions that have the given type. One of `capture` or `refund`. |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number
+} | number
 ```
 </Accordion>
 </AccordionGroup>
@@ -398,73 +940,271 @@ await corsair.stripe.api.issuing.cardholders.update({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `billing` | `object \| null` | No | — |
-| `company` | `object \| null` | No | Additional information about a `company` cardholder. |
-| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
-| `email` | `string \| null \| null` | No | The cardholder's email address. |
-| `id` | `string \| null` | No | Unique identifier for the object. |
-| `individual` | `object \| null` | No | Additional information about an `individual` cardholder. |
-| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
-| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
-| `name` | `string \| null` | No | The cardholder's name. This will be printed on cards issued to them. |
-| `object` | `issuing.cardholder \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
-| `phone_number` | `string \| null \| null` | No | The cardholder's phone number. This is required for all cardholders who will be creating EU cards. See the [3D Secure documentation](https://docs.stripe.com/issuing/3d-secure#when-is-3d-secure-applied) for more details. |
-| `preferred_locales` | `(de \| en \| es \| fr \| it \| string \| null)[] \| null \| null` | No | The cardholder’s preferred locales (languages), ordered by preference. Locales can be `de`, `en`, `es`, `fr`, or `it`. This changes the language of the [3D Secure flow](https://docs.stripe.com/issuing/3d-secure) and one-time password messages sent to the cardholder. |
-| `requirements` | `object \| null` | No | — |
-| `spending_controls` | `object \| null` | No | Rules that control spending across this cardholder's cards. Refer to our [documentation](https://docs.stripe.com/issuing/controls/spending-controls) for more details. |
-| `status` | `active \| blocked \| inactive \| string \| null` | No | Specifies whether to permit authorizations on this cardholder's cards. |
-| `type` | `company \| individual \| string \| null` | No | One of `individual` or `company`. See [Choose a cardholder type](https://docs.stripe.com/issuing/other/choose-cardholder) for more details. |
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
 
 <AccordionGroup>
-<Accordion title="billing full type">
+<Accordion title="data full type">
+
+```text
+(
+  {
+    amount?: number | null,
+    amount_details?: {
+      atm_fee?: number | null | null,
+      cashback_amount?: number | null | null
+    } | null | null,
+    authorization?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    balance_transaction?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    card?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    cardholder?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    created?: number | null,
+    currency?: string | null,
+    dispute?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    merchant_amount?: number | null,
+    merchant_currency?: string | null,
+    merchant_data?: {
+      category?: string | null,
+      category_code?: string | null,
+      city?: string | null | null,
+      country?: string | null | null,
+      name?: string | null | null,
+      network_id?: string | null,
+      postal_code?: string | null | null,
+      state?: string | null | null,
+      tax_id?: string | null | null,
+      terminal_id?: string | null | null,
+      url?: string | null | null
+    } | null,
+    metadata?: {
+    } | null,
+    network_data?: {
+      authorization_code?: string | null | null,
+      processing_date?: string | null | null,
+      transaction_id?: string | null | null
+    } | null | null,
+    object?: issuing.transaction | string | null,
+    purchase_details?: {
+      fleet?: {
+        cardholder_prompt_data?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        purchase_type?: string | null | null,
+        reported_breakdown?: {
+          id?: string | null,
+          object?: string | null
+        } | null | null,
+        service_type?: string | null | null
+      } | null | null,
+      flight?: {
+        departure_at?: number | null | null,
+        passenger_name?: string | null | null,
+        refundable?: boolean | null | null,
+        segments?: (
+          {
+            id?: string | null,
+            object?: string | null
+          } | null
+        )[] | null | null,
+        travel_agency?: string | null | null
+      } | null | null,
+      fuel?: {
+        industry_product_code?: string | null | null,
+        quantity_decimal?: string | null | null,
+        type?: string | null,
+        unit?: string | null,
+        unit_cost_decimal?: string | null
+      } | null | null,
+      lodging?: {
+        check_in_at?: number | null | null,
+        nights?: number | null | null
+      } | null | null,
+      receipt?: (
+        {
+          description?: string | null | null,
+          quantity?: number | null | null,
+          total?: number | null | null,
+          unit_cost?: number | null | null
+        } | null
+      )[] | null | null,
+      reference?: string | null | null
+    } | null | null,
+    token?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    treasury?: {
+      received_credit?: string | null | null,
+      received_debit?: string | null | null
+    } | null | null,
+    type?: capture | refund | string | null,
+    wallet?: apple_pay | google_pay | samsung_pay | string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactions.update
+
+`issuing.transactions.update`
+
+Update a transaction. Updates the specified Issuing Transaction object by setting the values of the parameters passed. Any parameters not provided will be left unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.issuing.transactions.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `metadata` | `object \| ""` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
 
 ```text
 {
-  address?: {
-    city?: string | null | null,
-    country?: string | null | null,
-    line1?: string | null | null,
-    line2?: string | null | null,
-    postal_code?: string | null | null,
-    state?: string | null | null
-  } | null
+} | ""
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | The transaction amount, which will be reflected in your balance. This amount is in your currency and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). |
+| `amount_details` | `object \| null` | No | Detailed breakdown of amount components. These amounts are denominated in `currency` and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). |
+| `authorization` | `string \| object \| null` | No | The `Authorization` object that led to this transaction. |
+| `balance_transaction` | `string \| object \| null` | No | ID of the [balance transaction](https://docs.stripe.com/api/balance_transactions) associated with this transaction. |
+| `card` | `string \| object \| null` | No | The card used to make this transaction. |
+| `cardholder` | `string \| object \| null` | No | The cardholder to whom this transaction belongs. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `dispute` | `string \| object \| null` | No | If you've disputed the transaction, the ID of the dispute. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `merchant_amount` | `number \| null` | No | The amount that the merchant will receive, denominated in `merchant_currency` and in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). It will be different from `amount` if the merchant is taking payment in a different currency. |
+| `merchant_currency` | `string \| null` | No | The currency with which the merchant is taking payment. |
+| `merchant_data` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `network_data` | `object \| null` | No | Details about the transaction, such as processing dates, set by the card network. |
+| `object` | `issuing.transaction \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `purchase_details` | `object \| null` | No | Additional purchase information that is optionally provided by the merchant. |
+| `token` | `string \| object \| null` | No | [Token](https://docs.stripe.com/api/issuing/tokens/object) object used for this transaction. If a network token was not used for this transaction, this field will be null. |
+| `treasury` | `object \| null` | No | [Treasury](https://docs.stripe.com/api/treasury) details related to this transaction if it was created on a [FinancialAccount](/docs/api/treasury/financial_accounts |
+| `type` | `capture \| refund \| string \| null` | No | The nature of the transaction. |
+| `wallet` | `apple_pay \| google_pay \| samsung_pay \| string \| null \| null` | No | The digital wallet used for this transaction. One of `apple_pay`, `google_pay`, or `samsung_pay`. |
+
+<AccordionGroup>
+<Accordion title="amount_details full type">
+
+```text
+{
+  atm_fee?: number | null | null,
+  cashback_amount?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="authorization full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="balance_transaction full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="card full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
 } | null
 ```
 </Accordion>
 
-<Accordion title="company full type">
+<Accordion title="cardholder full type">
 
 ```text
-{
-  tax_id_provided?: boolean | null
+string | {
+  id?: string | null,
+  object?: string | null
 } | null | null
 ```
 </Accordion>
 
-<Accordion title="individual full type">
+<Accordion title="dispute full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="merchant_data full type">
 
 ```text
 {
-  card_issuing?: {
-    user_terms_acceptance?: {
-      id?: string | null,
-      object?: string | null
-    } | null | null
-  } | null | null,
-  dob?: {
-    day?: number | null | null,
-    month?: number | null | null,
-    year?: number | null | null
-  } | null | null,
-  first_name?: string | null | null,
-  last_name?: string | null | null,
-  verification?: {
-    document?: {
-      id?: string | null,
-      object?: string | null
-    } | null | null
-  } | null | null
-} | null | null
+  category?: string | null,
+  category_code?: string | null,
+  city?: string | null | null,
+  country?: string | null | null,
+  name?: string | null | null,
+  network_id?: string | null,
+  postal_code?: string | null | null,
+  state?: string | null | null,
+  tax_id?: string | null | null,
+  terminal_id?: string | null | null,
+  url?: string | null | null
+} | null
 ```
 </Accordion>
 
@@ -476,34 +1216,85 @@ await corsair.stripe.api.issuing.cardholders.update({});
 ```
 </Accordion>
 
-<Accordion title="requirements full type">
+<Accordion title="network_data full type">
 
 ```text
 {
-  disabled_reason?: listed | rejected.listed | requirements.past_due | under_review | string | null | null,
-  past_due?: (company.tax_id | individual.card_issuing.user_terms_acceptance.date | individual.card_issuing.user_terms_acceptance.ip | individual.dob.day | individual.dob.month | individual.dob.year | individual.first_name | individual.last_name | individual.verification.document | string | null)[] | null | null
-} | null
+  authorization_code?: string | null | null,
+  processing_date?: string | null | null,
+  transaction_id?: string | null | null
+} | null | null
 ```
 </Accordion>
 
-<Accordion title="spending_controls full type">
+<Accordion title="purchase_details full type">
 
 ```text
 {
-  allowed_card_presences?: (not_present | present | string | null)[] | null | null,
-  allowed_categories?: (ac_refrigeration_repair | accounting_bookkeeping_services | advertising_services | agricultural_cooperative | airlines_air_carriers | airports_flying_fields | ambulance_services | amusement_parks_carnivals | antique_reproductions | antique_shops | aquariums | architectural_surveying_services | art_dealers_and_galleries | artists_supply_and_craft_shops | auto_and_home_supply_stores | auto_body_repair_shops | auto_paint_shops | auto_service_shops | automated_cash_disburse | automated_fuel_dispensers | automobile_associations | automotive_parts_and_accessories_stores | automotive_tire_stores | bail_and_bond_payments | bakeries | bands_orchestras | barber_and_beauty_shops | betting_casino_gambling | bicycle_shops | billiard_pool_establishments | boat_dealers | boat_rentals_and_leases | book_stores | books_periodicals_and_newspapers | bowling_alleys | bus_lines | business_secretarial_schools | buying_shopping_services | cable_satellite_and_other_pay_television_and_radio | camera_and_photographic_supply_stores | candy_nut_and_confectionery_stores | car_and_truck_dealers_new_used | car_and_truck_dealers_used_only | car_rental_agencies | car_washes | carpentry_services | carpet_upholstery_cleaning | caterers | charitable_and_social_service_organizations_fundraising | chemicals_and_allied_products | child_care_services | childrens_and_infants_wear_stores | chiropodists_podiatrists | chiropractors | cigar_stores_and_stands | civic_social_fraternal_associations | cleaning_and_maintenance | clothing_rental | colleges_universities | commercial_equipment | commercial_footwear | commercial_photography_art_and_graphics | commuter_transport_and_ferries | computer_network_services | computer_programming | computer_repair | computer_software_stores | computers_peripherals_and_software | concrete_work_services | construction_materials | consulting_public_relations | correspondence_schools | cosmetic_stores | counseling_services | country_clubs | courier_services | court_costs | credit_reporting_agencies | cruise_lines | dairy_products_stores | dance_hall_studios_schools | dating_escort_services | dentists_orthodontists | department_stores | detective_agencies | digital_goods_applications | digital_goods_games | digital_goods_large_volume | digital_goods_media | direct_marketing_catalog_merchant | direct_marketing_combination_catalog_and_retail_merchant | direct_marketing_inbound_telemarketing | direct_marketing_insurance_services | direct_marketing_other | direct_marketing_outbound_telemarketing | direct_marketing_subscription | direct_marketing_travel | discount_stores | doctors | door_to_door_sales | drapery_window_covering_and_upholstery_stores | drinking_places | drug_stores_and_pharmacies | drugs_drug_proprietaries_and_druggist_sundries | dry_cleaners | durable_goods | duty_free_stores | eating_places_restaurants | educational_services | electric_razor_stores | electric_vehicle_charging | electrical_parts_and_equipment | electrical_services | electronics_repair_shops | electronics_stores | elementary_secondary_schools | emergency_services_gcas_visa_use_only | employment_temp_agencies | equipment_rental | exterminating_services | family_clothing_stores | fast_food_restaurants | financial_institutions | fines_government_administrative_entities | fireplace_fireplace_screens_and_accessories_stores | floor_covering_stores | florists | florists_supplies_nursery_stock_and_flowers | freezer_and_locker_meat_provisioners | fuel_dealers_non_automotive | funeral_services_crematories | furniture_home_furnishings_and_equipment_stores_except_appliances | furniture_repair_refinishing | furriers_and_fur_shops | general_services | gift_card_novelty_and_souvenir_shops | glass_paint_and_wallpaper_stores | glassware_crystal_stores | golf_courses_public | government_licensed_horse_dog_racing_us_region_only | government_licensed_online_casions_online_gambling_us_region_only | government_owned_lotteries_non_us_region | government_owned_lotteries_us_region_only | government_services | grocery_stores_supermarkets | hardware_equipment_and_supplies | hardware_stores | health_and_beauty_spas | hearing_aids_sales_and_supplies | heating_plumbing_a_c | hobby_toy_and_game_shops | home_supply_warehouse_stores | hospitals | hotels_motels_and_resorts | household_appliance_stores | industrial_supplies | information_retrieval_services | insurance_default | insurance_underwriting_premiums | intra_company_purchases | jewelry_stores_watches_clocks_and_silverware_stores | landscaping_services | laundries | laundry_cleaning_services | legal_services_attorneys | luggage_and_leather_goods_stores | lumber_building_materials_stores | manual_cash_disburse | marinas_service_and_supplies | marketplaces | masonry_stonework_and_plaster | massage_parlors | medical_and_dental_labs | medical_dental_ophthalmic_and_hospital_equipment_and_supplies | medical_services | membership_organizations | mens_and_boys_clothing_and_accessories_stores | mens_womens_clothing_stores | metal_service_centers | miscellaneous | miscellaneous_apparel_and_accessory_shops | miscellaneous_auto_dealers | miscellaneous_business_services | miscellaneous_food_stores | miscellaneous_general_merchandise | miscellaneous_general_services | miscellaneous_home_furnishing_specialty_stores | miscellaneous_publishing_and_printing | miscellaneous_recreation_services | miscellaneous_repair_shops | miscellaneous_specialty_retail | mobile_home_dealers | motion_picture_theaters | motor_freight_carriers_and_trucking | motor_homes_dealers | motor_vehicle_supplies_and_new_parts | motorcycle_shops_and_dealers | motorcycle_shops_dealers | music_stores_musical_instruments_pianos_and_sheet_music | news_dealers_and_newsstands | non_fi_money_orders | non_fi_stored_value_card_purchase_load | nondurable_goods | nurseries_lawn_and_garden_supply_stores | nursing_personal_care | office_and_commercial_furniture | opticians_eyeglasses | optometrists_ophthalmologist | orthopedic_goods_prosthetic_devices | osteopaths | package_stores_beer_wine_and_liquor | paints_varnishes_and_supplies | parking_lots_garages | passenger_railways | pawn_shops | pet_shops_pet_food_and_supplies | petroleum_and_petroleum_products | photo_developing | photographic_photocopy_microfilm_equipment_and_supplies | photographic_studios | picture_video_production | piece_goods_notions_and_other_dry_goods | plumbing_heating_equipment_and_supplies | political_organizations | postal_services_government_only | precious_stones_and_metals_watches_and_jewelry | professional_services | public_warehousing_and_storage | quick_copy_repro_and_blueprint | railroads | real_estate_agents_and_managers_rentals | record_stores | recreational_vehicle_rentals | religious_goods_stores | religious_organizations | roofing_siding_sheet_metal | secretarial_support_services | security_brokers_dealers | service_stations | sewing_needlework_fabric_and_piece_goods_stores | shoe_repair_hat_cleaning | shoe_stores | small_appliance_repair | snowmobile_dealers | special_trade_services | specialty_cleaning | sporting_goods_stores | sporting_recreation_camps | sports_and_riding_apparel_stores | sports_clubs_fields | stamp_and_coin_stores | stationary_office_supplies_printing_and_writing_paper | stationery_stores_office_and_school_supply_stores | swimming_pools_sales | t_ui_travel_germany | tailors_alterations | tax_payments_government_agencies | tax_preparation_services | taxicabs_limousines | telecommunication_equipment_and_telephone_sales | telecommunication_services | telegraph_services | tent_and_awning_shops | testing_laboratories | theatrical_ticket_agencies | timeshares | tire_retreading_and_repair | tolls_bridge_fees | tourist_attractions_and_exhibits | towing_services | trailer_parks_campgrounds | transportation_services | travel_agencies_tour_operators | truck_stop_iteration | truck_utility_trailer_rentals | typesetting_plate_making_and_related_services | typewriter_stores | u_s_federal_government_agencies_or_departments | uniforms_commercial_clothing | used_merchandise_and_secondhand_stores | utilities | variety_stores | veterinary_services | video_amusement_game_supplies | video_game_arcades | video_tape_rental_stores | vocational_trade_schools | watch_jewelry_repair | welding_repair | wholesale_clubs | wig_and_toupee_stores | wires_money_orders | womens_accessory_and_specialty_shops | womens_ready_to_wear_stores | wrecking_and_salvage_yards | string | null)[] | null | null,
-  allowed_merchant_countries?: (string | null)[] | null | null,
-  blocked_card_presences?: (not_present | present | string | null)[] | null | null,
-  blocked_categories?: (ac_refrigeration_repair | accounting_bookkeeping_services | advertising_services | agricultural_cooperative | airlines_air_carriers | airports_flying_fields | ambulance_services | amusement_parks_carnivals | antique_reproductions | antique_shops | aquariums | architectural_surveying_services | art_dealers_and_galleries | artists_supply_and_craft_shops | auto_and_home_supply_stores | auto_body_repair_shops | auto_paint_shops | auto_service_shops | automated_cash_disburse | automated_fuel_dispensers | automobile_associations | automotive_parts_and_accessories_stores | automotive_tire_stores | bail_and_bond_payments | bakeries | bands_orchestras | barber_and_beauty_shops | betting_casino_gambling | bicycle_shops | billiard_pool_establishments | boat_dealers | boat_rentals_and_leases | book_stores | books_periodicals_and_newspapers | bowling_alleys | bus_lines | business_secretarial_schools | buying_shopping_services | cable_satellite_and_other_pay_television_and_radio | camera_and_photographic_supply_stores | candy_nut_and_confectionery_stores | car_and_truck_dealers_new_used | car_and_truck_dealers_used_only | car_rental_agencies | car_washes | carpentry_services | carpet_upholstery_cleaning | caterers | charitable_and_social_service_organizations_fundraising | chemicals_and_allied_products | child_care_services | childrens_and_infants_wear_stores | chiropodists_podiatrists | chiropractors | cigar_stores_and_stands | civic_social_fraternal_associations | cleaning_and_maintenance | clothing_rental | colleges_universities | commercial_equipment | commercial_footwear | commercial_photography_art_and_graphics | commuter_transport_and_ferries | computer_network_services | computer_programming | computer_repair | computer_software_stores | computers_peripherals_and_software | concrete_work_services | construction_materials | consulting_public_relations | correspondence_schools | cosmetic_stores | counseling_services | country_clubs | courier_services | court_costs | credit_reporting_agencies | cruise_lines | dairy_products_stores | dance_hall_studios_schools | dating_escort_services | dentists_orthodontists | department_stores | detective_agencies | digital_goods_applications | digital_goods_games | digital_goods_large_volume | digital_goods_media | direct_marketing_catalog_merchant | direct_marketing_combination_catalog_and_retail_merchant | direct_marketing_inbound_telemarketing | direct_marketing_insurance_services | direct_marketing_other | direct_marketing_outbound_telemarketing | direct_marketing_subscription | direct_marketing_travel | discount_stores | doctors | door_to_door_sales | drapery_window_covering_and_upholstery_stores | drinking_places | drug_stores_and_pharmacies | drugs_drug_proprietaries_and_druggist_sundries | dry_cleaners | durable_goods | duty_free_stores | eating_places_restaurants | educational_services | electric_razor_stores | electric_vehicle_charging | electrical_parts_and_equipment | electrical_services | electronics_repair_shops | electronics_stores | elementary_secondary_schools | emergency_services_gcas_visa_use_only | employment_temp_agencies | equipment_rental | exterminating_services | family_clothing_stores | fast_food_restaurants | financial_institutions | fines_government_administrative_entities | fireplace_fireplace_screens_and_accessories_stores | floor_covering_stores | florists | florists_supplies_nursery_stock_and_flowers | freezer_and_locker_meat_provisioners | fuel_dealers_non_automotive | funeral_services_crematories | furniture_home_furnishings_and_equipment_stores_except_appliances | furniture_repair_refinishing | furriers_and_fur_shops | general_services | gift_card_novelty_and_souvenir_shops | glass_paint_and_wallpaper_stores | glassware_crystal_stores | golf_courses_public | government_licensed_horse_dog_racing_us_region_only | government_licensed_online_casions_online_gambling_us_region_only | government_owned_lotteries_non_us_region | government_owned_lotteries_us_region_only | government_services | grocery_stores_supermarkets | hardware_equipment_and_supplies | hardware_stores | health_and_beauty_spas | hearing_aids_sales_and_supplies | heating_plumbing_a_c | hobby_toy_and_game_shops | home_supply_warehouse_stores | hospitals | hotels_motels_and_resorts | household_appliance_stores | industrial_supplies | information_retrieval_services | insurance_default | insurance_underwriting_premiums | intra_company_purchases | jewelry_stores_watches_clocks_and_silverware_stores | landscaping_services | laundries | laundry_cleaning_services | legal_services_attorneys | luggage_and_leather_goods_stores | lumber_building_materials_stores | manual_cash_disburse | marinas_service_and_supplies | marketplaces | masonry_stonework_and_plaster | massage_parlors | medical_and_dental_labs | medical_dental_ophthalmic_and_hospital_equipment_and_supplies | medical_services | membership_organizations | mens_and_boys_clothing_and_accessories_stores | mens_womens_clothing_stores | metal_service_centers | miscellaneous | miscellaneous_apparel_and_accessory_shops | miscellaneous_auto_dealers | miscellaneous_business_services | miscellaneous_food_stores | miscellaneous_general_merchandise | miscellaneous_general_services | miscellaneous_home_furnishing_specialty_stores | miscellaneous_publishing_and_printing | miscellaneous_recreation_services | miscellaneous_repair_shops | miscellaneous_specialty_retail | mobile_home_dealers | motion_picture_theaters | motor_freight_carriers_and_trucking | motor_homes_dealers | motor_vehicle_supplies_and_new_parts | motorcycle_shops_and_dealers | motorcycle_shops_dealers | music_stores_musical_instruments_pianos_and_sheet_music | news_dealers_and_newsstands | non_fi_money_orders | non_fi_stored_value_card_purchase_load | nondurable_goods | nurseries_lawn_and_garden_supply_stores | nursing_personal_care | office_and_commercial_furniture | opticians_eyeglasses | optometrists_ophthalmologist | orthopedic_goods_prosthetic_devices | osteopaths | package_stores_beer_wine_and_liquor | paints_varnishes_and_supplies | parking_lots_garages | passenger_railways | pawn_shops | pet_shops_pet_food_and_supplies | petroleum_and_petroleum_products | photo_developing | photographic_photocopy_microfilm_equipment_and_supplies | photographic_studios | picture_video_production | piece_goods_notions_and_other_dry_goods | plumbing_heating_equipment_and_supplies | political_organizations | postal_services_government_only | precious_stones_and_metals_watches_and_jewelry | professional_services | public_warehousing_and_storage | quick_copy_repro_and_blueprint | railroads | real_estate_agents_and_managers_rentals | record_stores | recreational_vehicle_rentals | religious_goods_stores | religious_organizations | roofing_siding_sheet_metal | secretarial_support_services | security_brokers_dealers | service_stations | sewing_needlework_fabric_and_piece_goods_stores | shoe_repair_hat_cleaning | shoe_stores | small_appliance_repair | snowmobile_dealers | special_trade_services | specialty_cleaning | sporting_goods_stores | sporting_recreation_camps | sports_and_riding_apparel_stores | sports_clubs_fields | stamp_and_coin_stores | stationary_office_supplies_printing_and_writing_paper | stationery_stores_office_and_school_supply_stores | swimming_pools_sales | t_ui_travel_germany | tailors_alterations | tax_payments_government_agencies | tax_preparation_services | taxicabs_limousines | telecommunication_equipment_and_telephone_sales | telecommunication_services | telegraph_services | tent_and_awning_shops | testing_laboratories | theatrical_ticket_agencies | timeshares | tire_retreading_and_repair | tolls_bridge_fees | tourist_attractions_and_exhibits | towing_services | trailer_parks_campgrounds | transportation_services | travel_agencies_tour_operators | truck_stop_iteration | truck_utility_trailer_rentals | typesetting_plate_making_and_related_services | typewriter_stores | u_s_federal_government_agencies_or_departments | uniforms_commercial_clothing | used_merchandise_and_secondhand_stores | utilities | variety_stores | veterinary_services | video_amusement_game_supplies | video_game_arcades | video_tape_rental_stores | vocational_trade_schools | watch_jewelry_repair | welding_repair | wholesale_clubs | wig_and_toupee_stores | wires_money_orders | womens_accessory_and_specialty_shops | womens_ready_to_wear_stores | wrecking_and_salvage_yards | string | null)[] | null | null,
-  blocked_merchant_countries?: (string | null)[] | null | null,
-  spending_limits?: (
+  fleet?: {
+    cardholder_prompt_data?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    purchase_type?: string | null | null,
+    reported_breakdown?: {
+      id?: string | null,
+      object?: string | null
+    } | null | null,
+    service_type?: string | null | null
+  } | null | null,
+  flight?: {
+    departure_at?: number | null | null,
+    passenger_name?: string | null | null,
+    refundable?: boolean | null | null,
+    segments?: (
+      {
+        id?: string | null,
+        object?: string | null
+      } | null
+    )[] | null | null,
+    travel_agency?: string | null | null
+  } | null | null,
+  fuel?: {
+    industry_product_code?: string | null | null,
+    quantity_decimal?: string | null | null,
+    type?: string | null,
+    unit?: string | null,
+    unit_cost_decimal?: string | null
+  } | null | null,
+  lodging?: {
+    check_in_at?: number | null | null,
+    nights?: number | null | null
+  } | null | null,
+  receipt?: (
     {
-      amount?: number | null,
-      categories?: (ac_refrigeration_repair | accounting_bookkeeping_services | advertising_services | agricultural_cooperative | airlines_air_carriers | airports_flying_fields | ambulance_services | amusement_parks_carnivals | antique_reproductions | antique_shops | aquariums | architectural_surveying_services | art_dealers_and_galleries | artists_supply_and_craft_shops | auto_and_home_supply_stores | auto_body_repair_shops | auto_paint_shops | auto_service_shops | automated_cash_disburse | automated_fuel_dispensers | automobile_associations | automotive_parts_and_accessories_stores | automotive_tire_stores | bail_and_bond_payments | bakeries | bands_orchestras | barber_and_beauty_shops | betting_casino_gambling | bicycle_shops | billiard_pool_establishments | boat_dealers | boat_rentals_and_leases | book_stores | books_periodicals_and_newspapers | bowling_alleys | bus_lines | business_secretarial_schools | buying_shopping_services | cable_satellite_and_other_pay_television_and_radio | camera_and_photographic_supply_stores | candy_nut_and_confectionery_stores | car_and_truck_dealers_new_used | car_and_truck_dealers_used_only | car_rental_agencies | car_washes | carpentry_services | carpet_upholstery_cleaning | caterers | charitable_and_social_service_organizations_fundraising | chemicals_and_allied_products | child_care_services | childrens_and_infants_wear_stores | chiropodists_podiatrists | chiropractors | cigar_stores_and_stands | civic_social_fraternal_associations | cleaning_and_maintenance | clothing_rental | colleges_universities | commercial_equipment | commercial_footwear | commercial_photography_art_and_graphics | commuter_transport_and_ferries | computer_network_services | computer_programming | computer_repair | computer_software_stores | computers_peripherals_and_software | concrete_work_services | construction_materials | consulting_public_relations | correspondence_schools | cosmetic_stores | counseling_services | country_clubs | courier_services | court_costs | credit_reporting_agencies | cruise_lines | dairy_products_stores | dance_hall_studios_schools | dating_escort_services | dentists_orthodontists | department_stores | detective_agencies | digital_goods_applications | digital_goods_games | digital_goods_large_volume | digital_goods_media | direct_marketing_catalog_merchant | direct_marketing_combination_catalog_and_retail_merchant | direct_marketing_inbound_telemarketing | direct_marketing_insurance_services | direct_marketing_other | direct_marketing_outbound_telemarketing | direct_marketing_subscription | direct_marketing_travel | discount_stores | doctors | door_to_door_sales | drapery_window_covering_and_upholstery_stores | drinking_places | drug_stores_and_pharmacies | drugs_drug_proprietaries_and_druggist_sundries | dry_cleaners | durable_goods | duty_free_stores | eating_places_restaurants | educational_services | electric_razor_stores | electric_vehicle_charging | electrical_parts_and_equipment | electrical_services | electronics_repair_shops | electronics_stores | elementary_secondary_schools | emergency_services_gcas_visa_use_only | employment_temp_agencies | equipment_rental | exterminating_services | family_clothing_stores | fast_food_restaurants | financial_institutions | fines_government_administrative_entities | fireplace_fireplace_screens_and_accessories_stores | floor_covering_stores | florists | florists_supplies_nursery_stock_and_flowers | freezer_and_locker_meat_provisioners | fuel_dealers_non_automotive | funeral_services_crematories | furniture_home_furnishings_and_equipment_stores_except_appliances | furniture_repair_refinishing | furriers_and_fur_shops | general_services | gift_card_novelty_and_souvenir_shops | glass_paint_and_wallpaper_stores | glassware_crystal_stores | golf_courses_public | government_licensed_horse_dog_racing_us_region_only | government_licensed_online_casions_online_gambling_us_region_only | government_owned_lotteries_non_us_region | government_owned_lotteries_us_region_only | government_services | grocery_stores_supermarkets | hardware_equipment_and_supplies | hardware_stores | health_and_beauty_spas | hearing_aids_sales_and_supplies | heating_plumbing_a_c | hobby_toy_and_game_shops | home_supply_warehouse_stores | hospitals | hotels_motels_and_resorts | household_appliance_stores | industrial_supplies | information_retrieval_services | insurance_default | insurance_underwriting_premiums | intra_company_purchases | jewelry_stores_watches_clocks_and_silverware_stores | landscaping_services | laundries | laundry_cleaning_services | legal_services_attorneys | luggage_and_leather_goods_stores | lumber_building_materials_stores | manual_cash_disburse | marinas_service_and_supplies | marketplaces | masonry_stonework_and_plaster | massage_parlors | medical_and_dental_labs | medical_dental_ophthalmic_and_hospital_equipment_and_supplies | medical_services | membership_organizations | mens_and_boys_clothing_and_accessories_stores | mens_womens_clothing_stores | metal_service_centers | miscellaneous | miscellaneous_apparel_and_accessory_shops | miscellaneous_auto_dealers | miscellaneous_business_services | miscellaneous_food_stores | miscellaneous_general_merchandise | miscellaneous_general_services | miscellaneous_home_furnishing_specialty_stores | miscellaneous_publishing_and_printing | miscellaneous_recreation_services | miscellaneous_repair_shops | miscellaneous_specialty_retail | mobile_home_dealers | motion_picture_theaters | motor_freight_carriers_and_trucking | motor_homes_dealers | motor_vehicle_supplies_and_new_parts | motorcycle_shops_and_dealers | motorcycle_shops_dealers | music_stores_musical_instruments_pianos_and_sheet_music | news_dealers_and_newsstands | non_fi_money_orders | non_fi_stored_value_card_purchase_load | nondurable_goods | nurseries_lawn_and_garden_supply_stores | nursing_personal_care | office_and_commercial_furniture | opticians_eyeglasses | optometrists_ophthalmologist | orthopedic_goods_prosthetic_devices | osteopaths | package_stores_beer_wine_and_liquor | paints_varnishes_and_supplies | parking_lots_garages | passenger_railways | pawn_shops | pet_shops_pet_food_and_supplies | petroleum_and_petroleum_products | photo_developing | photographic_photocopy_microfilm_equipment_and_supplies | photographic_studios | picture_video_production | piece_goods_notions_and_other_dry_goods | plumbing_heating_equipment_and_supplies | political_organizations | postal_services_government_only | precious_stones_and_metals_watches_and_jewelry | professional_services | public_warehousing_and_storage | quick_copy_repro_and_blueprint | railroads | real_estate_agents_and_managers_rentals | record_stores | recreational_vehicle_rentals | religious_goods_stores | religious_organizations | roofing_siding_sheet_metal | secretarial_support_services | security_brokers_dealers | service_stations | sewing_needlework_fabric_and_piece_goods_stores | shoe_repair_hat_cleaning | shoe_stores | small_appliance_repair | snowmobile_dealers | special_trade_services | specialty_cleaning | sporting_goods_stores | sporting_recreation_camps | sports_and_riding_apparel_stores | sports_clubs_fields | stamp_and_coin_stores | stationary_office_supplies_printing_and_writing_paper | stationery_stores_office_and_school_supply_stores | swimming_pools_sales | t_ui_travel_germany | tailors_alterations | tax_payments_government_agencies | tax_preparation_services | taxicabs_limousines | telecommunication_equipment_and_telephone_sales | telecommunication_services | telegraph_services | tent_and_awning_shops | testing_laboratories | theatrical_ticket_agencies | timeshares | tire_retreading_and_repair | tolls_bridge_fees | tourist_attractions_and_exhibits | towing_services | trailer_parks_campgrounds | transportation_services | travel_agencies_tour_operators | truck_stop_iteration | truck_utility_trailer_rentals | typesetting_plate_making_and_related_services | typewriter_stores | u_s_federal_government_agencies_or_departments | uniforms_commercial_clothing | used_merchandise_and_secondhand_stores | utilities | variety_stores | veterinary_services | video_amusement_game_supplies | video_game_arcades | video_tape_rental_stores | vocational_trade_schools | watch_jewelry_repair | welding_repair | wholesale_clubs | wig_and_toupee_stores | wires_money_orders | womens_accessory_and_specialty_shops | womens_ready_to_wear_stores | wrecking_and_salvage_yards | string | null)[] | null | null,
-      interval?: all_time | daily | monthly | per_authorization | weekly | yearly | string | null
+      description?: string | null | null,
+      quantity?: number | null | null,
+      total?: number | null | null,
+      unit_cost?: number | null | null
     } | null
   )[] | null | null,
-  spending_limits_currency?: string | null | null
+  reference?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="token full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="treasury full type">
+
+```text
+{
+  received_credit?: string | null | null,
+  received_debit?: string | null | null
 } | null | null
 ```
 </Accordion>

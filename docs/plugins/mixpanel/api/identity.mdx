@@ -1,0 +1,112 @@
+---
+title: "Mixpanel API: Identity"
+sidebarTitle: "Identity"
+description: "Mixpanel API reference for Identity: 3 `mixpanel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mixpanel API reference](/plugins/mixpanel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAlias
+
+`identity.createAlias`
+
+Send a $create_alias event so a new id resolves to an existing distinct_id (legacy ID management)
+
+**Risk:** `write`
+
+```ts
+await corsair.mixpanel.api.identity.createAlias({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distinct_id` | `string` | Yes | The existing distinct_id. |
+| `alias` | `string` | Yes | The new id that should resolve to distinct_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## createIdentity
+
+`identity.createIdentity`
+
+Send an $identify event linking an anonymous id to an identified id (original ID merge API)
+
+**Risk:** `write`
+
+```ts
+await corsair.mixpanel.api.identity.createIdentity({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identified_id` | `string` | Yes | The id the user is known by after login ($identified_id). |
+| `anon_id` | `string` | Yes | The anonymous id used before login ($anon_id). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## merge
+
+`identity.merge`
+
+Merge two distinct_ids into one user with a $merge event (original ID merge API); cannot be undone
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mixpanel.api.identity.merge({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distinct_ids` | `[string, string]` | Yes | The two distinct_ids to merge into one user. |
+
+A `$merge` event through `/import`. Projects on Simplified ID Merge (every
+project created since 2023) refuse it: 400 "identity events are not
+allowed when project is using simplified identity management".
+`identity.createIdentity` and `identity.createAlias` are accepted there
+but have no effect.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `num_records_imported` | `number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+
+
+
+---
+

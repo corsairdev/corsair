@@ -1,0 +1,436 @@
+---
+title: "Databuddy API: Annotations"
+sidebarTitle: "Annotations"
+description: "Databuddy API reference for Annotations: 6 `databuddy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Databuddy API reference](/plugins/databuddy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`annotations.create`
+
+Creates a new annotation. Requires website update permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.annotations.create({
+	annotationType: 'point',
+	xValue: '2026-11-01',
+	websiteId: 'web_123',
+	chartType: 'metrics',
+	chartContext: {
+		dateRange: { start_date: '2026-11-01', end_date: '2026-11-07', granularity: 'hourly' },
+	},
+	text: 'Pricing page launch',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `annotationType` | `point \| line \| range` | Yes | — |
+| `xValue` | `string` | Yes | — |
+| `xEndValue` | `string` | No | — |
+| `websiteId` | `string` | Yes | — |
+| `chartType` | `metrics` | Yes | — |
+| `chartContext` | `object` | Yes | — |
+| `yValue` | `number` | No | — |
+| `text` | `string` | Yes | — |
+| `tags` | `string[]` | No | — |
+| `color` | `string` | No | — |
+| `isPublic` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="chartContext full type">
+
+```text
+{
+  dateRange: {
+    start_date: string,
+    end_date: string,
+    granularity: hourly | daily | weekly | monthly
+  },
+  filters?: {
+    field: string,
+    operator: eq | ne | gt | lt | contains,
+    value: string
+  }[],
+  metrics?: string[],
+  tabId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `annotationType` | `string` | No | — |
+| `chartContext` | `object` | No | — |
+| `chartType` | `string` | No | — |
+| `color` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `id` | `string` | No | — |
+| `isPublic` | `boolean` | No | — |
+| `source` | `string` | No | — |
+| `sourceUrl` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `text` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `websiteId` | `string` | No | — |
+| `xEndValue` | `string \| null` | No | — |
+| `xValue` | `string` | No | — |
+| `yValue` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chartContext full type">
+
+```text
+{
+  dateRange?: {
+    start_date?: string,
+    end_date?: string,
+    granularity?: string
+  },
+  filters?: {
+    field?: string,
+    operator?: string,
+    value?: string
+  }[],
+  metrics?: string[],
+  tabId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`annotations.delete`
+
+Soft-deletes an annotation. Requires website delete permission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.annotations.delete({ id: 'id_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## getById
+
+`annotations.getById`
+
+Returns a single annotation added in Databuddy by id. GitHub markers have no saved copy, so their ids are refused with a bad request. Requires website read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.annotations.getById({ id: 'id_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `annotationType` | `string` | No | — |
+| `chartContext` | `object` | No | — |
+| `chartType` | `string` | No | — |
+| `color` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `id` | `string` | No | — |
+| `isPublic` | `boolean` | No | — |
+| `source` | `string` | No | — |
+| `sourceUrl` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `text` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `websiteId` | `string` | No | — |
+| `xEndValue` | `string \| null` | No | — |
+| `xValue` | `string` | No | — |
+| `yValue` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chartContext full type">
+
+```text
+{
+  dateRange?: {
+    start_date?: string,
+    end_date?: string,
+    granularity?: string
+  },
+  filters?: {
+    field?: string,
+    operator?: string,
+    value?: string
+  }[],
+  metrics?: string[],
+  tabId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## githubMarkers
+
+`annotations.githubMarkers`
+
+Returns how far a website's GitHub chart markers reach, the production environments its linked repository deploys to, and the website's choice of environments and releases. Requires website read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.annotations.githubMarkers({ websiteId: 'web_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `complete` | `boolean` | No | — |
+| `coveredFrom` | `string \| null` | No | — |
+| `environmentMatch` | `string \| null` | No | — |
+| `environments` | `object[]` | No | — |
+| `releases` | `boolean` | No | — |
+| `repository` | `string \| null` | No | — |
+| `selectedEnvironments` | `string[] \| null` | No | — |
+| `suggestedEnvironments` | `string[] \| null` | No | — |
+| `state` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="environments full type">
+
+```text
+{
+  deploys?: number,
+  name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`annotations.list`
+
+Returns a website's annotations on a chart type, newest first, with the successful production deploys and published releases of its linked GitHub repository from the last 365 days, as far back as GitHub could be read (annotations.githubMarkers says how far). from, to and sources narrow the list; limit keeps the newest. GitHub markers are read-only. Requires website read permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.annotations.list({ websiteId: 'web_123', chartType: 'metrics' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+| `chartType` | `metrics` | Yes | — |
+| `chartContext` | `object` | No | — |
+| `from` | `string` | No | Only annotations reaching this date (YYYY-MM-DD, UTC) or ISO timestamp. |
+| `to` | `string` | No | Only annotations starting by this date (YYYY-MM-DD, UTC) or ISO timestamp. |
+| `sources` | `(databuddy \| github_deployment \| github_release)[]` | No | Only these sources: databuddy for annotations people added, github_deployment and github_release for GitHub markers. |
+| `limit` | `number` | No | Keep only the newest this many. |
+
+<AccordionGroup>
+<Accordion title="chartContext full type">
+
+```text
+{
+  dateRange: {
+    start_date: string,
+    end_date: string,
+    granularity: hourly | daily | weekly | monthly
+  },
+  filters?: {
+    field: string,
+    operator: eq | ne | gt | lt | contains,
+    value: string
+  }[],
+  metrics?: string[],
+  tabId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  annotationType?: string,
+  chartContext?: {
+    dateRange?: {
+      start_date?: string,
+      end_date?: string,
+      granularity?: string
+    },
+    filters?: {
+      field?: string,
+      operator?: string,
+      value?: string
+    }[],
+    metrics?: string[],
+    tabId?: string
+  },
+  chartType?: string,
+  color?: string,
+  createdAt?: string,
+  createdBy?: string | null,
+  deletedAt?: string | null,
+  id?: string,
+  isPublic?: boolean,
+  source?: string,
+  sourceUrl?: string | null,
+  tags?: string[] | null,
+  text?: string,
+  updatedAt?: string,
+  websiteId?: string,
+  xEndValue?: string | null,
+  xValue?: string,
+  yValue?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`annotations.update`
+
+Updates an annotation. Members can update their own annotations; owners, admins and API keys can update any.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.annotations.update({ id: 'id_123', text: 'Pricing page launch (v2)' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `text` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `color` | `string` | No | — |
+| `isPublic` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `annotationType` | `string` | No | — |
+| `chartContext` | `object` | No | — |
+| `chartType` | `string` | No | — |
+| `color` | `string` | No | — |
+| `createdAt` | `string` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `deletedAt` | `string \| null` | No | — |
+| `id` | `string` | No | — |
+| `isPublic` | `boolean` | No | — |
+| `source` | `string` | No | — |
+| `sourceUrl` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `text` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `websiteId` | `string` | No | — |
+| `xEndValue` | `string \| null` | No | — |
+| `xValue` | `string` | No | — |
+| `yValue` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chartContext full type">
+
+```text
+{
+  dateRange?: {
+    start_date?: string,
+    end_date?: string,
+    granularity?: string
+  },
+  filters?: {
+    field?: string,
+    operator?: string,
+    value?: string
+  }[],
+  metrics?: string[],
+  tabId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

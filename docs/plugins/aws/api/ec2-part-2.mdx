@@ -1,1355 +1,12 @@
 ---
-title: "AWS API: Ec2, part 2 of 11"
-sidebarTitle: "Ec2 (2/11)"
-description: "AWS API reference for Ec2, part 2 of 11: 56 `aws.api.*` operations with input and output types."
+title: "AWS API: Ec2, part 2 of 10"
+sidebarTitle: "Ec2 (2/10)"
+description: "AWS API reference for Ec2, part 2 of 10: 71 `aws.api.*` operations with input and output types."
 ---
 
 <Info>
-This part has `ec2.createFleet` to `ec2.createSecurityGroup`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+This part has `ec2.createIpamExternalResourceVerificationToken` to `ec2.createTransitGatewayVpcAttachment`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
-
-## createFleet
-
-`ec2.createFleet`
-
-Creates an EC2 Fleet that contains the configuration information for On-Demand Instances and Spot Instances. Instances are launched immediately if there is available capacity.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.aws.api.ec2.createFleet({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. |
-| `SpotOptions` | `object` | No | Describes the configuration of Spot Instances in an EC2 Fleet. |
-| `OnDemandOptions` | `object` | No | Describes the configuration of On-Demand Instances in an EC2 Fleet. |
-| `ReservedCapacityOptions` | `object` | No | Defines EC2 Fleet preferences for utilizing reserved capacity when DefaultTargetCapacityType is set to reserved-capacity. |
-| `ExcessCapacityTerminationPolicy` | `string` | No | Indicates whether running instances should be terminated if the total target capacity of the EC2 Fleet is decreased below the current size of the EC2… One of: no-termination, termination. |
-| `LaunchTemplateConfigs` | `object[]` | Yes | The configuration for the EC2 Fleet. |
-| `TargetCapacitySpecification` | `object` | Yes | The number of units to request. |
-| `TerminateInstancesWithExpiration` | `boolean` | No | Indicates whether running instances should be terminated when the EC2 Fleet expires. |
-| `Type` | `string` | No | The fleet type. The default value is maintain. maintain - The EC2 Fleet places an asynchronous request for your desired capacity, and continues to mai… One of: request, maintain, instant. |
-| `ValidFrom` | `string \| number \| Date` | No | The start date and time of the request, in UTC format (for example, YYYY - MM - DD T HH : MM : SS Z). An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
-| `ValidUntil` | `string \| number \| Date` | No | The end date and time of the request, in UTC format (for example, YYYY - MM - DD T HH : MM : SS Z). An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
-| `ReplaceUnhealthyInstances` | `boolean` | No | Indicates whether EC2 Fleet should replace unhealthy Spot Instances. Supported only for fleets of type maintain. |
-| `TagSpecifications` | `object[]` | No | The key-value pair for tagging the EC2 Fleet request on creation. For more information, see Tag your resources. |
-| `Context` | `string` | No | Reserved. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="SpotOptions full type">
-
-```text
-{
-  AllocationStrategy?: string,
-  MaintenanceStrategies?: {
-    CapacityRebalance?: {
-      ReplacementStrategy?: string,
-      TerminationDelay?: number
-    }
-  },
-  InstanceInterruptionBehavior?: string,
-  InstancePoolsToUseCount?: number,
-  SingleInstanceType?: boolean,
-  SingleAvailabilityZone?: boolean,
-  MinTargetCapacity?: number,
-  MaxTotalPrice?: string
-}
-```
-</Accordion>
-
-<Accordion title="OnDemandOptions full type">
-
-```text
-{
-  AllocationStrategy?: string,
-  CapacityReservationOptions?: {
-    UsageStrategy?: string
-  },
-  SingleInstanceType?: boolean,
-  SingleAvailabilityZone?: boolean,
-  MinTargetCapacity?: number,
-  MaxTotalPrice?: string
-}
-```
-</Accordion>
-
-<Accordion title="ReservedCapacityOptions full type">
-
-```text
-{
-  AllocationStrategy?: string,
-  ReservationTypes?: string[],
-  CapacityReservationTarget?: {
-    CapacityReservationIds?: string[],
-    CapacityReservationResourceGroupArns?: string[]
-  },
-  ReservedCapacityFallbackOptions?: {
-    MarketTypes?: string[]
-  }
-}
-```
-</Accordion>
-
-<Accordion title="LaunchTemplateConfigs full type">
-
-```text
-{
-  LaunchTemplateSpecification?: {
-    LaunchTemplateId?: string,
-    LaunchTemplateName?: string,
-    Version?: string,
-    LaunchTemplateSpecificationUserData?: string
-  },
-  Overrides?: {
-    InstanceType?: string,
-    MaxPrice?: string,
-    SubnetId?: string,
-    AvailabilityZone?: string,
-    WeightedCapacity?: number,
-    Priority?: number,
-    Placement?: {
-      AvailabilityZoneId?: string,
-      Affinity?: string,
-      GroupName?: string,
-      PartitionNumber?: number,
-      HostId?: string,
-      Tenancy?: string,
-      SpreadDomain?: string,
-      HostResourceGroupArn?: string,
-      GroupId?: string,
-      AvailabilityZone?: string
-    },
-    KeyName?: string,
-    BlockDeviceMappings?: {
-      DeviceName?: string,
-      VirtualName?: string,
-      Ebs?: {
-        Encrypted?: boolean,
-        DeleteOnTermination?: boolean,
-        Iops?: number,
-        Throughput?: number,
-        KmsKeyId?: string,
-        SnapshotId?: string,
-        VolumeSize?: number,
-        VolumeType?: string,
-        MultiAvailabilityZoneConfiguration?: {
-          ConfigurationType?: string,
-          StandbyAvailabilityZones?: {
-            AvailabilityZone?: string,
-            AvailabilityZoneId?: string
-          }[]
-        }
-      },
-      NoDevice?: string
-    }[],
-    IamInstanceProfile?: {
-      Arn?: string,
-      Name?: string
-    },
-    MetadataOptions?: {
-      HttpTokens?: string,
-      HttpPutResponseHopLimit?: number,
-      HttpEndpoint?: string
-    },
-    InstanceRequirements?: {
-      VCpuCount: {
-        Min: number,
-        Max?: number
-      },
-      MemoryMiB: {
-        Min: number,
-        Max?: number
-      },
-      CpuManufacturers?: string[],
-      MemoryGiBPerVCpu?: {
-        Min?: number,
-        Max?: number
-      },
-      ExcludedInstanceTypes?: string[],
-      InstanceGenerations?: string[],
-      SpotMaxPricePercentageOverLowestPrice?: number,
-      OnDemandMaxPricePercentageOverLowestPrice?: number,
-      BareMetal?: string,
-      BurstablePerformance?: string,
-      RequireHibernateSupport?: boolean,
-      NetworkInterfaceCount?: {
-        Min?: number,
-        Max?: number
-      },
-      LocalStorage?: string,
-      LocalStorageTypes?: string[],
-      TotalLocalStorageGB?: {
-        Min?: number,
-        Max?: number
-      },
-      BaselineEbsBandwidthMbps?: {
-        Min?: number,
-        Max?: number
-      },
-      AcceleratorTypes?: string[],
-      AcceleratorCount?: {
-        Min?: number,
-        Max?: number
-      },
-      AcceleratorManufacturers?: string[],
-      AcceleratorNames?: string[],
-      AcceleratorTotalMemoryMiB?: {
-        Min?: number,
-        Max?: number
-      },
-      NetworkBandwidthGbps?: {
-        Min?: number,
-        Max?: number
-      },
-      AllowedInstanceTypes?: string[],
-      MaxSpotPriceAsPercentageOfOptimalOnDemandPrice?: number,
-      BaselinePerformanceFactors?: {
-        Cpu?: {
-          References?: {
-            InstanceFamily?: string
-          }[]
-        }
-      },
-      RequireEncryptionInTransit?: boolean
-    },
-    ImageId?: string,
-    AvailabilityZoneId?: string
-  }[]
-}[]
-```
-</Accordion>
-
-<Accordion title="TargetCapacitySpecification full type">
-
-```text
-{
-  TotalTargetCapacity: number,
-  OnDemandTargetCapacity?: number,
-  SpotTargetCapacity?: number,
-  DefaultTargetCapacityType?: string,
-  TargetCapacityUnitType?: string
-}
-```
-</Accordion>
-
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `FleetId` | `string \| null` | No | The ID of the EC2 Fleet. |
-| `Errors` | `object[] \| null` | No | Information about the instances that could not be launched by the fleet. Supported only for fleets of type instant. |
-| `Instances` | `object[] \| null` | No | Information about the instances that were launched by the fleet. Supported only for fleets of type instant. |
-
-<AccordionGroup>
-<Accordion title="Errors full type">
-
-```text
-(
-  {
-    LaunchTemplateAndOverrides?: {
-      LaunchTemplateSpecification?: {
-        LaunchTemplateId?: string | null,
-        LaunchTemplateName?: string | null,
-        Version?: string | null
-      } | null,
-      Overrides?: {
-        InstanceType?: string | null,
-        MaxPrice?: string | null,
-        SubnetId?: string | null,
-        AvailabilityZone?: string | null,
-        WeightedCapacity?: number | null,
-        Priority?: number | null,
-        Placement?: {
-          GroupName?: string | null
-        } | null,
-        InstanceRequirements?: {
-          VCpuCount?: {
-            Min?: number | null,
-            Max?: number | null
-          } | null,
-          MemoryMiB?: {
-            Min?: number | null,
-            Max?: number | null
-          } | null,
-          CpuManufacturers?: (string | null)[] | null,
-          MemoryGiBPerVCpu?: {
-            Min?: number | null,
-            Max?: number | null
-          } | null,
-          ExcludedInstanceTypes?: (string | null)[] | null,
-          InstanceGenerations?: (string | null)[] | null,
-          SpotMaxPricePercentageOverLowestPrice?: number | null,
-          OnDemandMaxPricePercentageOverLowestPrice?: number | null,
-          BareMetal?: string | null,
-          BurstablePerformance?: string | null,
-          RequireHibernateSupport?: boolean | null,
-          NetworkInterfaceCount?: {
-            Min?: number | null,
-            Max?: number | null
-          } | null,
-          LocalStorage?: string | null,
-          LocalStorageTypes?: (string | null)[] | null,
-          TotalLocalStorageGB?: {
-            Min?: number | null,
-            Max?: number | null
-          } | null,
-          BaselineEbsBandwidthMbps?: {
-            Min?: number | null,
-            Max?: number | null
-          } | null,
-          AcceleratorTypes?: (string | null)[] | null,
-          AcceleratorCount?: {
-            Min?: number | null,
-            Max?: number | null
-          } | null,
-          AcceleratorManufacturers?: (string | null)[] | null,
-          AcceleratorNames?: (string | null)[] | null,
-          AcceleratorTotalMemoryMiB?: {
-            Min?: number | null,
-            Max?: number | null
-          } | null,
-          NetworkBandwidthGbps?: {
-            Min?: number | null,
-            Max?: number | null
-          } | null,
-          AllowedInstanceTypes?: (string | null)[] | null,
-          MaxSpotPriceAsPercentageOfOptimalOnDemandPrice?: number | null,
-          BaselinePerformanceFactors?: {
-            Cpu?: {
-              References?: (
-                {
-                  InstanceFamily?: string | null
-                } | null
-              )[] | null
-            } | null
-          } | null,
-          RequireEncryptionInTransit?: boolean | null
-        } | null,
-        ImageId?: string | null,
-        BlockDeviceMappings?: (
-          {
-            DeviceName?: string | null,
-            VirtualName?: string | null,
-            Ebs?: {
-              Encrypted?: boolean | null,
-              DeleteOnTermination?: boolean | null,
-              Iops?: number | null,
-              Throughput?: number | null,
-              KmsKeyId?: string | null,
-              SnapshotId?: string | null,
-              VolumeSize?: number | null,
-              VolumeType?: string | null,
-              MultiAvailabilityZoneConfiguration?: {
-                ConfigurationType?: string | null,
-                StandbyAvailabilityZones?: (
-                  {
-                    AvailabilityZone?: string | null,
-                    AvailabilityZoneId?: string | null
-                  } | null
-                )[] | null
-              } | null
-            } | null,
-            NoDevice?: string | null
-          } | null
-        )[] | null,
-        AvailabilityZoneId?: string | null
-      } | null
-    } | null,
-    Lifecycle?: string | null,
-    ErrorCode?: string | null,
-    ErrorMessage?: string | null
-  } | null
-)[] | null
-```
-</Accordion>
-
-<Accordion title="Instances full type">
-
-```text
-(
-  {
-    LaunchTemplateAndOverrides?: {
-      LaunchTemplateSpecification?: {
-        LaunchTemplateId?: string | null,
-        LaunchTemplateName?: string | null,
-        Version?: string | null
-      } | null,
-      Overrides?: {
-        InstanceType?: string | null,
-        MaxPrice?: string | null,
-        SubnetId?: string | null,
-        AvailabilityZone?: string | null,
-        WeightedCapacity?: number | null,
-        Priority?: number | null,
-        Placement?: {
-          GroupName?: string | null
-        } | null,
-        InstanceRequirements?: {
-          VCpuCount?: {
-            Min?: number | null,
-            Max?: number | null
-          } | null,
-          MemoryMiB?: {
-            Min?: number | null,
-            Max?: number | null
-          } | null,
-          CpuManufacturers?: (string | null)[] | null,
-          MemoryGiBPerVCpu?: {
-            Min?: number | null,
-            Max?: number | null
-          } | null,
-          ExcludedInstanceTypes?: (string | null)[] | null,
-          InstanceGenerations?: (string | null)[] | null,
-          SpotMaxPricePercentageOverLowestPrice?: number | null,
-          OnDemandMaxPricePercentageOverLowestPrice?: number | null,
-          BareMetal?: string | null,
-          BurstablePerformance?: string | null,
-          RequireHibernateSupport?: boolean | null,
-          NetworkInterfaceCount?: {
-            Min?: number | null,
-            Max?: number | null
-          } | null,
-          LocalStorage?: string | null,
-          LocalStorageTypes?: (string | null)[] | null,
-          TotalLocalStorageGB?: {
-            Min?: number | null,
-            Max?: number | null
-          } | null,
-          BaselineEbsBandwidthMbps?: {
-            Min?: number | null,
-            Max?: number | null
-          } | null,
-          AcceleratorTypes?: (string | null)[] | null,
-          AcceleratorCount?: {
-            Min?: number | null,
-            Max?: number | null
-          } | null,
-          AcceleratorManufacturers?: (string | null)[] | null,
-          AcceleratorNames?: (string | null)[] | null,
-          AcceleratorTotalMemoryMiB?: {
-            Min?: number | null,
-            Max?: number | null
-          } | null,
-          NetworkBandwidthGbps?: {
-            Min?: number | null,
-            Max?: number | null
-          } | null,
-          AllowedInstanceTypes?: (string | null)[] | null,
-          MaxSpotPriceAsPercentageOfOptimalOnDemandPrice?: number | null,
-          BaselinePerformanceFactors?: {
-            Cpu?: {
-              References?: (
-                {
-                  InstanceFamily?: string | null
-                } | null
-              )[] | null
-            } | null
-          } | null,
-          RequireEncryptionInTransit?: boolean | null
-        } | null,
-        ImageId?: string | null,
-        BlockDeviceMappings?: (
-          {
-            DeviceName?: string | null,
-            VirtualName?: string | null,
-            Ebs?: {
-              Encrypted?: boolean | null,
-              DeleteOnTermination?: boolean | null,
-              Iops?: number | null,
-              Throughput?: number | null,
-              KmsKeyId?: string | null,
-              SnapshotId?: string | null,
-              VolumeSize?: number | null,
-              VolumeType?: string | null,
-              MultiAvailabilityZoneConfiguration?: {
-                ConfigurationType?: string | null,
-                StandbyAvailabilityZones?: (
-                  {
-                    AvailabilityZone?: string | null,
-                    AvailabilityZoneId?: string | null
-                  } | null
-                )[] | null
-              } | null
-            } | null,
-            NoDevice?: string | null
-          } | null
-        )[] | null,
-        AvailabilityZoneId?: string | null
-      } | null
-    } | null,
-    Lifecycle?: string | null,
-    InstanceIds?: (string | null)[] | null,
-    InstanceType?: string | null,
-    Platform?: string | null,
-    AvailabilityZoneId?: string | null,
-    AvailabilityZone?: string | null,
-    SubnetId?: string | null
-  } | null
-)[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createFlowLogs
-
-`ec2.createFlowLogs`
-
-Creates one or more flow logs to capture information about IP traffic for a specific network interface, subnet, or VPC. Flow log data for a monitored network interface is recorded as flow log records, which are log events consisting of fields that describe the traffic flow.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createFlowLogs({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see How to ensure idempotency. |
-| `DeliverLogsPermissionArn` | `string` | No | The ARN of the IAM role that allows Amazon EC2 to publish flow logs to the log destination. |
-| `DeliverCrossAccountRole` | `string` | No | The ARN of the IAM role that allows Amazon EC2 to publish flow logs across accounts. |
-| `LogGroupName` | `string` | No | The name of a new or existing CloudWatch Logs log group where Amazon EC2 publishes your flow logs. |
-| `ResourceIds` | `string[]` | Yes | The IDs of the resources to monitor. For example, if the resource type is VPC, specify the IDs of the VPCs. |
-| `ResourceType` | `string` | Yes | The type of resource to monitor. One of: VPC, Subnet, NetworkInterface, TransitGateway, TransitGatewayAttachment, RegionalNatGateway, CoreNetwork, CoreNetworkEdge, CoreNetworkAttachment. |
-| `TrafficType` | `string` | No | The type of traffic to monitor (accepted traffic, rejected traffic, or all traffic). One of: ACCEPT, REJECT, ALL. |
-| `LogDestinationType` | `string` | No | The type of destination for the flow log data. Default: cloud-watch-logs One of: cloud-watch-logs, s3, kinesis-data-firehose. |
-| `LogDestination` | `string` | No | The destination for the flow log data. The meaning of this parameter depends on the destination type. |
-| `LogFormat` | `string` | No | The fields to include in the flow log record. List the fields in the order in which they should appear. |
-| `TagSpecifications` | `object[]` | No | The tags to apply to the flow logs. |
-| `MaxAggregationInterval` | `number` | No | The maximum interval of time during which a flow of packets is captured and aggregated into a flow log record. |
-| `DestinationOptions` | `object` | No | The destination options. |
-| `TagFieldSpecifications` | `object[]` | No | The tag configuration associated with the Flow Logs Amazon EC2 Tags feature fields in your custom log format. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-
-<Accordion title="DestinationOptions full type">
-
-```text
-{
-  FileFormat?: string,
-  HiveCompatiblePartitions?: boolean,
-  PerHourPartition?: boolean
-}
-```
-</Accordion>
-
-<Accordion title="TagFieldSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  TagKeys?: string[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ClientToken` | `string \| null` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. |
-| `FlowLogIds` | `(string \| null)[] \| null` | No | The IDs of the flow logs. |
-| `Unsuccessful` | `object[] \| null` | No | Information about the flow logs that could not be created successfully. |
-
-<AccordionGroup>
-<Accordion title="Unsuccessful full type">
-
-```text
-(
-  {
-    Error?: {
-      Code?: string | null,
-      Message?: string | null
-    } | null,
-    ResourceId?: string | null
-  } | null
-)[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createFpgaImage
-
-`ec2.createFpgaImage`
-
-Creates an Amazon FPGA Image (AFI) from the specified design checkpoint (DCP). The create operation is asynchronous. To verify that the AFI was successfully created and is ready for use, check the output logs. An AFI contains the FPGA bitstream that is ready to download to an FPGA.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createFpgaImage({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `InputStorageLocation` | `object` | Yes | The location of the encrypted design checkpoint in Amazon S3. The input must be a tarball. |
-| `LogsStorageLocation` | `object` | No | The location in Amazon S3 for the output logs. |
-| `Description` | `string` | No | A description for the AFI. |
-| `Name` | `string` | No | A name for the AFI. |
-| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensuring Idempotency. |
-| `TagSpecifications` | `object[]` | No | The tags to apply to the FPGA image during creation. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="InputStorageLocation full type">
-
-```text
-{
-  Bucket?: string,
-  Key?: string
-}
-```
-</Accordion>
-
-<Accordion title="LogsStorageLocation full type">
-
-```text
-{
-  Bucket?: string,
-  Key?: string
-}
-```
-</Accordion>
-
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `FpgaImageId` | `string \| null` | No | The FPGA image identifier (AFI ID). |
-| `FpgaImageGlobalId` | `string \| null` | No | The global FPGA image identifier (AGFI ID). |
-
-
-
----
-
-## createImage
-
-`ec2.createImage`
-
-Creates an Amazon EBS-backed AMI from an Amazon EBS-backed instance that is either running or stopped. If you customized your instance with instance store volumes or Amazon EBS volumes in addition to the root device volume, the new AMI contains block device mapping information for those volumes.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createImage({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TagSpecifications` | `object[]` | No | The tags to apply to the AMI and snapshots on creation. You can tag the AMI, the snapshots, or both. |
-| `SnapshotLocation` | `string` | No | Only supported for instances in Local Zones and for instances on Outposts that support local snapshots. One of: regional, local. |
-| `BootModeOverride` | `string` | No | The boot mode of the new image, which overrides the default boot mode. One of: uefi. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `InstanceId` | `string` | Yes | The ID of the instance. |
-| `Name` | `string` | Yes | A name for the new image. Constraints: 3-128 alphanumeric characters, parentheses (()), square brackets ([]), spaces ( ), periods (.), slashes (/), da… |
-| `Description` | `string` | No | A description for the new image. |
-| `NoReboot` | `boolean` | No | Indicates whether or not the instance should be automatically rebooted before creating the image. |
-| `BlockDeviceMappings` | `object[]` | No | The block device mappings. When using the CreateImage action: You can't change the volume size using the VolumeSize parameter. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-
-<Accordion title="BlockDeviceMappings full type">
-
-```text
-{
-  Ebs?: {
-    DeleteOnTermination?: boolean,
-    Iops?: number,
-    SnapshotId?: string,
-    VolumeSize?: number,
-    VolumeType?: string,
-    KmsKeyId?: string,
-    Throughput?: number,
-    OutpostArn?: string,
-    AvailabilityZone?: string,
-    MultiAvailabilityZoneConfiguration?: {
-      ConfigurationType?: string,
-      StandbyAvailabilityZones?: {
-        AvailabilityZone?: string,
-        AvailabilityZoneId?: string
-      }[]
-    },
-    Encrypted?: boolean,
-    VolumeInitializationRate?: number,
-    AvailabilityZoneId?: string,
-    EbsCardIndex?: number
-  },
-  NoDevice?: string,
-  DeviceName?: string,
-  VirtualName?: string
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ImageId` | `string \| null` | No | The ID of the new AMI. |
-
-
-
----
-
-## createImageUsageReport
-
-`ec2.createImageUsageReport`
-
-Creates a report that shows how your image is used across other Amazon Web Services accounts. The report provides visibility into which accounts are using the specified image, and how many resources (EC2 instances, EC2 launch templates, Image Builder image recipes, or Image Builder container recipes…
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createImageUsageReport({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ImageId` | `string` | Yes | The ID of the image to report on. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `ResourceTypes` | `object[]` | Yes | The resource types to include in the report. |
-| `AccountIds` | `string[]` | No | The Amazon Web Services account IDs to include in the report. To include all accounts, omit this parameter. |
-| `ClientToken` | `string` | No | A unique, case-sensitive identifier that you provide to ensure idempotency of the request. |
-| `TagSpecifications` | `object[]` | No | The tags to apply to the report on creation. The ResourceType must be set to image-usage-report; any other value will cause the report creation to fai… |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="ResourceTypes full type">
-
-```text
-{
-  ResourceType?: string,
-  ResourceTypeOptions?: {
-    OptionName?: string,
-    OptionValues?: string[]
-  }[]
-}[]
-```
-</Accordion>
-
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ReportId` | `string \| null` | No | The ID of the report. |
-
-
-
----
-
-## createInstanceConnectEndpoint
-
-`ec2.createInstanceConnectEndpoint`
-
-Creates an EC2 Instance Connect Endpoint. An EC2 Instance Connect Endpoint allows you to connect to an instance, without requiring the instance to have a public IPv4 or public IPv6 address.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createInstanceConnectEndpoint({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `SubnetId` | `string` | Yes | The ID of the subnet in which to create the EC2 Instance Connect Endpoint. |
-| `SecurityGroupIds` | `string[]` | No | One or more security groups to associate with the endpoint. If you don't specify a security group, the default security group for your VPC will be ass… |
-| `PreserveClientIp` | `boolean` | No | Indicates whether the client IP address is preserved as the source. The following are the possible values. |
-| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. |
-| `TagSpecifications` | `object[]` | No | The tags to apply to the EC2 Instance Connect Endpoint during creation. |
-| `IpAddressType` | `string` | No | The IP address type of the endpoint. If no value is specified, the default value is determined by the IP address type of the subnet: dualstack - If th… One of: ipv4, dualstack, ipv6. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `InstanceConnectEndpoint` | `object \| null` | No | Information about the EC2 Instance Connect Endpoint. |
-| `ClientToken` | `string \| null` | No | Unique, case-sensitive idempotency token provided by the client in the the request. |
-
-<AccordionGroup>
-<Accordion title="InstanceConnectEndpoint full type">
-
-```text
-{
-  OwnerId?: string | null,
-  InstanceConnectEndpointId?: string | null,
-  InstanceConnectEndpointArn?: string | null,
-  State?: string | null,
-  StateMessage?: string | null,
-  DnsName?: string | null,
-  FipsDnsName?: string | null,
-  NetworkInterfaceIds?: (string | null)[] | null,
-  VpcId?: string | null,
-  AvailabilityZone?: string | null,
-  CreatedAt?: string | null,
-  SubnetId?: string | null,
-  PreserveClientIp?: boolean | null,
-  SecurityGroupIds?: (string | null)[] | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null,
-  IpAddressType?: string | null,
-  PublicDnsNames?: {
-    Ipv4?: {
-      DnsName?: string | null,
-      FipsDnsName?: string | null
-    } | null,
-    Dualstack?: {
-      DnsName?: string | null,
-      FipsDnsName?: string | null
-    } | null
-  } | null,
-  AvailabilityZoneId?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createInstanceEventWindow
-
-`ec2.createInstanceEventWindow`
-
-Creates an event window in which scheduled events for the associated Amazon EC2 instances can run. You can define either a set of time ranges or a cron expression when creating the event window, but not both. All event window times are in UTC.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createInstanceEventWindow({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `Name` | `string` | No | The name of the event window. |
-| `TimeRanges` | `object[]` | No | The time range for the event window. If you specify a time range, you can't specify a cron expression. |
-| `CronExpression` | `string` | No | The cron expression for the event window, for example, * 0-4,20-23 * * 1,5. If you specify a cron expression, you can't specify a time range. |
-| `TagSpecifications` | `object[]` | No | The tags to apply to the event window. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="TimeRanges full type">
-
-```text
-{
-  StartWeekDay?: string,
-  StartHour?: number,
-  EndWeekDay?: string,
-  EndHour?: number
-}[]
-```
-</Accordion>
-
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `InstanceEventWindow` | `object \| null` | No | Information about the event window. |
-
-<AccordionGroup>
-<Accordion title="InstanceEventWindow full type">
-
-```text
-{
-  InstanceEventWindowId?: string | null,
-  TimeRanges?: (
-    {
-      StartWeekDay?: string | null,
-      StartHour?: number | null,
-      EndWeekDay?: string | null,
-      EndHour?: number | null
-    } | null
-  )[] | null,
-  Name?: string | null,
-  CronExpression?: string | null,
-  AssociationTarget?: {
-    InstanceIds?: (string | null)[] | null,
-    Tags?: (
-      {
-        Key?: string | null,
-        Value?: string | null
-      } | null
-    )[] | null,
-    DedicatedHostIds?: (string | null)[] | null
-  } | null,
-  State?: string | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createInstanceExportTask
-
-`ec2.createInstanceExportTask`
-
-Exports a running or stopped instance to an Amazon S3 bucket. For information about the prerequisites for your Amazon S3 bucket, supported operating systems, image formats, and known limitations for the types of instances you can export, see Exporting an instance as a VM Using VM Import/Export in th…
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createInstanceExportTask({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TagSpecifications` | `object[]` | No | The tags to apply to the export instance task during creation. |
-| `Description` | `string` | No | A description for the conversion task or the resource being exported. The maximum length is 255 characters. |
-| `InstanceId` | `string` | Yes | The ID of the instance. |
-| `TargetEnvironment` | `string` | Yes | The target virtualization environment. One of: citrix, vmware, microsoft. |
-| `ExportToS3Task` | `object` | Yes | The format and location for an export instance task. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-
-<Accordion title="ExportToS3Task full type">
-
-```text
-{
-  DiskImageFormat?: string,
-  ContainerFormat?: string,
-  S3Bucket?: string,
-  S3Prefix?: string
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `ExportTask` | `object \| null` | No | Information about the export instance task. |
-
-<AccordionGroup>
-<Accordion title="ExportTask full type">
-
-```text
-{
-  Description?: string | null,
-  ExportTaskId?: string | null,
-  ExportToS3Task?: {
-    ContainerFormat?: string | null,
-    DiskImageFormat?: string | null,
-    S3Bucket?: string | null,
-    S3Key?: string | null
-  } | null,
-  InstanceExportDetails?: {
-    InstanceId?: string | null,
-    TargetEnvironment?: string | null
-  } | null,
-  State?: string | null,
-  StatusMessage?: string | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createInternetGateway
-
-`ec2.createInternetGateway`
-
-Creates an internet gateway for use with a VPC. After creating the internet gateway, you attach it to a VPC using AttachInternetGateway . For more information, see Internet gateways in the Amazon VPC User Guide .
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createInternetGateway({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `TagSpecifications` | `object[]` | No | The tags to assign to the internet gateway. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `InternetGateway` | `object \| null` | No | Information about the internet gateway. |
-
-<AccordionGroup>
-<Accordion title="InternetGateway full type">
-
-```text
-{
-  Attachments?: (
-    {
-      State?: string | null,
-      VpcId?: string | null
-    } | null
-  )[] | null,
-  InternetGatewayId?: string | null,
-  OwnerId?: string | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createInterruptibleCapacityReservationAllocation
-
-`ec2.createInterruptibleCapacityReservationAllocation`
-
-Creates an interruptible Capacity Reservation by specifying the number of unused instances you want to allocate from your source reservation. This helps you make unused capacity available for other workloads within your account while maintaining control to reclaim it.
-
-**Risk:** `write`
-
-```ts
-await corsair.aws.api.ec2.createInterruptibleCapacityReservationAllocation({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `CapacityReservationId` | `string` | Yes | The ID of the source Capacity Reservation from which to create the interruptible Capacity Reservation. |
-| `InstanceCount` | `number` | Yes | The number of instances to allocate from your source reservation. You can only allocate available instances (also called unused capacity). |
-| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. |
-| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
-| `TagSpecifications` | `object[]` | No | The tags to apply to the interruptible Capacity Reservation during creation. |
-| `ZeroSizePreference` | `string` | No | Specifies the behavior for the interruptible Capacity Reservation when you reduce its allocation to zero instances. One of: retain, default. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `SourceCapacityReservationId` | `string \| null` | No | The ID of the source Capacity Reservation from which the interruptible Capacity Reservation was created. |
-| `TargetInstanceCount` | `number \| null` | No | The number of instances allocated to the interruptible reservation. |
-| `Status` | `string \| null` | No | The current status of the allocation request (creating, active, updating). One of: pending, active, updating, canceling, canceled, failed. |
-| `InterruptionType` | `string \| null` | No | The type of interruption applied to the interruptible reservation. One of: adhoc. |
-
-
-
----
-
-## createIpam
-
-`ec2.createIpam`
-
-Create an IPAM. Amazon VPC IP Address Manager (IPAM) is a VPC feature that you can use to automate your IP address management workflows including assigning, tracking, troubleshooting, and auditing IP addresses across Amazon Web Services Regions and accounts throughout your Amazon Web Services Organi…
-
-**Risk:** `destructive`
-
-```ts
-await corsair.aws.api.ec2.createIpam({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `DryRun` | `boolean` | No | A check for whether you have the required permissions for the action without actually making the request and provides an error response. |
-| `Description` | `string` | No | A description for the IPAM. |
-| `OperatingRegions` | `object[]` | No | The operating Regions for the IPAM. Operating Regions are Amazon Web Services Regions where the IPAM is allowed to manage IP address CIDRs. |
-| `TagSpecifications` | `object[]` | No | The key/value combination of a tag assigned to the resource. Use the tag key in the filter name and the tag value as the filter value. |
-| `ClientToken` | `string` | No | A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see Ensuring idempotency. |
-| `Tier` | `string` | No | IPAM is offered in a Free Tier and an Advanced Tier. For more information about the features available in each tier and the costs associated with the… One of: free, advanced. |
-| `EnablePrivateGua` | `boolean` | No | Enable this option to use your own GUA ranges as private IPv6 addresses. This option is disabled by default. |
-| `MeteredAccount` | `string` | No | A metered account is an Amazon Web Services account that is charged for active IP addresses managed in IPAM. One of: ipam-owner, resource-owner. |
-| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
-
-<AccordionGroup>
-<Accordion title="OperatingRegions full type">
-
-```text
-{
-  RegionName?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="TagSpecifications full type">
-
-```text
-{
-  ResourceType?: string,
-  Tags?: {
-    Key?: string,
-    Value?: string
-  }[]
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `Ipam` | `object \| null` | No | Information about the IPAM created. |
-
-<AccordionGroup>
-<Accordion title="Ipam full type">
-
-```text
-{
-  OwnerId?: string | null,
-  IpamId?: string | null,
-  IpamArn?: string | null,
-  IpamRegion?: string | null,
-  PublicDefaultScopeId?: string | null,
-  PrivateDefaultScopeId?: string | null,
-  ScopeCount?: number | null,
-  Description?: string | null,
-  OperatingRegions?: (
-    {
-      RegionName?: string | null
-    } | null
-  )[] | null,
-  State?: string | null,
-  Tags?: (
-    {
-      Key?: string | null,
-      Value?: string | null
-    } | null
-  )[] | null,
-  DefaultResourceDiscoveryId?: string | null,
-  DefaultResourceDiscoveryAssociationId?: string | null,
-  ResourceDiscoveryAssociationCount?: number | null,
-  StateMessage?: string | null,
-  Tier?: string | null,
-  EnablePrivateGua?: boolean | null,
-  MeteredAccount?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
 
 ## createIpamExternalResourceVerificationToken
 
@@ -6180,6 +4837,2101 @@ await corsair.aws.api.ec2.createSecurityGroup({});
     Value?: string | null
   } | null
 )[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSnapshot
+
+`ec2.createSnapshot`
+
+Creates a snapshot of an EBS volume and stores it in Amazon S3. You can use snapshots for backups, to make copies of EBS volumes, and to save data before shutting down an instance. The location of the source EBS volume determines where you can create the snapshot.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createSnapshot({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Description` | `string` | No | A description for the snapshot. |
+| `OutpostArn` | `string` | No | Only supported for volumes on Outposts. If the source volume is not on an Outpost, omit this parameter. |
+| `VolumeId` | `string` | Yes | The ID of the Amazon EBS volume. |
+| `TagSpecifications` | `object[]` | No | The tags to apply to the snapshot during creation. |
+| `Location` | `string` | No | Only supported for volumes in Local Zones. If the source volume is not in a Local Zone, omit this parameter. One of: regional, local. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OwnerAlias` | `string \| null` | No | The Amazon Web Services owner alias, from an Amazon-maintained list (amazon). |
+| `OutpostArn` | `string \| null` | No | The ARN of the Outpost on which the snapshot is stored. For more information, see Amazon EBS local snapshots on Outposts in the Amazon EBS User Guide… |
+| `Tags` | `object[] \| null` | No | Any tags assigned to the snapshot. |
+| `StorageTier` | `string \| null` | No | The storage tier in which the snapshot is stored. standard indicates that the snapshot is stored in the standard snapshot storage tier and that it is… One of: archive, standard. |
+| `RestoreExpiryTime` | `string \| null` | No | Only for archived snapshots that are temporarily restored. Indicates the date and time when a temporarily restored snapshot will be automatically re-a… ISO 8601 date-time. |
+| `SseType` | `string \| null` | No | Reserved for future use. One of: sse-ebs, sse-kms, none. |
+| `AvailabilityZone` | `string \| null` | No | The Availability Zone or Local Zone of the snapshot. For example, us-west-1a (Availability Zone) or us-west-2-lax-1a (Local Zone). |
+| `TransferType` | `string \| null` | No | Only for snapshot copies. Indicates whether the snapshot copy was created with a standard or time-based snapshot copy operation. One of: time-based, standard. |
+| `CompletionDurationMinutes` | `number \| null` | No | Only for snapshot copies created with time-based snapshot copy operations. |
+| `CompletionTime` | `string \| null` | No | The time stamp when the snapshot was completed. ISO 8601 date-time. |
+| `FullSnapshotSizeInBytes` | `number \| null` | No | The full size of the snapshot, in bytes. This is not the incremental size of the snapshot. |
+| `AssociatedKmsKeys` | `object[] \| null` | No | The additional KMS keys that are associated with the snapshot. |
+| `SnapshotId` | `string \| null` | No | The ID of the snapshot. Each snapshot receives a unique identifier when it is created. |
+| `VolumeId` | `string \| null` | No | The ID of the volume that was used to create the snapshot. Snapshots created by a copy snapshot operation have an arbitrary volume ID that you should… |
+| `State` | `string \| null` | No | The snapshot state. One of: pending, completed, error, recoverable, recovering. |
+| `StateMessage` | `string \| null` | No | Encrypted Amazon EBS snapshots are copied asynchronously. If a snapshot copy operation fails (for example, if the proper KMS permissions are not obtai… |
+| `StartTime` | `string \| null` | No | The time stamp when the snapshot was initiated. ISO 8601 date-time. |
+| `Progress` | `string \| null` | No | The progress of the snapshot, as a percentage. |
+| `OwnerId` | `string \| null` | No | The ID of the Amazon Web Services account that owns the EBS snapshot. |
+| `Description` | `string \| null` | No | The description for the snapshot. |
+| `VolumeSize` | `number \| null` | No | The size of the volume, in GiB. |
+| `Encrypted` | `boolean \| null` | No | Indicates whether the snapshot is encrypted. |
+| `KmsKeyId` | `string \| null` | No | The Amazon Resource Name (ARN) of the KMS key that was used to protect the volume encryption key for the parent volume. |
+| `DataEncryptionKeyId` | `string \| null` | No | The data encryption key identifier for the snapshot. This value is a unique identifier that corresponds to the data encryption key that was used to en… |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="AssociatedKmsKeys full type">
+
+```text
+(
+  {
+    KmsKeyId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSnapshots
+
+`ec2.createSnapshots`
+
+Creates crash-consistent snapshots of multiple EBS volumes attached to an Amazon EC2 instance. Volumes are chosen by specifying an instance. Each volume attached to the specified instance will produce one snapshot that is crash-consistent across the instance.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createSnapshots({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Description` | `string` | No | A description propagated to every snapshot specified by the instance. |
+| `InstanceSpecification` | `object` | Yes | The instance to specify which volumes should be included in the snapshots. |
+| `OutpostArn` | `string` | No | Only supported for instances on Outposts. If the source instance is not on an Outpost, omit this parameter. |
+| `TagSpecifications` | `object[]` | No | Tags to apply to every snapshot specified by the instance. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `CopyTagsFromSource` | `string` | No | Copies the tags from the specified volume to corresponding snapshot. One of: volume. |
+| `Location` | `string` | No | Only supported for instances in Local Zones. If the source instance is not in a Local Zone, omit this parameter. One of: regional, local. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="InstanceSpecification full type">
+
+```text
+{
+  InstanceId: string,
+  ExcludeBootVolume?: boolean,
+  ExcludeDataVolumeIds?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Snapshots` | `object[] \| null` | No | List of snapshots. |
+
+<AccordionGroup>
+<Accordion title="Snapshots full type">
+
+```text
+(
+  {
+    Description?: string | null,
+    Tags?: (
+      {
+        Key?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    Encrypted?: boolean | null,
+    VolumeId?: string | null,
+    State?: string | null,
+    VolumeSize?: number | null,
+    StartTime?: string | null,
+    Progress?: string | null,
+    OwnerId?: string | null,
+    SnapshotId?: string | null,
+    OutpostArn?: string | null,
+    SseType?: string | null,
+    AvailabilityZone?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSpotDatafeedSubscription
+
+`ec2.createSpotDatafeedSubscription`
+
+Creates a data feed for Spot Instances, enabling you to view Spot Instance usage logs. You can create one data feed per Amazon Web Services account. For more information, see Spot Instance data feed in the Amazon EC2 User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createSpotDatafeedSubscription({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Bucket` | `string` | Yes | The name of the Amazon S3 bucket in which to store the Spot Instance data feed. |
+| `Prefix` | `string` | No | The prefix for the data feed file names. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SpotDatafeedSubscription` | `object \| null` | No | The Spot Instance data feed subscription. |
+
+<AccordionGroup>
+<Accordion title="SpotDatafeedSubscription full type">
+
+```text
+{
+  Bucket?: string | null,
+  Fault?: {
+    Code?: string | null,
+    Message?: string | null
+  } | null,
+  OwnerId?: string | null,
+  Prefix?: string | null,
+  State?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createStoreImageTask
+
+`ec2.createStoreImageTask`
+
+Stores an AMI as a single object in an Amazon S3 bucket. To use this API, you must have the required permissions. For more information, see Permissions for storing and restoring AMIs using S3 in the Amazon EC2 User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createStoreImageTask({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ImageId` | `string` | Yes | The ID of the AMI. |
+| `Bucket` | `string` | Yes | The name of the Amazon S3 bucket in which the AMI object will be stored. The bucket must be in the Region in which the request is being made. |
+| `S3ObjectTags` | `object[]` | No | The tags to apply to the AMI object that will be stored in the Amazon S3 bucket. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="S3ObjectTags full type">
+
+```text
+{
+  Key?: string,
+  Value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ObjectKey` | `string \| null` | No | The name of the stored AMI object in the S3 bucket. |
+
+
+
+---
+
+## createSubnet
+
+`ec2.createSubnet`
+
+Creates a subnet in the specified VPC. For an IPv4 only subnet, specify an IPv4 CIDR block. If the VPC has an IPv6 CIDR block, you can create an IPv6 only subnet or a dual stack subnet instead. For an IPv6 only subnet, specify an IPv6 CIDR block.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createSubnet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TagSpecifications` | `object[]` | No | The tags to assign to the subnet. |
+| `AvailabilityZone` | `string` | No | The Availability Zone or Local Zone for the subnet. Default: Amazon Web Services selects one for you. |
+| `AvailabilityZoneId` | `string` | No | The AZ ID or the Local Zone ID of the subnet. |
+| `CidrBlock` | `string` | No | The IPv4 network range for the subnet, in CIDR notation. For example, 10.0.0.0/24. |
+| `Ipv6CidrBlock` | `string` | No | The IPv6 network range for the subnet, in CIDR notation. This parameter is required for an IPv6 only subnet. |
+| `OutpostArn` | `string` | No | The Amazon Resource Name (ARN) of the Outpost. If you specify an Outpost ARN, you must also specify the Availability Zone of the Outpost subnet. |
+| `VpcId` | `string` | Yes | The ID of the VPC. |
+| `Ipv6Native` | `boolean` | No | Indicates whether to create an IPv6 only subnet. |
+| `Ipv4IpamPoolId` | `string` | No | An IPv4 IPAM pool ID for the subnet. |
+| `Ipv4NetmaskLength` | `number` | No | An IPv4 netmask length for the subnet. |
+| `Ipv6IpamPoolId` | `string` | No | An IPv6 IPAM pool ID for the subnet. |
+| `Ipv6NetmaskLength` | `number` | No | An IPv6 netmask length for the subnet. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Subnet` | `object \| null` | No | Information about the subnet. |
+
+<AccordionGroup>
+<Accordion title="Subnet full type">
+
+```text
+{
+  AvailabilityZoneId?: string | null,
+  EnableLniAtDeviceIndex?: number | null,
+  MapCustomerOwnedIpOnLaunch?: boolean | null,
+  CustomerOwnedIpv4Pool?: string | null,
+  OwnerId?: string | null,
+  AssignIpv6AddressOnCreation?: boolean | null,
+  Ipv6CidrBlockAssociationSet?: (
+    {
+      AssociationId?: string | null,
+      Ipv6CidrBlock?: string | null,
+      Ipv6CidrBlockState?: {
+        State?: string | null,
+        StatusMessage?: string | null
+      } | null,
+      Ipv6AddressAttribute?: string | null,
+      IpSource?: string | null
+    } | null
+  )[] | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  SubnetArn?: string | null,
+  OutpostArn?: string | null,
+  EnableDns64?: boolean | null,
+  Ipv6Native?: boolean | null,
+  PrivateDnsNameOptionsOnLaunch?: {
+    HostnameType?: string | null,
+    EnableResourceNameDnsARecord?: boolean | null,
+    EnableResourceNameDnsAAAARecord?: boolean | null
+  } | null,
+  BlockPublicAccessStates?: {
+    InternetGatewayBlockMode?: string | null
+  } | null,
+  Type?: string | null,
+  NetworkFirewallConnectivityType?: string | null,
+  SubnetId?: string | null,
+  State?: string | null,
+  VpcId?: string | null,
+  CidrBlock?: string | null,
+  AvailableIpAddressCount?: number | null,
+  AvailabilityZone?: string | null,
+  DefaultForAz?: boolean | null,
+  MapPublicIpOnLaunch?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSubnetCidrReservation
+
+`ec2.createSubnetCidrReservation`
+
+Creates a subnet CIDR reservation. For more information, see Subnet CIDR reservations in the Amazon VPC User Guide and Manage prefixes for your network interfaces in the Amazon EC2 User Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createSubnetCidrReservation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SubnetId` | `string` | Yes | The ID of the subnet. |
+| `Cidr` | `string` | Yes | The IPv4 or IPV6 CIDR range to reserve. |
+| `ReservationType` | `string` | Yes | The type of reservation. The reservation type determines how the reserved IP addresses are assigned to resources. One of: prefix, explicit. |
+| `Description` | `string` | No | The description to assign to the subnet CIDR reservation. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `TagSpecifications` | `object[]` | No | The tags to assign to the subnet CIDR reservation. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SubnetCidrReservation` | `object \| null` | No | Information about the created subnet CIDR reservation. |
+
+<AccordionGroup>
+<Accordion title="SubnetCidrReservation full type">
+
+```text
+{
+  SubnetCidrReservationId?: string | null,
+  SubnetId?: string | null,
+  Cidr?: string | null,
+  ReservationType?: string | null,
+  OwnerId?: string | null,
+  Description?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTags
+
+`ec2.createTags`
+
+Adds or overwrites only the specified tags for the specified Amazon EC2 resource or resources. When you specify an existing tag key, the value is overwritten with the new value. Each resource can have a maximum of 50 tags. Each tag consists of a key and optional value.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `Resources` | `string[]` | Yes | The IDs of the resources, separated by spaces. Constraints: Up to 1000 resource IDs. We recommend breaking up this request into smaller batches. |
+| `Tags` | `object[]` | Yes | The tags. The value parameter is required, but if you don't want the tag to have a value, specify the parameter with no value, and we set the value to… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key?: string,
+  Value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createTrafficMirrorFilter
+
+`ec2.createTrafficMirrorFilter`
+
+Creates a Traffic Mirror filter. A Traffic Mirror filter is a set of rules that defines the traffic to mirror. By default, no traffic is mirrored. To mirror traffic, use CreateTrafficMirrorFilterRule to add Traffic Mirror rules to the filter. The rules you add define what traffic gets mirrored.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createTrafficMirrorFilter({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Description` | `string` | No | The description of the Traffic Mirror filter. |
+| `TagSpecifications` | `object[]` | No | The tags to assign to a Traffic Mirror filter. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see How to ensure idempotency. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficMirrorFilter` | `object \| null` | No | Information about the Traffic Mirror filter. |
+| `ClientToken` | `string \| null` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see How to ensure idempotency. |
+
+<AccordionGroup>
+<Accordion title="TrafficMirrorFilter full type">
+
+```text
+{
+  TrafficMirrorFilterId?: string | null,
+  IngressFilterRules?: (
+    {
+      TrafficMirrorFilterRuleId?: string | null,
+      TrafficMirrorFilterId?: string | null,
+      TrafficDirection?: string | null,
+      RuleNumber?: number | null,
+      RuleAction?: string | null,
+      Protocol?: number | null,
+      DestinationPortRange?: {
+        FromPort?: number | null,
+        ToPort?: number | null
+      } | null,
+      SourcePortRange?: {
+        FromPort?: number | null,
+        ToPort?: number | null
+      } | null,
+      DestinationCidrBlock?: string | null,
+      SourceCidrBlock?: string | null,
+      Description?: string | null,
+      Tags?: (
+        {
+          Key?: string | null,
+          Value?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  EgressFilterRules?: (
+    {
+      TrafficMirrorFilterRuleId?: string | null,
+      TrafficMirrorFilterId?: string | null,
+      TrafficDirection?: string | null,
+      RuleNumber?: number | null,
+      RuleAction?: string | null,
+      Protocol?: number | null,
+      DestinationPortRange?: {
+        FromPort?: number | null,
+        ToPort?: number | null
+      } | null,
+      SourcePortRange?: {
+        FromPort?: number | null,
+        ToPort?: number | null
+      } | null,
+      DestinationCidrBlock?: string | null,
+      SourceCidrBlock?: string | null,
+      Description?: string | null,
+      Tags?: (
+        {
+          Key?: string | null,
+          Value?: string | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null,
+  NetworkServices?: (string | null)[] | null,
+  Description?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTrafficMirrorFilterRule
+
+`ec2.createTrafficMirrorFilterRule`
+
+Creates a Traffic Mirror filter rule. A Traffic Mirror rule defines the Traffic Mirror source traffic to mirror. You need the Traffic Mirror filter ID when you create the rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createTrafficMirrorFilterRule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficMirrorFilterId` | `string` | Yes | The ID of the filter that this rule is associated with. |
+| `TrafficDirection` | `string` | Yes | The type of traffic. One of: ingress, egress. |
+| `RuleNumber` | `number` | Yes | The number of the Traffic Mirror rule. This number must be unique for each Traffic Mirror rule in a given direction. |
+| `RuleAction` | `string` | Yes | The action to take on the filtered traffic. One of: accept, reject. |
+| `DestinationPortRange` | `object` | No | The destination port range. |
+| `SourcePortRange` | `object` | No | The source port range. |
+| `Protocol` | `number` | No | The protocol, for example UDP, to assign to the Traffic Mirror rule. |
+| `DestinationCidrBlock` | `string` | Yes | The destination CIDR block to assign to the Traffic Mirror rule. |
+| `SourceCidrBlock` | `string` | Yes | The source CIDR block to assign to the Traffic Mirror rule. |
+| `Description` | `string` | No | The description of the Traffic Mirror rule. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see How to ensure idempotency. |
+| `TagSpecifications` | `object[]` | No | Traffic Mirroring tags specifications. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="DestinationPortRange full type">
+
+```text
+{
+  FromPort?: number,
+  ToPort?: number
+}
+```
+</Accordion>
+
+<Accordion title="SourcePortRange full type">
+
+```text
+{
+  FromPort?: number,
+  ToPort?: number
+}
+```
+</Accordion>
+
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficMirrorFilterRule` | `object \| null` | No | The Traffic Mirror rule. |
+| `ClientToken` | `string \| null` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see How to ensure idempotency. |
+
+<AccordionGroup>
+<Accordion title="TrafficMirrorFilterRule full type">
+
+```text
+{
+  TrafficMirrorFilterRuleId?: string | null,
+  TrafficMirrorFilterId?: string | null,
+  TrafficDirection?: string | null,
+  RuleNumber?: number | null,
+  RuleAction?: string | null,
+  Protocol?: number | null,
+  DestinationPortRange?: {
+    FromPort?: number | null,
+    ToPort?: number | null
+  } | null,
+  SourcePortRange?: {
+    FromPort?: number | null,
+    ToPort?: number | null
+  } | null,
+  DestinationCidrBlock?: string | null,
+  SourceCidrBlock?: string | null,
+  Description?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTrafficMirrorSession
+
+`ec2.createTrafficMirrorSession`
+
+Creates a Traffic Mirror session. A Traffic Mirror session actively copies packets from a Traffic Mirror source to a Traffic Mirror target. Create a filter, and then assign it to the session to define a subset of the traffic to mirror, for example all TCP traffic.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createTrafficMirrorSession({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInterfaceId` | `string` | Yes | The ID of the source network interface. |
+| `TrafficMirrorTargetId` | `string` | Yes | The ID of the Traffic Mirror target. |
+| `TrafficMirrorFilterId` | `string` | Yes | The ID of the Traffic Mirror filter. |
+| `PacketLength` | `number` | No | The number of bytes in each packet to mirror. These are bytes after the VXLAN header. |
+| `SessionNumber` | `number` | Yes | The session number determines the order in which sessions are evaluated when an interface is used by multiple sessions. |
+| `VirtualNetworkId` | `number` | No | The VXLAN ID for the Traffic Mirror session. For more information about the VXLAN protocol, see RFC 7348. |
+| `Description` | `string` | No | The description of the Traffic Mirror session. |
+| `TagSpecifications` | `object[]` | No | The tags to assign to a Traffic Mirror session. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see How to ensure idempotency. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficMirrorSession` | `object \| null` | No | Information about the Traffic Mirror session. |
+| `ClientToken` | `string \| null` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see How to ensure idempotency. |
+
+<AccordionGroup>
+<Accordion title="TrafficMirrorSession full type">
+
+```text
+{
+  TrafficMirrorSessionId?: string | null,
+  TrafficMirrorTargetId?: string | null,
+  TrafficMirrorFilterId?: string | null,
+  NetworkInterfaceId?: string | null,
+  OwnerId?: string | null,
+  PacketLength?: number | null,
+  SessionNumber?: number | null,
+  VirtualNetworkId?: number | null,
+  Description?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTrafficMirrorTarget
+
+`ec2.createTrafficMirrorTarget`
+
+Creates a target for your Traffic Mirror session. A Traffic Mirror target is the destination for mirrored traffic. The Traffic Mirror source and the Traffic Mirror target (monitoring appliances) can be in the same VPC, or in different VPCs connected via VPC peering or a transit gateway.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createTrafficMirrorTarget({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInterfaceId` | `string` | No | The network interface ID that is associated with the target. |
+| `NetworkLoadBalancerArn` | `string` | No | The Amazon Resource Name (ARN) of the Network Load Balancer that is associated with the target. |
+| `Description` | `string` | No | The description of the Traffic Mirror target. |
+| `TagSpecifications` | `object[]` | No | The tags to assign to the Traffic Mirror target. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see How to ensure idempotency. |
+| `GatewayLoadBalancerEndpointId` | `string` | No | The ID of the Gateway Load Balancer endpoint. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TrafficMirrorTarget` | `object \| null` | No | Information about the Traffic Mirror target. |
+| `ClientToken` | `string \| null` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. For more information, see How to ensure idempotency. |
+
+<AccordionGroup>
+<Accordion title="TrafficMirrorTarget full type">
+
+```text
+{
+  TrafficMirrorTargetId?: string | null,
+  NetworkInterfaceId?: string | null,
+  NetworkLoadBalancerArn?: string | null,
+  Type?: string | null,
+  Description?: string | null,
+  OwnerId?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null,
+  GatewayLoadBalancerEndpointId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransitGateway
+
+`ec2.createTransitGateway`
+
+Creates a transit gateway. You can use a transit gateway to interconnect your virtual private clouds (VPC) and on-premises networks. After the transit gateway enters the available state, you can attach your VPCs and VPN connections to the transit gateway.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.createTransitGateway({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Description` | `string` | No | A description of the transit gateway. |
+| `Options` | `object` | No | The transit gateway options. |
+| `TagSpecifications` | `object[]` | No | The tags to apply to the transit gateway. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Options full type">
+
+```text
+{
+  AmazonSideAsn?: number,
+  AutoAcceptSharedAttachments?: string,
+  DefaultRouteTableAssociation?: string,
+  DefaultRouteTablePropagation?: string,
+  VpnEcmpSupport?: string,
+  DnsSupport?: string,
+  SecurityGroupReferencingSupport?: string,
+  MulticastSupport?: string,
+  TransitGatewayCidrBlocks?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGateway` | `object \| null` | No | Information about the transit gateway. |
+
+<AccordionGroup>
+<Accordion title="TransitGateway full type">
+
+```text
+{
+  TransitGatewayId?: string | null,
+  TransitGatewayArn?: string | null,
+  State?: string | null,
+  OwnerId?: string | null,
+  Description?: string | null,
+  CreationTime?: string | null,
+  Options?: {
+    AmazonSideAsn?: number | null,
+    TransitGatewayCidrBlocks?: (string | null)[] | null,
+    AutoAcceptSharedAttachments?: string | null,
+    DefaultRouteTableAssociation?: string | null,
+    AssociationDefaultRouteTableId?: string | null,
+    DefaultRouteTablePropagation?: string | null,
+    PropagationDefaultRouteTableId?: string | null,
+    VpnEcmpSupport?: string | null,
+    DnsSupport?: string | null,
+    SecurityGroupReferencingSupport?: string | null,
+    MulticastSupport?: string | null,
+    EncryptionSupport?: {
+      EncryptionState?: string | null,
+      StateMessage?: string | null
+    } | null
+  } | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransitGatewayConnect
+
+`ec2.createTransitGatewayConnect`
+
+Creates a Connect attachment from a specified transit gateway attachment. A Connect attachment is a GRE-based tunnel attachment that you can use to establish a connection between a transit gateway and an appliance.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createTransitGatewayConnect({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransportTransitGatewayAttachmentId` | `string` | Yes | The ID of the transit gateway attachment. You can specify a VPC attachment or Amazon Web Services Direct Connect attachment. |
+| `Options` | `object` | Yes | The Connect attachment options. |
+| `TagSpecifications` | `object[]` | No | The tags to apply to the Connect attachment. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Options full type">
+
+```text
+{
+  Protocol: string
+}
+```
+</Accordion>
+
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayConnect` | `object \| null` | No | Information about the Connect attachment. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayConnect full type">
+
+```text
+{
+  TransitGatewayAttachmentId?: string | null,
+  TransportTransitGatewayAttachmentId?: string | null,
+  TransitGatewayId?: string | null,
+  State?: string | null,
+  CreationTime?: string | null,
+  Options?: {
+    Protocol?: string | null
+  } | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransitGatewayConnectPeer
+
+`ec2.createTransitGatewayConnectPeer`
+
+Creates a Connect peer for a specified transit gateway Connect attachment between a transit gateway and an appliance. The peer address and transit gateway address must be the same IP address family (IPv4 or IPv6).
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createTransitGatewayConnectPeer({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayAttachmentId` | `string` | Yes | The ID of the Connect attachment. |
+| `TransitGatewayAddress` | `string` | No | The peer IP address (GRE outer IP address) on the transit gateway side of the Connect peer, which must be specified from a transit gateway CIDR block.… |
+| `PeerAddress` | `string` | Yes | The peer IP address (GRE outer IP address) on the appliance side of the Connect peer. |
+| `BgpOptions` | `object` | No | The BGP options for the Connect peer. |
+| `InsideCidrBlocks` | `string[]` | Yes | The range of inside IP addresses that are used for BGP peering. You must specify a size /29 IPv4 CIDR block from the 169.254.0.0/16 range. |
+| `TagSpecifications` | `object[]` | No | The tags to apply to the Connect peer. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="BgpOptions full type">
+
+```text
+{
+  PeerAsn?: number
+}
+```
+</Accordion>
+
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayConnectPeer` | `object \| null` | No | Information about the Connect peer. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayConnectPeer full type">
+
+```text
+{
+  TransitGatewayAttachmentId?: string | null,
+  TransitGatewayConnectPeerId?: string | null,
+  State?: string | null,
+  CreationTime?: string | null,
+  ConnectPeerConfiguration?: {
+    TransitGatewayAddress?: string | null,
+    PeerAddress?: string | null,
+    InsideCidrBlocks?: (string | null)[] | null,
+    Protocol?: string | null,
+    BgpConfigurations?: (
+      {
+        TransitGatewayAsn?: number | null,
+        PeerAsn?: number | null,
+        TransitGatewayAddress?: string | null,
+        PeerAddress?: string | null,
+        BgpStatus?: string | null
+      } | null
+    )[] | null
+  } | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransitGatewayMeteringPolicy
+
+`ec2.createTransitGatewayMeteringPolicy`
+
+Creates a metering policy for a transit gateway to track and measure network traffic.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createTransitGatewayMeteringPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayId` | `string` | Yes | The ID of the transit gateway for which to create the metering policy. |
+| `MiddleboxAttachmentIds` | `string[]` | No | The IDs of the middlebox attachments to include in the metering policy. |
+| `TagSpecifications` | `object[]` | No | The tags to assign to the metering policy. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayMeteringPolicy` | `object \| null` | No | Information about the created transit gateway metering policy. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayMeteringPolicy full type">
+
+```text
+{
+  TransitGatewayMeteringPolicyId?: string | null,
+  TransitGatewayId?: string | null,
+  MiddleboxAttachmentIds?: (string | null)[] | null,
+  State?: string | null,
+  UpdateEffectiveAt?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransitGatewayMeteringPolicyEntry
+
+`ec2.createTransitGatewayMeteringPolicyEntry`
+
+Creates an entry in a transit gateway metering policy to define traffic measurement rules.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createTransitGatewayMeteringPolicyEntry({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayMeteringPolicyId` | `string` | Yes | The ID of the transit gateway metering policy to add the entry to. |
+| `PolicyRuleNumber` | `number` | Yes | The rule number for the metering policy entry. Rules are processed in order from lowest to highest number. |
+| `SourceTransitGatewayAttachmentId` | `string` | No | The ID of the source transit gateway attachment for traffic matching. |
+| `SourceTransitGatewayAttachmentType` | `string` | No | The type of the source transit gateway attachment for traffic matching. Note that the tgw-peering resource type has been deprecated. One of: vpc, vpn, vpn-concentrator, direct-connect-gateway, connect, peering, tgw-peering, network-function, client-vpn, sse-connect. |
+| `SourceCidrBlock` | `string` | No | The source CIDR block for traffic matching. |
+| `SourcePortRange` | `string` | No | The source port range for traffic matching. |
+| `DestinationTransitGatewayAttachmentId` | `string` | No | The ID of the destination transit gateway attachment for traffic matching. |
+| `DestinationTransitGatewayAttachmentType` | `string` | No | The type of the destination transit gateway attachment for traffic matching. Note that the tgw-peering resource type has been deprecated. One of: vpc, vpn, vpn-concentrator, direct-connect-gateway, connect, peering, tgw-peering, network-function, client-vpn, sse-connect. |
+| `DestinationCidrBlock` | `string` | No | The destination CIDR block for traffic matching. |
+| `DestinationPortRange` | `string` | No | The destination port range for traffic matching. |
+| `Protocol` | `string` | No | The protocol for traffic matching (1, 6, 17, etc.). |
+| `MeteredAccount` | `string` | Yes | The Amazon Web Services account ID to which the metered traffic should be attributed. One of: source-attachment-owner, destination-attachment-owner, transit-gateway-owner. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayMeteringPolicyEntry` | `object \| null` | No | Information about the created transit gateway metering policy entry. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayMeteringPolicyEntry full type">
+
+```text
+{
+  PolicyRuleNumber?: string | null,
+  MeteredAccount?: string | null,
+  State?: string | null,
+  UpdatedAt?: string | null,
+  UpdateEffectiveAt?: string | null,
+  MeteringPolicyRule?: {
+    SourceTransitGatewayAttachmentId?: string | null,
+    SourceTransitGatewayAttachmentType?: string | null,
+    SourceCidrBlock?: string | null,
+    SourcePortRange?: string | null,
+    DestinationTransitGatewayAttachmentId?: string | null,
+    DestinationTransitGatewayAttachmentType?: string | null,
+    DestinationCidrBlock?: string | null,
+    DestinationPortRange?: string | null,
+    Protocol?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransitGatewayMulticastDomain
+
+`ec2.createTransitGatewayMulticastDomain`
+
+Creates a multicast domain using the specified transit gateway. The transit gateway must be in the available state before you create a domain. Use DescribeTransitGateways to see the state of transit gateway.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createTransitGatewayMulticastDomain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayId` | `string` | Yes | The ID of the transit gateway. |
+| `Options` | `object` | No | The options for the transit gateway multicast domain. |
+| `TagSpecifications` | `object[]` | No | The tags for the transit gateway multicast domain. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Options full type">
+
+```text
+{
+  Igmpv2Support?: string,
+  StaticSourcesSupport?: string,
+  AutoAcceptSharedAssociations?: string
+}
+```
+</Accordion>
+
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayMulticastDomain` | `object \| null` | No | Information about the transit gateway multicast domain. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayMulticastDomain full type">
+
+```text
+{
+  TransitGatewayMulticastDomainId?: string | null,
+  TransitGatewayId?: string | null,
+  TransitGatewayMulticastDomainArn?: string | null,
+  OwnerId?: string | null,
+  Options?: {
+    Igmpv2Support?: string | null,
+    StaticSourcesSupport?: string | null,
+    AutoAcceptSharedAssociations?: string | null
+  } | null,
+  State?: string | null,
+  CreationTime?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransitGatewayNetworkFunctionAttachment
+
+`ec2.createTransitGatewayNetworkFunctionAttachment`
+
+Creates a network function attachment that connects the specified transit gateway to a Gateway Load Balancer endpoint service. Traffic that you route to the attachment is sent to the network function appliances behind the endpoint service.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createTransitGatewayNetworkFunctionAttachment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayId` | `string` | Yes | The ID of the transit gateway. The transit gateway must be in the available state. |
+| `ServiceName` | `string` | Yes | The name of the Gateway Load Balancer endpoint service. |
+| `AvailabilityZones` | `string[]` | No | The names of the Availability Zones for the attachment. You must specify at least one Availability Zone, using this parameter, AvailabilityZoneIds, or… |
+| `AvailabilityZoneIds` | `string[]` | No | The IDs of the Availability Zones for the attachment. You must specify at least one Availability Zone, using this parameter, AvailabilityZones, or bot… |
+| `TagSpecifications` | `object[]` | No | The tags to apply to the network function attachment. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayNetworkFunctionAttachment` | `object \| null` | No | Information about the network function attachment. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayNetworkFunctionAttachment full type">
+
+```text
+{
+  TransitGatewayAttachmentId?: string | null,
+  TransitGatewayId?: string | null,
+  TransitGatewayOwnerId?: string | null,
+  ResourceOwnerId?: string | null,
+  ResourceId?: string | null,
+  AvailabilityZones?: (string | null)[] | null,
+  AvailabilityZoneIds?: (string | null)[] | null,
+  State?: string | null,
+  CreationTime?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransitGatewayPeeringAttachment
+
+`ec2.createTransitGatewayPeeringAttachment`
+
+Requests a transit gateway peering attachment between the specified transit gateway (requester) and a peer transit gateway (accepter). The peer transit gateway can be in your account or a different Amazon Web Services account.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createTransitGatewayPeeringAttachment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayId` | `string` | Yes | The ID of the transit gateway. |
+| `PeerTransitGatewayId` | `string` | Yes | The ID of the peer transit gateway with which to create the peering attachment. |
+| `PeerAccountId` | `string` | Yes | The ID of the Amazon Web Services account that owns the peer transit gateway. |
+| `PeerRegion` | `string` | Yes | The Region where the peer transit gateway is located. |
+| `Options` | `object` | No | Requests a transit gateway peering attachment. |
+| `TagSpecifications` | `object[]` | No | The tags to apply to the transit gateway peering attachment. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Options full type">
+
+```text
+{
+  DynamicRouting?: string,
+  AllowMultipathResilience?: boolean,
+  MultipathResilienceMode?: string
+}
+```
+</Accordion>
+
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayPeeringAttachment` | `object \| null` | No | The transit gateway peering attachment. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayPeeringAttachment full type">
+
+```text
+{
+  TransitGatewayAttachmentId?: string | null,
+  AccepterTransitGatewayAttachmentId?: string | null,
+  RequesterTgwInfo?: {
+    TransitGatewayId?: string | null,
+    CoreNetworkId?: string | null,
+    OwnerId?: string | null,
+    Region?: string | null
+  } | null,
+  AccepterTgwInfo?: {
+    TransitGatewayId?: string | null,
+    CoreNetworkId?: string | null,
+    OwnerId?: string | null,
+    Region?: string | null
+  } | null,
+  Options?: {
+    DynamicRouting?: string | null,
+    RequesterAllowMultipathResilience?: boolean | null,
+    RequesterMultipathResilienceMode?: string | null,
+    AccepterAllowMultipathResilience?: boolean | null,
+    AccepterMultipathResilienceMode?: string | null,
+    MultipathResilienceStatus?: string | null
+  } | null,
+  Status?: {
+    Code?: string | null,
+    Message?: string | null
+  } | null,
+  State?: string | null,
+  CreationTime?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransitGatewayPolicyTable
+
+`ec2.createTransitGatewayPolicyTable`
+
+Creates a transit gateway policy table.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createTransitGatewayPolicyTable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayId` | `string` | Yes | The ID of the transit gateway used for the policy table. |
+| `TagSpecifications` | `object[]` | No | The tags specification for the transit gateway policy table created during the request. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayPolicyTable` | `object \| null` | No | Describes the created transit gateway policy table. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayPolicyTable full type">
+
+```text
+{
+  TransitGatewayPolicyTableId?: string | null,
+  TransitGatewayId?: string | null,
+  State?: string | null,
+  CreationTime?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransitGatewayPolicyTableEntry
+
+`ec2.createTransitGatewayPolicyTableEntry`
+
+Creates an entry in a transit gateway policy table to route matching traffic to a specified route table.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createTransitGatewayPolicyTableEntry({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayPolicyTableId` | `string` | Yes | The ID of the transit gateway policy table. |
+| `PolicyRuleNumber` | `string` | Yes | The rule number for the policy table entry. Lower rule numbers are evaluated first and take precedence. |
+| `PolicyRule` | `object` | No | The matching criteria for the policy table entry. |
+| `TargetRouteTableId` | `string` | Yes | The ID of the transit gateway route table to use for traffic matching this rule. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="PolicyRule full type">
+
+```text
+{
+  SourceCidrBlock?: string,
+  SourcePortRange?: string,
+  DestinationCidrBlock?: string,
+  DestinationPortRange?: string,
+  Protocol?: string,
+  MetaData?: {
+    MetaDataKey?: string,
+    MetaDataValue?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayPolicyTableEntry` | `object \| null` | No | Describes a transit gateway policy table entry |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayPolicyTableEntry full type">
+
+```text
+{
+  PolicyRuleNumber?: string | null,
+  PolicyRule?: {
+    SourceCidrBlock?: string | null,
+    SourcePortRange?: string | null,
+    DestinationCidrBlock?: string | null,
+    DestinationPortRange?: string | null,
+    Protocol?: string | null,
+    MetaData?: {
+      MetaDataKey?: string | null,
+      MetaDataValue?: string | null
+    } | null
+  } | null,
+  TargetRouteTableId?: string | null,
+  State?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransitGatewayPrefixListReference
+
+`ec2.createTransitGatewayPrefixListReference`
+
+Creates a reference (route) to a prefix list in a specified transit gateway route table.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createTransitGatewayPrefixListReference({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayRouteTableId` | `string` | Yes | The ID of the transit gateway route table. |
+| `PrefixListId` | `string` | Yes | The ID of the prefix list that is used for destination matches. |
+| `TransitGatewayAttachmentId` | `string` | No | The ID of the attachment to which traffic is routed. |
+| `Blackhole` | `boolean` | No | Indicates whether to drop traffic that matches this route. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayPrefixListReference` | `object \| null` | No | Information about the prefix list reference. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayPrefixListReference full type">
+
+```text
+{
+  TransitGatewayRouteTableId?: string | null,
+  PrefixListId?: string | null,
+  PrefixListOwnerId?: string | null,
+  State?: string | null,
+  Blackhole?: boolean | null,
+  TransitGatewayAttachment?: {
+    TransitGatewayAttachmentId?: string | null,
+    ResourceType?: string | null,
+    ResourceId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransitGatewayRoute
+
+`ec2.createTransitGatewayRoute`
+
+Creates a static route for the specified transit gateway route table.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createTransitGatewayRoute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DestinationCidrBlock` | `string` | Yes | The CIDR range used for destination matches. Routing decisions are based on the most specific match. |
+| `TransitGatewayRouteTableId` | `string` | Yes | The ID of the transit gateway route table. |
+| `TransitGatewayAttachmentId` | `string` | No | The ID of the attachment. |
+| `Blackhole` | `boolean` | No | Indicates whether to drop traffic that matches this route. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Route` | `object \| null` | No | Information about the route. |
+
+<AccordionGroup>
+<Accordion title="Route full type">
+
+```text
+{
+  DestinationCidrBlock?: string | null,
+  PrefixListId?: string | null,
+  TransitGatewayRouteTableAnnouncementId?: string | null,
+  TransitGatewayAttachments?: (
+    {
+      ResourceId?: string | null,
+      TransitGatewayAttachmentId?: string | null,
+      ResourceType?: string | null
+    } | null
+  )[] | null,
+  Type?: string | null,
+  State?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransitGatewayRouteTable
+
+`ec2.createTransitGatewayRouteTable`
+
+Creates a route table for the specified transit gateway.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createTransitGatewayRouteTable({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayId` | `string` | Yes | The ID of the transit gateway. |
+| `TagSpecifications` | `object[]` | No | The tags to apply to the transit gateway route table. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayRouteTable` | `object \| null` | No | Information about the transit gateway route table. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayRouteTable full type">
+
+```text
+{
+  TransitGatewayRouteTableId?: string | null,
+  TransitGatewayId?: string | null,
+  State?: string | null,
+  DefaultAssociationRouteTable?: boolean | null,
+  DefaultPropagationRouteTable?: boolean | null,
+  CreationTime?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransitGatewayRouteTableAnnouncement
+
+`ec2.createTransitGatewayRouteTableAnnouncement`
+
+Advertises a new transit gateway route table.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createTransitGatewayRouteTableAnnouncement({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayRouteTableId` | `string` | Yes | The ID of the transit gateway route table. |
+| `PeeringAttachmentId` | `string` | Yes | The ID of the peering attachment. |
+| `TagSpecifications` | `object[]` | No | The tags specifications applied to the transit gateway route table announcement. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayRouteTableAnnouncement` | `object \| null` | No | Provides details about the transit gateway route table announcement. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayRouteTableAnnouncement full type">
+
+```text
+{
+  TransitGatewayRouteTableAnnouncementId?: string | null,
+  TransitGatewayId?: string | null,
+  CoreNetworkId?: string | null,
+  PeerTransitGatewayId?: string | null,
+  PeerCoreNetworkId?: string | null,
+  PeeringAttachmentId?: string | null,
+  AnnouncementDirection?: string | null,
+  TransitGatewayRouteTableId?: string | null,
+  State?: string | null,
+  CreationTime?: string | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransitGatewayVpcAttachment
+
+`ec2.createTransitGatewayVpcAttachment`
+
+Attaches the specified VPC to the specified transit gateway. If you attach a VPC with a CIDR range that overlaps the CIDR range of a VPC that is already attached, the new VPC CIDR range is not propagated to the default propagation route table.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.createTransitGatewayVpcAttachment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayId` | `string` | Yes | The ID of the transit gateway. |
+| `VpcId` | `string` | Yes | The ID of the VPC. |
+| `SubnetIds` | `string[]` | Yes | The IDs of one or more subnets. You can specify only one subnet per Availability Zone. |
+| `Options` | `object` | No | The VPC attachment options. |
+| `TagSpecifications` | `object[]` | No | The tags to apply to the VPC attachment. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Options full type">
+
+```text
+{
+  DnsSupport?: string,
+  SecurityGroupReferencingSupport?: string,
+  Ipv6Support?: string,
+  ApplianceModeSupport?: string
+}
+```
+</Accordion>
+
+<Accordion title="TagSpecifications full type">
+
+```text
+{
+  ResourceType?: string,
+  Tags?: {
+    Key?: string,
+    Value?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TransitGatewayVpcAttachment` | `object \| null` | No | Information about the VPC attachment. |
+
+<AccordionGroup>
+<Accordion title="TransitGatewayVpcAttachment full type">
+
+```text
+{
+  TransitGatewayAttachmentId?: string | null,
+  TransitGatewayId?: string | null,
+  VpcId?: string | null,
+  VpcOwnerId?: string | null,
+  State?: string | null,
+  SubnetIds?: (string | null)[] | null,
+  CreationTime?: string | null,
+  Options?: {
+    DnsSupport?: string | null,
+    SecurityGroupReferencingSupport?: string | null,
+    Ipv6Support?: string | null,
+    ApplianceModeSupport?: string | null
+  } | null,
+  Tags?: (
+    {
+      Key?: string | null,
+      Value?: string | null
+    } | null
+  )[] | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>

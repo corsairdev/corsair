@@ -1,22 +1,68 @@
-// Splits a plugin's API reference across several pages when one page would be
-// too big. Split out of generate-plugin-docs.ts so it can be tested.
+// Splits a plugin's API or webhooks reference across several pages when one
+// page would be too big. Split out of generate-plugin-docs.ts so it can be
+// tested.
 //
 // Two limits, both measured on docs.corsair.dev (Mintlify) on 12-09:
 // - Render time grows with line count, about 10 s per 80,000 lines. Every API
 //   page over ~125,000 lines timed out or returned 500 (aws, stripe, baserow,
 //   github, elasticsearch, twitter).
 // - Googlebot reads only the first 2 MB of a page's HTML (Google, March 2026).
-//   A plugin page spends ~1 MB of that on the Plugins sidebar before its
-//   content starts, and the content renders to ~3.8x its MDX size (type blocks
-//   fenced as `text`). 200 KB of MDX ends near 1.8 MB.
+//   A page in the Plugins tab spends ~1 MB of that on the sidebar before its
+//   content starts; a page in a plugin's own reference tab, ~0.1 MB. MDX size
+//   is a poor guide to the content's HTML size (4x to 11x, mostly by tables,
+//   accordions and headings), so pages are sized by `estimateHtmlBytes`.
 
-/** A plugin's API reference is split when one page would pass either limit. */
-export type ApiPageLimits = { maxLines: number; maxBytes: number };
+/** A page is split when it would pass either limit. */
+export type ApiPageLimits = { maxLines: number; maxHtmlBytes: number };
 
+/**
+ * A page in the Plugins tab: `api.mdx`, `webhooks.mdx`, and the index of a
+ * split reference. 0.7 MB of content after ~1.05 MB of sidebar, with room for
+ * the estimate to be 1.2x short.
+ */
 export const API_PAGE_LIMITS: ApiPageLimits = {
 	maxLines: 10_000,
-	maxBytes: 200_000,
+	maxHtmlBytes: 700_000,
 };
+
+/** A page of a split reference, in the plugin's own tab (~0.1 MB sidebar). */
+export const SPLIT_PAGE_LIMITS: ApiPageLimits = {
+	maxLines: 10_000,
+	maxHtmlBytes: 1_500_000,
+};
+
+/**
+ * Rough size of the HTML Mintlify renders for a stretch of generated MDX.
+ * Weights fitted on the API pages of the PR preview on 12-09 (content from
+ * `id="content-area"` to the footer); on pages over 50 KB the real size was
+ * 0.74x to 1.12x the estimate. Every line costs its own bytes; on top of
+ * that a table row costs ~50 bytes, a `text` line ~43, a heading ~2.5 KB
+ * (anchor link and copy button), an accordion ~4.3 KB, and each highlighted
+ * token in a `ts` block ~150.
+ */
+export function estimateHtmlBytes(text: string): number {
+	let html = 0;
+	let fence: 'text' | 'code' | undefined;
+	for (const line of text.split('\n')) {
+		if (line.startsWith('```')) {
+			if (fence) fence = undefined;
+			else fence = line.startsWith('```text') ? 'text' : 'code';
+			continue;
+		}
+		if (fence === 'code') {
+			html += 150 * (line.match(TS_TOKEN) ?? []).length;
+			continue;
+		}
+		html += Buffer.byteLength(line, 'utf8') + 1;
+		if (fence === 'text') html += 43;
+		else if (line.startsWith('|')) html += 50;
+		else if (line.startsWith('#')) html += 2_500;
+		else if (line.startsWith('<Accordion ')) html += 4_300;
+	}
+	return html;
+}
+
+const TS_TOKEN = /[A-Za-z_$][\w$]*|\d+|"[^"]*"|'[^']*'|[^\s\w]/g;
 
 /** One operation's rendered reference. */
 export type ApiDocSection = {
@@ -39,17 +85,17 @@ export type ApiDocPage = {
 	sections: ApiDocSection[];
 };
 
-export function textSize(text: string): { lines: number; bytes: number } {
+export function textSize(text: string): { lines: number; html: number } {
 	let lines = 1;
 	for (let i = 0; i < text.length; i++) {
 		if (text.charCodeAt(i) === 10) lines += 1;
 	}
-	return { lines, bytes: Buffer.byteLength(text, 'utf8') };
+	return { lines, html: estimateHtmlBytes(text) };
 }
 
 export function fitsOnePage(text: string, limits: ApiPageLimits): boolean {
-	const { lines, bytes } = textSize(text);
-	return lines <= limits.maxLines && bytes <= limits.maxBytes;
+	const { lines, html } = textSize(text);
+	return lines <= limits.maxLines && html <= limits.maxHtmlBytes;
 }
 
 /** `paymentIntents` → `payment-intents`, `test_helpers` → `test-helpers`. */
@@ -120,22 +166,22 @@ export function planApiPages(
 		const chunks: ApiDocSection[][] = [];
 		let current: ApiDocSection[] = [];
 		let lines = 0;
-		let bytes = 0;
+		let html = 0;
 		for (const s of list) {
 			const size = textSize(s.text);
 			if (
 				current.length > 0 &&
 				(lines + size.lines > limits.maxLines ||
-					bytes + size.bytes > limits.maxBytes)
+					html + size.html > limits.maxHtmlBytes)
 			) {
 				chunks.push(current);
 				current = [];
 				lines = 0;
-				bytes = 0;
+				html = 0;
 			}
 			current.push(s);
 			lines += size.lines;
-			bytes += size.bytes;
+			html += size.html;
 		}
 		if (current.length > 0) chunks.push(current);
 

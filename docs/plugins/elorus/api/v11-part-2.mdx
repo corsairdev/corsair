@@ -1,12 +1,2826 @@
 ---
 title: "Elorus API: V11, part 2 of 2"
 sidebarTitle: "V11 (2/2)"
-description: "Elorus API reference for V11, part 2 of 2: 31 `elorus.api.*` operations with input and output types."
+description: "Elorus API reference for V11, part 2 of 2: 61 `elorus.api.*` operations with input and output types."
 ---
 
 <Info>
-This part has `v11.recurringinvoices_create` to `v11.warehouse_update`. Part of the [Elorus API reference](/plugins/elorus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+This part has `v11.expenses_list` to `v11.warehouse_update`. Part of the [Elorus API reference](/plugins/elorus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## expenses_list
+
+`v11.expenses_list`
+
+Get the list of expenses.
+
+**Risk:** `read`
+
+```ts
+await corsair.elorus.api.v11.expenses_list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  ordering?: string,
+  search?: string,
+  search_fields?: string,
+  period_from?: string,
+  period_to?: string,
+  period?: string,
+  supplier?: string,
+  currency_code?: string,
+  branch_id?: string,
+  custom_id?: string,
+  created_after?: string,
+  created_before?: string,
+  modified_after?: string,
+  modified_before?: string,
+  modified_period?: string,
+  created_period?: string,
+  page?: number,
+  page_size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  custom_id?: string | null,
+  representation?: string | null,
+  date?: string | null,
+  reference?: string | null,
+  branch?: string | null,
+  supplier?: string | null,
+  currency_code?: string | null,
+  exchange_rate?: string | null,
+  calculator_mode?: string | null,
+  net?: string | null,
+  total?: string | null,
+  organization?: string | number | null,
+  created?: string | null,
+  modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## expenses_read
+
+`v11.expenses_read`
+
+Get a single expense.
+
+**Risk:** `read`
+
+```ts
+await corsair.elorus.api.v11.expenses_read({
+	path: { id: 'demo' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `custom_id` | `string \| null` | No | — |
+| `representation` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `supplier` | `string \| null` | No | — |
+| `currency_code` | `string \| null` | No | — |
+| `exchange_rate` | `string \| null` | No | — |
+| `calculator_mode` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `net` | `string \| null` | No | — |
+| `total` | `string \| null` | No | — |
+| `trackingcategories` | `object[] \| null` | No | — |
+| `organization` | `string \| number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  expense_category: string,
+  description?: string | null,
+  amount?: string | null,
+  item_net?: string | null,
+  taxes?: string[] | null,
+  project?: string | null,
+  billable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trackingcategories full type">
+
+```text
+{
+  trackingcategory: string,
+  option: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## expenses_update
+
+`v11.expenses_update`
+
+To update the line items, the endpoint expects that you send a complete list of the new items. For existing lines you must send over their IDs (as returned by the retrieve endpoint
+
+**Risk:** `write`
+
+```ts
+await corsair.elorus.api.v11.expenses_update({
+	path: { id: 'demo' },
+	body: {
+		items: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  id?: string,
+  custom_id?: string,
+  representation?: string,
+  date?: string,
+  reference?: string,
+  branch?: string | null,
+  supplier?: string | null,
+  currency_code?: string,
+  exchange_rate?: string,
+  calculator_mode?: string,
+  items: {
+    id?: string,
+    expense_category: string,
+    description?: string,
+    amount?: string,
+    item_net?: string,
+    taxes?: string[],
+    project?: string | null,
+    billable?: boolean
+  }[],
+  net?: string,
+  total?: string,
+  trackingcategories?: {
+    trackingcategory: string,
+    option: string
+  }[],
+  organization?: number,
+  created?: string,
+  modified?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `custom_id` | `string \| null` | No | — |
+| `representation` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `supplier` | `string \| null` | No | — |
+| `currency_code` | `string \| null` | No | — |
+| `exchange_rate` | `string \| null` | No | — |
+| `calculator_mode` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `net` | `string \| null` | No | — |
+| `total` | `string \| null` | No | — |
+| `trackingcategories` | `object[] \| null` | No | — |
+| `organization` | `string \| number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  expense_category: string,
+  description?: string | null,
+  amount?: string | null,
+  item_net?: string | null,
+  taxes?: string[] | null,
+  project?: string | null,
+  billable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trackingcategories full type">
+
+```text
+{
+  trackingcategory: string,
+  option: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoices_applied-credit_create
+
+`v11.invoices_applied-credit_create`
+
+Bulk apply credit.
+
+**Risk:** `write`
+
+```ts
+await corsair.elorus.api.v11.invoices_applied-credit_create({
+	path: { parent_pk: 'demo' },
+	body: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object[]` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  parent_pk: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  id?: string,
+  representation?: string,
+  creditnote: string,
+  amount: string,
+  currency_code?: string,
+  date?: string,
+  organization?: number,
+  created?: string,
+  modified?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  representation?: string | null,
+  creditnote: string,
+  amount: string,
+  currency_code?: string | null,
+  date?: string | null,
+  organization?: string | number | null,
+  created?: string | null,
+  modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## invoices_applied-credit_delete
+
+`v11.invoices_applied-credit_delete`
+
+Delete applied credit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elorus.api.v11.invoices_applied-credit_delete({
+	path: { id: 'demo', parent_pk: 'demo' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string,
+  parent_pk: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## invoices_applied-credit_list
+
+`v11.invoices_applied-credit_list`
+
+Get the applied credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.elorus.api.v11.invoices_applied-credit_list({
+	path: { parent_pk: 'demo' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  parent_pk: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  page_size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  representation?: string | null,
+  creditnote?: string | null,
+  amount?: string | null,
+  currency_code?: string | null,
+  date?: string | null,
+  organization?: string | number | null,
+  created?: string | null,
+  modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoices_create
+
+`v11.invoices_create`
+
+Create a new invoice.
+
+**Risk:** `write`
+
+```ts
+await corsair.elorus.api.v11.invoices_create({
+	body: {
+		date: '2018-10-25',
+		client: '3300000040000100',
+		items: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string,
+  custom_id?: string,
+  representation?: string,
+  status?: string,
+  draft?: boolean,
+  documenttype?: string,
+  sequence?: string | null,
+  number?: string,
+  date: string,
+  due_days?: number | null,
+  branch?: string | null,
+  client: string,
+  client_display_name?: string,
+  client_profession?: string,
+  client_vat_number?: string,
+  billing_address?: {
+    address_line: string,
+    city: string,
+    state?: string,
+    zip: string,
+    country: string
+  },
+  shipping_address?: {
+    address_line: string,
+    city: string,
+    state?: string,
+    zip: string,
+    country: string,
+    branch_code?: number | null
+  },
+  client_contact_person?: string,
+  client_phone_number?: string,
+  client_email?: string,
+  loading_address?: {
+    address_line: string,
+    city: string,
+    state?: string,
+    zip: string,
+    country: string,
+    branch_code?: number | null
+  },
+  dispatch_date?: string | null,
+  dispatch_time?: string | null,
+  vehicle_number?: string,
+  move_purpose?: number | null,
+  related_entities?: {
+    id?: string,
+    contact: string,
+    contact_display_name: string,
+    contact_vat_number?: string,
+    type: number,
+    billing_address?: {
+      address_line: string,
+      city: string,
+      state?: string,
+      zip: string,
+      country: string
+    }
+  }[] | null,
+  packages?: {
+    id?: string,
+    packaging_type: number,
+    quantity: number,
+    other_packaging_type_title?: string
+  }[] | null,
+  currency_code?: string,
+  exchange_rate?: string,
+  calculator_mode?: string,
+  items: {
+    id?: string,
+    product?: string | null,
+    title?: string,
+    description?: string,
+    quantity?: string,
+    unit_measure?: number | null,
+    unit_value?: string,
+    unit_value_gross?: string,
+    unit_discount?: string,
+    unit_discount_gross?: string,
+    unit_discount_percentage?: string,
+    unit_discount_mode?: string,
+    taxes?: string[],
+    unit_total?: string,
+    item_net?: string,
+    project?: string | null,
+    taric_code?: string,
+    warehouse?: string | null,
+    skip_stock_update?: boolean
+  }[],
+  initial?: string,
+  net?: string,
+  total?: string,
+  withholding_taxes?: string[],
+  payable?: string,
+  paid?: string,
+  template?: string,
+  terms?: string,
+  public_notes?: string,
+  payment_gateways?: string[],
+  trackingcategories?: {
+    trackingcategory: string,
+    option: string
+  }[],
+  permalink?: string,
+  organization?: number,
+  created?: string,
+  modified?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `custom_id` | `string \| null` | No | — |
+| `representation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `draft` | `boolean \| null` | No | — |
+| `documenttype` | `string \| null` | No | — |
+| `sequence` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `due_days` | `number \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `client` | `string \| null` | No | — |
+| `client_display_name` | `string \| null` | No | — |
+| `client_profession` | `string \| null` | No | — |
+| `client_vat_number` | `string \| null` | No | — |
+| `billing_address` | `object \| null` | No | — |
+| `shipping_address` | `object \| null` | No | — |
+| `client_contact_person` | `string \| null` | No | — |
+| `client_phone_number` | `string \| null` | No | — |
+| `client_email` | `string \| null` | No | — |
+| `loading_address` | `object \| null` | No | — |
+| `dispatch_date` | `string \| null` | No | — |
+| `dispatch_time` | `string \| null` | No | — |
+| `vehicle_number` | `string \| null` | No | — |
+| `move_purpose` | `number \| null` | No | — |
+| `related_entities` | `object[] \| null` | No | — |
+| `packages` | `object[] \| null` | No | — |
+| `currency_code` | `string \| null` | No | — |
+| `exchange_rate` | `string \| null` | No | — |
+| `calculator_mode` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `initial` | `string \| null` | No | — |
+| `net` | `string \| null` | No | — |
+| `total` | `string \| null` | No | — |
+| `withholding_taxes` | `string[] \| null` | No | — |
+| `payable` | `string \| null` | No | — |
+| `paid` | `string \| null` | No | — |
+| `template` | `string \| null` | No | — |
+| `terms` | `string \| null` | No | — |
+| `public_notes` | `string \| null` | No | — |
+| `payment_gateways` | `string[] \| null` | No | — |
+| `trackingcategories` | `object[] \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `organization` | `string \| number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billing_address full type">
+
+```text
+{
+  address_line: string,
+  city: string,
+  state?: string | null,
+  zip: string,
+  country: string
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  address_line: string,
+  city: string,
+  state?: string | null,
+  zip: string,
+  country: string,
+  branch_code?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="loading_address full type">
+
+```text
+{
+  address_line: string,
+  city: string,
+  state?: string | null,
+  zip: string,
+  country: string,
+  branch_code?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="related_entities full type">
+
+```text
+{
+  id?: string | null,
+  contact: string,
+  contact_display_name: string,
+  contact_vat_number?: string | null,
+  type: number,
+  billing_address?: {
+    address_line: string,
+    city: string,
+    state?: string | null,
+    zip: string,
+    country: string
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  id?: string | null,
+  packaging_type: number,
+  quantity: number,
+  other_packaging_type_title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  product?: string | null,
+  title?: string | null,
+  description?: string | null,
+  quantity?: string | null,
+  unit_measure?: number | null,
+  unit_value?: string | null,
+  unit_value_gross?: string | null,
+  unit_discount?: string | null,
+  unit_discount_gross?: string | null,
+  unit_discount_percentage?: string | null,
+  unit_discount_mode?: string | null,
+  taxes?: string[] | null,
+  unit_total?: string | null,
+  item_net?: string | null,
+  project?: string | null,
+  taric_code?: string | null,
+  warehouse?: string | null,
+  skip_stock_update?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trackingcategories full type">
+
+```text
+{
+  trackingcategory: string,
+  option: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoices_delete
+
+`v11.invoices_delete`
+
+Delete an invoice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elorus.api.v11.invoices_delete({
+	path: { id: 'demo' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## invoices_email_create
+
+`v11.invoices_email_create`
+
+Send the document by email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elorus.api.v11.invoices_email_create({
+	path: { id: 'demo' },
+	body: {
+		to: 'someone@example.com',
+		cc: [],
+		bcc: [],
+		subject: 'The email subject',
+		message: 'Hello,<br/>please find the PDF attached.',
+		attach_pdf: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  to: string,
+  store_to?: boolean,
+  cc: string[],
+  bcc: string[],
+  reply_to?: string,
+  subject: string,
+  message: string,
+  attach_pdf: boolean,
+  sender_name?: string,
+  attachments?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `from_email` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `cc` | `string \| null` | No | — |
+| `bcc` | `string \| null` | No | — |
+| `reply_to` | `string` | Yes | — |
+| `subject` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `attachments` | `string \| null` | No | — |
+| `attach_pdf` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `status_updated` | `string \| null` | No | — |
+| `sent_via_smtp` | `boolean \| null` | No | — |
+| `smtp_error` | `string` | Yes | — |
+| `smtp_error_code` | `number \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+
+
+
+---
+
+## invoices_email_from_template
+
+`v11.invoices_email_from_template`
+
+The subject and message are rendered from the template resolved via templateid, or the organization's default template if not provided.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elorus.api.v11.invoices_email_from_template({
+	path: { id: 'demo' },
+	body: { to: 'someone@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  template_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  to: string,
+  store_to?: boolean,
+  cc?: string[],
+  bcc?: string[],
+  reply_to?: string,
+  attach_pdf?: boolean,
+  attachments?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `from_email` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `cc` | `string \| null` | No | — |
+| `bcc` | `string \| null` | No | — |
+| `reply_to` | `string` | Yes | — |
+| `subject` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `attachments` | `string \| null` | No | — |
+| `attach_pdf` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `status_updated` | `string \| null` | No | — |
+| `sent_via_smtp` | `boolean \| null` | No | — |
+| `smtp_error` | `string` | Yes | — |
+| `smtp_error_code` | `number \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+
+
+
+---
+
+## invoices_email_read
+
+`v11.invoices_email_read`
+
+Get the default document email fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.elorus.api.v11.invoices_email_read({
+	path: { id: 'demo' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `to` | `string \| null` | No | — |
+| `cc` | `string \| null` | No | — |
+| `bcc` | `string \| null` | No | — |
+| `reply_to` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `sender_name` | `string \| null` | No | — |
+
+
+
+---
+
+## invoices_list
+
+`v11.invoices_list`
+
+Get the list of invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.elorus.api.v11.invoices_list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  ordering?: string,
+  search?: string,
+  search_fields?: string,
+  period_from?: string,
+  period_to?: string,
+  period?: string,
+  status?: string,
+  draft?: string,
+  pending_approval?: string,
+  fpaid?: string,
+  is_void?: string,
+  overdue?: string,
+  client?: string,
+  currency_code?: string,
+  documenttype?: string,
+  sequence?: string,
+  custom_id?: string,
+  created_after?: string,
+  created_before?: string,
+  modified_after?: string,
+  modified_before?: string,
+  modified_period?: string,
+  created_period?: string,
+  page?: number,
+  page_size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  custom_id?: string | null,
+  representation?: string | null,
+  status?: string | null,
+  draft?: boolean | null,
+  documenttype?: string | null,
+  sequence?: string | null,
+  number?: string | null,
+  date?: string | null,
+  due_date?: string | null,
+  branch?: string | null,
+  client?: string | null,
+  client_display_name?: string | null,
+  client_profession?: string | null,
+  client_vat_number?: string | null,
+  billing_address?: {
+    address_line: string,
+    city: string,
+    state?: string | null,
+    zip: string,
+    country: string
+  } | null,
+  shipping_address?: {
+    address_line: string,
+    city: string,
+    state?: string | null,
+    zip: string,
+    country: string,
+    branch_code?: number | null
+  } | null,
+  client_contact_person?: string | null,
+  client_phone_number?: string | null,
+  client_email?: string | null,
+  loading_address?: {
+    address_line: string,
+    city: string,
+    state?: string | null,
+    zip: string,
+    country: string,
+    branch_code?: number | null
+  } | null,
+  dispatch_date?: string | null,
+  dispatch_time?: string | null,
+  vehicle_number?: string | null,
+  move_purpose?: number | null,
+  currency_code?: string | null,
+  exchange_rate?: string | null,
+  calculator_mode?: string | null,
+  initial?: string | null,
+  net?: string | null,
+  total?: string | null,
+  payable?: string | null,
+  paid?: string | null,
+  permalink?: string | null,
+  organization?: string | number | null,
+  created?: string | null,
+  modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoices_mark_void
+
+`v11.invoices_mark_void`
+
+Mark the document as void or convert it from "void" back to "issued".
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elorus.api.v11.invoices_mark_void({
+	path: { id: 'demo' },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  void?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## invoices_partial_update
+
+`v11.invoices_partial_update`
+
+Partially update an invoice.
+
+**Risk:** `write`
+
+```ts
+await corsair.elorus.api.v11.invoices_partial_update({
+	path: { id: 'demo' },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  id?: string,
+  custom_id?: string,
+  representation?: string,
+  status?: string,
+  draft?: boolean,
+  exchange_rate?: string,
+  payment_gateways?: string[],
+  trackingcategories?: {
+    trackingcategory: string,
+    option: string
+  }[],
+  organization?: number,
+  created?: string,
+  modified?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `custom_id` | `string \| null` | No | — |
+| `representation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `draft` | `boolean \| null` | No | — |
+| `exchange_rate` | `string \| null` | No | — |
+| `payment_gateways` | `string[] \| null` | No | — |
+| `trackingcategories` | `object[] \| null` | No | — |
+| `organization` | `string \| number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trackingcategories full type">
+
+```text
+{
+  trackingcategory: string,
+  option: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoices_pdf
+
+`v11.invoices_pdf`
+
+Get the document as PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.elorus.api.v11.invoices_pdf({
+	path: { id: 'demo' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `binary` | Yes | — |
+| `contentType` | `string` | Yes | — |
+| `base64` | `string` | Yes | — |
+| `sizeBytes` | `number` | Yes | — |
+
+
+
+---
+
+## invoices_read
+
+`v11.invoices_read`
+
+Get a single invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.elorus.api.v11.invoices_read({
+	path: { id: 'demo' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `custom_id` | `string \| null` | No | — |
+| `representation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `draft` | `boolean \| null` | No | — |
+| `documenttype` | `string \| null` | No | — |
+| `sequence` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `due_days` | `number \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `client` | `string \| null` | No | — |
+| `client_display_name` | `string \| null` | No | — |
+| `client_profession` | `string \| null` | No | — |
+| `client_vat_number` | `string \| null` | No | — |
+| `billing_address` | `object \| null` | No | — |
+| `shipping_address` | `object \| null` | No | — |
+| `client_contact_person` | `string \| null` | No | — |
+| `client_phone_number` | `string \| null` | No | — |
+| `client_email` | `string \| null` | No | — |
+| `loading_address` | `object \| null` | No | — |
+| `dispatch_date` | `string \| null` | No | — |
+| `dispatch_time` | `string \| null` | No | — |
+| `vehicle_number` | `string \| null` | No | — |
+| `move_purpose` | `number \| null` | No | — |
+| `related_entities` | `object[] \| null` | No | — |
+| `packages` | `object[] \| null` | No | — |
+| `currency_code` | `string \| null` | No | — |
+| `exchange_rate` | `string \| null` | No | — |
+| `calculator_mode` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `initial` | `string \| null` | No | — |
+| `net` | `string \| null` | No | — |
+| `total` | `string \| null` | No | — |
+| `withholding_taxes` | `string[] \| null` | No | — |
+| `payable` | `string \| null` | No | — |
+| `paid` | `string \| null` | No | — |
+| `template` | `string \| null` | No | — |
+| `terms` | `string \| null` | No | — |
+| `public_notes` | `string \| null` | No | — |
+| `payment_gateways` | `string[] \| null` | No | — |
+| `trackingcategories` | `object[] \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `organization` | `string \| number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billing_address full type">
+
+```text
+{
+  address_line: string,
+  city: string,
+  state?: string | null,
+  zip: string,
+  country: string
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  address_line: string,
+  city: string,
+  state?: string | null,
+  zip: string,
+  country: string,
+  branch_code?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="loading_address full type">
+
+```text
+{
+  address_line: string,
+  city: string,
+  state?: string | null,
+  zip: string,
+  country: string,
+  branch_code?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="related_entities full type">
+
+```text
+{
+  id?: string | null,
+  contact: string,
+  contact_display_name: string,
+  contact_vat_number?: string | null,
+  type: number,
+  billing_address?: {
+    address_line: string,
+    city: string,
+    state?: string | null,
+    zip: string,
+    country: string
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  id?: string | null,
+  packaging_type: number,
+  quantity: number,
+  other_packaging_type_title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  product?: string | null,
+  title?: string | null,
+  description?: string | null,
+  quantity?: string | null,
+  unit_measure?: number | null,
+  unit_value?: string | null,
+  unit_value_gross?: string | null,
+  unit_discount?: string | null,
+  unit_discount_gross?: string | null,
+  unit_discount_percentage?: string | null,
+  unit_discount_mode?: string | null,
+  taxes?: string[] | null,
+  unit_total?: string | null,
+  item_net?: string | null,
+  project?: string | null,
+  taric_code?: string | null,
+  warehouse?: string | null,
+  skip_stock_update?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trackingcategories full type">
+
+```text
+{
+  trackingcategory: string,
+  option: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoices_update
+
+`v11.invoices_update`
+
+Update an invoice.
+
+**Risk:** `write`
+
+```ts
+await corsair.elorus.api.v11.invoices_update({
+	path: { id: 'demo' },
+	body: {
+		client: '3300000040000100',
+		items: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  id?: string,
+  custom_id?: string,
+  representation?: string,
+  status?: string,
+  draft?: boolean,
+  documenttype?: string,
+  sequence?: string | null,
+  number?: string,
+  date?: string,
+  due_days?: number | null,
+  branch?: string | null,
+  client: string,
+  client_display_name?: string,
+  client_profession?: string,
+  client_vat_number?: string,
+  billing_address?: {
+    address_line: string,
+    city: string,
+    state?: string,
+    zip: string,
+    country: string
+  },
+  shipping_address?: {
+    address_line: string,
+    city: string,
+    state?: string,
+    zip: string,
+    country: string,
+    branch_code?: number | null
+  },
+  client_contact_person?: string,
+  client_phone_number?: string,
+  client_email?: string,
+  loading_address?: {
+    address_line: string,
+    city: string,
+    state?: string,
+    zip: string,
+    country: string,
+    branch_code?: number | null
+  },
+  dispatch_date?: string | null,
+  dispatch_time?: string | null,
+  vehicle_number?: string,
+  move_purpose?: number | null,
+  related_entities?: {
+    id?: string,
+    contact: string,
+    contact_display_name: string,
+    contact_vat_number?: string,
+    type: number,
+    billing_address?: {
+      address_line: string,
+      city: string,
+      state?: string,
+      zip: string,
+      country: string
+    }
+  }[] | null,
+  packages?: {
+    id?: string,
+    packaging_type: number,
+    quantity: number,
+    other_packaging_type_title?: string
+  }[] | null,
+  currency_code?: string,
+  exchange_rate?: string,
+  calculator_mode?: string,
+  items: {
+    id?: string,
+    product?: string | null,
+    title?: string,
+    description?: string,
+    quantity?: string,
+    unit_measure?: number | null,
+    unit_value?: string,
+    unit_value_gross?: string,
+    unit_discount?: string,
+    unit_discount_gross?: string,
+    unit_discount_percentage?: string,
+    unit_discount_mode?: string,
+    taxes?: string[],
+    unit_total?: string,
+    item_net?: string,
+    project?: string | null,
+    taric_code?: string,
+    warehouse?: string | null,
+    skip_stock_update?: boolean
+  }[],
+  initial?: string,
+  net?: string,
+  total?: string,
+  withholding_taxes?: string[],
+  payable?: string,
+  paid?: string,
+  template?: string,
+  terms?: string,
+  public_notes?: string,
+  payment_gateways?: string[],
+  trackingcategories?: {
+    trackingcategory: string,
+    option: string
+  }[],
+  permalink?: string,
+  organization?: number,
+  created?: string,
+  modified?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `custom_id` | `string \| null` | No | — |
+| `representation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `draft` | `boolean \| null` | No | — |
+| `documenttype` | `string \| null` | No | — |
+| `sequence` | `string \| null` | No | — |
+| `number` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `due_days` | `number \| null` | No | — |
+| `branch` | `string \| null` | No | — |
+| `client` | `string \| null` | No | — |
+| `client_display_name` | `string \| null` | No | — |
+| `client_profession` | `string \| null` | No | — |
+| `client_vat_number` | `string \| null` | No | — |
+| `billing_address` | `object \| null` | No | — |
+| `shipping_address` | `object \| null` | No | — |
+| `client_contact_person` | `string \| null` | No | — |
+| `client_phone_number` | `string \| null` | No | — |
+| `client_email` | `string \| null` | No | — |
+| `loading_address` | `object \| null` | No | — |
+| `dispatch_date` | `string \| null` | No | — |
+| `dispatch_time` | `string \| null` | No | — |
+| `vehicle_number` | `string \| null` | No | — |
+| `move_purpose` | `number \| null` | No | — |
+| `related_entities` | `object[] \| null` | No | — |
+| `packages` | `object[] \| null` | No | — |
+| `currency_code` | `string \| null` | No | — |
+| `exchange_rate` | `string \| null` | No | — |
+| `calculator_mode` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `initial` | `string \| null` | No | — |
+| `net` | `string \| null` | No | — |
+| `total` | `string \| null` | No | — |
+| `withholding_taxes` | `string[] \| null` | No | — |
+| `payable` | `string \| null` | No | — |
+| `paid` | `string \| null` | No | — |
+| `template` | `string \| null` | No | — |
+| `terms` | `string \| null` | No | — |
+| `public_notes` | `string \| null` | No | — |
+| `payment_gateways` | `string[] \| null` | No | — |
+| `trackingcategories` | `object[] \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `organization` | `string \| number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="billing_address full type">
+
+```text
+{
+  address_line: string,
+  city: string,
+  state?: string | null,
+  zip: string,
+  country: string
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  address_line: string,
+  city: string,
+  state?: string | null,
+  zip: string,
+  country: string,
+  branch_code?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="loading_address full type">
+
+```text
+{
+  address_line: string,
+  city: string,
+  state?: string | null,
+  zip: string,
+  country: string,
+  branch_code?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="related_entities full type">
+
+```text
+{
+  id?: string | null,
+  contact: string,
+  contact_display_name: string,
+  contact_vat_number?: string | null,
+  type: number,
+  billing_address?: {
+    address_line: string,
+    city: string,
+    state?: string | null,
+    zip: string,
+    country: string
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  id?: string | null,
+  packaging_type: number,
+  quantity: number,
+  other_packaging_type_title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  product?: string | null,
+  title?: string | null,
+  description?: string | null,
+  quantity?: string | null,
+  unit_measure?: number | null,
+  unit_value?: string | null,
+  unit_value_gross?: string | null,
+  unit_discount?: string | null,
+  unit_discount_gross?: string | null,
+  unit_discount_percentage?: string | null,
+  unit_discount_mode?: string | null,
+  taxes?: string[] | null,
+  unit_total?: string | null,
+  item_net?: string | null,
+  project?: string | null,
+  taric_code?: string | null,
+  warehouse?: string | null,
+  skip_stock_update?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trackingcategories full type">
+
+```text
+{
+  trackingcategory: string,
+  option: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## numberingsequence_create
+
+`v11.numberingsequence_create`
+
+Create a numbering sequence. ---
+
+**Risk:** `write`
+
+```ts
+await corsair.elorus.api.v11.numberingsequence_create({
+	body: { name: 'demo', documenttype: '4400000040000123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  documenttype: string,
+  organization?: string,
+  created?: string,
+  modified?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `documenttype` | `string \| null` | No | — |
+| `organization` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+
+
+
+---
+
+## numberingsequence_delete
+
+`v11.numberingsequence_delete`
+
+Delete a numbering sequence.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elorus.api.v11.numberingsequence_delete({
+	path: { id: 'demo' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## numberingsequence_list
+
+`v11.numberingsequence_list`
+
+Get the list of numbering sequences. ---
+
+**Risk:** `read`
+
+```ts
+await corsair.elorus.api.v11.numberingsequence_list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  documenttype?: string,
+  page?: number,
+  page_size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  documenttype?: string | null,
+  organization?: string | null,
+  created?: string | null,
+  modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## numberingsequence_read
+
+`v11.numberingsequence_read`
+
+Get a single numbering sequence. ---
+
+**Risk:** `read`
+
+```ts
+await corsair.elorus.api.v11.numberingsequence_read({
+	path: { id: 'demo' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `documenttype` | `string \| null` | No | — |
+| `organization` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+
+
+
+---
+
+## numberingsequence_update
+
+`v11.numberingsequence_update`
+
+Update a numbering sequence. ---
+
+**Risk:** `write`
+
+```ts
+await corsair.elorus.api.v11.numberingsequence_update({
+	path: { id: 'demo' },
+	body: { name: 'demo' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  documenttype?: string,
+  organization?: string,
+  created?: string,
+  modified?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `documenttype` | `string \| null` | No | — |
+| `organization` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+
+
+
+---
+
+## paymentgateways_list
+
+`v11.paymentgateways_list`
+
+Get the list of payment gateways. ---
+
+**Risk:** `read`
+
+```ts
+await corsair.elorus.api.v11.paymentgateways_list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  ordering?: string,
+  search?: string,
+  search_fields?: string,
+  backend?: string,
+  active?: string,
+  default?: string,
+  page?: number,
+  page_size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  backend?: string | null,
+  active?: boolean | null,
+  default?: boolean | null,
+  organization?: string | number | null,
+  created?: string | null,
+  modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## products_create
+
+`v11.products_create`
+
+Create a new product / service. ---
+
+**Risk:** `write`
+
+```ts
+await corsair.elorus.api.v11.products_create({
+	body: { title: 'Pair of socks' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string,
+  custom_id?: string,
+  title: string,
+  code?: string,
+  description?: string,
+  sales?: boolean,
+  sale_value?: string,
+  sale_taxes?: string[],
+  purchases?: boolean,
+  purchase_value?: string,
+  purchase_taxes?: string[],
+  manage?: boolean,
+  stock?: string,
+  unit_measure?: number | null,
+  trackingcategories?: {
+    trackingcategory: string,
+    option: string
+  }[],
+  active?: boolean,
+  taric_code?: string,
+  organization?: number,
+  created?: string,
+  modified?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `custom_id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `sales` | `boolean \| null` | No | — |
+| `sale_value` | `string \| null` | No | — |
+| `sale_taxes` | `string[] \| null` | No | — |
+| `purchases` | `boolean \| null` | No | — |
+| `purchase_value` | `string \| null` | No | — |
+| `purchase_taxes` | `string[] \| null` | No | — |
+| `manage` | `boolean \| null` | No | — |
+| `stock` | `string \| null` | No | — |
+| `unit_measure` | `number \| null` | No | — |
+| `trackingcategories` | `object[] \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `taric_code` | `string \| null` | No | — |
+| `organization` | `string \| number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trackingcategories full type">
+
+```text
+{
+  trackingcategory: string,
+  option: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## products_delete
+
+`v11.products_delete`
+
+Delete a product / service.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elorus.api.v11.products_delete({
+	path: { id: 'demo' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## products_list
+
+`v11.products_list`
+
+Get the list of products / services.
+
+**Risk:** `read`
+
+```ts
+await corsair.elorus.api.v11.products_list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  search?: string,
+  search_fields?: string,
+  sales?: string,
+  purchases?: string,
+  active?: string,
+  custom_id?: string,
+  ordering?: string,
+  created_after?: string,
+  created_before?: string,
+  modified_after?: string,
+  modified_before?: string,
+  modified_period?: string,
+  created_period?: string,
+  page?: number,
+  page_size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  custom_id?: string | null,
+  title?: string | null,
+  code?: string | null,
+  description?: string | null,
+  sales?: boolean | null,
+  sale_value?: string | null,
+  sale_taxes?: string[] | null,
+  purchases?: boolean | null,
+  purchase_value?: string | null,
+  purchase_taxes?: string[] | null,
+  manage?: boolean | null,
+  stock?: string | null,
+  unit_measure?: number | null,
+  active?: boolean | null,
+  taric_code?: string | null,
+  organization?: string | number | null,
+  created?: string | null,
+  modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## products_read
+
+`v11.products_read`
+
+Get a single product / service.
+
+**Risk:** `read`
+
+```ts
+await corsair.elorus.api.v11.products_read({
+	path: { id: 'demo' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `custom_id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `sales` | `boolean \| null` | No | — |
+| `sale_value` | `string \| null` | No | — |
+| `sale_taxes` | `string[] \| null` | No | — |
+| `purchases` | `boolean \| null` | No | — |
+| `purchase_value` | `string \| null` | No | — |
+| `purchase_taxes` | `string[] \| null` | No | — |
+| `manage` | `boolean \| null` | No | — |
+| `stock` | `string \| null` | No | — |
+| `unit_measure` | `number \| null` | No | — |
+| `trackingcategories` | `object[] \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `taric_code` | `string \| null` | No | — |
+| `organization` | `string \| number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trackingcategories full type">
+
+```text
+{
+  trackingcategory: string,
+  option: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## products_update
+
+`v11.products_update`
+
+Update a product / service.
+
+**Risk:** `write`
+
+```ts
+await corsair.elorus.api.v11.products_update({
+	path: { id: 'demo' },
+	body: { title: 'Pair of socks' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  id?: string,
+  custom_id?: string,
+  title: string,
+  code?: string,
+  description?: string,
+  sales?: boolean,
+  sale_value?: string,
+  sale_taxes?: string[],
+  purchases?: boolean,
+  purchase_value?: string,
+  purchase_taxes?: string[],
+  manage?: boolean,
+  stock?: string,
+  unit_measure?: number | null,
+  trackingcategories?: {
+    trackingcategory: string,
+    option: string
+  }[],
+  active?: boolean,
+  taric_code?: string,
+  organization?: number,
+  created?: string,
+  modified?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `custom_id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `sales` | `boolean \| null` | No | — |
+| `sale_value` | `string \| null` | No | — |
+| `sale_taxes` | `string[] \| null` | No | — |
+| `purchases` | `boolean \| null` | No | — |
+| `purchase_value` | `string \| null` | No | — |
+| `purchase_taxes` | `string[] \| null` | No | — |
+| `manage` | `boolean \| null` | No | — |
+| `stock` | `string \| null` | No | — |
+| `unit_measure` | `number \| null` | No | — |
+| `trackingcategories` | `object[] \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `taric_code` | `string \| null` | No | — |
+| `organization` | `string \| number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trackingcategories full type">
+
+```text
+{
+  trackingcategory: string,
+  option: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects_list
+
+`v11.projects_list`
+
+Get the list of projects. ---
+
+**Risk:** `read`
+
+```ts
+await corsair.elorus.api.v11.projects_list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  ordering?: string,
+  search?: string,
+  search_fields?: string,
+  active?: string,
+  client?: string,
+  billing_method?: string,
+  page?: number,
+  page_size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  client?: string | null,
+  billing_method?: string | null,
+  fixed_cost?: string | null,
+  hourly_rate?: string | null,
+  active?: boolean | null,
+  organization?: string | number | null,
+  created?: string | null,
+  modified?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects_read
+
+`v11.projects_read`
+
+Get a single project. ---
+
+**Risk:** `read`
+
+```ts
+await corsair.elorus.api.v11.projects_read({
+	path: { id: 'demo' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `demo` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `client` | `string \| null` | No | — |
+| `billing_method` | `string \| null` | No | — |
+| `fixed_cost` | `string \| null` | No | — |
+| `hourly_rate` | `string \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `organization` | `string \| number \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | null,
+  member: string | number,
+  manager?: boolean | null,
+  hourly_rate?: string | null,
+  cost_per_hour?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
 
 ## recurringinvoices_create
 
