@@ -326,6 +326,7 @@ export const BaseProviders = [
 	'erpnext',
 	'esputnik',
 	'etermin',
+	'etsy',
 	'eventbrite',
 	'eventee',
 	'eventzilla',
@@ -1384,6 +1385,7 @@ export const ProviderDisplayNames = {
 	erpnext: 'ERPNext',
 	esputnik: 'eSputnik',
 	etermin: 'ETermin',
+	etsy: 'Etsy',
 	eventbrite: 'Eventbrite',
 	eventee: 'Eventee',
 	eventzilla: 'Eventzilla',
@@ -2449,6 +2451,7 @@ export type AllProviders =
 	| 'erpnext'
 	| 'esputnik'
 	| 'etermin'
+	| 'etsy'
 	| 'eventbrite'
 	| 'eventee'
 	| 'eventzilla'
