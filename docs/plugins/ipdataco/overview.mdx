@@ -1,0 +1,132 @@
+---
+title: "IPdata.co plugin"
+sidebarTitle: "Overview"
+description: "Look up IP geolocation, network ownership, threat intelligence, and advanced ASN data through IPdata.co."
+---
+
+Use **IPdata.co** through Corsair: one client, typed API calls.
+
+The keyed IPdata.co API authenticates every request with the `api-key` query parameter. Corsair sends it only to the provider and redacts it from surfaced errors; event payloads never include IP addresses or response data.
+
+`free.lookup` calls the separate `https://ipdata.free` host without a key. Its compact response has `ip`, `country`, `asn` and `org`; city-level fields are omitted when unknown and after the documented 1,000 daily city-level requests per caller address. Country and ASN lookups continue without limit. This host is not the keyed API and does not have the same response shape. The free host counts by source address, so calls through the same Corsair server egress share that daily quota. IPdata.co documents `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` and `X-Quota-Status` headers; Corsair currently returns the response JSON, not those headers. No separate `/lite` route is documented.
+
+The current pricing page names Free, Startup, Business and Enterprise plans: Startup is listed at 50,000 requests/day, Business at 100,000/day, and Enterprise is custom. Company data and OSINT blocklists start at Startup; VPN detection, reputation scores, commercial blocklists and Extended ASN API are listed at Business. The API status guide says ASN data is available on paid plans, which is less specific than pricing. Older docs also describe a free API-key quota (including a 20,000/day status-code entry and a 1,500/day FAQ), so those figures are not used as current keyed-tier limits here. The current agent guide separately states 10, 50 and 100 requests/second for Free, Startup and Business; it does not document a 429 retry policy. The core lookup includes fields according to the account's plan.
+
+The Quick Start calls use unversioned paths, while the official API Reference OpenAPI defines `/v1/{ip}/` and `/v1/{asn}/`; the keyed endpoints in this plugin follow those explicit OpenAPI paths. The documentation also provides a dedicated EU host with the same functionality; pass `region: 'eu'` to use it. The API Reference lists 400, 401, 403 and 404 responses; it does not specify 429 retry behavior. Corsair captures `Retry-After` when supplied and does not automatically retry keyed or keyless requests. Bulk lookup is excluded because the guide's `/bulk` raw-array contract conflicts with the OpenAPI's `/v1/bulk` `{ resources }` contract; JSONP and CLI batch processing are also excluded.
+
+**What you get:**
+
+- 3 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/ipdataco better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/ipdataco better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/ipdataco better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/ipdataco better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { ipdataco } from '@corsair-dev/ipdataco';
+
+export const corsair = createCorsair({
+	plugins: [
+		ipdataco(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the IPdata.co API key before the first call: `pnpm corsair setup --plugin=ipdataco --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+ipdataco()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'ipdataco',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Look up a public IP address**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ipdataco.api.ip.lookup({ ip: '8.8.8.8', fields: 'ip,city,country_code,asn' });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/ipdataco/api) reference._
+
+
+See the full list on the [API](/plugins/ipdataco/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/ipdataco/api">
+    Every `ipdataco.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

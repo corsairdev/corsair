@@ -1,0 +1,1423 @@
+---
+title: "Fellow API reference"
+sidebarTitle: "API"
+description: "API reference for the Fellow plugin in Corsair: every `fellow.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Action Items
+
+### archive
+
+`actionItems.archive`
+
+Archives an action item by marking it won't do, and returns it. Archiving doesn't send `action_item.completed`.
+
+**Risk:** `write`
+
+```ts
+await corsair.fellow.api.actionItems.archive({ action_item_id: 'fxNhobJIRcMvKt3G' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_item_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_item` | `object \| null` | No | API model for action items. Action items are stored as NoteBlock objects with type='todo'. |
+
+<AccordionGroup>
+<Accordion title="action_item full type">
+
+```ts
+{
+  id?: string | null,
+  text?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  due_date?: string | null | null,
+  note_id?: string | null | null,
+  assignees?: {
+    id?: string | null,
+    full_name?: string | null,
+    email?: string | null
+  }[] | null,
+  completion_type?: string | null,
+  ai_detected?: boolean | null,
+  recording_offset?: number | null | null,
+  ai_suggestion_accepted_by_user?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`actionItems.get`
+
+Returns one action item: its text, `status` (Incomplete, Done or Archived), due date, assignees, the note it belongs to, and whether Fellow's AI detected it.
+
+**Risk:** `read`
+
+```ts
+await corsair.fellow.api.actionItems.get({ action_item_id: 'fxNhobJIRcMvKt3G' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_item_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_item` | `object \| null` | No | API model for action items. Action items are stored as NoteBlock objects with type='todo'. |
+
+<AccordionGroup>
+<Accordion title="action_item full type">
+
+```ts
+{
+  id?: string | null,
+  text?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  due_date?: string | null | null,
+  note_id?: string | null | null,
+  assignees?: {
+    id?: string | null,
+    full_name?: string | null,
+    email?: string | null
+  }[] | null,
+  completion_type?: string | null,
+  ai_detected?: boolean | null,
+  recording_offset?: number | null | null,
+  ai_suggestion_accepted_by_user?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`actionItems.list`
+
+List action items with optional filters and pagination. Privileged access allows you to get action items for the account. Non-privileged access allows you to get action items for the authenticated user only. The `scope` filter controls which action items are returned: - (no scope - default): All action items the user has access to - assigned_to_me: Only action items assigned to the authenticated user - assigned_to_others: Only action items the user can edit, assigned to teammates The `created_at_start`, `created_at_end`, `updated_at_start` and `updated_at_end` filters take a YYYY-MM-DD date or an ISO datetime and are inclusive. A value without a time means midnight UTC, so pass a time on an end bound (`2024-01-05T23:59:59`) to cover the whole day. To page through a window of changes, combine `updated_at_start` with `order_by: updated_at_asc`. Whether `updated_at` moves depends on where the change was made. Edits in the note itself, including its text, completion, assignees and due date, all bump `updated_at`. An assignee or due date changed outside the note, such as from the action items list, is written to a separate record and leaves `updated_at` unchanged, so the `updated_at` filters do not pick that item up. Fellow's reference wraps the page (`{ action_items: { page_info, data } }`) while its guides show it bare (`{ page_info, data }`); the plugin accepts both and always returns the wrapped form, so the next page's token is `action_items.page_info.cursor`, passed back as `pagination.cursor`.
+
+**Risk:** `read`
+
+```ts
+await corsair.fellow.api.actionItems.list({
+	filters: { scope: 'assigned_to_me', completed: false },
+	order_by: 'due_date',
+	pagination: { page_size: 20 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object` | No | — |
+| `include` | `object` | No | — |
+| `order_by` | `created_at_desc \| created_at_asc \| updated_at_desc \| updated_at_asc \| due_date \| null` | No | Sort order for action items. Valid values: 'created_at_desc' (default, newest first), 'created_at_asc' (oldest first), 'updated_at_desc' (most recently updated first), 'updated_at_asc' (least recently updated first), 'due_date' (soonest due date first, items without due dates appear last) |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null,
+  page_size?: number
+}
+```
+</Accordion>
+
+<Accordion title="include full type">
+
+```ts
+{
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```ts
+{
+  created_at_start?: string | null,
+  created_at_end?: string | null,
+  updated_at_start?: string | null,
+  updated_at_end?: string | null,
+  completed?: boolean | null,
+  archived?: boolean | null,
+  ai_detected?: boolean | null,
+  ai_suggestion_accepted_by_user?: boolean | null,
+  scope?: assigned_to_me | assigned_to_others | all | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_items` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="action_items full type">
+
+```ts
+{
+  page_info?: {
+    cursor?: string | null | null,
+    page_size?: number | null
+  } | null,
+  data?: {
+    id?: string | null,
+    text?: string | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    due_date?: string | null | null,
+    note_id?: string | null | null,
+    assignees?: {
+      id?: string | null,
+      full_name?: string | null,
+      email?: string | null
+    }[] | null,
+    completion_type?: string | null,
+    ai_detected?: boolean | null,
+    recording_offset?: number | null | null,
+    ai_suggestion_accepted_by_user?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### markComplete
+
+`actionItems.markComplete`
+
+Marks an action item done (`completed: true`) or open again (`false`) and returns it. Completing one sends `action_item.completed` to webhooks.
+
+**Risk:** `write`
+
+```ts
+await corsair.fellow.api.actionItems.markComplete({ action_item_id: 'fxNhobJIRcMvKt3G', completed: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_item_id` | `string` | Yes | — |
+| `completed` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_item` | `object \| null` | No | API model for action items. Action items are stored as NoteBlock objects with type='todo'. |
+
+<AccordionGroup>
+<Accordion title="action_item full type">
+
+```ts
+{
+  id?: string | null,
+  text?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  due_date?: string | null | null,
+  note_id?: string | null | null,
+  assignees?: {
+    id?: string | null,
+    full_name?: string | null,
+    email?: string | null
+  }[] | null,
+  completion_type?: string | null,
+  ai_detected?: boolean | null,
+  recording_offset?: number | null | null,
+  ai_suggestion_accepted_by_user?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Me
+
+### get
+
+`me.get`
+
+Returns the user the API key belongs to (`id`, `email`, `full_name`) and their workspace (`id`, `name`, `subdomain`). Use it to check a key and its workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.fellow.api.me.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | User information in API responses. |
+| `workspace` | `object \| null` | No | Workspace information in API responses. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```ts
+{
+  id?: string | null,
+  email?: string | null,
+  full_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  subdomain?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Notes
+
+### appendToAgenda
+
+`notes.appendToAgenda`
+
+Adds Fellow Markdown to the end of a note's agenda, leaving the rest in place, and returns the agenda as it now stands. Needs approval: attendees see the change. An action item assigned in the Markdown reaches its assignees (Fellow sends `action_item.assigned`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fellow.api.notes.appendToAgenda({ note_id: 'uEOyq4Bg6Sp8YzVT', content_fellow_markdown: '- ( ) Review Q1 goals' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+| `content_fellow_markdown` | `string` | Yes | Fellow Markdown to add at the end of the agenda, in the same format the note object's content_fellow_markdown field returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agenda` | `object \| null` | No | A note's agenda content in Fellow Markdown. Fellow Markdown is the editable format: what you read can be modified and written back as-is. It is not the same format as the note object's read-only `content_markdown` field. |
+
+<AccordionGroup>
+<Accordion title="agenda full type">
+
+```ts
+{
+  note_id?: string | null,
+  title?: string | null | null,
+  content_fellow_markdown?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`notes.delete`
+
+Deletes a note for good, with its recordings (Fellow: "Deleting a Note deletes all associated Recordings ... the objects can not be recovered"). Super Admin keys only (an Enterprise feature); a regular key is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fellow.api.notes.delete({ note_id: 'uEOyq4Bg6Sp8YzVT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### findAndReplaceInAgenda
+
+`notes.findAndReplaceInAgenda`
+
+Replaces the one occurrence of `find` in a note's agenda with `content_fellow_markdown` (an empty string deletes the matched text). `find` must match exactly once: a missing or ambiguous match is a 422 and changes nothing. Needs approval: attendees see the change. An action item assigned in the Markdown reaches its assignees (Fellow sends `action_item.assigned`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fellow.api.notes.findAndReplaceInAgenda({ note_id: 'uEOyq4Bg6Sp8YzVT', find: 'Review Q1 goals', content_fellow_markdown: 'Review Q1 plans' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+| `find` | `string` | Yes | Existing agenda text to replace. Must appear exactly once, or the request is rejected. |
+| `content_fellow_markdown` | `string` | Yes | Fellow Markdown to substitute for the matched text, in the same format the note object's content_fellow_markdown field returns. An empty string deletes the matched text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agenda` | `object \| null` | No | A note's agenda content in Fellow Markdown. Fellow Markdown is the editable format: what you read can be modified and written back as-is. It is not the same format as the note object's read-only `content_markdown` field. |
+
+<AccordionGroup>
+<Accordion title="agenda full type">
+
+```ts
+{
+  note_id?: string | null,
+  title?: string | null | null,
+  content_fellow_markdown?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`notes.get`
+
+Returns one meeting note with all its fields (Fellow: "When retrieving a single note by ID, all fields are always returned"): title, calendar event (`event_guid`, start and end), `recording_ids`, attendee emails, the organizer's email and the note content as Markdown (`content_markdown`, for display) and Fellow Markdown (`content_fellow_markdown`, the format the agenda operations write). The key reads only notes its owner can see in Fellow.
+
+**Risk:** `read`
+
+```ts
+await corsair.fellow.api.notes.get({ note_id: 'uEOyq4Bg6Sp8YzVT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="note full type">
+
+```ts
+{
+  id?: string | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  title?: string | null | null,
+  event_guid?: string | null | null,
+  event_start?: string | null | null,
+  event_end?: string | null | null,
+  event_is_all_day?: boolean | null,
+  recording_ids?: string[] | null,
+  event_attendees?: {
+    email?: string | null | null
+  }[] | null | null,
+  organizer_email?: string | null | null,
+  content_markdown?: string | null | null,
+  content_fellow_markdown?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`notes.list`
+
+Lists meeting notes, newest first, 20 per page by default and 50 at most (`pagination.page_size`); pass the answer's `notes.page_info.cursor` as `pagination.cursor` for the next page, until it is null. Filter by `title`, `event_guid`, `channel_id`, `event_attendees` (emails) or created/updated dates; `include` adds attendees, organizer email and the note content. A regular key lists the notes its owner can see; a Super Admin key lists the whole workspace. Fellow's reference wraps the page (`{ notes: { page_info, data } }`) while its guides show it bare (`{ page_info, data }`); the plugin accepts both and always returns the wrapped form, so the next page's token is `notes.page_info.cursor`, passed back as `pagination.cursor`.
+
+**Risk:** `read`
+
+```ts
+await corsair.fellow.api.notes.list({
+	filters: { channel_id: 'mnU0liwDdHXLajZr', created_at_start: '2025-01-01T00:00:00Z' },
+	include: { event_attendees: true, content_markdown: true },
+	pagination: { cursor: 'eyJpZCI6MTU0fQ==', page_size: 10 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object` | No | — |
+| `include` | `object` | No | — |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null,
+  page_size?: number
+}
+```
+</Accordion>
+
+<Accordion title="include full type">
+
+```ts
+{
+  event_attendees?: boolean,
+  organizer_email?: boolean,
+  content_markdown?: boolean,
+  content_fellow_markdown?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```ts
+{
+  event_guid?: string | null,
+  created_at_start?: string | null,
+  created_at_end?: string | null,
+  updated_at_start?: string | null,
+  updated_at_end?: string | null,
+  channel_id?: string | null,
+  title?: string | null,
+  event_attendees?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```ts
+{
+  page_info?: {
+    cursor?: string | null | null,
+    page_size?: number | null
+  } | null,
+  data?: {
+    id?: string | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    title?: string | null | null,
+    event_guid?: string | null | null,
+    event_start?: string | null | null,
+    event_end?: string | null | null,
+    event_is_all_day?: boolean | null,
+    recording_ids?: string[] | null,
+    event_attendees?: {
+      email?: string | null | null
+    }[] | null | null,
+    organizer_email?: string | null | null,
+    content_markdown?: string | null | null,
+    content_fellow_markdown?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### prependToAgenda
+
+`notes.prependToAgenda`
+
+Adds Fellow Markdown to the start of a note's agenda, leaving the rest in place, and returns the agenda as it now stands. Needs approval: attendees see the change. An action item assigned in the Markdown reaches its assignees (Fellow sends `action_item.assigned`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fellow.api.notes.prependToAgenda({ note_id: 'uEOyq4Bg6Sp8YzVT', content_fellow_markdown: '## Talking Points' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+| `content_fellow_markdown` | `string` | Yes | Fellow Markdown to add at the start of the agenda, in the same format the note object's content_fellow_markdown field returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agenda` | `object \| null` | No | A note's agenda content in Fellow Markdown. Fellow Markdown is the editable format: what you read can be modified and written back as-is. It is not the same format as the note object's read-only `content_markdown` field. |
+
+<AccordionGroup>
+<Accordion title="agenda full type">
+
+```ts
+{
+  note_id?: string | null,
+  title?: string | null | null,
+  content_fellow_markdown?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replaceAgenda
+
+`notes.replaceAgenda`
+
+Replaces the whole agenda of a note with `content_fellow_markdown` (Fellow Markdown, the format of the `content_fellow_markdown` notes.get returns), renames the note with `title`, or both. Returns the agenda as it now stands. Needs approval: it overwrites the agenda every attendee sees. An action item assigned in the Markdown reaches its assignees (Fellow sends `action_item.assigned`), and a mention must name someone in the workspace by email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fellow.api.notes.replaceAgenda({ note_id: 'uEOyq4Bg6Sp8YzVT', title: 'Engineering Sync', content_fellow_markdown: '## Talking Points\n\n- ( ) Recap last week\n- [ ] Send the summary {assignees=jane@example.com:not_done}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `note_id` | `string` | Yes | — |
+| `content_fellow_markdown` | `string \| null` | No | The full agenda body in Fellow Markdown, the same format the note object's content_fellow_markdown field returns. When provided, replaces the existing agenda content. |
+| `title` | `string \| null` | No | New title for the note. When provided, renames the note. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agenda` | `object \| null` | No | A note's agenda content in Fellow Markdown. Fellow Markdown is the editable format: what you read can be modified and written back as-is. It is not the same format as the note object's read-only `content_markdown` field. |
+
+<AccordionGroup>
+<Accordion title="agenda full type">
+
+```ts
+{
+  note_id?: string | null,
+  title?: string | null | null,
+  content_fellow_markdown?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Recordings
+
+### delete
+
+`recordings.delete`
+
+Deletes a recording for good; its note stays. Super Admin keys only (an Enterprise feature); a regular key is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fellow.api.recordings.delete({ recording_id: 'uEOyq4Bg6Sp8YzVT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`recordings.get`
+
+Returns one recording: its title, start and end, the calendar event and `note_id`, the transcript (speech segments with speaker and times) and the AI notes (recaps with their sections). Only recordings.list leaves the transcript and AI notes out unless asked.
+
+**Risk:** `read`
+
+```ts
+await corsair.fellow.api.recordings.get({ recording_id: 'uEOyq4Bg6Sp8YzVT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recording full type">
+
+```ts
+{
+  id?: string | null,
+  title?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  started_at?: string | null,
+  ended_at?: string | null | null,
+  event_call_url?: string | null | null,
+  event_guid?: string | null | null,
+  note_id?: string | null | null,
+  user_has_calendar_event?: boolean | null | null,
+  transcript?: {
+    speech_segments?: {
+      start?: number | null,
+      end?: number | null,
+      speaker?: string | null | null,
+      text?: string | null
+    }[] | null,
+    language_code?: string | null | null
+  } | null,
+  ai_notes?: {
+    id?: string | null,
+    is_active?: boolean | null,
+    title?: string | null,
+    template_creator?: string | null,
+    sections?: {
+      title?: string | null,
+      type?: string | null,
+      content?: {
+        timestamp?: number | null,
+        text?: string | null
+      }[] | {
+        title?: string | null,
+        bullet_points?: {
+          timestamp?: number | null,
+          text?: string | null
+        }[] | null
+      }[] | {
+        timestamp?: number | null,
+        text?: string | null,
+        id?: string | null | null,
+        assignees?: {
+          id?: string | null,
+          full_name?: string | null,
+          email?: string | null
+        }[] | null,
+        completion_type?: string | null | null,
+        due_date?: string | null | null,
+        accepted?: boolean | null,
+        status?: string | null
+      }[] | {
+        timestamp?: number | null,
+        text?: string | null
+      }[] | string | null
+    }[] | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`recordings.list`
+
+Lists recordings, newest first, 20 per page by default and 50 at most; pass the answer's `recordings.page_info.cursor` as `pagination.cursor` for the next page. Filter by `title`, `event_guid`, `channel_id` or created/updated dates; `include` adds transcripts and AI notes. Fellow's reference wraps the page (`{ recordings: { page_info, data } }`) while its guides show it bare (`{ page_info, data }`); the plugin accepts both and always returns the wrapped form, so the next page's token is `recordings.page_info.cursor`, passed back as `pagination.cursor`.
+
+**Risk:** `read`
+
+```ts
+await corsair.fellow.api.recordings.list({
+	filters: { title: 'Engineering Sync' },
+	include: { transcript: true, ai_notes: true },
+	pagination: { page_size: 10 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object` | No | — |
+| `include` | `object` | No | — |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null,
+  page_size?: number
+}
+```
+</Accordion>
+
+<Accordion title="include full type">
+
+```ts
+{
+  transcript?: boolean,
+  ai_notes?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```ts
+{
+  event_guid?: string | null,
+  created_at_start?: string | null,
+  created_at_end?: string | null,
+  updated_at_start?: string | null,
+  updated_at_end?: string | null,
+  channel_id?: string | null,
+  title?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recordings full type">
+
+```ts
+{
+  page_info?: {
+    cursor?: string | null | null,
+    page_size?: number | null
+  } | null,
+  data?: {
+    id?: string | null,
+    title?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    started_at?: string | null,
+    ended_at?: string | null | null,
+    event_call_url?: string | null | null,
+    event_guid?: string | null | null,
+    note_id?: string | null | null,
+    user_has_calendar_event?: boolean | null | null,
+    transcript?: {
+      speech_segments?: {
+        start?: number | null,
+        end?: number | null,
+        speaker?: string | null | null,
+        text?: string | null
+      }[] | null,
+      language_code?: string | null | null
+    } | null,
+    ai_notes?: {
+      id?: string | null,
+      is_active?: boolean | null,
+      title?: string | null,
+      template_creator?: string | null,
+      sections?: {
+        title?: string | null,
+        type?: string | null,
+        content?: {
+          timestamp?: number | null,
+          text?: string | null
+        }[] | {
+          title?: string | null,
+          bullet_points?: {
+            timestamp?: number | null,
+            text?: string | null
+          }[] | null
+        }[] | {
+          timestamp?: number | null,
+          text?: string | null,
+          id?: string | null | null,
+          assignees?: {
+            id?: string | null,
+            full_name?: string | null,
+            email?: string | null
+          }[] | null,
+          completion_type?: string | null | null,
+          due_date?: string | null | null,
+          accepted?: boolean | null,
+          status?: string | null
+        }[] | {
+          timestamp?: number | null,
+          text?: string | null
+        }[] | string | null
+      }[] | null
+    }[] | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`recordings.upload`
+
+Imports a meeting recording from a URL Fellow can download (with `media_auth` for a URL behind a bearer token or basic auth). Answers 201 with the new `recording_id`; Fellow transcribes it in the background, so poll uploads.get until `status` is SUCCESS or FAILED. `channel_id` files it in a channel, `event_guid` attaches it to a calendar event. Needs approval: Fellow transcribes and summarizes the recording as a new meeting in the workspace, `channel_id` shares it with that channel's members, and `media_auth` hands Fellow a credential for the media URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fellow.api.recordings.upload({
+	url: 'https://example.com/recordings/engineering-sync.mp4',
+	title: 'Engineering Sync',
+	language_code: 'en',
+	channel_id: 'mnU0liwDdHXLajZr',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `language_code` | `en \| en_au \| en_uk \| en_us \| es \| fr \| de \| it \| pt \| nl \| hi \| ja \| zh \| fi \| ko \| pl \| ru \| tr \| uk \| vi \| af \| sq \| am \| ar \| hy \| as \| az \| ba \| eu \| be \| bn \| bs \| br \| bg \| my \| ca \| hr \| cs \| da \| et \| fo \| gl \| ka \| el \| gu \| ht \| ha \| haw \| he \| hu \| is \| id \| jw \| kn \| kk \| km \| lo \| la \| lv \| ln \| lt \| lb \| mk \| mg \| ms \| ml \| mt \| mi \| mr \| mn \| ne \| no \| nn \| oc \| pa \| ps \| fa \| ro \| sa \| sr \| sn \| sd \| si \| sk \| sl \| so \| su \| sw \| sv \| de_ch \| tl \| tg \| ta \| tt \| te \| th \| bo \| tk \| ur \| uz \| cy \| yi \| yo \| null` | No | — |
+| `media_auth` | `object \| null` | No | — |
+| `channel_id` | `string \| null` | No | — |
+| `event_guid` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media_auth full type">
+
+```ts
+{
+  type?: bearer_token,
+  token: string
+} | {
+  type?: basic_auth,
+  username: string,
+  password: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_id` | `string \| null` | No | — |
+
+
+
+---
+
+## Uploads
+
+### get
+
+`uploads.get`
+
+Returns the import status of one recording sent with recordings.upload: `status` (PENDING, SUCCESS or FAILED), `failure_reason`, title and dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.fellow.api.uploads.get({ recording_id: 'uEOyq4Bg6Sp8YzVT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload` | `object \| null` | No | The upload_api response: a recording's API-import identity and status, nothing else. Deliberately omits the full Recording payload (transcript, recaps, media URL, calendar metadata) — this surface only reports what an API-upload client needs to poll an import to completion. The recording's id is exposed as `recording_id` to match the submit endpoint (POST /recordings/upload), which returns the same key. |
+
+<AccordionGroup>
+<Accordion title="upload full type">
+
+```ts
+{
+  recording_id?: string | null,
+  title?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  status?: string | null | null,
+  failure_reason?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`uploads.list`
+
+Lists recordings sent with recordings.upload and their import status, newest first, 20 per page by default and 50 at most; filter by `status`, `title`, `event_guid`, `channel_id` or dates. Fellow's reference wraps the page (`{ uploads: { page_info, data } }`) while its guides show it bare (`{ page_info, data }`); the plugin accepts both and always returns the wrapped form, so the next page's token is `uploads.page_info.cursor`, passed back as `pagination.cursor`.
+
+**Risk:** `read`
+
+```ts
+await corsair.fellow.api.uploads.list({
+	filters: { status: 'PENDING' },
+	pagination: { page_size: 20 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object` | No | — |
+| `filters` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```ts
+{
+  cursor?: string | null,
+  page_size?: number
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```ts
+{
+  event_guid?: string | null,
+  created_at_start?: string | null,
+  created_at_end?: string | null,
+  updated_at_start?: string | null,
+  updated_at_end?: string | null,
+  channel_id?: string | null,
+  title?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploads` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="uploads full type">
+
+```ts
+{
+  page_info?: {
+    cursor?: string | null | null,
+    page_size?: number | null
+  } | null,
+  data?: {
+    recording_id?: string | null,
+    title?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    status?: string | null | null,
+    failure_reason?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Webhooks
+
+### create
+
+`webhooks.create`
+
+Create a new webhook endpoint. Creates a webhook that will receive HTTP POST requests when subscribed events occur. The webhook will be associated with the authenticated user. Set `scope` to `workspace` to create an account-wide webhook instead, which receives every matching event in the account and is delivered once per event rather than once per attendee. Super Admin Access Required for that value: a key acting through `X-On-Behalf-Of` cannot create one, because impersonation drops privileged access. Needs approval: the webhook sends meeting notes, transcripts and attendee emails to `url` (with `scope: "workspace"`, a Super Admin key's option, every meeting in the workspace). Fellow first POSTs a `url_verification` challenge to `url`, which must answer it within 10 seconds. The answer's `secret` (`whsec_...`) is returned only here: store it as the account's webhook secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fellow.api.webhooks.create({
+	url: 'https://example.com/webhooks/fellow',
+	enabled_events: ['ai_note.shared_to_channel', 'ai_note.generated'],
+	description: 'Production webhook for AI notes',
+	status: 'active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The URL endpoint that will receive webhook POST requests |
+| `enabled_events` | `(ai_note.shared_to_channel \| ai_note.generated \| action_item.assigned \| action_item.completed)[]` | Yes | List of event types to subscribe to. Valid values: 'ai_note.shared_to_channel', 'ai_note.generated', 'action_item.assigned', 'action_item.completed'. |
+| `description` | `string` | No | Optional description for this webhook endpoint |
+| `status` | `active \| inactive` | No | Webhook status. Valid values: 'active', 'inactive' |
+| `scope` | `user \| workspace` | No | Who the webhook belongs to. 'user' is the authenticated user, the default and the existing behaviour. 'workspace' is the whole account: it receives every matching event with no per-user filter, and each event is delivered once rather than once per attendee. Creating one requires a privileged API key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object \| null` | No | Webhook response that includes the secret, only returned on creation. |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```ts
+{
+  id?: string | null,
+  url?: string | null,
+  description?: string | null,
+  status?: string | null,
+  scope?: string | null,
+  enabled_events?: string[] | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  secret?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Delete a webhook endpoint by its ID. An account-wide webhook is deleted through this same endpoint, and needs a privileged key: without one its id reads as not found. A workspace webhook needs a Super Admin key; without one its id answers 404.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fellow.api.webhooks.delete({ webhook_id: 'k3G7QAe51FCsPW92' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+### get
+
+`webhooks.get`
+
+Returns one webhook: its `url`, `enabled_events`, `status` (active, inactive, or failed after five days of failed deliveries), `scope` and dates. The signing secret is returned only once, by webhooks.create.
+
+**Risk:** `read`
+
+```ts
+await corsair.fellow.api.webhooks.get({ webhook_id: 'k3G7QAe51FCsPW92' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object \| null` | No | API model for webhook representation in the developer API. |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```ts
+{
+  id?: string | null,
+  url?: string | null,
+  description?: string | null,
+  status?: string | null,
+  scope?: string | null,
+  enabled_events?: string[] | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`webhooks.list`
+
+Lists the key owner's webhooks (a Super Admin key: every webhook in the workspace), 20 per page by default and 50 at most (`page_size`); pass the answer's cursor as `cursor` for the next page. `filters` is a JSON object as text, for example `{"status":"active","created_at_start":"2025-01-01T00:00:00Z"}`.
+
+**Risk:** `read`
+
+```ts
+await corsair.fellow.api.webhooks.list({ page_size: 20, filters: '{"status":"active","created_at_start":"2025-01-01T00:00:00Z"}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number \| null` | No | Results per page (20 by default, 50 at most). |
+| `cursor` | `string \| null` | No | The cursor from the previous page. |
+| `filters` | `string \| null` | No | A JSON object as text with any of `status` (`active`, `inactive`, `failed`), `created_at_start`, `created_at_end`, `updated_at_start`, `updated_at_end` (ISO 8601). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```ts
+{
+  page_info?: {
+    cursor?: string | null | null,
+    page_size?: number | null
+  } | null,
+  data?: {
+    id?: string | null,
+    url?: string | null,
+    description?: string | null,
+    status?: string | null,
+    scope?: string | null,
+    enabled_events?: string[] | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`webhooks.update`
+
+Update an existing webhook endpoint. Allows partial updates - only provided fields will be modified. The webhook must belong to the authenticated user (or account for privileged access). An account-wide webhook is updated through this same endpoint, and needs a privileged key: without one its id reads as not found, the same answer as another user's webhook. `scope` cannot be changed after creation, and is ignored here: a webhook's scope decides which Svix application its endpoint lives in, so converting one means deleting and recreating it. Needs approval: a new `url` or events change where meeting notes and transcripts go. A new `url` gets the `url_verification` challenge again; `status: "active"` reactivates a failed webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fellow.api.webhooks.update({
+	webhook_id: 'k3G7QAe51FCsPW92',
+	url: 'https://new-endpoint.example.com/webhooks/fellow',
+	enabled_events: ['ai_note.generated', 'action_item.completed'],
+	description: 'Updated webhook endpoint',
+	status: 'inactive',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+| `url` | `string \| null` | No | The URL endpoint that will receive webhook POST requests |
+| `enabled_events` | `(ai_note.shared_to_channel \| ai_note.generated \| action_item.assigned \| action_item.completed)[] \| null` | No | List of event types to subscribe to. Valid values: 'ai_note.shared_to_channel', 'ai_note.generated', 'action_item.assigned', 'action_item.completed'. |
+| `description` | `string \| null` | No | Optional description for this webhook endpoint |
+| `status` | `active \| inactive \| null` | No | Webhook status. Valid values: 'active', 'inactive' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object \| null` | No | API model for webhook representation in the developer API. |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```ts
+{
+  id?: string | null,
+  url?: string | null,
+  description?: string | null,
+  status?: string | null,
+  scope?: string | null,
+  enabled_events?: string[] | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

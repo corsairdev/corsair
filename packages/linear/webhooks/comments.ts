@@ -1,4 +1,4 @@
-import { logEventFromContext } from 'corsair/core';
+import { logEventFromContext, saveChanges } from 'corsair/core';
 import type { LinearWebhooks } from '../index';
 import { createLinearMatch, verifyLinearWebhookSignature } from './types';
 
@@ -35,14 +35,23 @@ export const commentCreate: LinearWebhooks['commentCreate'] = {
 		if (ctx.db.comments && event.data.id) {
 			try {
 				const data = event.data;
-				const entity = await ctx.db.comments.upsertByEntityId(data.id, {
-					...data,
-					editedAt: data.editedAt ? new Date(data.editedAt ?? '') : null,
-					createdAt: new Date(data.createdAt ?? ''),
-					updatedAt: new Date(data.updatedAt ?? ''),
-				});
+				const saved = await saveChanges(ctx, [
+					{
+						type: 'comments',
+						id: data.id,
+						newerBy: 'updatedAt',
+						data: {
+							...data,
+							editedAt: data.editedAt ? new Date(data.editedAt ?? '') : null,
+							createdAt: new Date(data.createdAt ?? ''),
+							updatedAt: new Date(data.updatedAt ?? ''),
+						},
+					},
+				]);
 
-				corsairEntityId = entity?.id || '';
+				if ('success' in saved)
+					console.warn('Failed to save comment to database:', saved.error);
+				else corsairEntityId = saved.corsairEntityId;
 			} catch (error) {
 				console.warn('Failed to save comment to database:', error);
 			}
@@ -96,14 +105,23 @@ export const commentUpdate: LinearWebhooks['commentUpdate'] = {
 		if (ctx.db.comments && event.data.id) {
 			try {
 				const data = event.data;
-				const entity = await ctx.db.comments.upsertByEntityId(data.id, {
-					...data,
-					editedAt: data.editedAt ? new Date(data.editedAt ?? '') : null,
-					createdAt: new Date(data.createdAt ?? ''),
-					updatedAt: new Date(data.updatedAt ?? ''),
-				});
+				const saved = await saveChanges(ctx, [
+					{
+						type: 'comments',
+						id: data.id,
+						newerBy: 'updatedAt',
+						data: {
+							...data,
+							editedAt: data.editedAt ? new Date(data.editedAt ?? '') : null,
+							createdAt: new Date(data.createdAt ?? ''),
+							updatedAt: new Date(data.updatedAt ?? ''),
+						},
+					},
+				]);
 
-				corsairEntityId = entity?.id || '';
+				if ('success' in saved)
+					console.warn('Failed to update comment in database:', saved.error);
+				else corsairEntityId = saved.corsairEntityId;
 			} catch (error) {
 				console.warn('Failed to update comment in database:', error);
 			}

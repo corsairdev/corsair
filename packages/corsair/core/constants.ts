@@ -21,17 +21,20 @@ export const BaseProviders = [
 	'accuweather',
 	'activecampaign',
 	'activetrail',
+	'acuityscheduling',
 	'addressfinder',
 	'addresszen',
 	'adyen',
 	'adyntel',
 	'aeroleads',
 	'affinda',
+	'affinity',
 	'agencyzoom',
 	'agentmail',
 	'agentphone',
 	'agentql',
 	'agenty',
+	'agilecrm',
 	'agiled',
 	'agilitycms',
 	'aha',
@@ -58,6 +61,7 @@ export const BaseProviders = [
 	'anonyflow',
 	'anthropicadministrator',
 	'anyapi',
+	'anymailfinder',
 	'apaleo',
 	'api2pdf',
 	'apibible',
@@ -82,6 +86,7 @@ export const BaseProviders = [
 	'aviationstack',
 	'avoma',
 	'aws',
+	'axiom',
 	'ayrshare',
 	'azuredevops',
 	'backendless',
@@ -111,8 +116,10 @@ export const BaseProviders = [
 	'bingwebmaster',
 	'bird',
 	'bitbucket',
+	'bitly',
 	'bitwarden',
 	'blackbaud',
+	'blandai',
 	'blazemeter',
 	'blocknative',
 	'bluesky',
@@ -184,6 +191,7 @@ export const BaseProviders = [
 	'claidai',
 	'classmarker',
 	'clay',
+	'cleverreach',
 	'clickhouse',
 	'clickmeeting',
 	'clicksend',
@@ -199,11 +207,13 @@ export const BaseProviders = [
 	'cloudflarebrowserrendering',
 	'cloudinary',
 	'cloudlayer',
+	'cloudsmith',
 	'clover',
 	'coassemble',
 	'coda',
 	'codacy',
 	'codeinterpreter',
+	'codemagic',
 	'codereadr',
 	'cody',
 	'cohere',
@@ -217,6 +227,7 @@ export const BaseProviders = [
 	'companieshouse',
 	'companyenrich',
 	'composio',
+	'configcat',
 	'confluence',
 	'connecteam',
 	'constantcontact',
@@ -225,6 +236,7 @@ export const BaseProviders = [
 	'contextdev',
 	'contextsevenmcp',
 	'conversiontools',
+	'convertapi',
 	'convex',
 	'convoloai',
 	'copper',
@@ -232,6 +244,8 @@ export const BaseProviders = [
 	'countdownapi',
 	'craftmypdf',
 	'crawl4ai',
+	'crawlbase',
+	'creatomate',
 	'crisp',
 	'crowdin',
 	'crowterminal',
@@ -248,6 +262,7 @@ export const BaseProviders = [
 	'dadataru',
 	'daffy',
 	'daily',
+	'dailybot',
 	'databox',
 	'databricks',
 	'databuddy',
@@ -262,10 +277,14 @@ export const BaseProviders = [
 	'defillama',
 	'demio',
 	'deployhq',
+	'deputy',
 	'desktime',
+	'devcycle',
 	'devinmcp',
+	'dialmycalls',
 	'dialpad',
 	'diffbot',
+	'dify',
 	'digicert',
 	'digitalocean',
 	'discord',
@@ -292,12 +311,14 @@ export const BaseProviders = [
 	'dropboxsign',
 	'dropcontact',
 	'dub',
+	'dungeonfighteronline',
 	'dynapictures',
 	'dynatrace',
 	'e2b',
 	'ebay',
 	'echtpost',
 	'ecologi',
+	'edenai',
 	'egnyte',
 	'elasticemail',
 	'elasticsearch',
@@ -316,6 +337,7 @@ export const BaseProviders = [
 	'erpnext',
 	'esputnik',
 	'etermin',
+	'etsy',
 	'eventbrite',
 	'eventee',
 	'eventzilla',
@@ -330,6 +352,7 @@ export const BaseProviders = [
 	'faraday',
 	'fathom',
 	'fathomai',
+	'fellow',
 	'felt',
 	'fibery',
 	'fidel',
@@ -370,6 +393,7 @@ export const BaseProviders = [
 	'freshsales',
 	'freshservice',
 	'front',
+	'fullenrich',
 	'fullstory',
 	'fundable',
 	'gagelist',
@@ -407,6 +431,7 @@ export const BaseProviders = [
 	'googlebigquery',
 	'googlebusinessprofile',
 	'googlecalendar',
+	'googlechat',
 	'googlecloud',
 	'googledriveactivity',
 	'googleforms',
@@ -439,6 +464,7 @@ export const BaseProviders = [
 	'gumroad',
 	'habitica',
 	'hackernews',
+	'halopsa',
 	'handwrytten',
 	'happyscribe',
 	'harvest',
@@ -466,12 +492,14 @@ export const BaseProviders = [
 	'huggingface',
 	'humanitix',
 	'hunterio',
+	'hydradb',
 	'hypeauditor',
 	'hyperbrowser',
 	'icypeas',
 	'idealpostcodes',
 	'identitycheck',
 	'ignisign',
+	'ilovepdf',
 	'imagekit',
 	'imagior',
 	'imejisio',
@@ -488,8 +516,10 @@ export const BaseProviders = [
 	'instantly',
 	'intercom',
 	'interzoid',
+	'ip2location',
 	'ip2proxy',
 	'ip2whois',
+	'ipdataco',
 	'ipinfo',
 	'iplocate',
 	'jigsawstack',
@@ -512,6 +542,7 @@ export const BaseProviders = [
 	'kibana',
 	'kick',
 	'kickbox',
+	'kintone',
 	'kit',
 	'klaviyo',
 	'klazify',
@@ -522,6 +553,7 @@ export const BaseProviders = [
 	'kommo',
 	'kontentai',
 	'krakenio',
+	'krea',
 	'kroger',
 	'labs64netlicensing',
 	'langfuse',
@@ -547,6 +579,8 @@ export const BaseProviders = [
 	'litescrape',
 	'livesession',
 	'lob',
+	'lodgify',
+	'logbrew',
 	'logodev',
 	'lokalise',
 	'looker',
@@ -564,9 +598,12 @@ export const BaseProviders = [
 	'mailcheck',
 	'mailchimp',
 	'mailcoach',
+	'mailerlite',
+	'mailersend',
 	'mailgun',
 	'mailsso',
 	'mailtrap',
+	'maintainx',
 	'make',
 	'mapbox',
 	'maritime',
@@ -577,8 +614,11 @@ export const BaseProviders = [
 	'memberspot',
 	'mercury',
 	'merriamwebsterdict',
+	'meshy',
 	'metaads',
 	'metabase',
+	'mezmo',
+	'microsoftadvertising',
 	'microsoftbookings',
 	'microsoftclarity',
 	'microsoftdefender',
@@ -586,6 +626,7 @@ export const BaseProviders = [
 	'microsoftintune',
 	'microsoftplanner',
 	'microsofttodo',
+	'millionverifier',
 	'mindbody',
 	'minerstat',
 	'minimax',
@@ -610,7 +651,9 @@ export const BaseProviders = [
 	'moz',
 	'motion',
 	'mrscraper',
+	'mural',
 	'mux',
+	'mxtechnologies',
 	'mxtoolbox',
 	'n8n',
 	'nango',
@@ -631,14 +674,18 @@ export const BaseProviders = [
 	'neverbounce',
 	'newsapi',
 	'nextdns',
+	'nocodb',
 	'nocrm',
 	'northflank',
 	'notion',
+	'nozbeteams',
 	'ntfy',
+	'nusiiproposals',
 	'nutshell',
 	'ocrspace',
 	'ocrwebservice',
 	'octen',
+	'odoo',
 	'okta',
 	'ollama',
 	'olostep',
@@ -656,6 +703,7 @@ export const BaseProviders = [
 	'openweathermap',
 	'orbit',
 	'oura',
+	'outline',
 	'outlook',
 	'pagerduty',
 	'pandadoc',
@@ -682,10 +730,12 @@ export const BaseProviders = [
 	'perplexityai',
 	'personio',
 	'phantombuster',
+	'phrase',
 	'piggy',
 	'pinata',
 	'pingdom',
 	'pinecone',
+	'pinterest',
 	'pipedrive',
 	'penpot',
 	'perigon',
@@ -721,22 +771,28 @@ export const BaseProviders = [
 	'postman',
 	'prisma',
 	'productboard',
+	'productlane',
 	'proofly',
 	'prospeo',
 	'publora',
+	'pumble',
 	'pushbullet',
 	'pushover',
+	'pylon',
 	'qdrant',
 	'quaderno',
 	'quickbooks',
+	'quicknode',
 	'radar',
 	'ragie',
 	'ragic',
+	'raindrop',
 	'raisely',
 	'railway',
 	'ramp',
 	'rawg',
 	'razorpay',
+	'readwise',
 	'realphonevalidation',
 	'reamaze',
 	'recallai',
@@ -780,12 +836,15 @@ export const BaseProviders = [
 	'saperly',
 	'sapsuccessfactors',
 	'satismeter',
+	'saucelabs',
 	'scaleai',
 	'scheduleonce',
 	'scrapecreators',
 	'scrapedo',
 	'scrapegraphai',
+	'scrapfly',
 	'scrapingant',
+	'scrapingbee',
 	'screenshotfyi',
 	'screenshotone',
 	'search1api',
@@ -800,9 +859,11 @@ export const BaseProviders = [
 	'sendgrid',
 	'sensibo',
 	'sentry',
+	'seranking',
 	'serpapi',
 	'serper',
 	'serply',
+	'serpstat',
 	'servicem8',
 	'servicenow',
 	'sevdesk',
@@ -822,6 +883,7 @@ export const BaseProviders = [
 	'simlacom',
 	'simpleanalytics',
 	'simplekpi',
+	'simplelocalize',
 	'simplero',
 	'simplesat',
 	'sitespeakai',
@@ -829,11 +891,15 @@ export const BaseProviders = [
 	'slackbot',
 	'slite',
 	'smartlead',
+	'smartrecruiters',
+	'smartsheet',
 	'smsalert',
 	'smtp2go',
+	'smugmug',
 	'snapchat',
 	'snowflake',
 	'sourcegraph',
+	'spider',
 	'splitwise',
 	'splunk',
 	'spondyr',
@@ -879,6 +945,7 @@ export const BaseProviders = [
 	'tapfiliate',
 	'tally',
 	'tave',
+	'teamleader',
 	'telnyx',
 	'teltel',
 	'thanksio',
@@ -896,10 +963,13 @@ export const BaseProviders = [
 	'theirstack',
 	'theoddsapi',
 	'thinkific',
+	'threads',
 	'ticketmaster',
 	'ticktick',
 	'tiingo',
 	'tikhub',
+	'tiktok',
+	'tiktokads',
 	'timecamp',
 	'timelink',
 	'timely',
@@ -935,6 +1005,7 @@ export const BaseProviders = [
 	'twocaptcha',
 	'twochat',
 	'typeform',
+	'typefully',
 	'typesafe',
 	'u301',
 	'unione',
@@ -947,6 +1018,7 @@ export const BaseProviders = [
 	'uptimerobot',
 	'userflow',
 	'userlist',
+	'valyu',
 	'vapi',
 	'vaquill',
 	'vectorshift',
@@ -956,6 +1028,7 @@ export const BaseProviders = [
 	'vimeo',
 	'virustotal',
 	'vivaengage',
+	'voiceflow',
 	'voyage',
 	'vpndetection',
 	'waboxapp',
@@ -989,6 +1062,7 @@ export const BaseProviders = [
 	'worldnewsapi',
 	'wrike',
 	'writer',
+	'wufoo',
 	'xero',
 	'xquik',
 	'yandex',
@@ -1029,6 +1103,7 @@ export const BaseProviders = [
 	'zohoworkdrive',
 	'zoom',
 	'zoominfo',
+	'zyte',
 ] as const;
 
 export const ProviderDisplayNames = {
@@ -1040,17 +1115,20 @@ export const ProviderDisplayNames = {
 	accuweather: 'AccuWeather',
 	activecampaign: 'ActiveCampaign',
 	activetrail: 'Active Trail',
+	acuityscheduling: 'Acuity Scheduling',
 	addressfinder: 'Addressfinder',
 	addresszen: 'Addresszen',
 	adyen: 'Adyen',
 	adyntel: 'Adyntel',
 	aeroleads: 'Aeroleads',
 	affinda: 'Affinda',
+	affinity: 'Affinity',
 	agencyzoom: 'AgencyZoom',
 	agentmail: 'AgentMail',
 	agentphone: 'AgentPhone',
 	agentql: 'AgentQL',
 	agenty: 'Agenty',
+	agilecrm: 'Agile CRM',
 	agiled: 'Agiled',
 	agilitycms: 'Agility CMS',
 	aha: 'Aha!',
@@ -1077,6 +1155,7 @@ export const ProviderDisplayNames = {
 	anonyflow: 'Anonyflow',
 	anthropicadministrator: 'Anthropic Administrator',
 	anyapi: 'AnyAPI',
+	anymailfinder: 'Anymail Finder',
 	apaleo: 'Apaleo',
 	api2pdf: 'API2PDF',
 	apibible: 'API.Bible',
@@ -1101,6 +1180,7 @@ export const ProviderDisplayNames = {
 	aviationstack: 'Aviationstack',
 	avoma: 'Avoma',
 	aws: 'AWS',
+	axiom: 'Axiom',
 	ayrshare: 'Ayrshare',
 	azuredevops: 'Azure DevOps',
 	backendless: 'Backendless',
@@ -1130,8 +1210,10 @@ export const ProviderDisplayNames = {
 	bingwebmaster: 'Bing Webmaster',
 	bird: 'Bird',
 	bitbucket: 'Bitbucket',
+	bitly: 'Bitly',
 	bitwarden: 'Bitwarden',
 	blackbaud: 'Blackbaud',
+	blandai: 'Bland AI',
 	blazemeter: 'BlazeMeter',
 	blocknative: 'Blocknative',
 	bluesky: 'Bluesky',
@@ -1203,6 +1285,7 @@ export const ProviderDisplayNames = {
 	claidai: 'Claid.ai',
 	classmarker: 'ClassMarker',
 	clay: 'Clay',
+	cleverreach: 'CleverReach',
 	clickhouse: 'Clickhouse',
 	clickmeeting: 'ClickMeeting',
 	clicksend: 'ClickSend',
@@ -1218,11 +1301,13 @@ export const ProviderDisplayNames = {
 	cloudflarebrowserrendering: 'Cloudflare Browser Run',
 	cloudinary: 'Cloudinary',
 	cloudlayer: 'Cloudlayer',
+	cloudsmith: 'Cloudsmith',
 	clover: 'Clover',
 	coassemble: 'Coassemble',
 	coda: 'Coda',
 	codacy: 'Codacy',
 	codeinterpreter: 'CodeInterpreter',
+	codemagic: 'Codemagic',
 	codereadr: 'CodeREADr',
 	cody: 'Cody',
 	cohere: 'Cohere',
@@ -1236,6 +1321,7 @@ export const ProviderDisplayNames = {
 	companieshouse: 'Companies House',
 	companyenrich: 'CompanyEnrich',
 	composio: 'Composio',
+	configcat: 'ConfigCat',
 	confluence: 'Confluence',
 	connecteam: 'Connecteam',
 	constantcontact: 'Constant Contact',
@@ -1244,6 +1330,7 @@ export const ProviderDisplayNames = {
 	contextdev: 'Context.dev',
 	contextsevenmcp: 'Context7',
 	conversiontools: 'Conversion Tools',
+	convertapi: 'ConvertAPI',
 	convex: 'Convex',
 	convoloai: 'ConvoloAi',
 	copper: 'Copper',
@@ -1251,6 +1338,8 @@ export const ProviderDisplayNames = {
 	countdownapi: 'Countdown API',
 	craftmypdf: 'CraftMyPDF',
 	crawl4ai: 'Crawl4AI',
+	crawlbase: 'Crawlbase',
+	creatomate: 'Creatomate',
 	crisp: 'Crisp',
 	crowdin: 'Crowdin',
 	crowterminal: 'CrowTerminal',
@@ -1267,6 +1356,7 @@ export const ProviderDisplayNames = {
 	dadataru: 'Dadataru',
 	daffy: 'Daffy',
 	daily: 'Daily',
+	dailybot: 'Dailybot',
 	databox: 'Databox',
 	databricks: 'Databricks',
 	databuddy: 'Databuddy',
@@ -1281,10 +1371,14 @@ export const ProviderDisplayNames = {
 	defillama: 'DefiLlama',
 	demio: 'Demio',
 	deployhq: 'DeployHQ',
+	deputy: 'Deputy',
 	desktime: 'DeskTime',
+	devcycle: 'DevCycle',
 	devinmcp: 'Devin MCP',
+	dialmycalls: 'DialMyCalls',
 	dialpad: 'Dialpad',
 	diffbot: 'Diffbot',
+	dify: 'Dify',
 	digicert: 'DigiCert',
 	digitalocean: 'DigitalOcean',
 	discord: 'Discord',
@@ -1311,12 +1405,14 @@ export const ProviderDisplayNames = {
 	dropboxsign: 'Dropbox Sign',
 	dropcontact: 'Dropcontact',
 	dub: 'Dub',
+	dungeonfighteronline: 'Dungeon Fighter Online',
 	dynapictures: 'Dynapictures',
 	dynatrace: 'Dynatrace',
 	e2b: 'E2B',
 	ebay: 'eBay',
 	echtpost: 'Echtpost',
 	ecologi: 'Ecologi',
+	edenai: 'Eden AI',
 	egnyte: 'Egnyte',
 	elasticemail: 'Elastic Email',
 	elasticsearch: 'Elasticsearch',
@@ -1335,6 +1431,7 @@ export const ProviderDisplayNames = {
 	erpnext: 'ERPNext',
 	esputnik: 'eSputnik',
 	etermin: 'ETermin',
+	etsy: 'Etsy',
 	eventbrite: 'Eventbrite',
 	eventee: 'Eventee',
 	eventzilla: 'Eventzilla',
@@ -1349,6 +1446,7 @@ export const ProviderDisplayNames = {
 	faraday: 'Faraday',
 	fathom: 'Fathom',
 	fathomai: 'Fathom AI Notetaker',
+	fellow: 'Fellow',
 	felt: 'Felt',
 	fibery: 'Fibery',
 	fidel: 'Fidel',
@@ -1389,6 +1487,7 @@ export const ProviderDisplayNames = {
 	freshsales: 'Freshsales',
 	freshservice: 'Freshservice',
 	front: 'Front',
+	fullenrich: 'FullEnrich',
 	fullstory: 'Fullstory',
 	fundable: 'Fundable',
 	gagelist: 'Gagelist',
@@ -1426,6 +1525,7 @@ export const ProviderDisplayNames = {
 	googlebigquery: 'Google BigQuery',
 	googlebusinessprofile: 'Google Business Profile',
 	googlecalendar: 'Google Calendar',
+	googlechat: 'Google Chat',
 	googlecloud: 'Google Cloud',
 	googledriveactivity: 'Google Drive Activity',
 	googleforms: 'Google Forms',
@@ -1458,6 +1558,7 @@ export const ProviderDisplayNames = {
 	gumroad: 'Gumroad',
 	habitica: 'Habitica',
 	hackernews: 'Hacker News',
+	halopsa: 'HaloPSA',
 	handwrytten: 'Handwrytten',
 	happyscribe: 'Happy Scribe',
 	harvest: 'Harvest',
@@ -1485,12 +1586,14 @@ export const ProviderDisplayNames = {
 	huggingface: 'Hugging Face',
 	humanitix: 'Humanitix',
 	hunterio: 'Hunter.io',
+	hydradb: 'HydraDB',
 	hypeauditor: 'HypeAuditor',
 	hyperbrowser: 'Hyperbrowser',
 	icypeas: 'Icypeas',
 	idealpostcodes: 'Ideal Postcodes',
 	identitycheck: 'IdentityCheck',
 	ignisign: 'Ignisign',
+	ilovepdf: 'iLovePDF',
 	imagekit: 'ImageKit',
 	imagior: 'Imagior',
 	imejisio: 'Imejis.io',
@@ -1507,8 +1610,10 @@ export const ProviderDisplayNames = {
 	instantly: 'Instantly',
 	intercom: 'Intercom',
 	interzoid: 'Interzoid',
+	ip2location: 'IP2Location.io',
 	ip2proxy: 'IP2Proxy',
 	ip2whois: 'IP2WHOIS',
+	ipdataco: 'IPdata.co',
 	ipinfo: 'IPinfo',
 	iplocate: 'IPLocate',
 	jigsawstack: 'JigsawStack',
@@ -1531,6 +1636,7 @@ export const ProviderDisplayNames = {
 	kibana: 'Kibana',
 	kick: 'Kick',
 	kickbox: 'Kickbox',
+	kintone: 'Kintone',
 	kit: 'Kit',
 	klaviyo: 'Klaviyo',
 	klazify: 'Klazify',
@@ -1541,6 +1647,7 @@ export const ProviderDisplayNames = {
 	kommo: 'Kommo',
 	kontentai: 'Kontent.ai',
 	krakenio: 'Kraken.io',
+	krea: 'Krea',
 	kroger: 'Kroger',
 	labs64netlicensing: 'Labs64 NetLicensing',
 	langfuse: 'Langfuse',
@@ -1566,6 +1673,8 @@ export const ProviderDisplayNames = {
 	litescrape: 'LiteScrape',
 	livesession: 'LiveSession',
 	lob: 'Lob',
+	lodgify: 'Lodgify',
+	logbrew: 'LogBrew',
 	logodev: 'Logo.dev',
 	lokalise: 'Lokalise',
 	looker: 'Looker',
@@ -1583,9 +1692,12 @@ export const ProviderDisplayNames = {
 	mailcheck: 'Mailcheck',
 	mailchimp: 'Mailchimp',
 	mailcoach: 'Mailcoach',
+	mailerlite: 'MailerLite',
+	mailersend: 'MailerSend',
 	mailgun: 'Mailgun',
 	mailsso: 'Mails.so',
 	mailtrap: 'Mailtrap',
+	maintainx: 'MaintainX',
 	make: 'Make',
 	mapbox: 'Mapbox',
 	maritime: 'Maritime',
@@ -1596,8 +1708,11 @@ export const ProviderDisplayNames = {
 	memberspot: 'MemberSpot',
 	mercury: 'Mercury',
 	merriamwebsterdict: 'Merriam-Webster Dictionary',
+	meshy: 'Meshy',
 	metaads: 'Meta Ads',
 	metabase: 'Metabase',
+	mezmo: 'Mezmo',
+	microsoftadvertising: 'Microsoft Advertising',
 	microsoftbookings: 'Microsoft Bookings',
 	microsoftclarity: 'Microsoft Clarity',
 	microsoftdefender: 'Microsoft Defender',
@@ -1605,6 +1720,7 @@ export const ProviderDisplayNames = {
 	microsoftintune: 'Microsoft Intune',
 	microsoftplanner: 'Microsoft Planner',
 	microsofttodo: 'Microsoft To Do',
+	millionverifier: 'MillionVerifier',
 	mindbody: 'Mindbody',
 	minerstat: 'Minerstat',
 	minimax: 'MiniMax',
@@ -1629,7 +1745,9 @@ export const ProviderDisplayNames = {
 	moz: 'Moz',
 	motion: 'Motion',
 	mrscraper: 'MrScraper',
+	mural: 'Mural',
 	mux: 'Mux',
+	mxtechnologies: 'MX Technologies',
 	mxtoolbox: 'MXToolbox',
 	n8n: 'n8n',
 	nango: 'Nango',
@@ -1650,14 +1768,18 @@ export const ProviderDisplayNames = {
 	neverbounce: 'NeverBounce',
 	newsapi: 'NewsAPI',
 	nextdns: 'NextDNS',
+	nocodb: 'NocoDB',
 	nocrm: 'noCRM',
 	northflank: 'Northflank',
 	notion: 'Notion',
+	nozbeteams: 'Nozbe Teams',
 	ntfy: 'ntfy',
+	nusiiproposals: 'Nusii Proposals',
 	nutshell: 'Nutshell',
 	ocrspace: 'OCR.space',
 	ocrwebservice: 'OcrWebService',
 	octen: 'Octen',
+	odoo: 'Odoo',
 	okta: 'Okta',
 	ollama: 'Ollama',
 	olostep: 'Olostep',
@@ -1675,6 +1797,7 @@ export const ProviderDisplayNames = {
 	openweathermap: 'OpenWeatherMap',
 	orbit: 'Orbit',
 	oura: 'Oura',
+	outline: 'Outline',
 	outlook: 'Outlook',
 	pagerduty: 'PagerDuty',
 	pandadoc: 'PandaDoc',
@@ -1701,10 +1824,12 @@ export const ProviderDisplayNames = {
 	perplexityai: 'Perplexity AI',
 	personio: 'Personio',
 	phantombuster: 'PhantomBuster',
+	phrase: 'Phrase Strings',
 	piggy: 'Piggy',
 	pinata: 'Pinata',
 	pingdom: 'Pingdom',
 	pinecone: 'Pinecone',
+	pinterest: 'Pinterest',
 	pipedrive: 'Pipedrive',
 	penpot: 'Penpot',
 	perigon: 'Perigon',
@@ -1740,22 +1865,28 @@ export const ProviderDisplayNames = {
 	postman: 'Postman',
 	prisma: 'Prisma',
 	productboard: 'Productboard',
+	productlane: 'Productlane',
 	proofly: 'Proofly',
 	prospeo: 'Prospeo',
 	publora: 'Publora',
+	pumble: 'Pumble',
 	pushbullet: 'Pushbullet',
 	pushover: 'Pushover',
+	pylon: 'Pylon',
 	qdrant: 'Qdrant',
 	quaderno: 'Quaderno',
 	quickbooks: 'QuickBooks',
+	quicknode: 'QuickNode',
 	radar: 'Radar',
 	ragie: 'Ragie',
 	ragic: 'Ragic',
+	raindrop: 'Raindrop.io',
 	raisely: 'Raisely',
 	railway: 'Railway',
 	ramp: 'Ramp',
 	rawg: 'RAWG',
 	razorpay: 'Razorpay',
+	readwise: 'Readwise',
 	realphonevalidation: 'RealPhoneValidation',
 	reamaze: 'Re:amaze',
 	recallai: 'Recall.ai',
@@ -1799,12 +1930,15 @@ export const ProviderDisplayNames = {
 	saperly: 'Saperly',
 	sapsuccessfactors: 'SAP SuccessFactors',
 	satismeter: 'SatisMeter',
+	saucelabs: 'Sauce Labs',
 	scaleai: 'Scale AI',
 	scheduleonce: 'ScheduleOnce',
 	scrapecreators: 'ScrapeCreators',
 	scrapedo: 'Scrape.do',
 	scrapegraphai: 'ScrapeGraphAI',
+	scrapfly: 'Scrapfly',
 	scrapingant: 'ScrapingAnt',
+	scrapingbee: 'ScrapingBee',
 	screenshotfyi: 'Screenshot.fyi',
 	screenshotone: 'ScreenshotOne',
 	search1api: 'Search1API',
@@ -1819,9 +1953,11 @@ export const ProviderDisplayNames = {
 	sendgrid: 'SendGrid',
 	sensibo: 'Sensibo',
 	sentry: 'Sentry',
+	seranking: 'SE Ranking',
 	serpapi: 'Serpapi',
 	serper: 'Serper',
 	serply: 'Serply',
+	serpstat: 'Serpstat',
 	servicem8: 'ServiceM8',
 	servicenow: 'ServiceNow',
 	sevdesk: 'Sevdesk',
@@ -1841,6 +1977,7 @@ export const ProviderDisplayNames = {
 	simlacom: 'Simla.com',
 	simpleanalytics: 'Simple Analytics',
 	simplekpi: 'SimpleKPI',
+	simplelocalize: 'SimpleLocalize',
 	simplero: 'Simplero',
 	simplesat: 'Simplesat',
 	sitespeakai: 'SiteSpeakAI',
@@ -1848,11 +1985,15 @@ export const ProviderDisplayNames = {
 	slackbot: 'Slackbot',
 	slite: 'Slite',
 	smartlead: 'Smartlead',
+	smartrecruiters: 'SmartRecruiters',
+	smartsheet: 'Smartsheet',
 	smsalert: 'SMS Alert',
 	smtp2go: 'SMTP2GO',
+	smugmug: 'SmugMug',
 	snapchat: 'Snapchat',
 	snowflake: 'Snowflake',
 	sourcegraph: 'Sourcegraph',
+	spider: 'Spider',
 	splitwise: 'Splitwise',
 	splunk: 'Splunk',
 	spondyr: 'Spondyr',
@@ -1898,6 +2039,7 @@ export const ProviderDisplayNames = {
 	tapfiliate: 'Tapfiliate',
 	tally: 'Tally',
 	tave: 'Tave',
+	teamleader: 'Teamleader Focus',
 	telnyx: 'Telnyx',
 	teltel: 'TelTEL',
 	thanksio: 'Thanks.io',
@@ -1915,10 +2057,13 @@ export const ProviderDisplayNames = {
 	theoddsapi: 'The Odds API',
 	textrazor: 'TextRazor',
 	thinkific: 'Thinkific',
+	threads: 'Threads',
 	ticketmaster: 'Ticketmaster',
 	ticktick: 'TickTick',
 	tiingo: 'Tiingo',
 	tikhub: 'TikHub',
+	tiktokads: 'TikTok Ads',
+	tiktok: 'TikTok',
 	timecamp: 'TimeCamp',
 	timelink: 'Timelink',
 	timely: 'Timely',
@@ -1954,6 +2099,7 @@ export const ProviderDisplayNames = {
 	twocaptcha: '2Captcha',
 	twochat: 'TwoChat',
 	typeform: 'Typeform',
+	typefully: 'Typefully',
 	typesafe: 'TypeSafe',
 	u301: 'U301',
 	unione: 'Unione',
@@ -1966,6 +2112,7 @@ export const ProviderDisplayNames = {
 	uptimerobot: 'UptimeRobot',
 	userflow: 'Userflow',
 	userlist: 'Userlist',
+	valyu: 'Valyu',
 	vapi: 'Vapi',
 	vaquill: 'Vaquill',
 	vectorshift: 'VectorShift',
@@ -1975,6 +2122,7 @@ export const ProviderDisplayNames = {
 	vimeo: 'Vimeo',
 	virustotal: 'VirusTotal',
 	vivaengage: 'Viva Engage',
+	voiceflow: 'Voiceflow',
 	voyage: 'Voyage',
 	vpndetection: 'VPNDetection',
 	waboxapp: 'Waboxapp',
@@ -2008,6 +2156,7 @@ export const ProviderDisplayNames = {
 	worldnewsapi: 'World News API',
 	wrike: 'Wrike',
 	writer: 'Writer',
+	wufoo: 'Wufoo',
 	xero: 'Xero',
 	xquik: 'XQuik',
 	yandex: 'Yandex',
@@ -2048,6 +2197,7 @@ export const ProviderDisplayNames = {
 	zohoworkdrive: 'Zoho WorkDrive',
 	zoom: 'Zoom',
 	zoominfo: 'ZoomInfo',
+	zyte: 'Zyte',
 } as const satisfies Record<(typeof BaseProviders)[number], string>;
 
 export function formatProviderDisplayName(plugin: string): string {
@@ -2066,17 +2216,20 @@ export type AllProviders =
 	| 'accuweather'
 	| 'activecampaign'
 	| 'activetrail'
+	| 'acuityscheduling'
 	| 'addressfinder'
 	| 'addresszen'
 	| 'adyen'
 	| 'adyntel'
 	| 'aeroleads'
 	| 'affinda'
+	| 'affinity'
 	| 'agencyzoom'
 	| 'agentmail'
 	| 'agentphone'
 	| 'agentql'
 	| 'agenty'
+	| 'agilecrm'
 	| 'agiled'
 	| 'agilitycms'
 	| 'aha'
@@ -2103,6 +2256,7 @@ export type AllProviders =
 	| 'anonyflow'
 	| 'anthropicadministrator'
 	| 'anyapi'
+	| 'anymailfinder'
 	| 'apaleo'
 	| 'api2pdf'
 	| 'apibible'
@@ -2127,6 +2281,7 @@ export type AllProviders =
 	| 'aviationstack'
 	| 'avoma'
 	| 'aws'
+	| 'axiom'
 	| 'ayrshare'
 	| 'azuredevops'
 	| 'backendless'
@@ -2156,8 +2311,10 @@ export type AllProviders =
 	| 'bingwebmaster'
 	| 'bird'
 	| 'bitbucket'
+	| 'bitly'
 	| 'bitwarden'
 	| 'blackbaud'
+	| 'blandai'
 	| 'blazemeter'
 	| 'blocknative'
 	| 'bluesky'
@@ -2229,6 +2386,7 @@ export type AllProviders =
 	| 'claidai'
 	| 'classmarker'
 	| 'clay'
+	| 'cleverreach'
 	| 'clickhouse'
 	| 'clickmeeting'
 	| 'clicksend'
@@ -2244,11 +2402,13 @@ export type AllProviders =
 	| 'cloudflarebrowserrendering'
 	| 'cloudinary'
 	| 'cloudlayer'
+	| 'cloudsmith'
 	| 'clover'
 	| 'coassemble'
 	| 'coda'
 	| 'codacy'
 	| 'codeinterpreter'
+	| 'codemagic'
 	| 'codereadr'
 	| 'cody'
 	| 'cohere'
@@ -2262,6 +2422,7 @@ export type AllProviders =
 	| 'companieshouse'
 	| 'companyenrich'
 	| 'composio'
+	| 'configcat'
 	| 'confluence'
 	| 'connecteam'
 	| 'constantcontact'
@@ -2270,6 +2431,7 @@ export type AllProviders =
 	| 'contextdev'
 	| 'contextsevenmcp'
 	| 'conversiontools'
+	| 'convertapi'
 	| 'convex'
 	| 'convoloai'
 	| 'copper'
@@ -2277,6 +2439,8 @@ export type AllProviders =
 	| 'countdownapi'
 	| 'craftmypdf'
 	| 'crawl4ai'
+	| 'crawlbase'
+	| 'creatomate'
 	| 'crisp'
 	| 'crowdin'
 	| 'crowterminal'
@@ -2293,6 +2457,7 @@ export type AllProviders =
 	| 'dadataru'
 	| 'daffy'
 	| 'daily'
+	| 'dailybot'
 	| 'databox'
 	| 'databricks'
 	| 'databuddy'
@@ -2307,10 +2472,14 @@ export type AllProviders =
 	| 'defillama'
 	| 'demio'
 	| 'deployhq'
+	| 'deputy'
 	| 'desktime'
+	| 'devcycle'
 	| 'devinmcp'
+	| 'dialmycalls'
 	| 'dialpad'
 	| 'diffbot'
+	| 'dify'
 	| 'digicert'
 	| 'digitalocean'
 	| 'discord'
@@ -2337,12 +2506,14 @@ export type AllProviders =
 	| 'dropboxsign'
 	| 'dropcontact'
 	| 'dub'
+	| 'dungeonfighteronline'
 	| 'dynapictures'
 	| 'dynatrace'
 	| 'e2b'
 	| 'ebay'
 	| 'echtpost'
 	| 'ecologi'
+	| 'edenai'
 	| 'egnyte'
 	| 'elasticemail'
 	| 'elasticsearch'
@@ -2361,6 +2532,7 @@ export type AllProviders =
 	| 'erpnext'
 	| 'esputnik'
 	| 'etermin'
+	| 'etsy'
 	| 'eventbrite'
 	| 'eventee'
 	| 'eventzilla'
@@ -2375,6 +2547,7 @@ export type AllProviders =
 	| 'faraday'
 	| 'fathom'
 	| 'fathomai'
+	| 'fellow'
 	| 'felt'
 	| 'fibery'
 	| 'fidel'
@@ -2415,6 +2588,7 @@ export type AllProviders =
 	| 'freshsales'
 	| 'freshservice'
 	| 'front'
+	| 'fullenrich'
 	| 'fullstory'
 	| 'fundable'
 	| 'gagelist'
@@ -2452,6 +2626,7 @@ export type AllProviders =
 	| 'googlebigquery'
 	| 'googlebusinessprofile'
 	| 'googlecalendar'
+	| 'googlechat'
 	| 'googlecloud'
 	| 'googledriveactivity'
 	| 'googleforms'
@@ -2484,6 +2659,7 @@ export type AllProviders =
 	| 'gumroad'
 	| 'habitica'
 	| 'hackernews'
+	| 'halopsa'
 	| 'handwrytten'
 	| 'happyscribe'
 	| 'harvest'
@@ -2511,12 +2687,14 @@ export type AllProviders =
 	| 'huggingface'
 	| 'humanitix'
 	| 'hunterio'
+	| 'hydradb'
 	| 'hypeauditor'
 	| 'hyperbrowser'
 	| 'icypeas'
 	| 'idealpostcodes'
 	| 'identitycheck'
 	| 'ignisign'
+	| 'ilovepdf'
 	| 'imagekit'
 	| 'imagior'
 	| 'imejisio'
@@ -2533,8 +2711,10 @@ export type AllProviders =
 	| 'instantly'
 	| 'intercom'
 	| 'interzoid'
+	| 'ip2location'
 	| 'ip2proxy'
 	| 'ip2whois'
+	| 'ipdataco'
 	| 'ipinfo'
 	| 'iplocate'
 	| 'jigsawstack'
@@ -2557,6 +2737,7 @@ export type AllProviders =
 	| 'kibana'
 	| 'kick'
 	| 'kickbox'
+	| 'kintone'
 	| 'kit'
 	| 'klaviyo'
 	| 'klazify'
@@ -2567,6 +2748,7 @@ export type AllProviders =
 	| 'kommo'
 	| 'kontentai'
 	| 'krakenio'
+	| 'krea'
 	| 'kroger'
 	| 'labs64netlicensing'
 	| 'langfuse'
@@ -2592,6 +2774,8 @@ export type AllProviders =
 	| 'litescrape'
 	| 'livesession'
 	| 'lob'
+	| 'lodgify'
+	| 'logbrew'
 	| 'logodev'
 	| 'lokalise'
 	| 'looker'
@@ -2609,9 +2793,12 @@ export type AllProviders =
 	| 'mailcheck'
 	| 'mailchimp'
 	| 'mailcoach'
+	| 'mailerlite'
+	| 'mailersend'
 	| 'mailgun'
 	| 'mailsso'
 	| 'mailtrap'
+	| 'maintainx'
 	| 'make'
 	| 'mapbox'
 	| 'maritime'
@@ -2622,8 +2809,11 @@ export type AllProviders =
 	| 'memberspot'
 	| 'mercury'
 	| 'merriamwebsterdict'
+	| 'meshy'
 	| 'metaads'
 	| 'metabase'
+	| 'mezmo'
+	| 'microsoftadvertising'
 	| 'microsoftbookings'
 	| 'microsoftclarity'
 	| 'microsoftdefender'
@@ -2631,6 +2821,7 @@ export type AllProviders =
 	| 'microsoftintune'
 	| 'microsoftplanner'
 	| 'microsofttodo'
+	| 'millionverifier'
 	| 'mindbody'
 	| 'minerstat'
 	| 'minimax'
@@ -2655,7 +2846,9 @@ export type AllProviders =
 	| 'moz'
 	| 'motion'
 	| 'mrscraper'
+	| 'mural'
 	| 'mux'
+	| 'mxtechnologies'
 	| 'mxtoolbox'
 	| 'n8n'
 	| 'nango'
@@ -2676,14 +2869,18 @@ export type AllProviders =
 	| 'neverbounce'
 	| 'newsapi'
 	| 'nextdns'
+	| 'nocodb'
 	| 'nocrm'
 	| 'northflank'
 	| 'notion'
+	| 'nozbeteams'
 	| 'ntfy'
+	| 'nusiiproposals'
 	| 'nutshell'
 	| 'ocrspace'
 	| 'ocrwebservice'
 	| 'octen'
+	| 'odoo'
 	| 'okta'
 	| 'ollama'
 	| 'olostep'
@@ -2701,6 +2898,7 @@ export type AllProviders =
 	| 'openweathermap'
 	| 'orbit'
 	| 'oura'
+	| 'outline'
 	| 'outlook'
 	| 'pagerduty'
 	| 'pandadoc'
@@ -2727,10 +2925,12 @@ export type AllProviders =
 	| 'perplexityai'
 	| 'personio'
 	| 'phantombuster'
+	| 'phrase'
 	| 'piggy'
 	| 'pinata'
 	| 'pinecone'
 	| 'pingdom'
+	| 'pinterest'
 	| 'pipedrive'
 	| 'penpot'
 	| 'perigon'
@@ -2766,22 +2966,28 @@ export type AllProviders =
 	| 'postman'
 	| 'prisma'
 	| 'productboard'
+	| 'productlane'
 	| 'proofly'
 	| 'prospeo'
 	| 'publora'
+	| 'pumble'
 	| 'pushbullet'
 	| 'pushover'
+	| 'pylon'
 	| 'qdrant'
 	| 'quaderno'
 	| 'quickbooks'
+	| 'quicknode'
 	| 'radar'
 	| 'ragie'
 	| 'ragic'
+	| 'raindrop'
 	| 'raisely'
 	| 'railway'
 	| 'ramp'
 	| 'rawg'
 	| 'razorpay'
+	| 'readwise'
 	| 'realphonevalidation'
 	| 'reamaze'
 	| 'recallai'
@@ -2825,12 +3031,15 @@ export type AllProviders =
 	| 'saperly'
 	| 'sapsuccessfactors'
 	| 'satismeter'
+	| 'saucelabs'
 	| 'scaleai'
 	| 'scheduleonce'
 	| 'scrapecreators'
 	| 'scrapedo'
 	| 'scrapegraphai'
+	| 'scrapfly'
 	| 'scrapingant'
+	| 'scrapingbee'
 	| 'screenshotfyi'
 	| 'screenshotone'
 	| 'search1api'
@@ -2845,9 +3054,11 @@ export type AllProviders =
 	| 'sendgrid'
 	| 'sensibo'
 	| 'sentry'
+	| 'seranking'
 	| 'serpapi'
 	| 'serper'
 	| 'serply'
+	| 'serpstat'
 	| 'servicem8'
 	| 'servicenow'
 	| 'sevdesk'
@@ -2867,6 +3078,7 @@ export type AllProviders =
 	| 'simlacom'
 	| 'simpleanalytics'
 	| 'simplekpi'
+	| 'simplelocalize'
 	| 'simplero'
 	| 'simplesat'
 	| 'sitespeakai'
@@ -2874,11 +3086,15 @@ export type AllProviders =
 	| 'slackbot'
 	| 'slite'
 	| 'smartlead'
+	| 'smartrecruiters'
+	| 'smartsheet'
 	| 'smsalert'
 	| 'smtp2go'
+	| 'smugmug'
 	| 'snapchat'
 	| 'snowflake'
 	| 'sourcegraph'
+	| 'spider'
 	| 'splitwise'
 	| 'splunk'
 	| 'spondyr'
@@ -2924,6 +3140,7 @@ export type AllProviders =
 	| 'tapfiliate'
 	| 'tally'
 	| 'tave'
+	| 'teamleader'
 	| 'telnyx'
 	| 'teltel'
 	| 'thanksio'
@@ -2941,10 +3158,13 @@ export type AllProviders =
 	| 'theirstack'
 	| 'theoddsapi'
 	| 'thinkific'
+	| 'threads'
 	| 'ticketmaster'
 	| 'ticktick'
 	| 'tiingo'
 	| 'tikhub'
+	| 'tiktok'
+	| 'tiktokads'
 	| 'timecamp'
 	| 'timelink'
 	| 'timely'
@@ -2980,6 +3200,7 @@ export type AllProviders =
 	| 'twocaptcha'
 	| 'twochat'
 	| 'typeform'
+	| 'typefully'
 	| 'typesafe'
 	| 'u301'
 	| 'unione'
@@ -2992,6 +3213,7 @@ export type AllProviders =
 	| 'uptimerobot'
 	| 'userflow'
 	| 'userlist'
+	| 'valyu'
 	| 'vapi'
 	| 'vaquill'
 	| 'vectorshift'
@@ -3001,6 +3223,7 @@ export type AllProviders =
 	| 'vimeo'
 	| 'virustotal'
 	| 'vivaengage'
+	| 'voiceflow'
 	| 'voyage'
 	| 'vpndetection'
 	| 'waboxapp'
@@ -3034,6 +3257,7 @@ export type AllProviders =
 	| 'worldnewsapi'
 	| 'wrike'
 	| 'writer'
+	| 'wufoo'
 	| 'xero'
 	| 'xquik'
 	| 'yandex'
@@ -3074,6 +3298,7 @@ export type AllProviders =
 	| 'zohoworkdrive'
 	| 'zoom'
 	| 'zoominfo'
+	| 'zyte'
 	| (string & {});
 
 export type AuthTypes =
