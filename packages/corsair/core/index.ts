@@ -1,5 +1,6 @@
 import type { CorsairDatabase } from '../db/kysely/database';
 import { createCorsairDatabase } from '../db/kysely/database';
+import type { EncryptedSearchOptions } from '../db/kysely/orm';
 import type { HubConfig } from '../hub';
 import { resolveHubConfigInput } from '../hub';
 import {
@@ -40,6 +41,7 @@ export type CorsairInternalConfig = {
 	manual?: CorsairManualConfig;
 	hub?: HubConfig;
 	encryptDataAtRest: boolean;
+	encryptedSearch?: EncryptedSearchOptions;
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -128,6 +130,7 @@ export function createCorsair<const Plugins extends readonly CorsairPlugin[]>(
 				})
 			: undefined,
 		encryptDataAtRest: config.encryptDataAtRest === true,
+		encryptedSearch: config.encryptedSearch,
 	};
 
 	const permissions = buildPermissionsNamespace(resolvedDatabase);
