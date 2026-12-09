@@ -1249,9 +1249,9 @@ export type EdenAIMintedManagementKey = {
 	secret?: string | null;
 };
 
-/** One entry of a model list: a routable model with its endpoints nested (view `models`, the default), or one provider endpoint (view `endpoints`). */
+/** One entry of a model list: a model with its provider endpoints nested (view `models`), or one provider endpoint (view `endpoints`). Each list route's `view` field gives its default view. */
 export type EdenAIModelListEntry = {
-	/** View `models`: The routable model name, with no provider prefix (e.g. 'gpt-oss-120b'), or a routing policy you can call (`policy/{name}`). Send this as `model` to let Eden AI choose which provider serves it. A model your organization hosts keeps its full id, as in the `endpoints` view: it runs… */
+	/** View `models`: the model name with no provider prefix (e.g. 'gpt-oss-120b'), or a routing policy (`policy/{name}`); a model your organization hosts keeps its full id. View `endpoints`: the provider/model identifier (e.g. 'openai/gpt-4'). Which form a feature takes as `model` is in the `view`… */
 	id?: string | null;
 	/** View `models`: Object type. View `endpoints`: Object type. */
 	object?: string | null;
