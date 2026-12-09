@@ -210,6 +210,23 @@ const RelayEnvelopeSchema = z.object({
 });
 
 /**
+ * Shopify's Retry-After header as Hub passed it on, in milliseconds like
+ * core's own reader (`ApiError.retryAfter` is a delay in ms): seconds, which
+ * Shopify sends as "2.0", or an HTTP date.
+ */
+export function retryAfterMs(value: string | undefined): number | undefined {
+	const text = value?.trim();
+	if (!text) return undefined;
+	if (/^\d+(\.\d+)?$/.test(text)) {
+		const delay = Math.round(Number(text) * 1000);
+		return Number.isSafeInteger(delay) ? delay : undefined;
+	}
+	if (!/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)/.test(text)) return undefined;
+	const at = Date.parse(text.includes(',') ? text : `${text} GMT`);
+	return Number.isFinite(at) ? Math.max(0, at - Date.now()) : undefined;
+}
+
+/**
  * Hub's answer turned into what `request()` gives for a direct call: the body
  * on a 2xx, an `ApiError` with Shopify's status otherwise, so the 401 renewal,
  * the 429 handler and replay safety work the same either way.
@@ -255,7 +272,9 @@ async function relayGraphql<T>(
 		} catch {
 			throw new ShopifyAPIError(
 				`Corsair Hub answered the Shopify call with something other than JSON (HTTP ${response.status}). Check the Hub API URL.`,
-				{ status: response.status },
+				// Hub's (or a proxy's) 401 isn't Shopify refusing the store
+				// token, so it must not trigger a token renewal.
+				{ status: response.status === 401 ? undefined : response.status },
 			);
 		}
 	} catch (error) {
@@ -308,12 +327,12 @@ async function relayGraphql<T>(
 	}
 	const { status, body, retryAfter } = envelope.data;
 	if (status >= 200 && status < 300) return body as T;
-	const seconds = retryAfter ? Number(retryAfter) : Number.NaN;
+	const delayMs = retryAfterMs(retryAfter);
 	throw new ApiError(
 		{ method: 'POST', url },
 		{ url, ok: false, status, statusText: '', body },
 		`Shopify returned HTTP ${status}`,
-		Number.isFinite(seconds) ? { retryAfter: seconds } : undefined,
+		delayMs === undefined ? undefined : { retryAfter: delayMs },
 	);
 }
 
