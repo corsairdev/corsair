@@ -219,7 +219,44 @@ const REDACTED = '[REDACTED]';
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
 
-const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+/**
+ * Email addresses, found as core's pattern (async-core/redact.ts) finds them
+ * but in linear time: from each `@`, at most 64 local-part characters before
+ * it (the RFC limit) and a domain of at most 255 after it, so a long error
+ * body can't make a regex backtrack over every position.
+ */
+const CONTACT_EMAIL_LOCAL = /[A-Za-z0-9._%+-]/;
+const CONTACT_EMAIL_DOMAIN = /^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
+
+function withoutEmailAddresses(text: string): string {
+	let at = text.indexOf('@');
+	if (at === -1) return text;
+	let out = '';
+	let done = 0;
+	while (at !== -1) {
+		let start = at;
+		while (
+			start > done &&
+			at - start < 64 &&
+			CONTACT_EMAIL_LOCAL.test(text.charAt(start - 1))
+		) {
+			start--;
+		}
+		const domain =
+			start < at
+				? CONTACT_EMAIL_DOMAIN.exec(text.slice(at + 1, at + 256))
+				: null;
+		if (domain) {
+			out += `${text.slice(done, start)}${REDACTED}`;
+			done = at + 1 + domain[0].length;
+			at = text.indexOf('@', done);
+		} else {
+			at = text.indexOf('@', at + 1);
+		}
+	}
+	return out + text.slice(done);
+}
+
 /** International (`+34 666 666 666`, `+14155550100`) and North American (`(415) 555-0100`) numbers. */
 const PHONE =
 	/\+\d[\d ().-]{5,18}\d|(?<![\w])\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}(?![\w])/g;
@@ -232,7 +269,7 @@ const PHONE =
 export function scrubContacts(value: unknown, depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') {
-		return value.replace(EMAIL, REDACTED).replace(PHONE, REDACTED);
+		return withoutEmailAddresses(value).replace(PHONE, REDACTED);
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) => scrubContacts(item, depth + 1));
