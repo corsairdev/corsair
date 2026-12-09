@@ -19,8 +19,9 @@ import {
 	verifyCleverReachCallToken,
 } from './index';
 
-// What a tenant stores after webhooks.register: the `verify` value it sent
-// and the `call_token` CleverReach returned.
+// What webhooks.register stores on a tenant: the `verify` value it sent and
+// the `call_token` CleverReach returned (its `secret` is added in the
+// encrypted-field tests).
 const verifyToken = 'acme-verify-token-0001';
 const callToken = 'c4ll7ok3n-acme-8f2d61';
 const stored = `verify=${verifyToken} call=${callToken}`;
@@ -160,13 +161,20 @@ describe('CleverReach call token', () => {
 		).resolves.toMatchObject({ success: false, statusCode: 400 });
 	});
 
-	it('reads the stored verify token and every call token', () => {
+	it('reads the stored verify token, every call token and every secret', () => {
 		expect(
 			parseCleverReachWebhookSecret(
-				`  verify=${verifyToken}\ncall=one call=two  `,
+				`  verify=${verifyToken}\ncall=one secret=s1 call=two  secret=s2`,
 			),
-		).toEqual({ verifyToken, callTokens: ['one', 'two'] });
-		expect(parseCleverReachWebhookSecret('')).toEqual({ callTokens: [] });
+		).toEqual({
+			verifyToken,
+			callTokens: ['one', 'two'],
+			secrets: ['s1', 's2'],
+		});
+		expect(parseCleverReachWebhookSecret('')).toEqual({
+			callTokens: [],
+			secrets: [],
+		});
 		expect(
 			verifyCleverReachCallToken(
 				{ headers: { 'X-CR-Calltoken': 'two' } },
@@ -289,6 +297,35 @@ describe('CleverReach encrypted fields', () => {
 		).toBeUndefined();
 		expect(decryptCleverReachValue('00ff', secret)).toBeUndefined();
 	});
+
+	it("adds receiver.deleted's decrypted email when a stored secret opens it", async () => {
+		const encrypted =
+			'00112233445566778899aabbccddeeff242cbf42982d143cd70cd975d61bf7132977cac6ce273e8fe2a1909f585a88dd';
+		const payload = {
+			event: 'receiver.deleted',
+			condition: '1939',
+			payload: { pool_id: '42', group_id: '1939', email: encrypted },
+		};
+		const deliver = (key: string) =>
+			webhookFor('receiver.deleted').handler(
+				{ key } as unknown as CleverReachContext,
+				{ headers: headersWith(), payload, rawBody: JSON.stringify(payload) },
+			);
+		// The registration's secret is stored next to an older one.
+		await expect(
+			deliver(`${stored} secret=older-secret secret=${secret}`),
+		).resolves.toMatchObject({
+			success: true,
+			data: {
+				payload: { email: encrypted, decrypted_email: 'jane@example.com' },
+			},
+		});
+		const withoutSecret = await deliver(stored);
+		expect(withoutSecret).toMatchObject({ success: true });
+		expect(
+			(withoutSecret.data as { payload: Record<string, unknown> }).payload,
+		).not.toHaveProperty('decrypted_email');
+	});
 });
 
 describe('CleverReach webhook secret', () => {
@@ -297,12 +334,15 @@ describe('CleverReach webhook secret', () => {
 		plugin.keyBuilder as unknown as KeyBuilder;
 	const keys = { get_webhook_signature: () => Promise.resolve(stored) };
 
-	it('uses the webhookSecret option for the default tenant', async () => {
+	it('reads the webhookSecret option, then the stored secret, for the default tenant', async () => {
 		await expect(
 			keyBuilderOf(
 				cleverreach({ webhookSecret: 'verify=option call=option-call' }),
 			)({ authType: 'oauth_2', keys }, 'webhook'),
-		).resolves.toBe('verify=option call=option-call');
+		).resolves.toBe(`verify=option call=option-call ${stored}`);
+		await expect(
+			keyBuilderOf(cleverreach())({ authType: 'oauth_2', keys }, 'webhook'),
+		).resolves.toBe(stored);
 	});
 
 	it("gives a named tenant its account's stored secret, never the option", async () => {

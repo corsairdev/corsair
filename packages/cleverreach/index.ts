@@ -43,10 +43,11 @@ export type CleverReachPluginOptions = {
 	hooks?: InternalCleverReachPlugin['hooks'];
 	webhookHooks?: InternalCleverReachPlugin['webhookHooks'];
 	/**
-	 * The default tenant's webhook secret: `verify=<token> call=<call_token>`,
-	 * the `verify` value its endpoint was registered with and the `call_token`
-	 * webhooks.register returned (one `call=` per registration). Other tenants
-	 * store theirs as the account's `webhook_signature`.
+	 * Webhook tokens for the default tenant, read before the ones
+	 * webhooks.register stores on it: `verify=<token>` (the token its endpoint
+	 * answers CleverReach's check with), `call=<call_token>` and
+	 * `secret=<secret>` per registration made elsewhere, separated by spaces.
+	 * Not needed when webhooks.register makes the registrations.
 	 */
 	webhookSecret?: string;
 	errorHandlers?: CorsairErrorHandler;
@@ -84,6 +85,11 @@ export type CleverReachEndpoints = {
 };
 
 export { cleverreachEndpointSchemas };
+// receiver.deleted's encrypted email, for a registration secret kept elsewhere.
+export {
+	decryptCleverReachValue,
+	parseCleverReachWebhookSecret,
+} from './webhooks';
 
 // One entry per operation, generated with the catalog (endpoints/catalog.ts).
 const cleverreachEndpointMeta =
@@ -219,13 +225,14 @@ export function cleverreach<
 		keyBuilder: async (ctx: CleverReachKeyBuilderContext, source) => {
 			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source === 'webhook') {
-				// verify=<token> call=<call_token>, from the tenant's own registration.
-				if (isDefaultTenant && options.webhookSecret) {
-					return options.webhookSecret;
-				}
-				return (
-					(await tryGetStoredKey(() => ctx.keys?.get_webhook_signature())) ?? ''
+				// verify=<token> call=<call_token> secret=<secret>: the default
+				// tenant's option first, then what webhooks.register stored.
+				const stored = await tryGetStoredKey(() =>
+					ctx.keys?.get_webhook_signature(),
 				);
+				return [isDefaultTenant ? options.webhookSecret : undefined, stored]
+					.filter(Boolean)
+					.join(' ');
 			}
 			if (source !== 'endpoint') return '';
 			if (ctx.authType === 'oauth_2') {

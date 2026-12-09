@@ -580,7 +580,7 @@ export const cleverreachEndpointMeta = {
 	'groups.create': {
 		riskLevel: 'write',
 		description:
-			'Creates a group (receiver list). `name` is required; `receiver_info` describes who is on it, `locked` blocks changes and `backup` keeps a backup.',
+			'Creates a group (receiver list). `name` is required; `receiver_info` describes who is on it, `locked` protects the group from being deleted, `backup` keeps a backup and `imprint` takes an imprint ID (imprints.list).',
 	},
 	'groups.createAttribute': {
 		riskLevel: 'write',
@@ -764,7 +764,6 @@ export const cleverreachEndpointMeta = {
 	},
 	'receivers.activate': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Activates a receiver in a group at once, so its mailings reach them, without a double opt-in confirmation.',
 	},
@@ -818,11 +817,10 @@ export const cleverreachEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Adds one receiver to a group. Without `activated` or `deactivated` the new receiver is active at once (registered and activated now), so it can receive mailings; leave out `activated` when a double opt-in mail should activate it. `check_blacklist` refuses blacklisted addresses.',
+			'Adds one receiver to a group. Sent without `registered`, `activated` and `deactivated`, the new receiver is active at once and can receive mailings. For one who must confirm a double opt-in first, send `registered` (the current Unix time) with `activated: 0`: the receiver stays inactive until it confirms the double opt-in mail, which a CleverReach flow or form sends (this call sends none). `check_blacklist` refuses blacklisted addresses.',
 	},
 	'receivers.deactivate': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
 			'Deactivates a receiver in a group, so its mailings no longer reach them. receivers.activate reverses it.',
 	},
@@ -883,7 +881,7 @@ export const cleverreachEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Adds several receivers to a group in one call and returns each one's ID and status. New receivers without `activated` or `deactivated` are active at once.",
+			"Adds several receivers to a group in one call and returns each one's ID and status. New receivers without `registered`, `activated` and `deactivated` are active at once; send `registered` with `activated: 0` for one who must confirm a double opt-in first.",
 	},
 	'receivers.list': {
 		riskLevel: 'read',
@@ -992,7 +990,7 @@ export const cleverreachEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Updates the receivers whose email is in the group and adds the rest; returns each one's ID and status. New receivers without `activated` or `deactivated` are active at once; `deactivated` other than 0 deactivates and 0 can reactivate.",
+			"Updates the receivers whose email is in the group and adds the rest; returns each one's ID and status. New receivers without `registered`, `activated` and `deactivated` are active at once (send `registered` with `activated: 0` for one who must confirm a double opt-in first); `deactivated` other than 0 deactivates and 0 can reactivate.",
 	},
 	'receivers.upsertManyPlus': {
 		riskLevel: 'destructive',
@@ -1074,7 +1072,7 @@ export const cleverreachEndpointMeta = {
 			'Deletes the webhook registration for an event or category with one condition (a group, flow or automation collection ID). CleverReach answers 404 `nothing to delete` when there is none.',
 	},
 	'webhooks.list': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			"Lists the account's webhook registrations: each event or category, its condition and URL; JSON null when there are none. Rated destructive like a read of secrets: the live run couldn't make a registration to see whether the list includes each one's call token.",
 	},
@@ -1082,7 +1080,7 @@ export const cleverreachEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Registers a webhook: CleverReach first sends a GET with a `secret` query parameter to `url`, which must answer the `verify` token, a space and that secret (otherwise 400 `verification failed`), then returns a `call_token` (sent as `x-cr-calltoken` on every event) and a `secret` that decrypts encrypted payload fields. Store both.',
+			"Registers a webhook for an event or category on `url`. CleverReach first checks the endpoint with a GET; the call answers it with this tenant's verify token, which it makes and stores on the tenant when there is none. CleverReach's call token (sent as `x-cr-calltoken` on every event) and encryption secret are stored on the tenant too and never returned; `tokens_stored` says whether they were. Put the tenant in `url` (`?tenantId=<tenant>`): a delivery names no account.",
 	},
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof cleverreachEndpointsNested

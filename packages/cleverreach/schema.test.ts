@@ -154,7 +154,7 @@ describe('risk levels (R8)', () => {
 				(o) =>
 					cleverreachEndpointMeta[o.id as keyof typeof cleverreachEndpointMeta]
 						.riskLevel !==
-					(['myContent.get', 'myContent.list', 'webhooks.list'].includes(o.id)
+					(['myContent.get', 'myContent.list'].includes(o.id)
 						? 'destructive'
 						: 'read'),
 			)

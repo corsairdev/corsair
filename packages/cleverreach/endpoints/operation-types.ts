@@ -291,15 +291,15 @@ export type CleverReachOperationInputs = {
 		filter_id: string;
 	};
 	'filters.getCount': {
-		/** Group ID */
-		filter_id: string;
 		/** Filter ID */
+		filter_id: string;
+		/** Group ID */
 		group_id: string;
 	};
 	'filters.getStats': {
-		/** Group ID */
-		filter_id: string;
 		/** Filter ID */
+		filter_id: string;
+		/** Group ID */
 		group_id: string;
 	};
 	'filters.list': {
@@ -398,25 +398,25 @@ export type CleverReachOperationInputs = {
 	};
 	'flows.delete': {
 		/** id of the Flow */
-		id: CleverReachJsonValue;
+		id: string;
 	};
 	'flows.get': {
 		/** id of the Flow */
-		id: CleverReachJsonValue;
+		id: string;
 	};
 	'flows.getCaptchaDifficulty': {
 		/** id of the Flow */
-		id: CleverReachJsonValue;
+		id: string;
 	};
 	'flows.getEmbedCode': {
 		/** id of the Flow */
-		id: CleverReachJsonValue;
+		id: string;
 	};
 	'flows.getSettings': {
 		/** id of the Flow */
-		id: CleverReachJsonValue;
+		id: string;
 		/** step */
-		step: CleverReachJsonValue;
+		step: string;
 	};
 	'flows.list': {
 		/** filter for specific playbooks */
@@ -428,21 +428,21 @@ export type CleverReachOperationInputs = {
 	};
 	'flows.listHistory': {
 		/** id of the Flow */
-		id: CleverReachJsonValue;
+		id: string;
 	};
 	'flows.resetCaptchaDifficulty': {
 		/** id of the Flow */
-		id: CleverReachJsonValue;
+		id: string;
 	};
 	'flows.restoreVersion': {
 		/** id of the Flow */
-		id: CleverReachJsonValue;
+		id: string;
 		/** id flowhistory to restore */
-		restoreid: CleverReachJsonValue;
+		restoreid: string;
 	};
 	'flows.setCaptchaDifficulty': {
 		/** id of the Flow */
-		id: CleverReachJsonValue;
+		id: string;
 		difficulty?: number;
 	};
 	'groups.addToBlacklist': {
@@ -460,12 +460,12 @@ export type CleverReachOperationInputs = {
 		name: string;
 		/** Notes about the receivers in this list */
 		receiver_info?: string;
-		/** lock group from deleting (default: false) */
+		/** Protects the group from being deleted. */
 		locked?: boolean;
 		/** backup group (default: true) */
 		backup?: boolean;
-		/** default imprint id (default: null) */
-		imprint?: boolean;
+		/** Imprint ID (imprints.list) the group's mailings show in their footer. */
+		imprint?: number;
 	};
 	'groups.createAttribute': {
 		/** ID of group */
@@ -696,13 +696,13 @@ export type CleverReachOperationInputs = {
 	};
 	'playbooks.get': {
 		/** name of the playbook */
-		name: CleverReachJsonValue;
+		name: string;
 	};
 	'playbooks.getStep': {
 		/** name of the playbook */
-		name: CleverReachJsonValue;
+		name: string;
 		/** name of the playbookstep */
-		step: CleverReachJsonValue;
+		step: string;
 	};
 	'receivers.activate': {
 		/** ID or Email of the receiver */
@@ -828,7 +828,7 @@ export type CleverReachOperationInputs = {
 		email: string;
 		/** Unix time the receiver registered; send the current time for a new receiver. */
 		registered?: number;
-		/** Unix time the receiver was activated. Send it only to activate at once (no double opt-in mail then); leave it out when a double opt-in mail activates the receiver later. */
+		/** Unix time the receiver was activated. A new receiver sent without `registered`, `activated` and `deactivated` is active at once. For one who must confirm a double opt-in first, send `registered` (the current Unix time) with `activated: 0`: the receiver stays inactive until it confirms the double… */
 		activated?: number;
 		/** Anything but 0 makes the receiver inactive; 0 can reactivate one. Leave it out unless you mean to change the status. */
 		deactivated?: number;
@@ -941,7 +941,7 @@ export type CleverReachOperationInputs = {
 			email: string;
 			/** Unix time the receiver registered; send the current time for a new receiver. */
 			registered?: number;
-			/** Unix time the receiver was activated. Send it only to activate at once (no double opt-in mail then); leave it out when a double opt-in mail activates the receiver later. */
+			/** Unix time the receiver was activated. A new receiver sent without `registered`, `activated` and `deactivated` is active at once. For one who must confirm a double opt-in first, send `registered` (the current Unix time) with `activated: 0`: the receiver stays inactive until it confirms the double… */
 			activated?: number;
 			/** Anything but 0 makes the receiver inactive; 0 can reactivate one. Leave it out unless you mean to change the status. */
 			deactivated?: number;
@@ -1142,7 +1142,7 @@ export type CleverReachOperationInputs = {
 		email?: string;
 		/** Unix time the receiver registered; send the current time for a new receiver. */
 		registered?: number;
-		/** Unix time the receiver was activated. Send it only to activate at once (no double opt-in mail then); leave it out when a double opt-in mail activates the receiver later. */
+		/** Unix time the receiver was activated. A new receiver sent without `registered`, `activated` and `deactivated` is active at once. For one who must confirm a double opt-in first, send `registered` (the current Unix time) with `activated: 0`: the receiver stays inactive until it confirms the double… */
 		activated?: number;
 		/** Anything but 0 makes the receiver inactive; 0 can reactivate one. Leave it out unless you mean to change the status. */
 		deactivated?: number;
@@ -1185,7 +1185,7 @@ export type CleverReachOperationInputs = {
 			email: string;
 			/** Unix time the receiver registered; send the current time for a new receiver. */
 			registered?: number;
-			/** Unix time the receiver was activated. Send it only to activate at once (no double opt-in mail then); leave it out when a double opt-in mail activates the receiver later. */
+			/** Unix time the receiver was activated. A new receiver sent without `registered`, `activated` and `deactivated` is active at once. For one who must confirm a double opt-in first, send `registered` (the current Unix time) with `activated: 0`: the receiver stays inactive until it confirms the double… */
 			activated?: number;
 			/** Anything but 0 makes the receiver inactive; 0 can reactivate one. Leave it out unless you mean to change the status. */
 			deactivated?: number;
@@ -1229,7 +1229,7 @@ export type CleverReachOperationInputs = {
 			email: string;
 			/** Unix time the receiver registered; send the current time for a new receiver. */
 			registered?: number;
-			/** Unix time the receiver was activated. Send it only to activate at once (no double opt-in mail then); leave it out when a double opt-in mail activates the receiver later. */
+			/** Unix time the receiver was activated. A new receiver sent without `registered`, `activated` and `deactivated` is active at once. For one who must confirm a double opt-in first, send `registered` (the current Unix time) with `activated: 0`: the receiver stays inactive until it confirms the double… */
 			activated?: number;
 			/** Anything but 0 makes the receiver inactive; 0 can reactivate one. Leave it out unless you mean to change the status. */
 			deactivated?: number;
@@ -1321,7 +1321,7 @@ export type CleverReachOperationInputs = {
 			email: string;
 			/** Unix time the receiver registered; send the current time for a new receiver. */
 			registered?: number;
-			/** Unix time the receiver was activated. Send it only to activate at once (no double opt-in mail then); leave it out when a double opt-in mail activates the receiver later. */
+			/** Unix time the receiver was activated. A new receiver sent without `registered`, `activated` and `deactivated` is active at once. For one who must confirm a double opt-in first, send `registered` (the current Unix time) with `activated: 0`: the receiver stays inactive until it confirms the double… */
 			activated?: number;
 			/** Anything but 0 makes the receiver inactive; 0 can reactivate one. Leave it out unless you mean to change the status. */
 			deactivated?: number;
@@ -1365,7 +1365,7 @@ export type CleverReachOperationInputs = {
 			email: string;
 			/** Unix time the receiver registered; send the current time for a new receiver. */
 			registered?: number;
-			/** Unix time the receiver was activated. Send it only to activate at once (no double opt-in mail then); leave it out when a double opt-in mail activates the receiver later. */
+			/** Unix time the receiver was activated. A new receiver sent without `registered`, `activated` and `deactivated` is active at once. For one who must confirm a double opt-in first, send `registered` (the current Unix time) with `activated: 0`: the receiver stays inactive until it confirms the double… */
 			activated?: number;
 			/** Anything but 0 makes the receiver inactive; 0 can reactivate one. Leave it out unless you mean to change the status. */
 			deactivated?: number;
@@ -1532,8 +1532,6 @@ export type CleverReachOperationInputs = {
 		event: string;
 		/** Optional filter: a group ID for receiver, form, filter and group events, a flow ID for flow events, an automation collection ID for automation events. */
 		condition?: string;
-		/** Verification token (10-50 characters). The endpoint must answer the verification GET with this token, a space, and the `secret` query parameter. */
-		verify: string;
 	};
 };
 
@@ -1771,9 +1769,12 @@ export type CleverReachOperationOutputs = {
 		difficulty?: CleverReachJsonValue | null;
 	};
 	'flows.getEmbedCode': {
-		form?: CleverReachJsonValue | null;
-		script?: CleverReachJsonValue | null;
-		styles?: CleverReachJsonValue | null;
+		/** The signup form HTML to place on a page. */
+		form?: string | null;
+		/** The script tag the form needs. */
+		script?: string | null;
+		/** The form's CSS. */
+		styles?: string | null;
 	};
 	'flows.getSettings': {
 		page?: {
@@ -2513,9 +2514,7 @@ export type CleverReachOperationOutputs = {
 	'webhooks.list': CleverReachJsonValue;
 	'webhooks.register': {
 		success?: boolean | null;
-		/** Sent as `x-cr-calltoken` on every event; check it against this value. */
-		call_token?: string | null;
-		/** Decrypts encrypted payload fields (AES-256-CBC, key = SHA-256 of the secret). */
-		secret?: string | null;
+		/** Whether the registration's call token and secret were stored on this tenant, where the webhook check reads them. When false, events to this endpoint are refused: delete the registration (webhooks.delete) and register again once the tenant's key store works. */
+		tokens_stored?: boolean | null;
 	};
 };

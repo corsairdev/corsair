@@ -102,7 +102,7 @@ Deletes an attribute with its value on every receiver. It can't be undone.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.attributes.delete({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.attributes.delete({ id: '4281' });
 ```
 
 **Input**
@@ -127,7 +127,7 @@ Returns one attribute: name, type, description, preview and default value, and i
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.attributes.get({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.attributes.get({ id: '4281' });
 ```
 
 **Input**
@@ -249,7 +249,7 @@ Changes an attribute's type, description, preview value or group. Its name can't
 **Risk:** `write`
 
 ```ts
-await corsair.cleverreach.api.attributes.update({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.attributes.update({ id: '4281', description: 'First name', preview_value: 'Bruce' });
 ```
 
 **Input**
@@ -292,7 +292,7 @@ Adds an email address to the account-wide blacklist with an optional comment, so
 **Risk:** `write`
 
 ```ts
-await corsair.cleverreach.api.blacklist.add({ email: 'ada@northwind-outfitters.com' });
+await corsair.cleverreach.api.blacklist.add({ email: 'ras@guhl.org', comment: 'Asked not to be mailed' });
 ```
 
 **Input**
@@ -327,7 +327,7 @@ Adds several email addresses to the account-wide blacklist at once; `items` hold
 
 ```ts
 await corsair.cleverreach.api.blacklist.addMany({
-	items: [{ email: 'ada@northwind-outfitters.com' }],
+	items: [{ email: 'ras@guhl.org', comment: 'Asked not to be mailed' }],
 });
 ```
 
@@ -393,7 +393,7 @@ Returns the emails from `emails` that are not blacklisted; with a `group_id`, th
 
 ```ts
 await corsair.cleverreach.api.blacklist.filterEmails({
-	emails: ['ada@northwind-outfitters.com'],
+	emails: ['bruce@gotham.com', 'ras@guhl.org'],
 });
 ```
 
@@ -421,7 +421,7 @@ Returns one blacklisted email address with its comment and the time it was added
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.blacklist.get({ email: 'ada@northwind-outfitters.com' });
+await corsair.cleverreach.api.blacklist.get({ email: 'ras@guhl.org' });
 ```
 
 **Input**
@@ -481,7 +481,7 @@ Removes an email address from the account-wide blacklist, so mailings can reach 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.blacklist.remove({ email: 'ada@northwind-outfitters.com' });
+await corsair.cleverreach.api.blacklist.remove({ email: 'ras@guhl.org' });
 ```
 
 **Input**
@@ -507,7 +507,7 @@ Removes several email addresses from the account-wide blacklist at once, so mail
 
 ```ts
 await corsair.cleverreach.api.blacklist.removeMany({
-	list: ['northwind-list'],
+	list: ['ras@guhl.org'],
 });
 ```
 
@@ -533,7 +533,7 @@ Changes the comment of a blacklisted email address (the email identifies the ent
 **Risk:** `write`
 
 ```ts
-await corsair.cleverreach.api.blacklist.update({ email: 'ada@northwind-outfitters.com' });
+await corsair.cleverreach.api.blacklist.update({ email: 'ras@guhl.org', comment: 'Unsubscribed by phone' });
 ```
 
 **Input**
@@ -747,8 +747,8 @@ await corsair.cleverreach.api.filters.getCount({ filter_id: '23', group_id: '193
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filter_id` | `string` | Yes | Group ID |
-| `group_id` | `string` | Yes | Filter ID |
+| `filter_id` | `string` | Yes | Filter ID |
+| `group_id` | `string` | Yes | Group ID |
 
 
 
@@ -773,8 +773,8 @@ await corsair.cleverreach.api.filters.getStats({ filter_id: '23', group_id: '193
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filter_id` | `string` | Yes | Group ID |
-| `group_id` | `string` | Yes | Filter ID |
+| `filter_id` | `string` | Yes | Filter ID |
+| `group_id` | `string` | Yes | Group ID |
 
 
 
@@ -911,8 +911,9 @@ Returns the receivers of `groups` that match `rules` without saving a filter: th
 
 ```ts
 await corsair.cleverreach.api.filters.preview({
-	rules: [{ field: 'northwind-field', logic: 'northwind-logic' }],
-	groups: ['northwind-groups'],
+	groups: ['1939'],
+	operator: 'AND',
+	rules: [{ field: 'email', logic: 'contains', condition: '@gotham.com' }],
 });
 ```
 
@@ -989,7 +990,11 @@ Returns receiver statistics for `groups` filtered by `rules` without saving a fi
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.filters.previewStats({});
+await corsair.cleverreach.api.filters.previewStats({
+	groups: ['1939'],
+	operator: 'AND',
+	rules: [{ field: 'email', logic: 'contains', condition: '@gotham.com' }],
+});
 ```
 
 **Input**
@@ -1092,7 +1097,18 @@ Creates a flow (a signup or unsubscribe form with its pages and double opt-in ma
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.flows.create({});
+await corsair.cleverreach.api.flows.create({
+	name: 'subscribe for Batnews',
+	description: 'This flow subscribes users to the Batnews newsletter.',
+	playbook: 'subscribe_embedded',
+	setup: {
+		domain: 'flow.cleverreach.com',
+		groupid: '1939',
+		sender_email: 'info@example.com',
+		sender_name: 'Jane Doe <Example GmbH>',
+		source: 'from flow',
+	},
+});
 ```
 
 **Input**
@@ -1132,14 +1148,14 @@ Deletes a flow; its form stops accepting signups. It can't be undone.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.flows.delete({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.flows.delete({ id: '0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `any` | Yes | id of the Flow |
+| `id` | `string` | Yes | id of the Flow |
 
 
 
@@ -1157,14 +1173,14 @@ Returns one flow: name, description, playbook, setup (group, sender, domain, lan
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.flows.get({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.flows.get({ id: '0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `any` | Yes | id of the Flow |
+| `id` | `string` | Yes | id of the Flow |
 
 
 
@@ -1194,14 +1210,14 @@ Returns the captcha difficulty a flow's form uses.
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.flows.getCaptchaDifficulty({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.flows.getCaptchaDifficulty({ id: '0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `any` | Yes | id of the Flow |
+| `id` | `string` | Yes | id of the Flow |
 
 
 
@@ -1224,14 +1240,14 @@ Returns the HTML code that embeds a flow's form on a website.
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.flows.getEmbedCode({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.flows.getEmbedCode({ id: '0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `any` | Yes | id of the Flow |
+| `id` | `string` | Yes | id of the Flow |
 
 
 
@@ -1239,9 +1255,9 @@ await corsair.cleverreach.api.flows.getEmbedCode({ id: 'doc_8f2k1x9q' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `form` | `any \| null` | No | — |
-| `script` | `any \| null` | No | — |
-| `styles` | `any \| null` | No | — |
+| `form` | `string \| null \| null` | No | The signup form HTML to place on a page. |
+| `script` | `string \| null \| null` | No | The script tag the form needs. |
+| `styles` | `string \| null \| null` | No | The form's CSS. |
 
 
 
@@ -1256,15 +1272,15 @@ Returns the settings of one step of a flow (a form, page or email in its playboo
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.flows.getSettings({ id: 'doc_8f2k1x9q', step: 'northwind-step' });
+await corsair.cleverreach.api.flows.getSettings({ id: '0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07', step: 'form' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `any` | Yes | id of the Flow |
-| `step` | `any` | Yes | step |
+| `id` | `string` | Yes | id of the Flow |
+| `step` | `string` | Yes | step |
 
 
 
@@ -1342,14 +1358,14 @@ Lists a flow's saved earlier versions, with the IDs flows.restoreVersion takes.
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.flows.listHistory({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.flows.listHistory({ id: '0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `any` | Yes | id of the Flow |
+| `id` | `string` | Yes | id of the Flow |
 
 
 
@@ -1367,14 +1383,14 @@ Removes a flow's custom captcha difficulty, so the form goes back to the default
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.flows.resetCaptchaDifficulty({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.flows.resetCaptchaDifficulty({ id: '0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `any` | Yes | id of the Flow |
+| `id` | `string` | Yes | id of the Flow |
 
 
 
@@ -1397,15 +1413,15 @@ Restores a flow to one of its earlier versions from flows.listHistory, replacing
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.flows.restoreVersion({ id: 'doc_8f2k1x9q', restoreid: '648d4dae-db77-59f1-a64e-16d26845ba81' });
+await corsair.cleverreach.api.flows.restoreVersion({ id: '0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07', restoreid: '648d4dae-db77-59f1-a64e-16d26845ba81' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `any` | Yes | id of the Flow |
-| `restoreid` | `any` | Yes | id flowhistory to restore |
+| `id` | `string` | Yes | id of the Flow |
+| `restoreid` | `string` | Yes | id flowhistory to restore |
 
 
 
@@ -1443,14 +1459,14 @@ Sets a custom captcha difficulty for a flow's public signup form. A lower diffic
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.flows.setCaptchaDifficulty({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.flows.setCaptchaDifficulty({ id: '0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07', difficulty: 2 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `any` | Yes | id of the Flow |
+| `id` | `string` | Yes | id of the Flow |
 | `difficulty` | `number` | No | — |
 
 
@@ -1476,7 +1492,7 @@ Adds an email address to one group's blocklist, so that group's mailings skip it
 **Risk:** `write`
 
 ```ts
-await corsair.cleverreach.api.groups.addToBlacklist({ group_id: '1939', email: 'ada@northwind-outfitters.com' });
+await corsair.cleverreach.api.groups.addToBlacklist({ group_id: '1939', email: 'ras@guhl.org' });
 ```
 
 **Input**
@@ -1502,7 +1518,7 @@ Deletes every receiver in a group but keeps the group and its settings. It can't
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.groups.clear({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.groups.clear({ id: '1939' });
 ```
 
 **Input**
@@ -1522,12 +1538,12 @@ await corsair.cleverreach.api.groups.clear({ id: 'doc_8f2k1x9q' });
 
 `groups.create`
 
-Creates a group (receiver list). `name` is required; `receiver_info` describes who is on it, `locked` blocks changes and `backup` keeps a backup.
+Creates a group (receiver list). `name` is required; `receiver_info` describes who is on it, `locked` protects the group from being deleted, `backup` keeps a backup and `imprint` takes an imprint ID (imprints.list).
 
 **Risk:** `write`
 
 ```ts
-await corsair.cleverreach.api.groups.create({ name: 'Summer collection' });
+await corsair.cleverreach.api.groups.create({ name: 'Batnews', receiver_info: 'Gotham citizens who asked for the Batnews newsletter' });
 ```
 
 **Input**
@@ -1536,9 +1552,9 @@ await corsair.cleverreach.api.groups.create({ name: 'Summer collection' });
 |------|------|----------|-------------|
 | `name` | `string` | Yes | Group Name |
 | `receiver_info` | `string` | No | Notes about the receivers in this list |
-| `locked` | `boolean` | No | lock group from deleting (default: false) |
+| `locked` | `boolean` | No | Protects the group from being deleted. |
 | `backup` | `boolean` | No | backup group (default: true) |
-| `imprint` | `boolean` | No | default imprint id (default: null) |
+| `imprint` | `number` | No | Imprint ID (imprints.list) the group's mailings show in their footer. |
 
 
 
@@ -1569,7 +1585,13 @@ Creates a local attribute (custom receiver field) in one group. `name` and `type
 **Risk:** `write`
 
 ```ts
-await corsair.cleverreach.api.groups.createAttribute({ group_id: '1939', name: 'Summer collection', type: 'text' });
+await corsair.cleverreach.api.groups.createAttribute({
+	group_id: '1939',
+	name: 'city',
+	type: 'text',
+	description: 'Home city',
+	preview_value: 'Gotham',
+});
 ```
 
 **Input**
@@ -1611,7 +1633,7 @@ Deletes a group (receiver list) with its receivers. It can't be undone.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.groups.delete({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.groups.delete({ id: '1939' });
 ```
 
 **Input**
@@ -1636,7 +1658,7 @@ Deletes a local attribute from a group, with its value on every receiver there. 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.groups.deleteAttribute({ group_id: '1939', id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.groups.deleteAttribute({ group_id: '1939', id: '4282' });
 ```
 
 **Input**
@@ -1662,7 +1684,7 @@ Returns one group (receiver list): name, receiver info, locked and backup flags,
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.groups.get({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.groups.get({ id: '1939' });
 ```
 
 **Input**
@@ -1725,7 +1747,7 @@ Returns a group's receiver counts (total, active, inactive, bounced), average po
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.groups.getStats({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.groups.getStats({ id: '1939' });
 ```
 
 **Input**
@@ -1921,7 +1943,7 @@ Removes an email address from one group's blocklist, so that group's mailings ca
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.groups.removeFromBlacklist({ id: 'doc_8f2k1x9q', email: 'ada@northwind-outfitters.com' });
+await corsair.cleverreach.api.groups.removeFromBlacklist({ id: '1939', email: 'ras@guhl.org' });
 ```
 
 **Input**
@@ -1947,7 +1969,7 @@ Changes a group's name, receiver info, locked or backup flag, or imprint. Only t
 **Risk:** `write`
 
 ```ts
-await corsair.cleverreach.api.groups.update({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.groups.update({ id: '1939', name: 'Batnews', receiver_info: 'Gotham citizens who asked for the Batnews newsletter' });
 ```
 
 **Input**
@@ -1990,7 +2012,12 @@ Changes a group attribute's type, description or preview value. Its name can't c
 **Risk:** `write`
 
 ```ts
-await corsair.cleverreach.api.groups.updateAttribute({ group_id: '1939', id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.groups.updateAttribute({
+	group_id: '1939',
+	id: '4282',
+	description: 'Home city',
+	preview_value: 'Gotham',
+});
 ```
 
 **Input**
@@ -2056,11 +2083,11 @@ Creates a draft mailing: `name`, `subject`, `sender_name` and `sender_email` are
 
 ```ts
 await corsair.cleverreach.api.mailings.create({
-	name: 'December newsletter',
-	subject: 'What\'s new in December',
-	sender_name: 'Example Shop',
-	sender_email: 'news@example.com',
-	content: { type: 'html/text', html: '<html><body>Hello</body></html>', text: 'Hello' },
+	name: 'my internal name',
+	subject: 'subject line',
+	sender_name: 'Bruce Wayne (Wayne corp.)',
+	sender_email: 'bruce.wayne@gotham.com',
+	content: { type: 'html/text', html: '<html><body>The two faces of Harvey Dent</body></html>', text: 'The two faces of Harvey Dent' },
 	receivers: {
 		groups: ['1939'],
 	},
@@ -2128,7 +2155,7 @@ Creates a mailing template from `name` and `html`, with optional `tags`.
 **Risk:** `write`
 
 ```ts
-await corsair.cleverreach.api.mailings.createTemplate({ name: 'Summer collection', html: 'northwind-html' });
+await corsair.cleverreach.api.mailings.createTemplate({ name: 'Batnews template', html: '<html><body><h1>Batnews</h1></body></html>' });
 ```
 
 **Input**
@@ -2155,7 +2182,7 @@ Deletes a mailing channel (category). It can't be undone.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.mailings.deleteChannel({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.mailings.deleteChannel({ id: '512' });
 ```
 
 **Input**
@@ -2180,7 +2207,7 @@ Returns one mailing by ID: name, subject, sender, HTML and text bodies, groups, 
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.mailings.get({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.mailings.get({ id: '9481523' });
 ```
 
 **Input**
@@ -2250,7 +2277,7 @@ Returns one mailing channel (category) by ID.
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.mailings.getChannel({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.mailings.getChannel({ id: '512' });
 ```
 
 **Input**
@@ -2281,7 +2308,7 @@ Returns one random receiver from a mailing's recipients, for a preview with real
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.mailings.getRandomReceiver({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.mailings.getRandomReceiver({ id: '9481523' });
 ```
 
 **Input**
@@ -2462,7 +2489,7 @@ Lists the links in a mailing with their IDs, for click reports (reports.listRece
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.mailings.listLinks({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.mailings.listLinks({ id: '9481523' });
 ```
 
 **Input**
@@ -2507,7 +2534,7 @@ Lists the orders attributed to a mailing (conversion tracking).
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.mailings.listOrders({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.mailings.listOrders({ id: '9481523' });
 ```
 
 **Input**
@@ -2559,8 +2586,8 @@ Sends a preview of a mailing to `receivers`, which must be email addresses of us
 
 ```ts
 await corsair.cleverreach.api.mailings.sendPreview({
-	id: 'doc_8f2k1x9q',
-	receivers: ['northwind-receivers'],
+	id: '9481523',
+	receivers: ['bruce.wayne@gotham.com'],
 });
 ```
 
@@ -2588,7 +2615,7 @@ Changes a mailing's name, subject, sender, content, receivers or settings. The c
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.mailings.update({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.mailings.update({ id: '9481523', subject: 'The two faces of Harvey Dent' });
 ```
 
 **Input**
@@ -2655,7 +2682,7 @@ Adds a My Content source: a `name` and the feed `url`, with an optional `type`, 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.myContent.create({ name: 'Summer collection', url: 'https://www.northwind-outfitters.com/products/canvas-tote' });
+await corsair.cleverreach.api.myContent.create({ name: 'Gotham Gazette', url: 'https://www.example.com/feed.xml', type: 'blog' });
 ```
 
 **Input**
@@ -2696,7 +2723,7 @@ Deletes a My Content source. It can't be undone.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.myContent.delete({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.myContent.delete({ id: '8273' });
 ```
 
 **Input**
@@ -2721,7 +2748,7 @@ Returns one My Content source by ID, with its feed `password` as stored, unmaske
 **Risk:** `destructive`
 
 ```ts
-await corsair.cleverreach.api.myContent.get({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.myContent.get({ id: '8273' });
 ```
 
 **Input**
@@ -2793,7 +2820,7 @@ Changes a My Content source's name, URL, type, icon, CORS flag or feed password.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.myContent.update({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.myContent.update({ id: '8273', name: 'Gotham Gazette' });
 ```
 
 **Input**
@@ -2836,14 +2863,14 @@ Returns a playbook (a flow blueprint such as subscribe_embedded): its preset, re
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.playbooks.get({ name: 'Summer collection' });
+await corsair.cleverreach.api.playbooks.get({ name: 'subscribe_embedded' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `any` | Yes | name of the playbook |
+| `name` | `string` | Yes | name of the playbook |
 
 
 
@@ -2861,15 +2888,15 @@ Returns one step of a playbook with its default settings.
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.playbooks.getStep({ name: 'Summer collection', step: 'northwind-step' });
+await corsair.cleverreach.api.playbooks.getStep({ name: 'subscribe_embedded', step: 'form' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `any` | Yes | name of the playbook |
-| `step` | `any` | Yes | name of the playbookstep |
+| `name` | `string` | Yes | name of the playbook |
+| `step` | `string` | Yes | name of the playbookstep |
 
 
 
@@ -2886,10 +2913,10 @@ await corsair.cleverreach.api.playbooks.getStep({ name: 'Summer collection', ste
 
 Activates a receiver in a group at once, so its mailings reach them, without a double opt-in confirmation.
 
-**Risk:** `destructive` · **Irreversible**
+**Risk:** `destructive`
 
 ```ts
-await corsair.cleverreach.api.receivers.activate({ id: 'doc_8f2k1x9q', group_id: '1939' });
+await corsair.cleverreach.api.receivers.activate({ group_id: '1939', id: 'bruce@gotham.com' });
 ```
 
 **Input**
@@ -2995,7 +3022,16 @@ Adds an order item to a receiver: `order_id` and `product` are required, with op
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.receivers.addOrder({ pool_id: '42', order_id: '442f5ec1-f427-5424-b496-3e176c292971', product: 'northwind-product' });
+await corsair.cleverreach.api.receivers.addOrder({
+	pool_id: 'bruce@gotham.com',
+	order_id: '19891990',
+	product: 'Batman: The Video Game',
+	product_id: 'jnr-1989-1990',
+	price: 1.99,
+	quantity: 2,
+	source: 'fanshop-gotham',
+	currency: 'USD',
+});
 ```
 
 **Input**
@@ -3047,9 +3083,14 @@ Adds an order item to a receiver in one group: `order_id` and `product` are requ
 ```ts
 await corsair.cleverreach.api.receivers.addOrderInGroup({
 	group_id: '1939',
-	pool_id: '42',
-	order_id: '442f5ec1-f427-5424-b496-3e176c292971',
-	product: 'northwind-product',
+	pool_id: 'bruce@gotham.com',
+	order_id: '19891990',
+	product: 'Batman: The Video Game',
+	product_id: 'jnr-1989-1990',
+	price: 1.99,
+	quantity: 2,
+	source: 'fanshop-gotham',
+	currency: 'USD',
 });
 ```
 
@@ -3101,8 +3142,8 @@ Adds tags to a receiver (by ID or email). Tags use letters, digits, "_" and "-" 
 
 ```ts
 await corsair.cleverreach.api.receivers.addTags({
-	id: 'doc_8f2k1x9q',
-	tags: ['northwind-tags'],
+	id: 'bruce@gotham.com',
+	tags: ['batman.Good'],
 });
 ```
 
@@ -3131,9 +3172,9 @@ Adds tags to a receiver in a given group, with the same tag rules as receivers.a
 
 ```ts
 await corsair.cleverreach.api.receivers.addTagsInGroup({
-	id: 'doc_8f2k1x9q',
 	group_id: '1939',
-	tags: ['northwind-tags'],
+	id: 'bruce@gotham.com',
+	tags: ['batman.Good'],
 });
 ```
 
@@ -3161,7 +3202,7 @@ Changes a receiver's email address in every group it's in; `overwrite` replaces 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.receivers.changeEmail({ id: 'doc_8f2k1x9q', email: 'ada@northwind-outfitters.com' });
+await corsair.cleverreach.api.receivers.changeEmail({ id: 'bruce@gotham.com', email: 'bruce.wayne@gotham.com' });
 ```
 
 **Input**
@@ -3194,7 +3235,7 @@ Copies a receiver with its data to another group under a new `email`; `overwrite
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.receivers.clone({ id: 'doc_8f2k1x9q', email: 'ada@northwind-outfitters.com', target_group_id: 'c8b3b335-0796-5fb1-940a-3b13240fddd9' });
+await corsair.cleverreach.api.receivers.clone({ id: 'bruce@gotham.com', email: 'batman@gotham.com', target_group_id: '1940' });
 ```
 
 **Input**
@@ -3241,18 +3282,18 @@ await corsair.cleverreach.api.receivers.clone({ id: 'doc_8f2k1x9q', email: 'ada@
 
 `receivers.create`
 
-Adds one receiver to a group. Without `activated` or `deactivated` the new receiver is active at once (registered and activated now), so it can receive mailings; leave out `activated` when a double opt-in mail should activate it. `check_blacklist` refuses blacklisted addresses.
+Adds one receiver to a group. Sent without `registered`, `activated` and `deactivated`, the new receiver is active at once and can receive mailings. For one who must confirm a double opt-in first, send `registered` (the current Unix time) with `activated: 0`: the receiver stays inactive until it confirms the double opt-in mail, which a CleverReach flow or form sends (this call sends none). `check_blacklist` refuses blacklisted addresses.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.cleverreach.api.receivers.create({
 	group_id: '1939',
-	email: 'jane@example.com',
-	registered: 1765209600,
-	source: 'Website signup',
-	global_attributes: { firstname: 'Jane', lastname: 'Doe' },
-	tags: ['newsletter'],
+	email: 'bruce@gotham.com',
+	registered: 1118354400,
+	source: 'Batcave Computer',
+	global_attributes: { firstname: 'Bruce', lastname: 'Wayne' },
+	tags: ['hero'],
 });
 ```
 
@@ -3264,7 +3305,7 @@ await corsair.cleverreach.api.receivers.create({
 | `check_blacklist` | `boolean` | No | Check blacklist before insert |
 | `email` | `string` | Yes | The receiver's email address. |
 | `registered` | `number` | No | Unix time the receiver registered; send the current time for a new receiver. |
-| `activated` | `number` | No | Unix time the receiver was activated. Send it only to activate at once (no double opt-in mail then); leave it out when a double opt-in mail activates the receiver later. |
+| `activated` | `number` | No | Unix time the receiver was activated. A new receiver sent without `registered`, `activated` and `deactivated` is active at once. For one who must confirm a double opt-in first, send `registered` (the current Unix time) with `activated: 0`: the receiver stays inactive until it confirms the double opt-in mail, which a CleverReach flow or form sends (this call sends none). |
 | `deactivated` | `number` | No | Anything but 0 makes the receiver inactive; 0 can reactivate one. Leave it out unless you mean to change the status. |
 | `source` | `string` | No | Where the receiver came from (shown in CleverReach). |
 | `attributes` | `Record<string, string>` | No | Group (local) attribute values by attribute name. |
@@ -3329,10 +3370,10 @@ await corsair.cleverreach.api.receivers.create({
 
 Deactivates a receiver in a group, so its mailings no longer reach them. receivers.activate reverses it.
 
-**Risk:** `destructive` · **Irreversible**
+**Risk:** `destructive`
 
 ```ts
-await corsair.cleverreach.api.receivers.deactivate({ group_id: '1939', pool_id: '42' });
+await corsair.cleverreach.api.receivers.deactivate({ group_id: '1939', pool_id: 'bruce@gotham.com' });
 ```
 
 **Input**
@@ -3411,7 +3452,7 @@ Deletes several receivers by ID or email (`receivers`), from every group or only
 
 ```ts
 await corsair.cleverreach.api.receivers.deleteMany({
-	receivers: ['northwind-receivers'],
+	receivers: ['381940', 'dick.grayson@wayne.com', 'robin@gotham.com', '3571983'],
 });
 ```
 
@@ -3452,7 +3493,7 @@ Deletes several receivers from one group by ID or email (`receivers`). It can't 
 ```ts
 await corsair.cleverreach.api.receivers.deleteManyFromGroup({
 	group_id: '1939',
-	receivers: ['northwind-receivers'],
+	receivers: ['381940', 'robin@gotham.com'],
 });
 ```
 
@@ -3491,7 +3532,7 @@ Deletes an order item from a receiver. It can't be undone.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.receivers.deleteOrder({ pool_id: '42', id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.receivers.deleteOrder({ pool_id: 'bruce@gotham.com', id: '19891990' });
 ```
 
 **Input**
@@ -3523,7 +3564,7 @@ Deletes an order item from a receiver in one group. It can't be undone.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.receivers.deleteOrderInGroup({ group_id: '1939', pool_id: '42', id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.receivers.deleteOrderInGroup({ group_id: '1939', pool_id: 'bruce@gotham.com', id: '19891990' });
 ```
 
 **Input**
@@ -3556,7 +3597,7 @@ Returns a receiver by ID or email. Pass `group_id` for its group-specific data (
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.receivers.get({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.receivers.get({ id: 'bruce@gotham.com' });
 ```
 
 **Input**
@@ -3625,7 +3666,7 @@ Returns a receiver's attribute values by attribute name; `id` is the receiver's 
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.receivers.getAttributes({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.receivers.getAttributes({ id: 'bruce@gotham.com' });
 ```
 
 **Input**
@@ -3747,7 +3788,7 @@ Lists the tags set on a receiver (by ID or email).
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.receivers.getTags({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.receivers.getTags({ id: 'bruce@gotham.com' });
 ```
 
 **Input**
@@ -3769,14 +3810,18 @@ await corsair.cleverreach.api.receivers.getTags({ id: 'doc_8f2k1x9q' });
 
 `receivers.insertMany`
 
-Adds several receivers to a group in one call and returns each one's ID and status. New receivers without `activated` or `deactivated` are active at once.
+Adds several receivers to a group in one call and returns each one's ID and status. New receivers without `registered`, `activated` and `deactivated` are active at once; send `registered` with `activated: 0` for one who must confirm a double opt-in first.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.cleverreach.api.receivers.insertMany({
 	group_id: '1939',
-	receivers: [{ email: 'ada@northwind-outfitters.com' }],
+	receivers: [{
+		email: 'robin@gotham.com',
+		global_attributes: { firstname: 'Dick', lastname: 'Grayson' },
+		tags: ['hero'],
+	}],
 });
 ```
 
@@ -4084,7 +4129,7 @@ Lists the groups a receiver (by ID or email) belongs to.
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.receivers.listGroups({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.receivers.listGroups({ id: 'bruce@gotham.com' });
 ```
 
 **Input**
@@ -4110,7 +4155,7 @@ Lists a receiver's orders (purchases tracked for e-commerce reports and segments
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.receivers.listOrders({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.receivers.listOrders({ id: 'bruce@gotham.com', group_id: '1939' });
 ```
 
 **Input**
@@ -4249,7 +4294,7 @@ Removes one tag or a comma-separated list of tags from a receiver (by ID or emai
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.receivers.removeTags({ id: 'doc_8f2k1x9q', tags: 'northwind-tags' });
+await corsair.cleverreach.api.receivers.removeTags({ id: 'bruce@gotham.com', tags: 'batman.Good,robin' });
 ```
 
 **Input**
@@ -4275,7 +4320,7 @@ Removes every tag with the given origin from every receiver of the account. It c
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.receivers.removeTagsByOrigin({ origin: 'northwind-origin' });
+await corsair.cleverreach.api.receivers.removeTagsByOrigin({ origin: 'batman' });
 ```
 
 **Input**
@@ -4301,7 +4346,10 @@ Searches receivers across `groups` by `rules` (as in filters.create) without sav
 
 ```ts
 await corsair.cleverreach.api.receivers.search({
-	rules: [{ field: 'northwind-field', logic: 'northwind-logic' }],
+	groups: ['1939'],
+	operator: 'AND',
+	rules: [{ field: 'email', logic: 'contains', condition: '@gotham.com' }],
+	pagesize: 50,
 });
 ```
 
@@ -4382,7 +4430,7 @@ Sets one attribute's value on a receiver; `id` is the attribute ID.
 **Risk:** `write`
 
 ```ts
-await corsair.cleverreach.api.receivers.setAttribute({ pool_id: '42', id: 'doc_8f2k1x9q', value: 'organic cotton' });
+await corsair.cleverreach.api.receivers.setAttribute({ pool_id: 'bruce@gotham.com', id: '4281', value: 'Bruce' });
 ```
 
 **Input**
@@ -4418,9 +4466,9 @@ Sets one attribute's value on a receiver in a given group; `id` is the attribute
 ```ts
 await corsair.cleverreach.api.receivers.setAttributeInGroup({
 	group_id: '1939',
-	pool_id: '42',
-	id: 'doc_8f2k1x9q',
-	value: 'organic cotton',
+	pool_id: 'bruce@gotham.com',
+	id: '4282',
+	value: 'Gotham',
 });
 ```
 
@@ -4456,7 +4504,11 @@ Changes a receiver in a group: attributes, global attributes, tags, source or ac
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.receivers.update({ group_id: '1939', id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.receivers.update({
+	group_id: '1939',
+	id: 'bruce@gotham.com',
+	global_attributes: { lastname: 'Wayne' },
+});
 ```
 
 **Input**
@@ -4467,7 +4519,7 @@ await corsair.cleverreach.api.receivers.update({ group_id: '1939', id: 'doc_8f2k
 | `id` | `string` | Yes | ID or email of receiver |
 | `email` | `string` | No | The receiver's email address. |
 | `registered` | `number` | No | Unix time the receiver registered; send the current time for a new receiver. |
-| `activated` | `number` | No | Unix time the receiver was activated. Send it only to activate at once (no double opt-in mail then); leave it out when a double opt-in mail activates the receiver later. |
+| `activated` | `number` | No | Unix time the receiver was activated. A new receiver sent without `registered`, `activated` and `deactivated` is active at once. For one who must confirm a double opt-in first, send `registered` (the current Unix time) with `activated: 0`: the receiver stays inactive until it confirms the double opt-in mail, which a CleverReach flow or form sends (this call sends none). |
 | `deactivated` | `number` | No | Anything but 0 makes the receiver inactive; 0 can reactivate one. Leave it out unless you mean to change the status. |
 | `source` | `string` | No | Where the receiver came from (shown in CleverReach). |
 | `attributes` | `Record<string, string>` | No | Group (local) attribute values by attribute name. |
@@ -4537,7 +4589,10 @@ Updates the receivers whose email is already in the group and returns each one's
 ```ts
 await corsair.cleverreach.api.receivers.updateMany({
 	group_id: '1939',
-	receivers: [{ email: 'ada@northwind-outfitters.com' }],
+	receivers: [{
+		email: 'robin@gotham.com',
+		global_attributes: { lastname: 'Grayson' },
+	}],
 });
 ```
 
@@ -4608,7 +4663,11 @@ Like receivers.updateMany, but a numeric attribute value with a leading "+" or "
 ```ts
 await corsair.cleverreach.api.receivers.updateManyPlus({
 	group_id: '1939',
-	receivers: [{ email: 'ada@northwind-outfitters.com' }],
+	receivers: [{
+		email: 'robin@gotham.com',
+		attributes: { rescues: '+1' },
+		tags: ['-villain'],
+	}],
 });
 ```
 
@@ -4695,7 +4754,12 @@ Changes an order item of a receiver: product, product ID, price, quantity, curre
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.receivers.updateOrder({ pool_id: '42', id: 'doc_8f2k1x9q', product: 'northwind-product' });
+await corsair.cleverreach.api.receivers.updateOrder({
+	pool_id: 'bruce@gotham.com',
+	id: '19891990',
+	product: 'Batman: The Video Game',
+	quantity: 3,
+});
 ```
 
 **Input**
@@ -4747,9 +4811,10 @@ Changes an order item of a receiver in one group.
 ```ts
 await corsair.cleverreach.api.receivers.updateOrderInGroup({
 	group_id: '1939',
-	pool_id: '42',
-	id: 'doc_8f2k1x9q',
-	product: 'northwind-product',
+	pool_id: 'bruce@gotham.com',
+	id: '19891990',
+	product: 'Batman: The Video Game',
+	quantity: 3,
 });
 ```
 
@@ -4795,7 +4860,7 @@ await corsair.cleverreach.api.receivers.updateOrderInGroup({
 
 `receivers.upsertMany`
 
-Updates the receivers whose email is in the group and adds the rest; returns each one's ID and status. New receivers without `activated` or `deactivated` are active at once; `deactivated` other than 0 deactivates and 0 can reactivate.
+Updates the receivers whose email is in the group and adds the rest; returns each one's ID and status. New receivers without `registered`, `activated` and `deactivated` are active at once (send `registered` with `activated: 0` for one who must confirm a double opt-in first); `deactivated` other than 0 deactivates and 0 can reactivate.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -4803,9 +4868,15 @@ Updates the receivers whose email is in the group and adds the rest; returns eac
 await corsair.cleverreach.api.receivers.upsertMany({
 	group_id: '1939',
 	receivers: [{
-		email: 'jane@example.com',
-		global_attributes: { firstname: 'Jane' },
-		tags: ['newsletter'],
+		email: 'bruce@gotham.com',
+		registered: 1118354400,
+		source: 'Batcave Computer',
+		global_attributes: { firstname: 'Bruce', lastname: 'Wayne' },
+		tags: ['hero'],
+	}, {
+		email: 'robin@gotham.com',
+		global_attributes: { firstname: 'Dick', lastname: 'Grayson' },
+		tags: ['hero'],
 	}],
 });
 ```
@@ -4877,7 +4948,11 @@ Like receivers.upsertMany, but a numeric attribute value with a leading "+" or "
 ```ts
 await corsair.cleverreach.api.receivers.upsertManyPlus({
 	group_id: '1939',
-	receivers: [{ email: 'ada@northwind-outfitters.com' }],
+	receivers: [{
+		email: 'robin@gotham.com',
+		attributes: { rescues: '+1' },
+		tags: ['hero'],
+	}],
 });
 ```
 
@@ -4965,7 +5040,7 @@ Returns the emails from `emails` that are not blacklisted; with a `group_id`, al
 
 ```ts
 await corsair.cleverreach.api.receivers.validateEmails({
-	emails: ['ada@northwind-outfitters.com'],
+	emails: ['bruce@gotham.com', 'robin@gotham.com'],
 });
 ```
 
@@ -4995,7 +5070,7 @@ Deletes a mailing report with its statistics. It can't be undone.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.reports.delete({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.reports.delete({ id: '9481523' });
 ```
 
 **Input**
@@ -5020,7 +5095,7 @@ Returns one mailing report. A split test's report holds its versions as complete
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.reports.get({ id: 'doc_8f2k1x9q' });
+await corsair.cleverreach.api.reports.get({ id: '9481523' });
 ```
 
 **Input**
@@ -5045,7 +5120,7 @@ Returns a report's statistics in one `mode`: full, clients, mediaclients, countr
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.reports.getStats({ id: 'doc_8f2k1x9q', mode: 'full' });
+await corsair.cleverreach.api.reports.getStats({ id: '9481523', mode: 'full' });
 ```
 
 **Input**
@@ -5104,7 +5179,12 @@ Lists a report's receivers in one `state`: sent, opened, clicked, notopened, not
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.reports.listReceivers({ id: 'doc_8f2k1x9q', state: 'sent' });
+await corsair.cleverreach.api.reports.listReceivers({
+	id: '9481523',
+	state: 'opened',
+	pagesize: 100,
+	page: 0,
+});
 ```
 
 **Input**
@@ -5138,7 +5218,7 @@ Returns how many receivers have a given tag (`tag`), optionally in one group.
 **Risk:** `read`
 
 ```ts
-await corsair.cleverreach.api.tags.countReceivers({ tag: 'northwind-tag' });
+await corsair.cleverreach.api.tags.countReceivers({ tag: 'robin', group_id: '1939' });
 ```
 
 **Input**
@@ -5167,7 +5247,7 @@ Returns how many receivers match a combination of tags (`tags`), optionally in o
 
 ```ts
 await corsair.cleverreach.api.tags.countReceiversMatching({
-	tags: ['northwind-tags'],
+	tags: ['batman.Good', 'robin'],
 });
 ```
 
@@ -5312,7 +5392,7 @@ Deletes the webhook registration for an event or category. CleverReach answers 4
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.webhooks.delete({ eventname: 'northwind-eventname' });
+await corsair.cleverreach.api.webhooks.delete({ eventname: 'receiver' });
 ```
 
 **Input**
@@ -5337,7 +5417,7 @@ Deletes the webhook registration for an event or category with one condition (a 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.webhooks.deleteForCondition({ eventname: 'northwind-eventname', condition: 'northwind-condition' });
+await corsair.cleverreach.api.webhooks.deleteForCondition({ eventname: 'receiver', condition: '1939' });
 ```
 
 **Input**
@@ -5360,7 +5440,7 @@ await corsair.cleverreach.api.webhooks.deleteForCondition({ eventname: 'northwin
 
 Lists the account's webhook registrations: each event or category, its condition and URL; JSON null when there are none. Rated destructive like a read of secrets: the live run couldn't make a registration to see whether the list includes each one's call token.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.cleverreach.api.webhooks.list({});
@@ -5378,17 +5458,12 @@ await corsair.cleverreach.api.webhooks.list({});
 
 `webhooks.register`
 
-Registers a webhook: CleverReach first sends a GET with a `secret` query parameter to `url`, which must answer the `verify` token, a space and that secret (otherwise 400 `verification failed`), then returns a `call_token` (sent as `x-cr-calltoken` on every event) and a `secret` that decrypts encrypted payload fields. Store both.
+Registers a webhook for an event or category on `url`. CleverReach first checks the endpoint with a GET; the call answers it with this tenant's verify token, which it makes and stores on the tenant when there is none. CleverReach's call token (sent as `x-cr-calltoken` on every event) and encryption secret are stored on the tenant too and never returned; `tokens_stored` says whether they were. Put the tenant in `url` (`?tenantId=<tenant>`): a delivery names no account.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cleverreach.api.webhooks.register({
-	url: 'https://example.com/webhooks/cleverreach?tenantId=acme',
-	event: 'receiver',
-	condition: '1939',
-	verify: 'acme-verify-token-0001',
-});
+await corsair.cleverreach.api.webhooks.register({ url: 'https://example.com/webhooks/cleverreach?tenantId=acme', event: 'receiver', condition: '1939' });
 ```
 
 **Input**
@@ -5398,7 +5473,6 @@ await corsair.cleverreach.api.webhooks.register({
 | `url` | `string` | Yes | HTTPS endpoint that receives the events and the verification GET; it must answer that GET before registration succeeds. |
 | `event` | `string` | Yes | An event (`receiver.subscribed`) or a whole category (`receiver`): receiver, form, flow, filter, group or automation. |
 | `condition` | `string` | No | Optional filter: a group ID for receiver, form, filter and group events, a flow ID for flow events, an automation collection ID for automation events. |
-| `verify` | `string` | Yes | Verification token (10-50 characters). The endpoint must answer the verification GET with this token, a space, and the `secret` query parameter. |
 
 
 
@@ -5407,8 +5481,7 @@ await corsair.cleverreach.api.webhooks.register({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `success` | `boolean \| null` | No | — |
-| `call_token` | `string \| null` | No | Sent as `x-cr-calltoken` on every event; check it against this value. |
-| `secret` | `string \| null` | No | Decrypts encrypted payload fields (AES-256-CBC, key = SHA-256 of the secret). |
+| `tokens_stored` | `boolean \| null` | No | Whether the registration's call token and secret were stored on this tenant, where the webhook check reads them. When false, events to this endpoint are refused: delete the registration (webhooks.delete) and register again once the tenant's key store works. |
 
 
 

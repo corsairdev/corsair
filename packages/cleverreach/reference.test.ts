@@ -286,6 +286,27 @@ describe('CleverReach OAuth', () => {
 	});
 });
 
+describe('CleverReach reversible routes', () => {
+	it.each(['receivers.activate', 'receivers.deactivate'])(
+		'%s is destructive but not irreversible',
+		(path) => {
+			const meta = cleverreach().endpointMeta as unknown as Record<
+				string,
+				{ riskLevel: string; irreversible?: boolean }
+			>;
+			expect(meta[path]?.riskLevel).toBe('destructive');
+			expect(meta[path]?.irreversible).not.toBe(true);
+		},
+	);
+	it('keeps deleting a group irreversible', () => {
+		const meta = cleverreach().endpointMeta as unknown as Record<
+			string,
+			{ irreversible?: boolean }
+		>;
+		expect(meta['groups.delete']?.irreversible).toBe(true);
+	});
+});
+
 describe('CleverReach risk levels', () => {
 	it.each([
 		// POST routes that only read.
@@ -330,8 +351,8 @@ describe('CleverReach risk levels', () => {
 		['flows.setCaptchaDifficulty', 'destructive'],
 		['flows.resetCaptchaDifficulty', 'destructive'],
 		['webhooks.register', 'destructive'],
-		// May list each registration's call token (unchecked live).
-		['webhooks.list', 'destructive'],
+		// Any call token or secret in a registration is dropped (X68).
+		['webhooks.list', 'read'],
 		['receivers.setAttribute', 'write'],
 	])('%s is %s', (path, risk) => {
 		const meta = cleverreach().endpointMeta as unknown as Record<

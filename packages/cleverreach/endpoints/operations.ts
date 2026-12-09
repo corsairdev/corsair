@@ -4,6 +4,10 @@ import type { CleverReachRequest } from '../client';
 import { makeCleverReachRequest } from '../client';
 import type { CleverReachContext } from '../index';
 import {
+	cleverreachVerifyToken,
+	keepCleverReachWebhookTokens,
+} from '../webhooks/registration';
+import {
 	cleverreachInputFields,
 	cleverreachOperationFor,
 	customerMapKeys,
@@ -128,6 +132,15 @@ export function createCleverReachOperation<Id extends CleverReachOperationId>(
 				rawBody = value;
 				continue;
 			}
+			if (
+				field.in === 'path' &&
+				typeof value !== 'string' &&
+				typeof value !== 'number'
+			) {
+				throw new Error(
+					`Invalid input for cleverreach ${id}: ${field.name} must be a string or number`,
+				);
+			}
 			if (value === null) continue;
 			switch (field.in) {
 				case 'path':
@@ -139,6 +152,16 @@ export function createCleverReachOperation<Id extends CleverReachOperationId>(
 				case 'query':
 					query[field.wire] = queryValue(value, field.join);
 					break;
+			}
+		}
+
+		// Every placeholder in the route needs its value: an untyped path field can
+		// be left out without the schema noticing.
+		for (const [, placeholder] of operation.path.matchAll(/\{([^}]+)\}/g)) {
+			if (placeholder && !(placeholder in pathParameters)) {
+				throw new Error(
+					`Invalid input for cleverreach ${id}: ${placeholder} is required`,
+				);
 			}
 		}
 
@@ -162,6 +185,12 @@ export function createCleverReachOperation<Id extends CleverReachOperationId>(
 			request.body = operation.bodyField ? rawBody : body;
 		}
 
+		// webhooks.register sends this tenant's verify token, stored before the
+		// call because CleverReach checks the endpoint during it.
+		if (id === 'webhooks.register') {
+			body.verify = await cleverreachVerifyToken(ctx);
+		}
+
 		// `unknown` because the response is untrusted until the output schema parses it.
 		const response = await makeCleverReachRequest(ctx, request);
 		// Core hands back a non-JSON body as a string; an HTML page there is a
@@ -176,9 +205,13 @@ export function createCleverReachOperation<Id extends CleverReachOperationId>(
 			throw new Error(`CleverReach ${id} answered without a valid JSON body`);
 		}
 
+		// CleverReach's call token and secret never reach the caller: a
+		// registration stores them on the tenant instead.
+		const answer = await keepCleverReachWebhookTokens(ctx, id, response);
+
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
-		const parsedOutput = getCleverReachOutputSchema(id).safeParse(response);
+		const parsedOutput = getCleverReachOutputSchema(id).safeParse(answer);
 		if (!parsedOutput.success) {
 			throw new Error(
 				`CleverReach ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

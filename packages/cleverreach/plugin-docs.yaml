@@ -6,7 +6,7 @@ domain: cleverreach.com
 description: "Manage CleverReach receiver groups (mailing lists), receivers with their attributes, tags, events and orders, segments (filters), the blacklist, mailings and templates, reports, bounces, signup flows and webhooks through the CleverReach REST API v3 and Flows API."
 recommendedAuth: oauth_2
 overviewNote: |
-  Covers the CleverReach REST API v3 and Flows API for the account that connects: groups (receiver lists) with their stats and blocklists, receivers (add, update, bulk insert and upsert, activate, deactivate, change email, delete) with attributes, tags, events and orders, global and local attributes, saved and on-the-fly filters (segments), the account blacklist, draft mailings, templates, channels and previews, reports and their statistics, bounces, My Content feeds, flows (signup forms with double opt-in) and webhook registrations. Most receiver routes take a `group_id`: groups.list returns them; a receiver is named by its ID or email. Connect with your own CleverReach OAuth app (`oauth_2`, the default: Account > Extras > REST API) or an access token (`api_key`). New receivers that don't carry `activated` or `deactivated` are active at once, without a double opt-in mail, so check consent before adding people. Agency (client) routes and sending mailings need scopes only CleverReach support grants, so they aren't included. Webhooks: CleverReach checks an endpoint with a GET before it registers it, so each tenant registers its own endpoint with `?tenantId=<tenant>` in the URL (deliveries name no account) and stores its verify token and call token; this works where your server answers that GET (processWebhook), and Corsair Hub doesn't answer it yet.
+  Covers the CleverReach REST API v3 and Flows API for the account that connects: groups (receiver lists) with their stats and blocklists, receivers (add, update, bulk insert and upsert, activate, deactivate, change email, delete) with attributes, tags, events and orders, global and local attributes, saved and on-the-fly filters (segments), the account blacklist, draft mailings, templates, channels and previews, reports and their statistics, bounces, My Content feeds, flows (signup forms with double opt-in) and webhook registrations. Most receiver routes take a `group_id`: groups.list returns them; a receiver is named by its ID or email. Connect with your own CleverReach OAuth app (`oauth_2`, the default: Account > Extras > REST API) or an access token (`api_key`). New receivers sent without `registered`, `activated` and `deactivated` are active at once, without a double opt-in mail, so check consent before adding people; send `registered` (the current Unix time) with `activated: 0` for one who must confirm a double opt-in first. Agency (client) routes and sending mailings need scopes only CleverReach support grants, so they aren't included. Webhooks (20 events: receiver subscribed, unsubscribed, created, updated and deleted; form, flow, filter and group created, updated and deleted; automation activated, deactivated and deleted): a delivery names no CleverReach account, so each tenant registers its own endpoint with `?tenantId=<tenant>` in the URL. webhooks.register does the rest: CleverReach checks the endpoint with a GET first, which the plugin answers with the tenant's verify token (made and stored on the tenant by webhooks.register when there is none), and the call token and encryption secret CleverReach returns are stored on the tenant, never returned. Events are checked against the stored call tokens (`x-cr-calltoken`), and receiver.deleted's encrypted email comes back decrypted as `decrypted_email` when a stored secret opens it. The endpoint check works where your server answers that GET (processWebhook); Corsair Hub doesn't answer it yet.
 examples:
   read:
     path: receivers.list
@@ -22,33 +22,33 @@ apiExamples:
   attributes.create:
     args: {"name": "Summer collection", "type": "text"}
   attributes.delete:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "4281"}
   attributes.get:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "4281"}
   attributes.getLimits:
     args: {}
   attributes.list:
     args: {}
   attributes.update:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "4281", "description": "First name", "preview_value": "Bruce"}
   blacklist.add:
-    args: {"email": "ada@northwind-outfitters.com"}
+    args: {"email": "ras@guhl.org", "comment": "Asked not to be mailed"}
   blacklist.addMany:
-    args: {"items": [{"email": "ada@northwind-outfitters.com"}]}
+    args: {"items": [{"email": "ras@guhl.org", "comment": "Asked not to be mailed"}]}
   blacklist.clear:
     args: {}
   blacklist.filterEmails:
-    args: {"emails": ["ada@northwind-outfitters.com"]}
+    args: {"emails": ["bruce@gotham.com", "ras@guhl.org"]}
   blacklist.get:
-    args: {"email": "ada@northwind-outfitters.com"}
+    args: {"email": "ras@guhl.org"}
   blacklist.list:
     args: {}
   blacklist.remove:
-    args: {"email": "ada@northwind-outfitters.com"}
+    args: {"email": "ras@guhl.org"}
   blacklist.removeMany:
-    args: {"list": ["northwind-list"]}
+    args: {"list": ["ras@guhl.org"]}
   blacklist.update:
-    args: {"email": "ada@northwind-outfitters.com"}
+    args: {"email": "ras@guhl.org", "comment": "Unsubscribed by phone"}
   bounces.list:
     args: {}
   filters.create:
@@ -66,51 +66,51 @@ apiExamples:
   filters.listReceivers:
     args: {"group_id": "1939", "filter_id": "23"}
   filters.preview:
-    args: {"rules": [{"field": "northwind-field", "logic": "northwind-logic"}], "groups": ["northwind-groups"]}
+    args: {"groups": ["1939"], "operator": "AND", "rules": [{"field": "email", "logic": "contains", "condition": "@gotham.com"}]}
   filters.previewStats:
-    args: {}
+    args: {"groups": ["1939"], "operator": "AND", "rules": [{"field": "email", "logic": "contains", "condition": "@gotham.com"}]}
   filters.update:
     args: {"group_id": "1939", "filter_id": "23"}
   flows.create:
-    args: {}
+    args: {"name": "subscribe for Batnews", "description": "This flow subscribes users to the Batnews newsletter.", "playbook": "subscribe_embedded", "setup": {"domain": "flow.cleverreach.com", "groupid": "1939", "sender_email": "info@example.com", "sender_name": "Jane Doe <Example GmbH>", "source": "from flow"}}
   flows.delete:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07"}
   flows.get:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07"}
   flows.getCaptchaDifficulty:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07"}
   flows.getEmbedCode:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07"}
   flows.getSettings:
-    args: {"id": "doc_8f2k1x9q", "step": "northwind-step"}
+    args: {"id": "0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07", "step": "form"}
   flows.list:
     args: {}
   flows.listHistory:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07"}
   flows.resetCaptchaDifficulty:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07"}
   flows.restoreVersion:
-    args: {"id": "doc_8f2k1x9q", "restoreid": "648d4dae-db77-59f1-a64e-16d26845ba81"}
+    args: {"id": "0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07", "restoreid": "648d4dae-db77-59f1-a64e-16d26845ba81"}
   flows.setCaptchaDifficulty:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "0b6f3c2e-5d1a-4f7e-9c3b-2a8d6e4f1b07", "difficulty": 2}
   groups.addToBlacklist:
-    args: {"group_id": "1939", "email": "ada@northwind-outfitters.com"}
+    args: {"group_id": "1939", "email": "ras@guhl.org"}
   groups.clear:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "1939"}
   groups.create:
-    args: {"name": "Summer collection"}
+    args: {"name": "Batnews", "receiver_info": "Gotham citizens who asked for the Batnews newsletter"}
   groups.createAttribute:
-    args: {"group_id": "1939", "name": "Summer collection", "type": "text"}
+    args: {"group_id": "1939", "name": "city", "type": "text", "description": "Home city", "preview_value": "Gotham"}
   groups.delete:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "1939"}
   groups.deleteAttribute:
-    args: {"group_id": "1939", "id": "doc_8f2k1x9q"}
+    args: {"group_id": "1939", "id": "4282"}
   groups.get:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "1939"}
   groups.getAdvancedStats:
     args: {"group_id": "1939"}
   groups.getStats:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "1939"}
   groups.list:
     args: {}
   groups.listAttributes:
@@ -120,25 +120,25 @@ apiExamples:
   groups.listBlacklist:
     args: {"group_id": "1939"}
   groups.removeFromBlacklist:
-    args: {"id": "doc_8f2k1x9q", "email": "ada@northwind-outfitters.com"}
+    args: {"id": "1939", "email": "ras@guhl.org"}
   groups.update:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "1939", "name": "Batnews", "receiver_info": "Gotham citizens who asked for the Batnews newsletter"}
   groups.updateAttribute:
-    args: {"group_id": "1939", "id": "doc_8f2k1x9q"}
+    args: {"group_id": "1939", "id": "4282", "description": "Home city", "preview_value": "Gotham"}
   imprints.list:
     args: {}
   mailings.create:
-    args: {"name": "December newsletter", "subject": "What's new in December", "sender_name": "Example Shop", "sender_email": "news@example.com", "content": {"type": "html/text", "html": "<html><body>Hello</body></html>", "text": "Hello"}, "receivers": {"groups": ["1939"]}}
+    args: {"name": "my internal name", "subject": "subject line", "sender_name": "Bruce Wayne (Wayne corp.)", "sender_email": "bruce.wayne@gotham.com", "content": {"type": "html/text", "html": "<html><body>The two faces of Harvey Dent</body></html>", "text": "The two faces of Harvey Dent"}, "receivers": {"groups": ["1939"]}}
   mailings.createTemplate:
-    args: {"name": "Summer collection", "html": "northwind-html"}
+    args: {"name": "Batnews template", "html": "<html><body><h1>Batnews</h1></body></html>"}
   mailings.deleteChannel:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "512"}
   mailings.get:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "9481523"}
   mailings.getChannel:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "512"}
   mailings.getRandomReceiver:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "9481523"}
   mailings.list:
     args: {}
   mailings.listAgencyTemplates:
@@ -146,73 +146,73 @@ apiExamples:
   mailings.listChannels:
     args: {}
   mailings.listLinks:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "9481523"}
   mailings.listOrders:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "9481523"}
   mailings.listUserTemplates:
     args: {}
   mailings.sendPreview:
-    args: {"id": "doc_8f2k1x9q", "receivers": ["northwind-receivers"]}
+    args: {"id": "9481523", "receivers": ["bruce.wayne@gotham.com"]}
   mailings.update:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "9481523", "subject": "The two faces of Harvey Dent"}
   myContent.create:
-    args: {"name": "Summer collection", "url": "https://www.northwind-outfitters.com/products/canvas-tote"}
+    args: {"name": "Gotham Gazette", "url": "https://www.example.com/feed.xml", "type": "blog"}
   myContent.delete:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "8273"}
   myContent.get:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "8273"}
   myContent.list:
     args: {}
   myContent.update:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "8273", "name": "Gotham Gazette"}
   playbooks.get:
-    args: {"name": "Summer collection"}
+    args: {"name": "subscribe_embedded"}
   playbooks.getStep:
-    args: {"name": "Summer collection", "step": "northwind-step"}
+    args: {"name": "subscribe_embedded", "step": "form"}
   receivers.activate:
-    args: {"id": "doc_8f2k1x9q", "group_id": "1939"}
+    args: {"group_id": "1939", "id": "bruce@gotham.com"}
   receivers.addEvent:
     args: {"pool_id": "42", "value": "organic cotton"}
   receivers.addEventInGroup:
     args: {"group_id": "1939", "pool_id": "42", "value": "organic cotton"}
   receivers.addOrder:
-    args: {"pool_id": "42", "order_id": "442f5ec1-f427-5424-b496-3e176c292971", "product": "northwind-product"}
+    args: {"pool_id": "bruce@gotham.com", "order_id": "19891990", "product": "Batman: The Video Game", "product_id": "jnr-1989-1990", "price": 1.99, "quantity": 2, "source": "fanshop-gotham", "currency": "USD"}
   receivers.addOrderInGroup:
-    args: {"group_id": "1939", "pool_id": "42", "order_id": "442f5ec1-f427-5424-b496-3e176c292971", "product": "northwind-product"}
+    args: {"group_id": "1939", "pool_id": "bruce@gotham.com", "order_id": "19891990", "product": "Batman: The Video Game", "product_id": "jnr-1989-1990", "price": 1.99, "quantity": 2, "source": "fanshop-gotham", "currency": "USD"}
   receivers.addTags:
-    args: {"id": "doc_8f2k1x9q", "tags": ["northwind-tags"]}
+    args: {"id": "bruce@gotham.com", "tags": ["batman.Good"]}
   receivers.addTagsInGroup:
-    args: {"id": "doc_8f2k1x9q", "group_id": "1939", "tags": ["northwind-tags"]}
+    args: {"group_id": "1939", "id": "bruce@gotham.com", "tags": ["batman.Good"]}
   receivers.changeEmail:
-    args: {"id": "doc_8f2k1x9q", "email": "ada@northwind-outfitters.com"}
+    args: {"id": "bruce@gotham.com", "email": "bruce.wayne@gotham.com"}
   receivers.clone:
-    args: {"id": "doc_8f2k1x9q", "email": "ada@northwind-outfitters.com", "target_group_id": "c8b3b335-0796-5fb1-940a-3b13240fddd9"}
+    args: {"id": "bruce@gotham.com", "email": "batman@gotham.com", "target_group_id": "1940"}
   receivers.create:
-    args: {"group_id": "1939", "email": "jane@example.com", "registered": 1765209600, "source": "Website signup", "global_attributes": {"firstname": "Jane", "lastname": "Doe"}, "tags": ["newsletter"]}
+    args: {"group_id": "1939", "email": "bruce@gotham.com", "registered": 1118354400, "source": "Batcave Computer", "global_attributes": {"firstname": "Bruce", "lastname": "Wayne"}, "tags": ["hero"]}
   receivers.deactivate:
-    args: {"group_id": "1939", "pool_id": "42"}
+    args: {"group_id": "1939", "pool_id": "bruce@gotham.com"}
   receivers.delete:
     args: {"pool_id": "42"}
   receivers.deleteFromGroup:
     args: {"pool_id": "42", "group_id": "1939"}
   receivers.deleteMany:
-    args: {"receivers": ["northwind-receivers"]}
+    args: {"receivers": ["381940", "dick.grayson@wayne.com", "robin@gotham.com", "3571983"]}
   receivers.deleteManyFromGroup:
-    args: {"group_id": "1939", "receivers": ["northwind-receivers"]}
+    args: {"group_id": "1939", "receivers": ["381940", "robin@gotham.com"]}
   receivers.deleteOrder:
-    args: {"pool_id": "42", "id": "doc_8f2k1x9q"}
+    args: {"pool_id": "bruce@gotham.com", "id": "19891990"}
   receivers.deleteOrderInGroup:
-    args: {"group_id": "1939", "pool_id": "42", "id": "doc_8f2k1x9q"}
+    args: {"group_id": "1939", "pool_id": "bruce@gotham.com", "id": "19891990"}
   receivers.get:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "bruce@gotham.com"}
   receivers.getAttributes:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "bruce@gotham.com"}
   receivers.getInGroup:
     args: {"group_id": "1939", "pool_id": "42"}
   receivers.getTags:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "bruce@gotham.com"}
   receivers.insertMany:
-    args: {"group_id": "1939", "receivers": [{"email": "ada@northwind-outfitters.com"}]}
+    args: {"group_id": "1939", "receivers": [{"email": "robin@gotham.com", "global_attributes": {"firstname": "Dick", "lastname": "Grayson"}, "tags": ["hero"]}]}
   receivers.list:
     args: {"group_id": "1939"}
   receivers.listBounced:
@@ -224,9 +224,9 @@ apiExamples:
   receivers.listEventsInGroup:
     args: {"group_id": "1939", "pool_id": "42"}
   receivers.listGroups:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "bruce@gotham.com"}
   receivers.listOrders:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "bruce@gotham.com", "group_id": "1939"}
   receivers.listOrdersInGroup:
     args: {"group_id": "1939", "pool_id": "42"}
   receivers.listUsedTags:
@@ -234,45 +234,45 @@ apiExamples:
   receivers.removeFromGroups:
     args: {"pool_id": "42", "group_ids": ["1939"]}
   receivers.removeTags:
-    args: {"id": "doc_8f2k1x9q", "tags": "northwind-tags"}
+    args: {"id": "bruce@gotham.com", "tags": "batman.Good,robin"}
   receivers.removeTagsByOrigin:
-    args: {"origin": "northwind-origin"}
+    args: {"origin": "batman"}
   receivers.search:
-    args: {"rules": [{"field": "northwind-field", "logic": "northwind-logic"}]}
+    args: {"groups": ["1939"], "operator": "AND", "rules": [{"field": "email", "logic": "contains", "condition": "@gotham.com"}], "pagesize": 50}
   receivers.setAttribute:
-    args: {"pool_id": "42", "id": "doc_8f2k1x9q", "value": "organic cotton"}
+    args: {"pool_id": "bruce@gotham.com", "id": "4281", "value": "Bruce"}
   receivers.setAttributeInGroup:
-    args: {"group_id": "1939", "pool_id": "42", "id": "doc_8f2k1x9q", "value": "organic cotton"}
+    args: {"group_id": "1939", "pool_id": "bruce@gotham.com", "id": "4282", "value": "Gotham"}
   receivers.update:
-    args: {"group_id": "1939", "id": "doc_8f2k1x9q"}
+    args: {"group_id": "1939", "id": "bruce@gotham.com", "global_attributes": {"lastname": "Wayne"}}
   receivers.updateMany:
-    args: {"group_id": "1939", "receivers": [{"email": "ada@northwind-outfitters.com"}]}
+    args: {"group_id": "1939", "receivers": [{"email": "robin@gotham.com", "global_attributes": {"lastname": "Grayson"}}]}
   receivers.updateManyPlus:
-    args: {"group_id": "1939", "receivers": [{"email": "ada@northwind-outfitters.com"}]}
+    args: {"group_id": "1939", "receivers": [{"email": "robin@gotham.com", "attributes": {"rescues": "+1"}, "tags": ["-villain"]}]}
   receivers.updateOrder:
-    args: {"pool_id": "42", "id": "doc_8f2k1x9q", "product": "northwind-product"}
+    args: {"pool_id": "bruce@gotham.com", "id": "19891990", "product": "Batman: The Video Game", "quantity": 3}
   receivers.updateOrderInGroup:
-    args: {"group_id": "1939", "pool_id": "42", "id": "doc_8f2k1x9q", "product": "northwind-product"}
+    args: {"group_id": "1939", "pool_id": "bruce@gotham.com", "id": "19891990", "product": "Batman: The Video Game", "quantity": 3}
   receivers.upsertMany:
-    args: {"group_id": "1939", "receivers": [{"email": "jane@example.com", "global_attributes": {"firstname": "Jane"}, "tags": ["newsletter"]}]}
+    args: {"group_id": "1939", "receivers": [{"email": "bruce@gotham.com", "registered": 1118354400, "source": "Batcave Computer", "global_attributes": {"firstname": "Bruce", "lastname": "Wayne"}, "tags": ["hero"]}, {"email": "robin@gotham.com", "global_attributes": {"firstname": "Dick", "lastname": "Grayson"}, "tags": ["hero"]}]}
   receivers.upsertManyPlus:
-    args: {"group_id": "1939", "receivers": [{"email": "ada@northwind-outfitters.com"}]}
+    args: {"group_id": "1939", "receivers": [{"email": "robin@gotham.com", "attributes": {"rescues": "+1"}, "tags": ["hero"]}]}
   receivers.validateEmails:
-    args: {"emails": ["ada@northwind-outfitters.com"]}
+    args: {"emails": ["bruce@gotham.com", "robin@gotham.com"]}
   reports.delete:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "9481523"}
   reports.get:
-    args: {"id": "doc_8f2k1x9q"}
+    args: {"id": "9481523"}
   reports.getStats:
-    args: {"id": "doc_8f2k1x9q", "mode": "full"}
+    args: {"id": "9481523", "mode": "full"}
   reports.list:
     args: {}
   reports.listReceivers:
-    args: {"id": "doc_8f2k1x9q", "state": "sent"}
+    args: {"id": "9481523", "state": "opened", "pagesize": 100, "page": 0}
   tags.countReceivers:
-    args: {"tag": "northwind-tag"}
+    args: {"tag": "robin", "group_id": "1939"}
   tags.countReceiversMatching:
-    args: {"tags": ["northwind-tags"]}
+    args: {"tags": ["batman.Good", "robin"]}
   tags.list:
     args: {}
   tags.listSuper:
@@ -282,10 +282,10 @@ apiExamples:
   token.validate:
     args: {}
   webhooks.delete:
-    args: {"eventname": "northwind-eventname"}
+    args: {"eventname": "receiver"}
   webhooks.deleteForCondition:
-    args: {"eventname": "northwind-eventname", "condition": "northwind-condition"}
+    args: {"eventname": "receiver", "condition": "1939"}
   webhooks.list:
     args: {}
   webhooks.register:
-    args: {"url": "https://example.com/webhooks/cleverreach?tenantId=acme", "event": "receiver", "condition": "1939", "verify": "acme-verify-token-0001"}
+    args: {"url": "https://example.com/webhooks/cleverreach?tenantId=acme", "event": "receiver", "condition": "1939"}

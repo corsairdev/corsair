@@ -22,9 +22,10 @@ import type { CleverReachContext, InternalCleverReachPlugin } from '../index';
  * delivered more than once") and carry no delivery id or timestamp.
  *
  * A delivery names no CleverReach account, so each tenant registers its own
- * endpoint with its tenant in the URL (`?tenantId=<tenant>`) and stores
- * `verify=<token> call=<call_token>` as its webhook secret
- * ({@link parseCleverReachWebhookSecret}).
+ * endpoint with its tenant in the URL (`?tenantId=<tenant>`). webhooks.register
+ * keeps `verify=<token> call=<call_token> secret=<secret>` as the tenant's
+ * webhook secret itself ({@link parseCleverReachWebhookSecret},
+ * ./registration.ts), and never returns the call token or secret.
  */
 
 /** Event name in CleverReach's payload -> webhook name in this plugin. */
@@ -68,6 +69,8 @@ const receiverPayload = z.looseObject({
 	group_id: id.optional(),
 	/** Only on receiver.deleted: encrypted, see {@link decryptCleverReachValue}. */
 	email: z.string().optional(),
+	/** receiver.deleted's `email`, decrypted with a stored registration secret. */
+	decrypted_email: z.string().optional(),
 });
 const formPayload = z.looseObject({ form_id: id, group_id: id.optional() });
 const flowPayload = z.looseObject({
@@ -198,14 +201,16 @@ export type CleverReachWebhookSecret = {
 	verifyToken?: string;
 	/** The `call_token` of each registration that sends to this endpoint. */
 	callTokens: string[];
+	/** The `secret` of each registration, which decrypts encrypted payload fields. */
+	secrets: string[];
 };
 
 /**
  * The tenant's stored webhook secret: `verify=<token>` (the registration's
- * `verify` value) and `call=<call_token>` (what the registration returned; one
- * per registration), separated by spaces. The verify token answers
- * CleverReach's check to anyone who sends that GET, so it is no secret and
- * must differ from every call token, which are.
+ * `verify` value), `call=<call_token>` and `secret=<secret>` (what each
+ * registration returned), separated by spaces. webhooks.register stores all
+ * three. The verify token answers CleverReach's check to anyone who sends that
+ * GET, so it is no secret and must differ from every call token, which are.
  */
 export function parseCleverReachWebhookSecret(
 	stored: string,
@@ -218,10 +223,11 @@ export function parseCleverReachWebhookSecret(
 	const verifyToken = words
 		.map((word) => value(word, 'verify='))
 		.find((token) => token !== undefined);
-	const callTokens = words
-		.map((word) => value(word, 'call='))
-		.filter((token): token is string => token !== undefined);
-	return { verifyToken, callTokens };
+	const all = (prefix: string) =>
+		words
+			.map((word) => value(word, prefix))
+			.filter((token): token is string => token !== undefined);
+	return { verifyToken, callTokens: all('call='), secrets: all('secret=') };
 }
 
 function sameText(received: string, expected: string): boolean {
@@ -317,12 +323,30 @@ function eventWebhook<E extends CleverReachWebhookEvent>(
 					error: `Invalid CleverReach ${event} event`,
 				};
 			}
-			return {
-				success: true,
-				data: parsed.data as CleverReachWebhookPayloads[E],
-			};
+			const data = parsed.data as CleverReachWebhookPayloads[E];
+			withDecryptedEmail(data, ctx.key);
+			return { success: true, data };
 		},
 	};
+}
+
+/**
+ * Adds `decrypted_email` to a receiver.deleted payload when one of the
+ * tenant's stored registration secrets opens its encrypted `email`.
+ */
+function withDecryptedEmail(
+	data: { event: string; payload: Record<string, unknown> },
+	stored: string,
+): void {
+	const email = data.payload.email;
+	if (data.event !== 'receiver.deleted' || typeof email !== 'string') return;
+	for (const secret of parseCleverReachWebhookSecret(stored).secrets) {
+		const decrypted = decryptCleverReachValue(email, secret);
+		if (decrypted !== undefined) {
+			data.payload.decrypted_email = decrypted;
+			return;
+		}
+	}
 }
 
 /**
@@ -344,7 +368,7 @@ const verification: CorsairWebhook<
 				success: false,
 				statusCode: 403,
 				error:
-					'No CleverReach verify token stored for this endpoint (store verify=<token>)',
+					'No CleverReach verify token stored for this tenant (webhooks.register stores one)',
 			};
 		}
 		return {
@@ -390,7 +414,7 @@ const DESCRIPTIONS: Record<CleverReachWebhookEvent, string> = {
 	'receiver.updated':
 		"A receiver's data changed. `payload` has `pool_id` and `group_id`.",
 	'receiver.deleted':
-		'A receiver was removed from a group. `payload` has `pool_id`, `group_id` and the encrypted `email` (decryptCleverReachValue with the registration secret).',
+		'A receiver was removed from a group. `payload` has `pool_id`, `group_id`, the encrypted `email`, and `decrypted_email` when a registration secret stored on the tenant opens it (decryptCleverReachValue does the same).',
 	'form.created':
 		'A form was created (form events are deprecated; flows replace forms). `payload` has `form_id` and `group_id`.',
 	'form.updated':

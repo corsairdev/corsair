@@ -72,7 +72,12 @@ function ctx(options: Record<string, string> = {}): CleverReachContext {
 		$getAccountId: () => Promise.resolve('test-account'),
 		key: KEY,
 		options,
-		keys: { get_api_key: () => Promise.resolve(KEY) },
+		keys: {
+			get_api_key: () => Promise.resolve(KEY),
+			// webhooks.register stores its verify token before the call.
+			get_webhook_signature: () => Promise.resolve(null),
+			set_webhook_signature: () => Promise.resolve(),
+		},
 		db: {},
 		// `unknown` because a test context fills only the fields the endpoints read.
 	} as unknown as CleverReachContext;
