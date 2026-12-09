@@ -1,6 +1,8 @@
 import { createCorsair } from 'corsair/core';
 import { errorHandlers } from './error-handlers';
-import { cometapi } from './index';
+import type { CometApiOperationId } from './index';
+import { cometapi, getCometApiOutputSchema } from './index';
+import examples from './response-examples.json';
 
 const api = () =>
 	createCorsair({ plugins: [cometapi({ key: 'cometapi-test-key' })] }).cometapi
@@ -144,3 +146,28 @@ it('uses the documented Kling selection deletion route', async () => {
 		}),
 	);
 });
+
+const responses = examples as [CometApiOperationId, string, unknown][];
+it.each(responses)('parses the vendor %s %s example', (id, _, example) => {
+	const parsed = getCometApiOutputSchema(id).safeParse(example);
+	expect(
+		parsed.success
+			? []
+			: parsed.error.issues.map(({ path, message }) => ({ path, message })),
+	).toEqual([]);
+});
+
+it.each(['assetGroups.list', 'assets.list'] as const)(
+	'normalizes the vendor’s empty %s result to a list',
+	(id) => {
+		const schema = getCometApiOutputSchema(id);
+		expect(schema.parse({ success: true, message: '', data: {} })).toEqual({
+			success: true,
+			message: '',
+			data: [],
+		});
+		expect(
+			schema.safeParse({ success: true, data: { unexpected: true } }).success,
+		).toBe(false);
+	},
+);

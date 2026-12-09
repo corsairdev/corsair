@@ -74,12 +74,6 @@ export type CometApiRequest = {
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
 	timeoutMs?: number;
-	/**
-	 * Caller strings that aren't values the transport can see: map keys
-	 * (metadata keys) and file names. Scrubbed from error bodies like the
-	 * values sent.
-	 */
-	sensitive?: string[];
 };
 
 /** The API base: the plugin's `baseUrl` option (a proxy), else CometApi's own. */
@@ -188,7 +182,7 @@ export async function makeCometApiRequest(
 		);
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base, options.sensitive);
+			throw withoutRequestData(error, ctx.key, base);
 		}
 		throw error;
 	}
@@ -348,13 +342,9 @@ export function withoutRequestData(
 	error: ApiError,
 	key?: string,
 	base: string = COMETAPI_API_BASE,
-	sensitive: readonly string[] = [],
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
-		...sensitive
-			.filter((text) => text.length >= 2)
-			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
@@ -441,7 +431,9 @@ export function cometapiErrorMessage(
 		textOf(fields.error) ??
 		textOf(fields.detail) ??
 		textOf(fields.errors) ??
-		textOf(fields.details);
+		textOf(fields.details) ??
+		textOf(fields.error_description) ??
+		textOf(fields.description);
 	if (!reason && typeof body === 'string') {
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
@@ -543,17 +535,14 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return value.map((item) => scrubSent(item, sent, depth + 1));
 	}
 	if (typeof value === 'object' && value !== null) {
-		// `unknown` because each field is scrubbed by its own type.
-		const result: Record<string, unknown> = {};
-		let renamed = 0;
-		for (const [key, inner] of Object.entries(value)) {
-			// A key can be caller data too (a field error keyed by an email).
-			const name = scrubSent(key, sent, depth + 1) as string;
-			result[
-				name === key ? key : replacementKey(result, value, () => renamed++)
-			] = scrubSent(inner, sent, depth + 1);
-		}
-		return result;
+		return Object.fromEntries(
+			Object.entries(value).map(([field, child]) => [
+				field,
+				field === 'loc' || field === 'type'
+					? child
+					: scrubSent(child, sent, depth + 1),
+			]),
+		);
 	}
 	return value;
 }
@@ -588,7 +577,14 @@ export function withoutQuery(url: string): string {
 }
 
 /** Fields an error body may use to echo back what was sent. */
-const ECHO_KEYS = new Set(['value', 'values', 'input', 'received', 'params']);
+const ECHO_KEYS = new Set([
+	'value',
+	'values',
+	'input',
+	'received',
+	'params',
+	'ctx',
+]);
 
 /** Drops fields a validation error may use to echo back what was sent. */
 // `unknown` because the error body is untrusted provider JSON.

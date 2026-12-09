@@ -354,7 +354,10 @@ function schemaFromOpenApi(
 		if (strict && typeof value.maxItems === 'number') {
 			arraySchema = arraySchema.max(value.maxItems);
 		}
-		schema = arraySchema;
+		schema =
+			!strict && value['x-corsair-empty-as-array'] === true
+				? arraySchema.or(z.strictObject({}).transform(() => []))
+				: arraySchema;
 	} else if (
 		type === 'object' ||
 		isRecord(value.properties) ||
@@ -390,12 +393,15 @@ function schemaFromOpenApi(
 							? propertySchema.optional()
 							: propertySchema.nullish();
 			}
-			// Unknown keys are kept (see SchemaMode), except in a request object the
-			// spec closes with `additionalProperties: false`.
-			let objectSchema =
-				strict && value.additionalProperties === false
-					? z.object(shape).strict()
-					: z.object(shape).passthrough();
+			// Requests accept only declared fields unless the API defines a map or open object.
+			let objectSchema: z.ZodType = z.looseObject(shape);
+			if (strict && isRecord(value.additionalProperties)) {
+				objectSchema = z
+					.object(shape)
+					.catchall(schemaFromOpenApi(value.additionalProperties, mode, cache));
+			} else if (strict && value.additionalProperties !== true) {
+				objectSchema = z.strictObject(shape);
+			}
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
 			// of those fields must be set.
 			const alternatives = strict ? requiredAlternatives(value.anyOf) : [];
@@ -583,36 +589,7 @@ export function cometapiInputFields(id: string): readonly CometApiInputField[] {
  * collected.
  */
 // `unknown` because the walk pairs a validated value with its raw JSON Schema.
-export function customerMapKeys(
-	schema: unknown,
-	value: unknown,
-	depth = 0,
-): string[] {
-	if (depth > 10 || value === null || typeof value !== 'object') return [];
-	const options = alternatives(schema);
-	if (Array.isArray(value)) {
-		const items = options.find((option) => option.items !== undefined)?.items;
-		return value.flatMap((item) => customerMapKeys(items, item, depth + 1));
-	}
-	const keys: string[] = [];
-	for (const [key, inner] of Object.entries(value)) {
-		const declared = options.find(
-			(option) => isRecord(option.properties) && key in option.properties,
-		);
-		if (declared && isRecord(declared.properties)) {
-			keys.push(...customerMapKeys(declared.properties[key], inner, depth + 1));
-			continue;
-		}
-		keys.push(key);
-		const map = options.find((option) =>
-			isRecord(option.additionalProperties),
-		)?.additionalProperties;
-		keys.push(...customerMapKeys(map, inner, depth + 1));
-	}
-	return keys;
-}
 
-/** Shown in place of a map key (a metadata key, a header name) in an issue path. */
 export const MASKED_KEY = '<key>';
 
 /** The schemas a value may match: the schema itself, or each union member. */

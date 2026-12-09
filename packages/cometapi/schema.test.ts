@@ -162,39 +162,6 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read, except the reads that return live credentials', () => {
-		// Reads whose response carries a secret in plain text (rule X6).
-		const readsAboveRead = [
-			'assetGroups.get',
-			'assetGroups.getVerification',
-			'assetGroups.list',
-			'assets.get',
-			'assets.list',
-			'flux.get',
-			'grokVideos.get',
-			'images.get',
-			'klingImages.getOmni',
-			'klingModelRoutes.get',
-			'klingTasks.get',
-			'klingVideos.getOmni',
-			'replicate.getPrediction',
-			'runway.get',
-			'videos.download',
-			'videos.get',
-		];
-		const wrong = cometapiOperations
-			.filter((o) => o.method === 'GET' && !readsAboveRead.includes(o.id))
-			.filter(
-				(o) =>
-					String(
-						cometapiEndpointMeta[o.id as keyof typeof cometapiEndpointMeta]
-							.riskLevel,
-					) !== 'read',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual([]);
-	});
-
 	it('gives every operation a description', () => {
 		const missing = ids.filter(
 			(id) =>

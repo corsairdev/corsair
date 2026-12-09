@@ -8,7 +8,6 @@ import type { CometApiOperationDefinition } from './manifest';
 import {
 	cometapiInputFields,
 	cometapiOperationFor,
-	customerMapKeys,
 	getCometApiInputSchema,
 	getCometApiOutputSchema,
 	MASKED_KEY,
@@ -293,7 +292,6 @@ export function createCometApiOperation<Id extends CometApiOperationId>(
 			query,
 			headers,
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
-			sensitive: customerMapKeys(operation.input, parsedInput.data),
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];
