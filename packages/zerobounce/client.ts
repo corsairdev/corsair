@@ -1,0 +1,570 @@
+import { asRecord } from 'corsair/core';
+import type {
+	ApiRequestOptions,
+	BinaryResponse,
+	OpenAPIConfig,
+	RateLimitConfig,
+} from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
+
+/**
+ * ZeroBounce serves its API from three families of hosts:
+ *
+ * - The main host answers account, validation, scoring, activity, finder and
+ *   filter calls. `api.zerobounce.net` is the default; `api-us` and `api-eu`
+ *   keep processing in the United States or the EU. All three share one
+ *   account, key and credit balance.
+ * - `bulkapi.zerobounce.net` holds every file job, the list evaluator and the
+ *   Inbox Placement Tester. It has no regional variant.
+ *
+ * Reference: https://www.zerobounce.net/docs/api-dashboard/api-endpoints
+ */
+export const ZEROBOUNCE_API_BASE = 'https://api.zerobounce.net';
+export const ZEROBOUNCE_US_API_BASE = 'https://api-us.zerobounce.net';
+export const ZEROBOUNCE_EU_API_BASE = 'https://api-eu.zerobounce.net';
+export const ZEROBOUNCE_BULK_BASE = 'https://bulkapi.zerobounce.net';
+
+export type ZeroBounceRegion = 'default' | 'us' | 'eu';
+
+/** The main host for a region. The bulk host has no regional variant. */
+export function mainBase(region: ZeroBounceRegion | undefined): string {
+	if (region === 'us') return ZEROBOUNCE_US_API_BASE;
+	if (region === 'eu') return ZEROBOUNCE_EU_API_BASE;
+	return ZEROBOUNCE_API_BASE;
+}
+
+// A single validation can take up to 60 seconds (the `timeout` ceiling), and
+// `await=true` adds up to 30 more for the domain checks; a batch takes up to 70
+// seconds. The HTTP timeout leaves room above those, so an answer ZeroBounce
+// has already charged for is not cut off.
+export const DEFAULT_TIMEOUT_MS = 30_000;
+export const VALIDATE_TIMEOUT_MS = 100_000;
+export const BATCH_TIMEOUT_MS = 90_000;
+export const UPLOAD_TIMEOUT_MS = 120_000;
+
+/**
+ * ZeroBounce publishes its limits as blocks: going over one stops the key for
+ * a minute (validate), ten minutes (batch), an hour (most endpoints) or a day
+ * (getcredits), and sends no Retry-After. A retry a few seconds later lands
+ * inside the same block, so a 429 is not retried here.
+ * Reference: https://www.zerobounce.net/docs/api-dashboard/api-rate-limits
+ */
+const ZEROBOUNCE_RATE_LIMIT_CONFIG: RateLimitConfig = {
+	enabled: true,
+	maxRetries: 0,
+	initialRetryDelay: 1000,
+	backoffMultiplier: 2,
+	headerNames: { retryAfter: 'retry-after' },
+};
+
+/** What a failure reports about itself, read from a ZeroBounce body. */
+export type ZeroBounceFailure = {
+	message: string;
+	code: ZeroBounceErrorCode;
+};
+
+/**
+ * - `INVALID_KEY_OR_NO_CREDITS`: ZeroBounce sends one message for a refused
+ *   key and for a spent balance ("Invalid API Key or your account ran out of
+ *   credits"), so the two cannot be told apart. Neither is fixed by a retry.
+ * - `INVALID_INPUT`: a missing or malformed parameter.
+ * - `NOT_FOUND`: an unknown file or test id.
+ * - `REQUEST_FAILED`: any other failure ZeroBounce described.
+ */
+export type ZeroBounceErrorCode =
+	| 'INVALID_KEY_OR_NO_CREDITS'
+	| 'INVALID_INPUT'
+	| 'NOT_FOUND'
+	| 'REQUEST_FAILED';
+
+const KEY_OR_CREDITS = /invalid api key|ran out of credits|missing api.?key/i;
+const NOT_FOUND = /cannot be found|not found|no .* matches the given query/i;
+const INVALID_INPUT =
+	/missing param|invalid date|allowed values|bad (email|domain) syntax|invalid request format|valid email address|please provide|must be|invalid/i;
+
+export function classify(message: string): ZeroBounceErrorCode {
+	if (KEY_OR_CREDITS.test(message)) return 'INVALID_KEY_OR_NO_CREDITS';
+	if (NOT_FOUND.test(message)) return 'NOT_FOUND';
+	if (INVALID_INPUT.test(message)) return 'INVALID_INPUT';
+	return 'REQUEST_FAILED';
+}
+
+// unknown: a field read off an untyped body.
+function text(value: unknown): string | undefined {
+	if (typeof value === 'string' && value.trim().length > 0) return value.trim();
+	if (Array.isArray(value)) {
+		const parts = value.filter(
+			(part): part is string => typeof part === 'string' && part.length > 0,
+		);
+		return parts.length > 0 ? parts.join('; ') : undefined;
+	}
+	return undefined;
+}
+
+/**
+ * ZeroBounce answers most failures with HTTP 200 and a body whose shape
+ * differs per endpoint:
+ *
+ * - `{"error": "..."}` or `{"Error": "..."}` on the main host;
+ * - `{"Credits": -1}` (or `"-1"`) from getcredits for a refused key;
+ * - `{"Message": "Invalid API key or your account ran out of credits"}` from
+ *   the finder. Filters also answer with `Message`, but for results such as
+ *   "Filter successfully added", so only a key/credits message counts here;
+ * - `{"email_batch": [], "errors": [{"email_address": "all", ...}]}` from a
+ *   batch the whole of which was refused;
+ * - `{"success": false | "False", "message" | "error_message": ...}` on the
+ *   bulk host, where `message` may be a list.
+ *
+ * Returns undefined when the body is not one of these.
+ */
+// unknown: the body is untyped JSON until the endpoint's schema parses it.
+export function readFailure(body: unknown): ZeroBounceFailure | undefined {
+	if (Array.isArray(body)) return undefined;
+	const record = asRecord(body);
+	if (!record) return undefined;
+
+	const credits = record.Credits;
+	if (credits === -1 || credits === '-1') {
+		return {
+			message: 'Invalid API key',
+			code: 'INVALID_KEY_OR_NO_CREDITS',
+		};
+	}
+
+	const errorText = text(record.error) ?? text(record.Error);
+	if (errorText) return { message: errorText, code: classify(errorText) };
+
+	const message = text(record.Message);
+	if (message && KEY_OR_CREDITS.test(message)) {
+		return { message, code: 'INVALID_KEY_OR_NO_CREDITS' };
+	}
+
+	if (record.success === false || record.success === 'False') {
+		const reason =
+			text(record.message) ??
+			text(record.error_message) ??
+			'ZeroBounce refused the request';
+		return { message: reason, code: classify(reason) };
+	}
+
+	const batch = record.email_batch;
+	const errors = record.errors;
+	if (Array.isArray(batch) && batch.length === 0 && Array.isArray(errors)) {
+		const all = errors
+			.map((entry) => asRecord(entry))
+			.find((entry) => entry?.email_address === 'all');
+		const reason = text(all?.error);
+		if (reason) return { message: reason, code: classify(reason) };
+	}
+
+	return undefined;
+}
+
+/**
+ * A ZeroBounce failure that is not an HTTP error (a `200` whose body says the
+ * call failed) or a request that got no answer. An HTTP error stays core's
+ * `ApiError` (see `sanitizeApiError`).
+ */
+export class ZeroBounceAPIError extends Error {
+	readonly status?: number;
+	readonly code?: ZeroBounceErrorCode;
+	readonly method?: string;
+	readonly transport: boolean;
+	readonly timedOut: boolean;
+	/**
+	 * True when the call spends credits. A paid call that failed in transit may
+	 * still have been charged, so it is never replayed.
+	 */
+	readonly paid: boolean;
+
+	constructor(
+		message: string,
+		options: {
+			cause?: Error;
+			status?: number;
+			code?: ZeroBounceErrorCode;
+			method?: string;
+			transport?: boolean;
+			timedOut?: boolean;
+			paid?: boolean;
+		} = {},
+	) {
+		super(message, options.cause ? { cause: options.cause } : undefined);
+		this.name = 'ZeroBounceAPIError';
+		this.status = options.status;
+		this.code = options.code;
+		this.method = options.method;
+		this.transport = options.transport ?? false;
+		this.timedOut = options.timedOut ?? false;
+		this.paid = options.paid ?? false;
+	}
+
+	get isAuthOrCreditsError(): boolean {
+		return this.code === 'INVALID_KEY_OR_NO_CREDITS' || this.status === 401;
+	}
+
+	get isValidationError(): boolean {
+		return this.code === 'INVALID_INPUT';
+	}
+
+	get isNotFound(): boolean {
+		return this.code === 'NOT_FOUND';
+	}
+}
+
+/**
+ * Paths that never spend credits. A transport failure or 5xx on one of them is
+ * safe to replay; anything else may already have been charged.
+ */
+const FREE_PATHS = new Set([
+	'/v2/getcredits',
+	'/v2/getapiusage',
+	'/v2/filters/list',
+	'/v2/filters/add',
+	'/v2/filters/delete',
+	'/v2/filestatus',
+	'/v2/getfile',
+	'/v2/scoring/filestatus',
+	'/v2/scoring/getfile',
+	'/email-finder/filestatus',
+	'/email-finder/getfile',
+	'/domain-search/filestatus',
+	'/domain-search/getfile',
+	'/api/ipt/tests',
+	'/api/ipt/providers',
+	'/api/ipt/test-types',
+]);
+
+/** True when a request to this path and method may spend credits. */
+export function isPaidPath(method: string, path: string): boolean {
+	if (FREE_PATHS.has(path)) return false;
+	// Reading a list-evaluator result or an inbox test is free.
+	if (method === 'GET' && /^\/v2\/listevaluator\/[^/]+\/$/.test(path)) {
+		return false;
+	}
+	if (method === 'GET' && /^\/api\/ipt\/test\/[^/]+$/.test(path)) return false;
+	return true;
+}
+
+/** The status and ZeroBounce's code on an error of either kind. */
+// unknown: handlers pass whatever was thrown.
+export function zeroBounceErrorStatus(error: unknown): number | undefined {
+	if (error instanceof ApiError || error instanceof ZeroBounceAPIError) {
+		return error.status;
+	}
+	return undefined;
+}
+
+// unknown: any thrown value.
+export function zeroBounceErrorCode(
+	error: unknown,
+): ZeroBounceErrorCode | undefined {
+	if (error instanceof ZeroBounceAPIError) return error.code;
+	if (error instanceof ApiError) return readFailure(error.body)?.code;
+	return undefined;
+}
+
+/** A refused key or a spent balance: ZeroBounce reports both the same way. */
+// unknown: error handlers pass the raw thrown value.
+export function isZeroBounceAuthOrCreditsError(error: unknown): boolean {
+	return (
+		zeroBounceErrorCode(error) === 'INVALID_KEY_OR_NO_CREDITS' ||
+		zeroBounceErrorStatus(error) === 401
+	);
+}
+
+/** True when the failed request may have spent credits, so it is not replayed. */
+// unknown: error handlers pass the raw thrown value.
+export function isPaidZeroBounceRequest(error: unknown): boolean {
+	if (error instanceof ZeroBounceAPIError) return error.paid;
+	if (error instanceof ApiError) {
+		const path = error.request.url.split('?')[0] ?? '';
+		return isPaidPath(error.request.method, path);
+	}
+	return false;
+}
+
+/**
+ * The reason in an HTTP error body: one of the shapes `readFailure` knows, the
+ * Inbox Placement Tester's `{"detail": "..."}` or list of messages, or a
+ * `message` field. An HTML page (ZeroBounce's firewall) gives undefined.
+ */
+// unknown: an HTTP error body is untyped.
+export function httpErrorText(body: unknown): string | undefined {
+	const known = readFailure(body)?.message;
+	if (known) return known;
+	if (Array.isArray(body)) return text(body);
+	const record = asRecord(body);
+	return text(record?.detail) ?? text(record?.message) ?? text(record?.Message);
+}
+
+/**
+ * Core's `ApiError` keeps the request it was given, and ZeroBounce takes the
+ * key in the form, JSON or multipart body, which core does not redact; a
+ * request also carries the addresses being checked. The error is rebuilt with
+ * the same status and rate-limit fields, a request of method and path only,
+ * and a body cut to the failure message. A firewall's HTML page (a 403 from
+ * ZeroBounce's API Shield) becomes a one-line message.
+ */
+function sanitizeApiError(error: ApiError): ApiError {
+	const path = error.request.url.split('?')[0] ?? '';
+	const reason = httpErrorText(error.body);
+	const body = reason ? { error: reason } : {};
+	const fallback =
+		error.status === 403
+			? 'refused by ZeroBounce’s firewall (API Shield); check the path, method and required parameters'
+			: error.statusText || 'request failed';
+	const url = error.url.split('?')[0] ?? error.url;
+	return new ApiError(
+		{ method: error.request.method, url: path },
+		{
+			url,
+			ok: false,
+			status: error.status,
+			statusText: error.statusText,
+			body,
+		},
+		`ZeroBounce ${error.status}: ${reason ?? fallback}`,
+		{
+			retryAfter: error.retryAfter,
+			rateLimitReset: error.rateLimitReset,
+			rateLimitRemaining: error.rateLimitRemaining,
+			rateLimitLimit: error.rateLimitLimit,
+		},
+	);
+}
+
+export type ZeroBounceValue = string | number | boolean;
+
+/**
+ * How a request carries its parameters. The key always travels the way the
+ * endpoint documents it:
+ *
+ * - `query`: a GET with `api_key` in the query string.
+ * - `form`: a POST with `application/x-www-form-urlencoded`; the key and the
+ *   address stay out of the URL. ZeroBounce accepts this form on the main host
+ *   since 2026-09-03.
+ * - `json`: a POST with the key inside the JSON body (`/v2/validatebatch`).
+ * - `multipart`: a file upload with the key as a form field.
+ * - `bearer`: the Inbox Placement Tester, `Authorization: Bearer <key>`.
+ */
+export type ZeroBounceRequest =
+	| {
+			kind: 'query' | 'form';
+			base: string;
+			path: string;
+			params?: Record<string, ZeroBounceValue | undefined>;
+			timeoutMs?: number;
+	  }
+	| {
+			kind: 'json';
+			base: string;
+			path: string;
+			body: Record<string, unknown>;
+			timeoutMs?: number;
+	  }
+	| {
+			kind: 'multipart';
+			base: string;
+			path: string;
+			fields: Record<string, ZeroBounceValue | Blob | undefined>;
+			timeoutMs?: number;
+	  }
+	| {
+			kind: 'bearer';
+			method: 'GET' | 'POST' | 'DELETE';
+			base: string;
+			path: string;
+			query?: Record<string, ZeroBounceValue | undefined>;
+			body?: Record<string, unknown>;
+			timeoutMs?: number;
+	  };
+
+/** Drops keys whose value is undefined, so a request carries only what was asked for. */
+export function defined<T>(
+	record: Record<string, T | undefined>,
+): Record<string, T> {
+	return Object.fromEntries(
+		Object.entries(record).filter(
+			(entry): entry is [string, T] => entry[1] !== undefined,
+		),
+	);
+}
+
+function formBody(params: Record<string, ZeroBounceValue>): string {
+	const search = new URLSearchParams();
+	for (const [key, value] of Object.entries(params)) {
+		search.append(key, String(value));
+	}
+	return search.toString();
+}
+
+function methodOf(req: ZeroBounceRequest): 'GET' | 'POST' | 'DELETE' {
+	if (req.kind === 'bearer') return req.method;
+	return req.kind === 'query' ? 'GET' : 'POST';
+}
+
+function toRequestOptions(
+	apiKey: string,
+	req: ZeroBounceRequest,
+	binary: boolean,
+): { options: ApiRequestOptions; token?: string } {
+	const responseType = binary ? ({ responseType: 'binary' } as const) : {};
+	switch (req.kind) {
+		case 'query':
+			return {
+				options: {
+					method: 'GET',
+					url: req.path,
+					query: { api_key: apiKey, ...defined(req.params ?? {}) },
+					...responseType,
+				},
+			};
+		case 'form':
+			return {
+				options: {
+					method: 'POST',
+					url: req.path,
+					body: formBody({ api_key: apiKey, ...defined(req.params ?? {}) }),
+					mediaType: 'application/x-www-form-urlencoded',
+				},
+			};
+		case 'json':
+			return {
+				options: {
+					method: 'POST',
+					url: req.path,
+					body: { api_key: apiKey, ...req.body },
+					mediaType: 'application/json',
+				},
+			};
+		case 'multipart': {
+			const formData: Record<string, string | Blob> = { api_key: apiKey };
+			for (const [key, value] of Object.entries(req.fields)) {
+				if (value === undefined) continue;
+				formData[key] = value instanceof Blob ? value : String(value);
+			}
+			return { options: { method: 'POST', url: req.path, formData } };
+		}
+		case 'bearer':
+			return {
+				token: apiKey,
+				options: {
+					method: req.method,
+					url: req.path,
+					...(req.query ? { query: defined(req.query) } : {}),
+					...(req.body
+						? { body: req.body, mediaType: 'application/json' }
+						: {}),
+				},
+			};
+	}
+}
+
+async function send<T>(
+	apiKey: string,
+	req: ZeroBounceRequest,
+	binary: boolean,
+): Promise<T> {
+	const { options, token } = toRequestOptions(apiKey, req, binary);
+	const config: OpenAPIConfig = {
+		BASE: req.base,
+		VERSION: '2',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		TIMEOUT: req.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+		HEADERS: { Accept: 'application/json' },
+		...(token ? { TOKEN: token } : {}),
+	};
+	const method = methodOf(req);
+	const paid = isPaidPath(method, req.path);
+	try {
+		return await request<T>(config, options, {
+			rateLimitConfig: ZEROBOUNCE_RATE_LIMIT_CONFIG,
+		});
+	} catch (error) {
+		if (error instanceof ApiError) throw sanitizeApiError(error);
+		// DOMException (fetch timeouts) can fail instanceof Error across realms.
+		if (error instanceof Error || error instanceof DOMException) {
+			// A transport failure never had a response body. Its message is
+			// fetch's own, which carries no key or address.
+			throw new ZeroBounceAPIError(`ZeroBounce: ${error.message}`, {
+				method,
+				transport: true,
+				timedOut: error.name === 'TimeoutError',
+				paid,
+			});
+		}
+		throw new ZeroBounceAPIError('ZeroBounce: unknown error', {
+			method,
+			transport: true,
+			paid,
+		});
+	}
+}
+
+/**
+ * Sends one request and returns the parsed body. A `200` whose body says the
+ * call failed throws `ZeroBounceAPIError`, so a refusal never reaches a caller
+ * as a result with every field missing.
+ */
+// unknown: callers parse the body with the endpoint's zod output schema.
+export async function makeZeroBounceRequest(
+	apiKey: string,
+	req: ZeroBounceRequest,
+): Promise<unknown> {
+	// unknown: the endpoint's zod output schema parses the body.
+	const body = await send<unknown>(apiKey, req, false);
+	const failure = readFailure(body);
+	if (failure) {
+		throw new ZeroBounceAPIError(`ZeroBounce: ${failure.message}`, {
+			status: 200,
+			code: failure.code,
+			method: methodOf(req),
+			paid: isPaidPath(methodOf(req), req.path),
+		});
+	}
+	return body;
+}
+
+const decoder = new TextDecoder();
+
+/**
+ * Downloads a results file. ZeroBounce sends the file as
+ * `application/octet-stream`, and a failure as JSON, often still with HTTP
+ * 200, so a JSON body is read as an error rather than returned as a file.
+ */
+export async function downloadZeroBounceFile(
+	apiKey: string,
+	req: {
+		base: string;
+		path: string;
+		params?: Record<string, ZeroBounceValue | undefined>;
+	},
+): Promise<BinaryResponse> {
+	const file = await send<BinaryResponse>(
+		apiKey,
+		{ kind: 'query', ...req },
+		true,
+	);
+	const type = (file.contentType ?? '').toLowerCase();
+	if (type.includes('json')) {
+		let parsed: unknown;
+		try {
+			parsed = JSON.parse(decoder.decode(file.bytes));
+		} catch {
+			parsed = undefined;
+		}
+		const failure = readFailure(parsed) ?? {
+			message: 'the file is not ready or cannot be found',
+			code: 'REQUEST_FAILED' as const,
+		};
+		throw new ZeroBounceAPIError(`ZeroBounce: ${failure.message}`, {
+			status: 200,
+			code: failure.code,
+			method: 'GET',
+			paid: false,
+		});
+	}
+	return file;
+}

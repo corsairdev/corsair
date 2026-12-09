@@ -1,0 +1,1628 @@
+---
+title: "ZeroBounce API reference"
+sidebarTitle: "API"
+description: "API reference for the ZeroBounce plugin in Corsair: every `zerobounce.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getCredits
+
+`account.getCredits`
+
+Get the number of validation credits left on the account. Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.account.getCredits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Credits` | `number \| string` | Yes | Credits left. The live API sends a string holding an integer; the docs show a number. |
+
+
+
+---
+
+### getUsage
+
+`account.getUsage`
+
+Count the API validations between two dates (YYYY-MM-DD), split by status and by every sub-status (sub_status_disposable, sub_status_greylisted and so on). Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.account.getUsage({ start_date: '2018-01-01', end_date: '2019-12-12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | First day of the period, as YYYY-MM-DD. |
+| `end_date` | `string` | Yes | Last day of the period, as YYYY-MM-DD. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | Validations in the period. |
+| `status_valid` | `number \| null` | No | — |
+| `status_invalid` | `number \| null` | No | — |
+| `status_catch_all` | `number \| null` | No | — |
+| `status_do_not_mail` | `number \| null` | No | — |
+| `status_spamtrap` | `number \| null` | No | — |
+| `status_unknown` | `number \| null` | No | — |
+| `start_date` | `string \| null` | No | Start of the period, as ZeroBounce writes it (M/D/YYYY). |
+| `end_date` | `string \| null` | No | — |
+
+
+
+---
+
+## Activity
+
+### get
+
+`activity.get`
+
+Check whether ZeroBounce has seen an email address active recently: found, how many days ago (30, 60, 90, 180, 365 or 365+) and when it was first seen.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.activity.get({ email: 'email@email.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The address to look up. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `found` | `boolean` | Yes | Whether ZeroBounce has activity data for it. |
+| `active_in_days` | `string \| number \| boolean \| null` | No | Last seen active within 30, 60, 90, 180, 365 or 365+ days. |
+| `active_first_seen` | `string \| null` | No | — |
+
+
+
+---
+
+## Domain Search
+
+### search
+
+`domainSearch.search`
+
+Find the email address format a company uses (first.last, flast and so on) from its domain or company name, with a confidence and the other formats seen there. A hit spends 20 credits or one query; a miss spends nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.domainSearch.search({ domain: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | No | The email domain, such as `example.com`. |
+| `company_name` | `string` | No | The company name, when you do not know its domain. |
+
+Give `domain` or `company_name`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `format` | `string \| null` | No | The most likely address format, such as `first.last`. |
+| `confidence` | `string \| null` | No | `high`, `medium`, `low`, `unknown` or `undetermined`. |
+| `did_you_mean` | `string \| null` | No | — |
+| `failure_reason` | `string \| null` | No | — |
+| `other_domain_formats` | `object[] \| null` | No | Other formats seen at the domain, with their confidence. |
+
+<AccordionGroup>
+<Accordion title="other_domain_formats full type">
+
+```ts
+{
+  format?: string | null,
+  confidence?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Domain Search Files
+
+### delete
+
+`domainSearchFiles.delete`
+
+Delete a finished bulk Domain Search file and its results. This cannot be undone; only a Complete file can be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.domainSearchFiles.delete({ file_id: 'b222a0fd-90d5-416c-8f1a-9cc3851fc823' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `message` | `any` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+
+
+
+---
+
+### download
+
+`domainSearchFiles.download`
+
+Download the results CSV of a finished bulk Domain Search file, with the format found for each domain. The CSV comes back as text.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.domainSearchFiles.download({ file_id: 'aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+| `includeContent` | `boolean` | No | Set to false to get only the size and type of the results file, without its content. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### getStatus
+
+`domainSearchFiles.getStatus`
+
+Get a bulk Domain Search file’s progress: file_status and complete_percentage.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.domainSearchFiles.getStatus({ file_id: 'aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `upload_date` | `string \| null` | No | — |
+| `file_status` | `string \| null` | No | Such as `Queued`, `Processing`, `Greylisted` or `Complete`. |
+| `file_phase_2_status` | `string \| null` | No | — |
+| `complete_percentage` | `string \| number \| boolean \| null` | No | Such as "100%". |
+| `error_reason` | `string \| null` | No | — |
+| `return_url` | `string \| null` | No | — |
+
+
+
+---
+
+### send
+
+`domainSearchFiles.send`
+
+Upload a CSV or TXT list of domains to find each one’s email format in bulk. Each format found spends 20 credits or one query.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.domainSearchFiles.send({
+	file: { base64: 'ZG9tYWluCmV4YW1wbGUuY29tCg==', filename: 'domains.csv' },
+	domain_column: 1,
+	has_header_row: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The CSV or TXT file of rows to process: a public URL, or &#123;base64, filename&#125; for a small one. |
+| `domain_column` | `number` | Yes | The column holding the domains. Columns are numbered from 1. |
+| `has_header_row` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `message` | `any` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `file_id` | `string` | Yes | Pass this to the status, download and delete operations. |
+
+
+
+---
+
+## Email Finder
+
+### find
+
+`emailFinder.find`
+
+Find a person’s email address from their first name (plus optional middle and last name) and their company’s domain or name. Answers the address and a confidence (high, medium, low), or a failure_reason when nothing was found. A hit spends 20 credits or one Email Finder query; a miss spends nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.emailFinder.find({ domain: 'example.com', first_name: 'John', last_name: 'Doe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | No | The email domain, such as `example.com`. |
+| `company_name` | `string` | No | The company name, when you do not know its domain. |
+| `first_name` | `string` | Yes | The person’s first name. |
+| `middle_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+
+Give `domain` or `company_name`. When nothing is found, `failure_reason` says why and no credits are spent.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | The address found, if any. |
+| `email_confidence` | `string \| null` | No | `high`, `medium` or `low`. |
+| `domain` | `string \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `did_you_mean` | `string \| null` | No | — |
+| `failure_reason` | `string \| null` | No | Set when nothing was found, such as `NO_DATA_FOR_THIS_DOMAIN` or `FREE_DOMAIN_ERROR`. No credits are spent then. |
+
+
+
+---
+
+## Email Finder Files
+
+### delete
+
+`emailFinderFiles.delete`
+
+Delete a finished bulk Email Finder file and its results. This cannot be undone; only a Complete file can be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.emailFinderFiles.delete({ file_id: 'b222a0fd-90d5-416c-8f1a-9cc3851fc823' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `message` | `any` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+
+
+
+---
+
+### download
+
+`emailFinderFiles.download`
+
+Download the results CSV of a finished bulk Email Finder file, with the address found for each row. The CSV comes back as text.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.emailFinderFiles.download({ file_id: 'aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+| `includeContent` | `boolean` | No | Set to false to get only the size and type of the results file, without its content. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### getStatus
+
+`emailFinderFiles.getStatus`
+
+Get a bulk Email Finder file’s progress: file_status and complete_percentage.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.emailFinderFiles.getStatus({ file_id: 'aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `upload_date` | `string \| null` | No | — |
+| `file_status` | `string \| null` | No | Such as `Queued`, `Processing`, `Greylisted` or `Complete`. |
+| `file_phase_2_status` | `string \| null` | No | — |
+| `complete_percentage` | `string \| number \| boolean \| null` | No | Such as "100%". |
+| `error_reason` | `string \| null` | No | — |
+| `return_url` | `string \| null` | No | — |
+
+
+
+---
+
+### send
+
+`emailFinderFiles.send`
+
+Upload a CSV or TXT file of people (a domain column plus a first-name or full-name column) to find their email addresses in bulk. Each address found spends 20 credits or one Email Finder query.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.emailFinderFiles.send({
+	file: { base64: 'Zmlyc3RfbmFtZSxsYXN0X25hbWUsZG9tYWluCkpvaG4sRG9lLGV4YW1wbGUuY29tCg==', filename: 'people.csv' },
+	domain_column: 3,
+	first_name_column: 1,
+	last_name_column: 2,
+	has_header_row: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The CSV or TXT file of rows to process: a public URL, or &#123;base64, filename&#125; for a small one. |
+| `domain_column` | `number` | Yes | The column holding each person’s domain. Columns are numbered from 1. |
+| `first_name_column` | `number` | No | The first-name column. Columns are numbered from 1. |
+| `last_name_column` | `number` | No | The last-name column. Columns are numbered from 1. |
+| `middle_name_column` | `number` | No | The middle-name column. Columns are numbered from 1. |
+| `full_name_column` | `number` | No | The full-name column. Columns are numbered from 1. |
+| `has_header_row` | `boolean` | No | — |
+
+Give `first_name_column` or `full_name_column`.
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `message` | `any` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `file_id` | `string` | Yes | Pass this to the status, download and delete operations. |
+
+
+
+---
+
+## Filters
+
+### add
+
+`filters.add`
+
+Add an allow or block rule for an email, domain, MX host or TLD, or flip an existing rule by sending the same target and value with the other rule. Matching addresses then validate as valid/allowed or do_not_mail/blocked, still at one credit each. Takes up to a minute to apply.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.filters.add({ rule: 'allow', target: 'email', value: 'test@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `allow \| block` | Yes | `allow` makes matches validate as valid/allowed; `block` as do_not_mail/blocked. |
+| `target` | `email \| domain \| mx \| tld` | Yes | What the value matches: an `email`, `domain`, `mx` or `tld`. |
+| `value` | `string` | Yes | The address, domain, MX host (may start with `*`) or TLD such as `.com`. |
+
+Send an existing rule's target and value with the other `rule` to flip it. `success` is false when the rule already existed.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | False when nothing changed: the rule already existed, or there was no rule to delete. |
+| `message` | `string` | Yes | ZeroBounce’s answer, such as "Filter successfully added" or "Filter already exists". |
+
+
+
+---
+
+### delete
+
+`filters.delete`
+
+Delete an allow or block rule. Give the same rule, target and value it was added with. Answers success: false when there was no such rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.filters.delete({ rule: 'allow', target: 'email', value: 'test@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `allow \| block` | Yes | `allow` makes matches validate as valid/allowed; `block` as do_not_mail/blocked. |
+| `target` | `email \| domain \| mx \| tld` | Yes | What the value matches: an `email`, `domain`, `mx` or `tld`. |
+| `value` | `string` | Yes | The address, domain, MX host (may start with `*`) or TLD such as `.com`. |
+
+`success` is false when there was no such rule.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | False when nothing changed: the rule already existed, or there was no rule to delete. |
+| `message` | `string` | Yes | ZeroBounce’s answer, such as "Filter successfully added" or "Filter already exists". |
+
+
+
+---
+
+### list
+
+`filters.list`
+
+List the account’s allow and block rules: each rule (allow or block), what it matches (email, domain, mx or tld) and the value.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.filters.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```ts
+{
+  rule: allow | block | string,
+  target: email | domain | mx | tld | string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Inbox Tests
+
+### create
+
+`inboxTests.create`
+
+Create an Inbox Placement Test and get the seed addresses to send your email to; ZeroBounce then reports whether each seed got it in the inbox, spam or elsewhere. Uses one inbox test credit. Type 3 (Auto Alias, the default) needs no extra fields; type 1 needs senderEmail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.inboxTests.create({
+	name: 'March campaign',
+	testType: 3,
+	providerIds: [1, 2],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A name unique among your tests. |
+| `testType` | `1 \| 2 \| 3` | No | `1` Email (needs `senderEmail`), `2` Unique ID (put the identifier in the message), `3` Auto Alias (default). |
+| `senderEmail` | `string` | No | For test type 1: the From address you will send with. |
+| `providerIds` | `number[]` | No | Use every active seed of these providers. |
+| `seedIds` | `number[]` | No | — |
+| `providers` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="providers full type">
+
+```ts
+{
+  id: number,
+  maxSeeds?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `identifier` | `string \| null` | No | — |
+| `testType` | `string \| number \| null` | No | — |
+| `emailAddressList` | `string[] \| null` | No | The seed addresses to send your message to. |
+
+
+
+---
+
+### delete
+
+`inboxTests.delete`
+
+Delete a finished Inbox Placement Test and its results. A running test cannot be deleted. This cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.inboxTests.delete({ id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The test `id` from the create answer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`inboxTests.get`
+
+Get an Inbox Placement Test: status (running or finished), inbox, spam, other, not-delivered and pending counts, percentages, and per-seed results.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.inboxTests.get({ id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The test `id` from the create answer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `testName` | `string \| null` | No | — |
+| `testType` | `string \| number \| null` | No | — |
+| `identifier` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `running` or `finished`. |
+| `inboxCount` | `number \| null` | No | — |
+| `spamCount` | `number \| null` | No | — |
+| `otherCount` | `number \| null` | No | — |
+| `notDeliveredCount` | `number \| null` | No | — |
+| `pendingCount` | `number \| null` | No | — |
+| `percentages` | `any` | No | — |
+| `counts` | `any` | No | — |
+| `results` | `any` | No | — |
+| `seeds` | `any[] \| null` | No | — |
+
+
+
+---
+
+### list
+
+`inboxTests.list`
+
+List Inbox Placement Tests, newest first, filtered by status or creation date. Pages with page and page_size (up to 100); next is set while more pages remain.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.inboxTests.list({ status: 'finished', createdAfter: '2026-11-01', page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `running \| finished` | No | — |
+| `createdAfter` | `string` | No | ISO 8601 date or date-time, such as `2026-11-01`. |
+| `createdBefore` | `string` | No | — |
+| `page` | `number` | No | Defaults to 1. |
+| `page_size` | `number` | No | Defaults to 25. |
+
+Pages with `page` and `page_size`; `next` is the URL of the next page while more remain.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | URL of the next page, if any. |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```ts
+{
+  id: string | number,
+  testName?: string | null,
+  testType?: string | number | null,
+  identifier?: string | null,
+  status?: string | null,
+  inboxCount?: number | null,
+  spamCount?: number | null,
+  otherCount?: number | null,
+  notDeliveredCount?: number | null,
+  pendingCount?: number | null,
+  percentages?: any,
+  counts?: any,
+  results?: any,
+  seeds?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listProviders
+
+`inboxTests.listProviders`
+
+List the mailbox providers and gateways (such as Mimecast and Proofpoint) an Inbox Placement Test can use, with their seed ids.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.inboxTests.listProviders({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailProviders` | `object \| null` | No | — |
+| `gatewayProviders` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emailProviders full type">
+
+```ts
+{
+  total?: number | null,
+  items?: {
+    id: number,
+    name?: string | null,
+    displayName?: string | null,
+    location?: string | null,
+    spamEngine?: string | null,
+    seedCount?: number | null,
+    seedIds?: number[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gatewayProviders full type">
+
+```ts
+{
+  total?: number | null,
+  items?: {
+    id: number,
+    name?: string | null,
+    displayName?: string | null,
+    location?: string | null,
+    spamEngine?: string | null,
+    seedCount?: number | null,
+    seedIds?: number[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listTypes
+
+`inboxTests.listTypes`
+
+List the Inbox Placement Test types (1 Email, 2 Unique ID, 3 Auto Alias), which one is the default, the extra fields each needs and how to send for it.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.inboxTests.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testTypes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="testTypes full type">
+
+```ts
+{
+  id: number,
+  key?: string | null,
+  name?: string | null,
+  default?: boolean | null,
+  createFields?: string[] | null,
+  identifier?: string | null,
+  howToSend?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## List Evaluator
+
+### evaluate
+
+`listEvaluator.evaluate`
+
+Upload a list of at least 100 email addresses for ZeroBounce’s free List Evaluator, which checks a sample and estimates the share of invalid, catch-all and risky addresses. Free, but it hands the whole list to ZeroBounce. Poll the result with listEvaluator.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.listEvaluator.evaluate({
+	file: { base64: 'ZW1haWwKdmFsaWRAZXhhbXBsZS5jb20KaW52YWxpZEBleGFtcGxlLmNvbQo=', filename: 'list.csv' },
+	email_address_column: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The CSV or TXT list to sample: at least 100 addresses. |
+| `email_address_column` | `number` | Yes | The column holding the addresses. Columns are numbered from 1. |
+
+At least 100 addresses. Free.
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+| `status` | `string \| null` | No | `processing` or `finished`. |
+| `progress` | `number \| string \| null` | No | — |
+| `invalid_percentage` | `number \| string \| null` | No | — |
+| `catch_all_percentage` | `number \| string \| null` | No | — |
+| `activity_data_percentage` | `number \| string \| null` | No | — |
+| `abuse` | `boolean \| null` | No | — |
+| `do_not_mail` | `boolean \| null` | No | — |
+| `spam_trap` | `boolean \| null` | No | — |
+| `total_risky_percentage` | `number \| string \| null` | No | — |
+| `error_message` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`listEvaluator.get`
+
+Get a List Evaluator result: status (processing or finished), progress, and the estimated invalid, catch-all, activity-data and total risky percentages, plus whether abuse, do-not-mail or spam-trap addresses turned up.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.listEvaluator.get({ file_id: '5a08fc85-3def-4fb7-830c-672750dd1a2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+| `status` | `string \| null` | No | `processing` or `finished`. |
+| `progress` | `number \| string \| null` | No | — |
+| `invalid_percentage` | `number \| string \| null` | No | — |
+| `catch_all_percentage` | `number \| string \| null` | No | — |
+| `activity_data_percentage` | `number \| string \| null` | No | — |
+| `abuse` | `boolean \| null` | No | — |
+| `do_not_mail` | `boolean \| null` | No | — |
+| `spam_trap` | `boolean \| null` | No | — |
+| `total_risky_percentage` | `number \| string \| null` | No | — |
+| `error_message` | `string \| null` | No | — |
+
+
+
+---
+
+### sendForValidation
+
+`listEvaluator.sendForValidation`
+
+Send an evaluated list on for full bulk validation. Spends one credit per address. Returns a new file_id to follow with validationFiles.getStatus and validationFiles.download.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.listEvaluator.sendForValidation({ file_id: '5a08fc85-3def-4fb7-830c-672750dd1a2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `message` | `any` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `file_id` | `string` | Yes | Pass this to the status, download and delete operations. |
+
+
+
+---
+
+## Scoring
+
+### score
+
+`scoring.score`
+
+Get ZeroBounce’s AI quality score for one email address, a number where higher means a better address to mail. Spends one credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.scoring.score({ email: 'mark@gmail.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The address to score. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | — |
+| `score` | `number \| string \| null` | No | ZeroBounce’s AI quality score for the address; higher is better. |
+
+
+
+---
+
+## Scoring Files
+
+### delete
+
+`scoringFiles.delete`
+
+Delete a finished bulk AI scoring file and its results. This cannot be undone; only a Complete file can be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.scoringFiles.delete({ file_id: 'b222a0fd-90d5-416c-8f1a-9cc3851fc823' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `message` | `any` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+
+
+
+---
+
+### download
+
+`scoringFiles.download`
+
+Download the results CSV of a finished bulk AI scoring file, with a score per address. The CSV comes back as text.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.scoringFiles.download({ file_id: 'aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+| `includeContent` | `boolean` | No | Set to false to get only the size and type of the results file, without its content. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### getStatus
+
+`scoringFiles.getStatus`
+
+Get a bulk AI scoring file’s progress: file_status and complete_percentage.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.scoringFiles.getStatus({ file_id: 'aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `upload_date` | `string \| null` | No | — |
+| `file_status` | `string \| null` | No | Such as `Queued`, `Processing`, `Greylisted` or `Complete`. |
+| `file_phase_2_status` | `string \| null` | No | — |
+| `complete_percentage` | `string \| number \| boolean \| null` | No | Such as "100%". |
+| `error_reason` | `string \| null` | No | — |
+| `return_url` | `string \| null` | No | — |
+
+
+
+---
+
+### send
+
+`scoringFiles.send`
+
+Upload a CSV or TXT list of email addresses for bulk AI scoring. Spends one credit per address scored. Returns a file_id to poll with scoringFiles.getStatus and fetch with scoringFiles.download.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.scoringFiles.send({
+	file: { base64: 'ZW1haWwKdmFsaWRAZXhhbXBsZS5jb20KaW52YWxpZEBleGFtcGxlLmNvbQo=', filename: 'list.csv' },
+	email_address_column: 1,
+	has_header_row: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The CSV or TXT file of rows to process: a public URL, or &#123;base64, filename&#125; for a small one. |
+| `email_address_column` | `number` | Yes | The column holding the addresses. Columns are numbered from 1. |
+| `has_header_row` | `boolean` | Yes | Whether the first row holds column names. Required here. |
+| `remove_duplicate` | `boolean` | No | — |
+
+`has_header_row` is required for scoring files.
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `message` | `any` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `file_id` | `string` | Yes | Pass this to the status, download and delete operations. |
+
+
+
+---
+
+## Validation
+
+### validate
+
+`validation.validate`
+
+Validate one email address in real time: status (valid, invalid, catch-all, unknown, spamtrap, abuse, do_not_mail), sub-status, typo suggestion, MX record, SMTP provider, free-mail flag and, with ip_address, the sign-up location. Spends one credit, none for an unknown result; sandbox addresses such as valid@example.com are free. Takes 1 to 30 seconds, up to 60 with a longer timeout.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.validation.validate({ email: 'valid@example.com', ip_address: '156.124.12.145' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The address to validate. Sandbox addresses such as `valid@example.com` or `invalid@example.com` return fixed results and spend no credits. |
+| `ip_address` | `string` | No | The IP address the address signed up from. Fills the geo fields (city, region, zipcode, country). |
+| `timeout` | `number` | No | Seconds ZeroBounce may spend before answering `unknown`. 3 to 60; ZeroBounce defaults to 30. |
+| `activity_data` | `boolean` | No | Adds `active_in_days` and `active_first_seen`. |
+| `verify_plus` | `boolean` | No | Use the Verify+ method for this call, overriding the account setting. |
+| `domain_info` | `boolean` | No | Adds `domain_website_exists`, `domain_registrant_company_name` and `domain_detected_services`. |
+| `await` | `boolean` | No | With `domain_info`, wait for the domain checks to finish (up to about 30 seconds more). No effect without `domain_info`. |
+
+One credit, none for an `unknown` result; sandbox addresses are free. `mx_found` and `domain_age_days` come back as strings, and `processed_at` is `YYYY-MM-DD HH:MM:SS.fff` in UTC.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | The address that was checked. |
+| `status` | `valid \| invalid \| catch-all \| unknown \| spamtrap \| abuse \| do_not_mail \| string` | Yes | `valid`, `invalid`, `catch-all`, `unknown`, `spamtrap`, `abuse` or `do_not_mail`. |
+| `sub_status` | `string \| null` | No | Why, such as `mailbox_not_found`, `disposable`, `role_based` or `greylisted`. Empty for a plain valid address. |
+| `account` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `did_you_mean` | `string \| null` | No | A suggested fix for a typo in the domain. |
+| `domain_age_days` | `string \| number \| boolean \| null` | No | — |
+| `active_in_days` | `string \| number \| boolean \| null` | No | With `activity_data`: 30, 60, 90, 180, 365 or 365+. |
+| `active_first_seen` | `string \| null` | No | — |
+| `free_email` | `boolean \| null` | No | — |
+| `mx_found` | `string \| number \| boolean \| null` | No | "true" or "false", sent as a string. |
+| `mx_record` | `string \| null` | No | — |
+| `smtp_provider` | `string \| null` | No | — |
+| `catchall_domain` | `boolean \| null` | No | — |
+| `firstname` | `string \| null` | No | — |
+| `lastname` | `string \| null` | No | — |
+| `gender` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `zipcode` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `processed_at` | `string \| null` | No | UTC, as `YYYY-MM-DD HH:MM:SS.fff`. |
+| `domain_website_exists` | `string \| number \| boolean \| null` | No | — |
+| `domain_registrant_company_name` | `string \| null` | No | — |
+| `domain_detected_services` | `any` | No | — |
+
+
+
+---
+
+### validateBatch
+
+`validation.validateBatch`
+
+Validate up to 100 email addresses in one call, each with an optional sign-up IP. Answers one result per address plus a list of addresses that could not be checked. One credit per address, none for unknown results. Can take up to 70 seconds; ZeroBounce allows 30 batches a minute before blocking the key for 10 minutes.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.validation.validateBatch({
+	email_batch: [{ email_address: 'valid@example.com', ip_address: '1.1.1.1' }, { email_address: 'invalid@example.com', ip_address: '1.1.1.1' }, { email_address: 'disposable@example.com', ip_address: null }],
+	timeout: 30,
+	activity_data: true,
+	verify_plus: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_batch` | `object[]` | Yes | Up to 100 addresses. |
+| `timeout` | `number` | No | Seconds for the whole batch, 10 to 120. Sent as a string, which is the form ZeroBounce accepts. |
+| `activity_data` | `boolean` | No | — |
+| `verify_plus` | `boolean` | No | — |
+
+Up to 100 addresses. The whole call throws when ZeroBounce refuses the batch (an `errors` entry for `all`); addresses it could not check one by one are listed in `errors`.
+
+<AccordionGroup>
+<Accordion title="email_batch full type">
+
+```ts
+{
+  email_address: string,
+  ip_address?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_batch` | `object[]` | Yes | — |
+| `errors` | `object[] \| null` | No | Addresses ZeroBounce could not check, with the reason. |
+
+<AccordionGroup>
+<Accordion title="email_batch full type">
+
+```ts
+{
+  address?: string | null,
+  status: valid | invalid | catch-all | unknown | spamtrap | abuse | do_not_mail | string,
+  sub_status?: string | null,
+  account?: string | null,
+  domain?: string | null,
+  did_you_mean?: string | null,
+  domain_age_days?: string | number | boolean | null,
+  active_in_days?: string | number | boolean | null,
+  active_first_seen?: string | null,
+  free_email?: boolean | null,
+  mx_found?: string | number | boolean | null,
+  mx_record?: string | null,
+  smtp_provider?: string | null,
+  catchall_domain?: boolean | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  gender?: string | null,
+  city?: string | null,
+  region?: string | null,
+  zipcode?: string | null,
+  country?: string | null,
+  processed_at?: string | null,
+  domain_website_exists?: string | number | boolean | null,
+  domain_registrant_company_name?: string | null,
+  domain_detected_services?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```ts
+{
+  error?: string | null,
+  email_address?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Validation Files
+
+### delete
+
+`validationFiles.delete`
+
+Delete a finished bulk validation file and its results from ZeroBounce. This cannot be undone; only a Complete file can be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.validationFiles.delete({ file_id: 'b222a0fd-90d5-416c-8f1a-9cc3851fc823' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `message` | `any` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+
+
+
+---
+
+### download
+
+`validationFiles.download`
+
+Download the results CSV of a finished bulk validation file, optionally with activity-data columns or only the first or second pass. The CSV comes back as text.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.validationFiles.download({ file_id: 'aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff', download_type: 'combined' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+| `activity_data` | `boolean` | No | Add the activity-data columns. |
+| `download_type` | `phase_1 \| phase_2 \| combined` | No | Which results to get when a second (catch-all) pass ran. `phase_2` and `combined` only once that pass is Complete. |
+| `includeContent` | `boolean` | No | Set to false to get only the size and type of the results file, without its content. |
+
+`phase_2` and `combined` need a finished second pass (`file_phase_2_status: Complete`).
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### getStatus
+
+`validationFiles.getStatus`
+
+Get a bulk validation file’s progress: file_status (such as Queued, Processing or Complete), complete_percentage and, when a catch-all second pass ran, its status.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.validationFiles.getStatus({ file_id: 'aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The `file_id` ZeroBounce returned when the file was sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `file_id` | `string \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `upload_date` | `string \| null` | No | — |
+| `file_status` | `string \| null` | No | Such as `Queued`, `Processing`, `Greylisted` or `Complete`. |
+| `file_phase_2_status` | `string \| null` | No | — |
+| `complete_percentage` | `string \| number \| boolean \| null` | No | Such as "100%". |
+| `error_reason` | `string \| null` | No | — |
+| `return_url` | `string \| null` | No | — |
+
+
+
+---
+
+### send
+
+`validationFiles.send`
+
+Upload a CSV or TXT list of email addresses for bulk validation. Spends one credit per address (none for unknowns) once processing starts. Returns a file_id to poll with validationFiles.getStatus and fetch with validationFiles.download.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.validationFiles.send({
+	file: { base64: 'ZW1haWwKdmFsaWRAZXhhbXBsZS5jb20KaW52YWxpZEBleGFtcGxlLmNvbQo=', filename: 'list.csv' },
+	email_address_column: 1,
+	has_header_row: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | The CSV or TXT file of rows to process: a public URL, or &#123;base64, filename&#125; for a small one. |
+| `email_address_column` | `number` | Yes | The column holding the addresses. Columns are numbered from 1. |
+| `first_name_column` | `number` | No | The first-name column. Columns are numbered from 1. |
+| `last_name_column` | `number` | No | The last-name column. Columns are numbered from 1. |
+| `gender_column` | `number` | No | The gender column. Columns are numbered from 1. |
+| `ip_address_column` | `number` | No | The sign-up IP column. Columns are numbered from 1. |
+| `has_header_row` | `boolean` | No | Whether the first row holds column names. |
+| `remove_duplicate` | `boolean` | No | Drop duplicate addresses (ZeroBounce’s default). If more than half the rows are duplicates, ZeroBounce refuses the file. |
+| `allow_phase_2` | `boolean` | No | With Verify+ on and more than 5 catch-all results, run a second pass on the catch-alls. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```ts
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| null` | No | — |
+| `message` | `any` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `file_id` | `string` | Yes | Pass this to the status, download and delete operations. |
+
+
+
+---
+

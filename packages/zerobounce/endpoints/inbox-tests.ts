@@ -1,0 +1,149 @@
+import type { ZeroBounceEndpoints } from '..';
+import { makeZeroBounceRequest, ZEROBOUNCE_BULK_BASE } from '../client';
+import { call } from './call';
+import {
+	ZeroBounceEndpointInputSchemas as Inputs,
+	ZeroBounceEndpointOutputSchemas as Outputs,
+} from './types';
+
+// The Inbox Placement Tester takes the account key as a Bearer token and lives
+// under `/api/ipt/` on the bulk host (the docs write "YOUR_API_HOST"; the
+// official SDK, OpenAPI file and Postman collection use bulkapi).
+// Reference: https://www.zerobounce.net/docs/inbox-placement-tester-api
+
+const path = (rest: string) => `/api/ipt/${rest}`;
+
+export const create: ZeroBounceEndpoints['inboxTestsCreate'] = (ctx, input) =>
+	call(
+		ctx,
+		{
+			event: 'inboxTests.create',
+			input: Inputs.createInboxTest,
+			output: Outputs.createInboxTest,
+		},
+		input,
+		(parsed) =>
+			makeZeroBounceRequest(ctx.key, {
+				kind: 'bearer',
+				method: 'POST',
+				base: ZEROBOUNCE_BULK_BASE,
+				path: path('test'),
+				body: Object.fromEntries(
+					Object.entries(parsed).filter(([, value]) => value !== undefined),
+				),
+			}),
+		(_, result) => ({ id: String(result.id) }),
+	);
+
+export const get: ZeroBounceEndpoints['inboxTestsGet'] = (ctx, input) =>
+	call(
+		ctx,
+		{
+			event: 'inboxTests.get',
+			input: Inputs.getInboxTest,
+			output: Outputs.getInboxTest,
+		},
+		input,
+		({ id }) =>
+			makeZeroBounceRequest(ctx.key, {
+				kind: 'bearer',
+				method: 'GET',
+				base: ZEROBOUNCE_BULK_BASE,
+				path: path(`test/${encodeURIComponent(id)}`),
+			}),
+		({ id }, result) => ({ id, status: result.status ?? undefined }),
+	);
+
+// Newest first. ZeroBounce ignores `pageSize` and `created_after`, so only the
+// spellings below reach it.
+export const list: ZeroBounceEndpoints['inboxTestsList'] = (ctx, input) =>
+	call(
+		ctx,
+		{
+			event: 'inboxTests.list',
+			input: Inputs.listInboxTests,
+			output: Outputs.listInboxTests,
+		},
+		input,
+		(parsed) =>
+			makeZeroBounceRequest(ctx.key, {
+				kind: 'bearer',
+				method: 'GET',
+				base: ZEROBOUNCE_BULK_BASE,
+				path: path('tests'),
+				query: {
+					status: parsed.status,
+					createdAfter: parsed.createdAfter,
+					createdBefore: parsed.createdBefore,
+					page: parsed.page,
+					page_size: parsed.page_size,
+				},
+			}),
+		(parsed, result) => ({
+			page: parsed.page ?? 1,
+			count: result.results.length,
+		}),
+	);
+
+// Only a finished test can be deleted. ZeroBounce answers either
+// `{"id", "status": "deleted"}` or an empty 204.
+export const remove: ZeroBounceEndpoints['inboxTestsDelete'] = (ctx, input) =>
+	call(
+		ctx,
+		{
+			event: 'inboxTests.delete',
+			input: Inputs.deleteInboxTest,
+			output: Outputs.deleteInboxTest,
+		},
+		input,
+		async ({ id }) =>
+			(await makeZeroBounceRequest(ctx.key, {
+				kind: 'bearer',
+				method: 'DELETE',
+				base: ZEROBOUNCE_BULK_BASE,
+				path: path(`test/${encodeURIComponent(id)}`),
+			})) ?? { id, status: 'deleted' },
+		({ id }) => ({ id }),
+	);
+
+export const listProviders: ZeroBounceEndpoints['inboxTestsListProviders'] = (
+	ctx,
+	input,
+) =>
+	call(
+		ctx,
+		{
+			event: 'inboxTests.listProviders',
+			input: Inputs.listInboxProviders,
+			output: Outputs.listInboxProviders,
+		},
+		input,
+		() =>
+			makeZeroBounceRequest(ctx.key, {
+				kind: 'bearer',
+				method: 'GET',
+				base: ZEROBOUNCE_BULK_BASE,
+				path: path('providers'),
+			}),
+	);
+
+export const listTypes: ZeroBounceEndpoints['inboxTestsListTypes'] = (
+	ctx,
+	input,
+) =>
+	call(
+		ctx,
+		{
+			event: 'inboxTests.listTypes',
+			input: Inputs.listInboxTestTypes,
+			output: Outputs.listInboxTestTypes,
+		},
+		input,
+		() =>
+			makeZeroBounceRequest(ctx.key, {
+				kind: 'bearer',
+				method: 'GET',
+				base: ZEROBOUNCE_BULK_BASE,
+				path: path('test-types'),
+			}),
+	);

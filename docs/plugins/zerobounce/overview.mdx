@@ -1,0 +1,144 @@
+---
+title: "ZeroBounce plugin"
+sidebarTitle: "Overview"
+description: "Email validation and list hygiene with ZeroBounce - validate one address or a batch of 100 in real time, run bulk validation, AI scoring, email finder and domain search files, check activity data, find a person's email or a company's address format, sample a list with the free List Evaluator, manage allow and block rules, and run inbox placement tests."
+---
+
+Use **ZeroBounce** through Corsair: one client, typed API calls.
+
+Copy a key in ZeroBounce under API, then API Keys (the Master key or one you create; each key can be locked to IP addresses). The plugin sends it the way each endpoint documents it: in a form POST body on the main host (so the key and the address stay out of URLs), as a multipart field for file uploads, inside the JSON body for batches, and as a Bearer token for inbox placement tests.
+
+Things to know before you call:
+
+- **Errors often come back as HTTP 200.** ZeroBounce answers a refused key, a spent balance or a bad parameter with a 200 and an `error`, `Error`, `Message`, `Credits: -1` or `success: false` body. The plugin throws `ZeroBounceAPIError` on those, with ZeroBounce's own message and a `code`: `INVALID_KEY_OR_NO_CREDITS`, `INVALID_INPUT`, `NOT_FOUND` or `REQUEST_FAILED`. ZeroBounce uses one message for a refused key and an empty balance, so the two share a code.
+- **Credits.** A validation costs one credit, never for an `unknown` result. AI scoring costs one credit per address. Email Finder and Domain Search cost 20 credits (or one subscription query) per hit and nothing on a miss. Account, usage, filters, file status and downloads, the List Evaluator and inbox test reads are free.
+- **Testing without credits.** Sandbox addresses such as `valid@example.com`, `invalid@example.com`, `disposable@example.com`, `catch_all@example.com`, `spamtrap@example.com` and `greylisted@example.com` return fixed results on `validation.validate` and `validation.validateBatch` and spend nothing. They still need a real key. The IP `99.110.204.1` fills the geo fields.
+- **Rate limits are blocks.** Going over a limit blocks the key: a minute on validate (80,000 calls per 10 seconds), ten minutes on batches (30 a minute), an hour on most endpoints and a day on getcredits. ZeroBounce sends a 429 with no Retry-After, so the plugin does not retry it. 200 bad-key calls in an hour, or 100 bad requests in a minute, also block the key.
+- **Batches take up to 100 addresses.** ZeroBounce's batch page says 200, its rate-limit page says 100; the plugin holds to 100.
+- **Bulk files.** Upload a CSV or TXT file as a public URL or `{ base64, filename }`, poll `getStatus` until `file_status` is `Complete`, then `download` the results CSV (it comes back as text) and `delete` it. Columns are numbered from 1. Only a `Complete` file can be deleted. File jobs always run on `bulkapi.zerobounce.net`.
+- **No automatic replay of a paid call.** A validation, score, lookup or upload that times out or loses its connection is not retried, because ZeroBounce may already have charged for it. Free calls are retried on a 5xx or a dropped connection.
+- **Region.** Set `region: 'us'` or `'eu'` to keep processing on `api-us.zerobounce.net` (New York) or `api-eu.zerobounce.net` (Frankfurt). The key works on every host.
+- **Filters** take up to a minute to apply, and a filtered address still costs a credit to validate. ZeroBounce refuses a domain rule whose TLD it does not recognise (`Bad domain syntax for param: value`).
+- **Addresses never reach a log.** The plugin logs domains, counts, ids and results, never an address.
+- **Not covered:** the Warmup API (a separate key that needs a ZeroBounce ONE subscription), Amazon S3 and SFTP file jobs (they need storage credentials saved in the ZeroBounce dashboard first), and callback URLs (`return_url`, greylist `callback_url`, the inbox test webhook), which ZeroBounce sends unsigned. Poll the status operations instead.
+- **Webhooks.** The plugin does not receive ZeroBounce webhooks.
+
+**What you get:**
+
+- 36 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/zerobounce better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/zerobounce better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/zerobounce better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/zerobounce better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { zerobounce } from '@corsair-dev/zerobounce';
+
+export const corsair = createCorsair({
+	plugins: [
+		zerobounce(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the ZeroBounce API key before the first call: `pnpm corsair setup --plugin=zerobounce --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+zerobounce()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'zerobounce',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Validate one address**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zerobounce.api.validation.validate({ email: 'valid@example.com', ip_address: '99.110.204.1' });
+```
+
+
+**Block a domain**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zerobounce.api.filters.add({ rule: 'block', target: 'domain', value: 'example.com' });
+```
+
+
+See the full list on the [API](/plugins/zerobounce/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/zerobounce/api">
+    Every `zerobounce.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

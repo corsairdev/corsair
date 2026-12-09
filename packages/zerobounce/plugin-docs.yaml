@@ -1,0 +1,196 @@
+displayName: ZeroBounce
+description: Email validation and list hygiene with ZeroBounce - validate one address or a batch of 100 in real time, run bulk validation, AI scoring, email finder and domain search files, check activity data, find a person's email or a company's address format, sample a list with the free List Evaluator, manage allow and block rules, and run inbox placement tests.
+domain: zerobounce.net
+category: email
+recommendedAuth: api_key
+overviewNote: |
+  Copy a key in ZeroBounce under API, then API Keys (the Master key or one you create; each key can be locked to IP addresses). The plugin sends it the way each endpoint documents it: in a form POST body on the main host (so the key and the address stay out of URLs), as a multipart field for file uploads, inside the JSON body for batches, and as a Bearer token for inbox placement tests.
+
+  Things to know before you call:
+
+  - **Errors often come back as HTTP 200.** ZeroBounce answers a refused key, a spent balance or a bad parameter with a 200 and an `error`, `Error`, `Message`, `Credits: -1` or `success: false` body. The plugin throws `ZeroBounceAPIError` on those, with ZeroBounce's own message and a `code`: `INVALID_KEY_OR_NO_CREDITS`, `INVALID_INPUT`, `NOT_FOUND` or `REQUEST_FAILED`. ZeroBounce uses one message for a refused key and an empty balance, so the two share a code.
+  - **Credits.** A validation costs one credit, never for an `unknown` result. AI scoring costs one credit per address. Email Finder and Domain Search cost 20 credits (or one subscription query) per hit and nothing on a miss. Account, usage, filters, file status and downloads, the List Evaluator and inbox test reads are free.
+  - **Testing without credits.** Sandbox addresses such as `valid@example.com`, `invalid@example.com`, `disposable@example.com`, `catch_all@example.com`, `spamtrap@example.com` and `greylisted@example.com` return fixed results on `validation.validate` and `validation.validateBatch` and spend nothing. They still need a real key. The IP `99.110.204.1` fills the geo fields.
+  - **Rate limits are blocks.** Going over a limit blocks the key: a minute on validate (80,000 calls per 10 seconds), ten minutes on batches (30 a minute), an hour on most endpoints and a day on getcredits. ZeroBounce sends a 429 with no Retry-After, so the plugin does not retry it. 200 bad-key calls in an hour, or 100 bad requests in a minute, also block the key.
+  - **Batches take up to 100 addresses.** ZeroBounce's batch page says 200, its rate-limit page says 100; the plugin holds to 100.
+  - **Bulk files.** Upload a CSV or TXT file as a public URL or `{ base64, filename }`, poll `getStatus` until `file_status` is `Complete`, then `download` the results CSV (it comes back as text) and `delete` it. Columns are numbered from 1. Only a `Complete` file can be deleted. File jobs always run on `bulkapi.zerobounce.net`.
+  - **No automatic replay of a paid call.** A validation, score, lookup or upload that times out or loses its connection is not retried, because ZeroBounce may already have charged for it. Free calls are retried on a 5xx or a dropped connection.
+  - **Region.** Set `region: 'us'` or `'eu'` to keep processing on `api-us.zerobounce.net` (New York) or `api-eu.zerobounce.net` (Frankfurt). The key works on every host.
+  - **Filters** take up to a minute to apply, and a filtered address still costs a credit to validate. ZeroBounce refuses a domain rule whose TLD it does not recognise (`Bad domain syntax for param: value`).
+  - **Addresses never reach a log.** The plugin logs domains, counts, ids and results, never an address.
+  - **Not covered:** the Warmup API (a separate key that needs a ZeroBounce ONE subscription), Amazon S3 and SFTP file jobs (they need storage credentials saved in the ZeroBounce dashboard first), and callback URLs (`return_url`, greylist `callback_url`, the inbox test webhook), which ZeroBounce sends unsigned. Poll the status operations instead.
+  - **Webhooks.** The plugin does not receive ZeroBounce webhooks.
+examples:
+  read:
+    path: validation.validate
+    title: Validate one address
+    args:
+      email: valid@example.com
+      ip_address: 99.110.204.1
+  write:
+    path: filters.add
+    title: Block a domain
+    args:
+      rule: block
+      target: domain
+      value: example.com
+apiExamples:
+  account.getCredits:
+    args: {}
+  account.getUsage:
+    args:
+      start_date: '2018-01-01'
+      end_date: '2019-12-12'
+  validation.validate:
+    args:
+      email: valid@example.com
+      ip_address: 156.124.12.145
+  validation.validateBatch:
+    args:
+      email_batch:
+        - email_address: valid@example.com
+          ip_address: 1.1.1.1
+        - email_address: invalid@example.com
+          ip_address: 1.1.1.1
+        - email_address: disposable@example.com
+          ip_address: null
+      timeout: 30
+      activity_data: true
+      verify_plus: true
+  scoring.score:
+    args:
+      email: mark@gmail.com
+  activity.get:
+    args:
+      email: email@email.com
+  emailFinder.find:
+    args:
+      domain: example.com
+      first_name: John
+      last_name: Doe
+  domainSearch.search:
+    args:
+      domain: example.com
+  filters.list:
+    args: {}
+  filters.add:
+    args:
+      rule: allow
+      target: email
+      value: test@example.com
+  filters.delete:
+    args:
+      rule: allow
+      target: email
+      value: test@example.com
+  validationFiles.send:
+    args:
+      file:
+        base64: ZW1haWwKdmFsaWRAZXhhbXBsZS5jb20KaW52YWxpZEBleGFtcGxlLmNvbQo=
+        filename: list.csv
+      email_address_column: 1
+      has_header_row: true
+  validationFiles.getStatus:
+    args:
+      file_id: aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff
+  validationFiles.download:
+    args:
+      file_id: aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff
+      download_type: combined
+  validationFiles.delete:
+    args:
+      file_id: b222a0fd-90d5-416c-8f1a-9cc3851fc823
+  scoringFiles.send:
+    args:
+      file:
+        base64: ZW1haWwKdmFsaWRAZXhhbXBsZS5jb20KaW52YWxpZEBleGFtcGxlLmNvbQo=
+        filename: list.csv
+      email_address_column: 1
+      has_header_row: true
+  scoringFiles.getStatus:
+    args:
+      file_id: aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff
+  scoringFiles.download:
+    args:
+      file_id: aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff
+  scoringFiles.delete:
+    args:
+      file_id: b222a0fd-90d5-416c-8f1a-9cc3851fc823
+  emailFinderFiles.send:
+    args:
+      file:
+        base64: Zmlyc3RfbmFtZSxsYXN0X25hbWUsZG9tYWluCkpvaG4sRG9lLGV4YW1wbGUuY29tCg==
+        filename: people.csv
+      domain_column: 3
+      first_name_column: 1
+      last_name_column: 2
+      has_header_row: true
+  emailFinderFiles.getStatus:
+    args:
+      file_id: aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff
+  emailFinderFiles.download:
+    args:
+      file_id: aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff
+  emailFinderFiles.delete:
+    args:
+      file_id: b222a0fd-90d5-416c-8f1a-9cc3851fc823
+  domainSearchFiles.send:
+    args:
+      file:
+        base64: ZG9tYWluCmV4YW1wbGUuY29tCg==
+        filename: domains.csv
+      domain_column: 1
+      has_header_row: true
+  domainSearchFiles.getStatus:
+    args:
+      file_id: aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff
+  domainSearchFiles.download:
+    args:
+      file_id: aaaaaaaa-zzzz-xxxx-yyyy-5003727fffff
+  domainSearchFiles.delete:
+    args:
+      file_id: b222a0fd-90d5-416c-8f1a-9cc3851fc823
+  listEvaluator.evaluate:
+    args:
+      file:
+        base64: ZW1haWwKdmFsaWRAZXhhbXBsZS5jb20KaW52YWxpZEBleGFtcGxlLmNvbQo=
+        filename: list.csv
+      email_address_column: 1
+  listEvaluator.get:
+    args:
+      file_id: 5a08fc85-3def-4fb7-830c-672750dd1a2c
+  listEvaluator.sendForValidation:
+    args:
+      file_id: 5a08fc85-3def-4fb7-830c-672750dd1a2c
+  inboxTests.create:
+    args:
+      name: March campaign
+      testType: 3
+      providerIds: [1, 2]
+  inboxTests.get:
+    args:
+      id: '123'
+  inboxTests.list:
+    args:
+      status: finished
+      createdAfter: '2026-11-01'
+      page_size: 25
+  inboxTests.delete:
+    args:
+      id: '123'
+  inboxTests.listProviders:
+    args: {}
+  inboxTests.listTypes:
+    args: {}
+apiNotes:
+  validation.validate: 'One credit, none for an `unknown` result; sandbox addresses are free. `mx_found` and `domain_age_days` come back as strings, and `processed_at` is `YYYY-MM-DD HH:MM:SS.fff` in UTC.'
+  validation.validateBatch: 'Up to 100 addresses. The whole call throws when ZeroBounce refuses the batch (an `errors` entry for `all`); addresses it could not check one by one are listed in `errors`.'
+  emailFinder.find: 'Give `domain` or `company_name`. When nothing is found, `failure_reason` says why and no credits are spent.'
+  domainSearch.search: 'Give `domain` or `company_name`.'
+  filters.add: 'Send an existing rule''s target and value with the other `rule` to flip it. `success` is false when the rule already existed.'
+  filters.delete: '`success` is false when there was no such rule.'
+  validationFiles.download: '`phase_2` and `combined` need a finished second pass (`file_phase_2_status: Complete`).'
+  scoringFiles.send: '`has_header_row` is required for scoring files.'
+  emailFinderFiles.send: 'Give `first_name_column` or `full_name_column`.'
+  listEvaluator.evaluate: 'At least 100 addresses. Free.'
+  inboxTests.list: 'Pages with `page` and `page_size`; `next` is the URL of the next page while more remain.'
