@@ -400,8 +400,6 @@ export type ValyuBatchResponse = {
 	cost?: number | null;
 	/** ISO 8601 timestamp. Present when batch is completed. */
 	completed_at?: string | null;
-	/** HMAC-SHA256 secret. Only present on creation when `webhook_url` was provided. */
-	webhook_secret?: string | null;
 };
 
 /** A task within a batch. When `include_output=true` is passed to batches.listTasks, additional fields (output_type, output, sources, images, pdf_url, deliverables, error, cost) are included. */
@@ -545,8 +543,6 @@ export type ValyuContentsAsyncResponse = {
 	poll_url?: string | null;
 	/** Transaction ID. */
 	tx_id?: string | null;
-	/** HMAC-SHA256 secret for verifying webhook payloads. Only present when `webhook_url` was provided. */
-	webhook_secret?: string | null;
 };
 
 /** Async job status and results. */
@@ -735,8 +731,6 @@ export type ValyuDeepResearchCreateResponse = {
 	metadata?: Record<string, ValyuJsonValue> | null;
 	/** Whether the task is publicly accessible. */
 	public?: boolean | null;
-	/** HMAC-SHA256 secret for verifying webhook payloads. Only present when `webhook_url` was provided. */
-	webhook_secret?: string | null;
 	/** Status message. Present when task is queued. */
 	message?: string | null;
 	/** Problems with the request, for example named datasets outside your plan, a tool the mode doesn't have, a `cover_art` that cannot be used, or `share_with_not_applied` when sharing could not be applied after the task was created. The task still runs. Each entry is an object with `type`, `message`… */
@@ -767,8 +761,6 @@ export type ValyuDeepResearchDeliverableResult = {
 	title?: string | null;
 	/** Description of the deliverable content. */
 	description?: string | null;
-	/** Token-signed URL to download the file. */
-	url?: string | null;
 	/** S3 storage key. */
 	s3_key?: string | null;
 	/** Number of rows. Only present for CSV/XLSX. */

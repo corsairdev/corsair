@@ -116,9 +116,9 @@ export const valyuEndpointMeta = {
 			'Cancel all queued and running tasks in a batch. The batch must be in `open` or `processing` status.',
 	},
 	'batches.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a batch for running multiple DeepResearch tasks with shared configuration. After creation, add tasks with batches.addTasks. The batch transitions from `open` to `processing` when tasks are added. Creating the batch costs nothing; batches.addTasks starts and charges its tasks.',
+			"Create a batch for running multiple DeepResearch tasks with shared configuration. After creation, add tasks with batches.addTasks. The batch transitions from `open` to `processing` when tasks are added. Creating the batch costs nothing; batches.addTasks starts and charges its tasks. Marked destructive (X63): `webhook_url` makes Valyu POST every task's result to that URL. The `webhook_secret` Valyu returns for it is left out of the result.",
 	},
 	'batches.get': {
 		riskLevel: 'read',
@@ -132,12 +132,12 @@ export const valyuEndpointMeta = {
 	'batches.listTasks': {
 		riskLevel: 'read',
 		description:
-			'Retrieve tasks within a batch with optional status filtering and cursor-based pagination. Use `include_output=true` to get full output, sources, images, and cost for each task. When `include_output` is false (default), returns a lightweight listing with status only.',
+			"Retrieve tasks within a batch with optional status filtering and cursor-based pagination. Use `include_output=true` to get full output, sources, images, and cost for each task. When `include_output` is false (default), returns a lightweight listing with status only. With `include_output`, each deliverable's token-signed download `url` is left out. Pass the response's `pagination.last_key` as `last_key` for the next page.",
 	},
 	'contents.extract': {
 		riskLevel: 'destructive',
 		description:
-			'Extract content from URLs, with optional summaries, structured extraction and screenshots. Access or extraction can fail for individual URLs. - Synchronous: Submit up to 10 URLs and receive results directly. - Asynchronous: Set `async: true` for up to 50 URLs, save the returned `job_id` and poll contents.getJob. Requests with more than 10 URLs must use `async: true`. - Partial success: Inspect the result for each URL rather than treating the request as all-or-nothing. Pricing: 0.2 credits per successfully extracted URL. When `summary` is enabled (text summary or structured extraction), the price is 0.6 credits per URL in total. This applies to synchronous and async requests. Failed URLs are free. `total_cost_dollars` is the amount charged. Marked destructive because `summary` (a text summary or structured extraction) adds an AI step billed at 0.4 credits per URL, like the other AI calls in this plugin.',
+			'Extract content from URLs, with optional summaries, structured extraction and screenshots. Access or extraction can fail for individual URLs. - Synchronous: Submit up to 10 URLs and receive results directly. - Asynchronous: Set `async: true` for up to 50 URLs, save the returned `job_id` and poll contents.getJob. Requests with more than 10 URLs must use `async: true`. - Partial success: Inspect the result for each URL rather than treating the request as all-or-nothing. Pricing: 0.2 credits per successfully extracted URL. When `summary` is enabled (text summary or structured extraction), the price is 0.6 credits per URL in total. This applies to synchronous and async requests. Failed URLs are free. `total_cost_dollars` is the amount charged. Marked destructive because `summary` (a text summary or structured extraction) adds an AI step billed at 0.4 credits per URL, like the other AI calls in this plugin. The `webhook_secret` Valyu returns for `webhook_url` is left out of the result.',
 	},
 	'contents.getJob': {
 		riskLevel: 'read',
@@ -172,7 +172,7 @@ export const valyuEndpointMeta = {
 	'deepResearch.create': {
 		riskLevel: 'destructive',
 		description:
-			"Start an asynchronous investigation that retrieves information and produces a cited report, with optional generated files. Provide the research question, source controls and output requirements. Save the returned task ID and poll deepResearch.get, or set `webhook_url` for a completion webhook. Execution time depends on the mode and task; handle queued, running and terminal states rather than relying on a fixed duration. Billing. When the task is created, its mode's base price is held against your balance. The hold is released when the task is charged, or when it ends without a charge. If your balance, minus amounts held for your other queued and running tasks, is below the price, or the charge would exceed your monthly usage limit, the request returns 402 and no task is created. If billing can't be checked, it returns 503 with no task created; retry with backoff. Completed tasks are charged the mode price plus tool add-ons. Failed tasks are free. Cancelling a `running` or `awaiting_input` task charges the full mode price; cancelling a `queued` or `paused` task is free.",
+			"Start an asynchronous investigation that retrieves information and produces a cited report, with optional generated files. Provide the research question, source controls and output requirements. Save the returned task ID and poll deepResearch.get, or set `webhook_url` for a completion webhook. Execution time depends on the mode and task; handle queued, running and terminal states rather than relying on a fixed duration. Billing. When the task is created, its mode's base price is held against your balance. The hold is released when the task is charged, or when it ends without a charge. If your balance, minus amounts held for your other queued and running tasks, is below the price, or the charge would exceed your monthly usage limit, the request returns 402 and no task is created. If billing can't be checked, it returns 503 with no task created; retry with backoff. Completed tasks are charged the mode price plus tool add-ons. Failed tasks are free. Cancelling a `running` or `awaiting_input` task charges the full mode price; cancelling a `queued` or `paused` task is free. The `webhook_secret` Valyu returns for `webhook_url` is left out of the result.",
 	},
 	'deepResearch.delete': {
 		riskLevel: 'destructive',
@@ -197,7 +197,7 @@ export const valyuEndpointMeta = {
 	'deepResearch.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieve the current status, progress, and results of a DeepResearch task. Poll this operation to track research progress and retrieve the final output.',
+			"Retrieve the current status, progress, and results of a DeepResearch task. Poll this operation to track research progress and retrieve the final output. Each deliverable's token-signed download `url` is left out of the result (it opens the file without a key); download deliverables from the Valyu platform.",
 	},
 	'deepResearch.getSharing': {
 		riskLevel: 'read',
@@ -237,7 +237,7 @@ export const valyuEndpointMeta = {
 	'search.run': {
 		riskLevel: 'read',
 		description:
-			'Search web pages and available academic, financial and specialist datasets. Returns ranked results with source URLs and extracted content for your application. Use source controls to choose the retrieval scope and inspect the catalog for source availability. Use Search when you control downstream reasoning. Use DeepResearch (https://docs.valyu.ai/guides/deepresearch) when you want to delegate an investigation and receive a report.',
+			'Search web pages and available academic, financial and specialist datasets. Returns ranked results with source URLs and extracted content for your application. Use source controls to choose the retrieval scope and inspect the catalog for source availability. Use Search when you control downstream reasoning. Use DeepResearch (https://docs.valyu.ai/guides/deepresearch) when you want to delegate an investigation and receive a report. Worst-case spend: one call returns at most 20 results (`max_num_results`, default 5). Web and news results cost 0.1 credits each, so a web search costs at most 2 credits; arXiv, PubMed, bioRxiv and medRxiv results 0.05 each; other datasets charge their own price per 1,000 results (`pricing.cpm` in datasources.list). `max_price` caps the whole request.',
 	},
 	'workflows.create': {
 		riskLevel: 'write',

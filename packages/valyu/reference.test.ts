@@ -386,6 +386,7 @@ it('marks every op that spends, publishes, shares or deletes as destructive', ()
 	expect(destructive).toEqual([
 		'batches.addTasks',
 		'batches.cancel',
+		'batches.create',
 		'contents.extract',
 		'deepResearch.addInstruction',
 		'deepResearch.cancel',
@@ -399,7 +400,7 @@ it('marks every op that spends, publishes, shares or deletes as destructive', ()
 	]);
 	expect(risk('search.run')).toBe('read');
 	expect(risk('workflows.preview')).toBe('read');
-	expect(risk('batches.create')).toBe('write');
+	expect(risk('batches.create')).toBe('destructive');
 	expect(risk('deepResearch.versions.restore')).toBe('write');
 	// The deprecated Answer route (sunset 2026-12-17) is not wrapped.
 	expect(
@@ -425,4 +426,93 @@ it('uses the factory key for the default tenant and the stored key for others', 
 		'factory-key',
 	);
 	await expect(build(stored('acme'), 'endpoint')).resolves.toBe('stored-key');
+});
+
+// #3222 review (X71, X68): a webhook secret or a token-signed deliverable link
+// Valyu returns never reaches the agent.
+it('leaves the webhook secret and deliverable download links out of results', async () => {
+	expectCall(
+		'POST',
+		`${BASE}/v1/deepresearch/batches`,
+		Response.json({
+			batch_id: 'batch_a1b2c3d4',
+			status: 'open',
+			mode: 'standard',
+			created_at: '2026-01-15T10:30:00Z',
+			counts: {
+				total: 0,
+				queued: 0,
+				running: 0,
+				completed: 0,
+				failed: 0,
+				cancelled: 0,
+			},
+			cost: 0,
+			webhook_secret: 'whsec_valyu_batch_secret',
+		}),
+	);
+	const batch = await api.batches.create({
+		name: 'Q1 market research',
+		webhook_url: 'https://hooks.example.com/valyu',
+	});
+	expect(batch).toMatchObject({ batch_id: 'batch_a1b2c3d4', status: 'open' });
+	expect(JSON.stringify(batch)).not.toContain('whsec_valyu_batch_secret');
+	expect(batch).not.toHaveProperty('webhook_secret');
+
+	expectCall(
+		'GET',
+		`${BASE}/v1/deepresearch/tasks/${TASK}/status`,
+		Response.json({
+			deepresearch_id: TASK,
+			status: 'completed',
+			query: 'EV battery supply chain',
+			mode: 'fast',
+			created_at: '2026-01-15T10:30:00Z',
+			output: '# Report',
+			deliverables: [
+				{
+					id: 'del_01',
+					request: 'Supplier table',
+					type: 'csv',
+					status: 'completed',
+					title: 'suppliers.csv',
+					url: 'https://files.valyu.ai/d/del_01?token=signed-download-token',
+					s3_key: 'deliverables/del_01.csv',
+					created_at: 1736937000000,
+				},
+			],
+		}),
+	);
+	const task = await api.deepResearch.get({ id: TASK });
+	expect(task.deliverables?.[0]).toMatchObject({
+		id: 'del_01',
+		title: 'suppliers.csv',
+	});
+	expect(JSON.stringify(task)).not.toContain('signed-download-token');
+	expect(task.output).toBe('# Report');
+});
+
+// Rule 1: batches.listTasks pages with Valyu's `last_key` cursor.
+it('pages batch tasks with the last_key cursor', async () => {
+	expectCall(
+		'GET',
+		`${BASE}/v1/deepresearch/batches/batch_a1b2c3d4/tasks?limit=2&last_key=task_0002`,
+		Response.json({
+			success: true,
+			batch_id: 'batch_a1b2c3d4',
+			tasks: [
+				{ task_id: 'task_0003', deepresearch_id: TASK, status: 'completed' },
+			],
+			pagination: { count: 1, last_key: null, has_more: false },
+		}),
+	);
+	const page = await api.batches.listTasks({
+		id: 'batch_a1b2c3d4',
+		limit: 2,
+		last_key: 'task_0002',
+	});
+	expect(page).toMatchObject({
+		tasks: [{ task_id: 'task_0003' }],
+		pagination: { count: 1, last_key: null, has_more: false },
+	});
 });

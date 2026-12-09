@@ -94,6 +94,26 @@ export function queryValue(value: unknown, join?: string): unknown {
  * each named field goes to the path, query string or a header as the spec
  * says, and everything else is the request body.
  */
+/**
+ * Credentials Valyu mints never reach the agent: the `webhook_secret` a create
+ * call returns for its `webhook_url` (X71), and each deliverable's token-signed
+ * download `url`, which opens the file without a key (X68).
+ */
+export function withoutMintedCredentials(value: unknown, key = ''): unknown {
+	if (Array.isArray(value)) {
+		return value.map((item) => withoutMintedCredentials(item, key));
+	}
+	if (value === null || typeof value !== 'object') return value;
+	// `unknown` because the result is any JSON object Valyu returns.
+	const out: Record<string, unknown> = {};
+	for (const [name, child] of Object.entries(value)) {
+		if (name === 'webhook_secret') continue;
+		if (key === 'deliverables' && name === 'url') continue;
+		out[name] = withoutMintedCredentials(child, name);
+	}
+	return out;
+}
+
 export function createValyuOperation<Id extends ValyuOperationId>(
 	id: Id,
 ): ValyuOperationEndpoint<Id> {
@@ -182,6 +202,8 @@ export function createValyuOperation<Id extends ValyuOperationId>(
 			{ operationId: id },
 			'completed',
 		);
-		return parsedOutput.data as ValyuOperationOutputs[Id];
+		return withoutMintedCredentials(
+			parsedOutput.data,
+		) as ValyuOperationOutputs[Id];
 	};
 }
