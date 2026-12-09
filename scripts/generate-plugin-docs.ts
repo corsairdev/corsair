@@ -36,6 +36,7 @@ import type {
 	ApiPageLimits,
 	DocsJson,
 	DocsNavEntry,
+	ReferenceSubpages,
 } from './api-docs-split.ts';
 import {
 	API_PAGE_LIMITS,
@@ -45,7 +46,7 @@ import {
 	pageAnchors,
 	planApiPages,
 	shortSummary,
-	syncPluginApiTab,
+	syncPluginReferenceTab,
 } from './api-docs-split.ts';
 import {
 	fieldSchemaCheck,
@@ -1650,8 +1651,11 @@ const API_INTRO_INFO = `<Info>
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>`;
 
-/** `api.mdx`, plus `api/<slug>.mdx` pages when one page would be too big. */
-type ApiDocsOutput = {
+/**
+ * `api.mdx` or `webhooks.mdx`, plus `api/<slug>.mdx` or `webhooks/<slug>.mdx`
+ * pages when one page would be too big.
+ */
+type SplitDocsOutput = {
 	index: string;
 	pages: { slug: string; mdx: string }[];
 };
@@ -1663,7 +1667,7 @@ function buildApiMdx(
 	apiExamples: PluginDocsFile['apiExamples'],
 	apiNotes?: PluginDocsFile['apiNotes'],
 	limits: ApiPageLimits = API_PAGE_LIMITS,
-): ApiDocsOutput {
+): SplitDocsOutput {
 	const byGroup = new Map<string, typeof data.api>();
 	for (const ep of data.api) {
 		const g = groupKey(ep.shortPath);
@@ -1942,7 +1946,8 @@ function buildWebhooksMdx(
 	pluginId: string,
 	title: string,
 	data: PluginDocsIntrospection,
-): string {
+	limits: ApiPageLimits = API_PAGE_LIMITS,
+): SplitDocsOutput {
 	const entries = data.webhooks
 		.map((wh) => {
 			const shortPath = wh.path.replace(`${pluginId}.webhooks.`, '');
@@ -1950,6 +1955,7 @@ function buildWebhooksMdx(
 			return { wh, shortPath, segments };
 		})
 		.sort((a, b) => a.shortPath.localeCompare(b.shortPath));
+	type WebhookEntry = (typeof entries)[number];
 
 	const byGroup = new Map<string, typeof entries>();
 	for (const entry of entries) {
@@ -1957,6 +1963,47 @@ function buildWebhooksMdx(
 		if (!byGroup.has(group)) byGroup.set(group, []);
 		byGroup.get(group)!.push(entry);
 	}
+	const groupNames = [...byGroup.keys()].sort((a, b) => a.localeCompare(b));
+
+	const eventLabel = (entry: WebhookEntry): string =>
+		entry.segments.length > 1
+			? entry.segments.slice(1).map(resourceTitle).join(' · ')
+			: resourceTitle(entry.shortPath);
+
+	/** One event's reference: heading, path, payload, response and hook example. */
+	const renderEvent = (entry: WebhookEntry, headingLevel: '##' | '###') => {
+		const lines: string[] = [];
+		lines.push(`${headingLevel} ${eventLabel(entry)}`);
+		lines.push('');
+		lines.push(`\`${entry.shortPath}\``);
+		lines.push('');
+		// Escaped like API descriptions: `{channel_id}` or `<hook>` in raw text
+		// is an MDX expression or tag (woocommerce's page failed to build).
+		if (entry.wh.description) {
+			lines.push(escapeMdxText(entry.wh.description), '');
+		}
+		lines.push(formatSchemaShape(entry.wh.payload, 'Payload'));
+		if (entry.wh.responseType) {
+			const rt = entry.wh.responseType;
+			if (isObjectLikeType(rt)) {
+				lines.push('<AccordionGroup>');
+				lines.push(renderTypeAccordionItem('Response data', rt));
+				lines.push('</AccordionGroup>');
+				lines.push('');
+			} else {
+				lines.push(`**Response \`data\`:** \`${escapeCell(rt)}\`\n\n`);
+			}
+		}
+		lines.push('**`webhookHooks` example**');
+		lines.push('');
+		lines.push('```ts');
+		lines.push(entry.wh.usageExample);
+		lines.push('```');
+		lines.push('');
+		lines.push('---');
+		lines.push('');
+		return lines.join('\n');
+	};
 
 	type WebhookTreeNode = {
 		children: Map<string, WebhookTreeNode>;
@@ -1975,65 +2022,34 @@ function buildWebhooksMdx(
 		node.shortPath = entry.shortPath;
 	}
 
-	const overviewLines: string[] = [];
-	const renderTree = (node: WebhookTreeNode, depth: number): void => {
-		const keys = [...node.children.keys()].sort((a, b) => a.localeCompare(b));
-		for (const key of keys) {
-			const child = node.children.get(key)!;
-			const indent = '  '.repeat(depth);
-			if (child.shortPath) {
-				overviewLines.push(`${indent}- \`${key}\` (\`${child.shortPath}\`)`);
-			} else {
-				overviewLines.push(`${indent}- \`${key}\``);
-			}
-			renderTree(child, depth + 1);
-		}
-	};
-	renderTree(treeRoot, 0);
-
-	const blocks: string[] = [];
-	for (const group of [...byGroup.keys()].sort((a, b) => a.localeCompare(b))) {
-		const groupEntries = byGroup.get(group)!;
-		blocks.push(`## ${resourceTitle(group)}`);
-		blocks.push('');
-		for (const entry of groupEntries) {
-			const endpointLabel =
-				entry.segments.length > 1
-					? entry.segments.slice(1).map(resourceTitle).join(' · ')
-					: resourceTitle(entry.shortPath);
-			blocks.push(`### ${endpointLabel}`);
-			blocks.push('');
-			blocks.push(`\`${entry.shortPath}\``);
-			blocks.push('');
-			if (entry.wh.description) blocks.push(entry.wh.description, '');
-			blocks.push(formatSchemaShape(entry.wh.payload, 'Payload'));
-			if (entry.wh.responseType) {
-				const rt = entry.wh.responseType;
-				if (isObjectLikeType(rt)) {
-					blocks.push('<AccordionGroup>');
-					blocks.push(renderTypeAccordionItem('Response data', rt));
-					blocks.push('</AccordionGroup>');
-					blocks.push('');
+	/** The event tree; with `hrefOf`, each event links to its reference. */
+	const webhookMap = (hrefOf?: (shortPath: string) => string): string => {
+		const lines: string[] = [];
+		const renderTree = (node: WebhookTreeNode, depth: number): void => {
+			const keys = [...node.children.keys()].sort((a, b) => a.localeCompare(b));
+			for (const key of keys) {
+				const child = node.children.get(key)!;
+				const indent = '  '.repeat(depth);
+				if (child.shortPath) {
+					const name = hrefOf
+						? `[\`${key}\`](${hrefOf(child.shortPath)})`
+						: `\`${key}\``;
+					lines.push(`${indent}- ${name} (\`${child.shortPath}\`)`);
 				} else {
-					blocks.push(`**Response \`data\`:** \`${escapeCell(rt)}\`\n\n`);
+					lines.push(`${indent}- \`${key}\``);
 				}
+				renderTree(child, depth + 1);
 			}
-			blocks.push('**`webhookHooks` example**');
-			blocks.push('');
-			blocks.push('```ts');
-			blocks.push(entry.wh.usageExample);
-			blocks.push('```');
-			blocks.push('');
-			blocks.push('---');
-			blocks.push('');
-		}
-	}
+		};
+		renderTree(treeRoot, 0);
+		return lines.join('\n');
+	};
 
 	const whDescription = fitDescription(
 		`${title} incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data.`,
 		`${title} incoming webhooks: event paths, payloads, and response data.`,
 	);
-	return `---
+	const page = (map: string, events: string) => `---
 ${pageTitleFrontmatter(`${title} webhooks`, 'Webhooks')}
 description: ${yamlDoubleQuotedScalar(whDescription)}
 ---
@@ -2046,7 +2062,7 @@ The ${title} plugin handles incoming webhooks. Point your provider’s subscript
 
 ## Webhook map
 
-${overviewLines.join('\n')}
+${map}
 
 ## HTTP handler setup
 
@@ -2078,32 +2094,127 @@ export async function POST(request: Request) {
 
 ## Events
 
-${blocks.join('\n')}
+${events}
 `;
+
+	const blocks: string[] = [];
+	for (const group of groupNames) {
+		blocks.push(`## ${resourceTitle(group)}`);
+		blocks.push('');
+		for (const entry of byGroup.get(group)!) {
+			blocks.push(renderEvent(entry, '###'));
+		}
+	}
+	const onePage = page(webhookMap(), blocks.join('\n'));
+	if (fitsOnePage(onePage, limits)) {
+		return { index: onePage, pages: [] };
+	}
+
+	// Too big for one page (the same payload types repeat for every event): the
+	// map and handler setup stay here, and each group of events gets a page,
+	// with its events under `##`.
+	const pageLimits: ApiPageLimits = {
+		maxLines: limits.maxLines - 100,
+		maxBytes: limits.maxBytes - 10_000,
+	};
+	const entryByKey = new Map<string, WebhookEntry>();
+	const plan = planApiPages(
+		groupNames.flatMap((g) =>
+			byGroup.get(g)!.map((entry) => {
+				entryByKey.set(`${g}\u0000${entry.shortPath}`, entry);
+				return {
+					group: g,
+					method: entry.shortPath,
+					text: renderEvent(entry, '##'),
+				};
+			}),
+		),
+		pageLimits,
+	);
+	const base = `/plugins/${pluginId}/webhooks`;
+
+	const hrefByPath = new Map<string, string>();
+	const pages = plan.map((p) => {
+		const group = resourceTitle(p.group);
+		const pageEntries = p.sections.map(
+			(s) => entryByKey.get(`${s.group}\u0000${s.method}`)!,
+		);
+		const anchors = pageAnchors(pageEntries.map(eventLabel));
+		pageEntries.forEach((entry, i) => {
+			hrefByPath.set(entry.shortPath, `${base}/${p.slug}#${anchors[i]}`);
+		});
+		const partNote = p.parts > 1 ? `, part ${p.part} of ${p.parts}` : '';
+		const sidebar = p.parts > 1 ? `${group} (${p.part}/${p.parts})` : group;
+		const range =
+			p.parts > 1
+				? `This part has \`${pageEntries[0]!.shortPath}\` to \`${pageEntries.at(-1)!.shortPath}\`. `
+				: '';
+		const count = pageEntries.length;
+		const description = fitDescription(
+			`${title} webhooks for ${group}${partNote}: ${count} event${count === 1 ? '' : 's'} with payload and response types.`,
+			`${title} webhooks: ${group}${partNote}.`,
+		);
+		return {
+			slug: p.slug,
+			mdx: `---
+${pageTitleFrontmatter(`${title} webhooks: ${group}${partNote}`, sidebar)}
+description: ${yamlDoubleQuotedScalar(description)}
+---
+
+<Info>
+${range}Part of the [${escapeMdxText(title)} webhooks reference](${base}), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+${p.sections.map((s) => s.text).join('\n')}
+`,
+		};
+	});
+
+	const groupLinks = (g: string): string => {
+		const groupPages = plan.filter((p) => p.group === g);
+		return groupPages.length === 1
+			? `[${escapeMdxText(resourceTitle(g))}](${base}/${groupPages[0]!.slug})`
+			: groupPages.map((p) => `[part ${p.part}](${base}/${p.slug})`).join(', ');
+	};
+	const eventCount = entries.length;
+	const index = page(
+		webhookMap((shortPath) => hrefByPath.get(shortPath)!),
+		[
+			`${title} has ${eventCount.toLocaleString('en-US')} webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.`,
+			'',
+			'| Group | Events | Reference |',
+			'|-------|-------:|-----------|',
+			...groupNames.map(
+				(g) =>
+					`| ${escapeCell(escapeMdxText(resourceTitle(g)))} | ${byGroup.get(g)!.length} | ${groupLinks(g)} |`,
+			),
+		].join('\n'),
+	);
+	return { index, pages };
 }
 
 /**
- * Writes `api/<slug>.mdx` for a split API reference and removes pages a
- * previous run left there (a resource renamed or merged back, or the whole
- * reference fitting on one page again).
+ * Writes `<dir>/<slug>.mdx` for a split API or webhooks reference and removes
+ * pages a previous run left there (a resource renamed or merged back, or the
+ * whole reference fitting on one page again).
  */
-function writeApiSubpages(
-	apiDir: string,
+function writeSubpages(
+	dir: string,
 	pages: { slug: string; mdx: string }[],
 ): void {
 	const keep = new Set(pages.map((p) => `${p.slug}.mdx`));
-	if (existsSync(apiDir)) {
-		for (const f of readdirSync(apiDir)) {
-			if (f.endsWith('.mdx') && !keep.has(f)) unlinkSync(join(apiDir, f));
+	if (existsSync(dir)) {
+		for (const f of readdirSync(dir)) {
+			if (f.endsWith('.mdx') && !keep.has(f)) unlinkSync(join(dir, f));
 		}
-		if (pages.length === 0 && readdirSync(apiDir).length === 0) {
-			rmdirSync(apiDir);
+		if (pages.length === 0 && readdirSync(dir).length === 0) {
+			rmdirSync(dir);
 		}
 	}
 	if (pages.length === 0) return;
-	mkdirSync(apiDir, { recursive: true });
+	mkdirSync(dir, { recursive: true });
 	for (const p of pages) {
-		writeFileSync(join(apiDir, `${p.slug}.mdx`), p.mdx, 'utf8');
+		writeFileSync(join(dir, `${p.slug}.mdx`), p.mdx, 'utf8');
 	}
 }
 
@@ -2174,14 +2285,15 @@ function pluginNavEntryMatches(entry: unknown, pluginId: string): boolean {
  * order, nested under the plugin display name. A new plugin goes in at its alphabetical place by
  * display name; other plugins' entries are left where they are.
  *
- * The pages of a split API reference (`apiSubpages`, the `api/<slug>` pages in order) go in a
- * hidden tab of their own (`syncPluginApiTab`), not under the plugin's entry.
+ * The pages of a split API or webhooks reference (`subpages`, the `api/<slug>` and
+ * `webhooks/<slug>` pages in order) go in a hidden tab of their own
+ * (`syncPluginReferenceTab`), not under the plugin's entry.
  */
 function syncPluginDocsJson(
 	repoRoot: string,
 	pluginId: string,
 	displayGroupTitle: string,
-	apiSubpages: string[] = [],
+	subpages: ReferenceSubpages = { api: [], webhooks: [] },
 ): void {
 	const pluginDir = join(repoRoot, 'docs/plugins', pluginId);
 	if (!existsSync(pluginDir)) {
@@ -2239,11 +2351,11 @@ function syncPluginDocsJson(
 		);
 	}
 
-	syncPluginApiTab(
+	syncPluginReferenceTab(
 		doc,
 		pluginId,
 		displayGroupTitle,
-		apiSubpages,
+		subpages,
 		navInsertIndex,
 	);
 
@@ -2400,7 +2512,7 @@ async function generatePluginDocsForEntry(
 		docsConfig.apiNotes,
 	);
 	writeFileSync(join(outDir, 'api.mdx'), apiDocs.index, 'utf8');
-	writeApiSubpages(join(outDir, 'api'), apiDocs.pages);
+	writeSubpages(join(outDir, 'api'), apiDocs.pages);
 	writeFileSync(
 		join(outDir, 'database.mdx'),
 		buildDbMdx(pluginId, title, docData),
@@ -2408,22 +2520,21 @@ async function generatePluginDocsForEntry(
 	);
 
 	const webhooksMdxPath = join(outDir, 'webhooks.mdx');
-	if (docData.webhooks.length > 0) {
-		writeFileSync(
-			webhooksMdxPath,
-			buildWebhooksMdx(pluginId, title, docData),
-			'utf8',
-		);
+	const webhookDocs =
+		docData.webhooks.length > 0
+			? buildWebhooksMdx(pluginId, title, docData)
+			: undefined;
+	if (webhookDocs) {
+		writeFileSync(webhooksMdxPath, webhookDocs.index, 'utf8');
 	} else if (existsSync(webhooksMdxPath)) {
 		unlinkSync(webhooksMdxPath);
 	}
+	writeSubpages(join(outDir, 'webhooks'), webhookDocs?.pages ?? []);
 
-	syncPluginDocsJson(
-		root,
-		pluginId,
-		title,
-		apiDocs.pages.map((p) => p.slug),
-	);
+	syncPluginDocsJson(root, pluginId, title, {
+		api: apiDocs.pages.map((p) => p.slug),
+		webhooks: webhookDocs?.pages.map((p) => p.slug) ?? [],
+	});
 
 	const logBits = [
 		`${outDir}`,
@@ -2431,6 +2542,9 @@ async function generatePluginDocsForEntry(
 	];
 	if (apiDocs.pages.length > 0) {
 		logBits.push(`API split into ${apiDocs.pages.length} pages`);
+	}
+	if (webhookDocs && webhookDocs.pages.length > 0) {
+		logBits.push(`webhooks split into ${webhookDocs.pages.length} pages`);
 	}
 	if (skipMain) logBits.push('overview.mdx not written (--skip-main)');
 	console.log(logBits.join(' — '));

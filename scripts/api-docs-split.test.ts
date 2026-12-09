@@ -9,7 +9,7 @@ import {
 	pageAnchors,
 	planApiPages,
 	shortSummary,
-	syncPluginApiTab,
+	syncPluginReferenceTab,
 	textSize,
 } from './api-docs-split.ts';
 import { navInsertIndex } from './docs-nav-order.ts';
@@ -133,6 +133,7 @@ test('headingAnchor matches Mintlify heading ids', () => {
 	);
 	assert.equal(headingAnchor('publish_media'), 'publish_media');
 	assert.equal(headingAnchor('create'), 'create');
+	assert.equal(headingAnchor('Auto Dismissed'), 'auto-dismissed');
 });
 
 test('pageAnchors numbers repeated ids the way Mintlify does', () => {
@@ -184,62 +185,106 @@ const navDoc = (): DocsJson => ({
 	},
 });
 
-test('syncPluginApiTab adds a hidden searchable tab after the other tabs', () => {
+const ref = (api: string[], webhooks: string[] = []) => ({ api, webhooks });
+
+test('syncPluginReferenceTab adds a hidden searchable tab after the other tabs', () => {
 	const doc = navDoc();
-	syncPluginApiTab(
+	syncPluginReferenceTab(
 		doc,
 		'stripe',
 		'Stripe',
-		['charges', 'invoices'],
+		ref(['charges', 'invoices']),
 		navInsertIndex,
 	);
-	syncPluginApiTab(doc, 'aws', 'AWS', ['ec2-part-1'], navInsertIndex);
+	syncPluginReferenceTab(
+		doc,
+		'aws',
+		'AWS',
+		ref(['ec2-part-1']),
+		navInsertIndex,
+	);
 	assert.deepEqual(
 		doc.navigation.tabs.map((t) => t.tab),
-		['Docs', 'Plugins', 'AWS API', 'Stripe API'],
+		['Docs', 'Plugins', 'AWS reference', 'Stripe reference'],
 	);
 	assert.deepEqual(doc.navigation.tabs[3], {
-		tab: 'Stripe API',
+		tab: 'Stripe reference',
 		hidden: true,
 		searchable: true,
 		groups: [
 			{
-				group: 'Resources',
+				group: 'API',
 				pages: ['plugins/stripe/api/charges', 'plugins/stripe/api/invoices'],
 			},
 		],
 	});
 });
 
-test('syncPluginApiTab replaces a plugin tab in place and removes it when unsplit', () => {
+test('syncPluginReferenceTab puts webhook pages in their own group', () => {
 	const doc = navDoc();
-	syncPluginApiTab(doc, 'aws', 'AWS', ['ec2'], navInsertIndex);
-	syncPluginApiTab(doc, 'stripe', 'Stripe', ['charges'], navInsertIndex);
-	syncPluginApiTab(
+	syncPluginReferenceTab(
+		doc,
+		'github',
+		'GitHub',
+		ref(['repos'], ['branch', 'push']),
+		navInsertIndex,
+	);
+	assert.deepEqual(doc.navigation.tabs[2]!.groups, [
+		{ group: 'API', pages: ['plugins/github/api/repos'] },
+		{
+			group: 'Webhooks',
+			pages: ['plugins/github/webhooks/branch', 'plugins/github/webhooks/push'],
+		},
+	]);
+	// Webhooks alone still get the tab, and it is still found as the plugin's.
+	syncPluginReferenceTab(
+		doc,
+		'github',
+		'GitHub',
+		ref([], ['push']),
+		navInsertIndex,
+	);
+	assert.deepEqual(doc.navigation.tabs[2]!.groups, [
+		{ group: 'Webhooks', pages: ['plugins/github/webhooks/push'] },
+	]);
+	assert.equal(doc.navigation.tabs.length, 3);
+});
+
+test('syncPluginReferenceTab replaces a plugin tab in place and removes it when unsplit', () => {
+	const doc = navDoc();
+	syncPluginReferenceTab(doc, 'aws', 'AWS', ref(['ec2']), navInsertIndex);
+	syncPluginReferenceTab(
+		doc,
+		'stripe',
+		'Stripe',
+		ref(['charges']),
+		navInsertIndex,
+	);
+	syncPluginReferenceTab(
 		doc,
 		'aws',
 		'Amazon Web Services',
-		['ec2', 's3'],
+		ref(['ec2', 's3']),
 		navInsertIndex,
 	);
 	assert.deepEqual(
 		doc.navigation.tabs.map((t) => t.tab),
-		['Docs', 'Plugins', 'Amazon Web Services API', 'Stripe API'],
+		['Docs', 'Plugins', 'Amazon Web Services reference', 'Stripe reference'],
 	);
-	syncPluginApiTab(doc, 'aws', 'AWS', [], navInsertIndex);
+	syncPluginReferenceTab(doc, 'aws', 'AWS', ref([]), navInsertIndex);
 	assert.deepEqual(
 		doc.navigation.tabs.map((t) => t.tab),
-		['Docs', 'Plugins', 'Stripe API'],
+		['Docs', 'Plugins', 'Stripe reference'],
 	);
 });
 
-test('syncPluginApiTab leaves a hidden tab with other pages alone', () => {
+test('syncPluginReferenceTab leaves a hidden tab with other pages alone', () => {
 	const doc = navDoc();
 	doc.navigation.tabs.push({
 		tab: 'Internal',
 		hidden: true,
 		groups: [{ group: 'x', pages: ['plugins/aws/api/old', 'hub/setup'] }],
 	});
-	syncPluginApiTab(doc, 'aws', 'AWS', [], navInsertIndex);
+	syncPluginReferenceTab(doc, 'aws', 'AWS', ref([]), navInsertIndex);
 	assert.equal(doc.navigation.tabs.length, 3);
 });

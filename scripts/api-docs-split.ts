@@ -64,15 +64,15 @@ export function groupSlug(group: string): string {
 }
 
 /**
- * The id Mintlify gives a heading made of an operation name: lowercased, with
- * dots turned into dashes (`redemptions.acceptMany` →
- * `redemptions-acceptmany`). Underscores stay. Checked against live pages
- * on 12-09.
+ * The id Mintlify gives a heading: lowercased, with dots and spaces turned
+ * into dashes (`redemptions.acceptMany` → `redemptions-acceptmany`,
+ * `Auto Dismissed` → `auto-dismissed`). Underscores stay. Checked against
+ * live pages on 12-09.
  */
 export function headingAnchor(heading: string): string {
 	return heading
 		.toLowerCase()
-		.replace(/\./g, '-')
+		.replace(/[.\s]/g, '-')
 		.replace(/[^a-z0-9_-]+/g, '');
 }
 
@@ -233,57 +233,65 @@ function tabPages(tab: DocsTab): string[] {
 	);
 }
 
-/** The hidden tab that holds a plugin's `api/<slug>` pages. */
-export function isPluginApiTab(tab: DocsTab, pluginId?: string): boolean {
-	const prefix = pluginId
-		? `plugins/${pluginId}/api/`
-		: /^plugins\/[^/]+\/api\//;
+/** The hidden tab that holds a plugin's `api/<slug>` and `webhooks/<slug>` pages. */
+export function isPluginReferenceTab(tab: DocsTab, pluginId?: string): boolean {
+	const prefix = new RegExp(`^plugins/${pluginId ?? '[^/]+'}/(api|webhooks)/`);
 	const pages = tabPages(tab);
 	return (
 		tab.hidden === true &&
 		pages.length > 0 &&
-		pages.every((p) =>
-			typeof prefix === 'string' ? p.startsWith(prefix) : prefix.test(p),
-		)
+		pages.every((p) => prefix.test(p))
 	);
 }
 
+/** The pages of a split reference, as slugs in order. */
+export type ReferenceSubpages = { api: string[]; webhooks: string[] };
+
 /**
- * Puts a split API reference's pages in a hidden tab of their own, one per
- * plugin, with `searchable: true` so they stay in the sitemap, site search,
- * llms.txt and search engines. Not under the plugin in the Plugins tab:
- * Mintlify renders that tab's whole sidebar (~1 MB of HTML on 12-09) before
- * the content of every page in it, and Googlebot reads only the first 2 MB.
- * A page in the plugin's own tab gets a sidebar of just its API pages.
- * Plugin API tabs come after the other tabs, in alphabetical order; an
- * existing one keeps its place. No pages removes the plugin's tab.
+ * Puts the pages of a split API or webhooks reference in a hidden tab of
+ * their own, one per plugin, with `searchable: true` so they stay in the
+ * sitemap, site search, llms.txt and search engines. Not under the plugin in
+ * the Plugins tab: Mintlify renders that tab's whole sidebar (~1 MB of HTML on
+ * 12-09) before the content of every page in it, and Googlebot reads only the
+ * first 2 MB. A page in the plugin's own tab gets a sidebar of just these
+ * pages. Plugin reference tabs come after the other tabs, in alphabetical
+ * order; an existing one keeps its place. No pages removes the plugin's tab.
  */
-export function syncPluginApiTab(
+export function syncPluginReferenceTab(
 	doc: DocsJson,
 	pluginId: string,
 	displayTitle: string,
-	apiSubpages: string[],
+	subpages: ReferenceSubpages,
 	insertIndex: (keys: string[], key: string) => number,
 ): void {
 	const tabs = doc.navigation.tabs;
-	const existing = tabs.findIndex((t) => isPluginApiTab(t, pluginId));
+	const existing = tabs.findIndex((t) => isPluginReferenceTab(t, pluginId));
 	if (existing !== -1) tabs.splice(existing, 1);
-	if (apiSubpages.length === 0) return;
+
+	const groups: DocsTab['groups'] = [];
+	if (subpages.api.length > 0) {
+		groups.push({
+			group: 'API',
+			pages: subpages.api.map((s) => `plugins/${pluginId}/api/${s}`),
+		});
+	}
+	if (subpages.webhooks.length > 0) {
+		groups.push({
+			group: 'Webhooks',
+			pages: subpages.webhooks.map((s) => `plugins/${pluginId}/webhooks/${s}`),
+		});
+	}
+	if (groups.length === 0) return;
 
 	const tab: DocsTab = {
-		tab: `${displayTitle} API`,
+		tab: `${displayTitle} reference`,
 		hidden: true,
 		searchable: true,
-		groups: [
-			{
-				group: 'Resources',
-				pages: apiSubpages.map((s) => `plugins/${pluginId}/api/${s}`),
-			},
-		],
+		groups,
 	};
 	let at = existing;
 	if (at === -1) {
-		const first = tabs.findIndex((t) => isPluginApiTab(t));
+		const first = tabs.findIndex((t) => isPluginReferenceTab(t));
 		const start = first === -1 ? tabs.length : first;
 		at =
 			start +
