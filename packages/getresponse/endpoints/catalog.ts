@@ -625,7 +625,7 @@ export const getresponseEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"This method allows you to schedule the cancellation of an A/B test. Cancelling an A/B test is an asynchronous operation. Stops a running A/B test for good; it can't be resumed.",
+			'This method allows you to schedule the cancellation of an A/B test. Cancelling an A/B test is an asynchronous operation. Stops a running A/B test for good; GetResponse has no route to resume it.',
 	},
 	'abTests.chooseWinner': {
 		riskLevel: 'destructive',
@@ -1212,9 +1212,8 @@ export const getresponseEndpointMeta = {
 	},
 	'newsletters.cancel': {
 		riskLevel: 'destructive',
-		irreversible: true,
 		description:
-			"Using this method, you can cancel the sending of the newsletter. It will also turn the newsletter into a draft. Stops a queued newsletter for good; it can't be resumed.",
+			'Using this method, you can cancel the sending of the newsletter. It will also turn the newsletter into a draft. Stops sending a queued newsletter and turns it back into a draft (newsletters.sendDraft sends it again).',
 	},
 	'newsletters.create': {
 		riskLevel: 'destructive',
