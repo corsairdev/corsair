@@ -19,7 +19,7 @@ A person's workspace, kept by Corsair. Everything is a file: markdown with front
 | `<space>/inbox/` | approvals and questions waiting on the person |
 | `<space>/log/` | one file per day of what agents did |
 | `<space>/memory/` | what agents should remember |
-| `<space>/downloads/` | any file up to 25 MB except video and audio, flat: `a.pdf` and its text in `a.pdf.json` |
+| `<space>/downloads/` | any file up to 25 MB except video and audio: `a.pdf` and its text in `a.pdf.json`, at the top or in the person's own subfolders; files an app returned in `downloads/<app>/` |
 | `permissions.yaml` | who may see what; a share applies as soon as it is written |
 | `.corsair/` | Corsair's own types |
 
@@ -51,7 +51,7 @@ A folder's `schema.yaml` is the person's to change: add a status, a field, a typ
 
 ## Downloads
 
-A document or image goes in `<space>/downloads/<name>.<ext>`. Corsair reads it and writes the text to `<name>.<ext>.json` beside it: read that file, not the original. A `.json` or text file is its own text and has no parse. Do not write a `.json` parse yourself.
+A document or image goes in `<space>/downloads/<name>.<ext>`, or in a subfolder the person picked (`<space>/downloads/<folder>/<name>.<ext>`, lowercase words joined by dashes). A file an app returns lands in `<space>/downloads/<app>/<name>.<ext>`. Corsair reads each one and writes the text to `<name>.<ext>.json` beside it: read that file, not the original. A `.json` or text file is its own text and has no parse. Do not write a `.json` parse yourself.
 
 ## Sharing
 
@@ -63,9 +63,9 @@ A document or image goes in `<space>/downloads/<name>.<ext>`. Corsair reads it a
 - `corsair-agent` is Corsair's: it holds only the parses of downloads (`<name>.<ext>.json`) and is overwritten to follow `main`, one way.
 - Never merge `corsair-agent` into `main`, never commit to it, never open a pull request from it.
 
-## Files vs the repo
+## Files live in the repo
 
-A person with a repo has no Files app. Their documents and downloads are in the repo: use the `repo` tool, under `<space>/downloads/`.
+Corsair keeps files only in the repo; there is no separate Files store. `upload_file` adds a file under `<space>/downloads/`, and a script passes the file's repo path wherever an app takes a file. Read a file's text with the `repo` tool.
 
 ## Never
 
