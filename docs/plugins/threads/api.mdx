@@ -1,0 +1,2104 @@
+---
+title: "Threads API reference"
+sidebarTitle: "API"
+description: "API reference for the Threads plugin in Corsair: every `threads.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Containers
+
+### create
+
+`containers.create`
+
+Creates a media container for a text, image, video or carousel post, a reply (`reply_to_id`) or a quote (`quote_post_id`), with optional polls, spoilers, text attachments, GIFs, topic tags, location tags and reply controls. Publish it with containers.publish; with `auto_publish_text` a text post is published at once. Each type needs its payload: `text` for TEXT, `image_url` for IMAGE, `video_url` for VIDEO and `children` (2 to 20 item containers) for CAROUSEL.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.threads.api.containers.create({ threads_user_id: 'me', media_type: 'TEXT', text: 'Trail report: the ridge loop is open again.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads_user_id` | `string` | Yes | Threads user ID, or `me` for the connected user. |
+| `media_type` | `TEXT \| IMAGE \| VIDEO \| CAROUSEL` | Yes | Container type. |
+| `text` | `string` | No | Post text. Required for text-only posts. |
+| `image_url` | `string` | No | Public URL of the image (media_type IMAGE). |
+| `video_url` | `string` | No | Public URL of the video (media_type VIDEO). |
+| `is_made_with_ai` | `boolean` | No | Show the AI info label. |
+| `is_carousel_item` | `boolean` | No | True when this container is a carousel item. |
+| `children` | `string` | No | Comma-separated container IDs of the carousel items (media_type CAROUSEL). |
+| `reply_to_id` | `string` | No | ID of the post to reply to. |
+| `reply_control` | `everyone \| accounts_you_follow \| mentioned_only \| parent_post_author_only \| followers_only` | No | Who can reply. |
+| `allowlisted_country_codes` | `string[]` | No | ISO 3166-1 alpha-2 codes where the post is shown. |
+| `alt_text` | `string` | No | Accessibility text for the image or video (max 1,000 characters). |
+| `link_attachment` | `string` | No | URL attached to the post. |
+| `quote_post_id` | `string` | No | ID of the post to quote. |
+| `poll_attachment` | `object` | No | Poll options (2-4, 1-25 characters each; text posts only). |
+| `auto_publish_text` | `boolean` | No | Publish a text post right away, without threads_publish. |
+| `topic_tag` | `string` | No | Topic tag (no periods or ampersands). |
+| `is_spoiler_media` | `boolean` | No | Mark the image or video as a spoiler. |
+| `text_entities` | `object[]` | No | Spoiler ranges in the text (max 10). |
+| `text_attachment` | `object` | No | Long-form text attachment (up to 10,000 characters). |
+| `gif_attachment` | `object` | No | GIF to attach. |
+| `is_ghost_post` | `boolean` | No | Create a ghost post. |
+| `enable_reply_approvals` | `boolean` | No | Hold replies for approval. |
+| `crossreshare_to_ig` | `boolean` | No | Also share to the linked Instagram account as a Story. |
+| `crossreshare_to_ig_dark_mode` | `boolean` | No | Use dark mode for that Story. |
+| `location_id` | `string` | No | ID of the location to tag (see locations.search). |
+
+<AccordionGroup>
+<Accordion title="poll_attachment full type">
+
+```ts
+{
+  option_a: string,
+  option_b: string,
+  option_c?: string,
+  option_d?: string
+}
+```
+</Accordion>
+
+<Accordion title="text_entities full type">
+
+```ts
+{
+  entity_type: string,
+  offset: number,
+  length: number
+}[]
+```
+</Accordion>
+
+<Accordion title="text_attachment full type">
+
+```ts
+{
+  plaintext: string,
+  link_attachment_url?: string,
+  text_with_styling_info?: {
+    offset?: number,
+    length?: number,
+    styling_info?: string[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="gif_attachment full type">
+
+```ts
+{
+  gif_id: string,
+  provider: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`containers.get`
+
+Reads a media container's publishing status: IN_PROGRESS, FINISHED, PUBLISHED, ERROR (with `error_message`) or EXPIRED (not published within 24 hours). Meta recommends checking once a minute for no more than 5 minutes.
+
+**Risk:** `read`
+
+```ts
+await corsair.threads.api.containers.get({ threads_container_id: '17889615691921648' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads_container_id` | `string` | Yes | Media container ID. |
+| `fields` | `string` | No | Comma-separated fields to return. Values: id, status, error_message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | EXPIRED, ERROR, FINISHED, IN_PROGRESS or PUBLISHED. |
+| `error_message` | `string \| null` | No | Why the container failed, when status is ERROR. |
+
+
+
+---
+
+### publish
+
+`containers.publish`
+
+Publishes a media container created with containers.create and returns the new post's id. Profiles can publish 250 posts and 1,000 replies in a rolling 24-hour window (users.getPublishingLimit reads the usage); Meta suggests waiting about 30 seconds after creating a container before publishing it. Needs threads_content_publish.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.threads.api.containers.publish({ threads_user_id: 'me', creation_id: '17889615691921648' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads_user_id` | `string` | Yes | Threads user ID, or `me` for the connected user. |
+| `creation_id` | `string` | Yes | ID of the media container to publish. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## Insights
+
+### getMedia
+
+`insights.getMedia`
+
+Reads a post's metrics: views, likes, replies, reposts, quotes and shares (`metric`, comma-separated).
+
+**Risk:** `read`
+
+```ts
+await corsair.threads.api.insights.getMedia({ threads_media_id: '18050206876707110', metric: 'views,likes,replies' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads_media_id` | `string` | Yes | Threads media ID. |
+| `metric` | `string` | Yes | Comma-separated metrics: views, likes, replies, reposts, quotes, shares. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  name?: string | null,
+  period?: string | null,
+  values?: {
+    value?: number | null,
+    end_time?: string | null
+  }[] | null,
+  total_value?: {
+    value?: number | null,
+    breakdowns?: any | null
+  } | null,
+  link_total_values?: {
+    value?: number | null,
+    link_url?: string | null
+  }[] | null,
+  title?: string | null,
+  description?: string | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```ts
+{
+  cursors?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getUser
+
+`insights.getUser`
+
+Reads the user's account metrics: views, likes, replies, reposts, quotes, clicks, followers_count and follower demographics, optionally between `since` and `until`.
+
+**Risk:** `read`
+
+```ts
+await corsair.threads.api.insights.getUser({ threads_user_id: 'me', metric: 'views,likes,followers_count' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads_user_id` | `string` | Yes | Threads user ID, or `me` for the connected user. |
+| `metric` | `string` | Yes | Comma-separated metrics: views, likes, replies, reposts, quotes, clicks, followers_count, follower_demographics. |
+| `breakdown` | `country \| city \| age \| gender` | No | Breakdown for follower_demographics. |
+| `since` | `string` | No | Start of the range: Unix timestamp or date (YYYY-MM-DD). |
+| `until` | `string` | No | End of the range: Unix timestamp or date (YYYY-MM-DD). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  name?: string | null,
+  period?: string | null,
+  values?: {
+    value?: number | null,
+    end_time?: string | null
+  }[] | null,
+  total_value?: {
+    value?: number | null,
+    breakdowns?: any | null
+  } | null,
+  link_total_values?: {
+    value?: number | null,
+    link_url?: string | null
+  }[] | null,
+  title?: string | null,
+  description?: string | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```ts
+{
+  cursors?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Locations
+
+### get
+
+`locations.get`
+
+Reads a location by id: name, address, city, country, postal code and coordinates.
+
+**Risk:** `read`
+
+```ts
+await corsair.threads.api.locations.get({ location_id: '110843418940484' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | Threads location ID. |
+| `fields` | `string` | No | Comma-separated fields to return. Values: id, name, address, city, country, latitude, longitude, postal_code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `address` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `latitude` | `number \| null` | No | — |
+| `longitude` | `number \| null` | No | — |
+| `postal_code` | `string \| null` | No | — |
+
+
+
+---
+
+### search
+
+`locations.search`
+
+Searches locations to tag in a post by text (`q`), by `latitude` and `longitude` together, or both. A profile can run 500 location searches in a rolling 24-hour window. Needs threads_location_tagging; with standard access Meta answers a fixed search ("Menlo Park") instead of the query.
+
+**Risk:** `read`
+
+```ts
+await corsair.threads.api.locations.search({ q: 'Menlo Park', fields: 'id,name,address,city,country,latitude,longitude,postal_code' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Text to search for (required unless latitude and longitude are given). |
+| `latitude` | `number` | No | Latitude (with longitude; both or neither). |
+| `longitude` | `number` | No | Longitude (with latitude; both or neither). |
+| `fields` | `string` | No | Comma-separated fields to return. Values: id, name, address, city, country, latitude, longitude, postal_code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  name?: string | null,
+  address?: string | null,
+  city?: string | null,
+  country?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  postal_code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Oembed
+
+### get
+
+`oembed.get`
+
+Returns embed HTML for a public Threads post or profile URL (`https://www.threads.com/@{username}/post/{shortcode}` or the profile link), with an optional `maxwidth` between 320 and 658 pixels.
+
+**Risk:** `read`
+
+```ts
+await corsair.threads.api.oembed.get({ url: 'https://www.threads.com/@meta/post/DDzbnVKx57R' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Permanent link to the Threads post or profile. |
+| `maxwidth` | `number` | No | Maximum width in pixels (320-658). |
+| `theme` | `light \| dark \| auto` | No | Display mode. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `html` | `string \| null` | No | — |
+| `provider_name` | `string \| null` | No | — |
+| `provider_url` | `string \| null` | No | — |
+| `width` | `number \| null` | No | — |
+
+
+
+---
+
+## Posts
+
+### delete
+
+`posts.delete`
+
+Deletes one of the user's posts and returns `{ success, deleted_id }`. A profile can delete 100 posts in a rolling 24-hour window. Needs threads_delete.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.threads.api.posts.delete({ threads_media_id: '18050206876707110' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads_media_id` | `string` | Yes | Threads media ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `deleted_id` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`posts.get`
+
+Reads one Threads post, reply or repost by id: text, media type and URL, permalink, owner, timestamp, quote and reply flags, poll, topic tag, location and the other fields named in `fields`.
+
+**Risk:** `read`
+
+```ts
+await corsair.threads.api.posts.get({ threads_media_id: '18050206876707110' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads_media_id` | `string` | Yes | Threads media ID. |
+| `fields` | `string` | No | Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status, reply_audience, quoted_post, reposted_post, gif_url, poll_attachment, topic_tag, is_spoiler_media, text_entities, text_attachment, location_id, is_verified, profile_picture_url. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The media's ID. |
+| `media_product_type` | `string \| null` | No | Surface where the media is published (`THREADS`). |
+| `media_type` | `string \| null` | No | TEXT_POST, IMAGE, VIDEO, CAROUSEL_ALBUM, AUDIO or REPOST_FACADE. |
+| `media_url` | `string \| null` | No | The post's media URL. |
+| `permalink` | `string \| null` | No | Permanent link to the post. |
+| `owner` | `object \| null` | No | The Threads user who created the post (top-level posts you own). |
+| `username` | `string \| null` | No | Username of the post's author. |
+| `text` | `string \| null` | No | Text of the post. |
+| `timestamp` | `string \| null` | No | Publish time, ISO 8601. |
+| `shortcode` | `string \| null` | No | Shortcode of the media. |
+| `thumbnail_url` | `string \| null` | No | Thumbnail URL (video posts). |
+| `children` | `object \| null` | No | Carousel items. |
+| `is_quote_post` | `boolean \| null` | No | Whether the media is a quote post. |
+| `quoted_post` | `object \| null` | No | — |
+| `reposted_post` | `object \| null` | No | — |
+| `alt_text` | `string \| null` | No | Accessibility text for an image or video. |
+| `link_attachment_url` | `string \| null` | No | URL attached to the post. |
+| `has_replies` | `boolean \| null` | No | — |
+| `is_reply` | `boolean \| null` | No | — |
+| `is_reply_owned_by_me` | `boolean \| null` | No | — |
+| `root_post` | `object \| null` | No | — |
+| `replied_to` | `object \| null` | No | — |
+| `hide_status` | `string \| null` | No | Hide status of a reply. |
+| `reply_audience` | `string \| null` | No | Who can reply to the post. |
+| `gif_url` | `string \| null` | No | URL of an attached GIF. |
+| `poll_attachment` | `object \| null` | No | Poll attached to the post. |
+| `topic_tag` | `string \| null` | No | Topic tag in the post's header. |
+| `is_spoiler_media` | `boolean \| null` | No | — |
+| `text_entities` | `any \| null` | No | Spoiler ranges in the post's text. |
+| `text_attachment` | `object \| null` | No | Long-form text attachment. |
+| `ghost_post_status` | `string \| null` | No | ACTIVE or ARCHIVED (ghost posts only). |
+| `ghost_post_expiration_timestamp` | `string \| null` | No | — |
+| `location_id` | `string \| null` | No | ID of the tagged location. |
+| `is_verified` | `boolean \| null` | No | Whether the author's profile is verified. |
+| `profile_picture_url` | `string \| null` | No | Author's profile picture URL. |
+| `reply_approval_status` | `string \| null` | No | Approval status of a pending reply. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```ts
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="children full type">
+
+```ts
+{
+  data?: {
+    id?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="quoted_post full type">
+
+```ts
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reposted_post full type">
+
+```ts
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="root_post full type">
+
+```ts
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replied_to full type">
+
+```ts
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="poll_attachment full type">
+
+```ts
+{
+  option_a?: string | null,
+  option_b?: string | null,
+  option_c?: string | null,
+  option_d?: string | null,
+  option_a_votes_percentage?: number | null,
+  option_b_votes_percentage?: number | null,
+  option_c_votes_percentage?: number | null,
+  option_d_votes_percentage?: number | null,
+  total_votes?: number | null,
+  expiration_timestamp?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="text_attachment full type">
+
+```ts
+{
+  plaintext?: string | null,
+  link_attachment_url?: string | null,
+  text_with_styling_info?: {
+    offset?: number | null,
+    length?: number | null,
+    styling_info?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### repost
+
+`posts.repost`
+
+Reposts a Threads post to the user's profile and returns the repost's id. Needs threads_content_publish; without advanced access an app can only act for its Threads testers.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.threads.api.posts.repost({ threads_media_id: '18050206876707110' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads_media_id` | `string` | Yes | Threads media ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+### search
+
+`posts.search`
+
+Searches public Threads posts by keyword (`search_mode=KEYWORD`) or topic tag (`TAG`), ranked by `search_type` TOP or RECENT, optionally filtered by media type, author username or date range. Search results leave out `owner`. A user can send 2,200 queries in a rolling 24-hour window. Needs threads_keyword_search; under standard access it only returns the user's own posts.
+
+**Risk:** `read`
+
+```ts
+await corsair.threads.api.posts.search({ q: 'trail running' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Keyword or keywords to search for. |
+| `search_type` | `TOP \| RECENT` | No | TOP (default) or RECENT. |
+| `search_mode` | `KEYWORD \| TAG` | No | KEYWORD (default) or TAG. |
+| `media_type` | `TEXT \| IMAGE \| VIDEO` | No | Only this media type. |
+| `fields` | `string` | No | Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status, reply_audience, quoted_post, reposted_post, gif_url, poll_attachment, topic_tag, is_spoiler_media, text_entities, text_attachment, location_id, is_verified, profile_picture_url. |
+| `since` | `string` | No | Start of the range: Unix timestamp or date (YYYY-MM-DD). |
+| `until` | `string` | No | End of the range: Unix timestamp or date (YYYY-MM-DD). |
+| `limit` | `number` | No | Records per page (default 25, max 100). |
+| `author_username` | `string` | No | Only posts by this username (no @). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  media_product_type?: string | null,
+  media_type?: string | null,
+  media_url?: string | null,
+  permalink?: string | null,
+  owner?: {
+    id?: string | null
+  } | null,
+  username?: string | null,
+  text?: string | null,
+  timestamp?: string | null,
+  shortcode?: string | null,
+  thumbnail_url?: string | null,
+  children?: {
+    data?: {
+      id?: string | null
+    }[] | null
+  } | null,
+  is_quote_post?: boolean | null,
+  quoted_post?: {
+    id?: string | null
+  } | null,
+  reposted_post?: {
+    id?: string | null
+  } | null,
+  alt_text?: string | null,
+  link_attachment_url?: string | null,
+  has_replies?: boolean | null,
+  is_reply?: boolean | null,
+  is_reply_owned_by_me?: boolean | null,
+  root_post?: {
+    id?: string | null
+  } | null,
+  replied_to?: {
+    id?: string | null
+  } | null,
+  hide_status?: string | null,
+  reply_audience?: string | null,
+  gif_url?: string | null,
+  poll_attachment?: {
+    option_a?: string | null,
+    option_b?: string | null,
+    option_c?: string | null,
+    option_d?: string | null,
+    option_a_votes_percentage?: number | null,
+    option_b_votes_percentage?: number | null,
+    option_c_votes_percentage?: number | null,
+    option_d_votes_percentage?: number | null,
+    total_votes?: number | null,
+    expiration_timestamp?: string | null
+  } | null,
+  topic_tag?: string | null,
+  is_spoiler_media?: boolean | null,
+  text_entities?: any | null,
+  text_attachment?: {
+    plaintext?: string | null,
+    link_attachment_url?: string | null,
+    text_with_styling_info?: {
+      offset?: number | null,
+      length?: number | null,
+      styling_info?: string[] | null
+    }[] | null
+  } | null,
+  ghost_post_status?: string | null,
+  ghost_post_expiration_timestamp?: string | null,
+  location_id?: string | null,
+  is_verified?: boolean | null,
+  profile_picture_url?: string | null,
+  reply_approval_status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```ts
+{
+  cursors?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Profiles
+
+### listPosts
+
+`profiles.listPosts`
+
+Lists the public posts of a Threads profile by username, with cursor paging and an optional date range. Needs threads_profile_discovery.
+
+**Risk:** `read`
+
+```ts
+await corsair.threads.api.profiles.listPosts({ username: 'meta' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | Exact Threads username. |
+| `fields` | `string` | No | Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status, reply_audience, quoted_post, reposted_post, gif_url, poll_attachment, topic_tag, is_spoiler_media, text_entities, text_attachment, location_id, is_verified, profile_picture_url. |
+| `since` | `string` | No | Start of the range: Unix timestamp or date (YYYY-MM-DD). |
+| `until` | `string` | No | End of the range: Unix timestamp or date (YYYY-MM-DD). |
+| `limit` | `number` | No | Records per page (default 25, max 100). |
+| `before` | `string` | No | Cursor for the previous page. |
+| `after` | `string` | No | Cursor for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  media_product_type?: string | null,
+  media_type?: string | null,
+  media_url?: string | null,
+  permalink?: string | null,
+  owner?: {
+    id?: string | null
+  } | null,
+  username?: string | null,
+  text?: string | null,
+  timestamp?: string | null,
+  shortcode?: string | null,
+  thumbnail_url?: string | null,
+  children?: {
+    data?: {
+      id?: string | null
+    }[] | null
+  } | null,
+  is_quote_post?: boolean | null,
+  quoted_post?: {
+    id?: string | null
+  } | null,
+  reposted_post?: {
+    id?: string | null
+  } | null,
+  alt_text?: string | null,
+  link_attachment_url?: string | null,
+  has_replies?: boolean | null,
+  is_reply?: boolean | null,
+  is_reply_owned_by_me?: boolean | null,
+  root_post?: {
+    id?: string | null
+  } | null,
+  replied_to?: {
+    id?: string | null
+  } | null,
+  hide_status?: string | null,
+  reply_audience?: string | null,
+  gif_url?: string | null,
+  poll_attachment?: {
+    option_a?: string | null,
+    option_b?: string | null,
+    option_c?: string | null,
+    option_d?: string | null,
+    option_a_votes_percentage?: number | null,
+    option_b_votes_percentage?: number | null,
+    option_c_votes_percentage?: number | null,
+    option_d_votes_percentage?: number | null,
+    total_votes?: number | null,
+    expiration_timestamp?: string | null
+  } | null,
+  topic_tag?: string | null,
+  is_spoiler_media?: boolean | null,
+  text_entities?: any | null,
+  text_attachment?: {
+    plaintext?: string | null,
+    link_attachment_url?: string | null,
+    text_with_styling_info?: {
+      offset?: number | null,
+      length?: number | null,
+      styling_info?: string[] | null
+    }[] | null
+  } | null,
+  ghost_post_status?: string | null,
+  ghost_post_expiration_timestamp?: string | null,
+  location_id?: string | null,
+  is_verified?: boolean | null,
+  profile_picture_url?: string | null,
+  reply_approval_status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```ts
+{
+  cursors?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### lookup
+
+`profiles.lookup`
+
+Looks up a public Threads profile by username: name, biography, verification, follower count and engagement totals. A user can send 1,000 profile discovery requests in a rolling 24-hour window. Needs threads_profile_discovery.
+
+**Risk:** `read`
+
+```ts
+await corsair.threads.api.profiles.lookup({ username: 'meta' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | Exact Threads username. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `profile_picture_url` | `string \| null` | No | — |
+| `biography` | `string \| null` | No | — |
+| `is_verified` | `boolean \| null` | No | — |
+| `follower_count` | `number \| null` | No | — |
+| `likes_count` | `number \| null` | No | Likes on the user's posts in the past 7 days. |
+| `quotes_count` | `number \| null` | No | — |
+| `replies_count` | `number \| null` | No | — |
+| `reposts_count` | `number \| null` | No | — |
+| `views_count` | `number \| null` | No | — |
+
+
+
+---
+
+## Replies
+
+### list
+
+`replies.list`
+
+Lists the top-level replies to a post, newest first (`reverse=false` for oldest first), with cursor paging: send `before` or `after`, not both.
+
+**Risk:** `read`
+
+```ts
+await corsair.threads.api.replies.list({ threads_media_id: '18050206876707110' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads_media_id` | `string` | Yes | Threads media ID. |
+| `fields` | `string` | No | Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, has_replies, root_post, replied_to, is_reply, is_reply_owned_by_me, hide_status, reply_audience, quoted_post, reposted_post, gif_url, topic_tag, is_verified, profile_picture_url. |
+| `reverse` | `boolean` | No | Reverse chronological order (default true). |
+| `before` | `string` | No | Cursor for the previous page (not with `after`). |
+| `after` | `string` | No | Cursor for the next page (not with `before`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  media_product_type?: string | null,
+  media_type?: string | null,
+  media_url?: string | null,
+  permalink?: string | null,
+  owner?: {
+    id?: string | null
+  } | null,
+  username?: string | null,
+  text?: string | null,
+  timestamp?: string | null,
+  shortcode?: string | null,
+  thumbnail_url?: string | null,
+  children?: {
+    data?: {
+      id?: string | null
+    }[] | null
+  } | null,
+  is_quote_post?: boolean | null,
+  quoted_post?: {
+    id?: string | null
+  } | null,
+  reposted_post?: {
+    id?: string | null
+  } | null,
+  alt_text?: string | null,
+  link_attachment_url?: string | null,
+  has_replies?: boolean | null,
+  is_reply?: boolean | null,
+  is_reply_owned_by_me?: boolean | null,
+  root_post?: {
+    id?: string | null
+  } | null,
+  replied_to?: {
+    id?: string | null
+  } | null,
+  hide_status?: string | null,
+  reply_audience?: string | null,
+  gif_url?: string | null,
+  poll_attachment?: {
+    option_a?: string | null,
+    option_b?: string | null,
+    option_c?: string | null,
+    option_d?: string | null,
+    option_a_votes_percentage?: number | null,
+    option_b_votes_percentage?: number | null,
+    option_c_votes_percentage?: number | null,
+    option_d_votes_percentage?: number | null,
+    total_votes?: number | null,
+    expiration_timestamp?: string | null
+  } | null,
+  topic_tag?: string | null,
+  is_spoiler_media?: boolean | null,
+  text_entities?: any | null,
+  text_attachment?: {
+    plaintext?: string | null,
+    link_attachment_url?: string | null,
+    text_with_styling_info?: {
+      offset?: number | null,
+      length?: number | null,
+      styling_info?: string[] | null
+    }[] | null
+  } | null,
+  ghost_post_status?: string | null,
+  ghost_post_expiration_timestamp?: string | null,
+  location_id?: string | null,
+  is_verified?: boolean | null,
+  profile_picture_url?: string | null,
+  reply_approval_status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```ts
+{
+  cursors?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listConversation
+
+`replies.listConversation`
+
+Lists every reply in a post's conversation, nested replies included, as one flattened list with cursor paging: send `before` or `after`, not both.
+
+**Risk:** `read`
+
+```ts
+await corsair.threads.api.replies.listConversation({ threads_media_id: '18050206876707110' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads_media_id` | `string` | Yes | Threads media ID. |
+| `fields` | `string` | No | Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, has_replies, root_post, replied_to, is_reply, is_reply_owned_by_me, hide_status, reply_audience, quoted_post, reposted_post, gif_url, topic_tag, is_verified, profile_picture_url. |
+| `reverse` | `boolean` | No | Reverse chronological order (default true). |
+| `before` | `string` | No | Cursor for the previous page (not with `after`). |
+| `after` | `string` | No | Cursor for the next page (not with `before`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  media_product_type?: string | null,
+  media_type?: string | null,
+  media_url?: string | null,
+  permalink?: string | null,
+  owner?: {
+    id?: string | null
+  } | null,
+  username?: string | null,
+  text?: string | null,
+  timestamp?: string | null,
+  shortcode?: string | null,
+  thumbnail_url?: string | null,
+  children?: {
+    data?: {
+      id?: string | null
+    }[] | null
+  } | null,
+  is_quote_post?: boolean | null,
+  quoted_post?: {
+    id?: string | null
+  } | null,
+  reposted_post?: {
+    id?: string | null
+  } | null,
+  alt_text?: string | null,
+  link_attachment_url?: string | null,
+  has_replies?: boolean | null,
+  is_reply?: boolean | null,
+  is_reply_owned_by_me?: boolean | null,
+  root_post?: {
+    id?: string | null
+  } | null,
+  replied_to?: {
+    id?: string | null
+  } | null,
+  hide_status?: string | null,
+  reply_audience?: string | null,
+  gif_url?: string | null,
+  poll_attachment?: {
+    option_a?: string | null,
+    option_b?: string | null,
+    option_c?: string | null,
+    option_d?: string | null,
+    option_a_votes_percentage?: number | null,
+    option_b_votes_percentage?: number | null,
+    option_c_votes_percentage?: number | null,
+    option_d_votes_percentage?: number | null,
+    total_votes?: number | null,
+    expiration_timestamp?: string | null
+  } | null,
+  topic_tag?: string | null,
+  is_spoiler_media?: boolean | null,
+  text_entities?: any | null,
+  text_attachment?: {
+    plaintext?: string | null,
+    link_attachment_url?: string | null,
+    text_with_styling_info?: {
+      offset?: number | null,
+      length?: number | null,
+      styling_info?: string[] | null
+    }[] | null
+  } | null,
+  ghost_post_status?: string | null,
+  ghost_post_expiration_timestamp?: string | null,
+  location_id?: string | null,
+  is_verified?: boolean | null,
+  profile_picture_url?: string | null,
+  reply_approval_status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```ts
+{
+  cursors?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listPending
+
+`replies.listPending`
+
+Lists the replies waiting for approval on a post created with `enable_reply_approvals`, each with its `reply_approval_status`, with cursor paging: send `before` or `after`, not both.
+
+**Risk:** `read`
+
+```ts
+await corsair.threads.api.replies.listPending({ threads_media_id: '18050206876707110' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads_media_id` | `string` | Yes | Threads media ID. |
+| `fields` | `string` | No | Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, has_replies, root_post, replied_to, is_reply, is_reply_owned_by_me, hide_status, reply_audience, quoted_post, reposted_post, gif_url, topic_tag, is_verified, profile_picture_url, reply_approval_status. |
+| `reverse` | `boolean` | No | Reverse chronological order (default true). |
+| `before` | `string` | No | Cursor for the previous page (not with `after`). |
+| `after` | `string` | No | Cursor for the next page (not with `before`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  media_product_type?: string | null,
+  media_type?: string | null,
+  media_url?: string | null,
+  permalink?: string | null,
+  owner?: {
+    id?: string | null
+  } | null,
+  username?: string | null,
+  text?: string | null,
+  timestamp?: string | null,
+  shortcode?: string | null,
+  thumbnail_url?: string | null,
+  children?: {
+    data?: {
+      id?: string | null
+    }[] | null
+  } | null,
+  is_quote_post?: boolean | null,
+  quoted_post?: {
+    id?: string | null
+  } | null,
+  reposted_post?: {
+    id?: string | null
+  } | null,
+  alt_text?: string | null,
+  link_attachment_url?: string | null,
+  has_replies?: boolean | null,
+  is_reply?: boolean | null,
+  is_reply_owned_by_me?: boolean | null,
+  root_post?: {
+    id?: string | null
+  } | null,
+  replied_to?: {
+    id?: string | null
+  } | null,
+  hide_status?: string | null,
+  reply_audience?: string | null,
+  gif_url?: string | null,
+  poll_attachment?: {
+    option_a?: string | null,
+    option_b?: string | null,
+    option_c?: string | null,
+    option_d?: string | null,
+    option_a_votes_percentage?: number | null,
+    option_b_votes_percentage?: number | null,
+    option_c_votes_percentage?: number | null,
+    option_d_votes_percentage?: number | null,
+    total_votes?: number | null,
+    expiration_timestamp?: string | null
+  } | null,
+  topic_tag?: string | null,
+  is_spoiler_media?: boolean | null,
+  text_entities?: any | null,
+  text_attachment?: {
+    plaintext?: string | null,
+    link_attachment_url?: string | null,
+    text_with_styling_info?: {
+      offset?: number | null,
+      length?: number | null,
+      styling_info?: string[] | null
+    }[] | null
+  } | null,
+  ghost_post_status?: string | null,
+  ghost_post_expiration_timestamp?: string | null,
+  location_id?: string | null,
+  is_verified?: boolean | null,
+  profile_picture_url?: string | null,
+  reply_approval_status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```ts
+{
+  cursors?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### reviewPending
+
+`replies.reviewPending`
+
+Approves (`approve: true`) a pending reply, which makes it public, or ignores it (`approve: false`).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.threads.api.replies.reviewPending({ threads_reply_id: '18063314782101932', approve: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads_reply_id` | `string` | Yes | Media ID of the reply. |
+| `approve` | `boolean` | Yes | true approves the reply, false ignores it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+### setHidden
+
+`replies.setHidden`
+
+Hides (`hide: true`) or unhides (`hide: false`) a reply to one of the user's posts.
+
+**Risk:** `write`
+
+```ts
+await corsair.threads.api.replies.setHidden({ threads_reply_id: '18063314782101932', hide: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads_reply_id` | `string` | Yes | Media ID of the reply. |
+| `hide` | `boolean` | Yes | true hides the reply, false unhides it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## Tokens
+
+### debug
+
+`tokens.debug`
+
+Inspects an access token issued by the same app: whether it is an app or user token, the app, validity, scopes, user id, and when the token and the app's data access expire.
+
+**Risk:** `read`
+
+```ts
+await corsair.threads.api.tokens.debug({ input_token: 'THQVJ2ZAZAdGVzdC10b2tlbi10by1pbnNwZWN0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input_token` | `string` | Yes | The access token to inspect. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  type?: string | null,
+  application?: string | null,
+  data_access_expires_at?: number | null,
+  expires_at?: number | null,
+  is_valid?: boolean | null,
+  issued_at?: number | null,
+  scopes?: string[] | null,
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### get
+
+`users.get`
+
+Reads the connected user's Threads profile: id, username, name, profile picture, biography and verification. Only the app-scoped user (the token's owner, or `me`) can be read; use profiles.lookup for other public profiles.
+
+**Risk:** `read`
+
+```ts
+await corsair.threads.api.users.get({ threads_user_id: 'me' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads_user_id` | `string` | Yes | Threads user ID, or `me` for the connected user. |
+| `fields` | `string` | No | Comma-separated fields to return. Values: id, username, name, threads_profile_picture_url, threads_biography, is_verified, recently_searched_keywords. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Threads user ID. |
+| `username` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Display name. |
+| `threads_profile_picture_url` | `string \| null` | No | — |
+| `threads_biography` | `string \| null` | No | — |
+| `is_verified` | `boolean \| null` | No | — |
+| `recently_searched_keywords` | `any \| null` | No | The user's recent keyword searches. |
+
+
+
+---
+
+### getPublishingLimit
+
+`users.getPublishingLimit`
+
+Reads the user's usage against Threads' rolling 24-hour quotas: posts (`quota_usage`/`config`), replies, deletes and location searches, each with its total and window.
+
+**Risk:** `read`
+
+```ts
+await corsair.threads.api.users.getPublishingLimit({ threads_user_id: 'me' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads_user_id` | `string` | Yes | Threads user ID, or `me` for the connected user. |
+| `fields` | `string` | No | Comma-separated fields to return. Values: quota_usage, config, reply_quota_usage, reply_config, delete_quota_usage, delete_config, location_search_quota_usage, location_search_config. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  quota_usage?: number | null,
+  config?: {
+    quota_total?: number | null,
+    quota_duration?: number | null
+  } | null,
+  reply_quota_usage?: number | null,
+  reply_config?: {
+    quota_total?: number | null,
+    quota_duration?: number | null
+  } | null,
+  delete_quota_usage?: number | null,
+  delete_config?: {
+    quota_total?: number | null,
+    quota_duration?: number | null
+  } | null,
+  location_search_quota_usage?: number | null,
+  location_search_config?: {
+    quota_total?: number | null,
+    quota_duration?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listGhostPosts
+
+`users.listGhostPosts`
+
+Lists the user's ghost posts (text posts archived automatically after 24 hours) with their `ghost_post_status`, ACTIVE or ARCHIVED.
+
+**Risk:** `read`
+
+```ts
+await corsair.threads.api.users.listGhostPosts({ threads_user_id: 'me' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads_user_id` | `string` | Yes | Threads user ID, or `me` for the connected user. |
+| `fields` | `string` | No | Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status, reply_audience, quoted_post, reposted_post, gif_url, poll_attachment, topic_tag, is_spoiler_media, text_entities, text_attachment, location_id, is_verified, profile_picture_url, ghost_post_status, ghost_post_expiration_timestamp. |
+| `since` | `string` | No | Start of the range: Unix timestamp or date (YYYY-MM-DD). |
+| `until` | `string` | No | End of the range: Unix timestamp or date (YYYY-MM-DD). |
+| `limit` | `number` | No | Records per page (default 25, max 100). |
+| `before` | `string` | No | Cursor for the previous page. |
+| `after` | `string` | No | Cursor for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  media_product_type?: string | null,
+  media_type?: string | null,
+  media_url?: string | null,
+  permalink?: string | null,
+  owner?: {
+    id?: string | null
+  } | null,
+  username?: string | null,
+  text?: string | null,
+  timestamp?: string | null,
+  shortcode?: string | null,
+  thumbnail_url?: string | null,
+  children?: {
+    data?: {
+      id?: string | null
+    }[] | null
+  } | null,
+  is_quote_post?: boolean | null,
+  quoted_post?: {
+    id?: string | null
+  } | null,
+  reposted_post?: {
+    id?: string | null
+  } | null,
+  alt_text?: string | null,
+  link_attachment_url?: string | null,
+  has_replies?: boolean | null,
+  is_reply?: boolean | null,
+  is_reply_owned_by_me?: boolean | null,
+  root_post?: {
+    id?: string | null
+  } | null,
+  replied_to?: {
+    id?: string | null
+  } | null,
+  hide_status?: string | null,
+  reply_audience?: string | null,
+  gif_url?: string | null,
+  poll_attachment?: {
+    option_a?: string | null,
+    option_b?: string | null,
+    option_c?: string | null,
+    option_d?: string | null,
+    option_a_votes_percentage?: number | null,
+    option_b_votes_percentage?: number | null,
+    option_c_votes_percentage?: number | null,
+    option_d_votes_percentage?: number | null,
+    total_votes?: number | null,
+    expiration_timestamp?: string | null
+  } | null,
+  topic_tag?: string | null,
+  is_spoiler_media?: boolean | null,
+  text_entities?: any | null,
+  text_attachment?: {
+    plaintext?: string | null,
+    link_attachment_url?: string | null,
+    text_with_styling_info?: {
+      offset?: number | null,
+      length?: number | null,
+      styling_info?: string[] | null
+    }[] | null
+  } | null,
+  ghost_post_status?: string | null,
+  ghost_post_expiration_timestamp?: string | null,
+  location_id?: string | null,
+  is_verified?: boolean | null,
+  profile_picture_url?: string | null,
+  reply_approval_status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```ts
+{
+  cursors?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listMentions
+
+`users.listMentions`
+
+Lists public posts that mention the user, with cursor paging and an optional date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.threads.api.users.listMentions({ threads_user_id: 'me' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads_user_id` | `string` | Yes | Threads user ID, or `me` for the connected user. |
+| `fields` | `string` | No | Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status, reply_audience, quoted_post, reposted_post, gif_url, poll_attachment, topic_tag, is_spoiler_media, text_entities, text_attachment, location_id, is_verified, profile_picture_url. |
+| `since` | `string` | No | Start of the range: Unix timestamp or date (YYYY-MM-DD). |
+| `until` | `string` | No | End of the range: Unix timestamp or date (YYYY-MM-DD). |
+| `limit` | `number` | No | Records per page (default 25, max 100). |
+| `before` | `string` | No | Cursor for the previous page. |
+| `after` | `string` | No | Cursor for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  media_product_type?: string | null,
+  media_type?: string | null,
+  media_url?: string | null,
+  permalink?: string | null,
+  owner?: {
+    id?: string | null
+  } | null,
+  username?: string | null,
+  text?: string | null,
+  timestamp?: string | null,
+  shortcode?: string | null,
+  thumbnail_url?: string | null,
+  children?: {
+    data?: {
+      id?: string | null
+    }[] | null
+  } | null,
+  is_quote_post?: boolean | null,
+  quoted_post?: {
+    id?: string | null
+  } | null,
+  reposted_post?: {
+    id?: string | null
+  } | null,
+  alt_text?: string | null,
+  link_attachment_url?: string | null,
+  has_replies?: boolean | null,
+  is_reply?: boolean | null,
+  is_reply_owned_by_me?: boolean | null,
+  root_post?: {
+    id?: string | null
+  } | null,
+  replied_to?: {
+    id?: string | null
+  } | null,
+  hide_status?: string | null,
+  reply_audience?: string | null,
+  gif_url?: string | null,
+  poll_attachment?: {
+    option_a?: string | null,
+    option_b?: string | null,
+    option_c?: string | null,
+    option_d?: string | null,
+    option_a_votes_percentage?: number | null,
+    option_b_votes_percentage?: number | null,
+    option_c_votes_percentage?: number | null,
+    option_d_votes_percentage?: number | null,
+    total_votes?: number | null,
+    expiration_timestamp?: string | null
+  } | null,
+  topic_tag?: string | null,
+  is_spoiler_media?: boolean | null,
+  text_entities?: any | null,
+  text_attachment?: {
+    plaintext?: string | null,
+    link_attachment_url?: string | null,
+    text_with_styling_info?: {
+      offset?: number | null,
+      length?: number | null,
+      styling_info?: string[] | null
+    }[] | null
+  } | null,
+  ghost_post_status?: string | null,
+  ghost_post_expiration_timestamp?: string | null,
+  location_id?: string | null,
+  is_verified?: boolean | null,
+  profile_picture_url?: string | null,
+  reply_approval_status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```ts
+{
+  cursors?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listReplies
+
+`users.listReplies`
+
+Lists the replies the user wrote, newest first, with cursor paging and an optional date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.threads.api.users.listReplies({ threads_user_id: 'me' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads_user_id` | `string` | Yes | Threads user ID, or `me` for the connected user. |
+| `fields` | `string` | No | Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, has_replies, root_post, replied_to, is_reply, is_reply_owned_by_me, hide_status, reply_audience, quoted_post, reposted_post, gif_url, topic_tag, is_verified, profile_picture_url. |
+| `since` | `string` | No | Start of the range: Unix timestamp or date (YYYY-MM-DD). |
+| `until` | `string` | No | End of the range: Unix timestamp or date (YYYY-MM-DD). |
+| `limit` | `number` | No | Records per page (default 25, max 100). |
+| `before` | `string` | No | Cursor for the previous page. |
+| `after` | `string` | No | Cursor for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  media_product_type?: string | null,
+  media_type?: string | null,
+  media_url?: string | null,
+  permalink?: string | null,
+  owner?: {
+    id?: string | null
+  } | null,
+  username?: string | null,
+  text?: string | null,
+  timestamp?: string | null,
+  shortcode?: string | null,
+  thumbnail_url?: string | null,
+  children?: {
+    data?: {
+      id?: string | null
+    }[] | null
+  } | null,
+  is_quote_post?: boolean | null,
+  quoted_post?: {
+    id?: string | null
+  } | null,
+  reposted_post?: {
+    id?: string | null
+  } | null,
+  alt_text?: string | null,
+  link_attachment_url?: string | null,
+  has_replies?: boolean | null,
+  is_reply?: boolean | null,
+  is_reply_owned_by_me?: boolean | null,
+  root_post?: {
+    id?: string | null
+  } | null,
+  replied_to?: {
+    id?: string | null
+  } | null,
+  hide_status?: string | null,
+  reply_audience?: string | null,
+  gif_url?: string | null,
+  poll_attachment?: {
+    option_a?: string | null,
+    option_b?: string | null,
+    option_c?: string | null,
+    option_d?: string | null,
+    option_a_votes_percentage?: number | null,
+    option_b_votes_percentage?: number | null,
+    option_c_votes_percentage?: number | null,
+    option_d_votes_percentage?: number | null,
+    total_votes?: number | null,
+    expiration_timestamp?: string | null
+  } | null,
+  topic_tag?: string | null,
+  is_spoiler_media?: boolean | null,
+  text_entities?: any | null,
+  text_attachment?: {
+    plaintext?: string | null,
+    link_attachment_url?: string | null,
+    text_with_styling_info?: {
+      offset?: number | null,
+      length?: number | null,
+      styling_info?: string[] | null
+    }[] | null
+  } | null,
+  ghost_post_status?: string | null,
+  ghost_post_expiration_timestamp?: string | null,
+  location_id?: string | null,
+  is_verified?: boolean | null,
+  profile_picture_url?: string | null,
+  reply_approval_status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```ts
+{
+  cursors?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listThreads
+
+`users.listThreads`
+
+Lists the posts the user created, newest first, with cursor paging (`before`/`after`), an optional `since`/`until` date range and `limit` (default 25, max 100). `fields` picks the media fields returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.threads.api.users.listThreads({ threads_user_id: 'me' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threads_user_id` | `string` | Yes | Threads user ID, or `me` for the connected user. |
+| `fields` | `string` | No | Comma-separated fields to return. Values: id, media_product_type, media_type, media_url, permalink, owner, username, text, timestamp, shortcode, thumbnail_url, children, is_quote_post, alt_text, link_attachment_url, has_replies, is_reply, is_reply_owned_by_me, root_post, replied_to, hide_status, reply_audience, quoted_post, reposted_post, gif_url, poll_attachment, topic_tag, is_spoiler_media, text_entities, text_attachment, location_id, is_verified, profile_picture_url. |
+| `since` | `string` | No | Start of the range: Unix timestamp or date (YYYY-MM-DD). |
+| `until` | `string` | No | End of the range: Unix timestamp or date (YYYY-MM-DD). |
+| `limit` | `number` | No | Records per page (default 25, max 100). |
+| `before` | `string` | No | Cursor for the previous page. |
+| `after` | `string` | No | Cursor for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```ts
+{
+  id?: string | null,
+  media_product_type?: string | null,
+  media_type?: string | null,
+  media_url?: string | null,
+  permalink?: string | null,
+  owner?: {
+    id?: string | null
+  } | null,
+  username?: string | null,
+  text?: string | null,
+  timestamp?: string | null,
+  shortcode?: string | null,
+  thumbnail_url?: string | null,
+  children?: {
+    data?: {
+      id?: string | null
+    }[] | null
+  } | null,
+  is_quote_post?: boolean | null,
+  quoted_post?: {
+    id?: string | null
+  } | null,
+  reposted_post?: {
+    id?: string | null
+  } | null,
+  alt_text?: string | null,
+  link_attachment_url?: string | null,
+  has_replies?: boolean | null,
+  is_reply?: boolean | null,
+  is_reply_owned_by_me?: boolean | null,
+  root_post?: {
+    id?: string | null
+  } | null,
+  replied_to?: {
+    id?: string | null
+  } | null,
+  hide_status?: string | null,
+  reply_audience?: string | null,
+  gif_url?: string | null,
+  poll_attachment?: {
+    option_a?: string | null,
+    option_b?: string | null,
+    option_c?: string | null,
+    option_d?: string | null,
+    option_a_votes_percentage?: number | null,
+    option_b_votes_percentage?: number | null,
+    option_c_votes_percentage?: number | null,
+    option_d_votes_percentage?: number | null,
+    total_votes?: number | null,
+    expiration_timestamp?: string | null
+  } | null,
+  topic_tag?: string | null,
+  is_spoiler_media?: boolean | null,
+  text_entities?: any | null,
+  text_attachment?: {
+    plaintext?: string | null,
+    link_attachment_url?: string | null,
+    text_with_styling_info?: {
+      offset?: number | null,
+      length?: number | null,
+      styling_info?: string[] | null
+    }[] | null
+  } | null,
+  ghost_post_status?: string | null,
+  ghost_post_expiration_timestamp?: string | null,
+  location_id?: string | null,
+  is_verified?: boolean | null,
+  profile_picture_url?: string | null,
+  reply_approval_status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```ts
+{
+  cursors?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

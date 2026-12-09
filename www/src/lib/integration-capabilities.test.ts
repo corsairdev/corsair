@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
 	flattenCapabilityGroups,
+	limitCapabilityGroups,
 	matchesCapabilityQuery,
 	orderCapabilityGroups,
 	triggerLabel,
@@ -142,5 +143,28 @@ describe('flattenCapabilityGroups and search', () => {
 		assert.ok(matchesCapabilityQuery(card, 'send channel'));
 		assert.ok(matchesCapabilityQuery(card, 'MESSAGES.POST'));
 		assert.ok(!matchesCapabilityQuery(card, 'send email'));
+	});
+});
+
+describe('limitCapabilityGroups', () => {
+	const groups = [
+		group('records', ['records.get', 'records.list', 'records.create']),
+		group('tables', ['tables.get', 'tables.list']),
+		group('views', ['views.list']),
+	];
+
+	it('keeps every group when the total is within the limit', () => {
+		assert.deepEqual(limitCapabilityGroups(groups, 6), groups);
+	});
+
+	it('keeps the first actions in page order and drops groups left empty', () => {
+		const limited = limitCapabilityGroups(groups, 4);
+		assert.deepEqual(
+			limited.map((g) => [g.resource, g.actions.map((a) => a.id)]),
+			[
+				['records', ['records.get', 'records.list', 'records.create']],
+				['tables', ['tables.get']],
+			],
+		);
 	});
 });

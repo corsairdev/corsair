@@ -48,7 +48,7 @@ export const metadata: Metadata = {
 		template: '%s | Corsair',
 	},
 	description:
-		'One MCP URL for Claude, ChatGPT, Cursor and Codex. Connect Gmail, Slack, GitHub and 700+ apps once, with your rules on every change. Free to start.',
+		'One MCP URL for Claude, ChatGPT, Cursor and Codex. Connect Gmail, Slack, GitHub and 1,000+ apps once, with your rules on every change. Free to start.',
 	icons: {
 		icon: '/corsair-logo.ico',
 		shortcut: '/corsair-logo.ico',
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
 	openGraph: {
 		title: 'Corsair: MCP gateway, one URL for every app and agent',
 		description:
-			'One MCP URL for Claude, ChatGPT, Cursor and Codex. Connect Gmail, Slack, GitHub and 700+ apps once, with your rules on every change. Free to start.',
+			'One MCP URL for Claude, ChatGPT, Cursor and Codex. Connect Gmail, Slack, GitHub and 1,000+ apps once, with your rules on every change. Free to start.',
 		url: 'https://corsair.dev',
 		siteName: 'Corsair',
 		images: [
@@ -75,7 +75,7 @@ export const metadata: Metadata = {
 		card: 'summary_large_image',
 		title: 'Corsair: MCP gateway, one URL for every app and agent',
 		description:
-			'One MCP URL for Claude, ChatGPT, Cursor and Codex. Connect Gmail, Slack, GitHub and 700+ apps once, with your rules on every change. Free to start.',
+			'One MCP URL for Claude, ChatGPT, Cursor and Codex. Connect Gmail, Slack, GitHub and 1,000+ apps once, with your rules on every change. Free to start.',
 		images: ['/og-image.png'],
 	},
 };
@@ -110,7 +110,7 @@ const jsonLd = {
 			applicationCategory: 'DeveloperApplication',
 			operatingSystem: 'All',
 			description:
-				'One MCP URL for Claude, ChatGPT, Cursor and Codex. Connect Gmail, Slack, GitHub and 700+ apps once, with your rules on every change. Free to start.',
+				'One MCP URL for Claude, ChatGPT, Cursor and Codex. Connect Gmail, Slack, GitHub and 1,000+ apps once, with your rules on every change. Free to start.',
 			offers: {
 				'@type': 'Offer',
 				price: '0',
