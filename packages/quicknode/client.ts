@@ -344,6 +344,17 @@ const MAX_ERROR_DEPTH = 6;
  * Core also writes a bare status text ("Not Found") for the common statuses,
  * which hides QuickNode's reason. The message is rebuilt from the error body.
  */
+/** Sent strings plus the form each takes once its contacts are scrubbed, longest first. */
+function withContactForms(sent: SentString[]): SentString[] {
+	const forms = sent.flatMap((item) => {
+		const form = scrubText(item.text);
+		return form !== item.text && form !== REDACTED && form.length >= 2
+			? [{ text: form, wholeWord: item.wholeWord }]
+			: [];
+	});
+	return [...sent, ...forms].sort((a, b) => b.text.length - a.text.length);
+}
+
 export function withoutRequestData(
 	error: ApiError,
 	key: string | undefined,
@@ -364,7 +375,14 @@ export function withoutRequestData(
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
+	// Contacts first: a sent value inside an address (alice@example.test after
+	// a username "example") would break the address apart and leave the rest.
+	// Each sent value's contact-scrubbed form goes too, so one that held a
+	// contact is still dropped whole.
+	const body = scrubSent(
+		scrubContacts(withoutEchoedValues(error.body)),
+		withContactForms(sent),
+	);
 	const message = quicknodeErrorMessage(
 		error.status,
 		reasonPhrase(error.status),
